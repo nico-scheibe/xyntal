@@ -5,22 +5,27 @@
    keine Verläufe, kein Glas, keine Effekte im Hintergrund.
    ===================================================================== */
 :root {
-  --bg: #0F1620;
-  --panel: #141D28;
-  --panel-2: #182330;
-  --panel-3: #1D2836;
-  --border: #253445;
-  --border-2: #3A4D63;
+  --bg: #121211;
+  --panel: #171716;
+  --panel-2: #1B1B19;
+  --panel-3: #20201E;
+  --border: #2B2B28;
+  --border-2: #45453F;
   --text: #ECEAE4;
   --text-2: #A09E98;
-  --text-3: #8A8882;
-  --accent: #FF5A1F;
-  --accent-2: #FF7A47;
-  --accent-soft: rgba(255, 90, 31, 0.12);
-  --cyan: #FF5A1F;
-  --grad: #FF5A1F;
-  --grad-btn: #FF5A1F;
-  --on-accent: #0F1620;
+  --text-3: #918F89;
+  /* Akzent Türkis: Fläche dunkel mit heller Schrift, Text/Linie/Fokus im hellen Ton (siehe style.css) */
+  --accent: #8CCFC6;
+  --accent-2: #A6DDD5;
+  --accent-soft: rgba(237, 232, 221, 0.12);
+  --accent-fill: #8CCFC6;
+  --accent-fill-2: #A6DDD5;
+  --accent-edge: #8CCFC6;
+  --cyan: #8CCFC6;
+  --grad: #8CCFC6;
+  --grad-btn: #8CCFC6;
+  --on-accent: #121211;
+  --on-bright: #121211;
   --x-violet: #ECEAE4; --x-pink: #ECEAE4; --x-blue: #ECEAE4; --x-cyan: #ECEAE4;
   --x-grad: var(--grad);
   --r-card: 2px; --r-ctl: 2px; --r-modal: 2px;
@@ -29,7 +34,7 @@
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
   --f-hack: var(--f);
 }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: #3A4D63 transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: #45453F transparent; }
 body {
   background: var(--bg);
   font-family: var(--f-text);
@@ -73,10 +78,10 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
 .btn, .btn-small {
   border-radius: 2px !important;
   font-family: var(--f) !important; font-weight: 600 !important; letter-spacing: 0;
-  background: var(--accent) !important; color: var(--on-accent) !important; border: 1px solid var(--accent) !important;
+  background: var(--accent-fill) !important; color: var(--on-accent) !important; border: 1px solid var(--accent-edge) !important;
   box-shadow: none;
 }
-.btn:hover { background: var(--accent-2) !important; color: var(--on-accent) !important; border-color: var(--accent-2) !important; filter: none; }
+.btn:hover { background: var(--accent-fill-2) !important; color: var(--on-accent) !important; border-color: var(--accent-fill-2) !important; filter: none; }
 .btn-ghost, .btn.btn-ghost, .btn-quiet {
   background: transparent !important; color: var(--text) !important; border-color: var(--border-2) !important; box-shadow: none;
 }

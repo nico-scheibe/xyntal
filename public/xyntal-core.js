@@ -14,12 +14,12 @@
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.set(0, 0, 9);
 
-    const C_ACCENT = new THREE.Color(0x7b84ff), C_ACCENT2 = new THREE.Color(0xa68bff), C_GLINT = new THREE.Color(0x8fe3ff);
+    const C_ACCENT = new THREE.Color(0x8ccfc6), C_ACCENT2 = new THREE.Color(0x5fb3a9), C_GLINT = new THREE.Color(0xa6ddd5);
 
     const glowTex = (() => {
       const s = 128, cv = document.createElement("canvas"); cv.width = cv.height = s;
       const g = cv.getContext("2d"), grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-      grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.25, "rgba(255,255,255,0.45)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+      grd.addColorStop(0, "rgba(237,232,221,1)"); grd.addColorStop(0.25, "rgba(237,232,221,0.45)"); grd.addColorStop(1, "rgba(237,232,221,0)");
       g.fillStyle = grd; g.fillRect(0, 0, s, s);
       return new THREE.CanvasTexture(cv);
     })();
@@ -40,12 +40,12 @@
     core.add(outer, inner);
 
     const eye = new THREE.Group(); core.add(eye);
-    eye.add(new THREE.Mesh(track(new THREE.SphereGeometry(0.42, 32, 32)), track(new THREE.MeshBasicMaterial({ color: 0xcfd6ff }))));
+    eye.add(new THREE.Mesh(track(new THREE.SphereGeometry(0.42, 32, 32)), track(new THREE.MeshBasicMaterial({ color: 0xede8dd }))));
     const halo = new THREE.Sprite(track(new THREE.SpriteMaterial({ map: glowTex, color: C_ACCENT, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
     halo.scale.set(3.4, 3.4, 1); eye.add(halo);
     const pupilGroup = new THREE.Group();
     pupilGroup.add(new THREE.Mesh(track(new THREE.RingGeometry(0.17, 0.26, 40)), track(new THREE.MeshBasicMaterial({ color: C_ACCENT, side: THREE.DoubleSide }))));
-    pupilGroup.add(new THREE.Mesh(track(new THREE.CircleGeometry(0.15, 32)), track(new THREE.MeshBasicMaterial({ color: 0x080a1c }))));
+    pupilGroup.add(new THREE.Mesh(track(new THREE.CircleGeometry(0.15, 32)), track(new THREE.MeshBasicMaterial({ color: 0x0b0b0a }))));
     pupilGroup.position.z = 0.43; eye.add(pupilGroup);
 
     const ring = (r, tilt, color, opacity) => {

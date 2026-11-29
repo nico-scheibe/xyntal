@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280">
   <!-- Chat-Hintergrund „Natur“: Blätter, Blumen, Berge – nahtlos kachelbar -->
   <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke="#FFFFFF" stroke-opacity=".07">
+    <g stroke="#EDE8DD" stroke-opacity=".07">
       <!-- Blatt -->
       <g transform="translate(22 20) rotate(-30 12 12)"><path d="M3 21C3 9 11 3 21 3c0 10-6 18-18 18z"/><path d="M3 21L14 10"/></g>
       <!-- Blume -->

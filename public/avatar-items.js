@@ -4,7 +4,7 @@
 // Diese Datei liefert nur die Motive; ein Symbol ohne Eintrag hier wird wie fehlend behandelt (Initialen).
 (() => {
   // Größe und Farbe stehen im Markup selbst, damit das Symbol überall im .avatar passt (weiß, 56 % der Fläche)
-  const icon = body => `<svg viewBox="0 0 24 24" style="width:56%;height:56%;display:block;color:#fff" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  const icon = body => `<svg viewBox="0 0 24 24" style="width:56%;height:56%;display:block;color:#EDE8DD" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
   window.AVATAR_ITEMS = {
     // Basis (alle freigeschalteten Mitglieder)
     berg: { name: 'Berg', svg: icon('<path d="M2.5 19.5 9 8.5l3.5 5.5 2.5-3.5 6.5 9z"/>') },

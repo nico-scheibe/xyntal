@@ -3,12 +3,12 @@
 .xm, .xm-dialog, .xc {
   --xm-accent: var(--accent, var(--c, #ECEAE4));
   --xm-soft: var(--accent-soft, rgba(236, 234, 228, 0.12));
-  --xm-line: var(--border, var(--line, #253445));
-  --xm-line-2: var(--border-2, var(--line-2, #3A4D63));
-  --xm-panel: var(--panel, var(--surface-solid, #141D28));
-  --xm-panel-2: var(--panel-2, var(--surface-2, #182330));
+  --xm-line: var(--border, var(--line, #2B2B28));
+  --xm-line-2: var(--border-2, var(--line-2, #45453F));
+  --xm-panel: var(--panel, var(--surface-solid, #171716));
+  --xm-panel-2: var(--panel-2, var(--surface-2, #1B1B19));
   --xm-text-2: var(--text-2, #A09E98);
-  --xm-text-3: var(--text-3, #73716B);
+  --xm-text-3: var(--text-3, #918F89);
   --xm-high: var(--green, var(--ok, #3CCF8E));
   --xm-mid: var(--amber, #D9B25F);
   --xm-low: var(--pink, #E0705F);
@@ -151,7 +151,7 @@
   color: transparent; font-size: 16px; cursor: pointer;
 }
 .xm-pick input:focus-visible + span { outline: 2px solid var(--xm-accent); outline-offset: 2px; }
-.xm-pick input:checked + span { color: var(--on-accent, #03050F); }
+.xm-pick input:checked + span { color: var(--on-bright, #03050F); }
 .xm-pick.xm-pick-most input:checked + span { background: var(--xm-high); border-color: var(--xm-high); }
 .xm-pick.xm-pick-least input:checked + span { background: var(--xm-low); border-color: var(--xm-low); }
 @media (max-width: 480px) {
