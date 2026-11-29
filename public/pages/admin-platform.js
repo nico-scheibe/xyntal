@@ -222,9 +222,9 @@
         ctx.beginPath();
         for (const f of c.p) { ctx.moveTo(f[0], f[1]); for (let k = 2; k < f.length; k += 2) ctx.lineTo(f[k], f[k + 1]); ctx.closePath(); }
         const n = counts.get(c.c);
-        ctx.fillStyle = n ? `rgba(185,92,255,${(0.2 + 0.75 * Math.sqrt(n / max)).toFixed(2)})` : "rgba(255,255,255,0.07)";
+        ctx.fillStyle = n ? `rgba(185,92,255,${(0.2 + 0.75 * Math.sqrt(n / max)).toFixed(2)})` : "rgba(237,232,221,0.07)";
         ctx.fill();
-        ctx.strokeStyle = c.c === hovered ? "#D9BBFF" : "rgba(255,255,255,0.12)";
+        ctx.strokeStyle = c.c === hovered ? "#D9BBFF" : "rgba(237,232,221,0.12)";
         ctx.stroke();
       }
     };

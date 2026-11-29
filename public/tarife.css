@@ -10,10 +10,10 @@
 
 /* ---------- 1 Variablen ---------- */
 .xs {
-  --g-0: #0A1018; --g-1: #0C131C; --g-2: #0F1620; --g-3: #182330; --g-4: #22303F; --g-5: #2F4052;
+  --g-0: #0B0B0A; --g-1: #0E0E0D; --g-2: #121211; --g-3: #1B1B19; --g-4: #262624; --g-5: #363632;
   --t-1: #ECEAE4; --t-2: #D3CFC5; --t-3: #A9A7A0; --t-rgb: 236, 234, 228;
   --line: rgba(var(--t-rgb), .15); --line-2: rgba(var(--t-rgb), .32);
-  --pu: #B36BFF; --bl: #4C8DFF; --cy: #4C8DFF;
+  --pu: #5FB3A9; --bl: #8CCFC6; --cy: #8CCFC6;
   --grad: linear-gradient(90deg, var(--pu), var(--bl) 50%, var(--cy));
   --err: #E8907F;
   --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
@@ -64,7 +64,7 @@
 :where(.xs) table { width: 100%; border-collapse: collapse; font-size: inherit; }
 :where(.xs) :is(th, td) { padding: 0; border: 0; text-align: left; vertical-align: baseline; font-size: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
 :where(.xs) :focus-visible { outline: 2px solid var(--cy); outline-offset: 4px; border-radius: 4px; }
-.xs ::selection { background: var(--bl); color: #fff; }
+.xs ::selection { background: rgba(237, 232, 221, .28); color: #EDE8DD; }
 .xs [id] { scroll-margin-top: calc(var(--top) + 20px); }
 
 /* Raster wie auf der Startseite: vier feine Spaltenlinien hinter allem */
@@ -76,7 +76,7 @@
 /* Die Fußzeile schließt ohne Lücke an die letzte Szene an */
 .xs + .site-footer { margin-top: 0; }
 
-.xs-skip { position: absolute; left: 20px; top: -80px; z-index: 300; padding: 10px 16px; border-radius: 999px; background: #ECEAE4; color: #0A1018; font: 500 14px/1 "IBM Plex Sans", sans-serif; text-decoration: none; }
+.xs-skip { position: absolute; left: 20px; top: -80px; z-index: 300; padding: 10px 16px; border-radius: 999px; background: #ECEAE4; color: #0B0B0A; font: 500 14px/1 "IBM Plex Sans", sans-serif; text-decoration: none; }
 .xs-skip:focus { top: 12px; }
 
 /* ---------- 3 Bausteine ---------- */
@@ -99,7 +99,7 @@
   background: var(--grad); filter: blur(1.5px); opacity: .9; transform: scaleX(.55);
   transition: transform .5s var(--ease);
 }
-.xs-pill:hover { background: #fff; }
+.xs-pill:hover { background: #EDE8DD; }
 .xs-pill:hover::after, .xs-pill:focus-visible::after { transform: scaleX(1.25); }
 .xs-pill:focus-visible { border-radius: 999px; }
 .xs-pill i { font-style: normal; display: inline-block; transition: transform .4s var(--ease); }
@@ -166,7 +166,7 @@
 .xs-switch__track::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--grad); opacity: 0; transition: opacity .3s; }
 .xs-switch__track::after { content: ""; position: absolute; left: 4px; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--t-2); transition: transform .5s var(--spring), background .25s; }
 .xs-switch[aria-checked="true"] .xs-switch__track::before { opacity: 1; }
-.xs-switch[aria-checked="true"] .xs-switch__track::after { transform: translateX(20px); background: #fff; }
+.xs-switch[aria-checked="true"] .xs-switch__track::after { transform: translateX(20px); background: #EDE8DD; }
 
 /* Schieberegler: eine Haarlinie, der gefüllte Teil in Logo-Farben, Griff als Ring */
 .xs-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
@@ -215,7 +215,7 @@
 @media (max-width: 900px) {
   .xs-cmp__jump {
     position: sticky; top: var(--top); z-index: 4; display: flex; gap: 6px; margin: 0 calc(-1 * var(--pad)); padding: 10px var(--pad);
-    overflow-x: auto; scrollbar-width: none; background: rgba(15, 22, 32, .94); box-shadow: 0 1px 0 var(--line-2);
+    overflow-x: auto; scrollbar-width: none; background: rgba(18, 18, 17, .94); box-shadow: 0 1px 0 var(--line-2);
   }
   .xs-cmp__jump::-webkit-scrollbar { display: none; }
   .xs-cmp__jump button { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t-2); font: 500 .86rem/1 var(--f-text); transition: background .25s, color .25s; }

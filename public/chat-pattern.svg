@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="280" height="280" viewBox="0 0 280 280">
   <!-- Chat-Hintergrund: kleine Xyntal-Doodles, nahtlos kachelbar -->
   <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <g stroke="#FFFFFF" stroke-opacity=".07">
+    <g stroke="#EDE8DD" stroke-opacity=".07">
       <!-- Rakete -->
       <g transform="translate(22 18) rotate(-20 12 14)"><path d="M12 2c5 3 7 9 5 16h-10C5 11 7 5 12 2z"/><circle cx="12" cy="10" r="2.2"/><path d="M7 15l-3 4 4-1M17 15l3 4-4-1M10 21l2 4 2-4"/></g>
       <!-- Sprechblase -->

@@ -103,8 +103,8 @@
   // Linie B: lila → blau (liegt oben).  Linie A: blau → cyan (hat die Lücke, wo B kreuzt).
   var CURVE_B = [[140, 372], [212, 212], [372, 140]];
   var CURVE_A = [[140, 140], [300, 212], [372, 372]];
-  // Farben „Tinte & Signal“: Linie B Signalorange (#E8441A → #FF7A47), Linie A Weiß → Papier (#FFFFFF → #EDE8DD)
-  var OR1 = [0.91, 0.27, 0.10], OR2 = [1.0, 0.48, 0.28], PA = [1.0, 1.0, 1.0], SB = [0.93, 0.91, 0.87];
+  // Farben „Tinte & Signal“: Linie B Türkis (#5FB3A9 → #8CCFC6), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
+  var OR1 = [0.37, 0.70, 0.66], OR2 = [0.55, 0.81, 0.78], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
 
   function bez(c, t) {
     var u = 1 - t;
@@ -228,7 +228,7 @@
       var k = 1 + spread * (0.25 + rnd * 2.2);
       var s = meta[m] * (1 + e * 1.6) * 0.95;
       ctx.globalAlpha = Math.min(1, dim * (0.5 + 0.6 * rnd) * (1 + e));
-      ctx.fillStyle = e > 0.45 ? '#fff' : css[i];
+      ctx.fillStyle = e > 0.45 ? '#EDE8DD' : css[i];
       ctx.fillRect(cx + (pos[j] - cx) * k - s / 2, cy + (pos[j + 1] - cy) * k - s / 2, s, s);
     }
     ctx.globalAlpha = 1;

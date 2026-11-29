@@ -28,7 +28,7 @@
   let confirmPII = null, confirmClear = false, editId = null, fbOpen = null, att = null, attErr = "", listening = null, speakingId = null;
 
   const css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = "/site-chat.css?v=10";
+  css.rel = "stylesheet"; css.href = "/site-chat.css?v=18";
   document.head.append(css);
 
   const root = document.createElement("div");
@@ -149,7 +149,7 @@
   const loadScript = (src) => new Promise((ok, fail) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = fail; document.head.append(el); });
   const loadLibs = () => (libs ||= (async () => {
     if (!window.THREE) await loadScript("/vendor/three.min.js?v=2");
-    if (!window.XyntalCore) await loadScript("/xyntal-core.js?v=2");
+    if (!window.XyntalCore) await loadScript("/xyntal-core.js?v=9");
   })().catch((e) => { libs = null; throw e; }));
   const coreState = () => { const st = busy ? "think" : speakTimer ? "speak" : "idle"; for (const c of Object.values(cores)) c && c.setState(st); };
   const isOpen = () => !$(".sc-panel")?.hidden;
