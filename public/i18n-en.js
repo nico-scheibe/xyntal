@@ -4121,6 +4121,13 @@ window.XYNTAL_EN = {
   "Was kann die App außer Matching?": "What can the app do besides matching?",
   "Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen.": "Everything that comes after the match: workspaces with projects, tasks and milestones, private and team messages, files, calendar, focus timer, AI Center and automations.",
   "Mehr dazu oben": "More on that above",
+  // Admin → Karten: Status in der Mitgliederliste (pages/admin-card-list.js, pages/admin.js)
+  "In der Mitgliederliste": "In the member list",
+  "Nicht in der Mitgliederliste": "Not in the member list",
+  "Kein Konto verknüpft": "No account linked",
+  "Profil abgelehnt": "Profile rejected",
+  "Altersnachweis fehlt (kein Geburtsdatum oder unter 16)": "Proof of age missing (no date of birth or under 16)",
+  "Grund nicht eindeutig (kein Wunsch-Link oder Altersnachweis fehlt)": "Reason unclear (no desired link or proof of age missing)",
 };
 
 // Texte mit eingesetzten Werten (Zahlen, Namen). Gruppen werden selbst wieder übersetzt.
@@ -4152,6 +4159,7 @@ window.XYNTAL_EN = {
     [/^(\d+) Bewerbung$/, (_, n) => `${n} application`],
     [/^(\d+) Bewerbungen$/, (_, n) => `${n} applications`],
     [/^Kommentare \((\d+)\)$/, (_, n) => `Comments (${n})`],
+    [/^Nicht in der Mitgliederliste \((\d+)\)$/, (_, n) => `Not in the member list (${n})`],
     [/^(.+) · (\d+) neu$/, (_, a, n) => `${a} · ${n} new`],
     [/^(\d+)–(\d+) Std\.$/, (_, a, b) => `${a}–${b} hrs`],
     [/^Bewerbungen ansehen \((\d+)\)$/, (_, n) => `View applications (${n})`],

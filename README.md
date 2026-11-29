@@ -380,4 +380,5 @@ steht in der App unter Admin → Gutscheine. Eingelöst wird auf `/tarif` („Gu
 unter Einstellungen → Tarif. Test: `node tests/admin-vouchers.cjs`.
 
 UI-Logik prüfen: `node tests/admin-ui.cjs` (Beispieldaten, keine Live-Datenbank).
+Karten → „Nicht in der Mitgliederliste“ samt Grund (`public/pages/admin-card-list.js`, gemessen an `get_member_cards()`): `node tests/admin-card-reason.cjs`.
 Öffentlicher Testablauf und Feedback: `/beta#testen`.
