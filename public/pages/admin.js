@@ -53,6 +53,10 @@ async function load() {
       sb.from("waitlist_referrers").select("*").then(unwrap),
       sb.from("waitlist_referrals").select("*").order("created_at", { ascending: false }).then(unwrap),
     ]).then(([referrers, referrals]) => ({ referrers, referrals })).catch((err) => ({ error: err.message }));
+    // Mitgliederliste: welche Konten get_member_cards() wirklich liefert. Schlägt der Aufruf fehl,
+    // bleibt listedIds null – dann zeigt der Karten-Reiter keinen Status und sonst ändert sich nichts.
+    const listedIds = await sb.rpc("get_member_cards").then(unwrap)
+      .then((rows) => (window.XyntalAdminCardList ? window.XyntalAdminCardList.listedIdsFrom(rows) : null)).catch(() => null);
     const verifiedById = new Map(verifiedProfiles.map((profile) => [profile.id, profile.is_verified === true]));
     const betaTesterById = new Map(verifiedProfiles.map((profile) => [profile.id, profile.is_beta_tester === true]));
     const banById = new Map(verifiedProfiles.map((profile) => [profile.id, profile]));
@@ -64,7 +68,7 @@ async function load() {
       member.banned_until = ban.banned_until || null;
       member.banned = ban.banned === true && (!member.banned_until || new Date(member.banned_until) > new Date());
     });
-    data = { members, signups, newsletter, beta, cards, invites };
+    data = { members, signups, newsletter, beta, cards, invites, listedIds };
     lastData = data;
   } catch (err) {
     document.querySelector('[data-panel="cards"]').innerHTML = `<p class="empty">${esc(err.message)}</p>`;
@@ -142,6 +146,15 @@ adminView.addEventListener('input',e=>{if(e.target.matches('[data-panel-search]'
 // Karten der Mitglieder – zum Ansehen und Vorstellen. Einen Bearbeitungs-Stand gibt es nicht mehr:
 // wer neu dazukommt, zeigt „Aufgaben & Überblick“ als Info. Wunsch-Links gehen auch unter „Nutzer“.
 let cardFilter = "";
+// Filter „Nicht in der Mitgliederliste“: eigener Wert, den es als Bereich nicht gibt
+const CARD_UNLISTED = "::nicht-in-mitgliederliste::";
+// Status je Karte aus admin-card-list.js; null, solange die Mitgliederliste nicht geladen werden konnte
+function cardListInfo() {
+  const api = window.XyntalAdminCardList, ids = lastData && lastData.listedIds;
+  if (!api || !ids) return null;
+  const memberById = new Map(((lastData && lastData.members) || []).map((m) => [m.id, m]));
+  return (card) => { const code = api.cardListReason(card, ids, memberById); return { listed: code === null, code, label: api.reasonLabel(code) }; };
+}
 const cardSel = new Set();
 const HANDLE_RE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
 const mailto = (to, subject, body, bcc) => `mailto:${to.map(encodeURIComponent).join(",")}?${new URLSearchParams({ ...(bcc ? { bcc: bcc.join(",") } : {}), subject, body }).toString().replace(/\+/g, "%20")}`;
@@ -185,7 +198,10 @@ function renderCardsList(cards) {
   for (const id of [...cardSel]) if (!cards.some((c) => String(c.id) === id)) cardSel.delete(id);
   document.getElementById("c-cards").textContent = cards.length ? String(cards.length) : "";
   const roles = [...new Set(cards.map((c) => c.role))];
-  const shown = cards.filter((c) => !cardFilter || c.role === cardFilter || c.looking === cardFilter);
+  const listInfo = cardListInfo();
+  if (!listInfo && cardFilter === CARD_UNLISTED) cardFilter = "";
+  const unlisted = listInfo ? cards.filter((c) => !listInfo(c).listed) : [];
+  const shown = cardFilter === CARD_UNLISTED ? unlisted : cards.filter((c) => !cardFilter || c.role === cardFilter || c.looking === cardFilter);
   const count = (k) => cards.filter((c) => c.role === k).length;
   panel.innerHTML = `
     <div class="panel-heading"><div><p class="admin-kicker">LEUTE ZUSAMMENBRINGEN</p><h2>Karten</h2>
@@ -195,6 +211,7 @@ function renderCardsList(cards) {
         ${roles.map((r) => `<button data-cfilter="${esc(r)}" aria-pressed="${cardFilter === r}">${esc(r)} (${count(r)})</button>`).join("")}
         <button data-cfilter="ein Team für meine Idee" aria-pressed="${cardFilter === "ein Team für meine Idee"}">Haben eine Idee</button>
         <button data-cfilter="ein Projekt zum Mitbauen" aria-pressed="${cardFilter === "ein Projekt zum Mitbauen"}">Wollen mitbauen</button>
+        ${listInfo ? `<button data-cfilter="${esc(CARD_UNLISTED)}" aria-pressed="${cardFilter === CARD_UNLISTED}">Nicht in der Mitgliederliste (${unlisted.length})</button>` : ""}
       </div>
       <div class="bulk-bar" data-bulk-bar>
         <span data-bulk-count>${cardSel.size} ausgewählt</span>
@@ -209,10 +226,13 @@ function renderCardsList(cards) {
       <thead><tr><th><input type="checkbox" data-sel-all aria-label="Alle sichtbaren auswählen"></th><th>Person</th><th>Skills & Satz</th><th>Sucht</th><th>Notiz</th><th>Aktionen</th></tr></thead>
       <tbody>${shown.map((c) => {
         const sug = suggestionsFor(c, cards);
+        const li = listInfo ? listInfo(c) : null;
+        const listLine = !li ? "" : li.listed ? `<small>In der Mitgliederliste</small><br>`
+          : `<span class="xa-pill xa-pill-warn">Nicht in der Mitgliederliste</span> <small>${esc(li.label)}</small><br>`;
         return `
         <tr data-card-row="${c.id}">
           <td><input type="checkbox" data-sel="${c.id}" ${cardSel.has(String(c.id)) ? "checked" : ""} aria-label="${esc(c.name)} auswählen"></td>
-          <td><b>${esc(c.name)}</b>${c.handle ? ` <small>· <a class="text-link" href="/${esc(c.handle)}" target="_blank" rel="noopener">xyntal.com/${esc(c.handle)}</a>${c.is_public ? " · öffentlich" : ""}</small>` : ""}<br><small>${esc(c.role)}${c.level ? ` · ${esc(c.level)}` : ""} · ${c.hours} Std./Woche</small><br>${c.city || c.mode ? `<small>${esc([c.city, c.mode].filter(Boolean).join(" · "))}</small><br>` : ""}${/^https?:\/\//.test(c.link || "") ? `<small><a class="text-link" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a></small><br>` : ""}<small><a class="text-link" href="mailto:${esc(c.email)}">${esc(c.email)}</a></small><br><small>${fmt(c.created_at)}${c.lang === "en" ? " · EN" : ""}</small></td>
+          <td><b>${esc(c.name)}</b>${c.handle ? ` <small>· <a class="text-link" href="/${esc(c.handle)}" target="_blank" rel="noopener">xyntal.com/${esc(c.handle)}</a>${c.is_public ? " · öffentlich" : ""}</small>` : ""}<br>${listLine}<small>${esc(c.role)}${c.level ? ` · ${esc(c.level)}` : ""} · ${c.hours} Std./Woche</small><br>${c.city || c.mode ? `<small>${esc([c.city, c.mode].filter(Boolean).join(" · "))}</small><br>` : ""}${/^https?:\/\//.test(c.link || "") ? `<small><a class="text-link" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a></small><br>` : ""}<small><a class="text-link" href="mailto:${esc(c.email)}">${esc(c.email)}</a></small><br><small>${fmt(c.created_at)}${c.lang === "en" ? " · EN" : ""}</small></td>
           <td>${(c.skills || []).map((x) => `<span class="skill-tag">${esc(x)}</span>`).join(" ")}${c.pitch ? `<p class="beta-why-text">${esc(c.pitch)}</p>` : ""}</td>
           <td><small>${esc(c.looking)}</small></td>
           <td><textarea class="card-note" data-note="${c.id}" rows="2" maxlength="500" placeholder="Notiz, z. B. passt zu …">${esc(c.note || "")}</textarea></td>
@@ -492,8 +512,11 @@ adminView.addEventListener("click", (e) => {
   if (!link || !lastData) return;
   e.preventDefault();
   if (link.dataset.csv === "cards") {
-    downloadCsv("xyntal-karten.csv", ["Name", "Wunsch-Link", "Öffentlich", "E-Mail", "Bereich", "Erfahrung", "Skills", "Std./Woche", "Stadt", "Arbeitsweise", "Sucht", "Satz", "Link", "Notiz", "Sprache", "Eingegangen"],
-      lastData.cards.map((c) => [c.name, c.handle ? `xyntal.com/${c.handle}` : "", c.is_public ? "ja" : "nein", c.email, c.role, c.level || "", (c.skills || []).join(", "), c.hours, c.city || "", c.mode || "", c.looking, c.pitch, c.link || "", c.note, c.lang, fmt(c.created_at)]));
+    // Ohne geladene Mitgliederliste bleiben beide Spalten leer statt ein falsches „nein“ zu behaupten
+    const listInfo = cardListInfo();
+    const listCols = (c) => { if (!listInfo) return ["", ""]; const li = listInfo(c); return [li.listed ? "ja" : "nein", li.label]; };
+    downloadCsv("xyntal-karten.csv", ["Name", "Wunsch-Link", "Öffentlich", "In Mitgliederliste", "Grund", "E-Mail", "Bereich", "Erfahrung", "Skills", "Std./Woche", "Stadt", "Arbeitsweise", "Sucht", "Satz", "Link", "Notiz", "Sprache", "Eingegangen"],
+      lastData.cards.map((c) => [c.name, c.handle ? `xyntal.com/${c.handle}` : "", c.is_public ? "ja" : "nein", ...listCols(c), c.email, c.role, c.level || "", (c.skills || []).join(", "), c.hours, c.city || "", c.mode || "", c.looking, c.pitch, c.link || "", c.note, c.lang, fmt(c.created_at)]));
   } else if (link.dataset.csv === "signups") {
     downloadCsv("xyntal-anmeldungen.csv", ["Name", "E-Mail", "Projekt", "Angemeldet"],
       lastData.signups.map((s) => [s.name, s.email, s.project, fmt(s.created_at)]));
