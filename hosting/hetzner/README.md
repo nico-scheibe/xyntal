@@ -216,6 +216,49 @@ Migration `20261127120000_unbestaetigte_konten.sql`). Ergebnis: `journalctl -t x
 Der Login-Mail-Hook geht über `https://db.xyntal.de/functions/v1/send-auth-email`, weil GoTrue für Hooks
 nur https annimmt; die Funktion prüft jede Anfrage per Signatur.
 
+### Bot-Schutz bei der Registrierung (Turnstile)
+
+Neue Konten per E-Mail prüft der Auth-Hook „before user created“ über die Edge Function
+`check-signup-captcha` gegen Cloudflare Turnstile. Login und Passwort-Reset sind nicht betroffen.
+Standard ist aus.
+
+**ACHTUNG – erst einschalten, wenn die Mac/iOS-App angepasst ist.** Die App (Repo
+`nico-scheibe/xyntal-mac`, `SupabaseBackend+Domain.swift:30`) ruft `signUp` ohne Token auf. Mit
+aktivem Hook kann sich dort niemand mehr per E-Mail registrieren.
+
+Einschalten in dieser Reihenfolge:
+
+1. Migration `supabase/migrations/20261130120000_signup_captcha_token.sql` ausführen.
+2. Auf `xyntal-db` `install.sh` erneut ausführen: kopiert die Function und erzeugt
+   `BEFORE_USER_CREATED_HOOK_SECRET` (Schlüssel bleiben).
+3. Der Site Key steht schon in `public/config.js` (`turnstileSiteKey`, Widget „Xyntal Registrierung“,
+   Hostnamen xyntal.com und xyntal.de). Prüfen, dass er live ist: Im Formular „Konto anlegen“ auf
+   xyntal.com lädt das Widget (Netzwerk-Tab: `challenges.cloudflare.com`), die Registrierung klappt weiter.
+4. `TURNSTILE_SECRET_KEY` in `/opt/xyntal/supabase/.env` setzen (optional
+   `TURNSTILE_HOSTNAMES=xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de`).
+5. `BEFORE_USER_CREATED_HOOK_ENABLED=true` in dieselbe `.env`.
+6. Stack neu starten: `cd /opt/xyntal/supabase && docker compose up -d`.
+7. Test: Registrierung im Browser klappt. Ein Aufruf ohne Token wird abgelehnt (Meldung enthält `captcha_failed`):
+   `curl -s https://db.xyntal.de/auth/v1/signup -H "apikey: <anon key>" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"Test12345!"}'`
+
+Solange der Hook aus ist, schickt die Website das Token mit, der Server ignoriert es (die Migration
+aus Schritt 1 entfernt es vor dem Speichern). Lädt das Widget bei jemandem nicht, schickt die Website
+die Registrierung ohne Token; bei aktivem Hook wird sie dann abgelehnt. Ausschalten:
+`BEFORE_USER_CREATED_HOOK_ENABLED=false` und Stack neu starten.
+
+Was bei aktivem Hook außerdem gilt:
+
+- **Admins** legen Konten im Studio über „Create new user“ an; dieser Weg ruft den Hook nicht auf.
+  **Einladungen („Invite user“) gehen bei aktivem Hook nicht:** GoTrue fragt den Hook, bevor die
+  Einladung vermerkt ist, und sie hat kein Token.
+- **Anmeldung über Google, Apple, LinkedIn oder Discord:** Neue Konten gehen ohne Token durch.
+  Fällt die Function aus (nicht erreichbar, Fehler, länger als 5 s), scheitern aber auch diese
+  Neukonten, weil GoTrue ohne Antwort des Hooks kein Konto anlegt. Bestehende Konten melden sich
+  weiter an. Jeder andere Anbieter wird abgelehnt, bis er in `decide.mjs` eingetragen ist.
+- **SMS-Registrierung** ist aus (`ENABLE_PHONE_SIGNUP=false`). Würde sie eingeschaltet, lehnt der
+  Hook sie ebenfalls ab, solange die Website dafür kein Token mitschickt.
+- **Neue Konten per E-Mail-Link/Code** (`signInWithOtp` für eine unbekannte Adresse) werden abgelehnt.
+
 ## Alltag
 
 | Was | Befehl |

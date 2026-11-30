@@ -7,6 +7,8 @@
 #   nicht auf der Server-Platte.
 # • Login-Mails verschickt die Edge Function send-auth-email über Brevo (Auth-Hook),
 #   wie im bisherigen Supabase-Projekt.
+# • Neue Konten prüft auf Wunsch die Edge Function check-signup-captcha gegen Cloudflare
+#   Turnstile (Auth-Hook „before user created“). Ohne Schlüssel in .env ist das aus.
 services:
   api-gw:
     ports: !override
@@ -40,6 +42,14 @@ services:
       # Adresse; die Funktion prüft jede Anfrage per Signatur (SEND_EMAIL_HOOK_SECRET).
       GOTRUE_HOOK_SEND_EMAIL_URI: "${SUPABASE_PUBLIC_URL}/functions/v1/send-auth-email"
       GOTRUE_HOOK_SEND_EMAIL_SECRETS: ${SEND_EMAIL_HOOK_SECRET}
+      # Bot-Schutz nur für die Konto-Anlage: Vor jedem neuen Konto fragt GoTrue die Edge Function
+      # check-signup-captcha (Cloudflare Turnstile). Das eingebaute Captcha (GOTRUE_SECURITY_CAPTCHA_*)
+      # bleibt bewusst aus: Es prüft auch Passwort-Login und E-Mail-Link, und die Desktop-App ruft
+      # beide ohne Token auf. Standard ist aus; einschalten in .env (siehe install.sh, das auch
+      # BEFORE_USER_CREATED_HOOK_SECRET erzeugt).
+      GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: ${BEFORE_USER_CREATED_HOOK_ENABLED:-false}
+      GOTRUE_HOOK_BEFORE_USER_CREATED_URI: "${SUPABASE_PUBLIC_URL}/functions/v1/check-signup-captcha"
+      GOTRUE_HOOK_BEFORE_USER_CREATED_SECRETS: ${BEFORE_USER_CREATED_HOOK_SECRET:-}
       # Im Profil lässt sich Discord nachträglich verknüpfen (Xchange-Rollen nach Tarif).
       GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: "true"
       # Login-Anbieter: in .env eintragen (GOOGLE_*, LINKEDIN_*, APPLE_*, DISCORD_*), siehe README.
@@ -65,3 +75,8 @@ services:
       BREVO_API_KEY: ${BREVO_API_KEY}
       BREVO_SIGNUP_TEMPLATE_ID: ${BREVO_SIGNUP_TEMPLATE_ID:-5}
       SEND_EMAIL_HOOK_SECRET: ${SEND_EMAIL_HOOK_SECRET}
+      # check-signup-captcha: Ohne TURNSTILE_SECRET_KEY lässt die Funktion jede Konto-Anlage durch.
+      # TURNSTILE_HOSTNAMES (kommagetrennt: xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de): leer = Hostname nicht prüfen.
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      TURNSTILE_HOSTNAMES: ${TURNSTILE_HOSTNAMES:-}
+      BEFORE_USER_CREATED_HOOK_SECRET: ${BEFORE_USER_CREATED_HOOK_SECRET:-}
