@@ -132,6 +132,14 @@
 .pw-meter[data-level="3"] .pw-label { color: var(--accent); }
 .pw-meter[data-level="4"] .pw-label { color: #3CCF8E; }
 .waitlist-hp { position: absolute; left: -9999px; }
+/* Bot-Schutz (Cloudflare Turnstile) über „Konto anlegen“. Meist unsichtbar: Solange Cloudflare nichts
+   zeigt, ist das Feld leer und der Button rückt um den Formular-Abstand (16px) hoch, damit keine Lücke
+   entsteht. Platz bekommt das Feld erst bei einer Rückfrage (.is-open, setzt pages/login.js).
+   Das Widget füllt die Breite, mindestens 300px; auf schmaleren Geräten rendert login.js „compact“. */
+.auth-captcha { display: flex; justify-content: center; min-width: 0; }
+.auth-captcha.is-open { min-height: 65px; }
+.auth-panel .auth-captcha:not(.is-open):not([hidden]) + .btn.auth-submit { margin-top: -12px; }
+.auth-captcha[hidden] { display: none; }
 
 /* Nach dem Anlegen: E-Mail bestätigen */
 .auth-confirm { display: grid; gap: 10px; justify-items: center; padding: 8px 0; text-align: center; outline: none; }

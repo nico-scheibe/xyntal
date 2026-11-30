@@ -137,6 +137,123 @@ document.querySelectorAll("[data-eye]").forEach((eye) => {
   });
 });
 
+/* ---------- Bot-Schutz bei „Konto anlegen“ (Cloudflare Turnstile) ----------
+   Nur mit turnstileSiteKey in config.js. Ohne Schlüssel wird nichts geladen und nichts mitgeschickt.
+   Geprüft wird das Token im Server (Auth-Hook, supabase/functions/check-signup-captcha).
+   Login, „Passwort vergessen?“ und die Anbieter-Buttons laufen ohne. */
+const TURNSTILE_KEY = String((window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.turnstileSiteKey) || "").trim();
+const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const CAPTCHA_WAIT = "Einen Moment, wir prüfen kurz, dass du kein Bot bist …";
+const CAPTCHA_CONFIRM = "Bitte bestätige kurz, dass du kein Bot bist.";
+const CAPTCHA_FAILED = "Die Sicherheitsprüfung hat nicht geklappt. Bitte versuch es noch einmal.";
+const CAPTCHA_TIMEOUT_MS = 10000;
+// interactive: Cloudflare zeigt gerade eine Rückfrage (Checkbox). onInteractive: meldet das dem wartenden Absenden.
+const captcha = { box: document.getElementById("signup-captcha"), loading: null, widget: null, token: "", waiter: null, interactive: false, onInteractive: null };
+// Wartet jemand auf das Token (Absenden läuft)? Dann jetzt Bescheid geben: Token oder "" bei Fehler
+function captchaSettle(token) {
+  captcha.token = token;
+  const waiter = captcha.waiter;
+  captcha.waiter = null;
+  if (waiter) waiter(token);
+}
+// Skript von Cloudflare einmal laden; nach einem Fehler versucht es der nächste Aufruf erneut
+function captchaScript() {
+  if (!captcha.loading) {
+    captcha.loading = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = TURNSTILE_SRC;
+      s.async = true;
+      s.onload = () => (window.turnstile ? resolve() : reject(new Error("turnstile")));
+      s.onerror = () => { s.remove(); reject(new Error("turnstile")); };
+      document.head.append(s);
+    }).catch((err) => { captcha.loading = null; throw err; });
+  }
+  return captcha.loading;
+}
+function captchaRender() {
+  if (captcha.widget !== null || !captcha.box) return;
+  captcha.box.hidden = false;
+  captcha.widget = window.turnstile.render(captcha.box, {
+    sitekey: TURNSTILE_KEY,
+    action: "signup",
+    // Menschen sehen in der Regel nichts; nur bei einer Rückfrage erscheint das Feld
+    appearance: "interaction-only",
+    theme: "dark",
+    language: document.documentElement.lang === "en" ? "en" : "de",
+    size: window.matchMedia("(max-width: 359px)").matches ? "compact" : "flexible",
+    callback: (token) => captchaSettle(token),
+    "before-interactive-callback": () => {
+      captcha.interactive = true;
+      captcha.box.classList.add("is-open");
+      if (captcha.onInteractive) captcha.onInteractive(true);
+    },
+    "after-interactive-callback": () => {
+      captcha.interactive = false;
+      if (captcha.onInteractive) captcha.onInteractive(false);
+    },
+    // Abgelaufen (Token oder Rückfrage): Wer gerade wartet, bekommt die Fehlermeldung
+    "expired-callback": () => captchaSettle(""),
+    "timeout-callback": () => captchaSettle(""),
+    "error-callback": () => { captchaSettle(""); return true; },
+  });
+}
+// Sobald „Konto anlegen“ sichtbar ist: Skript laden und Widget einsetzen (mehrfach aufrufbar)
+function captchaStart() {
+  if (!TURNSTILE_KEY || !captcha.box) return Promise.resolve();
+  // Erst nach i18n.js (defer), damit die Sprache der Seite feststeht
+  const ready = document.readyState === "loading"
+    ? new Promise((resolve) => document.addEventListener("DOMContentLoaded", resolve, { once: true }))
+    : Promise.resolve();
+  return ready.then(captchaScript).then(captchaRender);
+}
+// Token fürs Absenden. Ist noch keins da, kurz warten statt sofort zu scheitern.
+// Die Frist gilt nur, solange Cloudflare nichts zeigt. Bei einer Rückfrage (Checkbox) wartet das
+// Absenden ohne Frist, bis ein Token kommt, ein Fehler auftritt oder die Rückfrage abläuft.
+// Kommt kein Token (Skript blockiert, Widget-Fehler, Frist oder Rückfrage abgelaufen), liefert die
+// Funktion "" und die Registrierung läuft ohne Token weiter: Dann entscheidet der Server. Ist der
+// Hook dort an, lehnt er ab (captcha_failed); ist er aus, sperrt ein gestörtes Widget niemanden aus.
+async function captchaToken(statusEl) {
+  if (!TURNSTILE_KEY) return "";
+  if (captcha.token) return captcha.token;
+  const token = await new Promise((resolve) => {
+    let timer = null;
+    const arm = (interactive) => {
+      clearTimeout(timer);
+      setStatus(statusEl, interactive ? CAPTCHA_CONFIRM : CAPTCHA_WAIT);
+      timer = interactive ? null : setTimeout(() => captchaSettle(""), CAPTCHA_TIMEOUT_MS);
+    };
+    captcha.waiter = (t) => { clearTimeout(timer); captcha.onInteractive = null; resolve(t); };
+    captcha.onInteractive = arm;
+    arm(captcha.interactive);
+    // Skript blockiert oder Widget lässt sich nicht einsetzen: nicht die ganze Zeit warten
+    captchaStart().catch(() => captchaSettle(""));
+  });
+  setStatus(statusEl, "Einen Moment …");
+  return token;
+}
+// Ein Token gilt nur einmal: nach jedem Versuch ein neues holen.
+// Gibt es noch kein Widget (Skript ließ sich nicht laden), wird das Laden erneut versucht.
+function captchaReset() {
+  captcha.token = "";
+  captcha.interactive = false;
+  if (captcha.widget === null || !window.turnstile) {
+    captchaStart().catch(() => { /* beim nächsten Absenden entscheidet wieder der Server */ });
+    return;
+  }
+  captcha.box.classList.remove("is-open");
+  try { window.turnstile.reset(captcha.widget); } catch { /* beim nächsten Absenden zeigt sich der Fehler */ }
+}
+// Sprache gewechselt: Widget in der neuen Sprache neu einsetzen
+document.addEventListener("xyntal:lang", () => {
+  if (captcha.widget === null || !window.turnstile) return;
+  try { window.turnstile.remove(captcha.widget); } catch { /* egal */ }
+  captcha.widget = null;
+  captcha.token = "";
+  captcha.interactive = false;
+  captcha.box.classList.remove("is-open");
+  try { captchaRender(); } catch { /* ohne Widget geht das Absenden ohne Token raus, der Server entscheidet */ }
+});
+
 /* ---------- Einloggen | Konto anlegen ---------- */
 const signupForm = document.getElementById("signup"), signupStatus = document.getElementById("signup-status");
 const signupDone = document.getElementById("signup-done");
@@ -175,6 +292,8 @@ function setMode(next, focus = false) {
   const hash = mode === "signup" ? "#registrieren" : "";
   if (location.hash !== hash) history.replaceState(null, "", location.pathname + location.search + hash);
   if (focus) (mode === "signup" ? signupForm.elements.name : form.elements.email).focus();
+  // Bot-Schutz erst laden, wenn das Registrierungsformular wirklich gezeigt wird
+  if (mode === "signup") captchaStart().catch(() => { /* zeigt sich beim Absenden */ });
 }
 tabs.forEach((t) => t.addEventListener("click", () => setMode(t.dataset.mode, true)));
 document.querySelector(".auth-switch").addEventListener("keydown", (e) => {
@@ -253,13 +372,25 @@ signupForm.addEventListener("submit", (e) => {
       signupForm.elements[first].focus();
       throw new Error(fieldErrors[first]);
     }
-    const result = unwrap(await sb.auth.signUp({
-      email: d.email.trim(), password: d.password,
-      options: {
-        data: { ...profileFrom({ name: d.name.trim() }), birthdate: d.birthdate },
-        emailRedirectTo: new URL(NEXT, location.href).href,
-      },
-    }));
+    // Bot-Schutz: nur mit turnstileSiteKey; sonst bleibt captchaData leer und nichts wird mitgeschickt.
+    // Auch ohne Token (Widget gestört) geht die Registrierung raus, der Auth-Hook entscheidet.
+    const turnstileToken = await captchaToken(signupStatus);
+    const captchaData = turnstileToken ? { turnstile_token: turnstileToken } : {};
+    let response;
+    try {
+      response = await sb.auth.signUp({
+        email: d.email.trim(), password: d.password,
+        options: {
+          data: { ...profileFrom({ name: d.name.trim() }), birthdate: d.birthdate, ...captchaData },
+          emailRedirectTo: new URL(NEXT, location.href).href,
+        },
+      });
+    } finally {
+      captchaReset();
+    }
+    // Ablehnung durch den Auth-Hook: am festen Marker erkennen, nicht am HTTP-Status
+    if (response.error && /captcha_failed/i.test(String(response.error.message || ""))) throw new Error(CAPTCHA_FAILED);
+    const result = unwrap(response);
     // Supabase meldet bei schon vorhandener E-Mail keinen Fehler, sondern ein Konto ohne Identitäten
     if (result.user && result.user.identities && result.user.identities.length === 0) {
       throw new Error("Mit dieser E-Mail gibt es schon ein Konto. Logg dich ein oder setz dein Passwort zurück.");

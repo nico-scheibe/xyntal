@@ -8,8 +8,8 @@
 #      /opt/xyntal/supabase (setup.sh von Supabase erzeugt alle Passwörter und Schlüssel).
 #   2. Adressen, Mail-Versand, Dateien im Hetzner-Bucket und Xyntals Anpassungen
 #      (docker-compose.xyntal.yml) eintragen.
-#   3. Die Edge Function send-auth-email aus diesem Repo übernehmen und den täglichen
-#      Aufräum-Job für unbestätigte Konten nach /etc/cron.d legen.
+#   3. Die Edge Functions send-auth-email und check-signup-captcha aus diesem Repo
+#      übernehmen und den täglichen Aufräum-Job für unbestätigte Konten nach /etc/cron.d legen.
 #   4. Supabase starten. Daten zieht danach migrate.sh um.
 #
 # Läuft das Skript ein zweites Mal, bleibt eine vorhandene Einrichtung samt
@@ -87,6 +87,18 @@ put SMTP_SENDER_NAME "Xyntal"
 if [ -z "$(get .env SEND_EMAIL_HOOK_SECRET)" ]; then
     put SEND_EMAIL_HOOK_SECRET "v1,whsec_$(openssl rand -base64 32)"
 fi
+# Bot-Schutz der Konto-Anlage (Cloudflare Turnstile, Edge Function check-signup-captcha): Standard aus.
+# Das Geheimnis für den Hook „before user created“ entsteht hier wie beim Mail-Hook: einmal erzeugen,
+# danach behalten. Es gilt nur zwischen GoTrue und der eigenen Edge Function, es ist kein Cloudflare-Schlüssel.
+if [ -z "$(get .env BEFORE_USER_CREATED_HOOK_SECRET)" ]; then
+    put BEFORE_USER_CREATED_HOOK_SECRET "v1,whsec_$(openssl rand -base64 32)"
+fi
+# Zum Einschalten von Hand in $DIR/.env setzen, danach `docker compose up -d` in $DIR
+# (Reihenfolge: hosting/hetzner/README.md, „Bot-Schutz bei der Registrierung“):
+#   TURNSTILE_SECRET_KEY=                 # Secret Key des Turnstile-Widgets (Cloudflare-Dashboard); leer = nichts wird geprüft
+#   TURNSTILE_HOSTNAMES=                  # optional: xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de; leer = Hostname nicht prüfen
+#   BEFORE_USER_CREATED_HOOK_ENABLED=true # erst setzen, wenn TURNSTILE_SECRET_KEY steht und der Site Key live ist
+# Der Site Key (öffentlich) steht in public/config.js (turnstileSiteKey).
 
 cp "$HERE/docker-compose.xyntal.yml" ./docker-compose.xyntal.yml
 compose="$(get .env COMPOSE_FILE)"
@@ -95,10 +107,13 @@ case ":$compose:" in
     *) put COMPOSE_FILE "${compose:-docker-compose.yml}:docker-compose.xyntal.yml" ;;
 esac
 
-# 3. Edge Function für Login-Mails
+# 3. Edge Functions: Login-Mails und Bot-Schutz der Konto-Anlage
 echo "→ Edge Function send-auth-email"
 mkdir -p volumes/functions/send-auth-email
 cp "$HERE/../../../supabase/functions/send-auth-email/"* volumes/functions/send-auth-email/
+echo "→ Edge Function check-signup-captcha"
+mkdir -p volumes/functions/check-signup-captcha
+cp "$HERE/../../../supabase/functions/check-signup-captcha/"* volumes/functions/check-signup-captcha/
 
 # Täglich unbestätigte Konten aufräumen (die Funktion legt die Migration 20261127120000 an).
 install -m 644 "$HERE/xyntal-unbestaetigt.cron" /etc/cron.d/xyntal-unbestaetigt
