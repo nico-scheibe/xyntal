@@ -16,11 +16,13 @@
 
   function updateLink() {
     const d = B.get(), ok = B.validHandle(d.handle);
-    urlLabel.textContent = `xyntal.com/${ok ? d.handle : "deinname"}`;
+    // Der eingetragene Link ist Nutzertext und bleibt, wie er ist; nur das Beispiel „deinname“ wird übersetzt.
+    urlLabel.textContent = `xyntal.com/${ok ? d.handle : t("deinname")}`;
     pubHint.hidden = ok;
     view.hidden = !savedHandle;
     if (savedHandle) view.href = `/${savedHandle}`;
   }
+  document.addEventListener("xyntal:lang", updateLink);
   function markDirty() { dirty = true; saveBtn.textContent = t("Änderungen speichern"); updateLink(); }
 
   // Server-Karte → Builder
