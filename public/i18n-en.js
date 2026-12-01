@@ -829,6 +829,7 @@ window.XYNTAL_EN = {
   "In 30 Sekunden": "In 30 seconds",
   "Bau deine": "Build your",
   "Xyntal-Karte.": "Xyntal card.",
+  "Meine (vor Hauptwort)": "My", // eigener Schlüssel (data-i18n-key), z. B. „Meine Xyntal-Karte.“ – nicht der Filter „Meine“ = „Mine“
   "So sehen dich andere, wenn Xyntal startet. Speicher sie als Bild, teil sie – und sichere dir deinen Platz auf der Warteliste.": "This is how others will see you when Xyntal launches. Save it as an image, share it – and secure your spot on the waitlist.",
   "Dein Vorname": "Your first name",
   "z. B. Alex": "e.g. Alex",
