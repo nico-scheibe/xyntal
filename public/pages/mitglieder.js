@@ -5,7 +5,9 @@
     // Mit Konto (nicht abgelehnt): alle Profile sehen und anschreiben
     const viewerIsMember = !!me && me.status !== "rejected";
     // Welche Profile sichtbar sind, regelt die Datenbank (Row Level Security)
-    let members = unwrap(await sb.from("profiles").select("*").neq("status", "rejected").order("created_at", { ascending: false }));
+    // Ausdrückliche Spaltenliste: Besucher ohne Konto (anon) dürfen nur die öffentlichen Profil-Spalten lesen,
+    // select("*") scheitert dort (supabase/migrations/20261202120000_profiles_spalten_anon.sql).
+    let members = unwrap(await sb.from("profiles").select("id, name, avatar_path").neq("status", "rejected").order("created_at", { ascending: false }));
     if (!viewerIsMember) {
       document.getElementById("notice").innerHTML = `
         <div class="notice">Du siehst hier die öffentlichen Profile. Mit Konto siehst du alle und kannst sie direkt anschreiben.
@@ -20,7 +22,8 @@
     // Jede öffentliche Karte erscheint – auch wenn die Profilzeile für diesen Besucher nicht lesbar ist.
     const known = new Set(members.map((m) => m.id));
     members = [...members.filter((m) => cards.has(m.id)), ...[...cards.values()].filter((c) => !known.has(c.user_id))
-      .map((c) => ({ id: c.user_id, name: c.name, avatar_path: c.avatar_path, is_verified: c.is_verified, is_admin: c.is_admin }))];
+      .map((c) => ({ id: c.user_id, name: c.name, avatar_path: c.avatar_path }))];
+    // Badges (verifiziert, Admin, Paid) kommen aus der Karte von get_member_cards(), nicht aus der Profilzeile.
     const tile = (m) => {
       const c = cards.get(m.id);
       // Animierte Profilbilder (GIF/WebP) nur, solange das Mitglied einen Paid-Tarif hat
@@ -28,7 +31,7 @@
       const photo = okPhoto ? `data-avatar-path="${esc(m.avatar_path)}"` : "";
       const canMessage = viewerIsMember && m.id !== me.id;
       const open = c.handle ? ` data-profile-url="/${esc(c.handle)}" tabindex="0" aria-label="${esc(c.name || m.name)} – Profil öffnen"` : ` aria-label="${esc(c.name || m.name)}"`;
-      return `<div class="member-xcard xcard-host"><div class="member-xcard-link"${open} role="group">${window.XyntalCardHtml({ ...c, is_verified: m.is_verified === true, is_admin: m.is_admin === true }, { avatarAttrs: photo, messageUrl: canMessage ? `/nachrichten?an=${encodeURIComponent(m.id)}` : "" })}</div></div>`;
+      return `<div class="member-xcard xcard-host"><div class="member-xcard-link"${open} role="group">${window.XyntalCardHtml({ ...c, is_verified: c.is_verified === true, is_admin: c.is_admin === true }, { avatarAttrs: photo, messageUrl: canMessage ? `/nachrichten?an=${encodeURIComponent(m.id)}` : "" })}</div></div>`;
     };
     const ownCardHint = viewerIsMember && !cards.has(me.id)
       ? ` <a class="text-link" href="meine-karte">Richte deine Karte ein</a>, dann erscheinst du hier.`
