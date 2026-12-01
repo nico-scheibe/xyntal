@@ -7,11 +7,18 @@ const src = fs.readFileSync('public/pages/mitglieder.js', 'utf8');
 // Spalten, die anon nach der Migration lesen darf – aus der Migration selbst gelesen
 const sql = fs.readFileSync('supabase/migrations/20261202120000_profiles_spalten_anon.sql', 'utf8').replace(/--[^\n]*/g, '');
 const allowed = new Set(/grant select \(([^)]+)\)\s+on public\.profiles to anon/.exec(sql)[1].split(',').map((s) => s.trim()));
-const locked = ['is_admin', 'is_premium', 'plan', 'is_beta_tester', 'banned', 'banned_until', 'review_locked'];
-assert.equal(allowed.size, 17);
+const locked = ['is_admin', 'is_premium', 'plan', 'is_beta_tester', 'banned', 'banned_until', 'review_locked',
+  'about', 'phase', 'category', 'offer', 'seek', 'linkedin', 'instagram', 'website', 'is_public', 'is_verified', 'avatar_item'];
+assert.deepEqual([...allowed].sort(), ['avatar_path', 'banner_path', 'created_at', 'headline', 'id', 'name', 'status']);
 for (const c of locked) assert.ok(!allowed.has(c), c + ' ist für anon gesperrt');
 assert.ok(/revoke select on public\.profiles from anon;/.test(sql));
 assert.ok(!/\b(grant|revoke)\b[^;]*\bauthenticated\b/.test(sql), 'kein grant/revoke gegen authenticated');
+
+// Community (auch ohne Konto lesbar): Die Einbettungen des Autors nutzen nur freigegebene Spalten
+const embeds = [...fs.readFileSync('public/pages/community.js', 'utf8').matchAll(/profiles!\w+\(([^)]*)\)/g)].map((m) => m[1].split(',').map((s) => s.trim()));
+assert.equal(embeds.length, 4, 'vier Einbettungen in community.js');
+for (const cols of embeds) for (const c of cols) assert.ok(allowed.has(c), `community.js: Spalte ${c} ist für anon frei`);
+console.log('PASS: Migration gibt genau sieben Spalten frei; Einbettungen in community.js passen dazu');
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333', D = '44444444-4444-4444-8444-444444444444';
 // Profilzeilen, wie die Datenbank sie führt (mit internen Spalten)

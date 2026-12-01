@@ -155,7 +155,15 @@ alter table public.next_event    enable row level security;
 revoke all on public.profiles, public.newsletter, public.event_signups, public.next_event from anon, authenticated;
 
 -- Profile: lesen ja; ändern nur die eigenen Inhaltsfelder (nicht status / is_admin)
-grant select on public.profiles to anon, authenticated;
+-- anon (Besucher ohne Konto) hat nur Spaltenrechte, NIE select auf die ganze Tabelle: sonst liefert
+-- /rest/v1/profiles?select=* jedem auch is_admin und alle später ergänzten internen Spalten.
+-- Maßgeblich ist supabase/migrations/20261202120000_profiles_spalten_anon.sql; sie gibt zusätzlich
+-- avatar_path und banner_path frei (die Spalten entstehen erst in späteren Dateien) und prüft den Stand.
+-- Diese Datei NICHT allein auf eine bestehende Datenbank einspielen. Bei einem Neuaufbau die ganze Kette
+-- ausführen: 20261117140000_profiles_grants_zurueck.sql gibt anon zwischendurch wieder die ganze Tabelle,
+-- 20261202120000 nimmt das zurück.
+grant select on public.profiles to authenticated;
+grant select (id, name, headline, status, created_at) on public.profiles to anon;
 grant update (name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public)
   on public.profiles to authenticated;
 
