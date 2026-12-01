@@ -120,7 +120,8 @@
       data.skills.forEach((s, k) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "bf-chip"; b.dataset.k = k;
-        b.innerHTML = `${esc(s)}<span aria-hidden="true">×</span><span class="sr-only"> entfernen</span>`;
+        // Skill-Name ist Nutzertext und wird nie übersetzt; „entfernen“ für Screenreader schon.
+        b.innerHTML = `<span data-no-i18n>${esc(s)}</span><span aria-hidden="true">×</span><span class="sr-only"> entfernen</span>`;
         el.skills.insertBefore(b, el.skill);
       });
       el.skill.hidden = data.skills.length >= 4;
