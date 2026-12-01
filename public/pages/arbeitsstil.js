@@ -23,14 +23,23 @@
   };
   const clearDraft = () => { try { sessionStorage.removeItem(KEY); } catch { /* egal */ } };
 
+  function showError(text) {
+    box.innerHTML = `<p class="xm-status error">${esc(text)}</p>
+      <div class="xm-row"><button class="btn btn-small btn-ghost" type="button" data-retry>${esc(t("Neu laden"))}</button><a class="btn btn-small btn-ghost" href="profil#matching">${esc(t("Zurück zum Profil"))}</a></div>`;
+    box.querySelector("[data-retry]").addEventListener("click", load);
+  }
+
   async function load() {
     const me = await currentMember();
     if (!me) { location.replace("login?next=arbeitsstil"); return; }
+    try { sessionStorage.removeItem("xyntal-arbeitsstil"); } catch { /* egal */ }  // Entwurf im alten Format
     try {
       const s = await X.session();
       userId = s.userId;
       const data = await X.api("GET", "/profile/assessment");
-      blocks = data.questionnaire || [];
+      // Ohne vollständigen Fragebogen (28 Blöcke zu je vier Aussagen) gibt es nichts auszufüllen
+      if (!R.isQuestionnaire(data?.questionnaire)) { blocks = []; return showError(t("Der Test konnte gerade nicht geladen werden. Versuch es gleich noch einmal.")); }
+      blocks = data.questionnaire;
       status = data.status;
       instruction = typeof data.instruction === "string" ? data.instruction : "";
       if (answers.length !== blocks.length) answers = blocks.map(R.emptyRanks);
@@ -39,9 +48,7 @@
       if (status && !answers.some(R.hasAny)) return showResult(true);
       renderBlock();
     } catch (err) {
-      box.innerHTML = `<p class="xm-status error">${esc(err.message || t("Das hat nicht geklappt. Versuch es gleich noch einmal."))}</p>
-        <div class="xm-row"><button class="btn btn-small btn-ghost" type="button" data-retry>${esc(t("Neu laden"))}</button><a class="btn btn-small btn-ghost" href="profil#matching">${esc(t("Zurück zum Profil"))}</a></div>`;
-      box.querySelector("[data-retry]").addEventListener("click", load);
+      showError(err.message || t("Das hat nicht geklappt. Versuch es gleich noch einmal."));
     }
   }
   const canRetake = () => !status || Date.parse(status.nextAvailableAt) <= Date.now();
@@ -63,32 +70,45 @@
           <div class="xm-stmt ${ranks[i] >= 1 ? "xm-ranked" : ""}">
             <p id="stmt-${i}" data-no-i18n>${esc(text)}</p>
             <div class="xm-ranks" role="radiogroup" aria-labelledby="stmt-${i}" data-no-i18n>
-              ${[1, 2, 3, 4].map((r) => `<label class="xm-rank"><input type="radio" name="rank-${i}" value="${r}" ${ranks[i] === r ? "checked" : ""} aria-label="${esc(t("Rang"))} ${r} ${esc(t("für:"))} ${esc(text)}"><span aria-hidden="true">${r}</span></label>`).join("")}
+              ${[1, 2, 3, 4].map((r) => `<label class="xm-rank"><input type="radio" name="rank-${i}" value="${r}" ${ranks[i] === r ? "checked" : ""} ${sending ? "disabled" : ""} aria-label="${esc(t("Rang"))} ${r} ${esc(t("für:"))} ${esc(text)}"><span aria-hidden="true">${r}</span></label>`).join("")}
             </div>
           </div>`).join("")}
       </fieldset>
       <p class="xm-status" data-status role="status">${done ? "" : open.length === 4 ? esc(t("Gib jeder Aussage eine Zahl von 1 bis 4.")) : `${esc(t("Diese Zahlen fehlen noch:"))} <span data-no-i18n>${open.join(", ")}</span>`}</p>
       <div class="xm-row">
-        <button class="btn btn-small btn-ghost" type="button" data-back ${index === 0 ? "disabled" : ""}>${esc(t("Zurück"))}</button>
+        <button class="btn btn-small btn-ghost" type="button" data-back ${index === 0 || sending ? "disabled" : ""}>${esc(t("Zurück"))}</button>
         <button class="btn btn-small" type="button" data-next ${done && !sending ? "" : "disabled"}>${esc(t(sending ? "Wird gespeichert …" : last ? "Fertig" : "Weiter"))}</button>
       </div>`;
     if (focus) box.querySelector(`input[name="rank-${focus.statement}"][value="${focus.rank}"]`)?.focus({ preventScroll: true });
   }
 
-  // Ein Klick (auch per Leertaste) auf den schon gewählten Rang nimmt ihn wieder weg – dabei gibt
-  // es kein „change“, deshalb läuft die Auswahl über „click“. „change“ fängt Browser ab, die bei
-  // den Pfeiltasten keinen Klick melden; hat der Klick den Rang schon gesetzt, passiert nichts mehr.
-  function pickRank(e) {
+  // Maus und Finger: Ein Klick setzt den Rang, ein Klick auf den schon gewählten nimmt ihn wieder
+  // weg (dabei gibt es kein „change“, deshalb „click“).
+  // Tastatur: Die Pfeiltasten verschieben nur den Fokus in der Vierergruppe – sonst würde der
+  // Browser sofort Ränge setzen und dabei mit anderen Aussagen tauschen. Leertaste oder Enter
+  // setzt den Rang des fokussierten Knopfs oder nimmt ihn weg; der Fokus bleibt auf dem Knopf.
+  const rankInput = (e) => {
     const input = e.target.closest?.('input[type=radio][name^="rank-"]');
-    if (!input || sending || !box.contains(input)) return;
+    return input && box.contains(input) ? input : null;
+  };
+  function pickRank(input) {
+    if (sending) return;
     const statement = Number(input.name.slice(5)), rank = Number(input.value);
-    if (e.type === "change" && answers[index][statement] === rank) return;
     answers[index] = R.setRank(answers[index], statement, rank);
     saveDraft();
     renderBlock({ statement, rank });
   }
-  box.addEventListener("click", pickRank);
-  box.addEventListener("change", pickRank);
+  const isPickKey = (e) => e.key === " " || e.key === "Spacebar" || e.key === "Enter";
+  box.addEventListener("click", (e) => { const input = rankInput(e); if (input) pickRank(input); });
+  box.addEventListener("keydown", (e) => {
+    const input = rankInput(e);
+    if (!input || e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = R.arrowTarget(Number(input.value), e.key);
+    if (target) { e.preventDefault(); box.querySelector(`input[name="${input.name}"][value="${target}"]`)?.focus(); }
+    else if (isPickKey(e)) { e.preventDefault(); if (!e.repeat) pickRank(input); }
+  });
+  // Die Leertaste löst beim Loslassen sonst noch einen Klick aus – der Rang wäre gleich wieder weg
+  box.addEventListener("keyup", (e) => { if (rankInput(e) && isPickKey(e)) e.preventDefault(); });
   box.addEventListener("click", (e) => {
     if (e.target.closest("[data-back]") && index > 0) { index--; saveDraft(); renderBlock(); box.scrollIntoView({ block: "start" }); }
     else if (e.target.closest("[data-next]")) {
@@ -138,8 +158,8 @@
     if (!blocks.length) return;
     try {
       const data = await X.api("GET", "/profile/assessment");
-      if (Array.isArray(data.questionnaire) && data.questionnaire.length === blocks.length) blocks = data.questionnaire;
-      if (typeof data.instruction === "string") instruction = data.instruction;
+      if (R.isQuestionnaire(data?.questionnaire)) blocks = data.questionnaire;
+      if (typeof data?.instruction === "string") instruction = data.instruction;
     } catch { /* alte Texte behalten */ }
     if (box.querySelector(".xm-block")) renderBlock();
     else if (status) showResult(canRetake());

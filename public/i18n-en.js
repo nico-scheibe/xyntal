@@ -2655,6 +2655,7 @@ window.XYNTAL_EN = {
   "für:": "for:",
   "Gib jeder Aussage eine Zahl von 1 bis 4.": "Give each statement a number from 1 to 4.",
   "Diese Zahlen fehlen noch:": "These numbers are still missing:",
+  "Der Test konnte gerade nicht geladen werden. Versuch es gleich noch einmal.": "The test couldn't be loaded right now. Please try again in a moment.",
   "Zurück": "Back",
   "Fertig": "Finish",
   "Gespeichert. Dein Arbeitsstil fließt ab sofort in deine Passung ein – auf der Website und in der App.": "Saved. Your work style now feeds into your matches – on the website and in the app.",

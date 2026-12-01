@@ -5,11 +5,11 @@
 const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const win = {};
 vm.runInContext(fs.readFileSync('public/pages/arbeitsstil-rang.js', 'utf8'), vm.createContext({ window: win }));
-const { emptyRanks, setRank, missingRanks, isComplete, hasAny, isDraft, toBody } = win.XyntalArbeitsstil;
+const { BLOCK_COUNT, isQuestionnaire, arrowTarget, emptyRanks, setRank, missingRanks, isComplete, hasAny, isDraft, toBody } = win.XyntalArbeitsstil;
 const same = (a, b, msg) => assert.deepEqual([...a], b, msg); // Arrays aus dem vm-Kontext haben ein anderes Array.prototype
 
 // Dieselben Regeln wie parseAnswers auf dem App-Server
-const BLOCK_COUNT = 28;
+assert.equal(BLOCK_COUNT, 28, 'Blockzahl wie auf dem App-Server');
 function parseAnswers(body) {
   const raw = body?.answers;
   if (!Array.isArray(raw) || raw.length !== BLOCK_COUNT) return null;
@@ -96,11 +96,29 @@ assert.equal(parseAnswers(JSON.parse(JSON.stringify(toBody(oneOpen)))), null, 'e
 assert.equal(parseAnswers({ answers: Array.from({ length: BLOCK_COUNT }, () => ({ most: 0, least: 1 })) }), null, 'altes Format lehnt der Server ab');
 console.log('PASS: Body für POST /profile/assessment besteht parseAnswers');
 
+// Fragebogen vom Server: nur 28 Blöcke zu je vier Aussagen werden angezeigt
+const block = () => ({ statements: ['a', 'b', 'c', 'd'] });
+const sheet = () => Array.from({ length: BLOCK_COUNT }, block);
+assert.equal(isQuestionnaire(sheet()), true);
+assert.equal(isQuestionnaire(JSON.parse(JSON.stringify(sheet()))), true);
+for (const bad of [undefined, null, [], {}, 'x', sheet().slice(1), [...sheet(), block()]]) assert.equal(isQuestionnaire(bad), false, 'Fragebogen: ' + JSON.stringify(bad)?.slice(0, 40));
+for (const bad of [null, {}, 'abcd', ['a', 'b', 'c', 'd'], { statements: ['a', 'b', 'c'] }, { statements: ['a', 'b', 'c', 'd', 'e'] }, { statements: ['a', 'b', 'c', 4] }, { statements: ['a', 'b', 'c', ' '] }, { statements: 'abcd' }])
+  assert.equal(isQuestionnaire([...sheet().slice(1), bad]), false, 'Block: ' + JSON.stringify(bad));
+console.log('PASS: Fragebogen nur mit 28 Blöcken zu je vier Aussagen');
+
+// Pfeiltasten verschieben nur den Fokus in der Vierergruppe, alle anderen Tasten nicht
+assert.equal(arrowTarget(1, 'ArrowRight'), 2); assert.equal(arrowTarget(2, 'ArrowDown'), 3); assert.equal(arrowTarget(4, 'ArrowRight'), 1);
+assert.equal(arrowTarget(3, 'ArrowLeft'), 2); assert.equal(arrowTarget(2, 'ArrowUp'), 1); assert.equal(arrowTarget(1, 'ArrowLeft'), 4);
+for (const key of [' ', 'Enter', 'Tab', 'a', '']) assert.equal(arrowTarget(2, key), 0, 'Taste ' + key);
+assert.equal(arrowTarget(0, 'ArrowRight'), 0); assert.equal(arrowTarget(NaN, 'ArrowLeft'), 0);
+console.log('PASS: Pfeiltasten');
+
 // Seite: Logik vor arbeitsstil.js eingebunden, kein altes Format mehr, englische Texte vorhanden
 const html = fs.readFileSync('public/arbeitsstil.html', 'utf8'), page = fs.readFileSync('public/pages/arbeitsstil.js', 'utf8');
 assert.ok(html.indexOf('/pages/arbeitsstil-rang.js?v=') > 0 && html.indexOf('/pages/arbeitsstil-rang.js?v=') < html.indexOf('/pages/arbeitsstil.js?v='), 'arbeitsstil-rang.js vor arbeitsstil.js');
 assert.ok(!/\bmost\b|\bleast\b/.test(page), 'kein most/least mehr in arbeitsstil.js');
 assert.ok(page.includes('R.toBody(answers)'));
+assert.ok(!/\b28\b/.test(page.replace(/^\s*\/\/.*$/gm, '')), 'Blockzahl steht nur in arbeitsstil-rang.js');
 const i18n = { window: {} };
 vm.runInContext(fs.readFileSync('public/i18n-en.js', 'utf8'), vm.createContext(i18n));
 const dict = i18n.window.XYNTAL_EN;

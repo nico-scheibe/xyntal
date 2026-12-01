@@ -5,6 +5,7 @@
 // Reine Logik ohne DOM, vor arbeitsstil.js eingebunden. Test: node tests/arbeitsstil-rang.cjs
 (() => {
   const SIZE = 4;
+  const BLOCK_COUNT = 28; // so viele Blöcke verlangt der App-Server (server/src/profiles/routes.ts)
   const isRank = (n) => Number.isInteger(n) && n >= 1 && n <= SIZE;
   const emptyRanks = () => Array(SIZE).fill(-1);
 
@@ -37,8 +38,20 @@
   };
   const isDraft = (answers, count) => Array.isArray(answers) && answers.length === count && answers.every(isDraftBlock);
 
+  // Der Fragebogen vom Server ist nur brauchbar mit genau BLOCK_COUNT Blöcken zu je vier Aussagen
+  // (Texte, nicht leer). Alles andere könnte der Server am Ende ohnehin nicht auswerten.
+  const isQuestionnaire = (q) => Array.isArray(q) && q.length === BLOCK_COUNT && q.every((block) => block !== null && typeof block === "object"
+    && Array.isArray(block.statements) && block.statements.length === SIZE && block.statements.every((text) => typeof text === "string" && text.trim() !== ""));
+
+  // Tastatur in der Vierergruppe: Pfeil links/hoch geht einen Knopf zurück, rechts/runter einen
+  // weiter (am Rand herum). Liefert den Rang (1–4), auf dem der Fokus danach steht; 0 = keine Pfeiltaste.
+  function arrowTarget(rank, key) {
+    const step = key === "ArrowLeft" || key === "ArrowUp" ? -1 : key === "ArrowRight" || key === "ArrowDown" ? 1 : 0;
+    return step && isRank(rank) ? ((rank - 1 + step + SIZE) % SIZE) + 1 : 0;
+  }
+
   // Body für POST /profile/assessment
   const toBody = (answers) => ({ answers: answers.map((ranks) => ({ ranks: ranks.slice() })) });
 
-  window.XyntalArbeitsstil = { emptyRanks, setRank, missingRanks, isComplete, hasAny, isDraft, toBody };
+  window.XyntalArbeitsstil = { BLOCK_COUNT, isQuestionnaire, arrowTarget, emptyRanks, setRank, missingRanks, isComplete, hasAny, isDraft, toBody };
 })();
