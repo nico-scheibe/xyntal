@@ -21,7 +21,7 @@ function birthdateProblem(value) {
 
 function render(m) {
   birthdateForm.hidden = true; // wird in explainReview wieder eingeblendet, wenn das Datum fehlt
-  document.getElementById("hello").innerHTML = `Hallo, <em>${esc((m.name || "du").split(" ")[0])}.</em>`;
+  document.getElementById("hello").innerHTML = `Hallo, <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}.</em>`;
   const fresh = new URLSearchParams(location.search).has("neu");
   let notice = "";
   // Gesperrt (Bann aus dem App-Admin): Profil und Karte sind eingefroren und für andere unsichtbar
@@ -82,6 +82,9 @@ async function explainReview(fresh) {
 // Die Gruppentitel in der Seitenleiste sind keine Tabs (kein data-tab, aria-hidden).
 const tabs = [...document.querySelectorAll("[data-tab]")];
 const TABS = tabs.map((b) => b.dataset.tab);
+// Überschrift über den Reitern: in der Übersicht die Begrüßung (#hello), sonst der Name des Reiters.
+// So gibt es in jeder Ansicht genau eine sichtbare h1.
+const TAB_TITLES = { profil: "Profil & Links", karte: "Xyntal-Karte", matching: "Matching", rechnungen: "Tarif & Rechnungen", sicherheit: "Sicherheit" };
 function selectTab(name, { focus = false, push = true } = {}) {
   if (!TABS.includes(name)) name = "uebersicht";
   for (const b of tabs) {
@@ -91,6 +94,10 @@ function selectTab(name, { focus = false, push = true } = {}) {
     if (on && focus) b.focus();
   }
   for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== name;
+  const title = document.getElementById("panel-title");
+  document.querySelector("[data-head-overview]").hidden = name !== "uebersicht";
+  title.hidden = name === "uebersicht";
+  if (!title.hidden && title.textContent !== TAB_TITLES[name]) title.textContent = TAB_TITLES[name];
   if (push && location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   if (name === "karte") openCardEditor();
   if (name === "matching" && window.openMatchingTab) window.openMatchingTab();
@@ -158,15 +165,18 @@ setTimeout(async () => {
 
 // ---------- Xyntal-Karte ----------
 let cardLink = "";
+const VALID_HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
 async function renderXcard() {
   const text = document.querySelector("[data-xcard-text]"), view = document.querySelector("[data-xcard-view]"), copy = document.querySelector("[data-xcard-copy]");
   view.hidden = copy.hidden = true;
   try {
     const card = unwrap(await sb.rpc("get_my_card"));
-    pov.card = card ? { handle: card.handle || "", isPublic: !!(card.handle && card.is_public) } : null;
+    // Der Handle landet in Links: nur, was dem Muster der Wunsch-Links entspricht (wie u.js, card-builder.js)
+    const handle = VALID_HANDLE.test(card && card.handle || "") ? card.handle : "";
+    pov.card = card ? { handle, isPublic: !!(handle && card.is_public) } : null;
     renderOverview();
     if (!card) { text.textContent = "Du hast noch keine Karte. Gestalte sie unten – dann kannst du dir auch deinen Link xyntal.com/deinname sichern."; return; }
-    if (card.handle && card.is_public) {
+    if (handle && card.is_public) {
       text.innerHTML = `Dein öffentliches Profil: <b data-no-i18n>xyntal.com/${esc(card.handle)}</b> – mit deiner Karte, deinen Profilangaben sowie deinen öffentlichen Projekten und Anzeigen.`;
       cardLink = `https://xyntal.com/${card.handle}`;
       view.href = `/${card.handle}`; view.hidden = copy.hidden = false;
@@ -237,9 +247,10 @@ document.getElementById("logout").addEventListener("click", async () => {
 // ---------- Übersicht: Profilstärke und Kacheln ----------
 // Nur aus Daten, die die Seite ohnehin hat: das eigene Profil (me), die Karte (get_my_card),
 // die 2FA-Stufe der Sitzung und die Matching-Angaben des App-Kontos (still im Hintergrund,
-// wie die Sperrliste – ohne 2FA-Abfrage; scheitert das, zählt Matching nicht mit).
+// wie die Sperrliste – ohne 2FA-Abfrage; scheitert das, bleibt der Matching-Schritt offen).
 // Zeichengrenzen wie bei den Profil-Symbolen (Hinweis #avatar-items-hint).
-const pov = { card: undefined, matching: undefined, mfa: undefined, ready: false };
+// matching: undefined = (noch) unbekannt, null = nicht eingerichtet, sonst das App-Profil.
+const pov = { card: undefined, matching: undefined, mfa: undefined };
 const longEnough = (v, n) => String(v || "").trim().length >= n;
 const POV_STEPS = [
   ["#avatar-form", "Profilbild hochladen", (m) => !!m.avatar_path],
@@ -279,10 +290,11 @@ function renderOverview() {
   setTile("rechnungen", me.plan ? `<span>Tarif:</span> <b data-no-i18n>${esc(PLAN_NAMES[me.plan] || me.plan)}</b>` : "");
   if (pov.mfa !== undefined) setTile("sicherheit", pov.mfa ? "2FA ist eingeschaltet" : "2FA ist ausgeschaltet", pov.mfa ? "ok" : "open");
 
-  // Profilstärke: erst zeigen, wenn klar ist, ob Matching mitzählt (sonst springt die Zahl)
-  if (!pov.ready) return;
+  // Profilstärke: Matching zählt immer mit, die Zahl der Schritte ist fest. Solange die Angaben
+  // unbekannt sind (lädt noch oder der App-Server antwortet nicht), gilt der Schritt als offen –
+  // die Zahl kann nur steigen, und „vollständig“ steht da erst, wenn es sicher ist.
   const steps = POV_STEPS.map(([href, text, test]) => ({ href, text, done: test(me) }));
-  if (pov.matching !== undefined) steps.push({ href: "#matching", text: "Matching-Angaben ausfüllen", done: matchingDone(pov.matching) });
+  steps.push({ href: "#matching", text: pov.matching === undefined ? "Matching-Angaben prüfen" : "Matching-Angaben ausfüllen", done: matchingDone(pov.matching) });
   const open = steps.filter((s) => !s.done);
   const pct = Math.round(((steps.length - open.length) / steps.length) * 100);
   const box = document.querySelector("[data-pov-strength]");
@@ -303,8 +315,7 @@ async function loadOverview() {
   sb.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
     if (data && pov.mfa === undefined) { pov.mfa = data.nextLevel === "aal2"; renderOverview(); }
   }, () => {});
-  // Matching kommt vom App-Server; länger als 2,5 s wartet die Profilstärke nicht darauf
-  setTimeout(() => { pov.ready = true; renderOverview(); }, 2500);
+  // Matching kommt vom App-Server; bis dahin (und wenn er nicht antwortet) bleibt der Schritt offen
   const X = window.XyntalApp;
   try {
     if (!X) throw new Error("ohne App-Anbindung");
@@ -315,7 +326,6 @@ async function loadOverview() {
     // Noch kein App-Konto: Matching ist schlicht nicht eingerichtet. Alles andere bleibt unbekannt.
     if (err && err.code === "BIRTHDATE_REQUIRED" && pov.matching === undefined) pov.matching = null;
   }
-  pov.ready = true;
   renderOverview();
 }
 // Der Matching-Reiter hat geladen oder gespeichert (profil-matching.js)
