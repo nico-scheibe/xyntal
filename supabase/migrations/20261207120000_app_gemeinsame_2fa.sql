@@ -4,13 +4,17 @@
 -- eigenen Server mit eigenem TOTP. Für verknüpfte Konten soll es nur EIN TOTP-Geheimnis geben: derselbe Code aus
 -- derselben Authenticator-App gilt auf der Website und in der App. Dafür liest, setzt und löscht der App-Server den
 -- Supabase-Faktor über diese vier Funktionen:
---   - app_totp_factors(p_users)        je Konto aus p_users das Geheimnis des neuesten bestätigten TOTP-Faktors
---                                      (Abgleich; höchstens 1000 Konten je Aufruf, null/leer → keine Zeilen);
---   - app_totp_factor(p_user)          dasselbe für ein Konto, sonst null;
+--   - app_totp_factors(p_users)        je Konto aus p_users, das es gibt, genau eine Zeile: das Geheimnis des neuesten
+--                                      bestätigten TOTP-Faktors oder null (keine 2FA). Unbekannte Konten fehlen, damit
+--                                      „Konto weg“ nicht als „2FA aus“ gilt (Abgleich; höchstens 1000 Konten je Aufruf,
+--                                      null/leer → keine Zeilen);
+--   - app_totp_factor(p_user)          dasselbe für ein Konto (null = keine 2FA), unbekanntes Konto → Fehler 22023;
 --   - app_totp_enroll(p_user, p_secret) legt einen bestätigten Faktor mit dem Geheimnis aus der App an. Gibt es schon
 --                                      einen bestätigten TOTP-Faktor, ändert sie nichts und meldet 'exists_same'
 --                                      (gleiches Geheimnis) bzw. 'exists_other'; sonst löscht sie angefangene,
---                                      unbestätigte TOTP-Faktoren und meldet 'created';
+--                                      unbestätigte TOTP-Faktoren und meldet 'created'. Hat das Konto danach mehr als
+--                                      einen bestätigten TOTP-Faktor (gleichzeitig auf der Website eingerichtet), nimmt
+--                                      sie ihren eigenen wieder heraus und meldet 'exists_other';
 --   - app_totp_remove(p_user)          löscht alle TOTP-Faktoren des Kontos (2FA in der App ausgeschaltet), gibt die
 --                                      Anzahl zurück.
 --
@@ -38,23 +42,30 @@ begin
     raise exception 'app_totp_factors: höchstens 1000 Konten je Aufruf' using errcode = '22023';
   end if;
   return query
-    select distinct on (f.user_id) f.user_id, f.secret
-      from auth.mfa_factors f
-     where f.user_id = any (coalesce(p_users, '{}'::uuid[]))
-       and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
-     order by f.user_id, f.created_at desc, f.id desc;
+    select u.id, (select f.secret
+                    from auth.mfa_factors f
+                   where f.user_id = u.id
+                     and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
+                   order by f.created_at desc, f.id desc
+                   limit 1)
+      from auth.users u
+     where u.id = any (coalesce(p_users, '{}'::uuid[]));
 end $$;
 revoke all on function public.app_totp_factors(uuid[]) from public, anon, authenticated;
 grant execute on function public.app_totp_factors(uuid[]) to service_role;
 
 create or replace function public.app_totp_factor(p_user uuid)
-returns text language sql stable security definer set search_path = '' as $$
-  select f.secret
-    from auth.mfa_factors f
-   where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
-   order by f.created_at desc, f.id desc
-   limit 1;
-$$;
+returns text language plpgsql stable security definer set search_path = '' as $$
+begin
+  if p_user is null or not exists (select 1 from auth.users u where u.id = p_user) then
+    raise exception 'app_totp_factor: Konto % gibt es nicht', p_user using errcode = '22023';
+  end if;
+  return (select f.secret
+            from auth.mfa_factors f
+           where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
+           order by f.created_at desc, f.id desc
+           limit 1);
+end $$;
 revoke all on function public.app_totp_factor(uuid) from public, anon, authenticated;
 grant execute on function public.app_totp_factor(uuid) to service_role;
 
@@ -62,6 +73,7 @@ create or replace function public.app_totp_enroll(p_user uuid, p_secret text)
 returns text language plpgsql volatile security definer set search_path = '' as $$
 declare
   v_existing text;
+  v_id uuid := gen_random_uuid();
 begin
   if p_secret is null or p_secret !~ '^[A-Z2-7]{16,128}=*$' then
     raise exception 'app_totp_enroll: ungültiges Geheimnis (Base32 erwartet)' using errcode = '22023';
@@ -90,8 +102,17 @@ begin
    where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type and f.status = 'unverified'::auth.factor_status;
 
   insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, secret, created_at, updated_at)
-  values (gen_random_uuid(), p_user, 'Xyntal', 'totp'::auth.factor_type, 'verified'::auth.factor_status, p_secret,
+  values (v_id, p_user, 'Xyntal', 'totp'::auth.factor_type, 'verified'::auth.factor_status, p_secret,
           now(), now());
+
+  -- Die Sperre oben hält nur andere Aufrufe dieser Funktion auf, nicht die Website. Wurde dort gleichzeitig ein Faktor
+  -- bestätigt, gibt es jetzt mehr als einen: den eigenen wieder herausnehmen, der von der Website gilt.
+  if (select count(*) from auth.mfa_factors f
+       where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type
+         and f.status = 'verified'::auth.factor_status) <> 1 then
+    delete from auth.mfa_factors f where f.id = v_id;
+    return 'exists_other';
+  end if;
   return 'created';
 end $$;
 revoke all on function public.app_totp_enroll(uuid, text) from public, anon, authenticated;

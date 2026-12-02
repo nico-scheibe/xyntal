@@ -96,14 +96,29 @@ end $$;
 -- Ab hier als service_role, wie der App-Server über PostgREST.
 set role service_role;
 
--- 2. Lesen: neuester bestätigter TOTP-Faktor, angefangene zählen nicht.
+-- 2. Lesen: neuester bestätigter TOTP-Faktor, angefangene zählen nicht; unbekannte Konten sind nicht „2FA aus“.
 do $$ begin
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000a') = 'AAAAAAAAAAAAAAAA', 'factor a falsch');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000b') is null, 'factor b: unbestätigter Faktor zählt');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000c') is null, 'factor c nicht null');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000d') = 'DDDDDDDDDDDDDDD3', 'factor d nicht der neueste bestätigte');
-  perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-0000000000ff') is null, 'factor unbekanntes Konto nicht null');
-  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 2, 'factors: nicht genau a und d');
+  begin
+    perform public.app_totp_factor('00000000-0000-0000-0000-0000000000ff');
+    raise exception 'FEHLER: factor unbekanntes Konto ohne Fehler';
+  exception when invalid_parameter_value then null;
+  end;
+  begin
+    perform public.app_totp_factor(null);
+    raise exception 'FEHLER: factor(null) ohne Fehler';
+  exception when invalid_parameter_value then null;
+  end;
+  -- Jedes vorhandene Konto genau eine Zeile (ohne Faktor: secret null), das unbekannte ff fehlt.
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 4, 'factors: nicht genau a, b, c, d');
+  perform pg_temp.check((select count(distinct user_id) from public.app_totp_factors(pg_temp.alle())) = 4, 'factors: Konto doppelt');
+  perform pg_temp.check(not exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-0000000000ff'), 'factors: unbekanntes Konto geliefert');
+  perform pg_temp.check(exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-00000000000b' and secret is null), 'factors b: nicht mit secret null');
+  perform pg_temp.check(exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-00000000000c' and secret is null), 'factors c: nicht mit secret null');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(array['00000000-0000-0000-0000-0000000000ff']::uuid[])) = 0, 'factors: nur unbekanntes Konto liefert Zeile');
   perform pg_temp.check(exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-00000000000a' and secret = 'AAAAAAAAAAAAAAAA'), 'factors a fehlt');
   perform pg_temp.check(exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-00000000000d' and secret = 'DDDDDDDDDDDDDDD3'), 'factors d nicht der neueste');
   -- Nur angefragte Konten.
@@ -168,7 +183,7 @@ begin
   -- c hat keinen Faktor; Geheimnis mit Auffüllung und maximaler Länge.
   perform pg_temp.check(public.app_totp_enroll('00000000-0000-0000-0000-00000000000c', repeat('C', 128) || '==') = 'created', 'c: nicht created');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000c') = repeat('C', 128) || '==', 'c: Geheimnis nicht wie übergeben gespeichert');
-  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 4, 'factors: nicht a, b, c und d');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle()) where secret is not null) = 4, 'factors: nicht a, b, c und d mit Geheimnis');
 end $$;
 
 -- 5. Entfernen: alle TOTP-Faktoren, bestätigt oder nicht; andere Faktorarten bleiben.
@@ -183,10 +198,33 @@ do $$ begin
   perform pg_temp.check(public.app_totp_remove('00000000-0000-0000-0000-00000000000d') = 0, 'd: zweites remove nicht 0');
   perform pg_temp.check(public.app_totp_remove('00000000-0000-0000-0000-0000000000ff') = 0, 'remove unbekanntes Konto nicht 0');
   perform pg_temp.check(public.app_totp_remove('00000000-0000-0000-0000-00000000000a') = 1, 'a: nicht 1 gelöscht');
-  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 2, 'factors nach remove nicht b und c');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 4, 'factors nach remove nicht 4 Zeilen');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle()) where secret is not null) = 2, 'factors nach remove nicht nur b und c mit Geheimnis');
   -- Nach dem Entfernen lässt sich wieder ein Faktor anlegen.
   perform pg_temp.check(public.app_totp_enroll('00000000-0000-0000-0000-00000000000a', 'ZZZZZZZZZZZZZZZZ') = 'created', 'a: nach remove nicht created');
 end $$;
 reset role;
+
+-- 6. Gleichzeitig auf der Website bestätigt: Ein Trigger legt beim Insert der App einen zweiten bestätigten Faktor an
+-- (wie ein paralleler Website-Abschluss). Die App nimmt ihren eigenen wieder heraus, der Website-Faktor bleibt.
+insert into auth.users (id) values ('00000000-0000-0000-0000-00000000000e');
+create function pg_temp.website_parallel() returns trigger language plpgsql as $$
+begin
+  if new.friendly_name = 'Xyntal' and new.user_id = '00000000-0000-0000-0000-00000000000e' then
+    insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, secret, created_at, updated_at)
+      values (gen_random_uuid(), new.user_id, 'Xyntal 2026-12-02', 'totp', 'verified', 'EEEEEEEEEEEEEEE2', now(), now());
+  end if;
+  return null;
+end $$;
+create trigger website_parallel after insert on auth.mfa_factors for each row execute function pg_temp.website_parallel();
+set role service_role;
+do $$ begin
+  perform pg_temp.check(public.app_totp_enroll('00000000-0000-0000-0000-00000000000e', 'EEEEEEEEEEEEEEEE') = 'exists_other', 'e: parallel nicht exists_other');
+  perform pg_temp.check((select count(*) from auth.mfa_factors where user_id = '00000000-0000-0000-0000-00000000000e') = 1, 'e: nicht genau ein Faktor');
+  perform pg_temp.check(not exists (select 1 from auth.mfa_factors where user_id = '00000000-0000-0000-0000-00000000000e' and friendly_name = 'Xyntal'), 'e: eigener Faktor nicht entfernt');
+  perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000e') = 'EEEEEEEEEEEEEEE2', 'e: Website-Faktor nicht übrig');
+end $$;
+reset role;
+drop trigger website_parallel on auth.mfa_factors;
 
 \echo 'app_gemeinsame_2fa: alles grün'
