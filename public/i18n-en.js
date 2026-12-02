@@ -1542,7 +1542,7 @@ window.XYNTAL_EN = {
   "Prototyping": "Prototyping",
   "Direktvermarktung": "Direct marketing",
   "Netzwerk": "Network",
-  "Akquise": "Prospecting",
+  "Akquise": "Sales prospecting", // Skill-Vorschlag im Kartenformular; „sales“ trifft die Vertriebs-Familie im Matching
   "Verhandlung": "Negotiation",
   "Fotografie": "Photography",
   "Texte": "Copywriting",
