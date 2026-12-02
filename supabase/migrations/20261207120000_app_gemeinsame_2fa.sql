@@ -1,0 +1,103 @@
+-- Gemeinsame 2FA für Website und Desktop-App.
+--
+-- WOFÜR: Die Website nutzt die 2FA von Supabase (TOTP-Faktoren in auth.mfa_factors). Die Xyntal-Desktop-App hat einen
+-- eigenen Server mit eigenem TOTP. Für verknüpfte Konten soll es nur EIN TOTP-Geheimnis geben: derselbe Code aus
+-- derselben Authenticator-App gilt auf der Website und in der App. Dafür liest, setzt und löscht der App-Server den
+-- Supabase-Faktor über diese vier Funktionen:
+--   - app_totp_factors()               je Konto das Geheimnis des neuesten bestätigten TOTP-Faktors (Abgleich);
+--   - app_totp_factor(p_user)          dasselbe für ein Konto, sonst null;
+--   - app_totp_enroll(p_user, p_secret) legt einen bestätigten Faktor mit dem Geheimnis aus der App an. Gibt es schon
+--                                      einen bestätigten TOTP-Faktor, ändert sie nichts und meldet 'exists_same'
+--                                      (gleiches Geheimnis) bzw. 'exists_other'; sonst löscht sie angefangene,
+--                                      unbestätigte TOTP-Faktoren und meldet 'created';
+--   - app_totp_remove(p_user)          löscht alle TOTP-Faktoren des Kontos (2FA in der App ausgeschaltet), gibt die
+--                                      Anzahl zurück.
+--
+-- WER RUFT AUF: nur der App-Server, mit dem service_role-Key über PostgREST (/rest/v1/rpc/...).
+--
+-- WARUM NUR service_role: Die Funktionen geben das TOTP-Geheimnis im Klartext heraus bzw. setzen es für ein beliebiges
+-- Konto. Wer sie aufrufen kann, kann die 2FA jedes Kontos lesen, ersetzen oder abschalten. Deshalb haben public, anon
+-- und authenticated kein Ausführungsrecht; es gibt keinen Weg über die Website.
+--
+-- Spalten wie im Supabase-Auth-Schema: factor_type auth.factor_type ('totp', 'webauthn', 'phone'), status
+-- auth.factor_status ('unverified', 'verified'), created_at/updated_at not null, eindeutiger Index auf
+-- (friendly_name, user_id) bei nicht leerem Namen. Die Website nennt ihre Faktoren 'Xyntal JJJJ-MM-TT', die App 'Xyntal'.
+-- Gelöschte oder geänderte Faktoren lassen gemerkte Geräte verfallen (Trigger aus 20261205120000_geraet_merken.sql).
+-- Darf mehrfach laufen.
+
+begin;
+
+create or replace function public.app_totp_factors()
+returns table(user_id uuid, secret text) language sql stable security definer set search_path = '' as $$
+  select distinct on (f.user_id) f.user_id, f.secret
+    from auth.mfa_factors f
+   where f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
+   order by f.user_id, f.created_at desc, f.id desc;
+$$;
+revoke all on function public.app_totp_factors() from public, anon, authenticated;
+grant execute on function public.app_totp_factors() to service_role;
+
+create or replace function public.app_totp_factor(p_user uuid)
+returns text language sql stable security definer set search_path = '' as $$
+  select f.secret
+    from auth.mfa_factors f
+   where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
+   order by f.created_at desc, f.id desc
+   limit 1;
+$$;
+revoke all on function public.app_totp_factor(uuid) from public, anon, authenticated;
+grant execute on function public.app_totp_factor(uuid) to service_role;
+
+create or replace function public.app_totp_enroll(p_user uuid, p_secret text)
+returns text language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_existing text;
+begin
+  if p_secret is null or p_secret !~ '^[A-Z2-7]{16,128}=*$' then
+    raise exception 'app_totp_enroll: ungültiges Geheimnis (Base32 erwartet)' using errcode = '22023';
+  end if;
+  if p_user is null or not exists (select 1 from auth.users u where u.id = p_user) then
+    raise exception 'app_totp_enroll: Konto % gibt es nicht', p_user using errcode = '22023';
+  end if;
+
+  -- Zwei gleichzeitige Aufrufe für dasselbe Konto nacheinander abarbeiten.
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('app_totp_enroll:' || p_user::text, 0));
+
+  select f.secret into v_existing
+    from auth.mfa_factors f
+   where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
+   order by f.created_at desc, f.id desc
+   limit 1;
+  if found then
+    -- Base32-Auffüllung ('=') zählt nicht als Unterschied.
+    if pg_catalog.rtrim(coalesce(v_existing, ''), '=') = pg_catalog.rtrim(p_secret, '=') then
+      return 'exists_same';
+    end if;
+    return 'exists_other';
+  end if;
+
+  delete from auth.mfa_factors f
+   where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type and f.status = 'unverified'::auth.factor_status;
+
+  insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, secret, created_at, updated_at)
+  values (gen_random_uuid(), p_user, 'Xyntal', 'totp'::auth.factor_type, 'verified'::auth.factor_status, p_secret,
+          now(), now());
+  return 'created';
+end $$;
+revoke all on function public.app_totp_enroll(uuid, text) from public, anon, authenticated;
+grant execute on function public.app_totp_enroll(uuid, text) to service_role;
+
+create or replace function public.app_totp_remove(p_user uuid)
+returns integer language plpgsql volatile security definer set search_path = '' as $$
+declare
+  v_count integer;
+begin
+  delete from auth.mfa_factors f where f.user_id = p_user and f.factor_type = 'totp'::auth.factor_type;
+  get diagnostics v_count = row_count;
+  return v_count;
+end $$;
+revoke all on function public.app_totp_remove(uuid) from public, anon, authenticated;
+grant execute on function public.app_totp_remove(uuid) to service_role;
+
+notify pgrst, 'reload schema';
+commit;
