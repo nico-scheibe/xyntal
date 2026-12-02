@@ -3848,7 +3848,6 @@ window.XYNTAL_EN = {
   "Bauen": "Build",
   "Der Mehrwert": "Why it's worth it",
   "Was du in Xchange bekommst, das du woanders nicht findest.": "What you get in Xchange that you won't find elsewhere.",
-  "Auf LinkedIn zeigt man sich, auf den meisten Discord-Servern wird nur geredet. In Xchange geht es darum, dass aus Gesprächen Teams und Projekte werden.": "On LinkedIn people show off, on most Discord servers people just talk. Xchange is about turning conversations into teams and projects.",
   "Feedback, das weiterhilft": "Feedback that moves you forward",
   "Ein Team mit klaren Bedingungen": "A team with clear terms",
   "Jede Team-Suche sagt, worum es geht, wie viel Zeit es braucht und ob es Geld, Anteile oder ein Nebenprojekt ist. Keine versteckten Probeaufgaben.": "Every team search says what it's about, how much time it takes and whether it's paid, equity or a side project. No hidden trial tasks.",
