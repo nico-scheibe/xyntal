@@ -3,10 +3,21 @@
 -- WARUM: Diese Objekte wurden direkt auf der Live-Datenbank angelegt (selbst gehostetes Supabase) und standen in
 --   keiner Datei. Ein Neuaufbau aus dem Repo hätte sie verloren. Am 2.12.2026 von live ausgelesen
 --   (pg_get_functiondef, pg_trigger, pg_policies, information_schema.columns, ACL aus pg_proc.proacl) und hier
---   wortgleich übernommen. KEINE Verhaltensänderung: Auf der Live-Datenbank ändert diese Datei nichts, sie bildet
---   den Stand vom 2.12.2026 ab. Rümpfe nicht "verbessern" – sonst stimmt die Datei nicht mehr mit live überein.
---   Einzige Abweichung vom ausgelesenen Text: Schema-Qualifizierung, wo pg_get_functiondef sie weglässt
+--   wortgleich übernommen. Bis auf die zwei Rechte unter ABWEICHUNG bildet die Datei den Stand vom 2.12.2026 ab und
+--   ändert auf der Live-Datenbank nichts. Rümpfe nicht "verbessern" – sonst stimmt die Datei nicht mehr mit live überein.
+--   Abweichung vom ausgelesenen Text sonst nur: Schema-Qualifizierung, wo pg_get_functiondef sie weglässt
 --   (Argumenttyp public.beta_applications, Trigger-Funktionen public.*).
+--
+-- ABWEICHUNG VOM LIVE-STAND VOM 2.12.2026, BEWUSST (Datenschutzlücke, Entscheidung des Nutzers):
+--   1) public.beta_review_problem(public.beta_applications): EXECUTE nur noch für service_role, nicht mehr für anon
+--      und authenticated. Die Funktion ist security definer und prüft kein auth.uid(). Über PostgREST konnte damit
+--      jeder für beliebige E-Mails abfragen, ob es eine abgelehnte oder gelöschte Bewerbung gibt, und für
+--      Profil-IDs, ob das Konto gesperrt ist. Aufrufer sind nur auto_review_beta_application() und my_beta_review(),
+--      beide security definer (laufen als Eigentümer); kein Client in Website oder App ruft sie direkt auf.
+--   2) Sequenz public.beta_application_events_id_seq: Rechte nur noch für service_role (all), nicht mehr für anon
+--      und authenticated. In die Tabelle schreiben nur log_deleted_beta_application() und
+--      revise_my_beta_application(), beide security definer; die Tabellenrechte bleiben wie live.
+--   Die Datei wird deshalb live eingespielt; das ändert genau diese beiden Rechte.
 --
 -- ENTHÄLT:
 --   Spalten in public.beta_applications:
@@ -16,9 +27,10 @@
 --     vom 2.12.2026: Spalten, Check, Identity, Primärschlüssel, zwei Indizes, Fremdschlüssel auf auth.users,
 --     RLS mit den Regeln "2FA erzwingen" (RESTRICTIVE) und "Bewerbungsverlauf lesen (Admins)", Rechte auf Tabelle
 --     und Sequenz. Die Tabellenrechte sind dieselben wie in 20261117150000_tabellenrechte_zurueck.sql (dort nur
---     anon/authenticated; service_role-ALL und die Sequenzrechte kommen hier dazu). Steht vor den Funktionen.
+--     anon/authenticated; service_role-ALL und die Sequenzrechte kommen hier dazu). Sequenz abweichend von live nur
+--     für service_role (siehe ABWEICHUNG). Steht vor den Funktionen.
 --   Funktionen (Rechte je Funktion wie live: EXECUTE für anon, authenticated, service_role; rls_auto_enable
---   zusätzlich für PUBLIC; Owner wird nicht gesetzt):
+--   zusätzlich für PUBLIC; beta_review_problem abweichend nur service_role, siehe ABWEICHUNG; Owner wird nicht gesetzt):
 --     auto_review_beta_application(), beta_norm(text), beta_review_hint(text), beta_review_note(text),
 --     beta_review_problem(beta_applications), beta_text_problem(text, integer, integer), enforce_message_update(),
 --     log_deleted_beta_application(), my_beta_review(), recheck_beta_on_confirm(), recheck_beta_on_identity(),
@@ -90,7 +102,9 @@ CREATE POLICY "Bewerbungsverlauf lesen (Admins)" ON public.beta_application_even
 revoke all on table public.beta_application_events from public, anon, authenticated;
 grant all on table public.beta_application_events to service_role;
 grant select on table public.beta_application_events to authenticated;
-grant all on sequence public.beta_application_events_id_seq to anon, authenticated, service_role;
+-- Sequenz: abweichend von live nur service_role (siehe ABWEICHUNG im Kopf)
+revoke all on sequence public.beta_application_events_id_seq from public, anon, authenticated;
+grant all on sequence public.beta_application_events_id_seq to service_role;
 
 -- ---------- Funktionen (wortgleich zu live) ----------
 CREATE OR REPLACE FUNCTION public.auto_review_beta_application()
@@ -269,7 +283,8 @@ end;
 $function$
 ;
 revoke all on function public.beta_review_problem(public.beta_applications) from public, anon, authenticated;
-grant execute on function public.beta_review_problem(public.beta_applications) to anon, authenticated, service_role;
+-- abweichend von live nur service_role (siehe ABWEICHUNG im Kopf)
+grant execute on function public.beta_review_problem(public.beta_applications) to service_role;
 
 CREATE OR REPLACE FUNCTION public.beta_text_problem(p_text text, p_min_chars integer, p_min_words integer)
  RETURNS text
