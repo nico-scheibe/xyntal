@@ -1,162 +1,51 @@
 /* ==========================================================================
    Xyntal · Preisseite (/preise, pages/preise.js)
-   Leitmotiv: die Treppe. Jeder Tarif ist eine Stufe, du stehst als Punkt auf deiner.
-   Bausteine und Farben aus tarife.css. Alle Zahlen kommen vom App-Server.
-   Aufbau: 1 Einstieg · 2 Fragen an dich · 3 Treppe · 4 Tarif im Detail · 5 KI-Guthaben
+   Aufbau wie eine Preisseite mit Karten: Banner, dann alle Tarife in zwei Reihen.
+   Bausteine, Farben und Tarifkarten aus tarife.css. Alle Zahlen kommen vom App-Server.
+   Aufbau: 1 Einstieg · 2 Alle Tarife · 5 KI-Guthaben
            6 Vergleich · 7 Kante zu den Firmen · 8 Schluss · 9 Ruhige Fassung · 10 Druck
    ========================================================================== */
 
-/* ---------- 1 Einstieg ---------- */
-.xp-hero { padding: clamp(36px, 6vh, 72px) var(--pad) 0; }
-.xp-hero__h { display: grid; justify-items: start; margin-top: clamp(18px, 3vh, 34px); }
-.xp-hero__a { font-size: clamp(3.1rem, 11vw, 12.5rem); line-height: .82; font-stretch: 62%; letter-spacing: -.02em; margin-left: -.04em; }
-.xp-hero__b { font-size: clamp(1.7rem, 5vw, 5.6rem); line-height: .98; margin: .16em 0 0 7.5vw; padding-bottom: .1em; }
-.xp-hero__foot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px var(--gap); align-items: end; margin-top: clamp(18px, 3vh, 36px); padding-top: 18px; border-top: 1px solid var(--line); }
-.xp-hero__p { max-width: 40ch; color: var(--t-2); }
-.xp-hero__foot .xs-note { justify-self: end; }
+/* ---------- 1 Einstieg: Banner mit Beta-Kasten ---------- */
+.xp-hero { padding: clamp(24px, 4vh, 48px) var(--pad) 0; }
+.xp-hero__banner {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 340px); gap: clamp(24px, 4vw, 64px); align-items: end;
+  padding: clamp(28px, 4.4vw, 64px); border-radius: 24px; border: 1px solid rgba(140, 207, 198, .3);
+  background: radial-gradient(120% 140% at 0 0, rgba(95, 179, 169, .32), transparent 60%), linear-gradient(135deg, #1D4541, #171716 70%);
+}
+.xp-hero__say { display: grid; gap: clamp(16px, 2.4vh, 26px); justify-items: start; }
+.xp-hero__say .xs-label { color: var(--t-1); }
+.xp-hero__h { display: grid; justify-items: start; }
+.xp-hero__a { font-size: clamp(2.8rem, 7.4vw, 7.6rem); line-height: .86; font-stretch: 62%; letter-spacing: -.02em; margin-left: -.03em; }
+.xp-hero__b { font-size: clamp(1.5rem, 3.4vw, 3.6rem); line-height: 1; margin-top: .18em; padding-bottom: .1em; }
+.xp-hero__p { max-width: 44ch; color: var(--t-1); }
+.xp-beta { display: grid; gap: 8px; padding: 22px 24px 24px; border-radius: 18px; background: rgba(18, 18, 17, .55); box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .16); }
+.xp-beta__l { justify-self: start; padding: 3px 9px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .5); color: var(--cy); }
+.xp-beta__n { font: 800 clamp(3.4rem, 6vw, 5.4rem)/.9 var(--f-display); font-stretch: 62%; letter-spacing: -.01em; }
+.xp-beta__p { color: var(--t-1); font-size: .94rem; line-height: 1.5; }
 @media (scripting: enabled) { .xp-hero__a, .xp-hero__b { animation: xpRise 1s var(--ease) both; } }
 @media (scripting: enabled) { .xp-hero__b { animation-name: xpThin; animation-duration: 1.3s; animation-delay: .22s; } }
-@media (scripting: enabled) { .xp-hero__foot { animation: xpFade 1s .7s both; } }
+@media (scripting: enabled) { .xp-beta { animation: xpFade 1s .5s both; } }
 @keyframes xpRise { from { opacity: 0; transform: translateY(.3em) scaleY(1.18); } to { opacity: 1; transform: none; } }
 @keyframes xpThin { from { opacity: 0; transform: translateX(-.25em); } to { opacity: 1; transform: none; } }
 @keyframes xpFade { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 760px) {
-  .xp-hero__b { margin-left: 0; }
-  .xp-hero__foot { grid-template-columns: 1fr; }
-  .xp-hero__foot .xs-note { justify-self: start; }
+@media (max-width: 759px) {
+  .xp-hero__banner { grid-template-columns: 1fr; align-items: start; }
 }
 
-/* ---------- 2 Fragen an dich: Personen, KI, Abrechnung ---------- */
-.xp-find { padding-top: clamp(48px, 7vh, 88px); }
-.xp-find .xs-head { margin-bottom: clamp(20px, 2.4vw, 32px); }
-.xp-find .xs-h2 { --h2: clamp(2rem, 3.8vw, 4rem); }
-.xp-ask { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 3fr) auto; gap: 0; border-block: 1px solid var(--line-2); }
-.xp-ask > div { display: grid; align-content: start; gap: 10px; padding: 22px clamp(18px, 2.4vw, 40px) 20px; border-left: 1px solid var(--line); }
-.xp-ask > div:first-child { padding-left: 0; border-left: 0; }
-.xp-ask > div:last-child { padding-right: 0; }
-.xp-ask > .xp-ask__people { grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(18px, 3vw, 48px); align-items: center; }
-.xp-ask__people label { grid-column: 1 / -1; }
-.xp-ask__n { display: flex; align-items: baseline; gap: 12px; min-width: 5.2em; white-space: nowrap; color: var(--t-2); }
-.xp-ask__n b { font: 800 clamp(3rem, 5.4vw, 5.2rem)/.8 var(--f-display); font-stretch: 62%; color: var(--t-1); }
-.xp-ask__ai .xs-switch, .xp-ask__cycle .xs-seg { margin-top: 6px; justify-self: start; }
-@media (max-width: 1080px) {
-  .xp-ask { grid-template-columns: minmax(0, 1fr) auto; }
-  .xp-ask > .xp-ask__people { grid-column: 1 / -1; padding-right: 0; border-bottom: 1px solid var(--line); }
-  .xp-ask > .xp-ask__ai { padding-left: 0; border-left: 0; }
+/* ---------- 2 Alle Tarife: Kopf mit Schalter, darunter die Karten (tarife.css, 10) ---------- */
+.xp-all { padding-top: clamp(56px, 8vh, 104px); }
+.xp-all .xs-head { grid-template-columns: minmax(0, 1fr) auto; gap: 14px var(--gap); margin-bottom: clamp(28px, 3.4vw, 44px); }
+.xp-all .xs-h2 { --h2: clamp(2.2rem, 4.4vw, 4.4rem); grid-column: 1; }
+.xp-all .xs-lead { grid-column: 1; max-width: 52ch; padding-bottom: 0; }
+.xp-all__cycle { grid-column: 2; grid-row: 3; align-self: end; justify-self: end; }
+.xp-all__cycle:empty { display: none; }
+.xp-all .xs-head .xmas-gift-note { grid-column: 1 / -1; }
+.xp-all.is-failed [data-tier-rows] { opacity: .35; }
+@media (max-width: 759px) {
+  .xp-all .xs-head { grid-template-columns: 1fr; }
+  .xp-all__cycle { grid-column: 1; grid-row: auto; justify-self: start; }
 }
-@media (max-width: 560px) {
-  .xp-ask { grid-template-columns: 1fr; }
-  .xp-ask > div { padding: 18px 0 16px; border-left: 0; border-bottom: 1px solid var(--line); }
-  .xp-ask > div:last-child { border-bottom: 0; }
-  .xp-ask > .xp-ask__people { grid-template-columns: 1fr; }
-  .xp-ask > .xp-ask__ai { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
-  .xp-ask__ai .xs-switch { margin: 0; flex-direction: row-reverse; }
-}
-
-/* ---------- 3 Die Treppe ---------- */
-.xp-stage { position: relative; margin-top: clamp(28px, 4vw, 56px); }
-.xp-stairs { --H: clamp(270px, 26vw, 400px); position: relative; display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); height: var(--H); border-bottom: 1px solid var(--line-2); }
-.xp-step { position: relative; min-width: 0; }
-.xp-step > button, .xp-step > .xp-step__riser:only-child { position: absolute; inset: 0; }
-.xp-step > button { display: flex; flex-direction: column; justify-content: flex-end; width: 100%; color: var(--t-3); transition: color .35s; }
-.xp-step > button:focus-visible { outline-offset: -3px; }
-.xp-step__price { padding: 0 0 10px 12px; font: 600 clamp(.95rem, 1.5vw, 1.5rem)/1 var(--f-display); font-stretch: 80%; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.xp-step__price small { display: block; margin-top: 5px; font: 400 .66rem/1 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--t-3); }
-/* Stufe: Trittkante oben, Setzstufe links nur so hoch wie ein Tritt, darunter Licht statt Fläche */
-.xp-step__riser { position: relative; flex: none; display: block; height: calc(var(--H) * (.24 + var(--i) / (var(--n, 7) - 1) * .46)); border-top: 1px solid var(--line-2); background: linear-gradient(180deg, rgba(var(--t-rgb), .05), rgba(var(--t-rgb), 0) 82%); }
-.xp-step > .xp-step__riser:only-child { top: auto; }
-.xp-step__riser::before { content: ""; position: absolute; left: 0; top: -1px; width: 1px; height: calc(var(--H) * .46 / (var(--n, 7) - 1) + 1px); background: var(--line-2); }
-.xp-step:first-child .xp-step__riser::before { content: none; }
-.xp-step__riser::after { content: ""; position: absolute; inset: -1px 0 0; opacity: 0; border-top: 2px solid; border-image: var(--grad) 1; background: linear-gradient(180deg, rgba(237, 232, 221, .2), rgba(237, 232, 221, .05) 55%, transparent 90%); transition: opacity .45s; }
-.xp-step__foot { position: absolute; left: 12px; right: 6px; bottom: 12px; display: grid; gap: 4px; pointer-events: none; }
-.xp-step__name { font: 700 clamp(1rem, 1.9vw, 2rem)/1 var(--f-display); font-stretch: 68%; letter-spacing: -.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.xp-step__cap { font: 400 .66rem/1.3 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--t-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.xp-step.is-sel > button { color: var(--t-1); }
-.xp-step.is-sel .xp-step__riser::after { opacity: 1; }
-@media (hover: hover) { .xp-step:not(.is-sel) > button:hover { color: var(--t-2); } .xp-step:not(.is-sel):not(.is-co) > button:hover .xp-step__riser { background: linear-gradient(180deg, rgba(var(--t-rgb), .09), rgba(var(--t-rgb), 0) 82%); } }
-/* Firmentarife stehen hinter einer Kante: gestrichelt, schraffiert */
-.xp-step.is-co .xp-step__riser { border-top-style: dashed; background: repeating-linear-gradient(135deg, rgba(var(--t-rgb), .045) 0 1px, transparent 1px 9px); }
-.xp-step.is-co-first::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: linear-gradient(180deg, transparent, var(--line-2) 30%, var(--line-2)); }
-.xp-step__co { position: absolute; left: 12px; top: 2px; white-space: nowrap; }
-
-/* Der Punkt: da stehst du */
-.xp-you { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; pointer-events: none; transform: translate(var(--x, 0px), var(--y, 0px)); transition: transform .9s var(--spring); will-change: transform; }
-.xp-you i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; background: var(--cy); box-shadow: 0 0 16px 3px rgba(140, 207, 198, .55), 0 0 0 4px rgba(18, 18, 17, .9); }
-.xp-you b { position: absolute; left: -40px; width: 80px; bottom: 14px; text-align: center; font-weight: 400; color: var(--t-1); }
-.xp-you:not(.is-set) { transition: none; }
-
-.xp-stage__msg { position: absolute; left: 0; right: 0; top: 14%; text-align: center; color: var(--t-2); font-size: .97rem; }
-.xp-stage__msg:empty { display: none; }
-.xp-stairs.is-loading .xp-step__riser { animation: xpPulse 1.6s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
-@keyframes xpPulse { 50% { opacity: .45; } }
-.xp-stage.is-failed .xp-stairs { opacity: .35; }
-.xp-stage.is-failed .xp-stage__msg { top: 8%; padding: 0 12px; color: var(--t-1); }
-
-@media (max-width: 760px) {
-  /* Schmal: die Treppe wird zur Leiter. Jede Sprosse eine Zeile, die Linie darunter wächst. */
-  .xp-stairs { display: block; height: auto; border-bottom: 0; border-top: 1px solid var(--line-2); }
-  .xp-step { height: 58px; border-bottom: 1px solid var(--line); }
-  .xp-step > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr; align-items: center; padding: 0; }
-  .xp-step__price { grid-column: 2; grid-row: 1; padding: 0; text-align: right; font-size: 1.15rem; }
-  .xp-step__price small { display: inline; margin: 0 0 0 6px; }
-  .xp-step__foot { position: static; grid-column: 1; grid-row: 1; display: flex; align-items: baseline; gap: 10px; }
-  .xp-step__name { font-size: 1.35rem; }
-  .xp-step__riser, .xp-step > .xp-step__riser:only-child { position: absolute; left: 0; top: auto; bottom: -1px; width: calc((var(--i) + 1) / var(--n, 7) * 100%); height: 1px; border: 0; background: var(--line-2); }
-  .xp-step__riser::before { content: none; }
-  .xp-step__riser::after { inset: -1px 0 0; height: 2px; border: 0; border-image: none; background: var(--grad); }
-  .xp-step.is-co .xp-step__riser { background: repeating-linear-gradient(90deg, var(--line-2) 0 6px, transparent 6px 11px); }
-  .xp-step.is-co-first::before { content: none; }
-  .xp-step__co { display: none; }
-  .xp-you b { display: none; }
-  .xp-stage__msg { top: 20px; }
-}
-
-/* ---------- 4 Der Tarif im Detail ---------- */
-.xp-plan { position: relative; margin-top: clamp(28px, 4vw, 56px); padding-top: clamp(22px, 3vw, 40px); }
-.xp-plan__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px var(--gap); align-items: end; }
-.xp-plan__tag { display: flex; align-items: center; gap: 9px; color: var(--t-2); min-height: 1.4em; }
-.xp-plan__tag i { width: 9px; height: 9px; border-radius: 50%; background: var(--cy); box-shadow: 0 0 10px 1px rgba(140, 207, 198, .5); transition: background .3s, box-shadow .3s; }
-.xp-plan.is-other .xp-plan__tag i { background: transparent; box-shadow: inset 0 0 0 1px var(--t-3); }
-.xp-plan__name { --ls: -.02em; margin: 10px 0 0 -.04em; font-size: clamp(3.6rem, 11vw, 11.5rem); line-height: .8; font-stretch: 62%; white-space: nowrap; min-height: .8em; }
-.xp-plan__cost { text-align: right; min-width: 0; }
-.xp-plan__price { font: 300 clamp(3.2rem, 9.5vw, 10rem)/1 var(--f-display); font-stretch: 70%; letter-spacing: -.02em; min-height: 1em; }
-.xp-plan__price .xs-odo { justify-content: flex-end; }
-.xp-plan__price .xs-odo__c { font-weight: 200; }
-.xp-plan__per { margin-top: 6px; color: var(--t-2); font-size: .97rem; min-height: 1.55em; }
-.xp-plan__mid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px var(--gap); align-items: end; margin-top: clamp(20px, 3vw, 36px); padding-top: 20px; border-top: 1px solid var(--line-2); }
-.xp-plan__say { display: grid; gap: 10px; justify-items: start; }
-.xp-plan__why { font: 500 clamp(1.15rem, 1.7vw, 1.6rem)/1.2 var(--f-display); font-stretch: 90%; letter-spacing: -.01em; max-width: 30ch; min-height: 2.4em; }
-.xp-plan__blurb { color: var(--t-2); max-width: 44ch; min-height: 1.55em; }
-.xp-plan__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 14px; min-height: 48px; }
-.xp-plan__feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap); margin-top: clamp(24px, 3vw, 40px); min-height: 236px; align-content: start; }
-.xp-plan__feat li { position: relative; padding: 11px 0 11px 22px; border-top: 1px solid var(--line); color: var(--t-2); font-size: .94rem; line-height: 1.35; }
-.xp-plan__feat li::before { content: ""; position: absolute; left: 1px; top: 1.15em; width: 9px; height: 1px; background: var(--t-3); }
-.xp-plan__feat li b { font-weight: 500; color: var(--t-1); font-variant-numeric: tabular-nums; }
-.xp-plan__feat li.is-ai { color: var(--t-1); }
-.xp-plan__feat li.is-ai::before { background: var(--grad); height: 2px; }
-.xp-plan.is-loading .xp-plan__name::after { content: ""; display: block; width: 3.2em; height: .62em; margin-top: .09em; border-radius: 6px; background: var(--g-3); animation: xpPulse 1.6s ease-in-out infinite; }
-.xp-fine { margin-top: 26px; color: var(--t-3); font-size: .88rem; }
-
-/* Zwölf Monate. Jährlich: die letzten zwei leuchten und kosten nichts. */
-.xp-months { justify-self: end; width: min(100%, 520px); }
-.xp-months__cells { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
-.xp-months__cells li { position: relative; height: 34px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--line-2); transition: transform .7s var(--spring), box-shadow .3s; transition-delay: calc(var(--m) * 28ms); }
-.xp-months__cells li::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--t-1); opacity: 0; transform: scaleY(0); transform-origin: 50% 100%; transition: transform .5s var(--ease), opacity .3s; transition-delay: calc(var(--m) * 28ms); }
-.xp-months__cells li.is-paid::before { opacity: .88; transform: none; }
-.xp-months__cells li.is-free { transform: translateY(-9px); box-shadow: none; }
-.xp-months__cells li.is-free::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid transparent; background: linear-gradient(rgba(237, 232, 221, .16), rgba(237, 232, 221, .1)) padding-box, var(--grad) border-box; }
-.xp-months__say { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; color: var(--t-2); }
-.xp-months__say b { font-weight: 400; color: var(--cy); }
-
-@media (max-width: 860px) {
-  .xp-plan__top { grid-template-columns: 1fr; align-items: start; }
-  .xp-plan__cost { text-align: left; }
-  .xp-plan__price .xs-odo { justify-content: flex-start; }
-  .xp-plan__mid { grid-template-columns: 1fr; }
-  .xp-months { justify-self: stretch; width: 100%; order: -1; }
-  .xp-plan__feat { grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 300px; }
-}
-@media (max-width: 560px) { .xp-plan__feat { grid-template-columns: 1fr; min-height: 500px; } .xp-months__cells li { height: 28px; } }
 
 /* ---------- 5 KI-Guthaben: zwei Anzeigen, eine füllt sich neu, eine bleibt ---------- */
 .xp-tank { border-top: 1px solid var(--line-2); }
@@ -245,8 +134,7 @@ th.is-co .xp-th b { font-weight: 400; }
 
 /* ---------- 9 Ruhige Fassung ---------- */
 @media (prefers-reduced-motion: reduce) {
-  @media (scripting: enabled) { .xp-hero__a, .xp-hero__b, .xp-hero__foot { animation: none; } }
-  .xp-stairs.is-loading .xp-step__riser, .xp-plan.is-loading .xp-plan__name::after { animation: none; }
+  @media (scripting: enabled) { .xp-hero__a, .xp-hero__b, .xp-beta { animation: none; } }
   .xp [data-strike] { background-size: 100% 2px; }
   .xp-edge__chart path { stroke-dashoffset: 0; }
   .xp-edge__peek, .xp-edge__page { transform: none; }
@@ -256,8 +144,7 @@ th.is-co .xp-th b { font-weight: 400; }
 /* ---------- 10 Druck ---------- */
 @media print {
   .xp-hero { padding: 0; }
-  .xp-ask, .xp-you, .xp-tank__time, .xp-edge__peek, .xp-plan__cta, .xp-ai__cta { display: none; }
-  .xp-stairs { height: 180px; }
-  .xp-plan__name { font-size: 36pt; } .xp-plan__price { font-size: 30pt; }
+  .xp-tank__time, .xp-edge__peek, .xp-ai__cta { display: none; }
+  .xp-hero__banner { background: none; border-color: #999; }
   .xp-edge { display: block; margin-top: 18pt; }
 }
