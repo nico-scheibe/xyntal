@@ -11,7 +11,7 @@ end $$;
 
 -- ---------- Nachgebildet: auth.*, profiles, ban_active ----------
 create schema auth;
-create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz);
+create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz, phone text, phone_confirmed_at timestamptz);
 create table auth.identities(provider text, provider_id text, user_id uuid);
 -- Wie Supabase: Claims aus request.jwt.claims.
 create function auth.jwt() returns jsonb language sql stable as $$
@@ -41,6 +41,7 @@ alter default privileges in schema public grant all on functions to anon, authen
 -- a: bestätigt, Free         b: Pro (bezahlt)          c: Admin mit Free      d: E-Mail unbestätigt
 -- e: nur Google (unbestätigt, aber Anbieter)            f: gesperrt            g: Sperre abgelaufen
 -- h: für den Ablauf          i: Tarif 'Start' (= Free) j: ohne Profilzeile
+-- k: Handy, Nummer unbestätigt                         l: Handy, Nummer bestätigt
 insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.org', now()),
   ('00000000-0000-0000-0000-00000000000b', 'b@example.org', now()),
@@ -52,9 +53,14 @@ insert into auth.users (id, email, email_confirmed_at) values
   ('00000000-0000-0000-0000-000000000011', 'h@example.org', now()),
   ('00000000-0000-0000-0000-000000000012', 'i@example.org', now()),
   ('00000000-0000-0000-0000-000000000013', 'j@example.org', now());
+insert into auth.users (id, phone, phone_confirmed_at) values
+  ('00000000-0000-0000-0000-000000000014', '491510000001', null),
+  ('00000000-0000-0000-0000-000000000015', '491510000002', now());
 insert into auth.identities (provider, provider_id, user_id) values
   ('email',  'd@example.org', '00000000-0000-0000-0000-00000000000d'),
-  ('google', '1234567890',    '00000000-0000-0000-0000-00000000000e');
+  ('google', '1234567890',    '00000000-0000-0000-0000-00000000000e'),
+  ('phone',  '491510000001',  '00000000-0000-0000-0000-000000000014'),
+  ('phone',  '491510000002',  '00000000-0000-0000-0000-000000000015');
 insert into public.profiles (id, plan, is_admin, banned, banned_until) values
   ('00000000-0000-0000-0000-00000000000a', 'Free',  false, false, null),
   ('00000000-0000-0000-0000-00000000000b', 'Pro',   false, false, null),
@@ -144,6 +150,7 @@ begin
       ('00000000-0000-0000-0000-00000000000b', 'paid'),
       ('00000000-0000-0000-0000-00000000000c', 'paid'),
       ('00000000-0000-0000-0000-00000000000d', 'unconfirmed'),
+      ('00000000-0000-0000-0000-000000000014', 'unconfirmed'),
       ('00000000-0000-0000-0000-00000000000f', 'banned')) t(u, s) loop
     v := pg_temp.get(r.u);
     perform pg_temp.check(v ->> 'state' = r.s, r.u || ': get sollte ' || r.s || ' sein: ' || v::text);
@@ -156,12 +163,13 @@ begin
   perform pg_temp.check(v -> 'paid' = 'true'::jsonb, 'b: paid sollte true sein');
 end $$;
 
--- ---------- 4) Zugelassen: Google ohne bestätigte Adresse, abgelaufene Sperre, Tarif 'Start', ohne Profil ----------
+-- ---------- 4) Zugelassen: Google ohne bestätigte Adresse, abgelaufene Sperre, Tarif 'Start', ohne Profil, Handy bestätigt ----------
 do $$
 declare v jsonb; u text;
 begin
   foreach u in array array['00000000-0000-0000-0000-00000000000e', '00000000-0000-0000-0000-000000000010',
-                           '00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000013'] loop
+                           '00000000-0000-0000-0000-000000000012', '00000000-0000-0000-0000-000000000013',
+                           '00000000-0000-0000-0000-000000000015'] loop
     v := pg_temp.claim(u, 3);
     perform pg_temp.check(v ->> 'state' = 'claimed' and (v ->> 'gift')::int = 3, u || ': sollte öffnen dürfen: ' || v::text);
   end loop;
@@ -249,7 +257,7 @@ declare n int;
 begin
   insert into auth.users (id, email_confirmed_at) select gen_random_uuid(), now() from generate_series(1, 400);
   perform public.xmas_gift_claim(u.id, 0, timestamptz '2026-12-10 12:00:00+00')
-     from auth.users u where u.email is null;
+     from auth.users u where u.email is null and u.phone is null;
   select count(distinct percent) into n from public.xmas_gift_claims;
   perform pg_temp.check(n = 4, 'nicht alle vier Prozentwerte gewürfelt: ' || n);
   perform pg_temp.check(not exists (select 1 from public.xmas_gift_claims where percent not in (10, 15, 20, 25)), 'ungültiger Prozentwert');

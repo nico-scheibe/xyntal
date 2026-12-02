@@ -7,7 +7,8 @@
 --   Öffnen und Einlösen bis 24.12.2026, 23:59 Uhr Berliner Zeit (= 2026-12-24 22:59:59+00).
 --
 -- WER DARF ÖFFNEN: angemeldet (auth.uid()), E-Mail bestätigt oder Anmeldung über einen Anbieter wie Apple/Google
---   (dieselbe Prüfung wie profile_review_problem in 20261105110000_auto_approve_profiles.sql), nicht gesperrt
+--   (wie profile_review_problem in 20261105110000_auto_approve_profiles.sql; eine Handy-Identität zählt nur mit
+--   phone_confirmed_at), nicht gesperrt
 --   (ban_active), noch kein bezahlter Tarif (profiles.plan nicht 'Free'/'Start'/leer; Admins nach profiles.is_admin
 --   zählen wie bezahlt). Zahlende verbrauchen ihr Öffnen nicht, sie bekommen nur state 'paid'.
 --
@@ -63,8 +64,12 @@ begin
     into v_plan, v_admin, v_banned
     from public.profiles p where p.id = p_uid;
   v_paid := coalesce(v_admin, false) or coalesce(nullif(btrim(v_plan), ''), 'Free') not in ('Free', 'Start');
+  -- Wie profile_review_problem: E-Mail bestätigt oder Anmeldung über einen Anbieter (Google, Apple usw.).
+  -- Eine Handy-Identität (provider 'phone') zählt nur mit bestätigter Nummer (auth.users.phone_confirmed_at).
   v_confirmed := exists (select 1 from auth.users u where u.id = p_uid and u.email_confirmed_at is not null)
-              or exists (select 1 from auth.identities i where i.user_id = p_uid and i.provider <> 'email');
+              or exists (select 1 from auth.identities i where i.user_id = p_uid and i.provider not in ('email', 'phone'))
+              or exists (select 1 from auth.identities i join auth.users u on u.id = i.user_id
+                          where i.user_id = p_uid and i.provider = 'phone' and u.phone_confirmed_at is not null);
   v_state := case
     when v_claim.user_id is not null then 'claimed'
     when v_over then 'over'

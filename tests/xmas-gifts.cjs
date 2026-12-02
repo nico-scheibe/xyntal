@@ -94,7 +94,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(t.btns[2].classList.contains('is-busy'), false);
     assert.equal(t.cards.length, 1);
     assert.equal(t.cards[0].title, `Frohe Weihnachten! Du hast 15${NB}% gewonnen`);
-    assert.equal(t.cards[0].text, `Du sparst 15${NB}% in den ersten 3 Monaten eines neuen Monatsabos. Der Rabatt wird an der Kasse automatisch abgezogen, du brauchst keinen Code. Danach gilt der normale Preis. Gültig bis 24.12., 23:59 Uhr.`);
+    assert.equal(t.cards[0].text, `Du sparst 15${NB}% in den ersten 3 Monaten eines neuen Monatsabos. Der Rabatt wird an der Kasse automatisch abgezogen, du brauchst keinen Code. Danach gilt der normale Preis. Gültig bis 24.12., 23:59 Uhr. Gilt für dein erstes Xyntal-Abo.`);
     assert.equal(t.cards[0].ctaHref, '/preise');
     assert.equal(t.cards[0].ctaLabel, 'Tarife ansehen');
     assert(t.btns[2].classList.contains('is-mine'));
@@ -143,7 +143,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     await tick();
     await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
     assert.equal(t.cards[0].title, 'Das hat nicht geklappt');
-    assert.equal(t.cards[0].text, 'Wir erreichen den Server gerade nicht. Dein Geschenk ist noch zu, versuch es gleich noch mal.');
+    assert.equal(t.cards[0].text, 'Wir erreichen den Server gerade nicht. Versuch es gleich noch mal.');
     assert.equal(t.btns[0].classList.contains('is-mine'), false);
     assert.equal(t.btns[0].getAttribute('aria-busy'), null);
   }
@@ -153,6 +153,62 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     await tick();
     await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
     assert.equal(t.cards[0].title, 'Das hat nicht geklappt');
+  }
+
+  // Fehler beim Öffnen, Nachladen zeigt: doch geöffnet → „Dein Geschenk“, nicht „gewonnen“
+  {
+    let gets = 0;
+    const t = setup({ rpc: (fn) => (fn === 'get_my_xmas_gift' ? (gets++ === 0 ? ok(st('open')) : ok(claimed(1, 20))) : (() => { throw new Error('Zeitüberschreitung'); })()) });
+    await tick();
+    await t.ctx.XyntalXmasGifts.open(1, t.btns[1]);
+    assert.deepEqual(t.calls.map((c) => c.fn), ['get_my_xmas_gift', 'claim_xmas_gift', 'get_my_xmas_gift']);
+    assert.equal(t.cards[0].title, `Dein Geschenk: 20${NB}% Rabatt`);
+    assert(t.btns[1].classList.contains('is-mine'));
+  }
+  // Fehler beim Öffnen, Nachladen scheitert auch → neutrale Meldung
+  {
+    const t = setup({ rpc: (fn, a) => { if (t && t.calls.length > 1) throw new Error('weg'); return fn === 'get_my_xmas_gift' ? ok(st('open')) : { data: null, error: { code: '500' }, status: 500 }; } });
+    await tick();
+    await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
+    assert.equal(t.cards[0].text, 'Wir erreichen den Server gerade nicht. Versuch es gleich noch mal.');
+  }
+  // Laden beim Start gescheitert, beim Klick schon geöffnet → kein claim, „Dein Geschenk“
+  {
+    let gets = 0;
+    const t = setup({ rpc: (fn) => { if (fn !== 'get_my_xmas_gift') throw new Error('kein claim erwartet'); if (gets++ === 0) throw new Error('offline'); return ok(claimed(2, 10)); } });
+    await tick();
+    await t.ctx.XyntalXmasGifts.open(2, t.btns[2]);
+    assert.deepEqual(t.calls.map((c) => c.fn), ['get_my_xmas_gift', 'get_my_xmas_gift']);
+    assert.equal(t.cards[0].title, `Dein Geschenk: 10${NB}% Rabatt`);
+  }
+  // Sofort sichtbar: wackelt schon, während der Zustand noch lädt
+  {
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    const t = setup({ rpc: async (fn, a) => { if (fn === 'get_my_xmas_gift') { await gate; return ok(st('open')); } return ok(claimed(a.p_gift, 25)); } });
+    const p = t.ctx.XyntalXmasGifts.open(3, t.btns[3]);
+    assert.equal(t.btns[3].getAttribute('aria-busy'), 'true');
+    assert(t.btns[3].classList.contains('is-busy'));
+    release();
+    await p;
+    assert.equal(t.btns[3].getAttribute('aria-busy'), null);
+    assert.equal(t.cards[0].title, `Frohe Weihnachten! Du hast 25${NB}% gewonnen`);
+  }
+  // Geöffnet und inzwischen bezahlt (auch nach Ablauf): Dank, kein „wird abgezogen“, kein „abgelaufen“
+  for (const extra of [{ paid: true }, { paid: true, over: true, ends_at: PAST }]) {
+    const t = setup({ rpc: () => ok(claimed(0, 15, extra)) });
+    await tick();
+    await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
+    assert.equal(t.cards[0].title, `Dein Geschenk: 15${NB}% Rabatt`);
+    assert.equal(t.cards[0].text, 'Danke, dass du Xyntal unterstützt! Der Weihnachtsrabatt gilt nur für neue Abos.');
+    await t.ctx.XyntalXmasGifts.open(1, t.btns[1]);
+    assert.equal(t.cards[1].text, 'Jedes Konto kann ein Geschenk öffnen. Danke, dass du Xyntal unterstützt! Der Weihnachtsrabatt gilt nur für neue Abos.');
+  }
+  {
+    const t = setup({ lang: 'en', rpc: () => ok(claimed(0, 15, { paid: true })) });
+    await tick();
+    await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
+    assert.equal(t.cards[0].text, 'Thanks for supporting Xyntal! The Christmas discount applies to new subscriptions only.');
   }
 
   // 6) Sitzung abgelaufen: keine Sitzung mehr bzw. 401 vom Server
@@ -199,7 +255,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(t.hint().textContent, 'One gift per account');
     await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
     assert.equal(t.cards[0].title, `Merry Christmas! You won 10${NB}%`);
-    assert.equal(t.cards[0].text, `You save 10${NB}% on the first 3 months of a new monthly subscription. It's taken off automatically at checkout, no code needed. After that, the regular price applies. Valid until Dec 24, 11:59 pm (CET).`);
+    assert.equal(t.cards[0].text, `You save 10${NB}% on the first 3 months of a new monthly subscription. It's taken off automatically at checkout, no code needed. After that, the regular price applies. Valid until Dec 24, 11:59 pm (CET). Valid for your first Xyntal subscription.`);
     assert.equal(t.cards[0].ctaHref, '/en/preise');
     assert.equal(t.cards[0].ctaLabel, 'See plans');
     assert.equal(t.btns[0].getAttribute('aria-label'), `Your gift: 10${NB}% off`);
@@ -217,7 +273,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert(!t.cards.some((c) => `${c.title} ${c.text}`.includes('<img')));
   }
 
-  // 10) Hinweis auf /preise und /profil/tarif
+  // 10) Hinweis auf /preise und /tarif
   async function banner(data, page) {
     const head = new El('header'), section = new El('section'), billing = new El('div');
     section.append(billing);
@@ -239,7 +295,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     const a = await banner(claimed(1, 20), 'preise');
     assert.deepEqual(a.calls, ['get_my_xmas_gift']);
     assert.equal(a.head.children.length, 1);
-    assert.equal(a.head.children[0].children[0].textContent, `Dein Weihnachtsgeschenk: 20${NB}% Rabatt auf die ersten 3 Monate eines Monatsabos. Wird an der Kasse automatisch abgezogen, gültig bis 24.12., 23:59 Uhr.`);
+    assert.equal(a.head.children[0].children[0].textContent, `Dein Weihnachtsgeschenk: 20${NB}% Rabatt auf die ersten 3 Monate eines Monatsabos. Wird an der Kasse automatisch abgezogen, gültig bis 24.12., 23:59 Uhr. Gilt für dein erstes Xyntal-Abo.`);
     assert.match(a.head.children[0].className, /xs-note/);
     const b = await banner(claimed(1, 20), 'tarif');
     assert.equal(b.section.children.length, 2);

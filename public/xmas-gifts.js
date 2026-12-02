@@ -20,7 +20,7 @@
   if (!document.querySelector("link[data-xmas-gifts-css]")) {
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "/xmas-gifts.css?v=1";
+    css.href = "/xmas-gifts.css?v=2";
     css.setAttribute("data-xmas-gifts-css", "");
     document.head.append(css);
   }
@@ -44,13 +44,14 @@
     return window.XyntalAccountClient();
   };
   const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("Zeitüberschreitung")), ms))]);
+  const LOAD_MS = 6000, CLAIM_MS = 8000;   // Zustand laden / Öffnen: danach gilt der Server als nicht erreichbar
   // { data } | { expired: true }; Netz- und Serverfehler werfen
-  const call = async (fn, args) => {
+  const call = async (fn, args, ms) => {
     const c = await getClient();
-    const got = await timeout(c.auth.getSession(), 10000);
+    const got = await timeout(c.auth.getSession(), ms);
     if (got.error) throw got.error;
     if (!got.data || !got.data.session) return { expired: true };
-    const res = await timeout(args ? c.rpc(fn, args) : c.rpc(fn), 10000);
+    const res = await timeout(args ? c.rpc(fn, args) : c.rpc(fn), ms);
     if (res.error) {
       const code = String(res.error.code || "");
       if (res.status === 401 || code === "42501" || code === "PGRST301" || code === "PGRST303") return { expired: true };
@@ -76,8 +77,8 @@
   const pct = (p) => `${p}${NB}%`;
   const plans = (E) => ({ ctaHref: E ? "/en/preise" : "/preise", ctaLabel: E ? "See plans" : "Tarife ansehen" });
   const body = (E, p) => (E
-    ? `You save ${pct(p)} on the first 3 months of a new monthly subscription. It's taken off automatically at checkout, no code needed. After that, the regular price applies. Valid until Dec 24, 11:59 pm (CET).`
-    : `Du sparst ${pct(p)} in den ersten 3 Monaten eines neuen Monatsabos. Der Rabatt wird an der Kasse automatisch abgezogen, du brauchst keinen Code. Danach gilt der normale Preis. Gültig bis 24.12., 23:59 Uhr.`);
+    ? `You save ${pct(p)} on the first 3 months of a new monthly subscription. It's taken off automatically at checkout, no code needed. After that, the regular price applies. Valid until Dec 24, 11:59 pm (CET). Valid for your first Xyntal subscription.`
+    : `Du sparst ${pct(p)} in den ersten 3 Monaten eines neuen Monatsabos. Der Rabatt wird an der Kasse automatisch abgezogen, du brauchst keinen Code. Danach gilt der normale Preis. Gültig bis 24.12., 23:59 Uhr. Gilt für dein erstes Xyntal-Abo.`);
   const login = (E) => ({ ctaHref: "/login?next=index", ctaLabel: E ? "Log in" : "Anmelden" });
   const CARDS = {
     login: (E) => ({ ...login(E), title: E ? "Log in to open your gift" : "Melde dich an, um dein Geschenk zu öffnen",
@@ -85,10 +86,14 @@
     expired: (E) => ({ ...login(E), title: E ? "Please log in again" : "Bitte melde dich neu an",
       text: E ? "Your session has expired. Your gift is still closed." : "Deine Sitzung ist abgelaufen. Dein Geschenk ist noch zu." }),
     error: (E) => ({ title: E ? "That didn't work" : "Das hat nicht geklappt",
-      text: E ? "We can't reach the server right now. Your gift is still closed, please try again in a moment." : "Wir erreichen den Server gerade nicht. Dein Geschenk ist noch zu, versuch es gleich noch mal." }),
+      text: E ? "We can't reach the server right now. Please try again in a moment." : "Wir erreichen den Server gerade nicht. Versuch es gleich noch mal." }),
     won: (E, p) => ({ ...plans(E), title: E ? `Merry Christmas! You won ${pct(p)}` : `Frohe Weihnachten! Du hast ${pct(p)} gewonnen`, text: body(E, p) }),
     again: (E, p, other) => ({ ...plans(E), title: E ? `Your gift: ${pct(p)} off` : `Dein Geschenk: ${pct(p)} Rabatt`,
       text: (other ? (E ? "Each account can open one gift. " : "Jedes Konto kann ein Geschenk öffnen. ") : "") + body(E, p) }),
+    // Geöffnet und inzwischen bezahlt (auch nach Ablauf): kein „wird abgezogen“, kein „abgelaufen“
+    thanks: (E, p, other) => ({ title: E ? `Your gift: ${pct(p)} off` : `Dein Geschenk: ${pct(p)} Rabatt`,
+      text: (other ? (E ? "Each account can open one gift. " : "Jedes Konto kann ein Geschenk öffnen. ") : "") +
+        (E ? "Thanks for supporting Xyntal! The Christmas discount applies to new subscriptions only." : "Danke, dass du Xyntal unterstützt! Der Weihnachtsrabatt gilt nur für neue Abos.") }),
     over: (E) => ({ title: E ? "Happy holidays" : "Frohe Feiertage",
       text: E ? "The promotion has ended – thanks for stopping by and happy holidays!" : "Die Aktion ist vorbei – danke fürs Vorbeischauen und frohe Feiertage!" }),
     overMine: (E, p) => ({ title: E ? "Thanks for joining in" : "Danke fürs Mitmachen",
@@ -107,6 +112,7 @@
   const showState = (i, b) => {
     const E = en();
     if (info && info.state === "claimed") {
+      if (info.paid) return card(CARDS.thanks(E, info.percent, info.gift !== i), b);
       if (isOver()) return card(CARDS.overMine(E, info.percent), b);
       return card(CARDS.again(E, info.percent, info.gift !== i), b);
     }
@@ -145,40 +151,64 @@
     }
   };
 
+  // ---------- Zustand laden: "ok" | "expired" | "error" ----------
+  const load = async () => {
+    try {
+      const r = await call("get_my_xmas_gift", null, LOAD_MS);
+      if (r.expired) return "expired";
+      const n = norm(r.data);
+      if (!n) return "error";
+      info = n;
+      apply();
+      return "ok";
+    } catch { return "error"; }
+  };
+
   // ---------- Öffnen ----------
+  // „Du hast X % gewonnen“ nur direkt nach einem frischen Öffnen (Zustand vorher bekannt 'open'); kam der Zustand
+  // schon als 'claimed' vom Server, heißt die Karte immer „Dein Geschenk: X % Rabatt“.
   async function open(i, b) {
     // Deckel bleibt zu, bis der Server ein Geschenk bestätigt (xmas.js hat ihn beim Klick schon geöffnet)
     if (b && b.classList) b.classList.remove("is-open");
     if (busy || !b) return;
     if (!hasSession()) return card(CARDS.login(en()), b);
     busy = true;
-    let stopWiggle = 0;
+    // Sofort reagieren: wackelt (bei „Bewegung reduzieren“ ruhig, xmas-gifts.css), bis eine Antwort da ist
+    b.setAttribute("aria-busy", "true");
+    b.classList.add("is-busy");
+    const done = () => { b.classList.remove("is-busy"); b.removeAttribute("aria-busy"); };
     try {
-      if (loading) { try { await loading; } catch { /* dann eben öffnen */ } }
-      if ((info && info.state !== "open") || isOver()) { showState(i, b); return; }
-      const had = mine() !== null;
-      b.setAttribute("aria-busy", "true");
-      b.classList.add("is-busy");
-      stopWiggle = setTimeout(() => b.classList.remove("is-busy"), 1500);   // höchstens ca. 1,5 s wackeln
+      if (loading) { try { await loading; } catch { /* unten erneut */ } }
+      // Zustand unbekannt (Laden gescheitert): erst fragen, damit klar ist, ob schon geöffnet wurde
+      if (!info && !isOver()) {
+        const r = await load();
+        if (r !== "ok") { done(); card(r === "expired" ? CARDS.expired(en()) : CARDS.error(en()), b); return; }
+      }
+      if ((info && info.state !== "open") || isOver()) { done(); showState(i, b); return; }
       let r;
-      try { r = await call("claim_xmas_gift", { p_gift: i }); } catch { r = null; }
-      if (r && r.expired) { card(CARDS.expired(en()), b); return; }
+      try { r = await call("claim_xmas_gift", { p_gift: i }, CLAIM_MS); } catch { r = null; }
+      if (r && r.expired) { done(); card(CARDS.expired(en()), b); return; }
       const next = r && norm(r.data);
-      if (!next) { card(CARDS.error(en()), b); return; }
+      if (!next) {
+        // Keine verwertbare Antwort: Vielleicht ist das Geschenk trotzdem offen – einmal nachfragen
+        const again = await load();
+        done();
+        if (again === "expired") card(CARDS.expired(en()), b);
+        else if (again === "ok" && info.state === "claimed") showState(i, b);
+        else card(CARDS.error(en()), b);
+        return;
+      }
       info = next;
       apply();
-      if (next.state === "claimed" && next.gift === i && !had && !isOver()) {
-        clearTimeout(stopWiggle);
-        b.classList.remove("is-busy");
+      done();
+      if (next.state === "claimed" && next.gift === i && !next.paid && !isOver()) {
         await new Promise((res) => setTimeout(res, still() ? 0 : 380));   // erst Deckel auf, dann Karte
         card(CARDS.won(en(), next.percent), b);
         return;
       }
       showState(i, b);
     } finally {
-      clearTimeout(stopWiggle);
-      b.classList.remove("is-busy");
-      b.removeAttribute("aria-busy");
+      done();
       busy = false;
     }
   }
@@ -188,10 +218,5 @@
   apply();
   if (typeof MutationObserver === "function") new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["lang"] });
   // Beim Laden einmal fragen (nur angemeldet); Fehler und abgelaufene Sitzung bleiben still
-  if (hasSession()) {
-    loading = call("get_my_xmas_gift")
-      .then((r) => { const n = r && !r.expired && norm(r.data); if (n) { info = n; apply(); } })
-      .catch(() => { /* beim Klick neu versuchen */ })
-      .finally(() => { loading = null; });
-  }
+  if (hasSession()) loading = load().finally(() => { loading = null; });
 })();

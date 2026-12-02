@@ -1,4 +1,4 @@
-// Xyntal – Hinweis auf das Weihnachtsgeschenk auf /preise (auch /en/preise) und /profil/tarif.
+// Xyntal – Hinweis auf das Weihnachtsgeschenk auf /preise (auch /en/preise) und /tarif.
 // Zeigt über den Tarifen einen Absatz „Dein Weihnachtsgeschenk: X % Rabatt …“, wenn das Konto auf der Startseite ein
 // Geschenk geöffnet hat (get_my_xmas_gift: state 'claimed'), die Aktion läuft (bis 24.12., 23:59 Uhr Berlin) und noch
 // kein bezahlter Tarif läuft (paid). Kein Schließen-Knopf, kein Live-Bereich. Nur textContent, Prozent geprüft.
@@ -20,7 +20,7 @@
     if (typeof window.XyntalAccountClient === "function") return window.XyntalAccountClient();
     throw new Error("kein Supabase-Client");
   };
-  // Seite: /preise hat .xs-note (tarife.css) im Kopf von #tarife; /profil/tarif hat .xm-status (matching.css) über #billing
+  // Seite: /preise hat .xs-note (tarife.css) im Kopf von #tarife; /tarif hat .xm-status (matching.css) über #billing
   const place = (p) => {
     const head = document.querySelector("#tarife .xs-head");
     if (head) {
@@ -55,8 +55,8 @@
     p.append(span);
     const text = () => {
       span.textContent = en()
-        ? `Your Christmas gift: ${percent}${NB}% off the first 3 months of a monthly subscription. Applied automatically at checkout, valid until Dec 24, 11:59 pm (CET).`
-        : `Dein Weihnachtsgeschenk: ${percent}${NB}% Rabatt auf die ersten 3 Monate eines Monatsabos. Wird an der Kasse automatisch abgezogen, gültig bis 24.12., 23:59 Uhr.`;
+        ? `Your Christmas gift: ${percent}${NB}% off the first 3 months of a monthly subscription. Applied automatically at checkout, valid until Dec 24, 11:59 pm (CET). Valid for your first Xyntal subscription.`
+        : `Dein Weihnachtsgeschenk: ${percent}${NB}% Rabatt auf die ersten 3 Monate eines Monatsabos. Wird an der Kasse automatisch abgezogen, gültig bis 24.12., 23:59 Uhr. Gilt für dein erstes Xyntal-Abo.`;
     };
     text();
     if (!place(p)) return;
