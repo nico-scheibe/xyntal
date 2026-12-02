@@ -66,15 +66,39 @@
       var twP = new Float32Array(nM), twPh = new Float32Array(nM);
       var mp = new Float32Array(N), css2 = new Array(N);
       var tcss = { s: 'rgb(140,207,198)', g: 'rgb(242,200,121)' };
-      var j = 0;
+      // Lichtspirale bis direkt unter den Stern: Winkel 5,5 Umläufe × h^1,35 (oben engere Umläufe); Punkte mit festem
+      // Abstand entlang der Kurve (Bogenlänge, in Einheiten der Baumhöhe), damit sie oben weder ausdünnen noch
+      // verklumpen. Über der Spitze ein kurzes senkrechtes Stück bis 5 px unter den Sternkern (STAR_UP − 5 px).
+      var STAR_UP = phone ? 6 : 10, STUB = STAR_UP - 5, HT_NOM = phone ? 190 : 560;
+      var spAng = function (h) { return 5.5 * TAU * Math.pow(h, 1.35); };
+      var ARC = new Float32Array(2001), ARC_H = 2000, px0 = 0.36 * 1.04, py0 = 0, pz0 = 0;
+      for (var q = 0; q <= ARC_H; q++) {
+        var hq = q / ARC_H, rq = 0.36 * prof(hq) * 1.04, aq = spAng(hq);
+        var xq = rq * Math.cos(aq), zq = rq * Math.sin(aq);
+        ARC[q] = q ? ARC[q - 1] + Math.hypot(xq - px0, hq - py0, zq - pz0) : 0;
+        px0 = xq; py0 = hq; pz0 = zq;
+      }
+      var L_CONE = ARC[ARC_H], L_ALL = L_CONE + STUB / HT_NOM;
+      var arcH = function (L) {   // Bogenlänge → Höhe (binäre Suche in der Tabelle)
+        var lo = 0, hi = ARC_H;
+        while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (ARC[mid] < L) lo = mid; else hi = mid; }
+        var f = (L - ARC[lo]) / ((ARC[hi] - ARC[lo]) || 1);
+        return (lo + f) / ARC_H;
+      };
+      var j = 0, perStrand = Math.ceil(S / 2);
+      var vdc = function (k) { var v = 0, f = 0.5; while (k) { if (k & 1) v += f; k >>= 1; f *= 0.5; } return v; };
       for (var i = 0; i < nM; i++) {
         // Spiralpunkte gleichmäßig zwischen die Nadeln gestreut: die erste Hälfte der Liste ist ein gutes Abbild des Ganzen
         var isS = Math.floor((i + 1) * S / nM) > Math.floor(i * S / nM);
         up[i] = Math.random();
         if (isS) {
-          var s = (Math.floor(j / 2) + Math.random()) / Math.ceil(S / 2), strand = j % 2; j++;
-          kind[i] = 1; hh[i] = s; sp[i] = s;
-          ang[i] = strand * Math.PI + s * 5.5 * TAU + gauss() * 0.03;
+          // Reihenfolge nach van der Corput: Jeder Anfang der Liste deckt die ganze Spirale ab. (Vorher lief die Liste
+          // von unten nach oben – bei der Drosselung auf halbe Punkte fehlte deshalb die obere Hälfte der Spirale.)
+          var u = (vdc(Math.floor(j / 2)) + Math.random() / perStrand) % 1, strand = j % 2, L = u * L_ALL; j++;
+          // hh > 1: Stück über der Spitze (1 + Anteil von STUB), Radius 0
+          var hs = L <= L_CONE ? arcH(L) : 1 + (L - L_CONE) / (L_ALL - L_CONE || 1);
+          kind[i] = 1; hh[i] = hs; sp[i] = u;
+          ang[i] = strand * Math.PI + spAng(Math.min(hs, 1)) + gauss() * 0.03;
           rad[i] = 1.04 + gauss() * 0.02;
           sz[i] = phone ? 1.6 + Math.random() * 1.0 : 1.8 + Math.random() * 1.4;
           al[i] = 0.9;
@@ -187,7 +211,8 @@
         var upAmt = spr * 0.35 * Ht;
         for (var i = 0; i < nM; i++) {
           var h2 = i * 2, hf = hh[i];
-          proj(R0 * prof(hf) * rad[i], ang[i] + phi, hf * Ht + upAmt * up[i]);
+          if (hf > 1) proj(0, 0, Ht + (hf - 1) * STUB + upAmt * up[i]);   // Spirale über der Spitze bis unter den Stern
+          else proj(R0 * prof(hf) * rad[i], ang[i] + phi, hf * Ht + upAmt * up[i]);
           var sx = out[0], sy = out[1];
           home[h2] = sx; home[h2 + 1] = sy;
           // Tiefe: vorn 1, hinten 45 % Deckkraft / 70 % Größe
@@ -283,7 +308,7 @@
         // Stern: zündet bei T_STAR (0 → 1,15 → 1 in 500 ms), Strahlen drehen 1×/60 s, Größe ±8 % in 2,4 s
         var st = calm ? 1 : eout((t - T_STAR) / 0.6);   // Stern-Schein zieht ruhig nach (keine Überhöhung)
         if (st > 0) {
-          var top = proj(0, 0, Ht + (phone ? 6 : 10)), sx = top[0], sy = top[1];
+          var top = proj(0, 0, Ht + STAR_UP), sx = top[0], sy = top[1];
           var streak = 0.25 * st;
           var lw = phone ? 90 : 160;
           var lg = g.createLinearGradient(sx - lw / 2, 0, sx + lw / 2, 0);
