@@ -1,8 +1,8 @@
-// Angemeldete Konten lesen von profiles nur die 18 Inhaltsspalten; die internen Felder der eigenen Zeile kommen aus
+// Angemeldete Konten lesen von profiles nur die Inhaltsspalten (17 feste, dazu avatar_item, falls die Spalte existiert); die internen Felder der eigenen Zeile kommen aus
 // get_my_profile(), die fremder Zeilen im Adminbereich aus admin_member_flags()
 // (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql).
 // Geprüft wird ohne Browser und ohne Datenbank:
-//   1) Die Migration gibt genau die 18 Spalten frei.
+//   1) Die Migration gibt genau die 17 festen Spalten frei, avatar_item nur bedingt (do-Block mit execute).
 //   2) Statisch, über allen Website- und Server-Code (public/, hosting/, server.py, supabase/functions, ios/): Keine
 //      Abfrage auf profiles nutzt "*", ein leeres .select() oder eine gesperrte Spalte (auch nicht als Filter oder
 //      Sortierung) – außer im Rückfall, der nur läuft, solange die Funktion in der Datenbank fehlt (PGRST202 / 404).
@@ -17,16 +17,25 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = r
 
 // ---- 1) Spaltenliste aus der Migration selbst ----
 const sql = fs.readFileSync('supabase/migrations/20261203120000_profiles_spalten_authenticated.sql', 'utf8').replace(/--[^\n]*/g, '');
-const allowed = new Set(/grant select \(([^)]+)\)\s+on public\.profiles to authenticated/.exec(sql)[1].split(',').map((s) => s.trim()));
-const LOCKED = ['is_admin', 'is_premium', 'plan', 'is_beta_tester', 'banned', 'banned_until', 'review_locked'];
-assert.deepEqual([...allowed].sort(), ['about', 'avatar_item', 'avatar_path', 'banner_path', 'category', 'created_at', 'headline', 'id',
+const grants = [...sql.matchAll(/grant select \(([^)]+)\)\s+on public\.profiles to authenticated/g)].map((m) => m[1].split(',').map((s) => s.trim()));
+assert.equal(grants.length, 2, 'ein festes grant select und eins für avatar_item');
+const [fixed, [optional]] = grants;
+assert.deepEqual(fixed.slice().sort(), ['about', 'avatar_path', 'banner_path', 'category', 'created_at', 'headline', 'id',
   'instagram', 'is_public', 'is_verified', 'linkedin', 'name', 'offer', 'phase', 'seek', 'status', 'website']);
+// avatar_item ist optional: nur per execute im do-Block, wenn die Spalte existiert (live fehlt sie).
+assert.equal(optional, 'avatar_item');
+assert.equal(grants[1].length, 1);
+assert.ok(/if exists \(select 1 from information_schema\.columns[^;]*column_name = 'avatar_item'\) then\s+execute 'grant select \(avatar_item\) on public\.profiles to authenticated';/.test(sql),
+  'avatar_item wird nur freigegeben, wenn die Spalte existiert');
+// Für die statische Prüfung zählt avatar_item als frei: Ohne die Spalte scheitert die Abfrage ohnehin, mit ihr ist sie freigegeben.
+const allowed = new Set([...fixed, optional]);
+const LOCKED = ['is_admin', 'is_premium', 'plan', 'is_beta_tester', 'banned', 'banned_until', 'review_locked'];
 for (const c of LOCKED) assert.ok(!allowed.has(c), c + ' ist für authenticated gesperrt');
 assert.ok(/revoke select on public\.profiles from authenticated;/.test(sql));
 assert.ok(!/grant select on public\.profiles/.test(sql), 'kein select auf die ganze Tabelle');
 assert.ok(!/\b(grant|revoke)\b[^;]*\bon public\.profiles\b[^;]*\banon\b/.test(sql), 'anon bleibt beim Stand aus Teil 1');
 assert.ok(!/\bgrant (update|insert|delete|all)\b[^;]*public\.profiles/.test(sql), 'Schreibrechte bleiben unberührt');
-console.log('PASS: Migration gibt authenticated genau 18 Spalten frei, keine interne');
+console.log('PASS: Migration gibt authenticated genau 17 feste Spalten frei (avatar_item bedingt), keine interne');
 
 // ---- 2) Statische Prüfung ----
 function files(dir, out = []) {
