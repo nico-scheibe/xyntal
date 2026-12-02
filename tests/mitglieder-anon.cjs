@@ -62,7 +62,7 @@ async function run({ strict, me }) {
   const XyntalCardHtml = (c, opts) => { tiles.push({ c, opts }); return `<card ${c.user_id}>`; };
   XyntalCardHtml.hydrate = () => {};
   const ctx = vm.createContext({
-    document: { getElementById: (id) => (id === 'grid' ? grid : notice) },
+    document: { getElementById: (id) => (id === 'grid' ? grid : notice), addEventListener() {} },
     window: { XyntalCardHtml },
     location: {},
     currentMember: async () => me,

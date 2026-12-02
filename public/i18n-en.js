@@ -2072,6 +2072,8 @@ window.XYNTAL_EN = {
   "Die ersten Profile entstehen gerade.": "The first profiles are being created.",
   "Sei eines der ersten Mitglieder.": "Be one of the first members.",
   "Noch keine Karten.": "No cards yet.",
+  "Lege ein Konto an": "Create an account",
+  "Verifiziertes Mitglied": "Verified member",
   "Dein Konto ist gesperrt. Solange die Sperre läuft, kannst du deine Karte nicht ändern, und sie wird nicht angezeigt.": "Your account is suspended. While the suspension lasts you can't change your card, and it isn't shown.",
   "Solange die Sperre läuft, kannst du Profil und Karte nicht ändern, und andere sehen sie nicht. Bei Fragen melde dich per E-Mail.": "While the suspension lasts you can't change your profile or card, and others don't see them. Email me if you have questions.",
   "Richte deine Karte ein": "Set up your card",
@@ -4195,6 +4197,10 @@ window.XYNTAL_EN = {
   };
   const plural = (n, one, many) => `${n} ${Number(n) === 1 ? one : many}`;
   window.XYNTAL_EN_PATTERNS = [
+    // Mitgliederliste: Name der Karte bleibt, wie er ist (steht vorn, damit kein anderes Muster den Namen anfasst)
+    [/^(.+) – Profil öffnen$/, (_, a) => `${a} – Open profile`],
+    // Glocke in der Kopfzeile (notifications.js)
+    [/^Benachrichtigungen, (\d+) ungelesen$/, (_, n) => `Notifications, ${n} unread`],
     [/^(\d+) Stimmen$/, (_, a) => `${a} votes`],
     [/^(\d+) Anhänge in der App$/, (_, a) => `${a} attachments in the app`],
     [/^Zuletzt aktualisiert: (.+)$/, (_, a) => `Last updated: ${a}`],
