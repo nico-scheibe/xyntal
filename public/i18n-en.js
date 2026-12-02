@@ -2230,6 +2230,8 @@ window.XYNTAL_EN = {
   "Benachrichtigungen": "Notifications",
   "Alle gelesen": "Mark all read",
   "Du hast eine neue Nachricht.": "You have a new message.",
+  "Neue Nachricht von": "New message from",
+  "Du bist freigeschaltet – dein Profil ist jetzt für Mitglieder sichtbar.": "You're activated – your profile is now visible to members.",
   "Jemand hat deinen Beitrag kommentiert.": "Someone commented on your post.",
   "Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.": "No notifications yet. New messages and comments on your posts will show up here.",
   "Benachrichtigungen konnten nicht geladen werden.": "Notifications couldn't be loaded.",
@@ -4275,6 +4277,8 @@ window.XYNTAL_EN = {
     [/^vor (\d+) Min\.$/, (_, a) => `${a} min ago`],
     [/^vor (\d+) Std\.$/, (_, a) => `${a} h ago`],
     [/^vor (\d+) Tagen$/, (_, a) => `${a} days ago`],
+    // Glocke: Zeitangabe und „ungelesen“ stehen in einem Textknoten („vor 5 Min. · ungelesen“)
+    [/^vor (\d+) (Min\.|Std\.|Tagen) · ungelesen$/, (_, a, u) => `${a} ${u === "Min." ? "min" : u === "Std." ? "h" : "days"} ago · unread`],
     [/^(.+) · ungelesen$/, (_, a) => `${t(a)} · unread`],
     [/^(.+) · öffentlich$/, (_, a) => `${t(a)} · public`],
     [/^(\d+) (Zusage|Zusagen)( · Du bist dabei)?$/, (_, n, __, me) => plural(n, "RSVP", "RSVPs") + (me ? " · you're in" : "")],

@@ -69,7 +69,24 @@
   let unread = 0;
   const t = de => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
   const label = () => root.querySelector('summary').setAttribute('aria-label', t(unread ? `Benachrichtigungen, ${unread} ungelesen` : 'Benachrichtigungen'));
-  document.addEventListener('xyntal:lang', label);
+  // Liste aus den zuletzt geladenen Zeilen. Die Texte stehen deutsch im Dokument, i18n.js übersetzt sie
+  // (Wörterbuch und Muster in i18n-en.js). Namen sind Nutzerdaten: data-no-i18n, damit sie nie übersetzt werden.
+  let shown = null;
+  const paint = () => {
+    const { rows, names } = shown;
+    list.innerHTML = rows.length ? rows.map(n => {
+      const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
+        : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}`
+        : n.kind === 'approved' ? 'mitglieder' : 'nachrichten';
+      const text = n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b data-no-i18n>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
+        : n.kind === 'approved' ? 'Du bist freigeschaltet – dein Profil ist jetzt für Mitglieder sichtbar.'
+        : 'Jemand hat deinen Beitrag kommentiert.';
+      return `<a class="notification-item${n.read_at ? '' : ' unread'}" href="${esc(href)}" data-notification="${esc(n.id)}"><span>${text}</span><small>${esc(timeAgo(n.created_at))}${n.read_at ? '' : ' · ungelesen'}</small></a>`;
+    }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.</p>';
+  };
+  // Sprachwechsel: Die Texte stellt i18n.js selbst um. Neu aufbauen, weil das Datum älterer Hinweise
+  // (timeAgo) in der Sprache des Aufbaus formatiert wird.
+  document.addEventListener('xyntal:lang', () => { label(); if (shown) paint(); });
   async function refresh() {
     if (busy || !active) return;
     busy = true;
@@ -97,18 +114,12 @@
       unread = count || 0;
       label();
       all.disabled = !count;
-      list.innerHTML = rows.length ? rows.map(n => {
-        const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
-          : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}`
-          : n.kind === 'approved' ? 'mitglieder' : 'nachrichten';
-        const text = n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
-          : n.kind === 'approved' ? 'Du bist freigeschaltet – dein Profil ist jetzt für Mitglieder sichtbar.'
-          : 'Jemand hat deinen Beitrag kommentiert.';
-        return `<a class="notification-item${n.read_at ? '' : ' unread'}" href="${esc(href)}" data-notification="${esc(n.id)}"><span>${text}</span><small>${esc(timeAgo(n.created_at))}${n.read_at ? '' : ' · ungelesen'}</small></a>`;
-      }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.</p>';
+      shown = { rows, names };
+      paint();
       setStatus(status, '');
     } catch {
       root.hidden = false;
+      shown = null;
       list.innerHTML = '<p class="empty-small">Benachrichtigungen konnten nicht geladen werden.</p>';
       all.disabled = true;
     } finally { busy = false; }
