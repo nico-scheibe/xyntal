@@ -317,7 +317,9 @@
   const birthLimit = () => { const d = new Date(); return [d.getFullYear() - 16, String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
   let savingBirth = false;
   function askBirthdate() {
-    savingBirth = false;
+    // Neu aufgebaut (z. B. nach Sprachwechsel): ein schon eingetipptes Datum bleibt stehen
+    const prev = box.querySelector("[data-birthdate-input]");
+    const kept = prev ? prev.value : "";
     box.innerHTML = `<div class="xm-style xm-birth" data-birth>
       <p>${esc(t("Für deinen Tarif brauchen wir einmal dein Geburtsdatum – Xyntal ist ab 16 Jahren."))}</p>
       <div class="xm-birth-row">
@@ -328,6 +330,7 @@
       </div>
       <p class="xm-status" data-birthdate-status role="status" aria-live="polite"></p>
     </div>`;
+    if (kept) box.querySelector("[data-birthdate-input]").value = kept;
   }
   const birthSay = (text, kind = "") => {
     const el = box.querySelector("[data-birthdate-status]");
@@ -437,7 +440,7 @@
   setInterval(refresh, 60_000);
 
   // Beschreibung und Feature-Zeilen kommen vom Server in der Seitensprache: neu holen.
-  document.addEventListener("xyntal:lang", load);
+  document.addEventListener("xyntal:lang", () => { if (!savingBirth) load(); });
   // Erst nach den verzögert geladenen Skripten rendern: sonst steht der Text vor
   // der Übersetzung (i18n.js) auf der Seite, und eingefüllte Sätze wie
   // „Aktiv bis …“ blieben auf Englisch deutsch.
