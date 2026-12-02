@@ -1,75 +1,321 @@
 // Öffentliche Preisseite (/preise): Tarife und Grenzen aus dem App-Server (GET /billing/plans),
 // dieselbe Quelle wie Profil → Tarif und der Xyntal-Assistent. Ohne Konto und ohne Supabase.
-// Darstellung: alle Tarife als Karten in zwei Reihen (pages/tarife-kit.js → tiers, tarife.css 10),
-// darunter KI-Guthaben und Vergleich. Jede Zahl kommt aus dieser einen Antwort – nichts ist fest eingetragen.
+// Darstellung: ein Funktionsvergleich (#tarife) als echte Tabelle – Einzelpersonen (Free bis Ultra)
+// oder Firmen (Business, Enterprise, Enterprise+), umschaltbar; darunter KI-Guthaben.
+// Preise und Grenzen kommen aus dieser einen Antwort. Was der Katalog nur als Leistungstext kennt
+// (Ordner, Verlauf, Claude-Modelle …), steht unten in FEATS – jeder Wert belegt durch die
+// Leistungstexte von PLANS im App-Server (server/src/billing/routes.ts).
 (() => {
   const X = window.XyTarife;
-  const tiersBox = document.querySelector("[data-tiers]");
-  if (!X || !tiersBox) return;
+  if (!X) return;
   const { en, T, esc, euro, count, bytes, clamp } = X;
   const K = X.tiers;
+  const company = K.company;
+
+  // ---- Leistungen, die /billing/plans nur als Text liefert -----------------------------
+  // Werte je Tarif-Id; fehlt ein Tarif hier, zeigt die Zeile „–“. „Alles aus …“ ist aufgelöst.
+  const DAYS = (n) => T(`${n} Tage`, `${n} days`);
+  const YEARS = (n) => (n === 1 ? T("1 Jahr", "1 year") : T(`${n} Jahre`, `${n} years`));
+  const UNLIMITED = () => T("Unbegrenzt", "Unlimited");
+  const FEATS = {
+    Free: { folders: 25, model: null, screen: 3, schedule: false, versions: 5, auditLog: () => DAYS(7), pageHistory: () => DAYS(7), xchange: null },
+    Plus: { folders: 200, model: () => "Haiku", screen: 30, schedule: true, versions: 50, auditLog: () => DAYS(30), pageHistory: () => DAYS(30), xchange: () => "Builder" },
+    Pro: { folders: 1000, model: () => "Haiku + Sonnet", screen: 100, schedule: true, versions: Infinity, auditLog: () => YEARS(1), pageHistory: () => YEARS(1), xchange: () => "Founder Lounge" },
+    Ultra: { folders: Infinity, model: () => "Haiku + Sonnet", screen: 300, schedule: true, versions: Infinity, auditLog: () => YEARS(3), pageHistory: UNLIMITED, xchange: () => "Founder Lounge" },
+    Business: { billing: () => T("Quartal oder Jahr", "Quarterly or yearly"), invoice: () => T("Jährlich, auf Anfrage", "Yearly, on request"), onboarding: () => T("Persönliche Einführung", "Personal onboarding"), contact: false, instance: null },
+    Enterprise: { billing: () => T("Jahresvertrag", "Annual contract"), invoice: () => T("Mit Bestellnummer", "With PO number"), onboarding: () => T("Einrichtung und Datenumzug", "Setup and data import"), contact: true, instance: null },
+    "Enterprise+": { billing: () => T("Eigene Bedingungen", "Custom terms"), invoice: () => T("Mit Bestellnummer", "With PO number"), onboarding: () => T("Dazu Quartalsgespräch und Schulung", "Adds quarterly review and training"), contact: true, instance: () => T("Auf Anfrage", "On request") },
+  };
+
+  // ---- Zellen -----------------------------------------------------------------------------
+  const yes = () => `<span class="xs-y" role="img" aria-label="${esc(T("Enthalten", "Included"))}" data-no-i18n></span>`;
+  const no = () => `<span class="xs-n" role="img" aria-label="${esc(T("Nicht enthalten", "Not included"))}" data-no-i18n></span>`;
+  const NA = "–";
+  const lim = (v) => (v === null ? UNLIMITED() : count(v));
+  const num = (v) => (v === Infinity ? UNLIMITED() : count(v));
+  // Wert aus FEATS: Zahl, Text-Funktion, true/false, null = nicht enthalten, undefined = unbekannt
+  const feat = (key, fmt = (v) => esc(typeof v === "function" ? v() : v)) => (p) => {
+    const f = FEATS[p.id];
+    if (!f || !(key in f)) return NA;
+    const v = f[key];
+    if (v === true) return yes();
+    if (v === false || v === null) return no();
+    return fmt(v);
+  };
+  const limit = (fn) => (p) => (p.limits ? fn(p.limits, p) : NA);
+  const requests = (cents, callCents) => X.requests(cents, callCents);
+  const aiCell = (callCents) => limit((l, p) => {
+    if (!l.ai) return K.isFree(p) ? esc(T("Nur Profil, 1×", "Profile only, once")) : no();
+    if (p.aiIncludedCents > 0 && callCents > 0) {
+      const n = count(requests(p.aiIncludedCents, callCents));
+      return esc(T(`etwa ${n} Anfragen`, `about ${n} requests`));
+    }
+    return yes();
+  });
+  const support = (v) => ({ Normal: T("Standard", "Standard"), High: T("Bevorzugt", "Priority"), Urgent: T("Höchste Priorität", "Highest priority") }[v] || v);
+
+  // Zeilengruppen: [Überschrift, [[Bezeichnung, Zelle(p)], …]]
+  function selfGroups(callCents) {
+    return [
+      [T("Basis", "Basics"), [
+        [T("Arbeitsbereiche", "Workspaces"), limit((l) => esc(lim(l.workspaces)))],
+        [T("Mitglieder pro Arbeitsbereich", "Members per workspace"), limit((l) => esc(lim(l.membersPerWorkspace)))],
+        [T("Speicher", "Storage"), limit((l) => esc(bytes(l.storageBytes)))],
+        [T("Größte Datei", "Largest file"), limit((l) => esc(bytes(l.maxUploadBytes)))],
+        [T("Ordner", "Folders"), feat("folders", (v) => esc(num(v)))],
+      ]],
+      [T("Xyntal KI", "Xyntal AI"), [
+        [T("Claude-Modelle", "Claude models"), feat("model")],
+        [T("KI inklusive im Monat", "AI included per month"), aiCell(callCents)],
+        [T("Eigene KI-Agenten", "Custom AI agents"), limit((l) => (l.agents === 0 ? no() : esc(lim(l.agents))))],
+        [T("KI erklärt geteilten Bildschirm", "AI explains a shared screen"), feat("screen", (n) => esc(T(`${count(n)}× im Monat`, `${count(n)}× a month`)))],
+      ]],
+      [T("Automationen", "Automations"), [
+        [T("Aktive Automationen", "Active automations"), limit((l) => esc(count(l.activeAutomations)))],
+        [T("Automations-Läufe pro Monat", "Automation runs per month"), limit((l) => esc(l.automationRunsPerMonth === null ? T("Unbegrenzt (Fair Use)", "Unlimited (fair use)") : count(l.automationRunsPerMonth)))],
+        [T("Automationen mit Zeitplan", "Scheduled automations"), feat("schedule")],
+        [T("Eigene Rollen und Rechte", "Custom roles and permissions"), limit((l) => (l.customRoles ? yes() : no()))],
+      ]],
+      [T("Verlauf", "History"), [
+        [T("Versionen pro Datei", "Versions per file"), feat("versions", (v) => esc(num(v)))],
+        [T("Automations-Verlauf und Audit-Log", "Automation history and audit log"), feat("auditLog")],
+        [T("Seitenverlauf", "Page history"), feat("pageHistory")],
+      ]],
+      [T("Community & Support", "Community & support"), [
+        [T("Rolle auf Xchange (Discord)", "Role on Xchange (Discord)"), feat("xchange")],
+        [T("Support", "Support"), limit((l) => esc(support(l.supportPriority)))],
+      ]],
+    ];
+  }
+  function coGroups(callCents) {
+    return [
+      [T("Umfang", "Scope"), [
+        [T("Mitglieder pro Arbeitsbereich", "Members per workspace"), limit((l) => esc(lim(l.membersPerWorkspace)))],
+        [T("Speicher", "Storage"), limit((l) => esc(bytes(l.storageBytes)))],
+        [T("Größte Datei", "Largest file"), limit((l) => esc(bytes(l.maxUploadBytes)))],
+        [T("Automations-Läufe pro Monat", "Automation runs per month"), limit((l) => esc(l.automationRunsPerMonth === null ? T("Unbegrenzt (Fair Use)", "Unlimited (fair use)") : count(l.automationRunsPerMonth)))],
+        [T("KI inklusive im Monat", "AI included per month"), aiCell(callCents)],
+      ]],
+      [T("Vertrag & Betreuung", "Contract & care"), [
+        [T("Abrechnung", "Billing"), feat("billing")],
+        [T("Zahlung auf Rechnung", "Pay by invoice"), feat("invoice")],
+        [T("Einführung", "Onboarding"), feat("onboarding")],
+        [T("Feste Ansprechperson", "Named contact"), feat("contact")],
+        [T("Eigene Instanz", "Dedicated instance"), feat("instance")],
+      ]],
+    ];
+  }
+
+  // ---- Preise und Hinweiszeile -------------------------------------------------------------
+  const cents = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+  // { pre, amount, unit, say, hint } – Hinweis immer genau eine kurze Zeile
+  function priceOf(p, cycle) {
+    const m = cents(p.priceCents), y = cents(p.yearlyPriceCents), q = cents(p.quarterlyPriceCents);
+    if (K.isFree(p) && !p.contactSales) return { pre: "", amount: euro(0), unit: T("für immer", "forever"), say: `${euro(0)} ${T("für immer", "forever")}`, hint: T("Keine Karte nötig", "No card needed") };
+    // Business: Monatspreis, abgerechnet pro Quartal, mit Testzeit
+    if (p.businessOnly && m > 0 && q > 0) {
+      const trial = p.trialDays > 0 ? ` · ${T(`${p.trialDays} Tage gratis`, `${p.trialDays} days free`)}` : "";
+      return { pre: "", amount: euro(m), unit: T("/ Monat", "/ month"), say: `${euro(m)} ${T("pro Monat", "per month")}`, hint: T(`${euro(q)} pro Quartal`, `${euro(q)} per quarter`) + trial };
+    }
+    if (p.contactSales) {
+      if (!(y > 0)) return { pre: "", amount: T("Auf Anfrage", "On request"), unit: "", say: T("Preis auf Anfrage", "Price on request"), hint: "" };
+      return { pre: T("ab", "from"), amount: euro(y), unit: T("/ Jahr", "/ year"), say: `${T("ab", "from")} ${euro(y)} ${T("pro Jahr", "per year")}`, hint: T("Preis auf Anfrage", "Price on request") };
+    }
+    const pr = K.planPrice(p, cycle);
+    if (pr.na) return { pre: "", amount: pr.amount, unit: "", say: pr.per, hint: "" };
+    const yearly = pr.unit === T("/ Jahr", "/ year");
+    let hint = T("Monatlich kündbar", "Cancel any month");
+    if (yearly) {
+      const full = m > 0 ? 12 * m : 0;
+      const save = full - (y || 0);
+      hint = full > 0 && save > 0 ? T(`statt ${euro(full)} · spare ${euro(save)}`, `was ${euro(full)} · save ${euro(save)}`) : T("Jährlich abgerechnet", "Billed yearly");
+    }
+    return { pre: pr.pre, amount: pr.amount, unit: pr.unit, say: `${pr.pre ? `${pr.pre} ` : ""}${pr.amount} ${yearly ? T("pro Jahr", "per year") : T("pro Monat", "per month")}`, hint };
+  }
+
+  // Hinweis am Schalter: aus den Preisen der Einzeltarife gerechnet. null = kein Tarif mit zwei Zeiträumen.
+  function savingNote(plans) {
+    const both = plans.filter((p) => !company(p) && K.twoCycles(p));
+    if (!both.length) return null;
+    const months = both.map((p) => 12 - p.yearlyPriceCents / p.priceCents);
+    const whole = months.every((n) => Math.abs(n - Math.round(n)) < 0.01 && Math.round(n) === Math.round(months[0]));
+    if (whole) {
+      const n = Math.round(months[0]);
+      if (n <= 0) return "";
+      return n === 1 ? T("1 Monat gratis", "1 month free") : T(`${n} Monate gratis`, `${n} months free`);
+    }
+    const pct = Math.floor(Math.max(...both.map((p) => (1 - p.yearlyPriceCents / (12 * p.priceCents)) * 100)));
+    return pct > 0 ? T(`Bis zu ${pct} % sparen`, `Save up to ${pct}%`) : "";
+  }
+
+  // Hervorgehoben: bei Einzelpersonen Pro, bei Firmen Business (sonst der erste der Liste mit KI bzw. Business-Bindung)
+  const hotSelf = (list) => list.find((p) => p.id === "Pro") || K.hotOf(list);
+  const hotCo = (list) => list.find((p) => p.id === "Business") || list.find((p) => p.businessOnly) || null;
+  const split = (plans) => ({ self: plans.filter((p) => !company(p)), co: plans.filter(company) });
+
+  // ---- Tabelle ------------------------------------------------------------------------------
+  // Kopf in drei Zeilen (Name · Beschreibung · Preis/Hinweis/Knopf), damit Preise, Hinweise und Knöpfe
+  // aller Spalten von selbst auf einer Linie stehen. Jede Tarifzelle trägt data-c (Spaltennummer) –
+  // schmal blendet CSS alle Spalten außer der gewählten aus (data-col am Kasten).
+  // opts: { kind: "self"|"co", plans, cycle, callCents, ctaOf(p) → { cta } }
+  function tableHtml(opts) {
+    const { kind, plans: list, cycle, callCents, ctaOf } = opts;
+    const hot = kind === "self" ? hotSelf(list) : hotCo(list);
+    const groups = kind === "self" ? selfGroups(callCents) : coGroups(callCents);
+    const n = list.length;
+    const cls = (p, i) => ` data-c="${i}"${p === hot ? ' class="is-hot"' : ""}`;
+    const baseOf = () => {
+      const f = (list[0] && Array.isArray(list[0].features) ? list[0].features : []).map(String).find((s) => /^(?:Alles aus|Everything in)\s+/.test(s));
+      const from = f && f.replace(/^(?:Alles aus|Everything in)\s+/, "");
+      return from ? T(`Alles aus ${from} ist enthalten`, `Everything in ${from} included`) : T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line");
+    };
+    const corner = kind === "self"
+      ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
+      : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
+    const head = list.map((p, i) => `<th scope="col"${cls(p, i)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Am beliebtesten", "Most popular"))}</span>` : ""}</span></th>`).join("");
+    const blurbs = list.map((p, i) => `<td${cls(p, i)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
+    const costs = list.map((p, i) => {
+      const pr = priceOf(p, cycle);
+      return `<td${cls(p, i)} data-plan-id="${esc(p.id)}"><div class="xp-vs__cost">
+        <p class="xp-vs__price"><span class="sr-only" data-say>${esc(pr.say)}</span><span class="xp-vs__amt" aria-hidden="true"><small data-pre>${esc(pr.pre)}</small><b data-amt>${esc(pr.amount)}</b><span class="xp-vs__unit" data-unit>${esc(pr.unit)}</span></span></p>
+        <p class="xp-vs__hint" data-hint>${esc(pr.hint)}</p>
+        <div class="xp-vs__act">${ctaOf(p).cta}</div>
+      </div></td>`;
+    }).join("");
+    const body = groups.map(([title, rows]) => `<tbody>
+      <tr class="xp-vs__grp"><th scope="rowgroup" colspan="${n + 1}">${esc(title)}</th></tr>
+      ${rows.map(([label, cell]) => `<tr><th scope="row">${esc(label)}</th>${list.map((p, i) => `<td${cls(p, i)}>${cell(p)}</td>`).join("")}</tr>`).join("")}
+    </tbody>`).join("");
+    const foot = `<tfoot><tr><th scope="row">${esc(T("Bereit?", "Ready?"))}</th>${list.map((p, i) => `<td${cls(p, i)}>${ctaOf(p).cta}</td>`).join("")}</tr></tfoot>`;
+    return `<table class="xp-vs__t" data-n="${n}">
+      <caption class="sr-only">${esc(kind === "self" ? T("Tarife für Einzelpersonen im Vergleich", "Plans for individuals compared") : T("Tarife für Firmen im Vergleich", "Plans for companies compared"))}</caption>
+      <colgroup><col class="xp-vs__c0">${list.map(() => "<col>").join("")}</colgroup>
+      <thead>
+        <tr class="xp-vs__r1"><th scope="col" rowspan="3" class="xp-vs__corner"><span class="xp-vs__ch">${esc(corner[0])}</span><span class="xp-vs__cs">${esc(corner[1])}</span></th>${head}</tr>
+        <tr class="xp-vs__r2">${blurbs}</tr>
+        <tr class="xp-vs__r3">${costs}</tr>
+      </thead>
+      ${body}
+      ${foot}
+    </table>`;
+  }
+  // Auswahl „ein Tarif zur Zeit“ für schmale Bildschirme
+  function pickHtml(list, hotIndex) {
+    return `<div class="xs-seg xp-vs__pick" role="group" aria-label="${esc(T("Tarif zeigen", "Show plan"))}" data-no-i18n>${list.map((p, i) => `<button type="button" data-value="${i}" aria-pressed="${i === hotIndex}">${esc(p.name)}</button>`).join("")}</div>`;
+  }
+
+  // Ziel des Kaufknopfs. Eingeloggt geht der gewählte Zeitraum mit nach /tarif (pages/tarif.js liest
+  // ?zeitraum=jahr) – nur bei Einzeltarifen; Firmentarife kennen den Schalter nicht und führen immer auf /tarif.
+  const buyHref = (p, signedIn, cycle) => (!signedIn ? "/login?next=tarif#registrieren" : !company(p) && cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
+
+  // Für tests/preise-vergleich.cjs: reine Funktionen ohne DOM
+  window.XyPreise = { FEATS, buyHref, priceOf, savingNote, selfGroups, coGroups, tableHtml, pickHtml, hotSelf, hotCo, split };
+
+  // ---- Seite ----------------------------------------------------------------------------------
+  const tiersBox = document.querySelector("[data-tiers]");
+  if (!tiersBox) return;
   const $ = (s, root = document) => root.querySelector(s);
+  const section = $("#tarife");
 
   let plans = null;
   let callCents = 0;
   let packs = [];
   let packCredits = [];
   let cycle = "month";
-  let colSel = -1;        // im Vergleich hervorgehobene Spalte (-1 = keine)
+  let aud = location.hash === "#firmen" ? "co" : "self";
   let aiPlan = null;      // Tarif in der Guthaben-Anzeige; null = der erste mit KI
   let pack = 0;
   let month = 1;
   let signedIn = false;
   try { signedIn = !!localStorage.getItem("sb-db-auth-token"); } catch { /* privat */ }
 
-  const requests = (cents) => X.requests(cents, callCents);
-  const lim = (v) => (v === null ? T("Unbegrenzt", "Unlimited") : String(v));
-  const company = K.company;
-  const price = (p) => K.planPrice(p, cycle);
-
-  // ---- Karten ---------------------------------------------------------------------
   function ctaOf(p) {
     if (p.contactSales) return { cta: K.cta.contact(p) };
     if (K.isFree(p)) {
       return signedIn
         ? { cta: K.cta.link("/tarif", T("Zu deinem Tarif", "To your plan")) }
-        : { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")), note: T("Keine Zahlungsdaten nötig", "No payment details needed") };
+        : { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")) };
     }
-    return { cta: K.cta.link(signedIn ? tarifHref() : "/login?next=tarif#registrieren", T(`${p.name} wählen`, `Choose ${p.name}`)) };
+    return { cta: K.cta.link(buyHref(p, signedIn, cycle), T(`${p.name} wählen`, `Choose ${p.name}`)) };
   }
-  // Eingeloggt: der gewählte Zeitraum geht mit nach /tarif (pages/tarif.js liest ?zeitraum=jahr).
   const tarifHref = () => (cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
-  function renderTiers() {
-    const hot = K.hotOf(plans);
-    const rowsEl = $("[data-tier-rows]");
-    rowsEl.innerHTML = K.rows(plans, (p) => ({
-      ...ctaOf(p),
-      cycle, callCents,
-      hot: p === hot,
-      tag: p === hot ? T("Einstieg mit KI", "Start with AI") : p.businessOnly ? T("Nur für Firmen", "Companies only") : "",
-    }));
-    rowsEl.removeAttribute("aria-busy");
-    $("[data-cycle-slot]").innerHTML = K.cycleSwitch(plans, cycle);
-    K.paintCards(document, plans, cycle);
+
+  // ---- Umschalter -----------------------------------------------------------------------------
+  const audSeg = X.seg($("[data-aud-seg]"), (v) => setAud(v, true, true));
+  const cycleBox = $("[data-cycle-seg]");
+  const cycleSeg = X.seg(cycleBox, (v) => setCycle(v));
+  audSeg.set(aud);
+  // fromClick: Anker in der Adresse nachziehen · say: Wechsel für Screenreader ansagen
+  function setAud(next, fromClick, say) {
+    aud = next === "co" ? "co" : "self";
+    section.dataset.aud = aud;
+    tiersBox.querySelectorAll("[data-vs]").forEach((b) => { b.hidden = !plans || b.dataset.vs !== aud; });
+    if (fromClick) {
+      const want = aud === "co" ? "#firmen" : "#tarife";
+      if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
+    }
+    tiersBox.querySelectorAll("[data-vs] .xp-vs__pick").forEach((p) => p._seg?.place());
+    if (say) $("[data-cycle-live]").textContent = aud === "co" ? T("Jetzt Tarife für Firmen", "Now showing plans for companies") : T("Jetzt Tarife für Einzelpersonen", "Now showing plans for individuals");
+  }
+  section.dataset.aud = aud;
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#firmen" || (location.hash === "#tarife" && aud === "co")) {
+      audSeg.set(location.hash === "#firmen" ? "co" : "self");
+      setAud(location.hash === "#firmen" ? "co" : "self", false, true);
+      section.scrollIntoView({ block: "start", behavior: X.calm() ? "auto" : "smooth" });
+    }
+  });
+
+  // ---- Tabellen -----------------------------------------------------------------------------
+  function renderTables() {
+    const { self, co } = split(plans);
+    for (const [kind, list] of [["self", self], ["co", co]]) {
+      const box = $(`[data-vs="${kind}"]`, tiersBox);
+      if (!list.length) { box.innerHTML = ""; box.dataset.empty = ""; continue; }
+      delete box.dataset.empty;
+      const hot = kind === "self" ? hotSelf(list) : hotCo(list);
+      const prev = Number(box.dataset.col);
+      const col = Number.isInteger(prev) && prev >= 0 && prev < list.length && box.dataset.ids === list.map((p) => p.id).join("|") ? prev : Math.max(0, list.indexOf(hot));
+      box.dataset.ids = list.map((p) => p.id).join("|");
+      box.dataset.col = String(col);
+      box.innerHTML = pickHtml(list, col) + tableHtml({ kind, plans: list, cycle, callCents, ctaOf });
+      const pick = $(".xp-vs__pick", box);
+      pick._seg = X.seg(pick, (v) => { box.dataset.col = v; });
+      box.querySelectorAll(".xs-y:empty").forEach((y) => { y.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path pathLength="1" d="M3.5 9.6l3.6 3.6 7.4-8"/></svg>'; });
+      box.removeAttribute("aria-busy");
+    }
+    $("[data-vs-ghost]").hidden = true;
+    const save = savingNote(plans);
+    cycleBox.hidden = save === null;
+    $("[data-save]").textContent = save || "";
+    setAud(aud);
+    paintPrices(false);
+  }
+  // Preise, Hinweise und Ziele der Knöpfe auf den Zeitraum setzen (Zählwerk rollt beim Umschalten)
+  function paintPrices(roll) {
+    tiersBox.querySelectorAll("td[data-plan-id]").forEach((td) => {
+      const p = plans.find((q) => String(q.id) === td.dataset.planId);
+      if (!p) return;
+      const pr = priceOf(p, cycle);
+      X.odometer(td.querySelector("[data-amt]"), pr.amount, { instant: !roll });
+      td.querySelector("[data-pre]").textContent = pr.pre;
+      td.querySelector("[data-unit]").textContent = pr.unit;
+      td.querySelector("[data-say]").textContent = pr.say;
+      td.querySelector("[data-hint]").textContent = pr.hint;
+    });
+    if (signedIn) tiersBox.querySelectorAll('[data-vs="self"] a.xt-cta[href^="/tarif"]').forEach((a) => { a.href = tarifHref(); });
+    $("[data-cycle-live]").textContent = roll ? (cycle === "year" ? T("Preise jetzt jährlich", "Prices now yearly") : T("Preise jetzt monatlich", "Prices now monthly")) : "";
   }
   function setCycle(next) {
-    cycle = next;
-    K.paintCards(document, plans, cycle, true);
-    if (signedIn) document.querySelectorAll('#tarife a.xt-cta[href^="/tarif"]').forEach((a) => { a.href = tarifHref(); });
-    paintCompare();
+    cycle = next === "year" ? "year" : "month";
+    if (plans) paintPrices(true);
   }
-  $("#tarife").addEventListener("click", (e) => {
-    if (!plans) return;
-    if (K.moreFromClick(e)) return;
-    const next = K.cycleFromClick(e, cycle);
-    if (next) setCycle(next);
-  });
 
   // ---- KI-Guthaben -------------------------------------------------------------------
   // Zwei Anzeigen auf derselben Skala: was im Tarif steckt (füllt sich jeden Monat neu) und
   // was man selbst auflädt (bleibt). Pakete kommen aus demselben Katalog wie die Tarife.
   const tank = $(".xp-tank");
-  const unitOf = (cents) => (callCents > 0 ? requests(cents) : cents / 100);
+  const unitOf = (c) => (callCents > 0 ? requests(c, callCents) : c / 100); // requests(): oben bei den Zellen
   function paintCredit() {
     const box = $("[data-credit]");
     const withAi = plans.filter((p) => p.aiIncludedCents > 0);
@@ -123,65 +369,28 @@
     }
   });
 
-  // ---- Vergleich ----------------------------------------------------------------------
-  const cmpWrap = $("[data-cmp]");
-  const cmp = X.table(cmpWrap, { onPick: (col) => { colSel = col; paintCompare(); } });
-  const yes = () => `<span class="xs-y" role="img" aria-label="${T("Enthalten", "Included")}" data-no-i18n></span>`;
-  const no = () => `<span class="xs-n" role="img" aria-label="${T("Nicht enthalten", "Not included")}" data-no-i18n></span>`;
-  function renderCompare() {
-    const rows = [
-      [T("Arbeitsbereiche", "Workspaces"), (l) => esc(lim(l.workspaces))],
-      [T("Mitglieder pro Arbeitsbereich", "Members per workspace"), (l) => esc(lim(l.membersPerWorkspace))],
-      [T("Speicher", "Storage"), (l) => esc(bytes(l.storageBytes))],
-      [T("Größte Datei", "Largest file"), (l) => esc(bytes(l.maxUploadBytes))],
-      [T("KI inklusive", "AI included"), (l, p) => esc(!l.ai ? T("Nur Profil, 1×", "Profile only, once") : p.aiIncludedCents > 0 && callCents > 0 ? T(`etwa ${count(requests(p.aiIncludedCents))} Anfragen`, `about ${count(requests(p.aiIncludedCents))} requests`) : T("Ja", "Yes"))],
-      [T("Eigene KI-Agenten", "Custom AI agents"), (l) => esc(lim(l.agents))],
-      [T("Aktive Automationen", "Active automations"), (l) => esc(String(l.activeAutomations))],
-      [T("Automations-Läufe pro Monat", "Automation runs per month"), (l) => esc(l.automationRunsPerMonth === null ? T("Fair Use", "Fair use") : count(l.automationRunsPerMonth))],
-      [T("Eigene Rollen und Rechte", "Custom roles and permissions"), (l) => (l.customRoles ? yes() : no())],
-      [T("Support", "Support"), (l) => esc({ Normal: T("Standard", "Standard"), High: T("Bevorzugt", "Priority"), Urgent: T("Höchste Priorität", "Highest priority") }[l.supportPriority] || l.supportPriority)],
-    ];
-    $("[data-compare-table]").innerHTML = `<caption class="sr-only">${T("Grenzen der Tarife im Vergleich", "Plan limits compared")}</caption>
-      <colgroup><col class="is-first">${plans.map(() => "<col>").join("")}</colgroup>
-      <thead><tr><th scope="col"><span class="xs-mono">${T("Tarif", "Plan")}</span></th>${plans.map((p) => `<th scope="col" data-name="${esc(p.name)}" data-id="${esc(p.id)}"${company(p) ? ' class="is-co"' : ""}><button type="button" class="xp-th" data-pick="${esc(p.id)}"><b data-no-i18n>${esc(p.name)}</b><small data-th-price data-no-i18n></small></button></th>`).join("")}</tr></thead>
-      <tbody>${rows.map(([label, fn]) => `<tr><th scope="row">${label}</th>${plans.map((p) => `<td>${p.limits ? fn(p.limits, p) : "–"}</td>`).join("")}</tr>`).join("")}</tbody>`;
-    cmpWrap.classList.remove("is-loading");
-    cmp.dress();
-  }
-  function paintCompare() {
-    cmp.select(colSel);
-    document.querySelectorAll("[data-compare-table] thead th[data-id]").forEach((th) => {
-      const p = plans.find((q) => q.id === th.dataset.id);
-      const pr = price(p);
-      th.querySelector("[data-th-price]").textContent = pr.na ? "–" : `${pr.amount}${pr.unit ? ` ${pr.unit}` : ""}`;
-      th.querySelector("button").setAttribute("aria-pressed", String(plans.indexOf(p) === colSel));
-    });
-  }
-
   // ---- Zusammenspiel --------------------------------------------------------------------
   function render() {
     if (!plans) return;
     $("[data-plans-status]").textContent = "";
-    $("#tarife").classList.remove("is-failed");
-    renderTiers();
-    renderCompare();
+    section.classList.remove("is-failed");
+    renderTables();
     paintCredit();
-    paintCompare();
     X.watch();
   }
-  function pick(col) {
-    colSel = colSel === col ? -1 : col;
-    paintCompare();
-  }
-  $("[data-compare-table]").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-pick]");
-    if (b && plans) pick(plans.findIndex((p) => String(p.id) === b.dataset.pick));
-  });
 
+  // Nur die zuletzt gestartete Anfrage zählt: schneller Sprachwechsel DE → EN → DE darf keine
+  // ältere (englische) Antwort über die neuere legen. Die ältere wird abgebrochen und verworfen.
+  let loadSeq = 0;
+  let loadCtl = null;
   async function load() {
+    const seq = ++loadSeq;
+    loadCtl?.abort();
+    const ctl = (loadCtl = typeof AbortController === "function" ? new AbortController() : null);
     try {
-      const res = await fetch(`${X.api()}/billing/plans`, { headers: { "accept-language": en() ? "en" : "de" } });
+      const res = await fetch(`${X.api()}/billing/plans`, { headers: { "accept-language": en() ? "en" : "de" }, signal: ctl?.signal });
       const json = await res.json();
+      if (seq !== loadSeq) return;
       if (!res.ok || !Array.isArray(json.data?.plans) || !json.data.plans.length) throw new Error("plans");
       plans = json.data.plans;
       callCents = Number(json.data.ai?.callCents) || 0;
@@ -193,19 +402,22 @@
       packCredits = keep.map(([, k]) => k);
       render();
     } catch {
-      // Server nicht erreichbar: Kartenumrisse bleiben blass stehen, dazu Neu laden und E-Mail.
+      if (seq !== loadSeq) return; // abgelöst von einer neueren Anfrage
+      // Server nicht erreichbar: das Gerüst bleibt blass stehen, dazu Neu laden und E-Mail.
       plans = null;
-      $("#tarife").classList.add("is-failed");
-      $("[data-tier-rows]").removeAttribute("aria-busy");
-      $("[data-cycle-slot]").innerHTML = "";
+      section.classList.add("is-failed");
+      tiersBox.querySelectorAll("[data-vs]").forEach((b) => { b.hidden = true; b.removeAttribute("aria-busy"); });
+      $("[data-vs-ghost]").hidden = false;
+      cycleBox.hidden = true;
       $("[data-plans-status]").innerHTML = `${T("Die Tarife konnten gerade nicht geladen werden.", "The plans couldn't be loaded right now.")} <a href="/preise">${T("Neu laden", "Reload")}</a> · <a href="mailto:admin@xyntal.com" data-no-i18n>admin@xyntal.com</a>`;
-      for (const s of ["[data-credit]", "[data-compare]"]) { const el = $(s); if (el) el.hidden = true; }
+      const credit = $("[data-credit]");
+      if (credit) credit.hidden = true;
     }
   }
 
   X.faq($("[data-faq]"));
   X.watch();
   // Sprache gewechselt: Texte des Servers kommen in der anderen Sprache neu
-  document.addEventListener("xyntal:lang", () => { for (const s of ["[data-credit]", "[data-compare]"]) { const el = $(s); if (el) el.hidden = false; } load(); });
+  document.addEventListener("xyntal:lang", () => { const credit = $("[data-credit]"); if (credit) credit.hidden = false; load(); });
   load();
 })();

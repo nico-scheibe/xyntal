@@ -405,7 +405,7 @@ window.XyTarife = (() => {
         ${more > 3 ? `<button type="button" class="xt-more${more === 4 ? " xt-more--sm" : ""}" aria-expanded="false" aria-controls="${id}-f" data-xt-more><span class="xt-more__closed">${more > 4 ? `<span class="xt-more__d">${esc(moreText(more - 4))}</span>` : ""}<span class="xt-more__m">${esc(moreText(more - 3))}</span></span><span class="xt-more__open">${esc(T("Weniger anzeigen", "Show less"))}</span></button>` : ""}
       </div>
       <div class="xt-card__foot">
-        <a class="xs-tlink" href="/preise#vergleich">${esc(T("Alle Grenzen im Vergleich", "All limits compared"))}</a>
+        <a class="xs-tlink" href="/preise#${firm ? "firmen" : "tarife"}">${esc(T("Alle Grenzen im Vergleich", "All limits compared"))}</a>
         ${firm ? `<a class="xs-tlink" href="/unternehmen">${esc(T("Alles für Firmen", "Everything for companies"))}</a>` : ""}
       </div>
     </article>`;
