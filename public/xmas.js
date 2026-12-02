@@ -28,7 +28,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=12";
+  css.href = "/xmas.css?v=13";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -306,7 +306,40 @@
       // Lage: hintere Reihe (0, 2) etwas höher, vordere (1, 3) tiefer, alle auf dem Schneehügel (.xmas-gifts::before).
       // Der Hinweis von xmas-gifts.js steht unter dem Hügel. Den Fußpunkt bekommt auch der Hero-Hintergrund
       // (--xm-fx/--xm-fy, css/neu.css: Baumschein, Boden). Ragt ein Geschenk in die Überschrift (.hero__l--c/--d),
-      // wird die ganze Gruppe um den Fußpunkt verkleinert (.9, .8, .75).
+      // wird die ganze Gruppe um den Fußpunkt verkleinert (.9, .8, .75); reicht das nicht, rückt sie waagerecht vom Text weg
+      // (und am Rand zuletzt bis 8 px tiefer).
+      // Glyphen-Rahmen: je Zeichen Breite aus Range, Höhe aus der Tinte (canvas measureText), ohne die Aufsteige-
+      // Verschiebung der Spans (.hero__l > span, translate3d bis .go). Ohne measureText-Werte: ganze Zeichenbox.
+      let inkCtx = null;
+      const glyphBoxes = (hr) => {
+        const out = [];
+        if (!inkCtx) inkCtx = document.createElement("canvas").getContext("2d");
+        heroEl.querySelectorAll(".hero__l--c, .hero__l--d").forEach((line) => {
+          const span = line.firstElementChild;
+          if (!span) return;
+          const lr = line.getBoundingClientRect(), cs = getComputedStyle(span);
+          const lift = span.getBoundingClientRect().top - (lr.top + (parseFloat(getComputedStyle(line).paddingTop) || 0));
+          if (inkCtx) inkCtx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          const walk = document.createTreeWalker(span, NodeFilter.SHOW_TEXT), rg = document.createRange();
+          for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            for (let c = 0; c < n.length; c++) {
+              const ch = n.data[c];
+              if (/\s/.test(ch)) continue;
+              rg.setStart(n, c); rg.setEnd(n, c + 1);
+              const r = rg.getBoundingClientRect();
+              if (!r.width) continue;
+              let t = r.top - lift, b = r.bottom - lift;
+              const m = inkCtx && inkCtx.measureText(ch);
+              if (m && m.fontBoundingBoxAscent && Number.isFinite(m.actualBoundingBoxAscent)) {
+                const base = t + m.fontBoundingBoxAscent;
+                t = base - m.actualBoundingBoxAscent; b = base + m.actualBoundingBoxDescent;
+              }
+              out.push([r.left - hr.left - 1, t - hr.top - 2, r.right - hr.left + 1, b - hr.top + 2]);
+            }
+          }
+        });
+        return out;
+      };
       let lay = null;
       const position = (d) => {
         lay = d;
@@ -319,31 +352,53 @@
         gifts.classList.toggle("is-row", ph);   // Handy (xmas-gifts.css setzt den Hinweis dann enger darunter)
         const at = (i) => { const g = GIFTS[i], sz = ph ? g.m : g.d, p = ph ? g.mp : g.dp; return { g, sz, cx: d.bx + p[0], gb: d.by + p[1] }; };
         const boxes = btns.map((b, i) => { const q = at(i); return [q.cx - q.sz[0] / 2, q.gb - q.sz[1], q.cx + q.sz[0] / 2, q.gb]; });
-        // Zusammenstoß mit der Überschrift: Zeilen-Rahmen (ohne die Aufsteige-Verschiebung der Spans)
+        // Zusammenstoß mit der Überschrift: gegen die Glyphen von .hero__l--c/--d, nicht gegen die Zeilenbox
         const hr = heroEl.getBoundingClientRect();
-        const lines = [...heroEl.querySelectorAll(".hero__l--c, .hero__l--d")].map((el) => {
-          const r = el.getBoundingClientRect();
-          return [r.left - hr.left, r.top - hr.top, r.right - hr.left, r.bottom - hr.top];
-        });
-        const hits = (k) => boxes.some((q) => {
-          const x1 = d.bx + (q[0] - d.bx) * k, y1 = d.by + (q[1] - d.by) * k, x2 = d.bx + (q[2] - d.bx) * k, y2 = d.by + (q[3] - d.by) * k;
-          return lines.some((r) => x1 < r[2] && x2 > r[0] && y1 < r[3] && y2 > r[1]);
-        });
-        let k = 1;
-        for (const f of [1, 0.9, 0.8, 0.75]) { k = f; if (!hits(f)) break; }
-        // Knöpfe: auch verkleinert mind. 48 × 48 auf dem Bildschirm, SVG unten bündig
-        const min = 48 / k;
+        const ink = glyphBoxes(hr);
+        const place = (k, sx, sy = 0) => boxes.map((q) => [d.bx + (q[0] - d.bx) * k + sx, d.by + (q[1] - d.by) * k + sy, d.bx + (q[2] - d.bx) * k + sx, d.by + (q[3] - d.by) * k + sy]);
+        const hitsAt = (k, sx, sy = 0) => place(k, sx, sy).filter((q) => ink.some((r) => q[0] < r[2] && q[2] > r[0] && q[1] < r[3] && q[3] > r[1]));
+        // Knöpfe: auch verkleinert mind. 48 × 48 auf dem Bildschirm, SVG unten bündig. Die vordere Reihe (1, 3) liegt
+        // über der hinteren (0, 2); ragt sie in den Knopf eines hinteren Geschenks, rückt dieser nach links, solange
+        // das Geschenk ganz im Knopf bleibt – jedes behält so mind. 48 × 48 frei (etwas Reserve für Rundung).
+        const buttons = (k) => {
+          const min = 48.5 / k, R = btns.map((b, i) => {
+            const q = at(i), w = Math.max(min, q.sz[0]), start = !!q.g.al && w > q.sz[0];
+            return { q, w, h: Math.max(min, q.sz[1]), start, l: start ? q.cx - q.sz[0] / 2 : q.cx - w / 2 };
+          });
+          [[0, 1], [2, 3]].forEach(([i, j]) => {
+            const back = R[i], front = R[j], over = back.l + back.w - front.l;
+            const need = over - (back.w - 49 / k);   // so viel fehlt an freier Breite
+            if (need > 0) back.l -= Math.min(need, back.l + back.w - (back.q.cx + back.q.sz[0] / 2));
+          });
+          return R;
+        };
+        let k = 1, sx = 0, sy = 0;
+        for (const f of [1, 0.9, 0.8, 0.75]) { k = f; if (!hitsAt(f, 0).length) break; }
+        const R = buttons(k);
+        // Bei .75 noch Zusammenstoß: Gruppe waagerecht vom Text weg schieben, Knöpfe bleiben 8 px vor dem Rand
+        if (hitsAt(k, 0).length) {
+          // Richtung: weg von der Mitte der Überschrift (sie steht links, der Baum rechts)
+          const mid = (Math.min(...ink.map((r) => r[0])) + Math.max(...ink.map((r) => r[2]))) / 2;
+          const dir = mid <= d.bx ? 1 : -1;
+          const xs = R.flatMap((r) => [d.bx + (r.l - d.bx) * k, d.bx + (r.l + r.w - d.bx) * k]);
+          const room = dir > 0 ? hr.width - 8 - Math.max(...xs) : Math.min(...xs) - 8;
+          for (let m = 2; m <= Math.max(0, room); m += 2) { sx = dir * m; if (!hitsAt(k, sx).length) break; }
+          // Rand erreicht und noch immer Zusammenstoß (schmale Fenster): bis 8 px tiefer – der Hinweis darunter
+          // bleibt über der Trennlinie von .hero__foot (40 px unter dem Fuß)
+          for (let m = 1; m <= 8 && hitsAt(k, sx, sy).length; m++) sy = m;
+        }
         btns.forEach((b, i) => {
-          const q = at(i), w = Math.max(min, q.sz[0]), start = !!q.g.al && w > q.sz[0];
-          const bl = start ? q.cx - q.sz[0] / 2 : q.cx - w / 2;
-          b.style.left = `${(bl - d.bx - C.l).toFixed(1)}px`;
-          b.style.width = `${w.toFixed(1)}px`;
-          b.style.height = `${Math.max(min, q.sz[1]).toFixed(1)}px`;
-          b.style.bottom = `${(bottom - q.gb).toFixed(1)}px`;
-          b.style.justifyContent = start ? "flex-start" : "";
+          const r = R[i];
+          b.style.left = `${(r.l - d.bx - C.l).toFixed(1)}px`;
+          b.style.width = `${(Math.ceil(r.w * 10) / 10).toFixed(1)}px`;
+          b.style.height = `${(Math.ceil(r.h * 10) / 10).toFixed(1)}px`;
+          b.style.bottom = `${(bottom - r.q.gb).toFixed(1)}px`;
+          // nach links gerückt: Geschenk bleibt an seiner Stelle (rechts im Knopf)
+          b.style.justifyContent = r.start ? "flex-start" : r.l < r.q.cx - r.w / 2 - 0.5 ? "flex-end" : "";
+          b.style.paddingRight = r.l < r.q.cx - r.w / 2 - 0.5 ? `${(r.l + r.w - (r.q.cx + r.q.sz[0] / 2)).toFixed(1)}px` : "";
         });
         gifts.style.transformOrigin = `${Math.round(d.bx - left)}px ${Math.round(d.by - top)}px`;
-        gifts.style.transform = k < 1 ? `scale(${k})` : "";
+        gifts.style.transform = sx || sy ? `translate(${sx}px, ${sy}px) scale(${k})` : k < 1 ? `scale(${k})` : "";
       };
       // Einblenden: von links nach rechts in der Reihenfolge 0, 2, 1, 3 (hinten vor vorn), je 90 ms
       let entered = false, shineT = 0;
