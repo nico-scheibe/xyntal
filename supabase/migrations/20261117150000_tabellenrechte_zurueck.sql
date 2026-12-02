@@ -398,8 +398,17 @@ grant delete on public.waitlist_cards to authenticated;
 -- ist leer und hat eine Lese-Policy "Bewerbungsverlauf lesen (Admins)". Geschrieben wird
 -- sie von den Triggern auf beta_applications, die als Eigentümer laufen.
 -- Also: lesen ja (die Policy begrenzt es auf Admins), schreiben nein.
-revoke all on public.beta_application_events from anon, authenticated;
-grant select on public.beta_application_events to authenticated;
+-- Nachtrag: Angelegt wird die Tabelle erst in 20261205140000_live_objekte_nachtragen.sql. Bei einem Neuaufbau
+-- aus dem Repo fehlt sie hier noch; dann nur ein Hinweis, die Rechte setzt 20261205140000. Wo sie existiert
+-- (live), laufen dieselben zwei Anweisungen wie bisher.
+do $$ begin
+  if to_regclass('public.beta_application_events') is null then
+    raise notice 'public.beta_application_events fehlt noch: Rechte übersprungen, sie setzt 20261205140000_live_objekte_nachtragen.sql.';
+    return;
+  end if;
+  revoke all on public.beta_application_events from anon, authenticated;
+  grant select on public.beta_application_events to authenticated;
+end $$;
 
 -- ---------- Xyntal ----------
 -- Kommt im Repo nicht vor. Auf der Datenbank eine leere Tabelle mit genau zwei Spalten
