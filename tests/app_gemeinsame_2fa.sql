@@ -35,6 +35,10 @@ grant usage on schema public to anon, authenticated, service_role;
 -- Wie Supabase: neue Funktionen in public sind standardmäßig für alle Rollen ausführbar.
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 
+-- Erste Fassung (ohne Parameter, alle Konten) wie aus einem früheren Stand: die Migration muss sie entfernen.
+create function public.app_totp_factors() returns table(user_id uuid, secret text) language sql stable as $$
+  select f.user_id, f.secret from auth.mfa_factors f $$;
+
 \i supabase/migrations/20261207120000_app_gemeinsame_2fa.sql
 \i supabase/migrations/20261207120000_app_gemeinsame_2fa.sql
 
@@ -62,24 +66,30 @@ exception when others then
   return false;
 end $$;
 
+create function pg_temp.alle() returns uuid[] language sql as $$
+  select array['00000000-0000-0000-0000-00000000000a','00000000-0000-0000-0000-00000000000b','00000000-0000-0000-0000-00000000000c','00000000-0000-0000-0000-00000000000d','00000000-0000-0000-0000-0000000000ff']::uuid[] $$;
+
 -- 1. Rechte: anon und authenticated können nichts davon ausführen, service_role alles.
 do $$
 declare r text;
 begin
   foreach r in array array['anon', 'authenticated'] loop
-    perform pg_temp.check(not pg_temp.runs_as(r, 'select * from public.app_totp_factors()'), r || ' darf app_totp_factors');
+    perform pg_temp.check(not pg_temp.runs_as(r, $q$select * from public.app_totp_factors(array['00000000-0000-0000-0000-00000000000a']::uuid[])$q$), r || ' darf app_totp_factors');
     perform pg_temp.check(not pg_temp.runs_as(r, $q$select public.app_totp_factor('00000000-0000-0000-0000-00000000000a')$q$), r || ' darf app_totp_factor');
     perform pg_temp.check(not pg_temp.runs_as(r, $q$select public.app_totp_enroll('00000000-0000-0000-0000-00000000000c', 'CCCCCCCCCCCCCCCC')$q$), r || ' darf app_totp_enroll');
     perform pg_temp.check(not pg_temp.runs_as(r, $q$select public.app_totp_remove('00000000-0000-0000-0000-00000000000a')$q$), r || ' darf app_totp_remove');
-    perform pg_temp.check(not has_function_privilege(r, 'public.app_totp_factors()', 'execute'), r || ' hat execute auf app_totp_factors');
+    perform pg_temp.check(not has_function_privilege(r, 'public.app_totp_factors(uuid[])', 'execute'), r || ' hat execute auf app_totp_factors');
     perform pg_temp.check(not has_function_privilege(r, 'public.app_totp_factor(uuid)', 'execute'), r || ' hat execute auf app_totp_factor');
     perform pg_temp.check(not has_function_privilege(r, 'public.app_totp_enroll(uuid, text)', 'execute'), r || ' hat execute auf app_totp_enroll');
     perform pg_temp.check(not has_function_privilege(r, 'public.app_totp_remove(uuid)', 'execute'), r || ' hat execute auf app_totp_remove');
   end loop;
-  perform pg_temp.check(has_function_privilege('service_role', 'public.app_totp_factors()', 'execute'), 'service_role fehlt app_totp_factors');
+  perform pg_temp.check(has_function_privilege('service_role', 'public.app_totp_factors(uuid[])', 'execute'), 'service_role fehlt app_totp_factors');
   perform pg_temp.check(has_function_privilege('service_role', 'public.app_totp_factor(uuid)', 'execute'), 'service_role fehlt app_totp_factor');
   perform pg_temp.check(has_function_privilege('service_role', 'public.app_totp_enroll(uuid, text)', 'execute'), 'service_role fehlt app_totp_enroll');
   perform pg_temp.check(has_function_privilege('service_role', 'public.app_totp_remove(uuid)', 'execute'), 'service_role fehlt app_totp_remove');
+  -- Nur die Fassung mit Liste, keine parameterlose und keine weiteren Overloads.
+  perform pg_temp.check((select count(*) from pg_proc where proname = 'app_totp_factors' and pronamespace = 'public'::regnamespace) = 1, 'app_totp_factors: nicht genau eine Fassung');
+  perform pg_temp.check(to_regprocedure('public.app_totp_factors()') is null, 'parameterlose app_totp_factors existiert');
   perform pg_temp.check(not exists (select 1 from auth.mfa_factors where user_id = '00000000-0000-0000-0000-00000000000c'), 'Aufruf ohne Recht hat Faktor angelegt');
 end $$;
 
@@ -93,9 +103,22 @@ do $$ begin
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000c') is null, 'factor c nicht null');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000d') = 'DDDDDDDDDDDDDDD3', 'factor d nicht der neueste bestätigte');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-0000000000ff') is null, 'factor unbekanntes Konto nicht null');
-  perform pg_temp.check((select count(*) from public.app_totp_factors()) = 2, 'factors: nicht genau a und d');
-  perform pg_temp.check(exists (select 1 from public.app_totp_factors() where user_id = '00000000-0000-0000-0000-00000000000a' and secret = 'AAAAAAAAAAAAAAAA'), 'factors a fehlt');
-  perform pg_temp.check(exists (select 1 from public.app_totp_factors() where user_id = '00000000-0000-0000-0000-00000000000d' and secret = 'DDDDDDDDDDDDDDD3'), 'factors d nicht der neueste');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 2, 'factors: nicht genau a und d');
+  perform pg_temp.check(exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-00000000000a' and secret = 'AAAAAAAAAAAAAAAA'), 'factors a fehlt');
+  perform pg_temp.check(exists (select 1 from public.app_totp_factors(pg_temp.alle()) where user_id = '00000000-0000-0000-0000-00000000000d' and secret = 'DDDDDDDDDDDDDDD3'), 'factors d nicht der neueste');
+  -- Nur angefragte Konten.
+  perform pg_temp.check((select count(*) from public.app_totp_factors(array['00000000-0000-0000-0000-00000000000a']::uuid[])) = 1, 'factors: Konto a allein nicht 1 Zeile');
+  perform pg_temp.check(not exists (select 1 from public.app_totp_factors(array['00000000-0000-0000-0000-00000000000a']::uuid[]) where user_id <> '00000000-0000-0000-0000-00000000000a'), 'factors: fremdes Konto geliefert');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(array['00000000-0000-0000-0000-00000000000a', null, '00000000-0000-0000-0000-00000000000a']::uuid[])) = 1, 'factors: doppelt/null nicht 1 Zeile');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(null)) = 0, 'factors(null) liefert Zeilen');
+  perform pg_temp.check((select count(*) from public.app_totp_factors('{}'::uuid[])) = 0, 'factors(leer) liefert Zeilen');
+  -- Genau 1000 gehen, 1001 nicht.
+  perform pg_temp.check((select count(*) from public.app_totp_factors(array(select '00000000-0000-0000-0000-00000000000a'::uuid from generate_series(1, 1000)))) = 1, 'factors: 1000 Einträge abgelehnt');
+  begin
+    perform public.app_totp_factors(array(select '00000000-0000-0000-0000-00000000000a'::uuid from generate_series(1, 1001)));
+    raise exception 'FEHLER: 1001 Einträge angenommen';
+  exception when invalid_parameter_value then null;
+  end;
 end $$;
 
 -- 3. Ungültiges Geheimnis oder unbekanntes Konto: Ausnahme, nichts angelegt.
@@ -145,7 +168,7 @@ begin
   -- c hat keinen Faktor; Geheimnis mit Auffüllung und maximaler Länge.
   perform pg_temp.check(public.app_totp_enroll('00000000-0000-0000-0000-00000000000c', repeat('C', 128) || '==') = 'created', 'c: nicht created');
   perform pg_temp.check(public.app_totp_factor('00000000-0000-0000-0000-00000000000c') = repeat('C', 128) || '==', 'c: Geheimnis nicht wie übergeben gespeichert');
-  perform pg_temp.check((select count(*) from public.app_totp_factors()) = 4, 'factors: nicht a, b, c und d');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 4, 'factors: nicht a, b, c und d');
 end $$;
 
 -- 5. Entfernen: alle TOTP-Faktoren, bestätigt oder nicht; andere Faktorarten bleiben.
@@ -160,7 +183,7 @@ do $$ begin
   perform pg_temp.check(public.app_totp_remove('00000000-0000-0000-0000-00000000000d') = 0, 'd: zweites remove nicht 0');
   perform pg_temp.check(public.app_totp_remove('00000000-0000-0000-0000-0000000000ff') = 0, 'remove unbekanntes Konto nicht 0');
   perform pg_temp.check(public.app_totp_remove('00000000-0000-0000-0000-00000000000a') = 1, 'a: nicht 1 gelöscht');
-  perform pg_temp.check((select count(*) from public.app_totp_factors()) = 2, 'factors nach remove nicht b und c');
+  perform pg_temp.check((select count(*) from public.app_totp_factors(pg_temp.alle())) = 2, 'factors nach remove nicht b und c');
   -- Nach dem Entfernen lässt sich wieder ein Faktor anlegen.
   perform pg_temp.check(public.app_totp_enroll('00000000-0000-0000-0000-00000000000a', 'ZZZZZZZZZZZZZZZZ') = 'created', 'a: nach remove nicht created');
 end $$;

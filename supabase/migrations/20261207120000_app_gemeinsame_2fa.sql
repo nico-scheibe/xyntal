@@ -4,7 +4,8 @@
 -- eigenen Server mit eigenem TOTP. Für verknüpfte Konten soll es nur EIN TOTP-Geheimnis geben: derselbe Code aus
 -- derselben Authenticator-App gilt auf der Website und in der App. Dafür liest, setzt und löscht der App-Server den
 -- Supabase-Faktor über diese vier Funktionen:
---   - app_totp_factors()               je Konto das Geheimnis des neuesten bestätigten TOTP-Faktors (Abgleich);
+--   - app_totp_factors(p_users)        je Konto aus p_users das Geheimnis des neuesten bestätigten TOTP-Faktors
+--                                      (Abgleich; höchstens 1000 Konten je Aufruf, null/leer → keine Zeilen);
 --   - app_totp_factor(p_user)          dasselbe für ein Konto, sonst null;
 --   - app_totp_enroll(p_user, p_secret) legt einen bestätigten Faktor mit dem Geheimnis aus der App an. Gibt es schon
 --                                      einen bestätigten TOTP-Faktor, ändert sie nichts und meldet 'exists_same'
@@ -27,15 +28,24 @@
 
 begin;
 
-create or replace function public.app_totp_factors()
-returns table(user_id uuid, secret text) language sql stable security definer set search_path = '' as $$
-  select distinct on (f.user_id) f.user_id, f.secret
-    from auth.mfa_factors f
-   where f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
-   order by f.user_id, f.created_at desc, f.id desc;
-$$;
-revoke all on function public.app_totp_factors() from public, anon, authenticated;
-grant execute on function public.app_totp_factors() to service_role;
+-- Frühere Fassung ohne Parameter (gab die Geheimnisse aller Konten heraus) darf nicht übrig bleiben.
+drop function if exists public.app_totp_factors();
+
+create or replace function public.app_totp_factors(p_users uuid[])
+returns table(user_id uuid, secret text) language plpgsql stable security definer set search_path = '' as $$
+begin
+  if coalesce(pg_catalog.cardinality(p_users), 0) > 1000 then
+    raise exception 'app_totp_factors: höchstens 1000 Konten je Aufruf' using errcode = '22023';
+  end if;
+  return query
+    select distinct on (f.user_id) f.user_id, f.secret
+      from auth.mfa_factors f
+     where f.user_id = any (coalesce(p_users, '{}'::uuid[]))
+       and f.factor_type = 'totp'::auth.factor_type and f.status = 'verified'::auth.factor_status
+     order by f.user_id, f.created_at desc, f.id desc;
+end $$;
+revoke all on function public.app_totp_factors(uuid[]) from public, anon, authenticated;
+grant execute on function public.app_totp_factors(uuid[]) to service_role;
 
 create or replace function public.app_totp_factor(p_user uuid)
 returns text language sql stable security definer set search_path = '' as $$
