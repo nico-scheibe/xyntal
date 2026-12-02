@@ -4199,6 +4199,8 @@ window.XYNTAL_EN = {
   window.XYNTAL_EN_PATTERNS = [
     // Mitgliederliste: Name der Karte bleibt, wie er ist (steht vorn, damit kein anderes Muster den Namen anfasst)
     [/^(.+) – Profil öffnen$/, (_, a) => `${a} – Open profile`],
+    // Glocke in der Kopfzeile (notifications.js)
+    [/^Benachrichtigungen, (\d+) ungelesen$/, (_, n) => `Notifications, ${n} unread`],
     [/^(\d+) Stimmen$/, (_, a) => `${a} votes`],
     [/^(\d+) Anhänge in der App$/, (_, a) => `${a} attachments in the app`],
     [/^Zuletzt aktualisiert: (.+)$/, (_, a) => `Last updated: ${a}`],

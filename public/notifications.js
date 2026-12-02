@@ -64,6 +64,12 @@
   const all = root.querySelector('[data-read-all]');
   let busy = false;
   let active = true;
+  // aria-label der Glocke in der Seitensprache (Wörterbuch und Muster in i18n-en.js); die Zahl bleibt eine Zahl.
+  // i18n.js setzt das Attribut bei einem Sprachwechsel auf den Text ohne Zahl zurück: danach neu setzen.
+  let unread = 0;
+  const t = de => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  const label = () => root.querySelector('summary').setAttribute('aria-label', t(unread ? `Benachrichtigungen, ${unread} ungelesen` : 'Benachrichtigungen'));
+  document.addEventListener('xyntal:lang', label);
   async function refresh() {
     if (busy || !active) return;
     busy = true;
@@ -88,7 +94,8 @@
       root.hidden = false;
       badge.hidden = !count;
       badge.textContent = count > 99 ? '99+' : String(count || '');
-      root.querySelector('summary').setAttribute('aria-label', `Benachrichtigungen${count ? `, ${count} ungelesen` : ''}`);
+      unread = count || 0;
+      label();
       all.disabled = !count;
       list.innerHTML = rows.length ? rows.map(n => {
         const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
