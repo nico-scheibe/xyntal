@@ -7,7 +7,7 @@
 //   - Lichterkette an der Unterkante der Kopfzeile, Lichtschein darunter
 //   - Weihnachts-Logo als animiertes WebP im Logo-Link (Platz reserviert, Navigation rückt mit)
 //   - Schnee in drei Tiefen (hinten klein/blass, Mitte, vorn groß und unscharf), vorn über der Textspalte blasser
-//   - Schneedecke mit kleiner Weihnachtsszene oben in footer.foot (nicht auf /nachrichten)
+//   - Schneedecke mit Weihnachtsdorf (Menschen, Netzwerk-Linien) und Tanne oben in footer.foot (nicht auf /nachrichten)
 //   - Grußkarte unten links, blendet sich nach 8 s (Handy 6 s) aus (nicht auf /nachrichten)
 // Deko fängt keine Klicks ab (außer dem Schließen-Knopf; das Logo-Bild gehört zum Logo-Link).
 // Bewegung reduzieren: kein Schnee, kein Einschalten, kein Funkeln; Logo als Standbild; der Rest steht still da.
@@ -20,7 +20,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=5";
+  css.href = "/xmas.css?v=6";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -145,9 +145,29 @@
       const band = document.createElement("div");
       band.className = "xmas-foot";
       band.setAttribute("aria-hidden", "true");
-      band.innerHTML = SCENE;
-      foot.prepend(band);
-      if (!still) band.querySelectorAll(".xfs-light, .xfs-glow").forEach(twinkle);
+      foot.prepend(band);   // Höhe ist sofort reserviert (xmas.css), die Szene (~22 KB) kommt erst in der Nähe
+      const fillScene = () => {
+        // SCENE wird nur aus festen Werten in dieser Datei gebaut. Nie Daten von außen (Adresse, Speicher,
+        // Server, Nutzereingaben) in SCENE/VILLAGE einsetzen – sonst wird innerHTML zur Lücke (Sicherheitsprüfung).
+        band.innerHTML = SCENE;
+        if (!still) {
+          band.querySelectorAll(".xfs-light, .xfs-glow, .xv-node").forEach(twinkle);
+          // Fenster: flackern selten und sanft, jedes mit eigener Dauer (9–17 s)
+          band.querySelectorAll(".xv-win").forEach((el) => {
+            const d = rnd(9, 17);
+            el.style.setProperty("--fw", `${d.toFixed(1)}s`);
+            el.style.setProperty("--fs", `${(-Math.random() * d).toFixed(1)}s`);
+          });
+        }
+      };
+      if (typeof IntersectionObserver === "function") {
+        const io = new IntersectionObserver((entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          io.disconnect();
+          fillScene();
+        }, { rootMargin: "600px 0px" });
+        io.observe(band);
+      } else fillScene();
     }
 
     // ---------- Grußkarte ----------
@@ -351,7 +371,103 @@
     `<rect x="${x + w / 2 - 1.6}" y="${y}" width="3.2" height="${h}" fill="#F2C879"/>` +
     `<rect x="${x}" y="${y + h * 0.42}" width="${w}" height="3" fill="#F2C879"/>` +
     (bow ? `<path d="M${x + w / 2} ${y}c-4-6-10-5-8 0c1 2 5 1 8 0zM${x + w / 2} ${y}c4-6 10-5 8 0c-1 2-5 1-8 0z" fill="#D9A94F"/>` : "");
-  const SCENE = `<svg class="xmas-foot__scene" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax meet">` +
+  // ---------- Weihnachtsdorf mit Menschen (links und Mitte der Schneekante, eigenes SVG) ----------
+  // viewBox 760 × 180, Boden bei y = 166. Hinten kleinere, blassere Häuser mit Kirchturm, vorn vier Häuser
+  // (Kränze, Lichter am Dach, Schornsteine mit Rauch), Marktstand mit Goldlichtern, Laterne, kleine Tannen.
+  // Sieben Figuren in drei Gruppen (Handschlag; Winken und Dazukommen; mit Tassen am Stand), verbunden durch
+  // gepunktete Goldlinien mit Knoten (Networking). Am Handy zeigt der Ausschnitt nur den linken Teil
+  // (x < ~330): zwei Häuser vorn, Kirche, zwei Gruppen mit vier Figuren.
+  const GY = 166;
+  const fx = (n) => +n.toFixed(1);
+  const win = (x, y, w, h, on) => on
+    ? `<rect class="xv-win" x="${x}" y="${y}" width="${w}" height="${h}" rx=".8" fill="#F2C879"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".8" fill="#1B1F1D"/>`;
+  // Haus mit Satteldach und Schnee: x links, w Breite, h Wandhöhe, r Dachhöhe, b Boden
+  const house = (x, w, h, r, wall, b = GY) => {
+    const t = b - h, o = 4;
+    return `<rect x="${x}" y="${t}" width="${w}" height="${h}" fill="${wall}"/>` +
+      `<path d="M${x - o} ${t + 1}L${x + w / 2} ${t - r}L${x + w + o} ${t + 1}Z" fill="#2B2724"/>` +
+      `<path d="M${x - o - 1} ${t + 1.5}L${x + w / 2} ${t - r - 1.5}L${x + w + o + 1} ${t + 1.5}L${x + w + o - 3} ${t + 3.5}Q${x + w * 0.75} ${t - r * 0.4} ${x + w / 2} ${t - r + 3}Q${x + w * 0.25} ${t - r * 0.4} ${x - o + 3} ${t + 3.5}Z" fill="#F5F3EE"/>`;
+  };
+  const chimney = (x, y, smoke) => `<rect x="${x}" y="${y}" width="7" height="14" fill="#3A3530"/><rect x="${x - 1}" y="${y - 2}" width="9" height="3" rx="1.5" fill="#F5F3EE"/>` +
+    (smoke ? [0, 1, 2].map((i) => `<circle class="xv-smoke xv-s${i}" cx="${x + 3.5}" cy="${y - 6}" r="${3 + i}" fill="#C9CFD2"/>`).join("") : "");
+  const door = (x, b, wreath) => `<rect x="${x}" y="${b - 15}" width="9" height="15" rx="4.5" fill="#22201D"/>` +
+    (wreath ? `<circle cx="${x + 4.5}" cy="${b - 10}" r="3" fill="none" stroke="#1F5A41" stroke-width="1.8"/><circle cx="${x + 4.5}" cy="${b - 7.5}" r=".9" fill="#E0574A"/>` : "");
+  const roofLights = (x, w, h, r, b = GY) => {
+    const t = b - h, out = [];
+    for (let i = 1; i < 8; i++) { const k = i / 8; out.push([x - 4 + (w + 8) * k, k < 0.5 ? t + 1 - (r + 1) * (k / 0.5) : t + 1 - (r + 1) * ((1 - k) / 0.5)]); }
+    return `<path d="M${x - 4} ${t + 2.5}L${x + w / 2} ${t - r + 1.5}L${x + w + 4} ${t + 2.5}" fill="none" stroke="#5C5A52" stroke-width=".6"/>` +
+      out.map(([a, c]) => `<circle class="xfs-light" cx="${fx(a)}" cy="${fx(c + 2)}" r="1.3" fill="#F2C879"/>`).join("");
+  };
+  const pine = (x, h, c = "#18402F", b = GY) => `<path d="M${x} ${b - h}L${x + h * 0.32} ${b - 2}L${x - h * 0.32} ${b - 2}Z" fill="${c}"/>` +
+    `<path d="M${x - h * 0.2} ${b - h * 0.4}Q${x} ${b - h * 0.32} ${x + h * 0.2} ${b - h * 0.4}" fill="none" stroke="#F5F3EE" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>`;
+  // Figur: x Mitte, h Größe, coat Mantel, scarf Schal, hat "beanie" | "cap" | "", pose, dir 1 = schaut nach rechts
+  const person = (x, h, coat, scarf, hat, pose, dir = 1) => {
+    const hr = h * 0.13, top = GY - h, hy = top + hr, sy = hy + hr + 1, bw = h * 0.2, ly = GY - h * 0.3;
+    const walk = pose === "walk";
+    let s = `<path d="M${x - bw * 0.45} ${ly}L${x - bw * 0.45 - (walk ? 3 : 0)} ${GY}M${x + bw * 0.45} ${ly}L${x + bw * 0.45 + (walk ? 3 : 0)} ${GY}" stroke="#1E2220" stroke-width="${fx(h * 0.09)}" stroke-linecap="round"/>`;
+    s += `<path d="M${x - bw * 0.55} ${sy}Q${x} ${sy - 3} ${x + bw * 0.55} ${sy}L${x + bw * 0.75} ${GY - h * 0.25}L${x - bw * 0.75} ${GY - h * 0.25}Z" fill="${coat}"/>`;
+    // Arme (Schulter → Hand), je nach Haltung
+    const sh = sy + 2, aw = fx(h * 0.075);
+    const arm = (side, hx, hy2) => `<path d="M${x + side * bw * 0.5} ${sh}L${hx} ${hy2}" stroke="${coat}" stroke-width="${aw}" stroke-linecap="round"/><circle cx="${hx}" cy="${hy2}" r="${fx(aw * 0.55)}" fill="#E8E2D6"/>`;
+    const back = -dir, front = dir;
+    s += arm(back, x + back * bw * 0.65, sh + h * 0.3);
+    if (pose === "shake") s += arm(front, x + front * h * 0.32, sh + h * 0.2);
+    else if (pose === "wave") s += arm(front, x + front * h * 0.22, top - h * 0.02);
+    else if (pose === "cup") s += arm(front, x + front * h * 0.2, sh + h * 0.12) + `<rect x="${x + front * h * 0.2 - 2}" y="${sh + h * 0.12 - 5}" width="4" height="4.5" rx=".8" fill="#EDE6D6"/>`;
+    else s += arm(front, x + front * bw * 0.65, sh + h * 0.3);
+    s += `<path d="M${x - bw * 0.5} ${sy + 1}Q${x} ${sy + 4} ${x + bw * 0.5} ${sy + 1}" stroke="${scarf}" stroke-width="${fx(h * 0.07)}" fill="none" stroke-linecap="round"/>`;
+    s += `<circle cx="${x}" cy="${fx(hy)}" r="${fx(hr)}" fill="#E8E2D6"/>`;
+    if (hat === "beanie") s += `<path d="M${fx(x - hr * 1.05)} ${fx(hy - hr * 0.1)}A${fx(hr * 1.05)} ${fx(hr * 1.05)} 0 0 1 ${fx(x + hr * 1.05)} ${fx(hy - hr * 0.1)}Z" fill="${scarf}"/><circle cx="${x}" cy="${fx(hy - hr * 1.15)}" r="${fx(hr * 0.35)}" fill="#F5F3EE"/>`;
+    else if (hat === "cap") s += `<path d="M${fx(x - hr * 1.05)} ${fx(hy - hr * 0.2)}A${fx(hr * 1.05)} ${fx(hr * 0.9)} 0 0 1 ${fx(x + hr * 1.05)} ${fx(hy - hr * 0.2)}L${fx(x + dir * hr * 1.7)} ${fx(hy - hr * 0.15)}Z" fill="#2B2724"/>`;
+    return s;
+  };
+  // Knoten über den Köpfen: [x, y]
+  const NODES = [[98, 112], [126, 116], [238, 112], [282, 120], [404, 116], [430, 120], [458, 112]];
+  const net = (pts) => {
+    let d = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < pts.length; i++) { const [a, b] = pts[i - 1], [c, e] = pts[i]; d += `Q${(a + c) / 2} ${Math.min(b, e) - 10 - Math.abs(c - a) * 0.12} ${c} ${e}`; }
+    return d;
+  };
+  const VILLAGE = `<svg class="xmas-foot__village" viewBox="0 0 760 180" preserveAspectRatio="xMinYMax slice">` +
+    `<defs><radialGradient id="xv-lamp"><stop offset="0" stop-color="#F2C879" stop-opacity=".7"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient></defs>` +
+    // Hintere Ebene: kleiner, blasser, Kirche mit Turm
+    `<g opacity=".55">` +
+    house(30, 40, 30, 16, "#2A2F2C", 150) + win(40, 130, 6, 7, true) + win(56, 130, 6, 7, false) +
+    `<rect x="300" y="112" width="40" height="38" fill="#2A2F2C"/><path d="M296 113L320 96L344 113Z" fill="#2B2724"/><path d="M295 113.5L320 94.5L345 113.5L341 115Q320 101 299 115Z" fill="#F5F3EE"/>` +
+    `<rect x="312" y="78" width="16" height="36" fill="#33403A"/><path d="M310 79L320 50L330 79Z" fill="#2B2724"/><path d="M314 70L320 52L326 70Q320 64 314 70Z" fill="#F5F3EE"/><circle cx="320" cy="88" r="3.2" fill="#F2C879" class="xv-win"/>` +
+    win(306, 128, 5, 10, true) + win(329, 128, 5, 10, true) +
+    house(490, 46, 32, 18, "#3A3530", 150) + win(500, 128, 6, 7, true) + win(522, 128, 6, 7, true) +
+    house(690, 50, 36, 18, "#2A2F2C", 150) + win(702, 124, 6, 7, false) + win(724, 124, 6, 7, true) +
+    `</g>` +
+    pine(232, 34, "#123328") + pine(352, 40) + pine(372, 28, "#123328") + pine(592, 38) +
+    // Vordere Häuser
+    chimney(52, 92, true) + house(8, 66, 48, 26, "#33403A") + win(18, 128, 9, 10, true) + win(48, 128, 9, 10, false) + door(32, GY, true) +
+    chimney(184, 86, false) + house(145, 72, 56, 30, "#3A3530") + win(154, 118, 9, 11, true) + win(170, 118, 9, 11, false) + win(194, 118, 9, 11, true) + door(176, GY, true) + roofLights(145, 72, 56, 30) +
+    // Marktstand
+    `<rect x="384" y="112" width="3" height="54" fill="#3A3530"/><rect x="473" y="112" width="3" height="54" fill="#3A3530"/>` +
+    `<path d="M378 112L392 96H468L482 112Z" fill="#E0574A"/><path d="M392 96L398 112H410L404 96ZM416 96L422 112H434L428 96ZM440 96L446 112H458L452 96ZM464 96L470 112H482L468 96Z" fill="#EDE6D6"/>` +
+    `<path d="M380 112h100" stroke="#F5F3EE" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M382 114Q400 122 418 114Q436 122 454 114Q470 122 478 114" fill="none" stroke="#5C5A52" stroke-width=".6"/>` +
+    [[390, 117], [404, 119], [418, 115], [432, 119], [446, 117], [460, 119], [474, 116]].map(([a, b]) => `<circle class="xfs-light" cx="${a}" cy="${b}" r="1.4" fill="#F2C879"/>`).join("") +
+    `<rect x="388" y="138" width="84" height="28" fill="#3A3530"/><rect x="386" y="136" width="88" height="4" rx="1" fill="#2B2724"/>` +
+    chimney(556, 96, true) + house(520, 62, 46, 24, "#2A2F2C") + win(530, 130, 8, 10, false) + win(556, 130, 8, 10, true) + door(543, GY, false) + roofLights(520, 62, 46, 24) +
+    // Laterne
+    `<circle class="xfs-glow" cx="620" cy="118" r="16" fill="url(#xv-lamp)"/><rect x="618.5" y="122" width="3" height="44" fill="#2B2724"/><rect x="614" y="111" width="12" height="12" rx="1.5" fill="#2B2724"/><rect x="616.5" y="113.5" width="7" height="7" fill="#F2C879" class="xv-win"/><path d="M613 111L620 105L627 111Z" fill="#F5F3EE"/>` +
+    house(650, 70, 52, 28, "#33403A") + win(660, 124, 9, 11, true) + win(678, 124, 9, 11, true) + win(698, 124, 9, 11, false) + door(680, GY, true) +
+    // Netzwerk: gepunktete Goldlinie zwischen den Gruppen, Knoten über den Köpfen
+    `<path class="xv-net" d="${net(NODES)}" fill="none" stroke="#F2C879" stroke-width="1.3" stroke-linecap="round" stroke-dasharray=".1 5" opacity=".35"/>` +
+    // Gruppe 1: Handschlag
+    person(98, 44, "#E0574A", "#F2C879", "beanie", "shake", 1) + person(126, 40, "#8CCFC6", "#F2C879", "", "shake", -1) +
+    // Gruppe 2: winkt jemandem zu, der dazukommt
+    person(238, 46, "#EDE6D6", "#E0574A", "cap", "wave", 1) + person(282, 36, "#1F5A41", "#F2C879", "beanie", "walk", -1) +
+    // Gruppe 3: am Stand mit Tassen
+    person(404, 42, "#8CCFC6", "#E0574A", "beanie", "cup", 1) + person(430, 37, "#E0574A", "#EDE6D6", "", "cup", -1) + person(458, 46, "#2A2F2C", "#F2C879", "cap", "cup", -1) +
+    NODES.map(([a, b]) => `<circle class="xv-node" cx="${a}" cy="${b}" r="4.5" fill="url(#xv-lamp)"/><circle cx="${a}" cy="${b}" r="1.6" fill="#F2C879"/>`).join("") +
+    // Schneehaufen am Boden
+    `<path d="M0 170Q40 160 90 166Q150 158 230 166Q300 160 380 167Q460 160 540 166Q620 159 700 166Q740 162 760 168V180H0Z" fill="#F5F3EE" opacity=".9"/>` +
+    `</svg>`;
+  const SCENE = VILLAGE + `<svg class="xmas-foot__scene" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax meet">` +
     `<defs><radialGradient id="xfs-star"><stop offset="0" stop-color="#F2C879" stop-opacity=".55"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="xfs-l"><stop offset="0" stop-color="#F2C879" stop-opacity=".8"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
     `<linearGradient id="xfs-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F3EE"/><stop offset="1" stop-color="#DCDDD8"/></linearGradient></defs>` +
