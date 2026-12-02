@@ -167,7 +167,8 @@ revoke all on public.profiles, public.newsletter, public.event_signups, public.n
 -- plan, is_beta_tester, banned, banned_until, review_locked). Die eigene Zeile mit internen Feldern liefert
 -- public.get_my_profile() (unten). Maßgeblich ist
 -- supabase/migrations/20261203120000_profiles_spalten_authenticated.sql; sie gibt zusätzlich avatar_path,
--- banner_path, avatar_item und is_verified frei (die Spalten entstehen erst in späteren Dateien), legt
+-- banner_path, is_verified und -- nur falls die Spalte existiert -- avatar_item frei (die Spalten entstehen
+-- erst in späteren Dateien), legt
 -- public.admin_member_flags() an, stellt die Upload-Regeln um und prüft den Stand.
 grant select (id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website,
               is_public, status, created_at) on public.profiles to authenticated;

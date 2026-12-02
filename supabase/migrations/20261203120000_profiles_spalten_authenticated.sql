@@ -13,9 +13,17 @@
 -- direkt lesen darf.
 --
 -- Spaltenrechte können nicht zwischen der eigenen und einer fremden Zeile unterscheiden. Deshalb:
---   authenticated liest direkt nur noch die 18 Inhaltsspalten: id, name, headline, about, phase,
---                 category, offer, seek, linkedin, instagram, website, avatar_path, banner_path,
---                 avatar_item, is_public, status, created_at, is_verified.
+--   authenticated liest direkt nur noch die Inhaltsspalten: die 17 festen id, name, headline, about,
+--                 phase, category, offer, seek, linkedin, instagram, website, avatar_path, banner_path,
+--                 is_public, status, created_at, is_verified -- und avatar_item, FALLS es die Spalte
+--                 gibt (dann 18).
+--                 avatar_item ist optional: Die Spalte entsteht in 20261115120000_avatar_items.sql, und
+--                 die ist auf der laufenden Datenbank nie eingespielt worden (Stand 2026-12-02). Fest
+--                 genannt brach diese Datei dort mit "column does not exist" ab. Wie in
+--                 20261117140000_profiles_grants_zurueck.sql gibt ein do-Block avatar_item nur frei, wenn
+--                 die Spalte existiert; die Selbstprüfung erwartet sie genau dann. Wird 20261115120000
+--                 später eingespielt, danach diese Datei erneut ausführen (sonst bleibt avatar_item für
+--                 authenticated gesperrt; public/avatars.js liest sie fremder Profile).
 --                 Gesperrt sind is_admin, is_premium, plan, is_beta_tester, banned, banned_until,
 --                 review_locked -- in JEDER Zeile, auch in der eigenen.
 --   get_my_profile()      liefert die EIGENE Zeile mit allen Spalten (security definer). Es gilt
@@ -32,13 +40,19 @@
 --                 Sie fragen jetzt get_my_profile() statt der Tabelle; die Bedingungen sind
 --                 wortgleich übernommen. Ohne diese Änderung scheiterte nach dem revoke JEDER
 --                 Upload in diese drei Eimer mit 42501.
---   anon          bleibt beim Stand aus Teil 1 (sieben Spalten); Update-Rechte von authenticated
---                 bleiben unverändert (14 Inhaltsspalten).
+--   anon          bleibt beim Stand aus Teil 1 (sieben Spalten).
+--   Update-Rechte von authenticated fasst diese Datei nicht an (kein grant/revoke update). Die Selbstprüfung
+--                 hält sie vor dem revoke fest und verlangt danach genau denselben Stand -- ohne feste
+--                 Liste, weil der laufende Stand nicht sicher bekannt ist (13 oder 14 Spalten, je nachdem,
+--                 ob avatar_item existiert). Sie bricht aber ab, wenn authenticated eine Spalte außerhalb
+--                 von about, avatar_path, banner_path, category, headline, instagram, is_public, linkedin,
+--                 name, offer, phase, seek, website (und avatar_item, falls vorhanden) ändern darf -- etwa
+--                 is_verified, status, id, created_at oder eine der sieben internen Spalten.
 --
 -- Folge für Abfragen: Mit Spaltenrechten scheitert als authenticated "select=*", ein leeres
 -- .select() nach .update() (PostgREST verlangt dann alle Spalten zurück) und jede Abfrage, die
 -- eine gesperrte Spalte nennt -- auch nur als Filter oder Sortierung -- mit 42501 (permission
--- denied). Jede Abfrage auf profiles braucht eine ausdrückliche Liste aus den 18 Spalten.
+-- denied). Jede Abfrage auf profiles braucht eine ausdrückliche Liste aus den freigegebenen Spalten.
 --
 -- Wer die internen Spalten liest, und woher jetzt (jede Stelle hat den Rückfall auf den alten Weg
 -- NUR, solange die Funktion fehlt: PostgREST-Code PGRST202 bzw. HTTP 404):
@@ -216,30 +230,56 @@ with check (bucket_id = 'page-media'
 );
 
 -- ---------- 4) Spaltenrechte ----------
--- Nimmt authenticated das Leserecht auf die ganze Tabelle UND alle früheren Spaltenrechte.
--- Update-Rechte bleiben, wie sie sind.
+-- Update-Spalten von authenticated VOR dem revoke festhalten (nur für diese Transaktion); die
+-- Selbstprüfung verlangt danach denselben Stand.
+do $$ begin
+  perform set_config('xyntal.profiles_update_vorher',
+    (select coalesce(string_agg(a.attname, ', ' order by a.attname), '')
+       from pg_attribute a
+      where a.attrelid = 'public.profiles'::regclass and a.attnum > 0 and not a.attisdropped
+        and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')),
+    true);
+end $$;
+
+-- Nimmt authenticated das Leserecht auf die ganze Tabelle UND alle früheren Spaltenrechte zum Lesen.
+-- Update-Rechte bleiben, wie sie sind (revoke select nimmt kein update).
 revoke select on public.profiles from authenticated;
 
 grant select (id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website,
-              avatar_path, banner_path, avatar_item, is_public, status, created_at, is_verified)
+              avatar_path, banner_path, is_public, status, created_at, is_verified)
   on public.profiles to authenticated;
+
+-- avatar_item nur, wenn die Spalte existiert (live fehlt sie, siehe Kopf).
+do $$ begin
+  if exists (select 1 from information_schema.columns
+              where table_schema = 'public' and table_name = 'profiles'
+                and column_name = 'avatar_item') then
+    execute 'grant select (avatar_item) on public.profiles to authenticated';
+  end if;
+end $$;
 
 -- ---------- 5) Selbstprüfung ----------
 -- Stimmt der Stand danach nicht genau, bricht die Migration ab und ändert nichts.
 do $$
 declare
-  soll_lesen constant text := 'about, avatar_item, avatar_path, banner_path, category, created_at, headline, id, '
-    || 'instagram, is_public, is_verified, linkedin, name, offer, phase, seek, status, website';
+  fest constant text[] := array['id', 'name', 'headline', 'about', 'phase', 'category', 'offer', 'seek', 'linkedin',
+    'instagram', 'website', 'avatar_path', 'banner_path', 'is_public', 'status', 'created_at', 'is_verified'];
+  soll_lesen text;
   soll_anon constant text := 'avatar_path, banner_path, created_at, headline, id, name, status';
-  soll_update constant text := 'about, avatar_item, avatar_path, banner_path, category, headline, instagram, '
-    || 'is_public, linkedin, name, offer, phase, seek, website';
+  soll_update text := current_setting('xyntal.profiles_update_vorher', true);
   intern constant text[] := array['is_admin', 'is_premium', 'plan', 'is_beta_tester', 'banned', 'banned_until', 'review_locked'];
   ist text;
   c text;
   f regprocedure;
   n int;
 begin
-  -- 1) authenticated liest genau die 18 Spalten: keine weitere (etwa über ein Recht an PUBLIC,
+  -- Sollwert: die 17 festen Spalten, dazu avatar_item, falls es die Spalte gibt. Sortiert wie attname (Kollation C).
+  select string_agg(c2, ', ' order by c2 collate "C") into soll_lesen
+    from unnest(fest || case when exists (select 1 from information_schema.columns
+                                            where table_schema = 'public' and table_name = 'profiles'
+                                              and column_name = 'avatar_item')
+                             then array['avatar_item'] else array[]::text[] end) c2;
+  -- 1) authenticated liest genau diese Spalten: keine weitere (etwa über ein Recht an PUBLIC,
   --    das der revoke oben nicht trifft) und keine weniger.
   select coalesce(string_agg(a.attname, ', ' order by a.attname), '') into ist
     from pg_attribute a
@@ -262,13 +302,29 @@ begin
       raise exception 'profiles: authenticated hat ein Recht auf die interne Spalte %', c;
     end if;
   end loop;
-  -- 4) Schreibrechte von authenticated sind unverändert: update auf genau die 14 Inhaltsspalten, sonst nichts.
+  -- 4) Schreibrechte von authenticated sind unverändert: update auf genau dieselben Spalten wie vor dem
+  --    revoke (festgehalten in Abschnitt 4). Interne Spalten sind durch 3) ausgeschlossen.
+  if soll_update is null then
+    raise exception 'profiles: Update-Stand vor dem revoke fehlt (xyntal.profiles_update_vorher)';
+  end if;
   select coalesce(string_agg(a.attname, ', ' order by a.attname), '') into ist
     from pg_attribute a
    where a.attrelid = 'public.profiles'::regclass and a.attnum > 0 and not a.attisdropped
      and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update');
   if ist <> soll_update then
-    raise exception 'profiles: authenticated ändert [%], erwartet ist genau [%]', ist, soll_update;
+    raise exception 'profiles: authenticated ändert [%], vor dem revoke waren es [%]', ist, soll_update;
+  end if;
+  -- 4b) ... und nur Inhaltsspalten, die ein Mitglied selbst pflegt (Teilmenge). Kein update auf is_verified,
+  --     status, id, created_at o. Ä. (Selbst-Verifizierung, Freigabe umgehen) -- auch nicht über PUBLIC oder
+  --     eine Rolle, in der authenticated Mitglied ist (has_column_privilege zählt beides mit).
+  select string_agg(a.attname, ', ' order by a.attname) into ist
+    from pg_attribute a
+   where a.attrelid = 'public.profiles'::regclass and a.attnum > 0 and not a.attisdropped
+     and has_column_privilege('authenticated', a.attrelid, a.attnum, 'update')
+     and a.attname <> all (array['about', 'avatar_path', 'banner_path', 'category', 'headline', 'instagram', 'is_public',
+                                 'linkedin', 'name', 'offer', 'phase', 'seek', 'website', 'avatar_item']);
+  if ist is not null then
+    raise exception 'profiles: authenticated darf Spalten ändern, die keine selbst gepflegten Inhaltsspalten sind: [%] -- Recht vor dem Einspielen zurücknehmen', ist;
   end if;
   if has_table_privilege('authenticated', 'public.profiles', 'insert, delete, truncate, references, trigger')
      or has_any_column_privilege('authenticated', 'public.profiles', 'insert, references') then

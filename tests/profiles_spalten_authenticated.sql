@@ -1,4 +1,4 @@
--- authenticated liest von profiles nur 18 Inhaltsspalten; interne Felder der eigenen Zeile kommen aus get_my_profile(),
+-- authenticated liest von profiles nur die Inhaltsspalten (17 feste, dazu avatar_item, falls vorhanden); interne Felder der eigenen Zeile kommen aus get_my_profile(),
 -- die fremder Zeilen für Admins aus admin_member_flags() (Migration 20261203120000_profiles_spalten_authenticated.sql).
 -- Nur in einer separaten leeren lokalen Datenbank ausführen.
 -- Start aus dem Projektordner: psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/profiles_spalten_authenticated.sql
@@ -37,9 +37,14 @@
 --   i)  anon bleibt beim Stand aus Teil 1 (sieben Spalten); Teil 1 läuft auch NACH Teil 2 noch einmal durch.
 --   j)  Neue Spalte bleibt für authenticated gesperrt, get_my_profile() liefert sie der eigenen Zeile.
 --   k)  Selbstprüfung bricht ab und ändert nichts, wenn 1) eine interne Spalte über PUBLIC lesbar ist, 2) Teil 1 fehlt
---       (anon liest die Tabelle), 3) authenticated eine interne Spalte ändern darf, 4) ein Update-Recht fehlt,
---       5) authenticated löschen darf, 6) eine fremde Policy eine gesperrte Spalte liest, 7) anon die Funktion ausführen
---       darf (über PUBLIC), 8) eine Voraussetzung fehlt.
+--       (anon liest die Tabelle), 3) authenticated eine interne Spalte ändern darf (auch über ein Update-Recht auf die
+--       ganze Tabelle), 3c) authenticated is_verified (direkt oder über PUBLIC) oder status ändern darf, 5) authenticated löschen darf, 6) eine fremde Policy eine gesperrte Spalte liest, 7) anon die
+--       Funktion ausführen darf (über PUBLIC), 8) eine Voraussetzung fehlt.
+--       k4) Abweichendes Update-Recht vorher (13 statt 14 Spalten): Die Migration läuft durch und lässt es genau so.
+--   L)  Live-Fall OHNE avatar_item: profiles neu aufgebaut wie die laufende Datenbank (24 Spalten in deren Reihenfolge,
+--       select auf die ganze Tabelle, update auf 13 Spalten). Teil 1 und Teil 2 laufen je zweimal durch; danach liest
+--       authenticated genau 17 Spalten, ändert weiter genau die 13, select * und interne Spalten scheitern, die
+--       Upload-Matrix bleibt, Selbstprüfung greift bei Manipulation, abweichendes Update-Recht (12) bleibt unverändert.
 \set ON_ERROR_STOP on
 
 do $$ begin
@@ -602,13 +607,48 @@ grant update (is_admin) on public.profiles to authenticated;
 select pg_temp.abgebrochen('k3 update (is_admin)');
 revoke update (is_admin) on public.profiles from authenticated;
 
--- k4) ein Update-Recht fehlt
-revoke update (banner_path) on public.profiles from authenticated;
+-- k3c) update auf Spalten, die keine selbst gepflegten Inhaltsspalten sind: is_verified (direkt / über PUBLIC), status
+grant update (is_verified) on public.profiles to authenticated;
 \set ON_ERROR_STOP off
 \i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
 \set ON_ERROR_STOP on
-select pg_temp.abgebrochen('k4 update (banner_path) fehlt');
-grant update (banner_path) on public.profiles to authenticated;
+select pg_temp.abgebrochen('k3c update (is_verified)');
+revoke update (is_verified) on public.profiles from authenticated;
+grant update (is_verified) on public.profiles to public;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('k3c update (is_verified) über PUBLIC');
+revoke update (is_verified) on public.profiles from public;
+grant update (status) on public.profiles to authenticated;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('k3c update (status)');
+revoke update (status) on public.profiles from authenticated;
+
+-- k3b) Update-Recht auf die ganze Tabelle schließt die internen Spalten ein
+grant update on public.profiles to authenticated;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('k3b update auf die ganze Tabelle');
+revoke update on public.profiles from authenticated;
+grant update (name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public,
+              avatar_path, banner_path, avatar_item) on public.profiles to authenticated;
+
+-- k4) Abweichendes Update-Recht vorher (avatar_item fehlt, 13 Spalten): KEIN Abbruch, Stand bleibt genau so
+revoke update (avatar_item) on public.profiles from authenticated;
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+do $$ begin
+  assert not has_column_privilege('authenticated', 'public.profiles', 'plan', 'select'), 'k4: Migration ist durchgelaufen';
+  assert pg_temp.cols('authenticated', 'update') = 'about, avatar_path, banner_path, category, headline, instagram, '
+    || 'is_public, linkedin, name, offer, phase, seek, website', 'k4: Update-Recht unverändert (13), ist: ' || pg_temp.cols('authenticated', 'update');
+  assert has_column_privilege('authenticated', 'public.profiles', 'avatar_item', 'select'), 'k4: avatar_item bleibt lesbar';
+end $$;
+grant update (avatar_item) on public.profiles to authenticated;
+grant select (plan) on public.profiles to authenticated;
 
 -- k5) authenticated darf löschen
 grant delete on public.profiles to authenticated;
@@ -661,6 +701,171 @@ insert into pg_temp.matrizen values ('endstand', pg_temp.matrix());
 do $$ begin
   assert (select m from pg_temp.matrizen where wann = 'endstand') = (select m from pg_temp.matrizen where wann = 'vorher'),
     'Endstand: Upload-Matrix wie vorher';
+end $$;
+
+-- L) Live-Fall OHNE avatar_item
+--    profiles neu aufbauen wie die laufende Datenbank (Stand 2026-12-02): 24 Spalten in deren Reihenfolge, kein
+--    avatar_item; authenticated liest die ganze Tabelle und ändert 13 Spalten; anon wie vor Teil 1 (ganze Tabelle).
+--    drop … cascade entfernt auch get_my_profile() (Rückgabetyp) und die Policies, die profiles lesen.
+drop table public.profiles cascade;
+delete from storage.objects;
+delete from public.messages;
+create table public.profiles (
+  id uuid primary key, name text not null default '', headline text not null default '', about text not null default '',
+  phase text, category text, offer text, seek text, linkedin text, instagram text, website text,
+  is_public boolean not null default true, status text not null default 'pending', is_admin boolean not null default false,
+  created_at timestamptz not null default now(), avatar_path text, is_verified boolean not null default false,
+  is_beta_tester boolean not null default false, banned boolean not null default false, banned_until timestamptz,
+  review_locked boolean not null default false, is_premium boolean not null default false, banner_path text,
+  plan text not null default 'Free');
+do $$ begin
+  assert (select string_agg(attname, ', ' order by attnum) from pg_attribute
+           where attrelid = 'public.profiles'::regclass and attnum > 0 and not attisdropped)
+         = 'id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public, status, is_admin, '
+           || 'created_at, avatar_path, is_verified, is_beta_tester, banned, banned_until, review_locked, is_premium, banner_path, plan',
+    'L: Nachbau hat die 24 Spalten der laufenden Datenbank';
+  assert to_regprocedure('public.get_my_profile()') is null, 'L: get_my_profile() ist wie live nicht da';
+end $$;
+alter table public.profiles enable row level security;
+create policy "Profile lesen" on public.profiles for select to anon, authenticated
+  using (id = (select auth.uid())
+         or (not public.ban_active(banned, banned_until) and status = 'approved')
+         or (select public.is_admin()));
+create policy "2FA erzwingen" on public.profiles as restrictive for all to authenticated
+  using ((select public.mfa_ok())) with check ((select public.mfa_ok()));
+create policy "Eigenes Profil bearbeiten" on public.profiles for update to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+revoke all on public.profiles from anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant update (name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public,
+              avatar_path, banner_path) on public.profiles to authenticated;
+-- Policies, die der cascade mitgenommen hat, in der Fassung VOR der Migration
+create policy "Xyntal Profilbilder lesen" on storage.objects for select to anon, authenticated
+  using (bucket_id = 'avatars' and exists (select 1 from public.profiles p where p.avatar_path = objects.name));
+create policy "Xyntal Banner lesen" on storage.objects for select to anon, authenticated
+  using (bucket_id = 'banners' and exists (select 1 from public.profiles p where p.banner_path = objects.name));
+do $$ declare p record; begin for p in select ddl from pg_temp.alte_policies loop execute p.ddl; end loop; end $$;
+create policy "Nachrichten senden" on public.messages for insert to authenticated
+  with check (sender_id = (select auth.uid())
+              and exists (select 1 from public.profiles p where p.id = recipient_id and p.status <> 'rejected'));
+do $$ begin
+  assert (select count(*) from pg_policies where schemaname = 'storage' and tablename = 'objects' and cmd = 'INSERT'
+             and with_check ~ '\mprofiles\M') = 3, 'L: die drei alten Upload-Policies sind wieder da';
+end $$;
+insert into public.profiles (id, name, about, avatar_path, banner_path, status, is_admin, is_premium, plan, is_beta_tester, banned, banned_until, review_locked) values
+  ('00000000-0000-0000-0000-000000000001', 'Ada', 'Über Ada', '00000000-0000-0000-0000-000000000001/a.jpg', '00000000-0000-0000-0000-000000000001/b.jpg', 'approved', true,  true,  'Free', true,  false, null, false),
+  ('00000000-0000-0000-0000-000000000002', 'Ben', 'Über Ben', '00000000-0000-0000-0000-000000000002/a.jpg', null, 'approved', false, false, 'Free', false, false, null, true),
+  ('00000000-0000-0000-0000-000000000003', 'Cem', '', null, null, 'approved', false, true,  'Plus', false, false, null, false),
+  ('00000000-0000-0000-0000-000000000004', 'Dia', '', '00000000-0000-0000-0000-000000000004/a.jpg', null, 'approved', false, true,  'Plus', false, true,  null, false),
+  ('00000000-0000-0000-0000-000000000005', 'Eli', '', null, null, 'approved', false, false, 'Free', false, true,  now() - interval '1 day', false),
+  ('00000000-0000-0000-0000-000000000006', 'Fay', '', null, null, 'approved', false, true,  'Pro',  false, false, null, false),
+  ('00000000-0000-0000-0000-000000000007', 'Gus', '', null, null, 'approved', true,  true,  'Free', false, true,  now() + interval '1 day', false);
+insert into storage.objects (bucket_id, name) values
+  ('avatars', '00000000-0000-0000-0000-000000000001/a.jpg'), ('avatars', '00000000-0000-0000-0000-000000000004/a.jpg'),
+  ('avatars', 'niemand.jpg'), ('banners', '00000000-0000-0000-0000-000000000001/b.jpg');
+
+select pg_temp.login(2);
+do $$ begin
+  assert (select array_agg(name order by name) from public.profiles where is_admin) = array['Ada'], 'L vorher: Ben liest, wer Admin ist';
+end $$;
+select pg_temp.logout();
+insert into pg_temp.matrizen values ('L vorher', pg_temp.matrix());
+delete from storage.objects where metadata is not null;
+
+\i supabase/migrations/20261202120000_profiles_spalten_anon.sql
+\i supabase/migrations/20261202120000_profiles_spalten_anon.sql
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+
+do $$ begin
+  assert pg_temp.cols('authenticated', 'select') = 'about, avatar_path, banner_path, category, created_at, headline, id, '
+    || 'instagram, is_public, is_verified, linkedin, name, offer, phase, seek, status, website',
+    'L: authenticated liest genau die 17 Spalten, ist: ' || pg_temp.cols('authenticated', 'select');
+  assert pg_temp.cols('authenticated', 'update') = 'about, avatar_path, banner_path, category, headline, instagram, '
+    || 'is_public, linkedin, name, offer, phase, seek, website', 'L: Update-Recht unverändert (13), ist: ' || pg_temp.cols('authenticated', 'update');
+  assert pg_temp.cols('anon', 'select') = 'avatar_path, banner_path, created_at, headline, id, name, status', 'L: anon liest die sieben Spalten';
+  assert not has_table_privilege('authenticated', 'public.profiles', 'select'), 'L: kein Leserecht auf die ganze Tabelle';
+end $$;
+select pg_temp.denied(2, 'select * from public.profiles');
+select pg_temp.denied(2, format('select %I from public.profiles', c)),
+       pg_temp.denied(2, format('select id from public.profiles where %I is not null', c)),
+       pg_temp.denied(2, format('update public.profiles set %I = %I where id = auth.uid()', c, c))
+  from unnest(array['is_admin', 'is_premium', 'plan', 'is_beta_tester', 'banned', 'banned_until', 'review_locked']) c;
+select pg_temp.login(2);
+do $$
+declare r record; n int;
+begin
+  select count(*) into n from (
+    select id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website, avatar_path, banner_path,
+           is_public, status, created_at, is_verified from public.profiles) t;
+  assert n = 5, 'L: die 17 Spalten sind lesbar, Zeilenregel wirkt';
+  assert (select is_admin = false and review_locked and plan = 'Free' from public.get_my_profile()), 'L: get_my_profile() liefert die eigene Zeile';
+  update public.profiles set headline = 'Neu' where id = auth.uid()
+    returning id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public, status into r;
+  assert r.headline = 'Neu', 'L: eigene Inhaltsspalte ändern, Rückgabe wie in profil.js';
+end $$;
+select pg_temp.logout();
+insert into pg_temp.matrizen values ('L nachher', pg_temp.matrix());
+do $$ begin
+  assert (select m from pg_temp.matrizen where wann = 'L vorher') = (select m from pg_temp.matrizen where wann = 'vorher'),
+    E'L: Upload-Matrix vorher wie im Fall mit avatar_item:\n' || (select m from pg_temp.matrizen where wann = 'L vorher');
+  assert (select m from pg_temp.matrizen where wann = 'L nachher') = (select m from pg_temp.matrizen where wann = 'L vorher'),
+    E'L: Upload-Matrix nachher wie vorher:\n' || (select m from pg_temp.matrizen where wann = 'L nachher');
+end $$;
+delete from storage.objects where metadata is not null;
+
+-- L-k) Selbstprüfung greift auch ohne avatar_item
+grant select (plan) on public.profiles to authenticated;
+grant update (is_admin) on public.profiles to authenticated;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('L-k3 update (is_admin)');
+revoke update (is_admin) on public.profiles from authenticated;
+grant update (is_verified) on public.profiles to public;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('L-k3c update (is_verified) über PUBLIC');
+revoke update (is_verified) on public.profiles from public;
+grant update (status) on public.profiles to authenticated;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('L-k3c update (status)');
+revoke update (status) on public.profiles from authenticated;
+grant select (is_premium) on public.profiles to public;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('L-k1 Leserecht über PUBLIC');
+revoke select (is_premium) on public.profiles from public;
+-- Der Sollwert kennt avatar_item nur, wenn es die Spalte gibt: eine zusätzlich lesbare Inhaltsspalte bricht ab.
+alter table public.profiles add column avatar_item_x text;
+grant select (avatar_item_x) on public.profiles to public;
+\set ON_ERROR_STOP off
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\set ON_ERROR_STOP on
+select pg_temp.abgebrochen('L-k Zusatzspalte über PUBLIC lesbar');
+revoke select (avatar_item_x) on public.profiles from public;
+alter table public.profiles drop column avatar_item_x;
+
+-- L-k4) Abweichendes Update-Recht vorher (12 Spalten, banner_path fehlt): läuft durch, bleibt genau so
+revoke update (banner_path) on public.profiles from authenticated;
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+do $$ begin
+  assert not has_column_privilege('authenticated', 'public.profiles', 'plan', 'select'), 'L-k4: Migration ist durchgelaufen';
+  assert pg_temp.cols('authenticated', 'update') = 'about, avatar_path, category, headline, instagram, '
+    || 'is_public, linkedin, name, offer, phase, seek, website', 'L-k4: Update-Recht unverändert (12), ist: ' || pg_temp.cols('authenticated', 'update');
+end $$;
+grant update (banner_path) on public.profiles to authenticated;
+\i supabase/migrations/20261203120000_profiles_spalten_authenticated.sql
+do $$ begin
+  assert pg_temp.cols('authenticated', 'select') = 'about, avatar_path, banner_path, category, created_at, headline, id, '
+    || 'instagram, is_public, is_verified, linkedin, name, offer, phase, seek, status, website', 'L Endstand: 17 Spalten';
+  assert pg_temp.cols('authenticated', 'update') = 'about, avatar_path, banner_path, category, headline, instagram, '
+    || 'is_public, linkedin, name, offer, phase, seek, website', 'L Endstand: 13 Update-Spalten';
 end $$;
 
 select 'profiles_spalten_authenticated: alle Prüfungen bestanden' as ergebnis;
