@@ -29,19 +29,26 @@
 --     public.beta_applications, recheck_beta_on_confirm (AFTER UPDATE OF email_confirmed_at) auf auth.users,
 --     recheck_beta_on_identity (AFTER INSERT) auf auth.identities
 --   Storage: Eimer xyntal-app-files (privat, ohne Größen- und Typ-Grenze) und die Regeln
---     "xyntal app files read" (SELECT) und "xyntal app files write" (INSERT) auf storage.objects.
---     Die Regeln brauchen xyntal_app.file_permission(uuid) aus dem Repo der nativen App. Fehlt die Funktion
---     (Neuaufbau nur aus diesem Repo), werden sie übersprungen (raise notice) statt abzubrechen; dann diese Datei
---     nach dem Schema der App erneut ausführen. Live existiert die Funktion, dort greift der normale Weg.
+--     "xyntal app files read" (SELECT), "xyntal app files write" (INSERT) und "xyntal app files delete" (DELETE)
+--     auf storage.objects. Die drei Regeln brauchen xyntal_app.file_permission(uuid) aus dem Repo der nativen App.
+--     Fehlt die Funktion (Neuaufbau nur aus diesem Repo), werden sie übersprungen (raise notice) statt abzubrechen;
+--     dann diese Datei nach dem Schema der App erneut ausführen (siehe ERNEUT AUSFÜHREN unten). Live existiert
+--     die Funktion, dort greift der normale Weg.
 --
 -- ABLÖSUNG: enforce_message_update() ersetzt hier die Fassung aus 20261028140000_message_features.sql. Live ist sie
 --   neuer (Ausnahme für service_role, die App-Brücke). Auch die Rechte folgen live: anon und authenticated haben
 --   dort EXECUTE, anders als das revoke in 20261028140000. 20261028140000 danach nicht mehr allein einspielen,
---   sonst fällt die service_role-Ausnahme weg – diese Datei dann erneut ausführen.
+--   sonst fällt die service_role-Ausnahme weg – dann diese Datei erneut ausführen (siehe ERNEUT AUSFÜHREN unten).
 --
 -- NICHT IN DIESER DATEI: Schema xyntal_app mit xyntal_app.file_permission(uuid) (Anlage im Repo der nativen App).
 --
--- Ausführen im Supabase SQL Editor als postgres. Läuft als Transaktion. Darf mehrfach laufen.
+-- ERNEUT AUSFÜHREN: Ein zweiter Lauf scheitert nicht (Transaktion, if not exists / drop if exists), aber er
+--   setzt Funktionsrümpfe, Funktionsrechte, Trigger, die Rechte auf beta_application_events und die Storage-Regeln
+--   auf den Stand vom 2.12.2026 ZURÜCK. Nicht nach späteren Migrationen erneut einspielen, die eines dieser
+--   Objekte ändern (zum Beispiel Sicherheits-Migrationen, die Rechte entziehen oder Rümpfe ersetzen) – oder
+--   diese späteren Migrationen danach erneut einspielen.
+--
+-- Ausführen im Supabase SQL Editor als postgres. Läuft als Transaktion.
 
 begin;
 
@@ -607,7 +614,7 @@ on conflict (id) do nothing;
 do $$
 begin
   if to_regprocedure('xyntal_app.file_permission(uuid)') is null then
-    raise notice 'xyntal_app.file_permission(uuid) fehlt: Regeln "xyntal app files read/write" übersprungen. Nach dem Schema der nativen App diese Datei erneut ausführen.';
+    raise notice 'xyntal_app.file_permission(uuid) fehlt: Regeln "xyntal app files read/write/delete" übersprungen. Nach dem Schema der nativen App diese Datei erneut ausführen.';
     return;
   end if;
   drop policy if exists "xyntal app files read" on storage.objects;
@@ -616,6 +623,9 @@ begin
   drop policy if exists "xyntal app files write" on storage.objects;
   create policy "xyntal app files write" on storage.objects as PERMISSIVE for INSERT to authenticated
     with check (((bucket_id = 'xyntal-app-files'::text) AND (xyntal_app.file_permission(((storage.foldername(name))[1])::uuid) = 'edit'::text)));
+  drop policy if exists "xyntal app files delete" on storage.objects;
+  create policy "xyntal app files delete" on storage.objects as PERMISSIVE for DELETE to authenticated
+    using (((bucket_id = 'xyntal-app-files'::text) AND (xyntal_app.file_permission(((storage.foldername(name))[1])::uuid) = 'edit'::text)));
 end $$;
 
 notify pgrst, 'reload schema';
