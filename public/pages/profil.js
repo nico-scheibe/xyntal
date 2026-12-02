@@ -21,7 +21,7 @@ function birthdateProblem(value) {
 
 function render(m) {
   birthdateForm.hidden = true; // wird in explainReview wieder eingeblendet, wenn das Datum fehlt
-  document.getElementById("hello").innerHTML = `Hallo, <em>${esc((m.name || "du").split(" ")[0])}.</em>`;
+  document.getElementById("hello").innerHTML = `Hallo, <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}.</em>`;
   const fresh = new URLSearchParams(location.search).has("neu");
   let notice = "";
   // Gesperrt (Bann aus dem App-Admin): Profil und Karte sind eingefroren und für andere unsichtbar
@@ -36,11 +36,12 @@ function render(m) {
     notice = `<div class="notice">Dein Profil wurde nicht freigeschaltet. Bei Fragen melde dich gern per E-Mail.</div>`;
   }
   if (!m.headline && !banned) {
-    notice = `<div class="notice"><strong>Fast fertig:</strong> Schreib unten in einem Satz, woran du arbeitest – dann kann dein Profil freigeschaltet werden.</div>` + notice;
+    notice = `<div class="notice"><strong>Fast fertig:</strong> Schreib in einem Satz, woran du arbeitest – dann kann dein Profil freigeschaltet werden. <a class="text-link" href="#profile">Zu Profil &amp; Links</a></div>` + notice;
   }
   document.getElementById("notice").innerHTML = notice;
   if (m.status === "pending" && !banned) explainReview(fresh);
   document.getElementById("preview").innerHTML = `<div class="members-grid" style="grid-template-columns: 1fr; margin-top: 0">${memberCard(m)}</div>`;
+  renderOverview();
 }
 
 // Was der automatischen Freischaltung noch fehlt (supabase/migrations/…_auto_approve_profiles.sql).
@@ -77,11 +78,15 @@ async function explainReview(fresh) {
   }
 }
 
-// ---------- Registerkarten: Profil · Matching · Xyntal-Karte · Links · Tarif & Rechnungen · Sicherheit ----------
+// ---------- Registerkarten: Übersicht · Profil & Links · Xyntal-Karte · Matching · Tarif & Rechnungen · Sicherheit ----------
+// Die Gruppentitel in der Seitenleiste sind keine Tabs (kein data-tab, aria-hidden).
 const tabs = [...document.querySelectorAll("[data-tab]")];
 const TABS = tabs.map((b) => b.dataset.tab);
+// Überschrift über den Reitern: in der Übersicht die Begrüßung (#hello), sonst der Name des Reiters.
+// So gibt es in jeder Ansicht genau eine sichtbare h1.
+const TAB_TITLES = { profil: "Profil & Links", karte: "Xyntal-Karte", matching: "Matching", rechnungen: "Tarif & Rechnungen", sicherheit: "Sicherheit" };
 function selectTab(name, { focus = false, push = true } = {}) {
-  if (!TABS.includes(name)) name = "profil";
+  if (!TABS.includes(name)) name = "uebersicht";
   for (const b of tabs) {
     const on = b.dataset.tab === name;
     b.setAttribute("aria-selected", on ? "true" : "false");
@@ -89,6 +94,10 @@ function selectTab(name, { focus = false, push = true } = {}) {
     if (on && focus) b.focus();
   }
   for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== name;
+  const title = document.getElementById("panel-title");
+  document.querySelector("[data-head-overview]").hidden = name !== "uebersicht";
+  title.hidden = name === "uebersicht";
+  if (!title.hidden && title.textContent !== TAB_TITLES[name]) title.textContent = TAB_TITLES[name];
   if (push && location.hash !== `#${name}`) history.replaceState(null, "", `#${name}`);
   if (name === "karte") openCardEditor();
   if (name === "matching" && window.openMatchingTab) window.openMatchingTab();
@@ -110,16 +119,25 @@ document.querySelector(".ptabs").addEventListener("keydown", (e) => {
   selectTab(TABS[(j + tabs.length) % tabs.length], { focus: true });
   toTabsTop();
 });
-// #karte, #sicherheit … oder ein Element darin (z. B. #avatar-form)
+// #karte, #sicherheit … oder ein Element darin (z. B. #avatar-form). Ohne Hash: Übersicht.
+// #links (früher ein eigener Reiter) ist der Abschnitt „Deine Links“ in Profil & Links.
 function fromHash() {
-  const id = decodeURIComponent(location.hash.slice(1));
-  if (TABS.includes(id)) return selectTab(id, { push: false });
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* kaputter Hash: Übersicht */ }
+  if (TABS.includes(id)) { selectTab(id, { push: false }); return true; }
   const el = id && document.getElementById(id);
   const panel = el && el.closest("[data-panel]");
-  selectTab(panel ? panel.dataset.panel : "profil", { push: false });
-  if (el) requestAnimationFrame(() => el.scrollIntoView({ block: "start" }));
+  selectTab(panel ? panel.dataset.panel : "uebersicht", { push: false });
+  if (!el) return false;
+  // eingeklapptes Formular (E-Mail, Passwort) gleich aufklappen
+  const toggle = document.querySelector(`[data-sec-toggle][aria-controls="${CSS.escape(id)}"]`);
+  if (toggle) setFold(toggle, true, { focus: false });
+  const target = toggle ? toggle.closest(".sec-item") : el.hidden ? panel || el : el;
+  requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  return false;
 }
-window.addEventListener("hashchange", fromHash);
+// Kacheln und Checkliste der Übersicht sind gewöhnliche Links (#matching …): Reiter wechseln und nach oben
+window.addEventListener("hashchange", () => { if (fromHash()) toTabsTop(); });
 
 // Aus Discord („Connect Xyntal“ des Bots): profil?verbinden=discord. Der Wunsch übersteht die
 // Anmeldung (login führt zurück auf profil) und startet dort die Verknüpfung (connectFromDiscord),
@@ -139,6 +157,7 @@ setTimeout(async () => {
   render(me);
   setupAvatarEditor(me, updated => { me = updated; render(me); });
   renderXcard();
+  loadOverview();
   fromHash();
   discordReturn();
   connectFromDiscord();
@@ -146,13 +165,18 @@ setTimeout(async () => {
 
 // ---------- Xyntal-Karte ----------
 let cardLink = "";
+const VALID_HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
 async function renderXcard() {
   const text = document.querySelector("[data-xcard-text]"), view = document.querySelector("[data-xcard-view]"), copy = document.querySelector("[data-xcard-copy]");
   view.hidden = copy.hidden = true;
   try {
     const card = unwrap(await sb.rpc("get_my_card"));
+    // Der Handle landet in Links: nur, was dem Muster der Wunsch-Links entspricht (wie u.js, card-builder.js)
+    const handle = VALID_HANDLE.test(card && card.handle || "") ? card.handle : "";
+    pov.card = card ? { handle, isPublic: !!(handle && card.is_public) } : null;
+    renderOverview();
     if (!card) { text.textContent = "Du hast noch keine Karte. Gestalte sie unten – dann kannst du dir auch deinen Link xyntal.com/deinname sichern."; return; }
-    if (card.handle && card.is_public) {
+    if (handle && card.is_public) {
       text.innerHTML = `Dein öffentliches Profil: <b data-no-i18n>xyntal.com/${esc(card.handle)}</b> – mit deiner Karte, deinen Profilangaben sowie deinen öffentlichen Projekten und Anzeigen.`;
       cardLink = `https://xyntal.com/${card.handle}`;
       view.href = `/${card.handle}`; view.hidden = copy.hidden = false;
@@ -220,7 +244,110 @@ document.getElementById("logout").addEventListener("click", async () => {
   location.href = "./";
 });
 
+// ---------- Übersicht: Profilstärke und Kacheln ----------
+// Nur aus Daten, die die Seite ohnehin hat: das eigene Profil (me), die Karte (get_my_card),
+// die 2FA-Stufe der Sitzung und die Matching-Angaben des App-Kontos (still im Hintergrund,
+// wie die Sperrliste – ohne 2FA-Abfrage; scheitert das, bleibt der Matching-Schritt offen).
+// Zeichengrenzen wie bei den Profil-Symbolen (Hinweis #avatar-items-hint).
+// matching: undefined = (noch) unbekannt, null = nicht eingerichtet, sonst das App-Profil.
+const pov = { card: undefined, matching: undefined, mfa: undefined };
+const longEnough = (v, n) => String(v || "").trim().length >= n;
+const POV_STEPS = [
+  ["#avatar-form", "Profilbild hochladen", (m) => !!m.avatar_path],
+  ["#profile", "In einem Satz sagen, woran du arbeitest", (m) => longEnough(m.headline, 10)],
+  ["#profile", "Mehr über dich und dein Vorhaben erzählen", (m) => longEnough(m.about, 40)],
+  ["#profile", "Eintragen, wobei du helfen kannst oder was du suchst", (m) => longEnough(m.offer, 10) || longEnough(m.seek, 10)],
+  ["#profile", "LinkedIn oder Website eintragen", (m) => longEnough(m.linkedin, 8) || longEnough(m.website, 8)],
+];
+const matchingDone = (p) => !!p && ["skills", "goals"].every((k) => Array.isArray(p[k]) && p[k].length > 0) && !!p.collaborationIntent && !!p.availability;
+const PLAN_NAMES = { Start: "Free" };
+const PROFILE_STATES = { approved: ["Freigeschaltet", "ok"], pending: ["Wartet auf Freischaltung", "open"], rejected: ["Nicht freigeschaltet", "open"] };
+
+function setTile(name, html, kind = "") {
+  const el = document.querySelector(`[data-pov-status="${name}"]`);
+  if (!el) return;
+  el.className = "pov-tile-status" + (kind ? ` is-${kind}` : "");
+  el.innerHTML = html;
+}
+function renderOverview() {
+  if (!me) return;
+  // Kacheln
+  const banned = me.banned === true && (!me.banned_until || new Date(me.banned_until) > new Date());
+  const state = banned ? ["Gesperrt", "open"] : PROFILE_STATES[me.status];
+  setTile("profil", state ? esc(state[0]) : "", state ? state[1] : "");
+  if (pov.card !== undefined) {
+    if (!pov.card) setTile("karte", "Noch keine Karte", "open");
+    else if (pov.card.isPublic) setTile("karte", `<span>Öffentlich unter</span> <b data-no-i18n>xyntal.com/${esc(pov.card.handle)}</b>`, "ok");
+    else setTile("karte", pov.card.handle ? "Noch nicht öffentlich" : "Noch kein eigener Link", "open");
+  }
+  const view = document.querySelector("[data-pov-view]");
+  view.hidden = !(pov.card && pov.card.isPublic);
+  if (!view.hidden) view.href = `/${pov.card.handle}`;
+  if (pov.matching !== undefined) {
+    if (matchingDone(pov.matching)) setTile("matching", "Angaben vollständig", "ok");
+    else setTile("matching", pov.matching ? "Angaben unvollständig" : "Noch nicht eingerichtet", "open");
+  }
+  setTile("rechnungen", me.plan ? `<span>Tarif:</span> <b data-no-i18n>${esc(PLAN_NAMES[me.plan] || me.plan)}</b>` : "");
+  if (pov.mfa !== undefined) setTile("sicherheit", pov.mfa ? "2FA ist eingeschaltet" : "2FA ist ausgeschaltet", pov.mfa ? "ok" : "open");
+
+  // Profilstärke: Matching zählt immer mit, die Zahl der Schritte ist fest. Solange die Angaben
+  // unbekannt sind (lädt noch oder der App-Server antwortet nicht), gilt der Schritt als offen –
+  // die Zahl kann nur steigen, und „vollständig“ steht da erst, wenn es sicher ist.
+  const steps = POV_STEPS.map(([href, text, test]) => ({ href, text, done: test(me) }));
+  steps.push({ href: "#matching", text: pov.matching === undefined ? "Matching-Angaben prüfen" : "Matching-Angaben ausfüllen", done: matchingDone(pov.matching) });
+  const open = steps.filter((s) => !s.done);
+  const pct = Math.round(((steps.length - open.length) / steps.length) * 100);
+  const box = document.querySelector("[data-pov-strength]");
+  box.querySelector("[data-pov-pct]").textContent = `${pct} %`;
+  const bar = box.querySelector("[data-pov-bar]");
+  bar.setAttribute("aria-valuenow", String(pct));
+  bar.firstElementChild.style.width = `${pct}%`;
+  box.querySelector("[data-pov-text]").textContent = open.length
+    ? "Je vollständiger dein Profil, desto leichter finden dich die richtigen Leute. Das fehlt noch:"
+    : "Dein Profil ist vollständig. So finden dich die richtigen Leute am leichtesten.";
+  const list = box.querySelector("[data-pov-steps]");
+  list.hidden = !open.length;
+  list.innerHTML = open.map((s) => `<li><a href="${s.href}"><span>${esc(s.text)}</span><span class="pov-arrow" aria-hidden="true">→</span></a></li>`).join("");
+  box.hidden = false;
+}
+async function loadOverview() {
+  // 2FA: steht in der Sitzung, kein eigener Aufruf nötig
+  sb.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => {
+    if (data && pov.mfa === undefined) { pov.mfa = data.nextLevel === "aal2"; renderOverview(); }
+  }, () => {});
+  // Matching kommt vom App-Server; bis dahin (und wenn er nicht antwortet) bleibt der Schritt offen
+  const X = window.XyntalApp;
+  try {
+    if (!X) throw new Error("ohne App-Anbindung");
+    const s = await X.session({ silent: true });
+    const { profile } = await X.api("GET", `/users/${encodeURIComponent(s.userId)}`, undefined, { silent: true });
+    if (pov.matching === undefined) pov.matching = profile || null;
+  } catch (err) {
+    // Noch kein App-Konto: Matching ist schlicht nicht eingerichtet. Alles andere bleibt unbekannt.
+    if (err && err.code === "BIRTHDATE_REQUIRED" && pov.matching === undefined) pov.matching = null;
+  }
+  renderOverview();
+}
+// Der Matching-Reiter hat geladen oder gespeichert (profil-matching.js)
+document.addEventListener("xyntal:matching-profile", (e) => {
+  pov.matching = (e.detail && e.detail.profile) || null;
+  renderOverview();
+});
+
 // ---------- Sicherheit ----------
+// E-Mail und Passwort: eine Zeile mit dem aktuellen Stand, das Formular klappt erst auf Klick auf.
+function setFold(button, open, { focus = true } = {}) {
+  const fold = document.getElementById(button.getAttribute("aria-controls"));
+  fold.hidden = !open;
+  button.setAttribute("aria-expanded", open ? "true" : "false");
+  button.textContent = open ? "Schließen" : button.dataset.label;
+  if (!open || !focus) return;
+  const first = [...fold.querySelectorAll("input")].find((i) => !i.closest("[hidden]"));
+  if (first) first.focus();
+}
+for (const b of document.querySelectorAll("[data-sec-toggle]")) {
+  b.addEventListener("click", () => setFold(b, b.getAttribute("aria-expanded") !== "true"));
+}
 const statusOf = (root) => root.querySelector(".form-status");
 const PROVIDERS = { email: "E-Mail und Passwort", google: "Google", apple: "Apple", linkedin_oidc: "LinkedIn", linkedin: "LinkedIn", discord: "Discord", phone: "Handynummer (SMS)" };
 let secUser = null;
@@ -236,7 +363,10 @@ async function renderSecurity() {
   // Passwort: ändern oder (bei Google/SMS) neu festlegen
   const providers = [...new Set((user.identities || []).map((i) => i.provider))];
   const hasPw = providers.includes("email");
-  document.querySelector("[data-pw-title]").textContent = hasPw ? "Passwort ändern" : "Passwort festlegen";
+  document.querySelector("[data-pw-state]").textContent = hasPw ? "Festgelegt" : "Noch kein Passwort festgelegt";
+  const pwToggle = document.querySelector('[data-sec-toggle][aria-controls="sec-password"]');
+  pwToggle.dataset.label = hasPw ? "Ändern" : "Festlegen";
+  if (pwToggle.getAttribute("aria-expanded") !== "true") pwToggle.textContent = pwToggle.dataset.label;
   document.querySelector("[data-pw-none]").hidden = hasPw;
   document.querySelector("[data-pw-current]").hidden = !hasPw;
   document.querySelector("[data-sec-methods]").innerHTML = (providers.length ? providers : ["email"]).map((p) =>
@@ -370,6 +500,8 @@ async function renderMfa() {
     : `<span class="sec-badge">Aus</span> Dein Konto ist nur mit Passwort bzw. Login-Anbieter geschützt.`;
   mfaStart.hidden = !!mfaFactor || !mfaSetup.hidden;
   mfaOff.hidden = !mfaFactor;
+  pov.mfa = !!mfaFactor;
+  renderOverview();
 }
 mfaStart.addEventListener("click", async () => {
   mfaStart.disabled = true;

@@ -104,6 +104,8 @@
     renderAllTags();
     renderChoices();
     syncDetect();
+    // Die Übersicht im Profil (profil.js) zeigt daraus Profilstärke und Matching-Stand
+    document.dispatchEvent(new CustomEvent("xyntal:matching-profile", { detail: { profile: p } }));
   }
 
   // ---------- Tag-Felder (Chips + eigene Einträge) ----------
