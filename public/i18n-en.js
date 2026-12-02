@@ -944,6 +944,7 @@ window.XYNTAL_EN = {
   "Xyntal im Netz": "Xyntal online",
   "TikTok (öffnet in neuem Tab)": "TikTok (opens in new tab)",
   "Instagram (öffnet in neuem Tab)": "Instagram (opens in new tab)",
+  "Discord (öffnet in neuem Tab)": "Discord (opens in new tab)",
   "Startseite": "Home",
   "Zur Startseite": "Back to home",
   "Zurück zur Startseite": "Back to home",
