@@ -1,6 +1,8 @@
-// Bewerbung fürs Xchange-Team annehmen (/xchange#bewerbung): erst Cloudflare Turnstile prüfen, dann die
-// Datenbankfunktion public.apply_for_xchange_team mit dem Dienstschlüssel aufrufen. Seit der Migration
-// 20261202150000 darf nur noch service_role diese Funktion ausführen – ein Skript kommt an Turnstile nicht vorbei.
+// Bewerbung fürs Xchange-Team annehmen (/xchange#bewerbung): erst das Konto prüfen (Access-Token der Sitzung über
+// GET /auth/v1/user), dann Cloudflare Turnstile, dann die Datenbankfunktion public.apply_for_xchange_team mit dem
+// Dienstschlüssel aufrufen. Nur service_role darf diese Funktion ausführen (20261202150000, 20261206130000) – ein
+// Skript kommt weder an der Anmeldung noch an Turnstile vorbei. Die Konto-Kennung (p_user_id) kommt nur aus der
+// Antwort von /auth/v1/user, nie aus dem Body. Discord-Verknüpfung und bestätigte E-Mail prüft die Datenbank.
 // Reine Logik ohne Deno-Abhängigkeit (Request/Response sind Web-Standard), damit sie sich aus Node testen lässt
 // (tests/xchange-team-function.cjs). index.ts reicht nur Anfrage und Umgebung durch.
 
@@ -10,11 +12,18 @@ export const EXPECTED_ACTION = "xchange_team";
 export const ALLOWED_ORIGINS = ["https://xyntal.com", "https://www.xyntal.com", "https://xyntal.de", "https://www.xyntal.de", "http://localhost:4173"];
 export const MAX_BODY_BYTES = 16 * 1024;
 export const CAPTCHA_MESSAGE = "XCHANGE_TEAM_CAPTCHA";
+export const LOGIN_MESSAGE = "XCHANGE_TEAM_LOGIN";
 const MAX_TOKEN_LENGTH = 2048;
 const VERIFY_TIMEOUT_MS = 5000;
 const RPC_TIMEOUT_MS = 10000;
-// Genau die Parameter von apply_for_xchange_team (Migration 20261202130000). Alles andere im Body wird verworfen.
-const TEXT_FIELDS = ["p_role", "p_name", "p_email", "p_discord", "p_age_group", "p_hours", "p_motivation", "p_role_answer", "p_experience", "p_link", "p_lang", "p_website"];
+const AUTH_TIMEOUT_MS = 5000;
+// Access-Token der Sitzung (JWT): drei Base64url-Teile, nicht beliebig lang
+const MAX_JWT_LENGTH = 8192;
+const JWT_RE = /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Textparameter von apply_for_xchange_team (Migration 20261206130000). p_user_id setzt die Funktion selbst
+// (aus dem geprüften Token); alles andere im Body wird verworfen, auch ein mitgeschicktes p_user_id.
+const TEXT_FIELDS = ["p_role", "p_name", "p_age_group", "p_hours", "p_motivation", "p_role_answer", "p_experience", "p_link", "p_lang", "p_website"];
 
 function corsHeaders(origin) {
   const headers = { vary: "Origin" };
@@ -112,6 +121,40 @@ export async function verifyToken(token, env, fetchFn) {
 }
 
 /**
+ * Access-Token aus „Authorization: Bearer …“ beim Auth-Server prüfen lassen (nicht nur dekodieren).
+ * @returns {Promise<{ ok: true, userId: string } | { ok: false, reason: string, unavailable?: boolean }>}
+ */
+export async function verifyUser(request, supabaseUrl, apiKey, fetchFn) {
+  const header = request.headers.get("authorization") || "";
+  const match = /^Bearer\s+(\S+)$/i.exec(header);
+  const jwt = match ? match[1] : "";
+  if (!jwt || jwt.length > MAX_JWT_LENGTH || !JWT_RE.test(jwt)) return { ok: false, reason: "no_user_token" };
+  // Der eigene Dienstschlüssel ist kein Nutzer
+  if (jwt === apiKey) return { ok: false, reason: "service_key_as_user" };
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), AUTH_TIMEOUT_MS);
+  let user;
+  try {
+    const response = await fetchFn(`${supabaseUrl}/auth/v1/user`, {
+      method: "GET",
+      headers: { apikey: apiKey, authorization: `Bearer ${jwt}` },
+      signal: abort.signal,
+    });
+    if (response.status === 401 || response.status === 403) return { ok: false, reason: `user_rejected_${response.status}` };
+    if (!response.ok) return { ok: false, unavailable: true, reason: `auth_http_${response.status}` };
+    user = await response.json();
+  } catch {
+    return { ok: false, unavailable: true, reason: "auth_unreachable" };
+  } finally {
+    clearTimeout(timer);
+  }
+  const id = typeof user?.id === "string" ? user.id : "";
+  if (!UUID_RE.test(id)) return { ok: false, reason: "user_without_id" };
+  if (user.is_anonymous === true) return { ok: false, reason: "anonymous_user" };
+  return { ok: true, userId: id.toLowerCase() };
+}
+
+/**
  * @param {Request} request
  * @param {{ TURNSTILE_SECRET_KEY?: string, TURNSTILE_HOSTNAMES?: string, SUPABASE_URL?: string, SUPABASE_SERVICE_ROLE_KEY?: string }} env
  * @param {typeof fetch} fetchFn
@@ -147,6 +190,16 @@ export async function handle(request, env, fetchFn, log = () => {}) {
   const picked = pickArgs(body);
   if (!picked.args) return json(400, { code: "22023", message: `XCHANGE_TEAM_INVALID:${picked.field}` }, origin);
 
+  // Erst das Konto, dann Turnstile: Ohne Anmeldung wird das Token gar nicht erst verbraucht.
+  const who = await verifyUser(request, supabaseUrl, serviceKey, fetchFn);
+  if (!who.ok) {
+    log(who.reason);
+    return who.unavailable
+      ? json(502, { message: "XCHANGE_TEAM_SERVER" }, origin)
+      : json(401, { message: LOGIN_MESSAGE }, origin);
+  }
+  picked.args.p_user_id = who.userId;
+
   const token = body.turnstile_token;
   if (typeof token !== "string" || !token || token.length > MAX_TOKEN_LENGTH) {
     log("missing_token");
@@ -181,13 +234,16 @@ export async function handle(request, env, fetchFn, log = () => {}) {
     clearTimeout(timer);
   }
 
-  // Nur die beiden bekannten Meldungen der Funktion gehen unverändert an den Aufrufer, alles andere bleibt intern.
+  // Nur die bekannten Meldungen der Funktion gehen unverändert an den Aufrufer, alles andere bleibt intern.
   const code = typeof answer?.code === "string" ? answer.code.slice(0, 20) : "";
   const message = typeof answer?.message === "string" ? answer.message : "";
   if (/^XCHANGE_TEAM_INVALID:[a-z_]{1,40}$/.test(message)) return json(400, { code, message }, origin);
   if (message === "XCHANGE_TEAM_RATE") return json(429, { code, message }, origin);
+  if (message === LOGIN_MESSAGE) return json(401, { message }, origin);
+  if (message === "XCHANGE_TEAM_NO_DISCORD") return json(409, { code, message }, origin);
+  if (message === "XCHANGE_TEAM_EMAIL_UNCONFIRMED") return json(403, { code, message }, origin);
   log(`database_error_${status}${code ? "_" + code : ""}`);
-  // PGRST202: Die Datenbankfunktion fehlt (Migration 20261202130000 noch nicht ausgeführt).
+  // PGRST202: Die Datenbankfunktion fehlt oder hat eine andere Signatur (Migration 20261206130000 noch nicht ausgeführt).
   if (code === "PGRST202") return json(503, { message: "not_configured" }, origin);
   return json(502, { message: "XCHANGE_TEAM_SERVER" }, origin);
 }

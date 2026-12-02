@@ -23,12 +23,12 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
-  <script src="i18n-en.js?v=164" defer></script>
+  <script src="i18n-en.js?v=165" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <link rel="stylesheet" href="/site-footer.css?v=6">
   <link rel="stylesheet" href="/site-header.css?v=20">
   <link rel="stylesheet" href="/site-search.css?v=4">
-  <link rel="stylesheet" href="xchange.css?v=16">
+  <link rel="stylesheet" href="xchange.css?v=17">
   <link rel="canonical" href="https://xyntal.com/xchange">
   <link rel="alternate" hreflang="de" href="https://xyntal.com/xchange">
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en/xchange">
@@ -342,7 +342,7 @@
     </div>
     <div class="xc-team__notes">
       <p class="xc-note"><b>Vergütung:</b> Moderator:innen bekommen Xyntal Pro gratis, solange sie aktiv sind. Content Creator und Design sind aktuell eine Mitarbeit im Community-Team, alles Weitere klären wir offen im Gespräch.</p>
-      <p class="xc-note">Nach deiner Bewerbung melden wir uns per E-Mail, in der Regel innerhalb von zwei Wochen. Passt es, folgt ein kurzes Gespräch auf Discord. Für die Mitarbeit brauchst du ein mit Discord verknüpftes Xyntal-Konto, ein Free-Konto reicht.</p>
+      <p class="xc-note">Bewerben kannst du dich mit einem Xyntal-Konto, das mit Discord verknüpft ist, ein Free-Konto reicht. Nach deiner Bewerbung bekommst du die Rückmeldung per Discord-Nachricht, in der Regel innerhalb von zwei Wochen. Bei einer Zusage bekommst du die Team-Rolle auf dem Server, danach besprechen wir alles Weitere auf Discord.</p>
       <div class="xc-cta"><a class="xc-btn xc-btn--discord" href="#bewerbung">Zur Bewerbung</a></div>
     </div>
     <div class="xc-apply" id="bewerbung">
@@ -350,7 +350,9 @@
         <h3 id="xc-apply-h">Bewerbung fürs Xchange-Team</h3>
         <p>Ein Formular für alle Rollen. Felder ohne „optional“ sind Pflicht.</p>
       </header>
-      <form class="xc-form" id="xc-team-form" aria-labelledby="xc-apply-h" novalidate>
+      <div class="xc-gate" id="xt-gate" role="status" aria-live="polite"><p>Einen Moment, wir prüfen deine Anmeldung …</p></div>
+      <form class="xc-form" id="xc-team-form" aria-labelledby="xc-apply-h" novalidate hidden>
+        <p class="xc-note xc-who" data-team-who-line hidden><span>Du bewirbst dich als</span> <b data-team-who data-no-i18n></b></p>
         <p class="xc-form__msg is-error" id="xt-summary" role="alert" hidden></p>
         <div class="xc-field" data-field="role">
           <label for="xt-role">Für welche Rolle bewirbst du dich?</label>
@@ -368,18 +370,6 @@
           <input id="xt-name" name="name" type="text" maxlength="80" autocomplete="nickname" required aria-describedby="xt-name-help xt-name-err">
           <p class="xc-field__help" id="xt-name-help">So sprechen wir dich an.</p>
           <p class="xc-field__err" id="xt-name-err" hidden></p>
-        </div>
-        <div class="xc-field" data-field="email">
-          <label for="xt-email">E-Mail</label>
-          <input id="xt-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="du@beispiel.de" required aria-describedby="xt-email-help xt-email-err">
-          <p class="xc-field__help" id="xt-email-help">Hierhin schicken wir unsere Antwort.</p>
-          <p class="xc-field__err" id="xt-email-err" hidden></p>
-        </div>
-        <div class="xc-field" data-field="discord">
-          <label for="xt-discord">Discord-Name</label>
-          <input id="xt-discord" name="discord" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. lena.builds" required aria-describedby="xt-discord-help xt-discord-err">
-          <p class="xc-field__help" id="xt-discord-help">Dein Benutzername, nicht der Anzeigename.</p>
-          <p class="xc-field__err" id="xt-discord-err" hidden></p>
         </div>
         <fieldset class="xc-field" data-field="age_group" aria-describedby="xt-age_group-help xt-age_group-err">
           <legend>Alter</legend>
@@ -429,7 +419,7 @@
         </div>
         </div>
         <div class="xc-hp" aria-hidden="true" data-no-i18n><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-        <p class="xc-note">Für die Mitarbeit brauchst du ein Xyntal-Konto, das mit deinem Discord verknüpft ist. Ein Free-Konto reicht. Noch keins? <a href="/login#registrieren">Kostenlos anlegen</a></p>
+        <p class="xc-note">Die Bewerbung hängt an deinem Xyntal-Konto. Die Antwort schicken wir dir als Discord-Nachricht an das verknüpfte Discord-Konto.</p>
         <div class="xc-field xc-field--check" data-field="consent">
           <label class="xc-check" for="xt-consent"><input type="checkbox" id="xt-consent" name="consent" required aria-describedby="xt-consent-err"> <span>Ich bin einverstanden, dass Xyntal meine Angaben zur Bearbeitung meiner Bewerbung speichert. Mehr dazu in der <a href="/datenschutz#xchange-team" data-i18n-key="xchange.datenschutzerklaerung">Datenschutzerklärung</a>.</span></label>
           <p class="xc-field__err" id="xt-consent-err" hidden></p>
@@ -520,7 +510,7 @@
 </footer>
 
 <script src="/config.js?v=2" defer></script>
-<script src="/xchange.js?v=7" defer></script>
+<script src="/xchange.js?v=8" defer></script>
 <script src="landing.js?v=swipe-54" defer></script>
 <script src="/effects.js?v=40" defer></script>
 <script src="/account-menu.js?v=45" defer></script>

@@ -297,6 +297,29 @@ Läuft die Migration vor Schritt 6, schlägt das alte Formular fehl; läuft sie 
 Aufruf an Turnstile vorbei möglich. Fehler der Function: `docker compose logs functions | grep "Xchange team"`
 (dort steht nur der Grund, nie Token oder Angaben aus der Bewerbung).
 
+#### Umstellung: Bewerbung nur mit Konto und Discord (Migration `20261206130000`)
+
+Seit `supabase/migrations/20261206130000_xchange_team_discord.sql` geht die Bewerbung nur noch angemeldet und mit
+verknüpftem Discord (Website-Anmeldung oder Desktop-App, `xchange_app_links`). Die Function prüft zusätzlich das
+Access-Token der Sitzung über `GET {SUPABASE_URL}/auth/v1/user` (ohne oder ungültig: 401 `XCHANGE_TEAM_LOGIN`) und
+übergibt die Konto-Kennung als `p_user_id`. Die Migration ersetzt die Signatur von `apply_for_xchange_team`
+(ohne `p_email`/`p_discord`) – alte Function und neue Datenbank passen nicht zusammen. Deshalb in dieser Reihenfolge,
+ohne Pause dazwischen:
+
+1. Migration `20261206130000` im SQL-Editor ausführen (setzt `20261202150000` voraus; danach ist die alte
+   Signatur weg, das Formular zeigt bis Schritt 3 „wird gerade eingerichtet“).
+2. Function neu kopieren und `docker compose restart functions` (Schritte 2 und 3 oben).
+3. Website veröffentlichen (`xchange.js` v8 schickt das Access-Token mit und fragt `my_xchange_discord()`).
+4. Test ohne Anmeldung, erwartet HTTP 401 und `{"message":"XCHANGE_TEAM_LOGIN"}`:
+   `curl -s -i https://db.xyntal.de/functions/v1/xchange-team-apply -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>" -H "Content-Type: application/json" -d '{"p_role":"creator"}'`
+   Dann mit einem Testkonto mit verknüpftem Discord eine echte Bewerbung abschicken und im Admin-Bereich prüfen,
+   dass Discord-Name und -ID erscheinen.
+
+`20261202150000` lässt sich nach `20261206130000` nicht mehr ausführen (die alte Signatur fehlt). Wer
+`20261202130000` erneut ausführt, legt die alte Signatur wieder an und führt danach `20261202150000` und
+`20261206130000` noch einmal aus. Die Discord-Benachrichtigung macht der Bot über `xchange_team_notices` /
+`xchange_team_notice_done` mit seinem Bot-Schlüssel (`xchange_bot_keys`), dafür ist hier nichts einzurichten.
+
 ## Alltag
 
 | Was | Befehl |

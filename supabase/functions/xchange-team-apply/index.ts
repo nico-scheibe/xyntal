@@ -1,6 +1,6 @@
 import { handle } from "./handler.mjs";
 
-// Bewerbung fürs Xchange-Team (/xchange#bewerbung): Cloudflare Turnstile prüfen, dann
+// Bewerbung fürs Xchange-Team (/xchange#bewerbung): Anmeldung (Access-Token) und Cloudflare Turnstile prüfen, dann
 // public.apply_for_xchange_team mit dem Dienstschlüssel aufrufen. Ablauf und Antworten stehen in handler.mjs.
 // Fehlt TURNSTILE_SECRET_KEY, lehnt die Funktion alles ab (503 captcha_not_configured).
 
