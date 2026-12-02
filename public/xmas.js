@@ -19,7 +19,7 @@
   // ab 25.12. (Ende 24.12., 23:59 Uhr Berlin) „Die Aktion ist vorbei“. Zum Testen der Karte: /?xmas=1&gift=1
   // zeigt einen offensichtlichen Platzhalter („DEMO-CODE“), keinen echten Code.
   // Auf true, sobald public/xmas-gifts.js existiert (sonst gäbe es live einen 404).
-  const LOAD_GIFTS_SCRIPT = false;
+  const LOAD_GIFTS_SCRIPT = true;
 
   if (window.__xyntalXmas) return;
   window.__xyntalXmas = true;
