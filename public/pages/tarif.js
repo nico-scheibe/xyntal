@@ -11,7 +11,8 @@
   const box = document.getElementById("billing");
   const notice = document.getElementById("notice");
   const returnTo = location.origin + location.pathname;
-  let data = null, cycle = "month", busy = false;
+  // Zeitraum der Karten; von /preise kommt „Jährlich“ als ?zeitraum=jahr mit
+  let data = null, cycle = new URLSearchParams(location.search).get("zeitraum") === "jahr" ? "year" : "month", busy = false;
 
   const lang = () => (window.XyntalI18n ? window.XyntalI18n.get() : document.documentElement.lang === "en" ? "en" : "de");
   const locale = () => (lang() === "en" ? "en-GB" : "de-DE");
@@ -216,8 +217,12 @@
     if (p.id === currentId(d)) return { cta: K.cta.current(t("Dein aktueller Tarif")) };
     const g = giftOf(d);
     const free = d.plan === "Free" || d.plan === "Start";
+    // Business wechselt nicht über das Abo-Portal (dort nicht im Angebot): ein bezahltes Konto
+    // spricht uns für Business an, ein Business-Konto für jeden anderen Tarif.
+    const mine = (d.plans || []).find((q) => q.id === currentId(d));
+    const viaUs = !free && !g && (p.businessOnly || (mine && mine.businessOnly));
     let cta, pay = true;
-    if (p.contactSales || granted(d)) { cta = (off) => (off ? K.cta.button({}, t("Kontakt aufnehmen"), true) : K.cta.contact(p)); pay = false; }
+    if (p.contactSales || granted(d) || viaUs) { cta = (off) => (off ? K.cta.button({}, t("Kontakt aufnehmen"), true) : K.cta.contact(p)); pay = false; }
     else if (g) {
       const ups = Array.isArray(g.upgradeTo) ? g.upgradeTo : [];
       if (!ups.includes(p.id)) return { cta: K.cta.text(t("Während deines Geschenks nicht wählbar")) };
@@ -270,9 +275,12 @@
     if (!data) return;
     // Ein angefangener Code übersteht das Neuzeichnen (die Seite lädt sich jede Minute neu).
     const typed = (box.querySelector("[data-voucher] input") || {}).value || "";
+    // Beim Neuzeichnen bleiben aufgeklappte Karten offen, und das Zählwerk rollt nicht neu von 0.
+    const again = !!(K && box.querySelector(".xt-card[data-plan-id]"));
+    const open = K ? K.openIds(box) : [];
     box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${tiersPanel(data)}${voucherPanel()}${limitsPanel(data)}`;
     if (typed) box.querySelector("[data-voucher] input").value = typed;
-    if (K) K.paintCards(box, data.plans || [], cycle);
+    if (K) { K.paintCards(box, data.plans || [], cycle, false, again); K.reopen(box, open); }
   }
 
   async function redeem(form) {
@@ -401,7 +409,13 @@
     if (b.hasAttribute("data-birthdate-save")) { sendBirthdate(); return; }
     if (b.dataset.pack) { go("/billing/credits/checkout", { cents: Number(b.dataset.pack) }, b); return; }
     // „month“ rechnet der Server bei Business vierteljährlich ab.
-    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: cycle === "year" ? "year" : "month" }, b, { websiteToken: true }); return; }
+    if (b.dataset.upgrade) {
+      // Jahr nur, wenn der Tarif es anbietet (tarife-kit.js → intervalOf)
+      const p = ((data && data.plans) || []).find((q) => q.id === b.dataset.upgrade);
+      const interval = K && p ? K.intervalOf(p, cycle) : cycle === "year" ? "year" : "month";
+      go("/billing/checkout", { plan: b.dataset.upgrade, interval }, b, { websiteToken: true });
+      return;
+    }
     // Geschenk: derselbe Tarif als Monatsabo, erste Zahlung am Geschenkende (rechnet der Server)
     if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b, { websiteToken: true }); return; }
     if (b.hasAttribute("data-portal")) { go("/billing/portal", {}, b); return; }

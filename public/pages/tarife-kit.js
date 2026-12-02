@@ -27,7 +27,8 @@ window.XyTarife = (() => {
   // Zeigt einen Text wie „1.290 €“; jede Ziffer ist eine Walze von 0 bis 9, die auf ihren
   // Wert rollt. Ausgerichtet wird von rechts, damit die Einer-Stelle ihre Walze behält.
   const REEL = Array.from({ length: 10 }, (_, i) => `<span>${i}</span>`).join("");
-  function odometer(el, text) {
+  // instant: neue Walzen stehen gleich auf ihrer Ziffer (z. B. beim stillen Neuzeichnen).
+  function odometer(el, text, { instant = false } = {}) {
     text = String(text);
     if (el.dataset.odo === text) return;
     el.dataset.odo = text;
@@ -45,7 +46,7 @@ window.XyTarife = (() => {
           node = document.createElement("span");
           node.className = "xs-odo__d";
           node.innerHTML = `<span class="xs-odo__r">${REEL}</span>`;
-          node.dataset.v = calm() ? ch : "0";
+          node.dataset.v = calm() || instant ? ch : "0";
           node.firstChild.style.transform = `translateY(${-10 * Number(node.dataset.v)}%)`;
         }
         node.firstChild.style.setProperty("--i", digitIndex++);
@@ -270,27 +271,40 @@ window.XyTarife = (() => {
   // bzw. GET /billing). Hier wird nur gerechnet, sortiert und gesetzt – jeder Text vom Server
   // geht durch esc(). Die Seiten bauen nur den Knopf (cta) selbst, mit den Helfern unten.
   const company = (p) => !!(p.businessOnly || p.contactSales);
+  // Preisfelder nur als echte Zahlen; fehlt eins, gilt es als nicht vorhanden (nie „NaN €“).
+  const cents = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+  const isFree = (p) => cents(p.priceCents) === 0 && cents(p.yearlyPriceCents) === 0;
   // Tarife mit zwei Zeiträumen: Monat (bei Business das Quartal) oder Jahr
-  const twoCycles = (p) => p.priceCents > 0 && p.yearlyPriceCents > 0 && !p.yearlyOnly && !p.contactSales;
-  const quarterOnly = (p) => Array.isArray(p.intervals) && !p.intervals.includes("month") && p.quarterlyPriceCents > 0;
+  const twoCycles = (p) => cents(p.priceCents) > 0 && cents(p.yearlyPriceCents) > 0 && !p.yearlyOnly && !p.contactSales;
+  const quarterOnly = (p) => Array.isArray(p.intervals) && !p.intervals.includes("month") && cents(p.quarterlyPriceCents) > 0;
+  const onlyYear = (p) => !!p.yearlyOnly || (Array.isArray(p.intervals) && p.intervals.length > 0 && p.intervals.every((i) => i === "year"));
+  // Zeitraum für den Checkout: Jahr nur, wenn der Tarif es anbietet und gewählt ist (oder nur Jahr kennt).
+  // „month“ rechnet der Server bei Business vierteljährlich ab.
+  const intervalOf = (p, cycle) => ((cycle === "year" && twoCycles(p)) || onlyYear(p) ? "year" : "month");
 
   // Preis einer Karte: kleiner Vorsatz („ab“), Betrag fürs Zählwerk, Zeile darunter, Kurzform.
+  // na: kein Preis im Katalog – dann „Auf Anfrage“ statt einer Zahl.
   function planPrice(p, cycle) {
-    if (p.priceCents === 0 && p.yearlyPriceCents === 0) return { pre: "", amount: euro(0), per: T("für immer", "forever"), unit: "" };
-    if (p.contactSales) return { pre: T("ab", "from"), amount: euro(p.yearlyPriceCents), per: T("pro Jahr · auf Anfrage", "per year · on request"), unit: T("/ Jahr", "/ year") };
-    if (p.yearlyOnly || cycle === "year") {
-      const month = Math.round(p.yearlyPriceCents / 12);
+    const m = cents(p.priceCents), y = cents(p.yearlyPriceCents), q = cents(p.quarterlyPriceCents);
+    const na = { pre: "", amount: T("Auf Anfrage", "On request"), per: T("Preis auf Anfrage", "Price on request"), unit: "", na: true };
+    const year = () => {
+      if (!(y > 0)) return na;
+      const month = Math.round(y / 12);
       return {
         pre: "",
-        amount: euro(p.yearlyPriceCents),
-        per: T("pro Jahr", "per year") + (!p.yearlyOnly && p.priceCents ? ` · ${T(`entspricht ${euro(month)} im Monat`, `equals ${euro(month)} a month`)}` : ""),
+        amount: euro(y),
+        per: T("pro Jahr", "per year") + (!onlyYear(p) && m > 0 ? ` · ${T(`entspricht ${euro(month)} im Monat`, `equals ${euro(month)} a month`)}` : ""),
         unit: T("/ Jahr", "/ year"),
       };
-    }
+    };
+    if (isFree(p)) return { pre: "", amount: euro(0), per: T("für immer", "forever"), unit: "" };
+    if (p.contactSales) return y > 0 ? { pre: T("ab", "from"), amount: euro(y), per: T("pro Jahr · auf Anfrage", "per year · on request"), unit: T("/ Jahr", "/ year") } : na;
+    if (onlyYear(p) || (cycle === "year" && twoCycles(p))) return year();
     if (quarterOnly(p)) {
-      return { pre: "", amount: euro(p.quarterlyPriceCents), per: T("pro Quartal · nur für Unternehmen", "per quarter · companies only") + (p.trialDays > 0 ? T(" · 30 Tage kostenlos", " · 30 days free") : ""), unit: T("/ Quartal", "/ quarter") };
+      return { pre: "", amount: euro(q), per: T("pro Quartal · nur für Unternehmen", "per quarter · companies only") + (p.trialDays > 0 ? T(" · 30 Tage kostenlos", " · 30 days free") : ""), unit: T("/ Quartal", "/ quarter") };
     }
-    return { pre: "", amount: euro(p.priceCents), per: T("pro Monat", "per month"), unit: T("/ Monat", "/ month") };
+    if (m > 0) return { pre: "", amount: euro(m), per: T("pro Monat", "per month"), unit: T("/ Monat", "/ month") };
+    return year();
   }
   // Der Satz für Screenreader: „120 € pro Jahr, entspricht 10 € im Monat“
   const priceSay = (pr) => `${pr.pre ? `${pr.pre} ` : ""}${pr.amount} ${pr.per}`.replace(/ · /g, ", ");
@@ -316,21 +330,22 @@ window.XyTarife = (() => {
   const PROFILE_ONCE = () => T("Profil einmal per KI ausfüllen", "AI fills in your profile once");
   function featureParts(p, callCents) {
     const all = Array.isArray(p.features) ? p.features.map(String) : [];
-    let ai;
-    if (p.aiIncludedCents > 0) {
+    let ai = null;
+    if (cents(p.aiIncludedCents) > 0) {
       ai = {
         text: callCents > 0
           ? T(`etwa ${count(requests(p.aiIncludedCents, callCents))} KI-Anfragen pro Monat`, `about ${count(requests(p.aiIncludedCents, callCents))} AI requests a month`)
           : (p.aiBudgetLine || T("KI-Budget pro Monat", "AI budget a month")),
         sub: T("inklusive, füllt sich jeden Monat neu", "included, refills every month"),
       };
-    } else {
+    } else if (isFree(p)) {
+      // Nur Free sagt „keine KI“; fehlt die Angabe bei einem bezahlten Tarif, entfällt die Zeile.
       ai = { text: T("Keine KI inklusive", "No AI included"), sub: PROFILE_ONCE() };
     }
     let baseFrom = "";
     const rest = all.filter((f) => {
       if (p.aiBudgetLine && f === p.aiBudgetLine) return false;
-      if (!(p.aiIncludedCents > 0) && f === ai.sub) return false;
+      if (ai && !(cents(p.aiIncludedCents) > 0) && f === ai.sub) return false;
       const m = !baseFrom && f.match(BASE_RE);
       if (m) { baseFrom = m[1]; return false; }
       return true;
@@ -360,6 +375,9 @@ window.XyTarife = (() => {
     contact: (p) => cta.link(`mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal ${p.name}`)}`, T("Kontakt aufnehmen", "Get in touch")),
   };
 
+  // Aufklappen: wie viele Leistungen dazukommen (breit 4 sichtbar, schmal 3)
+  const moreText = (n) => (n === 1 ? T("Eine weitere Leistung anzeigen", "Show 1 more feature") : T(`Weitere ${n} Leistungen anzeigen`, `Show ${n} more features`));
+
   // Eine Karte. opts: { cycle, callCents, tag, hot, current, cta (HTML aus den Helfern), note }
   function card(p, opts = {}) {
     const tone = toneOf(p);
@@ -381,10 +399,10 @@ window.XyTarife = (() => {
       </div>
       <div class="xt-card__body">
         <ul class="xt-feat" id="${id}-f">
-          <li class="xt-feat__ai">${ICON_AI}<span>${esc(parts.ai.text)}</span><ul><li>${esc(parts.ai.sub)}</li></ul></li>
+          ${parts.ai ? `<li class="xt-feat__ai">${ICON_AI}<span>${esc(parts.ai.text)}</span><ul><li>${esc(parts.ai.sub)}</li></ul></li>` : ""}
           <li class="xt-feat__base">${ICON_BASE}<span>${esc(parts.base)}</span>${more ? `<ul>${parts.rest.map(sub).join("")}</ul>` : ""}</li>
         </ul>
-        ${more > 3 ? `<button type="button" class="xt-more${more === 4 ? " xt-more--sm" : ""}" aria-expanded="false" aria-controls="${id}-f" data-xt-more data-n="${more}">${esc(T(`Alle ${more} Leistungen anzeigen`, `Show all ${more} features`))}</button>` : ""}
+        ${more > 3 ? `<button type="button" class="xt-more${more === 4 ? " xt-more--sm" : ""}" aria-expanded="false" aria-controls="${id}-f" data-xt-more><span class="xt-more__closed">${more > 4 ? `<span class="xt-more__d">${esc(moreText(more - 4))}</span>` : ""}<span class="xt-more__m">${esc(moreText(more - 3))}</span></span><span class="xt-more__open">${esc(T("Weniger anzeigen", "Show less"))}</span></button>` : ""}
       </div>
       <div class="xt-card__foot">
         <a class="xs-tlink" href="/preise#vergleich">${esc(T("Alle Grenzen im Vergleich", "All limits compared"))}</a>
@@ -430,12 +448,13 @@ window.XyTarife = (() => {
   }
 
   // Preise aller Karten in root auf den Zeitraum setzen; announce: Live-Region ansagen.
-  function paintCards(root, plans, cycle, announce = false) {
+  // instant: Zählwerk springt ohne Rollen (stilles Neuzeichnen, z. B. /tarif jede Minute).
+  function paintCards(root, plans, cycle, announce = false, instant = false) {
     root.querySelectorAll(".xt-card[data-plan-id]").forEach((el) => {
       const p = plans.find((q) => String(q.id) === el.dataset.planId);
       if (!p) return;
       const pr = planPrice(p, cycle);
-      odometer(el.querySelector("[data-xt-odo]"), pr.amount);
+      odometer(el.querySelector("[data-xt-odo]"), pr.amount, { instant });
       el.querySelector("[data-xt-pre]").textContent = pr.pre;
       el.querySelector("[data-xt-per]").textContent = pr.per;
       el.querySelector("[data-xt-say]").textContent = priceSay(pr);
@@ -454,11 +473,19 @@ window.XyTarife = (() => {
     const open = b.getAttribute("aria-expanded") !== "true";
     b.setAttribute("aria-expanded", String(open));
     b.closest(".xt-card").classList.toggle("is-open", open);
-    b.textContent = open ? T("Weniger anzeigen", "Show less") : T(`Alle ${b.dataset.n} Leistungen anzeigen`, `Show all ${b.dataset.n} features`);
     return true;
   }
+  // Aufgeklappte Karten merken und nach dem Neuzeichnen wieder öffnen
+  const openIds = (root) => [...root.querySelectorAll(".xt-card.is-open[data-plan-id]")].map((c) => c.dataset.planId);
+  function reopen(root, ids) {
+    root.querySelectorAll(".xt-card[data-plan-id]").forEach((c) => {
+      if (!ids.includes(c.dataset.planId)) return;
+      c.classList.add("is-open");
+      c.querySelector("[data-xt-more]")?.setAttribute("aria-expanded", "true");
+    });
+  }
 
-  const tiers = { company, twoCycles, planPrice, priceSay, saving, featureParts, hotOf, cta, card, rows, cycleSwitch, cycleFromClick, paintCards, moreFromClick };
+  const tiers = { company, isFree, twoCycles, intervalOf, openIds, reopen, planPrice, priceSay, saving, featureParts, hotOf, cta, card, rows, cycleSwitch, cycleFromClick, paintCards, moreFromClick };
 
   return { en, T, loc, esc, api, calm, clamp, euro, count, bytes, requests, odometer, tween, seg, watch, toast, copy, faq, table, tiers };
 })();

@@ -30,9 +30,15 @@
   // ---- Karten ---------------------------------------------------------------------
   function ctaOf(p) {
     if (p.contactSales) return { cta: K.cta.contact(p) };
-    if (p.priceCents === 0 && p.yearlyPriceCents === 0) return { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")), note: T("Keine Zahlungsdaten nötig", "No payment details needed") };
-    return { cta: K.cta.link(signedIn ? "/tarif" : "/login?next=tarif#registrieren", T(`${p.name} wählen`, `Choose ${p.name}`)) };
+    if (K.isFree(p)) {
+      return signedIn
+        ? { cta: K.cta.link("/tarif", T("Zu deinem Tarif", "To your plan")) }
+        : { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")), note: T("Keine Zahlungsdaten nötig", "No payment details needed") };
+    }
+    return { cta: K.cta.link(signedIn ? tarifHref() : "/login?next=tarif#registrieren", T(`${p.name} wählen`, `Choose ${p.name}`)) };
   }
+  // Eingeloggt: der gewählte Zeitraum geht mit nach /tarif (pages/tarif.js liest ?zeitraum=jahr).
+  const tarifHref = () => (cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
   function renderTiers() {
     const hot = K.hotOf(plans);
     const rowsEl = $("[data-tier-rows]");
@@ -49,6 +55,7 @@
   function setCycle(next) {
     cycle = next;
     K.paintCards(document, plans, cycle, true);
+    if (signedIn) document.querySelectorAll('#tarife a.xt-cta[href^="/tarif"]').forEach((a) => { a.href = tarifHref(); });
     paintCompare();
   }
   $("#tarife").addEventListener("click", (e) => {
@@ -146,7 +153,7 @@
     document.querySelectorAll("[data-compare-table] thead th[data-id]").forEach((th) => {
       const p = plans.find((q) => q.id === th.dataset.id);
       const pr = price(p);
-      th.querySelector("[data-th-price]").textContent = `${pr.amount}${pr.unit ? ` ${pr.unit}` : ""}`;
+      th.querySelector("[data-th-price]").textContent = pr.na ? "–" : `${pr.amount}${pr.unit ? ` ${pr.unit}` : ""}`;
       th.querySelector("button").setAttribute("aria-pressed", String(plans.indexOf(p) === colSel));
     });
   }
@@ -178,8 +185,12 @@
       if (!res.ok || !Array.isArray(json.data?.plans) || !json.data.plans.length) throw new Error("plans");
       plans = json.data.plans;
       callCents = Number(json.data.ai?.callCents) || 0;
-      packs = Array.isArray(json.data.ai?.packs) ? json.data.ai.packs.map(Number) : [];
-      packCredits = Array.isArray(json.data.ai?.packCredits) ? json.data.ai.packCredits : [];
+      // Pakete ohne gültigen Preis fallen weg (samt ihrem Guthaben, damit die Paare zusammenbleiben)
+      const rawPacks = Array.isArray(json.data.ai?.packs) ? json.data.ai.packs : [];
+      const rawCredits = Array.isArray(json.data.ai?.packCredits) ? json.data.ai.packCredits : [];
+      const keep = rawPacks.map((c, i) => [Number(c), rawCredits[i]]).filter(([c]) => Number.isFinite(c) && c > 0);
+      packs = keep.map(([c]) => c);
+      packCredits = keep.map(([, k]) => k);
       render();
     } catch {
       // Server nicht erreichbar: Kartenumrisse bleiben blass stehen, dazu Neu laden und E-Mail.
