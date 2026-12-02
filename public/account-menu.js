@@ -370,3 +370,21 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { init(); initPartner(); });
   else { init(); initPartner(); }
 })();
+
+// Weihnachts-Look (xmas.js, xmas.css): nur vom 1. Dezember bis 6. Januar (Datum im Browser), danach
+// wird nichts geladen. Testen: ?xmas=1 erzwingt ihn, ?xmas=0 schaltet ihn ab. Nicht im Admin-Bereich,
+// nicht auf Profilseiten xyntal.com/name (u.js; eigene Gestaltung, Schnee ist dort ein exklusives Design)
+// und nicht in eingebetteten Ansichten (iframe, ?embed=1).
+(() => {
+  const q = new URLSearchParams(location.search).get("xmas");
+  const d = new Date();
+  if (q === "0") return;
+  if (q !== "1" && !(d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6))) return;
+  if (/^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
+  if (document.querySelector('script[src^="/u.js"]') || new URLSearchParams(location.search).has("embed")) return;
+  try { if (window.top !== window) return; } catch { return; }
+  const s = document.createElement("script");
+  s.src = "/xmas.js?v=1";
+  s.defer = true;
+  document.head.append(s);
+})();
