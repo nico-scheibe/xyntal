@@ -28,7 +28,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=11";
+  css.href = "/xmas.css?v=12";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -145,6 +145,15 @@
       img.draggable = false;
       logo.append(img);
       logo.classList.add("xmas-logo-on");
+      // Winternacht der Startseite: Filter, der den dunklen Bildgrund (#111) durchsichtig macht (xmas.css)
+      if (root.classList.contains("xmas-hero") && !document.getElementById("xmas-logo-key")) {
+        const fs = svgEl("svg", { width: "0", height: "0", "aria-hidden": "true", focusable: "false" });
+        fs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+        const f = svgEl("filter", { id: "xmas-logo-key", "color-interpolation-filters": "sRGB" });
+        f.append(svgEl("feColorMatrix", { type: "matrix", values: "1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2 2 2 0 -0.42" }));
+        fs.append(f);
+        document.body.append(fs);
+      }
     }
 
     // ---------- Karte (Dialog) – auch für public/xmas-gifts.js: window.XyntalXmas.openCard(opts) ----------
@@ -252,12 +261,17 @@
     if (heroEl && homePath && root.classList.contains("xmas-hero")) {
       const gifts = document.createElement("div");
       gifts.className = "xmas-gifts";
-      // Größen Desktop / Handy (Breite × Höhe), Körper hell oben links → dunkel unten rechts, Band
+      // Größen Desktop / Handy (Breite × Höhe des SVG), Lage relativ zum Baumfuß (bx, by): Mitte x, Unterkante y;
+      // z: vordere Reihe (1, 3) liegt über der hinteren (0, 2). Zeichnung: giftSvg (3/4-Ansicht, unten in dieser Datei).
+      // Unterkante = Unterkante des SVG; das Geschenk selbst steht 6 viewBox-Einheiten darüber (Platz für den Schatten),
+      // die hintere Reihe deshalb etwas tiefer als in der Vorgabe, damit sie im Schnee steht statt darüber zu schweben.
+      // Trefferflächen (mind. 48 px): Ist der Knopf breiter als das Geschenk, wächst er bei der vorderen Reihe („al“)
+      // nach rechts statt zu beiden Seiten – so überlappen sie sich am Handy nicht und hinten bleibt genug frei.
       const GIFTS = [
-        { d: [64, 54], m: [44, 38], c: ["#E0574A", "#A8352B"], band: "#F2C879" },
-        { d: [52, 44], m: [40, 34], c: ["#8CCFC6", "#4E9A90"], band: "#F2C879" },
-        { d: [72, 60], m: [48, 40], c: ["#ECEAE4", "#B9B7B0"], band: "#E0574A" },
-        { d: [56, 48], m: [42, 36], c: ["#1F3A31", "#12241E"], band: "#F2C879" },
+        { d: [84, 56], dp: [-104, -2], m: [55, 36], mp: [-71, 2], z: 1 },
+        { d: [60, 72], dp: [-44, 9], m: [39, 47], mp: [-24, 6], z: 2, al: "start" },
+        { d: [50, 72], dp: [44, -6], m: [33, 47], mp: [28.5, -2], z: 1 },
+        { d: [50, 62], dp: [96, 7], m: [33, 40], mp: [78, 5], z: 2, al: "start" },
       ];
       const opened = new Set();
       const btns = GIFTS.map((g, i) => {
@@ -267,23 +281,9 @@
         b.dataset.giftIndex = String(i);
         b.style.setProperty("--gw", `${g.d[0]}px`); b.style.setProperty("--gh", `${g.d[1]}px`);
         b.style.setProperty("--gwm", `${g.m[0]}px`); b.style.setProperty("--ghm", `${g.m[1]}px`);
-        // Geschenk-Zeichnung: nur feste Werte aus GIFTS, keine Daten von außen
-        b.innerHTML = `<span class="xmas-gift__box"><svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>` +
-          `<linearGradient id="xgb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.c[0]}"/><stop offset="1" stop-color="${g.c[1]}"/></linearGradient>` +
-          `<linearGradient id="xgs${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
-          `<linearGradient id="xgr${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g.band}"/><stop offset=".5" stop-color="#FFF6E6" stop-opacity=".9"/><stop offset="1" stop-color="${g.band}"/></linearGradient>` +
-          `<radialGradient id="xgg${i}"><stop offset="0" stop-color="#F2C879" stop-opacity=".32"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient></defs>` +
-          `<ellipse cx="50" cy="82" rx="50" ry="5" fill="url(#xgg${i})"/>` +
-          `<rect x="9" y="32" width="82" height="50" rx="3" fill="url(#xgb${i})"/><rect x="9" y="32" width="82" height="50" rx="3" fill="url(#xgs${i})"/>` +
-          `<rect x="9" y="32" width="82" height="4" fill="#000" opacity=".22"/>` +
-          `<rect x="46" y="32" width="8" height="50" fill="url(#xgr${i})" opacity=".92"/>` +
-          `<g class="xmas-gift__lid"><rect x="5" y="21" width="90" height="13" rx="2.5" fill="url(#xgb${i})"/><rect x="5" y="21" width="90" height="13" rx="2.5" fill="url(#xgs${i})"/>` +
-          `<rect x="7" y="21.3" width="86" height=".9" rx=".45" fill="#fff" opacity=".6"/>` +
-          `<rect x="46" y="21" width="8" height="13" fill="url(#xgr${i})"/>` +
-          `<path d="M50 21c-5-10-17-11-16-4c1 4 9 5 16 4zM50 21c5-10 17-11 16-4c-1 4-9 5-16 4z" fill="${g.band}"/>` +
-          `<path d="M47.5 17.5c-3-5-9-6.5-10.5-3.5M52.5 17.5c3-5 9-6.5 10.5-3.5" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".55"/>` +
-          `<ellipse cx="50" cy="20.5" rx="3.4" ry="2.8" fill="${g.band}"/><ellipse cx="49" cy="19.6" rx="1.2" ry=".8" fill="#fff" opacity=".6"/></g></svg>` +
-          `<span class="xmas-gift__shine"></span></span>`;
+        b.style.zIndex = String(g.z);
+        // Geschenk-Zeichnung: nur feste Werte aus GIFT_SPEC, keine Daten von außen
+        b.innerHTML = `<span class="xmas-gift__box">${giftSvg(i)}</span>`;
         gifts.append(b);
         return b;
       });
@@ -303,30 +303,55 @@
         document.head.append(gs);
       }
 
-      // Lage: zwei Geschenke links, zwei rechts vom Fuß (bx, by), Unterkante 8 px unter dem Fuß; darunter bleiben
-      // 18 px frei (Hinweis von xmas-gifts.js), die Trennlinie liegt 40 px unter dem Fuß
+      // Lage: hintere Reihe (0, 2) etwas höher, vordere (1, 3) tiefer, alle auf dem Schneehügel (.xmas-gifts::before).
+      // Der Hinweis von xmas-gifts.js steht unter dem Hügel. Den Fußpunkt bekommt auch der Hero-Hintergrund
+      // (--xm-fx/--xm-fy, css/neu.css: Baumschein, Boden). Ragt ein Geschenk in die Überschrift (.hero__l--c/--d),
+      // wird die ganze Gruppe um den Fußpunkt verkleinert (.9, .8, .75).
       let lay = null;
       const position = (d) => {
         lay = d;
-        const ph = !!d.phone, f = ph ? [-1.25, -0.5, 0.5, 1.25] : [-0.95, -0.45, 0.45, 0.95];
-        const span = d.r0 * (ph ? 1.25 : 0.95) + (ph ? 34 : 50);
-        const ch = ph ? 48 : 60;
-        gifts.style.left = `${Math.round(d.bx - span)}px`;
-        gifts.style.top = `${Math.round(d.by + 8 - ch)}px`;
-        gifts.style.width = `${Math.round(span * 2)}px`;
-        gifts.style.height = `${ch}px`;
-        gifts.classList.toggle("is-row", ph);   // Handy-Reihe (xmas-gifts.css setzt den Hinweis dann enger darunter)
-        btns.forEach((b, i) => {
-          const g = GIFTS[i], w = Math.max(48, ph ? g.m[0] : g.d[0]);
-          b.style.left = `${Math.round(span + f[i] * d.r0 - w / 2)}px`;
-          b.style.width = `${w}px`;
+        const ph = !!d.phone;
+        heroEl.style.setProperty("--xm-fx", `${Math.round(d.bx)}px`);
+        heroEl.style.setProperty("--xm-fy", `${Math.round(d.by)}px`);
+        const C = ph ? { l: -112, w: 224, t: -66, h: 76 } : { l: -170, w: 310, t: -100, h: 114 };
+        const left = Math.round(d.bx + C.l), top = Math.round(d.by + C.t), bottom = d.by + C.t + C.h;
+        Object.assign(gifts.style, { left: `${left}px`, top: `${top}px`, width: `${C.w}px`, height: `${C.h}px` });
+        gifts.classList.toggle("is-row", ph);   // Handy (xmas-gifts.css setzt den Hinweis dann enger darunter)
+        const at = (i) => { const g = GIFTS[i], sz = ph ? g.m : g.d, p = ph ? g.mp : g.dp; return { g, sz, cx: d.bx + p[0], gb: d.by + p[1] }; };
+        const boxes = btns.map((b, i) => { const q = at(i); return [q.cx - q.sz[0] / 2, q.gb - q.sz[1], q.cx + q.sz[0] / 2, q.gb]; });
+        // Zusammenstoß mit der Überschrift: Zeilen-Rahmen (ohne die Aufsteige-Verschiebung der Spans)
+        const hr = heroEl.getBoundingClientRect();
+        const lines = [...heroEl.querySelectorAll(".hero__l--c, .hero__l--d")].map((el) => {
+          const r = el.getBoundingClientRect();
+          return [r.left - hr.left, r.top - hr.top, r.right - hr.left, r.bottom - hr.top];
         });
+        const hits = (k) => boxes.some((q) => {
+          const x1 = d.bx + (q[0] - d.bx) * k, y1 = d.by + (q[1] - d.by) * k, x2 = d.bx + (q[2] - d.bx) * k, y2 = d.by + (q[3] - d.by) * k;
+          return lines.some((r) => x1 < r[2] && x2 > r[0] && y1 < r[3] && y2 > r[1]);
+        });
+        let k = 1;
+        for (const f of [1, 0.9, 0.8, 0.75]) { k = f; if (!hits(f)) break; }
+        // Knöpfe: auch verkleinert mind. 48 × 48 auf dem Bildschirm, SVG unten bündig
+        const min = 48 / k;
+        btns.forEach((b, i) => {
+          const q = at(i), w = Math.max(min, q.sz[0]), start = !!q.g.al && w > q.sz[0];
+          const bl = start ? q.cx - q.sz[0] / 2 : q.cx - w / 2;
+          b.style.left = `${(bl - d.bx - C.l).toFixed(1)}px`;
+          b.style.width = `${w.toFixed(1)}px`;
+          b.style.height = `${Math.max(min, q.sz[1]).toFixed(1)}px`;
+          b.style.bottom = `${(bottom - q.gb).toFixed(1)}px`;
+          b.style.justifyContent = start ? "flex-start" : "";
+        });
+        gifts.style.transformOrigin = `${Math.round(d.bx - left)}px ${Math.round(d.by - top)}px`;
+        gifts.style.transform = k < 1 ? `scale(${k})` : "";
       };
+      // Einblenden: von links nach rechts in der Reihenfolge 0, 2, 1, 3 (hinten vor vorn), je 90 ms
       let entered = false, shineT = 0;
       const enter = (now) => {
         if (entered) return;
         entered = true;
-        btns.forEach((b, i) => setTimeout(() => b.classList.add("is-in"), now || still ? 0 : i * 90));
+        gifts.classList.add("is-in");   // Schneehügel blendet ein
+        [0, 2, 1, 3].forEach((i, n) => setTimeout(() => btns[i].classList.add("is-in"), now || still ? 0 : n * 90));
         if (!still) {
           let k = 0;
           shineT = setInterval(() => {
@@ -485,7 +510,7 @@
     }
 
     // ---------- Grußkarte ----------
-    // Erscheint 1,8 s nach dem Laden, blendet nach 8 s (Handy 6 s) aus; Zeiger oder Fokus auf der Karte hält
+    // Erscheint 1,8 s nach dem Laden (Startseite: wenn der Hero zu 60 % weggescrollt ist), blendet nach 8 s (Handy 6 s) aus; Zeiger oder Fokus auf der Karte hält
     // den Zähler an. Ausgeblendet: für diese Browser-Sitzung weg (sessionStorage). × : für die ganze Saison
     // (localStorage; Saison = Jahr des Dezembers, Januar zählt zum Vorjahr).
     const now = new Date();
@@ -546,11 +571,23 @@
         gone = true; clearTimeout(timer);
         card.remove();
       });
-      setTimeout(() => {
+      const show = () => {
         card.classList.add("is-in");
         left = mobile() ? 6000 : 8000;
         if (held) since = Date.now(); else run();
-      }, 1800);
+      };
+      // Startseite: erst, wenn der Hero zu mindestens 60 % aus dem Bild gescrollt ist (Baum und Geschenke haben Vorrang)
+      const homeHero = home && root.classList.contains("xmas-hero") ? document.querySelector(".hero[data-hero]") : null;
+      if (homeHero) {
+        const check = () => {
+          const r = homeHero.getBoundingClientRect();
+          if (-r.top < 0.6 * r.height) return;
+          removeEventListener("scroll", check);
+          show();
+        };
+        addEventListener("scroll", check, { passive: true });
+        check();
+      } else setTimeout(show, 1800);
     }
 
     // ---------- Schnee ----------
@@ -661,6 +698,137 @@
     addEventListener("resize", onResize, { passive: true });
     if (fit()) kick();
   }
+
+  // ---------- Geschenke der Startseite: 3/4-Ansicht (Front, rechte Seite, Deckel), Muster, Satinband, Schleife ----------
+  // Vorgabe ux-designer: schräge Tiefe dx = .40·D nach rechts, dy = .28·D nach oben; Deckel steht 3 Einheiten über.
+  // Nur feste Werte aus dieser Datei (keine Daten von außen) – das Ergebnis geht per innerHTML in den Knopf.
+  // W, H, L (Deckelhöhe), D (Tiefe), Höhe der viewBox, Schleifen-Skala, Muster, Randlicht rechts (Baum rechts davon)
+  const GIFT_SPEC = [
+    { W: 76, H: 26, L: 9, D: 40, vh: 68, bow: 1, rimR: true,
+      front: ["#2A5E4A", "#183D30"], side: ["#123026", "#0E261E"], top: ["#357259", "#2A5E4A"], lid: ["#2C624D", "#1F4A3A"],
+      band: ["#A8352B", "#E0574A", "#FF9E8F"], inner: "#7A241D", pat: "dots", po: [0.55, 0.3, 0.5] },
+    { W: 54, H: 46, L: 11, D: 30, vh: 92, bow: 1, rimR: true,
+      front: ["#E4604F", "#B0382D"], side: ["#8C2B23", "#73221C"], top: ["#EF7D6E", "#E25C4E"], lid: ["#DD5546", "#BE4136"],
+      band: ["#B8862F", "#F2C879", "#FFF3D6"], inner: "#8A6420", pat: "diag", po: [0.35, 0.2, 0.3] },
+    { W: 44, H: 52, L: 10, D: 26, vh: 93, bow: 0.8, rimR: false,
+      front: ["#97D5CC", "#5EA39A"], side: ["#4C8C83", "#3F786F"], top: ["#B4E3DC", "#97D5CC"], lid: ["#8FCFC6", "#6DB2A8"],
+      band: ["#B8862F", "#F2C879", "#FFF3D6"], inner: "#8A6420", pat: "pin", po: [0.3, 0.18, 0.25] },
+    { W: 38, H: 34, L: 9, D: 34, vh: 77, bow: 0.7, rimR: false,
+      front: ["#F4EEE2", "#D6CCBA"], side: ["#BCB19E", "#A89D8A"], top: ["#FCF9F2", "#F0E9DC"], lid: ["#EFE8DA", "#DCD3C2"],
+      band: ["#163D30", "#2A6A52"], inner: "#0E261E", pat: "stars", po: [0.7, 0.45, 0.65] },
+  ];
+  GIFT_SPEC[3].band.push("#7FB59D");
+  const n2 = (v) => +v.toFixed(2);
+  const pts = (a) => a.map((p) => `${n2(p[0])},${n2(p[1])}`).join(" ");
+  // Farbe um 20 % abdunkeln (Band auf Seitenflächen)
+  const dark = (hex) => "#" + [1, 3, 5].map((k) => Math.round(parseInt(hex.slice(k, k + 2), 16) * 0.8).toString(16).padStart(2, "0")).join("");
+  const starPath = (cx, cy, R) => {
+    let d = "";
+    for (let k = 0; k < 10; k++) {
+      const a = (Math.PI / 5) * k - Math.PI / 2, rr = k % 2 ? R * 0.42 : R;
+      d += `${k ? "L" : "M"}${n2(cx + rr * Math.cos(a))} ${n2(cy + rr * Math.sin(a))}`;
+    }
+    return d + "Z";
+  };
+  // Musterkachel (patternUnits userSpaceOnUse); tf = Verzerrung der Fläche (Seite skewY(-35), oben skewX(-55))
+  const pattern = (id, kind, tf) => {
+    const t = (extra) => { const s = [tf, extra].filter(Boolean).join(" "); return s ? ` patternTransform="${s}"` : ""; };
+    if (kind === "dots") return `<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse"${t()}><circle cx="2" cy="2" r="1" fill="#F2C879"/><circle cx="6" cy="6" r="1" fill="#F2C879"/></pattern>`;
+    if (kind === "diag") return `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse"${t("rotate(45)")}><rect width="1.3" height="7" fill="#F2C879"/></pattern>`;
+    if (kind === "pin") return `<pattern id="${id}" width="4.5" height="10" patternUnits="userSpaceOnUse"${t()}><rect x="1.85" width=".8" height="10" fill="#FFF6E6"/></pattern>`;
+    return `<pattern id="${id}" width="12" height="12" patternUnits="userSpaceOnUse"${t()}><path d="${starPath(3, 3, 2.2)}" fill="#C8463B"/><path d="${starPath(9, 9, 1.6)}" fill="#D9A94F"/></pattern>`;
+  };
+  // Satinband: Verlauf quer zur Bandrichtung Kante → Mitte → Glanz → Mitte → Kante
+  const satin = (id, c, attrs) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" ${attrs}>` +
+    [[0, c[0]], [0.35, c[1]], [0.5, c[2]], [0.65, c[1]], [1, c[0]]].map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join("") + `</linearGradient>`;
+  const vgrad = (id, a, b, up) => `<linearGradient id="${id}" x1="0" y1="${up ? 1 : 0}" x2="0" y2="${up ? 0 : 1}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const giftSvg = (i) => {
+    const g = GIFT_SPEC[i], { W, H, L, D } = g, p = `xg${i}`;
+    const dx = 0.4 * D, dy = 0.28 * D, O = 3, x0 = 5, VW = [102, 76, 64, 62][i];
+    const Yb = g.vh - 6, Yt = Yb - H, Ylt = Yt - L + 2, b = Math.max(6, 0.16 * W), xc = x0 + W / 2;
+    const t1 = 0.5 - b / (2 * D), t2 = 0.5 + b / (2 * D);
+    const bandS = g.band.map(dark);
+    const edge = g.band[0];
+    const ln = (x1, y1, x2, y2, col, w, o) => `<path d="M${n2(x1)} ${n2(y1)}L${n2(x2)} ${n2(y2)}" stroke="${col}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" fill="none"/>`;
+    // Flächen
+    const sideP = [[x0 + W, Yt], [x0 + W + dx, Yt - dy], [x0 + W + dx, Yb - dy], [x0 + W, Yb]];
+    const openP = [[x0, Yt], [x0 + W, Yt], [x0 + W + dx, Yt - dy], [x0 + dx, Yt - dy]];
+    const lx0 = x0 - O, lx1 = x0 + W + O;
+    const lidTopP = [[lx0, Ylt], [lx1, Ylt], [lx1 + dx, Ylt - dy], [lx0 + dx, Ylt - dy]];
+    const lidSideP = [[lx1, Ylt], [lx1 + dx, Ylt - dy], [lx1 + dx, Ylt - dy + L], [lx1, Ylt + L]];
+    // Bänder: A von vorn nach hinten (Front, Deckelfront, Deckel oben), B quer (Seite, Deckelseite, Deckel oben)
+    const aL = xc - b / 2, aR = xc + b / 2;
+    const bandAtop = [[aL, Ylt], [aR, Ylt], [aR + dx, Ylt - dy], [aL + dx, Ylt - dy]];
+    const bandBside = [[x0 + W + dx * t1, Yt - dy * t1], [x0 + W + dx * t2, Yt - dy * t2], [x0 + W + dx * t2, Yb - dy * t2], [x0 + W + dx * t1, Yb - dy * t1]];
+    const bandBlid = [[lx1 + dx * t1, Ylt - dy * t1], [lx1 + dx * t2, Ylt - dy * t2], [lx1 + dx * t2, Ylt - dy * t2 + L], [lx1 + dx * t1, Ylt - dy * t1 + L]];
+    const bandBtop = [[lx0 + dx * t1, Ylt - dy * t1], [lx1 + dx * t1, Ylt - dy * t1], [lx1 + dx * t2, Ylt - dy * t2], [lx0 + dx * t2, Ylt - dy * t2]];
+    const tanA = dx / dy;   // Band A oben läuft schräg nach hinten rechts: Verlauf mit skewX
+    const bandStroke = `stroke="${edge}" stroke-opacity=".5" stroke-width=".6" stroke-linejoin="round"`;
+    // Schleife am Kreuzungspunkt
+    const cx = xc + dx / 2, cy = Ylt - dy / 2, s = g.bow;
+    const loop = "M0 0C-6 -14 -19 -17 -17 -8C-16 -3 -8 -1 0 0Z";
+    const loopIn = "M-3 -2C-7 -10 -14 -12 -13 -7C-12 -4 -7 -3 -3 -2Z";
+    const gloss = "M-4 -5C-8 -12 -14 -14 -15 -10";
+    const bow = `<g transform="translate(${n2(cx)} ${n2(cy)}) scale(${s})">` +
+      `<path d="M-2 1L-9 14L-6 12.5L-4.5 15.5L.5 2Z" fill="url(#${p}bt)" ${bandStroke}/>` +
+      `<path d="M2 1L9 16L6 14.5L4.5 17.5L-.5 2Z" fill="url(#${p}bt)" ${bandStroke}/>` +
+      `<path d="${loop}" fill="url(#${p}bl)" ${bandStroke}/><path d="${loopIn}" fill="${g.inner}" fill-opacity=".55"/>` +
+      `<g transform="scale(-1 1)"><path d="${loop}" fill="url(#${p}bl)" ${bandStroke}/><path d="${loopIn}" fill="${g.inner}" fill-opacity=".55"/></g>` +
+      `<path d="${gloss}" stroke="#FFF6E6" stroke-width=".55" stroke-opacity=".8" fill="none" stroke-linecap="round"/>` +
+      `<path d="${gloss}" transform="scale(-1 1)" stroke="#FFF6E6" stroke-width=".55" stroke-opacity=".8" fill="none" stroke-linecap="round"/>` +
+      `<ellipse rx="4" ry="3.2" fill="url(#${p}bk)" ${bandStroke}/><ellipse cx="-1.2" cy="-1" rx="1.4" ry=".8" fill="#FFF6E6" opacity=".55"/></g>`;
+    const defs = `<defs>` +
+      vgrad(`${p}f`, g.front[0], g.front[1]) + vgrad(`${p}s`, g.side[0], g.side[1]) +
+      vgrad(`${p}t`, g.top[0], g.top[1], true) + vgrad(`${p}l`, g.lid[0], g.lid[1]) +
+      pattern(`${p}pf`, g.pat, "") + pattern(`${p}ps`, g.pat, "skewY(-35)") + pattern(`${p}pt`, g.pat, "skewX(-55)") +
+      satin(`${p}ba`, g.band, `x1="${n2(aL)}" y1="0" x2="${n2(aR)}" y2="0"`) +
+      satin(`${p}bat`, g.band, `x1="${n2(aL - tanA * -Ylt)}" y1="0" x2="${n2(aR - tanA * -Ylt)}" y2="0" gradientTransform="skewX(${n2(-Math.atan(tanA) * 180 / Math.PI)})"`) +
+      satin(`${p}bs`, bandS, `x1="${n2(x0 + W + dx * t1)}" y1="0" x2="${n2(x0 + W + dx * t2)}" y2="0"`) +
+      satin(`${p}bsl`, bandS, `x1="${n2(lx1 + dx * t1)}" y1="0" x2="${n2(lx1 + dx * t2)}" y2="0"`) +
+      satin(`${p}bbt`, g.band, `x1="0" y1="${n2(Ylt - dy * t1)}" x2="0" y2="${n2(Ylt - dy * t2)}"`) +
+      `<linearGradient id="${p}bl" x1=".1" y1="1" x2=".7" y2="0"><stop offset="0" stop-color="${g.band[0]}"/><stop offset=".45" stop-color="${g.band[1]}"/><stop offset=".7" stop-color="${g.band[2]}"/><stop offset="1" stop-color="${g.band[1]}"/></linearGradient>` +
+      `<linearGradient id="${p}bt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g.band[0]}"/><stop offset=".5" stop-color="${g.band[1]}"/><stop offset="1" stop-color="${g.band[0]}"/></linearGradient>` +
+      `<radialGradient id="${p}bk" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="${g.band[2]}"/><stop offset=".5" stop-color="${g.band[1]}"/><stop offset="1" stop-color="${g.band[0]}"/></radialGradient>` +
+      `<radialGradient id="${p}cs"><stop offset="0" stop-color="#1A2638" stop-opacity=".65"/><stop offset="1" stop-color="#1A2638" stop-opacity="0"/></radialGradient>` +
+      `<radialGradient id="${p}gl" cx=".5" cy=".6" r=".8"><stop offset="0" stop-color="#F2C879" stop-opacity=".9"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
+      `<linearGradient id="${p}ul" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>` +
+      `<linearGradient id="${p}sh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+      `<clipPath id="${p}c"><rect x="${x0}" y="${Yt}" width="${W}" height="${H}"/><polygon points="${pts(sideP)}"/><rect x="${lx0}" y="${n2(Ylt)}" width="${W + 2 * O}" height="${L}"/></clipPath>` +
+      `</defs>`;
+    // Kontaktschatten am Boden (außerhalb des Körpers: bleibt beim Anheben liegen)
+    const shadow = `<g class="xmas-gift__shadow"><ellipse cx="${n2(x0 + (W + dx) / 2)}" cy="${n2(Yb - dy / 2 + 1)}" rx="${n2((W + dx) / 2 + 5)}" ry="${n2(dy / 2 + 3)}" fill="url(#${p}cs)"/>` +
+      `<path d="M${x0} ${Yb}L${x0 + W} ${Yb}L${n2(x0 + W + dx)} ${n2(Yb - dy)}" stroke="#0A111C" stroke-opacity=".55" stroke-width="1" fill="none"/></g>`;
+    const rimBody = g.rimR ? ln(x0 + W + dx, Yt - dy + 0.5, x0 + W + dx, Yb - dy, "#F2C879", 1, 0.55) : ln(x0, Yt + 2, x0, Yb - 0.5, "#F2C879", 1, 0.55);
+    const rimLid = g.rimR ? ln(lx1 + dx, Ylt - dy + 0.5, lx1 + dx, Ylt - dy + L - 0.5, "#F2C879", 1, 0.55) : ln(lx0, Ylt + 0.5, lx0, Ylt + L - 0.5, "#F2C879", 1, 0.55);
+    const body = `<g class="xmas-gift__body">` +
+      `<polygon points="${pts(sideP)}" fill="url(#${p}s)"/>` +
+      `<rect x="${x0}" y="${Yt}" width="${W}" height="${H}" rx="1.5" fill="url(#${p}f)"/>` +
+      `<rect x="${x0}" y="${Yt}" width="${W}" height="${H}" rx="1.5" fill="url(#${p}pf)" opacity="${g.po[0]}"/>` +
+      `<polygon points="${pts(sideP)}" fill="url(#${p}ps)" opacity="${g.po[1]}"/>` +
+      `<polygon points="${pts(bandBside)}" fill="url(#${p}bs)" ${bandStroke}/>` +
+      `<rect x="${n2(aL)}" y="${Yt}" width="${n2(b)}" height="${H}" fill="url(#${p}ba)" ${bandStroke}/>` +
+      `<rect x="${x0}" y="${Yt + 2}" width="${W}" height="3" fill="url(#${p}ul)"/>` +
+      `<polygon points="${pts([[x0 + W, Yt + 2], [x0 + W + dx, Yt - dy + 2], [x0 + W + dx, Yt - dy + 5], [x0 + W, Yt + 5]])}" fill="url(#${p}ul)"/>` +
+      `<rect x="${x0}" y="${Yb - 2}" width="${W}" height="2" fill="#000" opacity=".2"/>` +
+      `<polygon points="${pts([[x0 + W, Yb - 2], [x0 + W + dx, Yb - dy - 2], [x0 + W + dx, Yb - dy], [x0 + W, Yb]])}" fill="#000" opacity=".2"/>` +
+      ln(x0 + W, Yt + 2, x0 + W, Yb, "#FFF", 0.6, 0.18) + rimBody +
+      `<g class="xmas-gift__glow"><polygon points="${pts(openP)}" fill="#1B120C"/><polygon points="${pts(openP)}" fill="url(#${p}gl)"/></g>` +
+      `<g class="xmas-gift__lid">` +
+      `<polygon points="${pts(lidSideP)}" fill="url(#${p}s)"/><polygon points="${pts(lidSideP)}" fill="url(#${p}ps)" opacity="${g.po[1]}"/>` +
+      `<polygon points="${pts(bandBlid)}" fill="url(#${p}bsl)" ${bandStroke}/>` +
+      `<polygon points="${pts(lidTopP)}" fill="url(#${p}t)"/><polygon points="${pts(lidTopP)}" fill="url(#${p}pt)" opacity="${g.po[2]}"/>` +
+      `<polygon points="${pts(lidTopP)}" fill="#F2C879" fill-opacity=".16"/>` +
+      `<rect x="${lx0}" y="${n2(Ylt)}" width="${W + 2 * O}" height="${L}" rx="1" fill="url(#${p}l)"/>` +
+      `<rect x="${lx0}" y="${n2(Ylt)}" width="${W + 2 * O}" height="${L}" rx="1" fill="url(#${p}pf)" opacity="${g.po[0]}"/>` +
+      `<rect x="${lx0}" y="${n2(Ylt + L - 1.2)}" width="${W + 2 * O}" height="1.2" fill="#000" opacity=".18"/>` +
+      `<polygon points="${pts(bandBtop)}" fill="url(#${p}bbt)" ${bandStroke}/>` +
+      `<polygon points="${pts(bandAtop)}" fill="url(#${p}bat)" ${bandStroke}/>` +
+      `<rect x="${n2(aL)}" y="${n2(Ylt)}" width="${n2(b)}" height="${L}" fill="url(#${p}ba)" ${bandStroke}/>` +
+      ln(lx0 + 0.6, Ylt + 0.4, lx1 - 0.6, Ylt + 0.4, "#FFF", 0.8, 0.45) + ln(lx1, Ylt, lx1, Ylt + L, "#FFF", 0.6, 0.18) + rimLid +
+      bow + `</g></g>`;
+    const shine = `<g class="xmas-gift__shine" clip-path="url(#${p}c)"><rect x="${x0}" y="${n2(Ylt - dy - 4)}" width="${n2(0.3 * W)}" height="${n2(Yb - Ylt + dy + 8)}" fill="url(#${p}sh)"/></g>`;
+    return `<svg viewBox="0 0 ${VW} ${g.vh}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${defs}${shadow}${body}${shine}</svg>`;
+  };
 
   // ---------- Szene für die Fußzeile (handgebautes SVG, Boden = Schneekante in xmas.css) ----------
   // Tanne in drei Grüntönen mit Stern, Lichtern (Gold, glimmen) und Kugeln (Rot, Gold, Salbei), Geschenke,
