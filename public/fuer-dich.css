@@ -1,0 +1,225 @@
+/* /fuer-dich – Vorschläge und „Warum es passt“ (pages/fuer-dich.js).
+   Eigene Klassen (.fd-…); matching.css und die .xm-…-Klassen bleiben für die anderen Seiten unberührt.
+   Akzent ist das Türkis der Seite, Gelb steht nur für „offen“. Keine Verläufe. */
+.fd {
+  --fd-accent: var(--accent, #8CCFC6);
+  --fd-on-accent: var(--on-accent, #121211);
+  --fd-open: #E8C47A;
+  --fd-text: var(--text, #ECEAE4);
+  --fd-muted: #9BA19E;
+  --fd-panel: var(--panel, #171716);
+  --fd-panel-2: var(--panel-3, #20201E);
+  --fd-line: var(--border, #2B2B28);
+  --fd-line-2: var(--border-2, #45453F);
+  --fd-mono: var(--mono, "JetBrains Mono", ui-monospace, Menlo, monospace);
+}
+.fd [hidden] { display: none !important; }
+.fd :focus-visible { outline: 2px solid var(--fd-accent); outline-offset: 2px; }
+
+/* ---------- Seitenkopf ---------- */
+.fd-head { display: grid; gap: 28px 48px; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); align-items: end; }
+.fd-head-main { min-width: 0; }
+.fd-tip { display: grid; gap: 8px; padding: 18px 20px; border: 1px solid var(--fd-line); border-radius: 2px; background: var(--fd-panel); }
+.fd-tip .fd-tip-title { margin: 0; max-width: none; color: var(--fd-text); font-size: 15px; font-weight: 600; }
+.fd-tip .fd-tip-text { margin: 0; max-width: none; color: var(--fd-muted); font-size: 14px; line-height: 1.55; }
+.fd-tip-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: -10px; color: var(--fd-accent); font-size: 14px; font-weight: 600; text-decoration: none; justify-self: start; }
+.fd-tip-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Reiter ---------- */
+.fd-page { display: grid; gap: 24px; }
+.fd-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 24px; border-bottom: 1px solid var(--fd-line); }
+.fd-tabs { display: flex; gap: 28px; }
+.fd-tab {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: -1px; padding: 0 2px;
+  border: 0; border-bottom: 2px solid transparent; background: none; color: var(--fd-muted);
+  font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+}
+.fd-tab:hover { color: var(--fd-text); }
+.fd-tab[aria-pressed="true"] { color: var(--fd-text); font-weight: 700; border-bottom-color: var(--fd-accent); }
+.fd-count { color: var(--fd-muted); font-family: var(--fd-mono); font-size: 13px; font-weight: 400; }
+.fd-count:empty { display: none; }
+.fd-sort { margin: 0; padding: 12px 0; color: var(--fd-muted); font-size: 13px; }
+
+/* ---------- Status ---------- */
+.fd-status { margin: 0; color: var(--fd-muted); font-size: 14px; }
+.fd-status.error { color: var(--fd-open); }
+
+/* ---------- Karten ---------- */
+.fd-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: stretch; }
+.fd-list:focus { outline: none; }
+.fd-list > .fd-status, .fd-list > .fd-empty { grid-column: 1 / -1; }
+.fd-card {
+  display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px;
+  border: 1px solid var(--fd-line); border-radius: 2px; background: var(--fd-panel);
+}
+.fd-card-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fd-who { flex: 1; min-width: 0; }
+.fd-name { margin: 0; color: var(--fd-text); font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: 0; overflow-wrap: anywhere; }
+.fd-name a { color: inherit; text-decoration: none; }
+.fd-name a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fd-role { margin: 3px 0 0; color: var(--fd-muted); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.fd-card .fd-role { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+.fd-avatar {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; overflow: hidden;
+  background: var(--fd-panel-2); border: 1px solid var(--fd-line-2); color: var(--fd-accent);
+  font-size: 16px; font-weight: 700; text-decoration: none;
+}
+.fd-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.fd-avatar-lg { width: 88px; height: 88px; font-size: 28px; }
+
+/* Passung als Ring: immer Türkis, Zahl in der Mitte */
+.fd-ring { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; }
+.fd-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fd-ring circle { fill: none; stroke-width: 3; }
+.fd-ring .fd-ring-track { stroke: var(--fd-line-2); }
+.fd-ring .fd-ring-value { stroke: var(--fd-accent); }
+.fd-ring-num { position: relative; color: var(--fd-text); font-family: var(--fd-mono); font-size: 16px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.fd-ring-num small { color: var(--fd-muted); font-size: 11px; font-weight: 400; }
+.fd-ring-lg { width: 112px; height: 112px; }
+.fd-ring-lg circle { stroke-width: 2.4; }
+.fd-ring-lg .fd-ring-num { font-size: 32px; }
+.fd-ring-lg .fd-ring-num small { font-size: 16px; }
+
+.fd-label { margin: 0; color: var(--fd-muted); font-family: var(--fd-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.fd-label-fit { color: var(--fd-accent); }
+.fd-label-open { color: var(--fd-open); }
+.fd-seek { display: grid; gap: 8px; }
+.fd-seek-text { margin: 0; padding: 10px 12px; border-radius: 2px; background: var(--fd-panel-2); color: var(--fd-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.fd-reasons { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.fd-reasons li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; align-items: start; color: var(--fd-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.fd-reasons svg { width: 18px; height: 18px; margin-top: 2px; color: var(--fd-accent); }
+.fd-reasons .fd-open-item svg { color: var(--fd-open); }
+.fd-reasons b { display: block; font-weight: 600; }
+.fd-note { margin: 0; color: var(--fd-muted); font-size: 13px; line-height: 1.5; }
+
+.fd-why {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -8px 0; padding: 0;
+  border: 0; background: none; color: var(--fd-accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.fd-why:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.fd-card-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--fd-line); }
+.fd-card-foot .fd-btn-primary { flex: 1; min-width: 0; }
+.fd-card-foot .fd-status, .fd-bar .fd-status { flex: 1 0 100%; font-size: 13px; }
+
+/* ---------- Knöpfe ---------- */
+.fd-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px;
+  border: 1px solid var(--fd-line-2); border-radius: 2px; background: transparent; color: var(--fd-text);
+  font: inherit; font-size: 14px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.fd-btn:hover { border-color: var(--fd-muted); }
+.fd-btn svg { flex: none; width: 18px; height: 18px; }
+.fd-btn-primary { border-color: var(--fd-accent); background: var(--fd-accent); color: var(--fd-on-accent); }
+.fd-btn-primary:hover { border-color: var(--accent-fill-2, #A6DDD5); background: var(--accent-fill-2, #A6DDD5); }
+.fd-icon-btn {
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--fd-line-2); border-radius: 2px; background: transparent; color: var(--fd-muted); cursor: pointer;
+}
+.fd-icon-btn:hover { border-color: var(--fd-muted); color: var(--fd-text); }
+.fd-icon-btn svg { width: 20px; height: 20px; }
+.fd-btn:disabled, .fd-icon-btn:disabled { opacity: 0.6; cursor: wait; }
+/* Gespeichert: Lesezeichen gefüllt, Rand in Türkis */
+[data-save][aria-pressed="true"] { border-color: var(--fd-accent); color: var(--fd-accent); }
+[data-save][aria-pressed="true"] svg { fill: currentColor; }
+
+/* ---------- Leerer Zustand ---------- */
+.fd-empty { display: grid; gap: 8px; justify-items: center; padding: 40px 24px; border: 1px dashed var(--fd-line-2); border-radius: 2px; text-align: center; }
+.fd-empty-title { margin: 0; color: var(--fd-text); font-size: 17px; font-weight: 600; }
+.fd-empty-text { margin: 0; max-width: 34rem; color: var(--fd-muted); font-size: 14px; line-height: 1.55; }
+.fd-empty .fd-btn { margin-top: 8px; }
+
+/* ---------- Detailansicht „Warum es passt“ ---------- */
+.fd-detail { display: grid; gap: 20px; min-width: 0; text-align: left; }
+.fd-detail > article { display: grid; gap: 20px; min-width: 0; }
+.fd-back {
+  justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--fd-muted); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.fd-back:hover { color: var(--fd-text); }
+.fd-panel { display: grid; gap: 16px; align-content: start; min-width: 0; padding: clamp(18px, 3vw, 24px); border: 1px solid var(--fd-line); border-radius: 2px; background: var(--fd-panel); }
+.fd-hero { display: flex; align-items: center; gap: 24px; min-width: 0; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--fd-line); border-radius: 2px; background: var(--fd-panel); }
+.fd-hero .fd-who { display: grid; gap: 6px; }
+.fd-hero-name { margin: 0; color: var(--fd-text); font-size: 36px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.fd-hero-name:focus { outline: none; }
+.fd-hero .fd-role { margin: 0; font-size: 15px; }
+.fd-total { flex: none; display: grid; gap: 10px; justify-items: center; }
+
+.fd-summary p { margin: 0; color: var(--fd-text); font-size: 15px; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
+.fd-summary-more { display: grid; gap: 16px; }
+.fd-more {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; padding: 0;
+  border: 0; background: none; color: var(--fd-accent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.fd-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.fd-cols { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.fd-col { display: grid; gap: 20px; min-width: 0; }
+.fd-panel-title { margin: 0; color: var(--fd-text); font-size: 19px; font-weight: 600; letter-spacing: 0; }
+.fd-factors { display: grid; gap: 20px; }
+.fd-factor { display: grid; gap: 8px; min-width: 0; }
+.fd-factor-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--fd-text); font-size: 14px; font-weight: 600; }
+.fd-factor-head b { font-family: var(--fd-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.fd-bar-track { display: block; height: 6px; border-radius: 3px; background: var(--fd-line-2); overflow: hidden; }
+.fd-bar-track i { display: block; height: 100%; border-radius: inherit; background: var(--fd-accent); }
+.fd-bar-track.fd-is-open i { background: var(--fd-open); }
+.fd-factor p { margin: 0; color: var(--fd-text); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.fd-factor p.fd-about { color: var(--fd-muted); font-size: 13px; }
+.fd-link { color: var(--fd-accent); font-size: 14px; font-weight: 600; text-decoration: none; justify-self: start; display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; }
+.fd-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Aktionsleiste: bleibt beim Scrollen unten stehen */
+.fd-bar {
+  position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 12px 16px; border: 1px solid var(--fd-line-2); border-radius: 2px; background: var(--fd-panel-2);
+}
+.fd-bar-who { flex: 1 1 200px; min-width: 0; margin: 0; color: var(--fd-text); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.fd-bar-who span { color: var(--fd-muted); font-family: var(--fd-mono); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.fd-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fd-bar-actions .fd-btn { position: relative; }
+
+.fd #detail { scroll-margin-top: 84px; }
+
+/* ---------- Schmal ---------- */
+/* Der Assistent (site-chat.css) sitzt fest unten rechts; solange er in die Leiste ragt, bleibt dort Platz frei. */
+@media (min-width: 701px) and (max-width: 1320px) {
+  .fd-bar { padding-right: 72px; }
+}
+@media (max-width: 900px) {
+  .fd-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .fd-tip { max-width: 480px; }
+}
+@media (max-width: 700px) {
+  .fd-list { grid-template-columns: minmax(0, 1fr); }
+  .fd-tip { max-width: none; }
+  .fd-tabs { gap: 20px; }
+  .fd-cols { grid-template-columns: minmax(0, 1fr); }
+  .fd-hero { flex-wrap: wrap; gap: 16px; }
+  .fd-hero .fd-who { flex: 1 1 60%; }
+  .fd-hero-name { font-size: 28px; }
+  .fd-avatar-lg { width: 64px; height: 64px; font-size: 22px; }
+  .fd-total { flex: 1 0 100%; grid-auto-flow: column; justify-content: start; align-items: center; gap: 16px; padding-top: 16px; border-top: 1px solid var(--fd-line); }
+  .fd-ring-lg { width: 88px; height: 88px; }
+  .fd-ring-lg .fd-ring-num { font-size: 26px; }
+  /* Leiste: oben „Nachricht schreiben“, darunter Profil / Speichern / Passt nicht. Rechts bleibt der
+     Assistent frei (site-chat.css, sitzt fest unten rechts). */
+  .fd-bar { padding: 12px 64px 12px 12px; }
+  .fd-bar-who { flex: 1 0 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+  .fd-bar-actions { flex: 1 0 100%; min-width: 0; }
+  .fd-bar-actions .fd-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+  .fd-bar-actions .fd-btn-primary { order: -1; flex: 1 0 100%; }
+  .fd-bar-actions [data-save] { order: 1; }
+  .fd-bar-actions [data-dismiss] { order: 2; }
+}
+@media (max-width: 560px) {
+  /* Speichern und „Passt nicht“ nur noch als Symbol; der Name steht im aria-label */
+  .fd-bar-actions [data-save], .fd-bar-actions [data-dismiss] { flex: 0 0 44px; padding: 0; }
+  .fd-bar-actions .fd-btn-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fd-bar-actions .fd-btn { font-size: 13px; }
+  .fd-bar-actions .fd-btn-primary { font-size: 14px; }
+}
+@media (max-width: 480px) {
+  .fd-bar-who { display: none; }
+}
