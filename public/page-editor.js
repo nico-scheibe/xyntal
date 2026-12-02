@@ -825,6 +825,7 @@
           x.send(blob);
         });
         if (res.status === 200 && /^s\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]{3,4}$/.test(res.body.path || "")) { uploadedHere.add(res.body.path); return res.body.path; }
+        if (res.status === 403 && res.body.error === "mfa required") throw new Error("mfa required");
         if (res.status !== 503 && res.status !== 404) throw new Error(res.status === 413 ? "too large" : `server ${res.status}`);
         if (blob.size > SUPA_MAX) throw new Error("no server");
       }
@@ -839,6 +840,8 @@
       const m = String((err && err.message) || "");
       if (m === "no server") return t("Dateien über 50 MB brauchen den eigenen Speicher auf dem Server – der ist noch nicht eingerichtet.");
       if (m === "too large") return t("Die Datei ist zu groß.");
+      // Eigener Server, 403 "mfa required": Der Sitzung fehlt die Zwei-Faktor-Bestätigung – keine Sperre
+      if (m === "mfa required") return t("Bitte melde dich neu an und bestätige die Zwei-Faktor-Anmeldung. Danach klappt der Upload.");
       if (/exceeded|maximum allowed size|too large|413/i.test(m)) return t("Die Datei ist zu groß für Supabase (höchstens 50 MB).");
       return t(fallback);
     }
@@ -1322,13 +1325,22 @@
       drawAll();
     }
 
+    // is_premium und is_admin der eigenen Zeile liefert nur get_my_profile()
+    // (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql). Fehlt die Funktion noch
+    // (404 / PGRST202), wie bisher aus der Tabelle lesen. Antwort wie maybeSingle(): { data: Zeile oder null }.
+    async function ownFlags() {
+      const r = await sb.rpc("get_my_profile");
+      if (r.error && (r.error.code === "PGRST202" || r.status === 404)) return sb.from("profiles").select("is_premium,is_admin").eq("id", uid).maybeSingle();
+      return { data: r.error ? null : (Array.isArray(r.data) ? r.data[0] : r.data) || null, error: r.error || null };
+    }
+
     // ---- Start ----
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) { loading.innerHTML = `${esc(t("Melde dich an, um deine Seite zu gestalten."))} <a class="text-link" href="/login">${esc(t("Anmelden"))}</a>`; return; }
       uid = session.user.id;
       try {
-        const [l, st, pr, du] = await Promise.all([sb.rpc("get_my_links"), sb.rpc("get_my_page_state"), sb.from("profiles").select("is_premium,is_admin").eq("id", uid).maybeSingle(), safeRpc("get_my_design_unlocks")]);
+        const [l, st, pr, du] = await Promise.all([sb.rpc("get_my_links"), sb.rpc("get_my_page_state"), ownFlags(), safeRpc("get_my_design_unlocks")]);
         if (l.error) throw l.error;
         // Ohne neuestes SQL (get_my_page_state fehlt): wie bisher ohne Entwurf
         let p = st, draft = null;
