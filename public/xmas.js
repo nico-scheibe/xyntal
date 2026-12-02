@@ -6,10 +6,10 @@
 //     ein Teil als sechszackige Kristalle, Wind und Taumeln. Vorn wird er über der Textspalte blasser.
 //   - Schneedecke am unteren Rand (nicht auf /nachrichten)
 //   - Lichterkette an der Unterkante der Kopfzeile
-//   - Mütze am Logo; ein Klick darauf lässt es kurz kräftig schneien (statt zur Startseite zu gehen)
+//   - Weihnachts-Logo als animiertes WebP (Schriftzug mit Mütze und Lichterkette) statt Symbol und Wortmarke
 //   - Gruß unten links, schließbar (nicht auf /nachrichten)
-// Deko fängt keine Klicks ab (außer Mütze und Schließen-Knopf). Bei „Bewegung reduzieren“: kein Schnee,
-// keine Animation; Mütze, Lichterkette (ohne Blinken), Schneedecke und Gruß bleiben.
+// Deko fängt keine Klicks ab (außer dem Schließen-Knopf; das Logo-Bild gehört zum Logo-Link). Bei „Bewegung
+// reduzieren“: kein Schnee, keine Animation; Logo als Standbild, Lichterkette (ohne Blinken), Schneedecke und Gruß bleiben.
 // Bildrate: unter 40 fps über 2 s halbiert die Flocken, ein zweiter Einbruch beendet den Schnee.
 (() => {
   if (window.__xyntalXmas) return;
@@ -19,7 +19,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=2";
+  css.href = "/xmas.css?v=4";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -38,7 +38,6 @@
     const chatPage = /^(\/en)?\/nachrichten(\.html)?\/?$/.test(location.pathname);
     const header = document.querySelector("header.nav, .nav") || document.querySelector(".top[data-top], header.top");
     const logo = document.querySelector(".nav .logo") || document.querySelector(".top > .top__logo");
-    let burst = () => {};
 
     // ---------- Lichterkette ----------
     if (header) {
@@ -83,31 +82,24 @@
       addEventListener("resize", () => { clearTimeout(t); t = setTimeout(build, 150); }, { passive: true });
     }
 
-    // ---------- Mütze am Logo ----------
+    // ---------- Weihnachts-Logo (animiertes WebP) ----------
+    // Ersetzt Symbol und Wortmarke, solange der Look aktiv ist. Das Original bleibt unsichtbar im Link stehen,
+    // damit Breite und Navigation gleich bleiben; das Bild liegt absolut darüber und gehört zum Link
+    // (Klick führt zur Startseite, der Name kommt weiter aus aria-label). Hintergrund im Bild ist #111,
+    // fast der Seitengrund; mix-blend-mode: lighten (xmas.css) lässt ihn über hellerem Grund verschwinden.
+    // Animiertes WebP statt Video: läuft auch in Safari/iOS ohne Range-Abruf und ohne Autoplay-Regeln.
+    // Bewegung reduzieren: nur das Standbild (JPG), das animierte Bild wird nicht geladen.
     if (logo) {
-      const hat = document.createElement("span");
-      hat.className = "xmas-hat";
-      hat.setAttribute("aria-hidden", "true");
-      const svg = svgEl("svg", { viewBox: "0 0 40 34", width: 40, height: 34 });
-      const defs = svgEl("defs", {});
-      const lg = svgEl("linearGradient", { id: "xmh-red", x1: "0", y1: "0", x2: "1", y2: "1" });
-      lg.append(svgEl("stop", { offset: "0", "stop-color": "#D9564A" }), svgEl("stop", { offset: "1", "stop-color": "#8F2B25" }));
-      defs.append(lg);
-      svg.append(
-        defs,
-        svgEl("path", { d: "M5 26C9 13 17 4 29 5.5C34 6.2 36.5 11 35.5 16C31 12.5 25 14.5 23 26Z", fill: "url(#xmh-red)" }),
-        svgEl("rect", { x: 2, y: 22.5, width: 25, height: 8.5, rx: 4.25, fill: "#F4F0E8" }),
-        svgEl("circle", { cx: 35.5, cy: 17, r: 4.4, fill: "#F4F0E8" }),
-      );
-      hat.append(svg);
-      logo.append(hat);
-      // Klick auf die Mütze: Schneeschauer statt Startseite (nur wenn Schnee läuft)
-      hat.addEventListener("click", (e) => {
-        if (!root.classList.contains("xmas-snowing")) return;
-        e.preventDefault(); e.stopPropagation();
-        hat.classList.remove("is-shake"); void hat.offsetWidth; hat.classList.add("is-shake");
-        burst();
-      });
+      const img = document.createElement("img");
+      img.className = "xmas-logo";
+      img.src = still ? "/assets/xmas/logo-poster.jpg?v=1" : "/assets/xmas/logo.webp?v=1";
+      img.alt = "";
+      img.width = 264; img.height = 100;
+      img.setAttribute("aria-hidden", "true");
+      img.decoding = "async";
+      img.draggable = false;
+      logo.append(img);
+      logo.classList.add("xmas-logo-on");
     }
 
     // ---------- Schneedecke ----------
@@ -224,7 +216,7 @@
       const p = plan().map((n) => (level ? Math.ceil(n / 2) : n));
       const keep = [];
       const have = [0, 0, 0, 0];
-      for (const f of flakes) { if (f.burst || have[f.L] < p[f.L]) { keep.push(f); if (!f.burst) have[f.L]++; } }
+      for (const f of flakes) { if (have[f.L] < p[f.L]) { keep.push(f); have[f.L]++; } }
       for (let L = 0; L < 4; L++) while (have[L]++ < p[L]) keep.push(make(L));
       flakes = keep;
     };
@@ -266,15 +258,13 @@
       last = ms; t += dt;
       // Wind: langsam wechselnde Böen, meist leicht nach rechts
       const wind = 10 + 14 * Math.sin(t / 9) + 6 * Math.sin(t / 3.3);
-      let drop = false;
       for (const f of flakes) {
         f.x += wind * f.z * dt; f.y += f.v * dt; f.rot += f.vr * dt;
         if (f.x > w + 30) f.x = -30; else if (f.x < -30) f.x = w + 30;
         if (f.y > h + 20) {
-          if (f.burst) { f.gone = true; drop = true; } else Object.assign(f, make(f.L, -20));
+          Object.assign(f, make(f.L, -20));
         }
       }
-      if (drop) flakes = flakes.filter((f) => !f.gone);
       draw();
       if (!win) win = { t0: ms, n: 0 };
       win.n++;
@@ -282,7 +272,7 @@
         const fps = (win.n * 1000) / (ms - win.t0);
         win = null;
         if (fps < 40) {
-          if (!level) { level = 1; flakes = flakes.filter((f) => !f.burst); fill(); }
+          if (!level) { level = 1; fill(); }
           else { stop(); return; }
         }
       }
@@ -295,24 +285,10 @@
       cancelAnimationFrame(raf); raf = 0;
       document.removeEventListener("visibilitychange", onVis);
       removeEventListener("resize", onResize);
-      root.classList.remove("xmas-snowing");
       cv.remove();
     }
-    // Schneeschauer: zusätzliche Flocken über dem Bildschirm, die unten verschwinden (höchstens 2 Schauer gleichzeitig)
-    burst = () => {
-      if (!cv.isConnected || flakes.filter((f) => f.burst).length > 200) return;
-      const n = mobile() ? 60 : 130;
-      for (let i = 0; i < n; i++) {
-        const f = make([1, 1, 2, 3][i % 4], rnd(-h * 0.6, -10));
-        f.burst = true; f.v *= 1.6; f.a = Math.min(0.85, f.a + 0.15);
-        flakes.push(f);
-      }
-      win = null;
-      kick();
-    };
     document.addEventListener("visibilitychange", onVis);
     addEventListener("resize", onResize, { passive: true });
-    root.classList.add("xmas-snowing");
     if (fit()) kick();
   }
 })();
