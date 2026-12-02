@@ -2,7 +2,7 @@
 // Wird nur vom Lader am Ende von account-menu.js eingebunden; der prüft Datum, ?xmas=1 / ?xmas=0,
 // Admin-Seiten, Profilseiten (xyntal.com/name) und eingebettete Ansichten. Läuft ohne Bibliotheken.
 // Drei Teile: leiser Schnee im oberen Bildschirmteil (Canvas, fängt keine Klicks), ein kleiner
-// goldener Stern am Logo (nur CSS über html.xmas) und ein schließbarer Gruß unten links.
+// goldener Stern am Logo (nur CSS über html.xmas) und ein schließbarer Gruß unten links (nicht auf /nachrichten).
 // Schnee nach dem Vorbild des Schnee-Designs der freien Seite (page-canvas.js, startSnow), aber deutlich
 // weniger und leiser: Desktop 34, Handy (Breite < 768) 14 Flocken. Bei „Bewegung reduzieren“ kein Schnee.
 (() => {
@@ -29,7 +29,9 @@
     const BAND_KEY = "xyntal-xmas-band";
     let closed = false;
     try { closed = localStorage.getItem(BAND_KEY) === season; } catch { /* ohne Speicher: Gruß zeigen */ }
-    if (!closed) {
+    // Nicht auf /nachrichten: dort läge der Gruß am Handy über dem Eingabefeld (.xc-composer)
+    const chatPage = /^(\/en)?\/nachrichten(\.html)?\/?$/.test(location.pathname);
+    if (!closed && !chatPage) {
       const band = document.createElement("aside");
       band.className = "xmas-band";
       band.setAttribute("role", "note");
