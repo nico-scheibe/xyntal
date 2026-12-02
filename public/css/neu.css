@@ -227,7 +227,31 @@ a { color: inherit; text-decoration: none; }
 .top__nav a:hover, .top__login:hover, .foot nav a:hover { color: var(--t-1); }
 .top__right { display: flex; align-items: center; gap: 22px; font-size: .94rem; }
 .top__login { color: var(--t-2); }
-@media (max-width: 760px) { .top__nav { display: none; } }
+/* Handy: Navigation hinter dem Menü-Knopf, klappt als Fläche unter der Kopfzeile auf (js/neu.js) */
+.top__menu { display: none; }
+@media (max-width: 760px) {
+  .top__nav { display: none; }
+  /* „Konto anlegen“ steht im Kontomenü und im Einstieg; in der Zeile wäre sonst kein Platz für den Menü-Knopf */
+  .top__right .pill--sm[data-apply] { display: none; }
+  .top__menu {
+    order: 6; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex: none;
+    width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: rgba(var(--t-rgb), .08); color: var(--t-1); cursor: pointer;
+  }
+  .top__menu:hover { background: rgba(var(--t-rgb), .18); }
+  .top__menu:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  .top__menu span { display: block; width: 15px; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .3s var(--ease); }
+  .top__menu[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .top__menu[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .top.is-menu { background: rgba(18, 18, 17, .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .top.is-menu .top__nav {
+    display: flex; flex-direction: column; gap: 0; position: absolute; left: 0; right: 0; top: 100%;
+    max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px var(--pad) 20px; background: rgba(18, 18, 17, .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--line); font-size: 1.08rem; color: var(--t-1);
+  }
+  .top.is-menu .top__nav a { padding: 14px 0; border-top: 1px solid var(--line); }
+  .top.is-menu .top__nav a:first-child { border-top: 0; }
+}
 /* Sprache DE/EN (i18n.js): Pille wie Suche und Konto daneben. Gleiches Aussehen in site-header.css.
    Bis 1000 px nur die andere Sprache als runder Knopf wie die Lupe, damit die Zeile nicht eng wird. */
 .top .lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 3px; box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }

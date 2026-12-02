@@ -368,9 +368,27 @@
       top.classList.toggle('is-solid', scrollY > 40);
       acc = velocity > 0 ? Math.max(0, acc) + velocity : Math.min(0, acc) + velocity;
       if (scrollY < 300 || acc < -40) top.classList.remove('is-away');
-      else if (acc > 60) top.classList.add('is-away');
+      else if (acc > 60 && !top.classList.contains('is-menu')) top.classList.add('is-away');
     });
     top.addEventListener('focusin', function () { top.classList.remove('is-away'); acc = 0; });
+
+    // Handy: Menü-Knopf klappt die Hauptnavigation auf (Aussehen in css/neu.css)
+    var btn = $('[data-top-menu]', top), nav = $('#top-nav', top);
+    if (!btn || !nav) return;
+    function setOpen(open) {
+      top.classList.toggle('is-menu', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) { top.classList.remove('is-away'); acc = 0; }
+    }
+    btn.addEventListener('click', function () { setOpen(!top.classList.contains('is-menu')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && top.classList.contains('is-menu')) { setOpen(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (top.classList.contains('is-menu') && !top.contains(e.target)) setOpen(false);
+    });
+    matchMedia('(min-width: 761px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   })();
 
   // ---------- 9 Schleife: eine für alles ----------
