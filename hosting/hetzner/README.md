@@ -259,6 +259,44 @@ Was bei aktivem Hook außerdem gilt:
   Hook sie ebenfalls ab, solange die Website dafür kein Token mitschickt.
 - **Neue Konten per E-Mail-Link/Code** (`signInWithOtp` für eine unbekannte Adresse) werden abgelehnt.
 
+### Bewerbungen fürs Xchange-Team (Edge Function `xchange-team-apply`)
+
+Das Formular auf `/xchange#bewerbung` schickt die Bewerbung an
+`https://db.xyntal.de/functions/v1/xchange-team-apply`. Die Function prüft das Turnstile-Token
+(Aktion `xchange_team`, derselbe Site Key und `TURNSTILE_SECRET_KEY` wie bei der Registrierung) und ruft
+dann `public.apply_for_xchange_team` mit dem Dienstschlüssel auf. Ohne `TURNSTILE_SECRET_KEY` lehnt sie
+jede Bewerbung ab (503 `captcha_not_configured`); anders als `check-signup-captcha` lässt sie dann
+nichts durch. Neue Ordner unter `volumes/functions/` routet der Functions-Container von selbst
+(`/functions/v1/<Ordnername>`), in `docker-compose.xyntal.yml` ist nichts einzutragen.
+
+Einrichten in dieser Reihenfolge:
+
+1. Auf `xyntal-db`: `TURNSTILE_SECRET_KEY` in `/opt/xyntal/supabase/.env` setzen (falls noch leer),
+   empfohlen auch `TURNSTILE_HOSTNAMES=xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de`.
+   Achtung: Der Schlüssel allein schaltet den Hook der Registrierung nicht ein
+   (`BEFORE_USER_CREATED_HOOK_ENABLED` bleibt, wie es ist).
+2. Function kopieren (macht auch `install.sh`):
+   `mkdir -p /opt/xyntal/supabase/volumes/functions/xchange-team-apply && cp /opt/xyntal/site/supabase/functions/xchange-team-apply/* /opt/xyntal/supabase/volumes/functions/xchange-team-apply/`
+3. Functions-Container neu starten: `cd /opt/xyntal/supabase && docker compose up -d && docker compose restart functions`
+   (`up -d` übernimmt eine geänderte `.env`, `restart` lädt den Code neu).
+4. Prüfen, dass der Container die Datenbank-Zugangsdaten hat:
+   `docker compose exec functions env | grep -E '^SUPABASE_(URL|SERVICE_ROLE_KEY)=' | cut -c1-40`
+   Fehlt eine der beiden, antwortet die Function mit 503 `not_configured`.
+5. Test ohne Token, erwartet wird HTTP 403 und `{"message":"XCHANGE_TEAM_CAPTCHA"}`:
+   `curl -s -i https://db.xyntal.de/functions/v1/xchange-team-apply -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>" -H "Content-Type: application/json" -d '{"p_role":"creator"}'`
+   Preflight: `curl -s -i -X OPTIONS https://db.xyntal.de/functions/v1/xchange-team-apply -H "Origin: https://xyntal.com" -H "Access-Control-Request-Method: POST"`
+   muss `access-control-allow-origin: https://xyntal.com` zeigen.
+6. Website veröffentlichen und auf xyntal.com eine echte Test-Bewerbung abschicken (erscheint im Admin-Bereich
+   unter „Xchange-Team“, danach dort löschen).
+7. Erst dann die Migration `supabase/migrations/20261202150000_xchange_team_nur_ueber_captcha.sql` ausführen.
+   Sie nimmt `anon` und `authenticated` das Recht, die Datenbankfunktion direkt aufzurufen. Gegenprobe
+   (erwartet: Fehler 42501 „permission denied“):
+   `curl -s https://db.xyntal.de/rest/v1/rpc/apply_for_xchange_team -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>" -H "Content-Type: application/json" -d '{}'`
+
+Läuft die Migration vor Schritt 6, schlägt das alte Formular fehl; läuft sie gar nicht, bleibt der direkte
+Aufruf an Turnstile vorbei möglich. Fehler der Function: `docker compose logs functions | grep "Xchange team"`
+(dort steht nur der Grund, nie Token oder Angaben aus der Bewerbung).
+
 ## Alltag
 
 | Was | Befehl |

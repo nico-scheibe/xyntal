@@ -8,7 +8,7 @@
 #      /opt/xyntal/supabase (setup.sh von Supabase erzeugt alle Passwörter und Schlüssel).
 #   2. Adressen, Mail-Versand, Dateien im Hetzner-Bucket und Xyntals Anpassungen
 #      (docker-compose.xyntal.yml) eintragen.
-#   3. Die Edge Functions send-auth-email und check-signup-captcha aus diesem Repo
+#   3. Die Edge Functions send-auth-email, check-signup-captcha und xchange-team-apply aus diesem Repo
 #      übernehmen und den täglichen Aufräum-Job für unbestätigte Konten nach /etc/cron.d legen.
 #   4. Supabase starten. Daten zieht danach migrate.sh um.
 #
@@ -95,7 +95,8 @@ if [ -z "$(get .env BEFORE_USER_CREATED_HOOK_SECRET)" ]; then
 fi
 # Zum Einschalten von Hand in $DIR/.env setzen, danach `docker compose up -d` in $DIR
 # (Reihenfolge: hosting/hetzner/README.md, „Bot-Schutz bei der Registrierung“):
-#   TURNSTILE_SECRET_KEY=                 # Secret Key des Turnstile-Widgets (Cloudflare-Dashboard); leer = nichts wird geprüft
+#   TURNSTILE_SECRET_KEY=                 # Secret Key des Turnstile-Widgets (Cloudflare-Dashboard); leer = Konto-Anlage wird nicht geprüft,
+#                                         # Bewerbungen fürs Xchange-Team (xchange-team-apply) werden dann ABGELEHNT
 #   TURNSTILE_HOSTNAMES=                  # optional: xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de; leer = Hostname nicht prüfen
 #   BEFORE_USER_CREATED_HOOK_ENABLED=true # erst setzen, wenn TURNSTILE_SECRET_KEY steht und der Site Key live ist
 # Der Site Key (öffentlich) steht in public/config.js (turnstileSiteKey).
@@ -114,6 +115,11 @@ cp "$HERE/../../../supabase/functions/send-auth-email/"* volumes/functions/send-
 echo "→ Edge Function check-signup-captcha"
 mkdir -p volumes/functions/check-signup-captcha
 cp "$HERE/../../../supabase/functions/check-signup-captcha/"* volumes/functions/check-signup-captcha/
+# Bewerbungen fürs Xchange-Team: prüft Turnstile und ruft dann apply_for_xchange_team auf. Braucht TURNSTILE_SECRET_KEY
+# in .env; ohne Schlüssel lehnt die Funktion jede Bewerbung ab (503 captcha_not_configured).
+echo "→ Edge Function xchange-team-apply"
+mkdir -p volumes/functions/xchange-team-apply
+cp "$HERE/../../../supabase/functions/xchange-team-apply/"* volumes/functions/xchange-team-apply/
 
 # Täglich unbestätigte Konten aufräumen (die Funktion legt die Migration 20261127120000 an).
 install -m 644 "$HERE/xyntal-unbestaetigt.cron" /etc/cron.d/xyntal-unbestaetigt

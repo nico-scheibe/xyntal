@@ -1,6 +1,7 @@
 -- Bewerbungen fürs Xchange-Team: public.xchange_team_applications und public.apply_for_xchange_team(...).
 -- Gehört zu supabase/migrations/20261202130000_xchange_team_bewerbungen.sql, die hier aus dem Repo geladen wird
--- (zweimal, um zu zeigen, dass sie sich wiederholen lässt).
+-- (zweimal, um zu zeigen, dass sie sich wiederholen lässt), und am Ende zu
+-- supabase/migrations/20261202150000_xchange_team_nur_ueber_captcha.sql (ebenfalls zweimal).
 --
 -- ZUSAGEN:
 --   a) anon reicht über die Funktion ein; Werte werden bereinigt (E-Mail klein, @ vor dem Discord-Namen weg,
@@ -14,7 +15,11 @@
 --      abgelehnt; Links mit „name@“ vor dem Host ebenfalls (Funktion und CHECK).
 --   e) Kein direktes Einfügen, Lesen, Ändern oder Löschen für anon; Mitglied ohne Admin-Recht sieht 0 Zeilen und
 --      ändert/löscht 0 Zeilen; Admin liest, setzt den Status und löscht. Auch ein Admin ändert nur die Spalte status.
---   f) Struktur: Zeilenschutz an, Funktion SECURITY DEFINER mit festem search_path, EXECUTE nur anon/authenticated.
+--   f) Struktur: Zeilenschutz an, Funktion SECURITY DEFINER mit festem search_path, EXECUTE nur anon/authenticated
+--      (Stand nach 20261202130000; a) bis g) prüfen die Funktion selbst und rufen sie deshalb noch als anon auf).
+--   h) Nach 20261202150000: anon, authenticated und public haben kein EXECUTE mehr und bekommen „permission denied“;
+--      service_role darf die Funktion ausführen (so ruft sie die Edge Function xchange-team-apply auf), hat aber
+--      weiter kein Recht auf die Tabelle.
 --
 -- NACHGEBILDET (vereinfacht): auth.uid(), public.profiles, public.is_admin() ohne Sperre und 2FA – die echte
 --   Fassung prüfen tests/is_admin_sperre.sql und tests/admin_media_log.sql.
@@ -193,4 +198,25 @@ do $$ begin
   begin insert into public.xchange_team_applications (role,name,email,discord,age_group,hours,motivation,role_answer,link) values ('creator','x','x@example.invalid','xx','18-24','1-2',repeat('x',80),'x','https://xyntal.com@evil.example/x');
     raise exception 'TEST FEHLGESCHLAGEN: f9'; exception when check_violation then raise notice 'OK: f9 CHECK Link ohne name@ vor dem Host'; end;
 end $$;
+
+-- ---------- h) nur noch über die Edge Function (20261202150000) ----------
+\i supabase/migrations/20261202150000_xchange_team_nur_ueber_captcha.sql
+\i supabase/migrations/20261202150000_xchange_team_nur_ueber_captcha.sql
+select public.test_check((select not has_function_privilege('anon', oid, 'execute') and not has_function_privilege('authenticated', oid, 'execute')
+  and has_function_privilege('service_role', oid, 'execute') from pg_proc where proname = 'apply_for_xchange_team'), 'h1 EXECUTE nur noch service_role');
+select public.test_check((select not has_function_privilege('public', oid, 'execute') from pg_proc where proname = 'apply_for_xchange_team'), 'h2 kein EXECUTE für public');
+grant execute on function public.test_apply(jsonb) to service_role;
+set role anon;
+select public.test_check(public.test_denied($q$select public.apply_for_xchange_team('creator','Lena','h3@example.invalid','lena.builds','18-24','3-5',repeat('x',80),'Ein Video.','','',true,'de','')$q$), 'h3 anon ruft die Funktion nicht mehr direkt auf');
+reset role;
+set role authenticated;
+select public.test_check(public.test_denied($q$select public.apply_for_xchange_team('creator','Lena','h4@example.invalid','lena.builds','18-24','3-5',repeat('x',80),'Ein Video.','','',true,'de','')$q$), 'h4 authenticated ruft die Funktion nicht mehr direkt auf');
+reset role;
+select public.test_check((select count(*) = 0 from public.xchange_team_applications where email in ('h3@example.invalid', 'h4@example.invalid')), 'h5 dabei ist keine Zeile entstanden');
+set role service_role;
+-- Unabhängig von der Mengenbremse aus d): Die Feldprüfung zeigt, dass der Aufruf in der Funktion ankommt
+select public.test_check(public.test_apply('{"role":"admin"}') = 'XCHANGE_TEAM_INVALID:role', 'h6 service_role erreicht die Funktion (Feldprüfung greift)');
+select public.test_check(public.test_apply('{"website":"x"}') = 'ok', 'h7 service_role: Honeypot weiter still ignoriert');
+reset role;
+select public.test_check(not has_table_privilege('service_role', 'public.xchange_team_applications', 'select,insert,update,delete'), 'h8 service_role weiter ohne Tabellenrecht');
 select 'xchange team ok' as ergebnis;
