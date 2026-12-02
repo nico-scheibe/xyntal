@@ -620,14 +620,18 @@ document.querySelector("[data-signout-all]").addEventListener("click", async () 
 // Konto löschen: zweistufig statt Browser-Dialog – erster Klick fragt nach, zweiter löscht
 const del = document.getElementById("delete");
 const delStatus = document.querySelector("[data-delete-status]");
+const delCode = document.querySelector("[data-delete-code]");
 del.addEventListener("click", async () => {
-  if (!del.dataset.armed) {
+  // Wartet das Codefeld schon, geht es ohne zweite Rückfrage weiter.
+  if (!del.dataset.armed && delCode.hidden) {
     del.dataset.armed = "1";
     del.textContent = "Wirklich endgültig löschen?";
     setTimeout(() => { delete del.dataset.armed; del.textContent = "Konto löschen"; }, 5000);
     return;
   }
   try {
+    // Löschen braucht den echten Code, auch auf einem gemerkten Gerät (delete_my_account prüft mfa_code_ok).
+    if (!await freshCode(delCode, delStatus)) return;
     // Erst ALLE Uploads (vier Eimer plus eigenes Server-Lager), dann das Konto. Wirft einer der
     // Schritte, bleibt das Konto bestehen und die Meldung unten sagt, was schiefging — besser als
     // ein gelöschtes Konto, dessen Dateien weiterliegen. Gesperrte Konten: siehe avatars.js.

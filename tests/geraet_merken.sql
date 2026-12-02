@@ -33,10 +33,15 @@ insert into auth.mfa_factors (user_id, status, secret) values
   ('00000000-0000-0000-0000-00000000000a', 'verified', 's'),
   ('00000000-0000-0000-0000-00000000000b', 'verified', 's');
 
--- Als Mitglied mit Sitzung und aal anfragen.
-create function pg_temp.als(p_user text, p_session text, p_aal text) returns void language plpgsql as $$
+-- Als Mitglied mit Sitzung und aal anfragen. aal2 heißt: Code gerade eben eingegeben (TOTP-Eintrag im amr, wie GoTrue),
+-- außer `p_code_vor` sagt, wie lange der Code zurückliegt.
+create function pg_temp.als(p_user text, p_session text, p_aal text, p_code_vor interval default interval '0') returns void language plpgsql as $$
+declare amr jsonb := jsonb_build_array(jsonb_build_object('method', 'password', 'timestamp', floor(extract(epoch from now() - interval '1 hour'))));
 begin
-  perform set_config('request.jwt.claims', jsonb_build_object('sub', p_user, 'session_id', p_session, 'aal', p_aal, 'role', 'authenticated')::text, false);
+  if p_aal = 'aal2' then
+    amr := amr || jsonb_build_array(jsonb_build_object('method', 'totp', 'timestamp', floor(extract(epoch from now() - p_code_vor))));
+  end if;
+  perform set_config('request.jwt.claims', jsonb_build_object('sub', p_user, 'session_id', p_session, 'aal', p_aal, 'amr', amr, 'role', 'authenticated')::text, false);
   set role authenticated;
 end $$;
 create function pg_temp.check(cond boolean, msg text) returns void language plpgsql as $$
@@ -52,6 +57,34 @@ do $$ begin
   exception when insufficient_privilege then null; end;
   perform pg_temp.check(not public.use_trusted_device(repeat('0', 64)), 'erfundener Schlüssel angenommen');
   perform pg_temp.check(not public.use_trusted_device('kein schlüssel'), 'ungültiger Schlüssel angenommen');
+  -- Mit dem Passwort allein: keine Geräte zählen oder vergessen
+  begin perform public.forget_trusted_devices(); raise exception 'vergessen ohne 2FA';
+  exception when insufficient_privilege then null; end;
+  perform pg_temp.check(public.my_trusted_devices() = 0, 'zählen ohne 2FA');
+end $$;
+reset role;
+
+-- a, aal2-Sitzung, deren Code 11 Minuten zurückliegt: kein neues Gerät (sonst ließe sich nach „vergessen“ neu merken)
+select pg_temp.als('00000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-000000000001', 'aal2', interval '11 minutes');
+do $$ begin
+  begin perform public.trust_this_device(); raise exception 'Gerät mit altem Code gemerkt';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+-- aal2 ohne TOTP im amr (z. B. anderer Faktor oder fehlender Claim): nein
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000a","session_id":"10000000-0000-0000-0000-000000000001","aal":"aal2"}', false);
+set role authenticated;
+do $$ begin
+  begin perform public.trust_this_device(); raise exception 'Gerät ohne amr gemerkt';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+-- Code vor 5 Minuten: geht, Ablauf 7 Tage ab dem Code (nicht ab jetzt)
+select pg_temp.als('00000000-0000-0000-0000-00000000000a', '10000000-0000-0000-0000-000000000001', 'aal2', interval '5 minutes');
+do $$ declare r jsonb; begin
+  r := public.trust_this_device();
+  perform pg_temp.check((r->>'expires_at')::timestamptz < now() + interval '7 days' - interval '4 minutes', 'Ablauf nicht ab dem Code');
+  perform public.forget_trusted_devices();
 end $$;
 reset role;
 
@@ -75,6 +108,12 @@ do $$ begin
   perform pg_temp.check(not public.my_session_trusted(), 'Sitzung vor dem Einlösen schon bestätigt');
   perform pg_temp.check(public.use_trusted_device((select token from pg_temp.merk where name = 'a')), 'eigenes Gerät nicht angenommen');
   perform pg_temp.check(public.mfa_ok() and public.my_session_trusted(), 'eingelöste Sitzung nicht bestätigt');
+  -- Konto löschen braucht den echten Code
+  perform pg_temp.check(not public.mfa_code_ok(), 'gemerkte Sitzung gilt als echter Code');
+  begin perform public.delete_my_account(); raise exception 'Konto ohne Code gelöscht';
+  exception when raise_exception then
+    if sqlerrm not like '%2FA-Code%' then raise; end if;
+  end;
   -- Kein Recht auf die Tabellen
   begin perform count(*) from public.trusted_devices; raise exception 'Tabelle trusted_devices lesbar';
   exception when insufficient_privilege then null; end;

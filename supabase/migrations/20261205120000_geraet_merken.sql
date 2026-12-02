@@ -6,9 +6,11 @@
 -- über my_session_trusted() für den App-Server (Bot-Panel, Bezahlung).
 --
 -- WIE ES GEHT
---   1. trust_this_device() – nur mit echter 2FA-Bestätigung (aal2 im Token) – erzeugt einen zufälligen Schlüssel
---      (32 Byte), gibt ihn einmal zurück und speichert nur dessen SHA-256 mit Ablauf in 7 Tagen. Der Browser legt den
---      Schlüssel ab. Die 7 Tage zählen ab der Code-Bestätigung und verlängern sich nicht durch Benutzen.
+--   1. trust_this_device() – nur direkt nach der Code-Eingabe: aal2 im Token UND ein TOTP-Eintrag im amr-Claim, der
+--      höchstens 10 Minuten alt ist – erzeugt einen zufälligen Schlüssel (32 Byte), gibt ihn einmal zurück und
+--      speichert nur dessen SHA-256. Ablauf: 7 Tage ab der Code-Eingabe (Zeitpunkt aus amr), ohne Verlängerung durch
+--      Benutzen. Eine Sitzung, deren Code länger zurückliegt, kann kein Gerät merken (sonst ließe sich mit einer alten
+--      aal2-Sitzung nach „vergessen“ immer wieder ein neues Gerät anlegen).
 --   2. Bei der nächsten Anmeldung (aal1) ruft der Browser use_trusted_device(schlüssel) auf. Passt der Schlüssel zu
 --      diesem Konto und ist er nicht abgelaufen, wird DIESE Supabase-Sitzung (session_id aus dem Token) als bestätigt
 --      vermerkt, längstens bis zum Ablauf des Geräts. Eine andere Sitzung, ein anderes Konto oder ein fremder
@@ -16,9 +18,11 @@
 --   3. mfa_ok() zählt eine so vermerkte Sitzung wie aal2.
 --
 -- WAS IMMER DEN ECHTEN CODE BRAUCHT
---   Passwort und E-Mail ändern: Die Website verlangt dafür den Code (aal2), auch auf einem gemerkten Gerät. Supabase
---   selbst lehnt die Änderung bei aktivem Faktor ohne aal2 ab. Ein gemerktes Gerät hebt die Sitzung NICHT auf aal2 an.
---   Ein neues Gerät merken (trust_this_device) geht ebenfalls nur mit aal2.
+--   Passwort und E-Mail ändern, 2FA ausschalten: Die Website verlangt dafür den Code (aal2), auch auf einem gemerkten
+--   Gerät; Supabase selbst lehnt diese Änderungen bei aktivem Faktor ohne aal2 ab. Ein gemerktes Gerät hebt die
+--   Sitzung NICHT auf aal2 an.
+--   Konto löschen (delete_my_account): prüft ab hier mfa_code_ok() statt mfa_ok() – der echte Code, kein Gerät.
+--   Ein neues Gerät merken (trust_this_device): nur direkt nach dem Code (siehe 1.).
 --
 -- WANN ALLE GEMERKTEN GERÄTE VERFALLEN (Trigger, unabhängig von der Website)
 --   - Passwort geändert, E-Mail geändert oder E-Mail-Änderung angestoßen (auth.users);
@@ -74,6 +78,17 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.session_trusted() from public, anon, authenticated;
 
+-- Der echte Code: aal2 im Token, oder das Konto hat keine 2FA. Genau das bisherige mfa_ok() (017_security.sql).
+-- Für Schritte, die ein gemerktes Gerät nicht ersetzt (Konto löschen).
+create or replace function public.mfa_code_ok()
+returns boolean language sql stable security definer set search_path = '' as $$
+  select auth.uid() is null
+      or coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+      or not exists (select 1 from auth.mfa_factors where user_id = auth.uid() and status = 'verified');
+$$;
+revoke execute on function public.mfa_code_ok() from public, anon;
+grant execute on function public.mfa_code_ok() to authenticated;
+
 -- Wie bisher (017_security.sql), dazu: eine über ein gemerktes Gerät bestätigte Sitzung.
 create or replace function public.mfa_ok()
 returns boolean language sql stable security definer set search_path = '' as $$
@@ -99,13 +114,20 @@ returns jsonb language plpgsql volatile security definer set search_path = '' as
 declare
   v_uid uuid := auth.uid();
   v_token text;
-  v_expires timestamptz := now() + interval '7 days';
+  v_code_at timestamptz;
+  v_expires timestamptz;
 begin
   if v_uid is null then raise exception 'Bitte melde dich an.' using errcode = '42501'; end if;
+  -- Wann in dieser Sitzung zuletzt ein TOTP-Code eingegeben wurde (amr: [{method, timestamp}, …], Sekunden).
+  select max(to_timestamp((e ->> 'timestamp')::double precision)) into v_code_at
+    from jsonb_array_elements(case when jsonb_typeof(auth.jwt() -> 'amr') = 'array' then auth.jwt() -> 'amr' else '[]'::jsonb end) e
+   where e ->> 'method' = 'totp' and (e ->> 'timestamp') ~ '^\d{1,12}(\.\d+)?$';
   if coalesce(auth.jwt() ->> 'aal', 'aal1') <> 'aal2'
-     or not exists (select 1 from auth.mfa_factors where user_id = v_uid and status = 'verified') then
+     or not exists (select 1 from auth.mfa_factors where user_id = v_uid and status = 'verified')
+     or v_code_at is null or v_code_at < now() - interval '10 minutes' or v_code_at > now() + interval '1 minute' then
     raise exception 'Bitte bestätige zuerst deinen 2FA-Code.' using errcode = '42501';
   end if;
+  v_expires := v_code_at + interval '7 days';
   delete from public.trusted_devices where user_id = v_uid and expires_at <= now();
   v_token := encode(extensions.gen_random_bytes(32), 'hex');
   insert into public.trusted_devices (user_id, token_hash, expires_at)
@@ -150,6 +172,8 @@ returns integer language plpgsql volatile security definer set search_path = '' 
 declare n integer;
 begin
   if auth.uid() is null then raise exception 'Bitte melde dich an.' using errcode = '42501'; end if;
+  -- Nur mit bestätigter 2FA (Code oder gemerktes Gerät): mit dem Passwort allein lässt sich nichts löschen.
+  if not public.mfa_ok() then raise exception 'Bitte bestätige zuerst deinen 2FA-Code.' using errcode = '42501'; end if;
   delete from public.trusted_devices where user_id = auth.uid();
   get diagnostics n = row_count;
   return n;
@@ -161,7 +185,8 @@ grant execute on function public.forget_trusted_devices() to authenticated;
 -- Wie viele Geräte dieses Kontos gerade gemerkt sind (für die Sicherheitsseite).
 create or replace function public.my_trusted_devices()
 returns integer language sql stable security definer set search_path = '' as $$
-  select count(*)::integer from public.trusted_devices where user_id = auth.uid() and expires_at > now();
+  select count(*)::integer from public.trusted_devices
+   where user_id = auth.uid() and expires_at > now() and public.mfa_ok();
 $$;
 revoke execute on function public.my_trusted_devices() from public, anon;
 grant execute on function public.my_trusted_devices() to authenticated;
@@ -198,6 +223,31 @@ revoke execute on function public.forget_devices_on_factor() from public, anon, 
 drop trigger if exists forget_devices_on_factor on auth.mfa_factors;
 create trigger forget_devices_on_factor after delete or update of status, secret on auth.mfa_factors
   for each row execute function public.forget_devices_on_factor();
+
+-- Konto löschen: wie 20261118180000_altersgrenze_sperrliste.sql, nur mit dem echten Code (mfa_code_ok) statt mfa_ok.
+create or replace function public.delete_my_account()
+returns void language plpgsql security definer set search_path = '' as $$
+declare
+  v_email text;
+begin
+  if auth.uid() is null then
+    raise exception 'Nicht angemeldet.';
+  end if;
+  if not public.mfa_code_ok() then
+    raise exception 'Bitte bestätige zuerst deinen 2FA-Code.';
+  end if;
+  select email into v_email from auth.users where id = auth.uid();
+  delete from public.newsletter where email = lower(v_email);
+  begin
+    perform public.remember_age_block(auth.uid());
+  exception when others then
+    raise log 'delete_my_account: Altersgrenzen-Sperre nicht gesetzt, Löschen läuft weiter (SQLSTATE %)', sqlstate;
+  end;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+revoke execute on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
 
 notify pgrst, 'reload schema';
 commit;

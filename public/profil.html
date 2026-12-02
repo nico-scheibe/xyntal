@@ -494,6 +494,9 @@
               </div>
               <button class="btn btn-small btn-ghost" id="delete" type="button">Konto löschen</button>
             </div>
+            <label data-fresh-code data-delete-code hidden>Code aus deiner Authenticator-App
+              <input type="text" name="mfacode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+            </label>
             <p class="form-status" data-delete-status role="status" aria-live="polite"></p>
           </section>
         </section>
