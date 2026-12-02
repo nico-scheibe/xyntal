@@ -445,6 +445,27 @@ function discordReturn() {
   }
 }
 
+// Passwort, E-Mail und „2FA ausschalten“ brauchen den echten Code aus der App (aal2), auch auf einem Gerät, das
+// sich die Anmeldung 7 Tage merkt. true: Der Code ist bestätigt (oder das Konto hat keine 2FA), es kann weitergehen.
+// false: Das Codefeld ist jetzt zu sehen; das Mitglied gibt den Code ein und schickt noch einmal ab.
+async function freshCode(row, statusEl) {
+  if (!await mfaCodeMissing()) { row.hidden = true; return true; }
+  const input = row.querySelector("input");
+  const code = (input.value || "").replace(/\s/g, "");
+  if (row.hidden || !/^\d{6}$/.test(code)) {
+    row.hidden = false;
+    input.focus();
+    setStatus(statusEl, "Zur Sicherheit: Gib den 6-stelligen Code aus deiner Authenticator-App ein und bestätige noch einmal.");
+    return false;
+  }
+  const factor = (unwrap(await sb.auth.mfa.listFactors()).totp || []).find((f) => f.status === "verified");
+  if (!factor) throw new Error("Für dein Konto ist keine Authenticator-App eingerichtet.");
+  unwrap(await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code }));
+  input.value = "";
+  row.hidden = true;
+  return true;
+}
+
 // E-Mail ändern (Bestätigungslink an die neue Adresse)
 const emailForm = document.getElementById("sec-email");
 emailForm.addEventListener("submit", (e) => {
@@ -453,6 +474,7 @@ emailForm.addEventListener("submit", (e) => {
     const email = (data.email || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Bitte gib eine gültige E-Mail-Adresse an.");
     if (secUser && email === (secUser.email || "").toLowerCase()) throw new Error("Das ist schon deine aktuelle E-Mail-Adresse.");
+    if (!await freshCode(emailForm.querySelector("[data-fresh-code]"), statusOf(emailForm))) return;
     unwrap(await sb.auth.updateUser({ email }, { emailRedirectTo: new URL("profil#sicherheit", location.href).href }));
     emailForm.reset();
     await renderSecurity();
@@ -471,6 +493,7 @@ pwForm.addEventListener("submit", (e) => {
     const check = unwrap(await sb.rpc("verify_my_password", { p_password: data.current || "" }));
     if (check === "wrong") throw new Error("Dein aktuelles Passwort stimmt nicht.");
     if (check === "limit") throw new Error("Zu viele Versuche. Bitte warte 15 Minuten.");
+    if (!await freshCode(pwForm.querySelector("[data-fresh-code]"), statusOf(pwForm))) return;
     const attrs = { password: data.password };
     if (!nonceRow.hidden && data.nonce) attrs.nonce = data.nonce.trim();
     const { error } = await sb.auth.updateUser(attrs);
@@ -493,6 +516,7 @@ const mfaBox = document.getElementById("sec-2fa");
 const mfaState = mfaBox.querySelector("[data-mfa-state]"), mfaStatus = mfaBox.querySelector("[data-mfa-status]");
 const mfaStart = mfaBox.querySelector("[data-mfa-start]"), mfaOff = mfaBox.querySelector("[data-mfa-off]");
 const mfaSetup = mfaBox.querySelector("[data-mfa-setup]");
+const mfaForget = mfaBox.querySelector("[data-mfa-forget]"), mfaOffCode = mfaBox.querySelector("[data-mfa-off-code]");
 let mfaFactor = null, enrolling = null;
 
 async function renderMfa() {
@@ -505,6 +529,11 @@ async function renderMfa() {
     : `<span class="sec-badge">Aus</span> Dein Konto ist nur mit Passwort bzw. Login-Anbieter geschützt.`;
   mfaStart.hidden = !!mfaFactor || !mfaSetup.hidden;
   mfaOff.hidden = !mfaFactor;
+  // Gemerkte Geräte (7 Tage ohne Code): Anzahl und „vergessen“. Fehlt die Funktion noch, bleibt es weg.
+  const trusted = mfaFactor ? await sb.rpc("my_trusted_devices") : { data: 0 };
+  const count = !trusted.error && typeof trusted.data === "number" ? trusted.data : 0;
+  mfaForget.hidden = count === 0;
+  if (count > 0) mfaState.append(" ", count === 1 ? "Ein Gerät ist für 7 Tage gemerkt." : "Mehrere Geräte sind für 7 Tage gemerkt.");
   pov.mfa = !!mfaFactor;
   renderOverview();
 }
@@ -546,8 +575,23 @@ mfaSetup.querySelector("[data-mfa-cancel]").addEventListener("click", async () =
   setStatus(mfaStatus, "");
   renderMfa();
 });
+mfaForget.addEventListener("click", async () => {
+  mfaForget.disabled = true;
+  try {
+    unwrap(await sb.rpc("forget_trusted_devices"));
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) storeDeviceToken(session.user.id, null);
+    setStatus(mfaStatus, "Gemerkte Geräte sind vergessen. Beim nächsten Login fragen wir wieder nach dem Code.", "ok");
+  } catch (err) {
+    setStatus(mfaStatus, friendlyError(err), "error");
+  } finally {
+    mfaForget.disabled = false;
+    renderMfa();
+  }
+});
 mfaOff.addEventListener("click", async () => {
-  if (!mfaOff.dataset.armed) {
+  // Wartet das Codefeld schon, geht es ohne zweite Rückfrage weiter.
+  if (!mfaOff.dataset.armed && mfaOffCode.hidden) {
     mfaOff.dataset.armed = "1";
     mfaOff.textContent = "Wirklich ausschalten?";
     setTimeout(() => { delete mfaOff.dataset.armed; mfaOff.textContent = "2FA ausschalten"; }, 5000);
@@ -555,6 +599,7 @@ mfaOff.addEventListener("click", async () => {
   }
   mfaOff.disabled = true;
   try {
+    if (!await freshCode(mfaOffCode, mfaStatus)) return;
     unwrap(await sb.auth.mfa.unenroll({ factorId: mfaFactor.id }));
     await sb.auth.refreshSession();
     setStatus(mfaStatus, "2FA ist ausgeschaltet.", "ok");

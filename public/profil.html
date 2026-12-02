@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=163" defer></script>
+  <script src="i18n-en.js?v=164" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -380,6 +380,9 @@
                   <input type="email" name="email" autocomplete="email" required>
                 </label>
                 <p class="hint">Du bekommst einen Bestätigungslink. Erst nach dem Klick darauf gilt die neue Adresse – bis dahin meldest du dich mit der alten an.</p>
+                <label data-fresh-code hidden>Code aus deiner Authenticator-App
+                  <input type="text" name="mfacode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+                </label>
                 <div class="btn-row sec-row"><button class="btn btn-small" type="submit">E-Mail ändern</button></div>
                 <p class="form-status" role="status" aria-live="polite"></p>
               </form>
@@ -409,6 +412,9 @@
                 <label data-pw-nonce hidden>Bestätigungscode aus der E-Mail
                   <input type="text" name="nonce" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
                 </label>
+                <label data-fresh-code hidden>Code aus deiner Authenticator-App
+                  <input type="text" name="mfacode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+                </label>
                 <div class="btn-row sec-row"><button class="btn btn-small" type="submit">Passwort speichern</button></div>
                 <p class="form-status" role="status" aria-live="polite"></p>
               </form>
@@ -422,9 +428,13 @@
                 </div>
                 <div class="btn-row sec-row">
                   <button class="btn btn-small" type="button" data-mfa-start hidden>2FA einrichten</button>
+                  <button class="btn btn-small btn-ghost" type="button" data-mfa-forget hidden>Gemerkte Geräte vergessen</button>
                   <button class="btn btn-small btn-ghost" type="button" data-mfa-off hidden>2FA ausschalten</button>
                 </div>
               </div>
+              <label data-fresh-code data-mfa-off-code hidden>Code aus deiner Authenticator-App
+                <input type="text" name="mfacode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*">
+              </label>
               <p class="hint">Mit 2FA brauchst du beim Login zusätzlich einen Code aus einer Authenticator-App – z. B. Google Authenticator, Microsoft Authenticator, 1Password oder die Passwörter-App auf dem iPhone. Wer dein Passwort kennt, kommt ohne dein Handy trotzdem nicht rein.</p>
               <form class="mfa-setup" data-mfa-setup hidden novalidate>
                 <ol class="sec-steps">
@@ -544,7 +554,7 @@
 <script src="vendor/supabase.js?v=31"></script>
 <script src="config.js?v=31"></script>
 <script src="avatar-items.js?v=2"></script>
-<script src="app.js?v=46"></script>
+<script src="app.js?v=47"></script>
 <script src="avatars.js?v=40"></script>
 <script src="notifications.js?v=44"></script>
 <script src="effects.js?v=40"></script>
@@ -552,7 +562,7 @@
 <script src="/prompts.js?v=6" defer></script>
 <script src="/pages/profil-billing.js?v=5"></script>
 <script src="/invite.js?v=5" defer></script>
-<script src="/pages/profil.js?v=19"></script>
+<script src="/pages/profil.js?v=20"></script>
 <script src="/link-icons.js?v=1"></script>
 <script src="/link-editor.js?v=8"></script>
 <script src="/pages/profil-matching.js?v=6"></script>
