@@ -162,34 +162,53 @@ html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - va
 .xmas-band__close:hover { color: #fff; }
 .xmas-band__close:focus-visible { outline: 2px solid var(--xm-gold); outline-offset: 1px; }
 
-/* ---------- Startseite: Weihnachtsbaum mit Geschenken statt Partikel-X (html.xmas-hero aus js/neu-boot.js) ----------
-   Lage (top/height/width) setzt xmas.js. Baum hinter dem Text, Geschenke als Knöpfe darüber. */
-html.xmas-hero .hero__gl, html.xmas-hero .hero__fallback { display: none !important; }
-.hero > svg.xmas-tree { position: absolute; right: 3%; z-index: 0; display: block; pointer-events: none; overflow: visible; }
-.hero > .xmas-gifts { position: absolute; right: 3%; z-index: 2; pointer-events: none; }
+/* ---------- Startseite: Lichtbaum (js/hero-gl.js + js/xmas-tree-gl.js) mit Geschenken ----------
+   Lage der Geschenke setzt xmas.js (Fuß des Baums aus dem Ereignis „xmas:tree“). Der SVG-Baum ist nur Ersatz ohne Canvas. */
+.hero > svg.xmas-tree { position: absolute; z-index: 0; display: block; pointer-events: none; overflow: visible; }
+.hero > .xmas-gifts { position: absolute; z-index: 2; pointer-events: none; }
 .xmas-gift {
-  position: absolute; bottom: 0; display: block; margin: 0; padding: 0; border: 0; background: none;
-  min-width: 44px; min-height: 44px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
-  transition: transform .35s var(--xm-ease);
+  position: absolute; bottom: 0; display: flex; align-items: flex-end; justify-content: center;
+  min-width: 48px; height: max(48px, var(--gh)); margin: 0; padding: 0; border: 0; border-radius: 6px; background: none;
+  cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  opacity: 0;   /* ruhig einblenden, ohne Fall */
+  transition: opacity 420ms var(--xm-ease), transform 220ms cubic-bezier(.34, 1.56, .64, 1);
 }
-.xmas-gift svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
-.xmas-gift--0 { left: 1%; width: calc(var(--w) * .27); }
-.xmas-gift--1 { left: 27%; width: calc(var(--w) * .2); }
-.xmas-gift--2 { left: 50%; width: calc(var(--w) * .3); }
-.xmas-gift--3 { left: 79%; width: calc(var(--w) * .2); }
-/* Handy: Geschenke links und rechts vom Baum, je 48 px */
-.xmas-gifts.is-row .xmas-gift { width: 48px; }
-.xmas-gifts.is-row .xmas-gift--0 { left: 2%; }
-.xmas-gifts.is-row .xmas-gift--1 { left: 19%; }
-.xmas-gifts.is-row .xmas-gift--2 { left: auto; right: 19%; }
-.xmas-gifts.is-row .xmas-gift--3 { left: auto; right: 2%; }
-.xmas-gift:hover { transform: translateY(-6px); }
-.xmas-gift:hover svg { animation: xmas-wiggle .6s ease-in-out; }
-@keyframes xmas-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+.xmas-gift.is-in { opacity: 1; transform: none; transition: opacity 420ms var(--xm-ease), transform 220ms cubic-bezier(.34, 1.56, .64, 1); }
+.xmas-gift__box { position: relative; display: block; width: var(--gw); height: var(--gh); transition: filter 220ms ease; }
+.xmas-gift__box svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .4)); }
+/* Einladung: Glanzband schräg über das Geschenk (xmas.js, alle 6 s das nächste) */
+.xmas-gift__shine { position: absolute; left: 8%; right: 8%; top: 24%; bottom: 0; overflow: hidden; border-radius: 3px; pointer-events: none; }
+.xmas-gift__shine::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0));
+  transform: translateX(-120%) skewX(-18deg); opacity: 0;
+}
+.xmas-gift.is-shine .xmas-gift__shine::after { animation: xmas-shine 900ms ease-in-out; }
+@keyframes xmas-shine { 0% { opacity: 1; transform: translateX(-120%) skewX(-18deg); } 100% { opacity: 1; transform: translateX(380%) skewX(-18deg); } }
+/* Zeigen/Fokus: hoch, leicht kippen, goldener Schatten */
+.xmas-gift.is-in:hover, .xmas-gift.is-in:focus-visible { transform: translateY(-6px) rotate(-3deg); }
+.xmas-gift:hover .xmas-gift__box, .xmas-gift:focus-visible .xmas-gift__box { filter: drop-shadow(0 8px 24px rgba(242, 200, 121, .35)); }
 .xmas-gift:focus { outline: none; }
-.xmas-gift:focus-visible { outline: 2px solid var(--xm-gold); outline-offset: 4px; border-radius: 4px; }
-.xmas-gift__lid { transform-box: fill-box; transform-origin: 85% 100%; transition: transform .35s var(--xm-ease); }
-.xmas-gift.is-open .xmas-gift__lid { transform: translate(6px, -16px) rotate(18deg); }
+.xmas-gift:focus-visible { outline: 2px solid #F2C879; outline-offset: 4px; border-radius: 6px; }
+/* Deckel: Öffnen 24 px hoch + 12°, danach bleibt er 8° schräg */
+.xmas-gift__lid { transform-box: fill-box; transform-origin: 90% 100%; transition: transform 260ms var(--xm-ease); }
+.xmas-gift.is-opened .xmas-gift__lid { transform: rotate(8deg); }
+.xmas-gift.is-open .xmas-gift__lid { transform: translateY(-24px) rotate(12deg); }
+@media (max-width: 859px) {
+  .xmas-gift { height: max(48px, var(--ghm)); }
+  .xmas-gift__box { width: var(--gwm); height: var(--ghm); }
+}
+/* Wackeln (wird von xmas-gifts.css genutzt: .is-busy, solange der Server antwortet) */
+@keyframes xmas-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+/* Funken (fest positioniert an der Stelle des Geschenks) */
+.xmas-sparks { position: fixed; z-index: 130; width: 0; height: 0; pointer-events: none; }
+.xmas-sparks i {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: #F2C879; box-shadow: 0 0 6px 1px rgba(242, 200, 121, .8);
+}
+.xmas-sparks.is-hover i { animation: xmas-spark 600ms ease-out forwards; }
+.xmas-sparks.is-burst i { width: 3px; height: 3px; animation: xmas-spark 700ms ease-out forwards; }
+@keyframes xmas-spark { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
 
 /* Karte nach dem Öffnen (Stil der Grußkarte) */
 .xmas-gift-dlg { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; }
@@ -205,6 +224,8 @@ html.xmas-hero .hero__gl, html.xmas-hero .hero__fallback { display: none !import
 .xmas-gift-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--xm-gold), transparent); }
 @keyframes xmas-fade { from { opacity: 0; } }
 @keyframes xmas-pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.xmas-gift-card.is-grow { animation: xmas-grow 320ms var(--xm-ease); }
+@keyframes xmas-grow { from { opacity: 0; transform: scale(.9); } }
 .xmas-gift-card__title { margin: 0 32px 10px 0; font: 700 24px/1.15 "Archivo", "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--xm-gold); }
 .xmas-gift-card__text { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: rgba(245, 243, 238, .92); }
 .xmas-gift-card__row { display: flex; align-items: stretch; gap: 10px; margin: 0 0 12px; }
@@ -249,15 +270,16 @@ html.xmas-hero .hero__gl, html.xmas-hero .hero__fallback { display: none !import
   .xv-win, .xv-net, .xv-node { animation: none; opacity: 1; }
   .xv-net { opacity: .35; }
   .xv-smoke { display: none; }
-  .xmas-gift, .xmas-gift__lid { transition: none; }
-  .xmas-gift:hover { transform: none; }
-  .xmas-gift:hover svg, .xmas-gift-card, .xmas-gift-dlg__back { animation: none; }
+  .xmas-gift, .xmas-gift.is-in, .xmas-gift__lid { transition: none; }
+  .xmas-gift.is-in:hover, .xmas-gift.is-in:focus-visible { transform: none; }
+  .xmas-gift-card, .xmas-gift-card.is-grow, .xmas-gift-dlg__back, .xmas-gift.is-shine .xmas-gift__shine::after { animation: none; }
+  .xmas-sparks { display: none; }
   .xmas-wash { transition: none; }
   .xmas-band, .xmas-band.is-in, .xmas-band.is-in.is-out { transition: none; transform: none; }
 }
 
 @media print {
-  .xmas-snow, .xmas-band, .xmas-foot, .xmas-lights, .xmas-wash, .xmas-logo, .xmas-tree, .xmas-gifts, .xmas-gift-dlg { display: none !important; }
+  .xmas-snow, .xmas-band, .xmas-foot, .xmas-lights, .xmas-wash, .xmas-logo, .xmas-tree, .xmas-gifts, .xmas-gift-dlg, .xmas-sparks { display: none !important; }
   html.xmas .xmas-logo-on { font-size: inherit !important; line-height: inherit !important; color: inherit !important; gap: 9px !important; }
   html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { display: revert !important; }
 }
