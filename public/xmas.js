@@ -13,6 +13,14 @@
 // Bewegung reduzieren: kein Schnee, kein Einschalten, kein Funkeln; Logo als Standbild; der Rest steht still da.
 // Bildrate: unter 40 fps über 2 s halbiert die Flocken, ein zweiter Einbruch beendet den Schnee.
 (() => {
+  // ---- Geschenke der Startseite ----
+  // Rabattcodes stehen nicht in dieser Datei: Sie kommen vom Server über public/xmas-gifts.js (Haken unten,
+  // window.XyntalXmasGifts.open). Ohne dieses Skript zeigt ein Geschenk nur einen Gruß („Schau bald wieder rein“),
+  // ab 25.12. (Ende 24.12., 23:59 Uhr Berlin) „Die Aktion ist vorbei“. Zum Testen der Karte: /?xmas=1&gift=1
+  // zeigt einen offensichtlichen Platzhalter („DEMO-CODE“), keinen echten Code.
+  // Auf true, sobald public/xmas-gifts.js existiert (sonst gäbe es live einen 404).
+  const LOAD_GIFTS_SCRIPT = false;
+
   if (window.__xyntalXmas) return;
   window.__xyntalXmas = true;
   const root = document.documentElement;
@@ -20,7 +28,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=6";
+  css.href = "/xmas.css?v=8";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -137,6 +145,201 @@
       img.draggable = false;
       logo.append(img);
       logo.classList.add("xmas-logo-on");
+    }
+
+    // ---------- Karte (Dialog) – auch für public/xmas-gifts.js: window.XyntalXmas.openCard(opts) ----------
+    // opts: title, text, code?, fine?, ctaHref? (nur Adressen dieser Website, z. B. „/preise“; geprüft per URL-Parser), ctaLabel?,
+    // returnFocus? (Element, das nach dem Schließen den Fokus bekommt). Alle Texte nur über textContent.
+    // Schließen: ×, Esc, Klick daneben. Fokus bleibt in der Karte (Tab läuft im Kreis).
+    let dlg = null, ret = null;
+    const cardOpen = () => !!dlg;
+    const closeCard = () => {
+      if (!dlg) return;
+      document.removeEventListener("keydown", onCardKey, true);
+      dlg.remove(); dlg = null;
+      const r = ret; ret = null;
+      if (r && r.isConnected) {
+        if (r.classList && r.classList.contains("xmas-gift")) r.classList.remove("is-open");
+        if (typeof r.focus === "function") r.focus();
+      }
+    };
+    const onCardKey = (e) => {
+      if (!dlg) return;
+      if (e.key === "Escape") { e.preventDefault(); closeCard(); return; }
+      if (e.key !== "Tab") return;
+      const f = [...dlg.querySelectorAll("button, a[href]")];
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!dlg.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    };
+    const mk = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = String(text); return n; };
+    const openCard = (opts = {}) => {
+      if (dlg) closeCard();
+      const E = en();
+      ret = opts.returnFocus || document.activeElement;
+      dlg = mk("div", "xmas-gift-dlg");
+      const back = mk("div", "xmas-gift-dlg__back");
+      back.addEventListener("click", closeCard);
+      const card = mk("div", "xmas-gift-card");
+      card.setAttribute("role", "dialog");
+      card.setAttribute("aria-modal", "true");
+      card.setAttribute("aria-labelledby", "xmas-gift-title");
+      const x = mk("button", "xmas-gift-card__close", "×");
+      x.type = "button";
+      x.setAttribute("aria-label", E ? "Close" : "Schließen");
+      x.addEventListener("click", closeCard);
+      const title = mk("h2", "xmas-gift-card__title", opts.title || "");
+      title.id = "xmas-gift-title";
+      card.append(x, title);
+      if (opts.text) card.append(mk("p", "xmas-gift-card__text", opts.text));
+      let focusFirst = x;
+      if (opts.code) {
+        const codeText = String(opts.code);
+        const row = mk("div", "xmas-gift-card__row");
+        const code = mk("span", "xmas-gift-card__code", codeText);
+        const copy = mk("button", "xmas-gift-card__copy", E ? "Copy" : "Kopieren");
+        copy.type = "button";
+        const done = (ok) => {
+          copy.textContent = ok ? (E ? "Copied" : "Kopiert") : (E ? "Selected – press Ctrl/⌘+C" : "Markiert – Strg/⌘+C");
+          setTimeout(() => { if (copy.isConnected) copy.textContent = E ? "Copy" : "Kopieren"; }, 2400);
+        };
+        const select = () => { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+        copy.addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(codeText).then(() => done(true), () => { select(); done(false); });
+          else { select(); done(false); }
+        });
+        row.append(code, copy);
+        card.append(row);
+        focusFirst = copy;
+      }
+      if (opts.fine) card.append(mk("p", "xmas-gift-card__fine", opts.fine));
+      // Prüfung per URL-Parser (Regex ließ sich mit „/\\host“ oder „/\t/host“ umgehen): nur gleiche Herkunft, nur http(s)
+      let href = null;
+      if (typeof opts.ctaHref === "string") {
+        try {
+          const u = new URL(opts.ctaHref, location.origin);
+          if (u.origin === location.origin && /^https?:$/.test(u.protocol)) href = u.pathname + u.search + u.hash;
+        } catch { /* ungültige Adresse: kein Link */ }
+      }
+      if (href) {
+        const a = mk("a", "xmas-gift-card__cta", opts.ctaLabel || (E ? "View plans" : "Tarife ansehen"));
+        a.href = href;
+        card.append(a);
+      }
+      dlg.append(back, card);
+      document.body.append(dlg);
+      document.addEventListener("keydown", onCardKey, true);
+      focusFirst.focus();
+      return { close: closeCard };
+    };
+    window.XyntalXmas = { openCard };
+
+    // ---------- Startseite: Weihnachtsbaum mit Geschenken statt Partikel-X ----------
+    // Nur auf / bzw. /en und nur, wenn js/neu-boot.js die Klasse xmas-hero gesetzt hat (dann startet
+    // js/hero-gl.js gar nicht). Baum als SVG hinter dem Text, Geschenke als echte Knöpfe darüber.
+    // Position: rechts, zwischen Kopfzeile und Fußzeile des Hero (Handy: zwischen Kopfzeile und Einleitung).
+    const heroEl = document.querySelector(".hero[data-hero]");
+    const homePath = /^\/(en\/?)?(index\.html)?$/.test(location.pathname);
+    if (heroEl && homePath && root.classList.contains("xmas-hero")) {
+      const tree = document.createElementNS(SVG, "svg");
+      tree.setAttribute("class", "xmas-tree");
+      tree.setAttribute("viewBox", "0 0 400 560");
+      tree.setAttribute("preserveAspectRatio", "xMidYMax meet");
+      tree.setAttribute("aria-hidden", "true");
+      tree.setAttribute("focusable", "false");
+      // TREE enthält nur feste Werte aus dieser Datei (keine Daten von außen) – innerHTML ist daher unbedenklich.
+      tree.innerHTML = TREE;
+      const gifts = document.createElement("div");
+      gifts.className = "xmas-gifts";
+      const GIFTS = [["#E0574A", "#B8443A"], ["#8CCFC6", "#6FAFA6"], ["#EDE6D6", "#CFC6B2"], ["#E0574A", "#B8443A"]];
+      const btns = GIFTS.map(([c, d], i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `xmas-gift xmas-gift--${i}`;
+        // Geschenk-Zeichnung: feste Werte (Farben aus GIFTS), keine Daten von außen
+        b.innerHTML = `<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><rect x="10" y="34" width="80" height="50" rx="3" fill="${c}"/><rect x="10" y="34" width="80" height="9" fill="${d}"/><rect x="45" y="34" width="10" height="50" fill="#F2C879"/>` +
+          `<g class="xmas-gift__lid"><rect x="5" y="22" width="90" height="15" rx="3" fill="${c}"/><rect x="45" y="22" width="10" height="15" fill="#F2C879"/><path d="M50 22c-10-16-30-14-24-2c3 5 14 4 24 2zM50 22c10-16 30-14 24-2c-3 5-14 4-24 2z" fill="#D9A94F"/><circle cx="50" cy="21" r="4.5" fill="#F2C879"/></g></svg>`;
+        gifts.append(b);
+        return b;
+      });
+      const label = () => btns.forEach((b) => b.setAttribute("aria-label", en() ? "Open gift" : "Geschenk öffnen"));
+      label();
+      if (typeof MutationObserver === "function") new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["lang"] });
+      heroEl.append(tree, gifts);
+      // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
+      if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
+        const gs = document.createElement("script");
+        gs.src = "/xmas-gifts.js?v=1";
+        gs.defer = true;
+        gs.dataset.xmasGifts = "";
+        document.head.append(gs);
+      }
+      if (!still) tree.querySelectorAll(".xfs-light, .xfs-glow").forEach(twinkle);
+
+      // Lage berechnen: Desktop zwischen Kopfzeile und .hero__foot, Breite 0,6 × Höhe; Handy (< 768) zwischen
+      // Kopfzeile und Einleitungszeile, breiter (Geschenke links und rechts vom Baum)
+      const place = () => {
+        const hr = heroEl.getBoundingClientRect();
+        const top = (header ? header.getBoundingClientRect().height : 76) + 10;
+        const m = mobile();
+        const below = m ? (heroEl.querySelector(".hero__h")?.previousElementSibling || heroEl.querySelector(".hero__h")) : heroEl.querySelector(".hero__foot");
+        const bottom = below ? below.getBoundingClientRect().top - hr.top - (m ? 10 : 12) : hr.height * 0.85;
+        const h = Math.max(110, bottom - top);
+        const w = m ? Math.min(hr.width * 0.9, h * 2.2) : Math.min(hr.width * 0.45, h * 0.6);
+        for (const el of [tree, gifts]) {
+          el.style.top = `${Math.round(top)}px`;
+          el.style.height = `${Math.round(h)}px`;
+          el.style.width = `${Math.round(w)}px`;
+        }
+        gifts.style.setProperty("--w", `${Math.round(w)}px`);
+        gifts.classList.toggle("is-row", m);
+      };
+      place();
+      let pt = 0;
+      addEventListener("resize", () => { clearTimeout(pt); pt = setTimeout(place, 120); }, { passive: true });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+
+      // ---------- Geschenk öffnen ----------
+      // Haken für public/xmas-gifts.js (Rabatte je Konto, andere Sitzung): Erst das Ereignis „xmas:gift“
+      // (abbrechbar), dann – falls vorhanden – window.XyntalXmasGifts.open(index, button). Wurde das Ereignis
+      // abgebrochen oder gibt es XyntalXmasGifts.open, öffnet sich hier keine eigene Karte (Deckel geht trotzdem auf).
+      const q = new URLSearchParams(location.search);
+      const now = new Date();
+      const promoYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
+      const over = Date.now() > Date.UTC(promoYear, 11, 24, 22, 59, 59);   // 24.12., 23:59 Uhr Berlin
+      const demo = !over && q.get("xmas") === "1" && q.get("gift") === "1";   // nur Test: Platzhalter-Code
+      const ownCard = (b) => {
+        const E = en();
+        const plans = { ctaHref: E && /^\/en/.test(location.pathname) ? "/en/preise" : "/preise", ctaLabel: E ? "View plans" : "Tarife ansehen", returnFocus: b };
+        if (over) return openCard({ ...plans, title: E ? "Happy holidays" : "Frohe Feiertage", text: E ? "The promotion has ended – thanks for stopping by and happy holidays!" : "Die Aktion ist vorbei – danke fürs Vorbeischauen und frohe Feiertage!" });
+        if (!demo) return openCard({ ...plans, title: E ? "Merry Christmas" : "Frohe Weihnachten", text: E ? "Merry Christmas from the Xyntal team! Check back soon – there's a surprise waiting here." : "Frohe Weihnachten vom Xyntal-Team! Schau bald wieder rein – hier wartet noch eine Überraschung." });
+        openCard({
+          ...plans,
+          title: E ? "Your holiday gift (demo)" : "Dein Weihnachtsgeschenk (Demo)",
+          text: E ? "Test view of the card – the real code comes from the server." : "Testansicht der Karte – der echte Code kommt vom Server.",
+          code: "DEMO-CODE",
+          fine: E ? "Placeholder, not a valid code." : "Platzhalter, kein gültiger Code.",
+        });
+      };
+      btns.forEach((b, i) => {
+        b.dataset.giftIndex = String(i);
+        b.addEventListener("click", () => {
+          if (cardOpen()) return;
+          b.classList.add("is-open");
+          const evt = new CustomEvent("xmas:gift", { detail: { index: i, button: b }, cancelable: true });
+          const go = document.dispatchEvent(evt);
+          const ext = !!(window.XyntalXmasGifts && typeof window.XyntalXmasGifts.open === "function");
+          if (ext) { try { window.XyntalXmasGifts.open(i, b); } catch { /* fremdes Skript: Fehler nicht weiterreichen */ } }
+          if (!go || ext) {
+            // Öffnet das fremde Skript keine Karte, geht der Deckel nach kurzer Zeit wieder zu
+            setTimeout(() => { if (!cardOpen()) b.classList.remove("is-open"); }, 1500);
+            return;
+          }
+          setTimeout(() => ownCard(b), still ? 0 : 380);
+        });
+      });
     }
 
     // ---------- Schneedecke mit Weihnachtsszene in der Fußzeile ----------
@@ -467,6 +670,29 @@
     // Schneehaufen am Boden
     `<path d="M0 170Q40 160 90 166Q150 158 230 166Q300 160 380 167Q460 160 540 166Q620 159 700 166Q740 162 760 168V180H0Z" fill="#F5F3EE" opacity=".9"/>` +
     `</svg>`;
+  // ---------- Großer Baum für den Hero der Startseite (viewBox 400 × 560, feste Werte) ----------
+  const BIG = [[200, 52, 70, 88], [200, 118, 105, 108], [200, 200, 140, 122], [200, 292, 176, 138]];
+  const bigLights = [], bigBalls = [];
+  BIG.forEach(([c, y, a, b], i) => {
+    const y0 = y + b * 0.55, x0 = c - a * 0.52, x1 = c + a * 0.52, cy = y0 + 22;
+    for (let k = 1; k < 8; k++) {
+      const t = k / 8, u = 1 - t;
+      bigLights.push([fx(u * u * x0 + 2 * u * t * c + t * t * x1), fx(u * u * (y0 - 10) + 2 * u * t * cy + t * t * (y0 + 8))]);
+    }
+    bigBalls.push([c - a * 0.35, y + b * 0.88, ["#E0574A", "#8CCFC6", "#F2C879"][i % 3]], [c + a * 0.4, y + b * 0.8, ["#F2C879", "#E0574A", "#8CCFC6"][i % 3]], [c + a * 0.05, y + b * 0.97, ["#8CCFC6", "#F2C879", "#E0574A"][i % 3]]);
+  });
+  const TREE = `<defs><radialGradient id="xt-star"><stop offset="0" stop-color="#F2C879" stop-opacity=".5"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="xt-l"><stop offset="0" stop-color="#F2C879" stop-opacity=".85"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
+    `<linearGradient id="xt-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F3EE"/><stop offset="1" stop-color="#DCDDD8"/></linearGradient></defs>` +
+    `<ellipse cx="200" cy="300" rx="190" ry="240" fill="url(#xt-star)" opacity=".18"/>` +
+    `<rect x="184" y="420" width="32" height="90" rx="3" fill="#3B2C21"/>` +
+    BIG.map(([c, y, a, b]) => `<path d="${tier(c, y, a + 4, b + 2)}" fill="#123328"/><path d="${tier(c, y, a, b)}" fill="#18402F"/><path d="${half(c, y, a, b)}" fill="#1F5A41"/>`).join("") +
+    `<g fill="none" stroke="#F5F3EE" stroke-linecap="round" stroke-width="6" opacity=".88">${BIG.map(([c, y, a, b]) => `<path d="${cap(c, y, a + 2, b)}"/>`).join("")}</g>` +
+    BIG.map(([c, y, a, b]) => { const y0 = y + b * 0.55; return `<path d="M${fx(c - a * 0.52)} ${fx(y0 - 10)}Q${c} ${fx(y0 + 22)} ${fx(c + a * 0.52)} ${fx(y0 + 8)}" fill="none" stroke="#5C5A52" stroke-width="1.4" opacity=".85"/>`; }).join("") +
+    bigLights.map(([x, y]) => `<circle class="xfs-glow" cx="${x}" cy="${y}" r="11" fill="url(#xt-l)"/><circle class="xfs-light" cx="${x}" cy="${y}" r="3.4" fill="#F2C879"/>`).join("") +
+    bigBalls.map(([x, y, c]) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="9" fill="${c}"/><circle cx="${fx(x - 3)}" cy="${fx(y - 3.2)}" r="2.4" fill="#fff" opacity=".55"/>`).join("") +
+    `<circle class="xfs-glow" cx="200" cy="40" r="44" fill="url(#xt-star)"/><path d="${star(200, 40, 24, 10)}" fill="#F2C879"/>` +
+    `<path d="M40 560Q80 500 160 512Q200 500 240 512Q320 500 360 560Z" fill="url(#xt-snow)"/>`;
   const SCENE = VILLAGE + `<svg class="xmas-foot__scene" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax meet">` +
     `<defs><radialGradient id="xfs-star"><stop offset="0" stop-color="#F2C879" stop-opacity=".55"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="xfs-l"><stop offset="0" stop-color="#F2C879" stop-opacity=".8"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +

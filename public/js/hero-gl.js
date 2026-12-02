@@ -19,6 +19,8 @@
   var hero = document.querySelector('[data-hero]');
   var api = (window.XyHero = { ok: false, mode: 'none', start: function () {}, spread: function () {}, settle: function () {} });
   if (!canvas || !hero) return;
+  // Weihnachtszeitraum (Klasse aus js/neu-boot.js): Statt des X steht ein Weihnachtsbaum (xmas.js) – nichts rendern.
+  if (document.documentElement.classList.contains('xmas-hero')) return;
 
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var small = window.matchMedia('(max-width: 760px)').matches;
