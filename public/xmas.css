@@ -1,6 +1,6 @@
 /* Xyntal – Weihnachts-Look (1. Dezember bis 6. Januar), eingebunden von xmas.js.
    Festlich, aber in den Farben der Website: Schnee in warmem Weiß, Lämpchen in Gold, Rot und Salbeigrün,
-   Gruß in dunklem Tannengrün mit Goldschrift. Deko fängt keine Klicks ab (außer Mütze und Schließen-Knopf),
+   Gruß in dunklem Tannengrün mit Goldschrift. Deko fängt keine Klicks ab (außer dem Schließen-Knopf; das Logo-Bild gehört zum Logo-Link),
    kein Element ist breiter als der Bildschirm. */
 html.xmas {
   --xm-gold: #E8C98A; --xm-gold-2: #D9AE5F; --xm-red: #E0574A; --xm-sage: #9ED7B4;
@@ -47,18 +47,26 @@ html.xmas-drift-on body { padding-bottom: var(--xm-drift); }
 /* Startseite: Kopfzeile fährt beim Scrollen weg – die Kette mit */
 .top.is-away .xmas-lights { opacity: 0; }
 
-/* ---------- Mütze am Logo (Unterseiten: .nav .logo, Startseite: .top > .top__logo) ---------- */
+/* ---------- Weihnachts-Logo als animiertes WebP (Unterseiten: .nav .logo, Startseite: .top > .top__logo) ----------
+   Das Original-Logo bleibt unsichtbar im Link stehen (gleiche Breite, Navigation verschiebt sich nicht),
+   das Bild liegt absolut darüber und ragt etwas nach rechts hinaus. Sein Hintergrund (#111) entspricht
+   fast dem Seitengrund; lighten lässt ihn über hellerem Grund verschwinden, die weichen Ränder verstecken
+   die Kante. */
 html.xmas .nav .logo, html.xmas .top > .top__logo { position: relative; }
-.xmas-hat {
-  position: absolute; left: -9px; top: -13px; width: 24px; height: 20px;
-  transform: rotate(-22deg); transform-origin: 40% 90%;
-  pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .45));
+html.xmas .xmas-logo-on { color: transparent !important; }
+html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { visibility: hidden; }
+.xmas-logo {
+  position: absolute; left: -6px; top: 50%; z-index: 1;
+  display: block; width: auto; height: 54px; aspect-ratio: 264 / 100; max-width: none;
+  transform: translateY(-50%); object-fit: contain; background: #111;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+          mask-composite: intersect;
+  user-select: none; -webkit-user-drag: none;
 }
-.xmas-hat svg { display: block; width: 100%; height: 100%; }
-/* Klickbar nur, solange Schnee fällt (Schneeschauer, xmas.js) */
-html.xmas-snowing .xmas-hat { pointer-events: auto; cursor: pointer; }
-.xmas-hat.is-shake { animation: xmas-shake .6s ease-in-out; }
-@keyframes xmas-shake { 0%, 100% { transform: rotate(-22deg); } 25% { transform: rotate(-34deg); } 50% { transform: rotate(-10deg); } 75% { transform: rotate(-28deg); } }
+@media (max-width: 640px) { .xmas-logo { height: 42px; left: -5px; } }
 
 /* ---------- Gruß: Karte unten links ---------- */
 .xmas-band {
@@ -110,8 +118,10 @@ html.xmas-snowing .xmas-hat { pointer-events: auto; cursor: pointer; }
 
 /* Bewegung reduzieren: keine Animation; Deko bleibt stehen (Schnee entsteht gar nicht, siehe xmas.js) */
 @media (prefers-reduced-motion: reduce) {
-  .xml-bulb, .xmas-hat.is-shake { animation: none; }
+  .xml-bulb { animation: none; }
   .xmas-band { transition: none; opacity: 1; transform: none; }
 }
 
-@media print { .xmas-snow, .xmas-band, .xmas-drift, .xmas-lights, .xmas-hat { display: none !important; } }
+@media print { .xmas-snow, .xmas-band, .xmas-drift, .xmas-lights, .xmas-logo { display: none !important; }
+  html.xmas .xmas-logo-on { color: inherit !important; }
+  html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { visibility: visible; } }
