@@ -18,9 +18,11 @@
 --                 linkedin, instagram, website, is_public, is_verified (und avatar_item, falls
 --                 die Spalte existiert). Was die öffentliche Karte davon zeigt, liefern weiter
 --                 get_member_cards() und get_public_card() (security definer).
---   authenticated bleibt unverändert (select auf alle Spalten). Nach dem Login lesen viele
---                 Stellen das eigene Profil mit select("*"), und der Adminbereich liest
---                 banned usw. von anderen. Das wird getrennt angegangen.
+--   authenticated bleibt in dieser Datei unverändert. Nach dem Login lesen viele Stellen das
+--                 eigene Profil mit internen Feldern, und der Adminbereich liest banned usw.
+--                 von anderen. Das regelt Teil 2:
+--                 20261203120000_profiles_spalten_authenticated.sql (nur noch Inhaltsspalten,
+--                 interne Felder über get_my_profile() / admin_member_flags()).
 --
 -- Folge für Abfragen: Mit Spaltenrechten scheitert "select=*" als anon mit 42501
 -- (permission denied). Jede Abfrage, die als anon laufen kann, braucht eine ausdrückliche
@@ -89,9 +91,11 @@ begin
      or has_any_column_privilege('anon', 'public.profiles', 'insert, update, references') then
     raise exception 'profiles: anon hat ein Schreibrecht (insert/update/delete/truncate/references/trigger)';
   end if;
-  -- 3) authenticated ist unberührt.
-  if not has_table_privilege('authenticated', 'public.profiles', 'select') then
-    raise exception 'profiles: authenticated hat das Leserecht auf die Tabelle verloren';
+  -- 3) authenticated liest weiter. Geprüft wird die Spalte id, nicht die ganze Tabelle: Nach Teil 2
+  --    (20261203120000_profiles_spalten_authenticated.sql) hat authenticated nur noch Spaltenrechte,
+  --    und ein erneuter Lauf dieser Datei darf daran nicht scheitern.
+  if not has_column_privilege('authenticated', 'public.profiles', 'id', 'select') then
+    raise exception 'profiles: authenticated hat das Leserecht verloren';
   end if;
 end $$;
 

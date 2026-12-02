@@ -294,7 +294,12 @@
         const { data: { session } } = await c.auth.getSession();
         if (!session) { state.session = null; render(); return; }
         state.session = { user: session.user };
-        const { data } = await c.from("profiles").select("name, avatar_path, is_admin").eq("id", session.user.id).maybeSingle();
+        // is_admin der eigenen Zeile liefert nur get_my_profile() (20261203120000_profiles_spalten_authenticated.sql).
+        // Fehlt die Funktion noch (404 / PGRST202), wie bisher aus der Tabelle lesen.
+        const own = await c.rpc("get_my_profile");
+        const { data } = own.error && (own.error.code === "PGRST202" || own.status === 404)
+          ? await c.from("profiles").select("name, avatar_path, is_admin").eq("id", session.user.id).maybeSingle()
+          : { data: own.error ? null : (Array.isArray(own.data) ? own.data[0] : own.data) || null };
         if (data) {
           state.name = data.name || ""; state.avatar = data.avatar_path || ""; state.admin = data.is_admin === true;
           writeCache({ id: session.user.id, name: state.name, avatar: state.avatar, admin: state.admin });

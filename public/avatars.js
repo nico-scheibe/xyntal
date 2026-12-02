@@ -204,6 +204,14 @@ async function serverLagerListe(memberId, asAdmin) {
 function lagerFehler(status, asAdmin, bereitsEntfernt, grund) {
   console.error('Kontolöschung: eigener Server-Speicher antwortet', status, grund || '', asAdmin ? '(Admin-Weg)' : '(eigener Weg)');
   const dazu = bereitsEntfernt ? ` ${bereitsEntfernt} Datei(en) wurden dort vorher bereits entfernt; ein erneuter Versuch macht weiter.` : '';
+  // 403 "mfa required": Der Sitzung fehlt die Zwei-Faktor-Bestätigung (media-store.cjs, identify). Das ist KEINE Sperre.
+  // Feste Texte ohne Anhang, damit public/i18n-en.js sie wortgleich übersetzen kann. Auf dem Admin-Weg geht es um
+  // die Sitzung des Admins und das Konto eines anderen Mitglieds, auf dem eigenen Weg um das eigene Konto.
+  if (status === 403 && grund === 'mfa required') {
+    return new Error(asAdmin
+      ? 'Deiner Sitzung fehlt die Zwei-Faktor-Bestätigung. Melde dich neu an und gib den Code aus deiner Authenticator-App ein, dann versuch es noch einmal. Das Konto des Mitglieds bleibt bis dahin bestehen.'
+      : 'Deiner Sitzung fehlt die Zwei-Faktor-Bestätigung. Melde dich neu an und gib den Code aus deiner Authenticator-App ein, dann versuch es noch einmal. Dein Konto bleibt bis dahin bestehen.');
+  }
   if (asAdmin) return new Error(`Der eigene Server-Speicher antwortet mit ${status}. Es wurde dort nichts weiter gelöscht und das Konto bleibt bestehen.${dazu}`);
   // Die Sperre wird am RUMPF erkannt, nicht am Status: Auf dem eigenen Weg ist 403 heute eindeutig die Sperre
   // (media-store.cjs, apiRoute prüft sie vor der Admin-Verzweigung), aber käme je eine Schutzschicht vor die
@@ -420,7 +428,7 @@ function setupAvatarEditor(member, onChange) {
   cancel.addEventListener('click', () => { ++preparing; selected = null; input.value = ''; setStatus(status, ''); renderPreview(); });
   async function changePicture(path, successText) {
     const old = current.avatar_path;
-    const updated = unwrap(await sb.from('profiles').update({ avatar_path: path }).eq('id', current.id).select().single());
+    const updated = unwrap(await sb.from('profiles').update({ avatar_path: path }).eq('id', current.id).select('avatar_path, status').single());
     current = { ...current, ...updated };
     selected = null; input.value = '';
     onChange(current);
@@ -542,7 +550,7 @@ function setupAvatarEditor(member, onChange) {
     if (busy) return;
     busy = true; renderItems(); setStatus(itemStatus, 'Symbol wird gespeichert …');
     try {
-      const updated = unwrap(await sb.from('profiles').update({ avatar_item: item }).eq('id', current.id).select().single());
+      const updated = unwrap(await sb.from('profiles').update({ avatar_item: item }).eq('id', current.id).select('avatar_item, status').single());
       current = { ...current, ...updated };
       onChange(current);
       setStatus(itemStatus, !item ? 'Ohne Symbol zeigen wir wieder deine Initialen.'

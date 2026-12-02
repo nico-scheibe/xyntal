@@ -28,9 +28,12 @@
     if (!uid || !token || !cfg.supabaseUrl || !cfg.supabaseKey) return false;
     if (session.expires_at && session.expires_at * 1000 < Date.now()) return false;
     try {
-      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=is_beta_tester`, {
-        headers: { apikey: cfg.supabaseKey, authorization: `Bearer ${token}` },
-      });
+      // is_beta_tester der eigenen Zeile liefert nur get_my_profile()
+      // (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql). Fehlt die Funktion noch (404),
+      // wie bisher aus der Tabelle lesen.
+      const headers = { apikey: cfg.supabaseKey, authorization: `Bearer ${token}` };
+      let r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/get_my_profile`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: "{}" });
+      if (r.status === 404) r = await fetch(`${cfg.supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=is_beta_tester`, { headers });
       const rows = r.ok ? await r.json() : [];
       return Array.isArray(rows) && rows[0] && rows[0].is_beta_tester === true;
     } catch {

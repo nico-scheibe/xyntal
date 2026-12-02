@@ -215,7 +215,11 @@ form.addEventListener("submit", (e) => {
   e.preventDefault();
   submitWith(form, status, async (data) => {
     requireFields(data, ["name", "headline"], "Name und „Woran arbeitest du?“ dürfen nicht leer sein.");
-    const updated = unwrap(await sb.from("profiles").update(profileFrom(data)).eq("id", me.id).select().single());
+    // Ausdrückliche Spaltenliste: ein leeres select() verlangt alle Spalten und scheitert, seit ein Konto die
+    // internen nicht mehr direkt liest (20261203120000_profiles_spalten_authenticated.sql). Zurück kommen die
+    // gespeicherten Felder und der Status (die automatische Freischaltung kann ihn beim Speichern ändern).
+    const updated = unwrap(await sb.from("profiles").update(profileFrom(data)).eq("id", me.id)
+      .select("id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public, status").single());
     me = { ...me, ...updated };
     fillForm(form, me);
     render(me);
@@ -232,7 +236,8 @@ birthdateForm.addEventListener("submit", (e) => {
     unwrap(await sb.rpc("set_my_birthdate", { p_birthdate: data.birthdate }));
     // Dasselbe Datum gilt fürs App-Konto (Matching) – sonst fragt der Matching-Reiter noch einmal
     if (window.XyntalApp) window.XyntalApp.session({ birthdate: data.birthdate }).then(() => {}, () => {});
-    const fresh = unwrap(await sb.from("profiles").select("*").eq("id", me.id).single());
+    const fresh = unwrap(await myProfile(me.id));
+    if (!fresh) throw new Error("Dein Profil ließ sich nicht neu laden. Bitte lade die Seite neu.");
     me = { ...me, ...fresh };
     render(me);
     setStatus(status, "Geburtsdatum gespeichert.", "ok");
