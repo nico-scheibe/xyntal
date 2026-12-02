@@ -385,7 +385,7 @@
   if (document.querySelector('main[data-profile], script[src^="/u.js"]') || new URLSearchParams(location.search).has("embed")) return;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
-  s.src = "/xmas.js?v=8";
+  s.src = "/xmas.js?v=10";
   s.defer = true;
   document.head.append(s);
 })();

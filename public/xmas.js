@@ -19,7 +19,7 @@
   // ab 25.12. (Ende 24.12., 23:59 Uhr Berlin) „Die Aktion ist vorbei“. Zum Testen der Karte: /?xmas=1&gift=1
   // zeigt einen offensichtlichen Platzhalter („DEMO-CODE“), keinen echten Code.
   // Auf true, sobald public/xmas-gifts.js existiert (sonst gäbe es live einen 404).
-  const LOAD_GIFTS_SCRIPT = false;
+  const LOAD_GIFTS_SCRIPT = true;
 
   if (window.__xyntalXmas) return;
   window.__xyntalXmas = true;
@@ -217,10 +217,11 @@
       if (opts.fine) card.append(mk("p", "xmas-gift-card__fine", opts.fine));
       // Prüfung per URL-Parser (Regex ließ sich mit „/\\host“ oder „/\t/host“ umgehen): nur gleiche Herkunft, nur http(s)
       let href = null;
-      if (typeof opts.ctaHref === "string") {
+      // Protokoll-relativ („//host“, auch als Pfad „//host“ nach dem Parsen) wird verworfen.
+      if (typeof opts.ctaHref === "string" && !/^\s*[\/\\]{2}/.test(opts.ctaHref)) {
         try {
           const u = new URL(opts.ctaHref, location.origin);
-          if (u.origin === location.origin && /^https?:$/.test(u.protocol)) href = u.pathname + u.search + u.hash;
+          if (u.origin === location.origin && /^https?:$/.test(u.protocol) && !u.pathname.startsWith("//")) href = u.pathname + u.search + u.hash;
         } catch { /* ungültige Adresse: kein Link */ }
       }
       if (href) {
@@ -271,7 +272,7 @@
       // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
       if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
         const gs = document.createElement("script");
-        gs.src = "/xmas-gifts.js?v=1";
+        gs.src = "/xmas-gifts.js?v=2";
         gs.defer = true;
         gs.dataset.xmasGifts = "";
         document.head.append(gs);
