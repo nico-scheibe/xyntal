@@ -73,6 +73,13 @@ html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { display: none !i
 /* Startseite: Logo und Menü stehen dort nur mit dem Flex-Abstand (--gap, 16–32 px) nebeneinander –
    so viel dazu, dass zwischen Logo und erstem Menüpunkt immer mindestens 28 px bleiben */
 html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - var(--gap, 16px))); }
+/* Startseite 768–940 px: Die Kopfzeile ist dort schon ohne Weihnachts-Look zu voll (Konto-Knopf ragt
+   bis ~900 px rechts hinaus, Grundfehler in css/neu.css). Damit es nicht schlimmer wird, nimmt das Logo
+   hier höchstens so viel Platz wie das normale Logo (64,5 px) und keinen Extra-Abstand. */
+@media (min-width: 768px) and (max-width: 940px) {
+  html.xmas .top > .top__logo.xmas-logo-on { margin-right: 0; }
+  html.xmas .top > .top__logo.xmas-logo-on .xmas-logo { width: 68px; height: 26px; }
+}
 @media (max-width: 767px) { .xmas-logo { width: 95px; height: 36px; } }
 
 /* ---------- Schneedecke mit Szene oben in der Fußzeile ----------
