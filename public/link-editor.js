@@ -185,7 +185,7 @@
     try {
       const [{ data: links, error }, { data: prof }, card] = await Promise.all([
         sb.rpc("get_my_links"),
-        sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle(),
+        myProfile(session.user.id), // app.js: is_admin, is_premium und plan kommen aus get_my_profile()
         sb.rpc("get_my_card").then((r) => r.data).catch(() => null),
       ]);
       if (error) throw error;

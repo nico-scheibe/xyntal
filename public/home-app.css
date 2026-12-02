@@ -56,7 +56,7 @@ body.is-member .topbar-inner .mainnav { order: 3; }
 .notification-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .notification-head strong { font-size: 14px; }
 .notification-head button { color: #ECEAE4; background: none; border: 0; cursor: pointer; font: inherit; font-size: 12px; }
-.notification-head button:disabled { color: #615E7A; cursor: default; }
+.notification-head button:disabled { color: #636155; cursor: default; }
 .notification-item { display: grid; gap: 4px; padding: 12px; margin-top: 4px; white-space: normal; overflow-wrap: anywhere; border-radius: 2px; color: var(--text); text-decoration: none; font-size: 14px; }
 .notification-item:hover { background: var(--panel-2); }
 .notification-item.unread { background: rgba(236, 234, 228, .14); }

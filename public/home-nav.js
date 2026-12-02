@@ -8,7 +8,7 @@
 
   document.body.classList.add("is-member");
   const css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = "home-app.css?v=5";
+  css.rel = "stylesheet"; css.href = "home-app.css?v=6";
   document.head.append(css);
   // Inhalte der Startseite für Mitglieder: statt Warteliste direkt loslegen
   // Startseite (start.css): Mitglieder sehen statt der Beta-Bewerbung ihre Vorschläge und die Mitglieder
@@ -51,8 +51,8 @@
       const sc = document.createElement("script"); sc.src = "/vendor/supabase.js?v=31"; sc.onload = res; sc.onerror = rej; document.head.append(sc);
     }));
       await load("config.js?v=31");
-      await load("app.js?v=42");
-      await load("notifications.js?v=32");
+      await load("app.js?v=46");
+      await load("notifications.js?v=39");
     } catch { /* ohne Netz bleibt die normale Startseite */ }
   })();
 })();

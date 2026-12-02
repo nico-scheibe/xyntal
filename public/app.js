@@ -95,7 +95,7 @@ function fillForm(form, data) {
 // Nur die Profilfelder, Links normalisiert
 function profileFrom(data) {
   const p = {};
-  for (const k of PROFILE_FIELDS) p[k] = data[k] ?? (k === "is_public" ? false : "");
+  for (const k of PROFILE_FIELDS) p[k] = k === "is_public" ? true : data[k] ?? "";
   for (const k of ["linkedin", "instagram", "website"]) p[k] = normalizeUrl(p[k]);
   if (!p.phase) p.phase = null;
   return p;
@@ -143,12 +143,31 @@ function mfaRedirect() {
   return new Promise(() => {});
 }
 
+// Fehlt die aufgerufene Datenbank-Funktion (noch)? PostgREST antwortet dann mit 404 und dem Code PGRST202.
+// Nur dann fällt eine Abfrage auf ihren älteren Weg zurück; jeder andere Fehler bleibt ein Fehler.
+function rpcMissing(res) {
+  return !!(res && res.error) && (res.error.code === "PGRST202" || res.status === 404);
+}
+
+// Eigene Profilzeile mit allen Feldern, auch den internen (is_admin, is_premium, plan, is_beta_tester, banned,
+// banned_until, review_locked). Die liefert nur get_my_profile(): Direkt aus der Tabelle liest ein Konto nur noch
+// die Inhaltsspalten, select("*") scheitert dort mit 42501
+// (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql).
+// Antwort wie maybeSingle(): { data: Zeile oder null, error }. Solange die Funktion in der Datenbank fehlt
+// (Migration noch nicht eingespielt), liest die Seite wie bisher die ganze Zeile aus der Tabelle.
+async function myProfile(uid) {
+  const res = await sb.rpc("get_my_profile");
+  if (rpcMissing(res)) return sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+  if (res.error) return { data: null, error: res.error };
+  return { data: (Array.isArray(res.data) ? res.data[0] : res.data) || null, error: null };
+}
+
 // Eingeloggter Nutzer + Profil (oder null). Konten sind ohne Bewerbung sofort aktiv.
 async function currentMember() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
   if (await mfaPending()) return mfaRedirect();
-  const { data: profile } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  const { data: profile } = await myProfile(session.user.id);
   return profile ? { ...profile, email: session.user.email } : null;
 }
 

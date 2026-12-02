@@ -6,11 +6,11 @@
 /* Flaches Login im Xyntal-Schema: dunkle Fläche, Haarlinien statt Licht- und Schattenkanten, Off-White als Akzent.
    Die drei Schatten-Variablen bleiben als Schalter bestehen und sind auf „kein Schatten“ gestellt. */
 .auth-panel {
-  --nm-base: #162030;
-  --nm-well: #121A24;
-  --nm-key: #182330;
-  --nm-line: rgba(255, 255, 255, 0.07);
-  --nm-line-strong: rgba(255, 255, 255, 0.14);
+  --nm-base: #201F1D;
+  --nm-well: #1A1918;
+  --nm-key: #1B1B19;
+  --nm-line: rgba(237, 232, 221, 0.07);
+  --nm-line-strong: rgba(237, 232, 221, 0.14);
   --nm-edge: 0 0 0 0 transparent;
   --nm-raise-sm: 0 0 0 0 transparent;
   --nm-inset: 0 0 0 0 transparent;
@@ -62,7 +62,7 @@
   background: var(--nm-key); border-color: var(--nm-line); color: #ECEAE4; box-shadow: var(--nm-raise-sm);
   transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.auth-panel .oauth-btn:hover { background: #22303F; border-color: var(--nm-line-strong); }
+.auth-panel .oauth-btn:hover { background: #262624; border-color: var(--nm-line-strong); }
 .auth-panel .oauth-btn:active { background: var(--nm-well); box-shadow: var(--nm-inset); }
 .auth-panel .oauth-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .auth-panel .phone-login { border-radius: 16px; }
@@ -101,7 +101,7 @@
 .field-box input:-webkit-autofill:hover,
 .field-box input:-webkit-autofill:focus {
   -webkit-text-fill-color: #ECEAE4; caret-color: #ECEAE4;
-  -webkit-box-shadow: 0 0 0 1000px #121A24 inset !important; box-shadow: 0 0 0 1000px #121A24 inset !important;
+  -webkit-box-shadow: 0 0 0 1000px #1A1918 inset !important; box-shadow: 0 0 0 1000px #1A1918 inset !important;
   transition: background-color 9999s ease-out 0s;
 }
 .field-box input:autofill { background: transparent !important; }
@@ -121,7 +121,7 @@
 /* Passwortstärke */
 .pw-meter { display: grid; gap: 8px; margin-top: -6px; }
 .pw-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.pw-bars i { height: 5px; border-radius: 4px; background: #253445; transition: background 0.2s; }
+.pw-bars i { height: 5px; border-radius: 4px; background: #2B2B28; transition: background 0.2s; }
 .pw-label { font-size: 12.5px; color: #73716B; }
 .pw-meter[data-level="1"] .pw-bars i:nth-child(-n+1) { background: #E0705F; }
 .pw-meter[data-level="2"] .pw-bars i:nth-child(-n+2) { background: #D9B25F; }
@@ -132,6 +132,14 @@
 .pw-meter[data-level="3"] .pw-label { color: var(--accent); }
 .pw-meter[data-level="4"] .pw-label { color: #3CCF8E; }
 .waitlist-hp { position: absolute; left: -9999px; }
+/* Bot-Schutz (Cloudflare Turnstile) über „Konto anlegen“. Meist unsichtbar: Solange Cloudflare nichts
+   zeigt, ist das Feld leer und der Button rückt um den Formular-Abstand (16px) hoch, damit keine Lücke
+   entsteht. Platz bekommt das Feld erst bei einer Rückfrage (.is-open, setzt pages/login.js).
+   Das Widget füllt die Breite, mindestens 300px; auf schmaleren Geräten rendert login.js „compact“. */
+.auth-captcha { display: flex; justify-content: center; min-width: 0; }
+.auth-captcha.is-open { min-height: 65px; }
+.auth-panel .auth-captcha:not(.is-open):not([hidden]) + .btn.auth-submit { margin-top: -12px; }
+.auth-captcha[hidden] { display: none; }
 
 /* Nach dem Anlegen: E-Mail bestätigen */
 .auth-confirm { display: grid; gap: 10px; justify-items: center; padding: 8px 0; text-align: center; outline: none; }
@@ -144,8 +152,8 @@
 .auth-panel .btn.auth-submit {
   width: 100%; min-height: 50px; margin-top: 4px;
   border: 0 !important; border-radius: 999px !important;
-  background: var(--accent) !important; color: var(--on-accent) !important; letter-spacing: 0.04em;
-  box-shadow: none !important;
+  background: var(--accent-fill) !important; color: var(--on-accent) !important; letter-spacing: 0.04em;
+  box-shadow: inset 0 0 0 1px var(--accent-edge) !important;
   transition: transform 0.15s, box-shadow 0.2s, filter 0.2s; font-size: 16px !important;
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
@@ -159,7 +167,7 @@
 .auth-row .text-link { color: #A09E98; }
 .auth-row .text-link:hover { color: #ECEAE4; }
 .auth-panel .auth-note { margin: 0; text-align: center; font-size: 12.5px; line-height: 1.5; }
-.auth-legal { margin: 2px 0 0; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, 0.06); text-align: center; font-size: 12.5px; line-height: 1.6; color: #73716B; }
+.auth-legal { margin: 2px 0 0; padding-top: 18px; border-top: 1px solid rgba(237, 232, 221, 0.06); text-align: center; font-size: 12.5px; line-height: 1.6; color: #73716B; }
 .auth-legal a { color: #ECEAE4; text-decoration: none; font-weight: 600; }
 .auth-legal a:hover { text-decoration: underline; }
 
@@ -212,7 +220,7 @@
   .auth-overlay {
     display: block; position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 40%;
     overflow: hidden; border-radius: 11px 0 0 11px;
-    background: #0A1018;
+    background: #0B0B0A;
     box-shadow: inset -1px 0 0 var(--nm-line-strong);
     transition: transform 0.8s var(--nm-ease), border-radius 0.8s var(--nm-ease), box-shadow 0.8s var(--nm-ease);
   }
@@ -222,7 +230,7 @@
   .auth-panel[data-mode="done"], .auth-panel[data-mode="mfa"] { padding: 40px 36px; border-radius: 12px; }
 
   /* Lichtkante oben in Logo-Farben, wie an den App-Fenstern der Startseite */
-  .auth-overlay::before { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, #B36BFF, #4C8DFF 50%); opacity: .85; }
+  .auth-overlay::before { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, #5FB3A9, #8CCFC6 50%); opacity: .85; }
 
   .auth-overlay-copy {
     position: absolute; inset: 0; z-index: 1; display: grid; align-content: center; justify-items: center; gap: 16px;
@@ -232,7 +240,7 @@
   .auth-panel[data-mode="login"] .auth-overlay-copy[data-for="login"],
   .auth-panel[data-mode="signup"] .auth-overlay-copy[data-for="signup"] { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.4s, visibility 0s; }
   .auth-overlay-copy h2 { margin: 0; font-size: clamp(1.7rem, 2.6vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; }
-  .auth-overlay-copy h2 em { font-style: normal; color: #8FB8FF; }
+  .auth-overlay-copy h2 em { font-style: normal; color: #A6DDD5; }
   .auth-overlay-copy p { margin: 0 0 8px; color: #B9B7B0; font-size: 15px; line-height: 1.55; }
 }
 

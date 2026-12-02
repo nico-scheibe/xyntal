@@ -1,12 +1,15 @@
 
 .profile-layout.wrap { width: calc(100% - 64px); max-width: 1600px; margin-inline: auto; grid-template-columns: 280px minmax(0, 1fr); gap: 40px; align-items: start; }
 .profile-side { position: static; min-width: 0; }
-.profile-greeting { margin-bottom: 28px; }
-.profile-greeting h1 { font-size: clamp(2rem, 3vw, 3.2rem); letter-spacing: -.04em; line-height: 1.1; margin: 20px 0; }
-.profile-greeting p { color: var(--text-2); font-size: 14px; line-height: 1.6; }
+.profile-greeting { margin-bottom: 16px; }
 .profile-main, .profile-main .ptab-panel { align-content: start; align-items: start; min-width: 0; }
-.profile-side .ptabs-side { position: static; top: auto; z-index: auto; display: grid; gap: 6px; padding: 6px; border: 1px solid var(--border); border-radius: 2px; }
-.profile-side .ptabs-side button { justify-content: flex-start; border-radius: 2px; }
+/* Seitenleiste: Reiter in Gruppen. Die Gruppentitel (.ptabs-head) sind nur Beschriftung, keine Tabs. */
+.profile-side .ptabs.ptabs-side { position: static; top: auto; z-index: auto; display: grid; gap: 2px; padding: 8px; margin: 0 0 16px; overflow: visible; border: 1px solid var(--border); border-radius: 2px; }
+.profile-side .ptabs.ptabs-side button { justify-content: flex-start; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 2px; }
+.profile-side .ptabs.ptabs-side button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ptabs-head { padding: 16px 14px 6px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.profile-side .side-actions { margin-top: 0; }
+.profile-main .ptab-panel, #links, #avatar-form, #profile, #birthdate-form, .sec-item { scroll-margin-top: 96px; }
 .profile-avatar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .profile-avatar-controls .hint { flex: 1 1 240px; margin: 0; font-size: 12px; color: var(--text-2); }
 .profile-avatar-controls .form-status { flex-basis: 100%; margin: 0; }
@@ -29,10 +32,7 @@
  #panel-profil .beta-download-card { grid-column: 1; grid-row: 2; }
  #panel-profil .profile-avatar-controls { grid-column: 1; grid-row: 3; }
  #panel-profil #profile { grid-column: 2; grid-row: 1 / span 4; }
-}
-@media (max-width: 899px) {
- .profile-layout.wrap { width: calc(100% - 32px); grid-template-columns: 1fr; gap: 28px; }
- .profile-side .ptabs-side { display: flex; flex-wrap: wrap; }
+ #panel-profil .le { grid-column: 1 / -1; }
 }
 
 .join-body:has(.profile-layout) { padding-top: 32px; }
@@ -63,3 +63,79 @@
 .avatar-item-tile:disabled { opacity: .35; filter: grayscale(1); cursor: not-allowed; }
 .avatar-item-cell small { font-size: 11px; line-height: 1.3; color: var(--text-2); text-align: center; overflow-wrap: anywhere; }
 .profile-avatar-controls .avatar-items .form-status { margin: 0; }
+
+/* ---------- Übersicht (pages/profil.js: renderOverview) ---------- */
+.pov-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.profile-head { display: grid; gap: 24px; margin-bottom: 24px; min-width: 0; }
+.pov-head h1, .profile-title { margin: 0; font-size: clamp(2rem, 3vw, 3.2rem); letter-spacing: -.04em; line-height: 1.1; }
+.profile-head #notice { display: grid; gap: 12px; }
+.profile-head #notice:empty { display: none; }
+.profile-head #notice .notice { margin: 0; max-width: none; }
+.pov-strength { gap: 14px; }
+.pov-strength-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.pov-pct { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pov-bar { height: 8px; border: 1px solid var(--border); border-radius: 2px; background: var(--panel-2); overflow: hidden; }
+.pov-bar i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .4s ease; }
+@media (prefers-reduced-motion: reduce) { .pov-bar i { transition: none; } }
+.pov-strength .hint { margin: 0; color: var(--text-2); font-size: 14px; }
+.pov-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.pov-steps li { border-top: 1px solid var(--border); }
+.pov-steps a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 0; color: var(--text); font-size: 14px; text-decoration: none; }
+.pov-steps a:hover { color: var(--accent); }
+.pov-steps a:focus-visible, .pov-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pov-arrow { color: var(--text-3); flex: none; }
+.pov-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.pov-tile { display: flex; align-items: flex-start; gap: 14px; min-height: 44px; padding: 20px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--panel); color: var(--text); text-decoration: none; transition: border-color .2s; }
+.pov-tile:hover { border-color: var(--border-2); }
+.pov-tile svg { width: 20px; height: 20px; margin-top: 2px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pov-tile-body { display: grid; gap: 6px; min-width: 0; }
+.pov-tile-body > b { font-family: var(--f); font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.pov-tile-body > span { color: var(--text-2); font-size: 14px; line-height: 1.5; }
+.pov-tile-status { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 4px; color: var(--text-2); font-size: 12.5px; }
+.pov-tile-status:empty { display: none; }
+.pov-tile-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); flex: none; }
+.pov-tile-status.is-ok::before { background: var(--green); }
+.pov-tile-status.is-open::before { background: var(--amber); }
+.pov-tile-status b { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+/* ---------- Xyntal-Karte: der eingebettete Editor zeigt die echte Karte und bekommt den Platz ---------- */
+#panel-karte .xcard-box { gap: 12px; }
+#panel-karte .xcard-frame { min-height: 760px; }
+
+/* ---------- Matching: Abschnitte als nummerierte Schritte ---------- */
+.xm-steps { display: grid; gap: 18px; counter-reset: xm-step; }
+.xm-step { counter-increment: xm-step; }
+.xm-step > legend { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.xm-step > legend::before { content: counter(xm-step); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 50%; color: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0; }
+
+/* ---------- Tarif: hervorgehobener Block über Rechnungen und Einladung ---------- */
+.pb-plan-card { border-color: color-mix(in srgb, var(--accent) 38%, var(--border)) !important; }
+.pb-plan-card #pb-plan { display: grid; gap: 12px; }
+.pb-plan-card #pb-plan .hint { margin: 0; }
+.pb-plan-card .pb-plan-line .xm-pill { padding: 6px 14px; font-size: 16px; font-weight: 600; }
+
+/* ---------- Sicherheit: Zeilen (Titel + Stand, rechts die Aktion), Formulare klappen auf ---------- */
+.sec-group { gap: 0; }
+.sec-group > h2 { margin-bottom: 18px; }
+.sec-item { display: grid; gap: 12px; min-width: 0; padding: 18px 0; border-top: 1px solid var(--border); }
+.sec-item:last-child { padding-bottom: 0; }
+.sec-item h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+.sec-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.sec-line-main { display: grid; gap: 4px; flex: 1 1 260px; min-width: 0; }
+.sec-line > .btn, .sec-line > .btn-row { flex: 0 0 auto; }
+.sec-item .hint, .sec-danger .hint { margin: 0; color: var(--text-2); font-size: 13.5px; }
+.sec-item .sec-current, .sec-item .sec-state { font-size: 14px; }
+.sec-fold { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--panel-2); }
+.sec-item .form-status:empty, .sec-danger .form-status:empty { display: none; }
+.sec-danger { margin-top: 24px; }
+
+/* ---------- Schmal (< 900px): eine Spalte, Reiter zweispaltig, Touch-Ziele mind. 44px ---------- */
+@media (max-width: 899px) {
+ .profile-layout.wrap { width: calc(100% - 32px); grid-template-columns: 1fr; gap: 24px; }
+ .profile-side .ptabs.ptabs-side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px; }
+ .profile-side .ptabs.ptabs-side button { width: 100%; padding: 8px 10px; line-height: 1.25; white-space: normal; text-align: left; }
+ .ptabs-head { display: none; }
+ .pov-tiles { grid-template-columns: 1fr; }
+ .profile-layout .btn, .profile-layout .xm-chip, .profile-layout .xm-tags .xm-suggest .xm-chip, .profile-layout .le-add { min-height: 44px; }
+ #panel-karte .xcard-frame { min-height: 640px; }
+}

@@ -104,6 +104,8 @@
     renderAllTags();
     renderChoices();
     syncDetect();
+    // Die Übersicht im Profil (profil.js) zeigt daraus Profilstärke und Matching-Stand
+    document.dispatchEvent(new CustomEvent("xyntal:matching-profile", { detail: { profile: p } }));
   }
 
   // ---------- Tag-Felder (Chips + eigene Einträge) ----------
@@ -229,7 +231,7 @@
     if (!st) {
       box.innerHTML = `
         <h3>${esc(t("Arbeitsstil-Test"))}</h3>
-        <p>${esc(t("28 kurze Fragen, etwa 8 Minuten: Wähle in jedem Block, was am meisten und was am wenigsten nach dir klingt. Das Ergebnis fließt in deine Passung ein und ist dasselbe wie in der App."))}</p>
+        <p>${esc(t("28 kurze Blöcke, etwa 8 Minuten: In jedem Block bringst du vier Aussagen in eine Reihenfolge – von „passt am besten zu mir“ bis „passt kaum“. Das Ergebnis fließt in deine Passung ein und ist dasselbe wie in der App."))}</p>
         <div class="xm-row"><a class="btn btn-small" href="arbeitsstil">${esc(t("Test starten"))}</a></div>`;
       return;
     }

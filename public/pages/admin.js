@@ -38,10 +38,15 @@ async function load() {
   try {
     const [members, verifiedProfiles, signups, newsletter] = await Promise.all([
       sb.rpc("admin_members").then(unwrap),
+      // Verifiziert, Beta und Sperrstatus aller Mitglieder: admin_member_flags() (nur für Admins). Direkt aus der
+      // Tabelle liest auch ein Admin is_beta_tester, banned und banned_until nicht mehr
+      // (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql).
+      // Nur solange die Funktion in der Datenbank fehlt (rpcMissing, app.js), gilt der bisherige Weg:
       // Sperrstatus nur, wenn die Migration 20261103180000_website_ban.sql schon in Supabase läuft;
       // sonst ohne die Spalten laden, damit Bewerbungen, Karten und Mitglieder trotzdem erscheinen.
-      sb.from("profiles").select("id,is_verified,is_beta_tester,banned,banned_until").then(unwrap)
-        .catch(() => sb.from("profiles").select("id,is_verified,is_beta_tester").then(unwrap)),
+      sb.rpc("admin_member_flags").then((res) => (!rpcMissing(res) ? unwrap(res)
+        : sb.from("profiles").select("id,is_verified,is_beta_tester,banned,banned_until").then(unwrap)
+          .catch(() => sb.from("profiles").select("id,is_verified,is_beta_tester").then(unwrap)))),
       sb.from("event_signups").select("*").order("created_at", { ascending: false }).then(unwrap),
       sb.from("newsletter").select("*").order("created_at", { ascending: false }).then(unwrap),
     ]);
@@ -53,6 +58,10 @@ async function load() {
       sb.from("waitlist_referrers").select("*").then(unwrap),
       sb.from("waitlist_referrals").select("*").order("created_at", { ascending: false }).then(unwrap),
     ]).then(([referrers, referrals]) => ({ referrers, referrals })).catch((err) => ({ error: err.message }));
+    // Mitgliederliste: welche Konten get_member_cards() wirklich liefert. Schlägt der Aufruf fehl,
+    // bleibt listedIds null – dann zeigt der Karten-Reiter keinen Status und sonst ändert sich nichts.
+    const listedIds = await sb.rpc("get_member_cards").then(unwrap)
+      .then((rows) => (window.XyntalAdminCardList ? window.XyntalAdminCardList.listedIdsFrom(rows) : null)).catch(() => null);
     const verifiedById = new Map(verifiedProfiles.map((profile) => [profile.id, profile.is_verified === true]));
     const betaTesterById = new Map(verifiedProfiles.map((profile) => [profile.id, profile.is_beta_tester === true]));
     const banById = new Map(verifiedProfiles.map((profile) => [profile.id, profile]));
@@ -64,7 +73,9 @@ async function load() {
       member.banned_until = ban.banned_until || null;
       member.banned = ban.banned === true && (!member.banned_until || new Date(member.banned_until) > new Date());
     });
-    data = { members, signups, newsletter, beta, cards, invites };
+    const team = await sb.from("xchange_team_applications").select("*").order("created_at", { ascending: false }).limit(TEAM_LIMIT)
+      .then(unwrap).catch((err) => ({ error: err.message }));
+    data = { members, signups, newsletter, beta, cards, invites, listedIds, team };
     lastData = data;
   } catch (err) {
     document.querySelector('[data-panel="cards"]').innerHTML = `<p class="empty">${esc(err.message)}</p>`;
@@ -79,6 +90,7 @@ async function load() {
   document.getElementById("c-signups").textContent = `(${data.signups.length})`;
   document.getElementById("c-newsletter").textContent = `(${data.newsletter.length})`;
   renderCards(data.cards);
+  renderTeam(data.team);
 
   document.querySelector('[data-panel="signups"]').innerHTML = `
     <p class="hint">Archiv der früheren Anmeldung ohne festen Termin. Neue Zusagen stehen beim jeweiligen Treffen.</p><p><a class="text-link" href="#" data-csv="signups">Als CSV herunterladen</a></p>
@@ -97,7 +109,7 @@ async function load() {
       </tbody></table></div></details>` : `<p class="empty">Keine früheren lokalen Einträge.</p>`}`;
 
 
-  ['cards','signups','newsletter'].forEach(enhanceTablePanel);
+  ['cards','signups','newsletter','xteam'].forEach(enhanceTablePanel);
   siteReadyResolve({ admin: true });
   siteChanged();
   refreshConfirmedCount();
@@ -142,6 +154,15 @@ adminView.addEventListener('input',e=>{if(e.target.matches('[data-panel-search]'
 // Karten der Mitglieder – zum Ansehen und Vorstellen. Einen Bearbeitungs-Stand gibt es nicht mehr:
 // wer neu dazukommt, zeigt „Aufgaben & Überblick“ als Info. Wunsch-Links gehen auch unter „Nutzer“.
 let cardFilter = "";
+// Filter „Nicht in der Mitgliederliste“: eigener Wert, den es als Bereich nicht gibt
+const CARD_UNLISTED = "::nicht-in-mitgliederliste::";
+// Status je Karte aus admin-card-list.js; null, solange die Mitgliederliste nicht geladen werden konnte
+function cardListInfo() {
+  const api = window.XyntalAdminCardList, ids = lastData && lastData.listedIds;
+  if (!api || !ids) return null;
+  const memberById = new Map(((lastData && lastData.members) || []).map((m) => [m.id, m]));
+  return (card) => { const code = api.cardListReason(card, ids, memberById); return { listed: code === null, code, label: api.reasonLabel(code) }; };
+}
 const cardSel = new Set();
 const HANDLE_RE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
 const mailto = (to, subject, body, bcc) => `mailto:${to.map(encodeURIComponent).join(",")}?${new URLSearchParams({ ...(bcc ? { bcc: bcc.join(",") } : {}), subject, body }).toString().replace(/\+/g, "%20")}`;
@@ -185,7 +206,10 @@ function renderCardsList(cards) {
   for (const id of [...cardSel]) if (!cards.some((c) => String(c.id) === id)) cardSel.delete(id);
   document.getElementById("c-cards").textContent = cards.length ? String(cards.length) : "";
   const roles = [...new Set(cards.map((c) => c.role))];
-  const shown = cards.filter((c) => !cardFilter || c.role === cardFilter || c.looking === cardFilter);
+  const listInfo = cardListInfo();
+  if (!listInfo && cardFilter === CARD_UNLISTED) cardFilter = "";
+  const unlisted = listInfo ? cards.filter((c) => !listInfo(c).listed) : [];
+  const shown = cardFilter === CARD_UNLISTED ? unlisted : cards.filter((c) => !cardFilter || c.role === cardFilter || c.looking === cardFilter);
   const count = (k) => cards.filter((c) => c.role === k).length;
   panel.innerHTML = `
     <div class="panel-heading"><div><p class="admin-kicker">LEUTE ZUSAMMENBRINGEN</p><h2>Karten</h2>
@@ -195,6 +219,7 @@ function renderCardsList(cards) {
         ${roles.map((r) => `<button data-cfilter="${esc(r)}" aria-pressed="${cardFilter === r}">${esc(r)} (${count(r)})</button>`).join("")}
         <button data-cfilter="ein Team für meine Idee" aria-pressed="${cardFilter === "ein Team für meine Idee"}">Haben eine Idee</button>
         <button data-cfilter="ein Projekt zum Mitbauen" aria-pressed="${cardFilter === "ein Projekt zum Mitbauen"}">Wollen mitbauen</button>
+        ${listInfo ? `<button data-cfilter="${esc(CARD_UNLISTED)}" aria-pressed="${cardFilter === CARD_UNLISTED}">Nicht in der Mitgliederliste (${unlisted.length})</button>` : ""}
       </div>
       <div class="bulk-bar" data-bulk-bar>
         <span data-bulk-count>${cardSel.size} ausgewählt</span>
@@ -209,10 +234,13 @@ function renderCardsList(cards) {
       <thead><tr><th><input type="checkbox" data-sel-all aria-label="Alle sichtbaren auswählen"></th><th>Person</th><th>Skills & Satz</th><th>Sucht</th><th>Notiz</th><th>Aktionen</th></tr></thead>
       <tbody>${shown.map((c) => {
         const sug = suggestionsFor(c, cards);
+        const li = listInfo ? listInfo(c) : null;
+        const listLine = !li ? "" : li.listed ? `<small>In der Mitgliederliste</small><br>`
+          : `<span class="xa-pill xa-pill-warn">Nicht in der Mitgliederliste</span> <small>${esc(li.label)}</small><br>`;
         return `
         <tr data-card-row="${c.id}">
           <td><input type="checkbox" data-sel="${c.id}" ${cardSel.has(String(c.id)) ? "checked" : ""} aria-label="${esc(c.name)} auswählen"></td>
-          <td><b>${esc(c.name)}</b>${c.handle ? ` <small>· <a class="text-link" href="/${esc(c.handle)}" target="_blank" rel="noopener">xyntal.com/${esc(c.handle)}</a>${c.is_public ? " · öffentlich" : ""}</small>` : ""}<br><small>${esc(c.role)}${c.level ? ` · ${esc(c.level)}` : ""} · ${c.hours} Std./Woche</small><br>${c.city || c.mode ? `<small>${esc([c.city, c.mode].filter(Boolean).join(" · "))}</small><br>` : ""}${/^https?:\/\//.test(c.link || "") ? `<small><a class="text-link" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a></small><br>` : ""}<small><a class="text-link" href="mailto:${esc(c.email)}">${esc(c.email)}</a></small><br><small>${fmt(c.created_at)}${c.lang === "en" ? " · EN" : ""}</small></td>
+          <td><b>${esc(c.name)}</b>${c.handle ? ` <small>· <a class="text-link" href="/${esc(c.handle)}" target="_blank" rel="noopener">xyntal.com/${esc(c.handle)}</a>${c.is_public ? " · öffentlich" : ""}</small>` : ""}<br>${listLine}<small>${esc(c.role)}${c.level ? ` · ${esc(c.level)}` : ""} · ${c.hours} Std./Woche</small><br>${c.city || c.mode ? `<small>${esc([c.city, c.mode].filter(Boolean).join(" · "))}</small><br>` : ""}${/^https?:\/\//.test(c.link || "") ? `<small><a class="text-link" href="${esc(c.link)}" target="_blank" rel="noopener noreferrer nofollow">${esc(c.link.replace(/^https?:\/\/(www\.)?/, "").slice(0, 40))}</a></small><br>` : ""}<small><a class="text-link" href="mailto:${esc(c.email)}">${esc(c.email)}</a></small><br><small>${fmt(c.created_at)}${c.lang === "en" ? " · EN" : ""}</small></td>
           <td>${(c.skills || []).map((x) => `<span class="skill-tag">${esc(x)}</span>`).join(" ")}${c.pitch ? `<p class="beta-why-text">${esc(c.pitch)}</p>` : ""}</td>
           <td><small>${esc(c.looking)}</small></td>
           <td><textarea class="card-note" data-note="${c.id}" rows="2" maxlength="500" placeholder="Notiz, z. B. passt zu …">${esc(c.note || "")}</textarea></td>
@@ -447,6 +475,125 @@ async function setBetaStatus(id, status, { mail = true } = {}) {
   return text;
 }
 
+// Bewerbungen fürs Xchange-Team (/xchange#bewerbung, Tabelle xchange_team_applications,
+// supabase/migrations/20261202130000_xchange_team_bewerbungen.sql): ansehen, Status setzen, löschen.
+// Alles, was Bewerber:innen geschrieben haben, kommt nur über textContent in die Seite (kein innerHTML),
+// Links sind nur mit http(s) anklickbar.
+const TEAM_ROLES = { creator: "Content Creator", mod_de: "Moderation Deutsch", mod_en: "Moderation Englisch", design: "Design" };
+const TEAM_STATUS = { neu: "Neu", angenommen: "Angenommen", abgelehnt: "Abgelehnt" };
+const TEAM_HOURS = { "1-2": "1–2 Std./Woche", "3-5": "3–5 Std./Woche", "6+": "6 oder mehr Std./Woche" };
+const teamEl = (tag, props, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) { if (k === "dataset") Object.assign(node.dataset, v); else if (k in node && k !== "role") node[k] = v; else node.setAttribute(k, v); }
+  node.append(...kids.filter((kid) => kid !== null && kid !== undefined && kid !== ""));
+  return node;
+};
+// Höchstens so viele (die neuesten) lädt die Liste; darüber steht ein Hinweis
+const TEAM_LIMIT = 500;
+// Anklickbar nur http(s), nach dem Schema genau zwei Schrägstriche (Browser überspringen weitere / und \) und ohne
+// „name@“ vor dem Host (https://xyntal.com@evil.example führt nach evil.example; auch \ beendet den Host).
+// Rückgabe ist die Adresse, wie der Browser sie versteht (normalisiert, Punycode) – sie ist auch der Linktext,
+// damit im Admin steht, wohin der Klick wirklich führt. "" = nicht anklickbar.
+const teamSafeLink = (link) => {
+  const raw = String(link || "");
+  if (!/^https?:\/\/[^\/\\][^\s<>"']*$/i.test(raw) || /^https?:\/\/[^\/\\?#]*@/i.test(raw)) return "";
+  try {
+    const url = new URL(raw);
+    return /^https?:$/.test(url.protocol) && !url.username && !url.password && url.hostname ? url.href : "";
+  } catch { return ""; }
+};
+function renderTeam(team) {
+  const panel = document.querySelector('[data-panel="xteam"]');
+  const counter = document.getElementById("c-xteam");
+  if (!panel) return;
+  const head = teamEl("div", { className: "panel-heading" }, teamEl("div", null,
+    teamEl("p", { className: "admin-kicker" }, "XCHANGE"), teamEl("h2", null, "Bewerbungen fürs Xchange-Team"),
+    teamEl("p", { className: "hint" }, "Aus dem Formular auf /xchange: Content Creator, Moderation und Design. Laut Datenschutzerklärung spätestens 6 Monate nach Abschluss des Verfahrens löschen.")));
+  if (!team || team.error) {
+    if (counter) counter.textContent = "";
+    const missing = /could not find|does not exist|schema cache/i.test((team && team.error) || "");
+    panel.replaceChildren(head, missing
+      ? teamEl("div", { className: "notice" }, "Die Tabelle für Team-Bewerbungen fehlt noch. Führe ", teamEl("code", null, "supabase/migrations/20261202130000_xchange_team_bewerbungen.sql"), " einmal im Supabase SQL Editor aus.")
+      : teamEl("p", { className: "empty" }, (team && team.error) || "Bewerbungen konnten nicht geladen werden."));
+    return;
+  }
+  const open = team.filter((a) => a.status === "neu").length;
+  if (counter) counter.textContent = `(${open})`;
+  if (!team.length) { panel.replaceChildren(head, teamEl("p", { className: "empty" }, "Noch keine Bewerbungen.")); return; }
+  const small = (...kids) => teamEl("small", null, ...kids);
+  const answer = (title, text) => {
+    if (!text) return null;
+    const p = teamEl("p", null, text);
+    p.style.whiteSpace = "pre-wrap"; p.style.overflowWrap = "anywhere"; p.style.margin = "2px 0 10px";
+    return teamEl("div", null, small(title), p);
+  };
+  const rows = team.map((a) => {
+    const link = teamSafeLink(a.link);
+    const person = teamEl("td", null,
+      teamEl("b", null, a.name), teamEl("br"),
+      small(teamEl("a", { className: "text-link", href: `mailto:${encodeURIComponent(a.email)}` }, a.email)), teamEl("br"),
+      small("E-Mail nicht bestätigt – beim ersten Kontakt nachfragen"), teamEl("br"),
+      small(`Discord: ${a.discord}`), teamEl("br"),
+      small(`${fmt(a.created_at)}${a.lang === "en" ? " · EN" : ""}`));
+    const about = teamEl("td", null,
+      teamEl("span", { className: "xa-pill xa-pill-accent" }, TEAM_ROLES[a.role] || a.role), teamEl("br"),
+      small(`Alter ${a.age_group} · ${TEAM_HOURS[a.hours] || a.hours}`), teamEl("br"),
+      link ? small(teamEl("a", { className: "text-link", href: link, target: "_blank", rel: "noopener noreferrer nofollow" }, link.slice(0, 90)))
+        : a.link ? small(a.link) : null);
+    const answers = teamEl("td", null, answer("Motivation", a.motivation), answer("Antwort auf die Rollenfrage", a.role_answer), answer("Erfahrung", a.experience));
+    const select = teamEl("select", { dataset: { teamStatus: String(a.id) }, "aria-label": `Status der Bewerbung von ${a.name}` },
+      ...Object.entries(TEAM_STATUS).map(([value, label]) => teamEl("option", { value, selected: a.status === value }, label)));
+    const pill = teamEl("span", { className: `status-pill xa-pill ${a.status === "angenommen" ? "xa-pill-ok" : a.status === "abgelehnt" ? "xa-pill-danger" : "xa-pill-warn"}` }, TEAM_STATUS[a.status] || a.status);
+    const actions = teamEl("td", null, pill, teamEl("div", { className: "row-actions" }, select,
+      teamEl("button", { type: "button", className: "admin-danger", dataset: { teamDelete: String(a.id) } }, "Löschen")));
+    return teamEl("tr", null, person, about, answers, actions);
+  });
+  panel.replaceChildren(head,
+    ...(team.length >= TEAM_LIMIT ? [teamEl("div", { className: "notice" }, `Es werden nur die neuesten ${TEAM_LIMIT} Bewerbungen angezeigt. Ältere erscheinen, sobald du erledigte löschst.`)] : []),
+    teamEl("p", { className: "admin-message", role: "status", "aria-live": "polite", dataset: { teamMessage: "" } }),
+    teamEl("div", { className: "table-wrap" }, teamEl("table", null,
+      teamEl("thead", null, teamEl("tr", null, ...["Person", "Rolle", "Antworten", "Status"].map((t) => teamEl("th", null, t)))),
+      teamEl("tbody", null, ...rows))));
+}
+function rerenderTeam(msg) {
+  renderTeam(lastData.team); enhanceTablePanel("xteam");
+  const m = document.querySelector("[data-team-message]"); if (m) m.textContent = msg || "";
+}
+{
+  const teamPanel = document.querySelector('[data-panel="xteam"]');
+  const teamMsg = (text) => { const m = document.querySelector("[data-team-message]"); if (m) m.textContent = text; };
+  teamPanel?.addEventListener("change", async (e) => {
+    const sel = e.target.closest("[data-team-status]");
+    if (!sel || !lastData || !Array.isArray(lastData.team)) return;
+    const row = lastData.team.find((a) => String(a.id) === sel.dataset.teamStatus);
+    if (!row || !(sel.value in TEAM_STATUS)) return;
+    sel.disabled = true;
+    try {
+      const changed = unwrap(await sb.from("xchange_team_applications").update({ status: sel.value }).eq("id", row.id).select("id,status"));
+      if (!changed.length) throw Error("Bewerbung nicht mehr vorhanden oder keine Berechtigung.");
+      row.status = changed[0].status;
+      rerenderTeam(`${row.name}: ${TEAM_STATUS[row.status]}. Eine E-Mail geht dabei nicht raus.`);
+    } catch (err) { sel.value = row.status; sel.disabled = false; teamMsg(`Nicht gespeichert: ${err.message}`); }
+  });
+  teamPanel?.addEventListener("click", async (e) => {
+    const del = e.target.closest("[data-team-delete]");
+    if (!del || !lastData || !Array.isArray(lastData.team)) return;
+    // Bestätigung verfällt nach 5 Sekunden wieder (wie „Konto löschen“ im Profil)
+    if (!del.dataset.armed) {
+      del.dataset.armed = "1"; del.textContent = "Sicher? Nochmal klicken";
+      setTimeout(() => { if (del.isConnected && !del.disabled) { delete del.dataset.armed; del.textContent = "Löschen"; } }, 5000);
+      return;
+    }
+    del.disabled = true;
+    try {
+      const gone = unwrap(await sb.from("xchange_team_applications").delete().eq("id", del.dataset.teamDelete).select("id"));
+      if (!gone.length) throw Error("Bewerbung nicht mehr vorhanden oder keine Berechtigung.");
+      lastData.team = lastData.team.filter((a) => String(a.id) !== del.dataset.teamDelete);
+      rerenderTeam("Bewerbung gelöscht.");
+    } catch (err) { del.disabled = false; teamMsg(`Nicht gelöscht: ${err.message}`); }
+  });
+}
+
 // Navigation wie in der App: links eine Liste in 4 Gruppen (data-group), jede Seite direkt anklickbar.
 // Seiten ohne Recht blendet admin-platform.js/load() per hidden aus; eine Gruppe ohne sichtbare Seite verschwindet samt Überschrift.
 const allTabs = [...document.querySelectorAll("[data-tab]")];
@@ -492,8 +639,11 @@ adminView.addEventListener("click", (e) => {
   if (!link || !lastData) return;
   e.preventDefault();
   if (link.dataset.csv === "cards") {
-    downloadCsv("xyntal-karten.csv", ["Name", "Wunsch-Link", "Öffentlich", "E-Mail", "Bereich", "Erfahrung", "Skills", "Std./Woche", "Stadt", "Arbeitsweise", "Sucht", "Satz", "Link", "Notiz", "Sprache", "Eingegangen"],
-      lastData.cards.map((c) => [c.name, c.handle ? `xyntal.com/${c.handle}` : "", c.is_public ? "ja" : "nein", c.email, c.role, c.level || "", (c.skills || []).join(", "), c.hours, c.city || "", c.mode || "", c.looking, c.pitch, c.link || "", c.note, c.lang, fmt(c.created_at)]));
+    // Ohne geladene Mitgliederliste bleiben beide Spalten leer statt ein falsches „nein“ zu behaupten
+    const listInfo = cardListInfo();
+    const listCols = (c) => { if (!listInfo) return ["", ""]; const li = listInfo(c); return [li.listed ? "ja" : "nein", li.label]; };
+    downloadCsv("xyntal-karten.csv", ["Name", "Wunsch-Link", "Öffentlich", "In Mitgliederliste", "Grund", "E-Mail", "Bereich", "Erfahrung", "Skills", "Std./Woche", "Stadt", "Arbeitsweise", "Sucht", "Satz", "Link", "Notiz", "Sprache", "Eingegangen"],
+      lastData.cards.map((c) => [c.name, c.handle ? `xyntal.com/${c.handle}` : "", c.is_public ? "ja" : "nein", ...listCols(c), c.email, c.role, c.level || "", (c.skills || []).join(", "), c.hours, c.city || "", c.mode || "", c.looking, c.pitch, c.link || "", c.note, c.lang, fmt(c.created_at)]));
   } else if (link.dataset.csv === "signups") {
     downloadCsv("xyntal-anmeldungen.csv", ["Name", "E-Mail", "Projekt", "Angemeldet"],
       lastData.signups.map((s) => [s.name, s.email, s.project, fmt(s.created_at)]));

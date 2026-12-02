@@ -24,6 +24,8 @@
       "Marketing": ["TikTok", "Content", "SEO", "Ads"],
       "Daten & KI": ["Python", "LLMs", "SQL", "Machine Learning"],
     };
+    // Vorschläge der gewählten Rolle als [deutscher Ursprungswert, Anzeige in der Seitensprache]
+    const suggested = () => (SUGGEST[data.role] || []).map((de) => [de, t(de)]);
     const THEMES = {
       aurora: ["#B95CFF", "#FF5FD2", "#5B8CFF", "#3FD8FF"],
       sunset: ["#FFB547", "#FF6A5C", "#FF3D8B", "#B95CFF"],
@@ -120,12 +122,16 @@
       data.skills.forEach((s, k) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "bf-chip"; b.dataset.k = k;
-        b.innerHTML = `${esc(s)}<span aria-hidden="true">×</span><span class="sr-only"> entfernen</span>`;
+        // Skill-Name ist Nutzertext und wird nie übersetzt; „entfernen“ für Screenreader schon.
+        b.innerHTML = `<span data-no-i18n>${esc(s)}</span><span aria-hidden="true">×</span><span class="sr-only"> entfernen</span>`;
         el.skills.insertBefore(b, el.skill);
       });
       el.skill.hidden = data.skills.length >= 4;
-      const opts = (SUGGEST[data.role] || []).filter((s) => !data.skills.includes(s)).slice(0, 4);
-      el.suggest.innerHTML = data.skills.length >= 4 ? "" : opts.map((s) => `<button type="button" data-add="${esc(s)}">+ ${esc(s)}</button>`).join("");
+      // Vorschläge in der Seitensprache: Angezeigt wird der übersetzte Wert, und genau der wird gespeichert
+      // (wie ein selbst eingetippter Skill). Schon vorhanden = angezeigter oder deutscher Ursprungswert, ohne Groß-/Kleinschreibung.
+      const have = new Set(data.skills.map((s) => s.toLowerCase()));
+      const opts = suggested().filter(([de, shown]) => !have.has(shown.toLowerCase()) && !have.has(de.toLowerCase())).slice(0, 4);
+      el.suggest.innerHTML = data.skills.length >= 4 ? "" : opts.map(([, s]) => `<button type="button" data-no-i18n data-add="${esc(s)}">+ ${esc(s)}</button>`).join("");
     }
 
     function renderPhoto() {
@@ -254,7 +260,8 @@
       el.mcLevel.textContent = el.mcLevel2.textContent = t(data.level);
       el.mcDots.forEach((d, k) => d.classList.toggle("on", k <= LEVELS.indexOf(data.level)));
       el.mcPlace.textContent = placeText();
-      const skills = data.skills.length ? data.skills : (SUGGEST[data.role] || []).slice(0, 3);
+      // Gespeicherte Skills bleiben, wie sie sind; nur die Platzhalter folgen der Seitensprache.
+      const skills = data.skills.length ? data.skills : suggested().slice(0, 3).map(([, s]) => s);
       el.mcSkills.innerHTML = skills.map((s) => `<li>${esc(s)}</li>`).join("");
       el.mcSkills.classList.toggle("is-ghost", !data.skills.length);
       el.mcHours.textContent = `${data.hours} Std./Woche`;
@@ -532,7 +539,7 @@
           g.textAlign = align; g.textBaseline = "alphabetic"; cy += 60;
         },
         skills() {
-          const list = data.skills.length ? data.skills : (SUGGEST[data.role] || []).slice(0, 3);
+          const list = data.skills.length ? data.skills : suggested().slice(0, 3).map(([, s]) => s);
           g.font = `500 30px ${FONT}`;
           const rows = [[]]; let rw = 0;
           for (const s of list) { const sw = g.measureText(s).width + 50; if (rw + sw > CW - pad * 2 && rows.at(-1).length) { rows.push([]); rw = 0; } rows.at(-1).push([s, sw]); rw += sw + 12; }
@@ -681,6 +688,6 @@
     form.addEventListener("change", showShare);
     renderBannerChoices(); fillForm();
     renderChips(); renderPhoto(); renderOrder(); render(); showShare();
-    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderPhoto(); renderOrder(); render(); });
+    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderChips(); renderPhoto(); renderOrder(); render(); });
   })();
 })();

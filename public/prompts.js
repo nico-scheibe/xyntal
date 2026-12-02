@@ -28,7 +28,7 @@
       .xp-x { position: absolute; top: 10px; right: 10px; border: 0; background: none; color: var(--text-2, #aaa); font-size: 20px; cursor: pointer; line-height: 1; }
       .xp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
       .xp-chip { border: 1px solid var(--border, #333); background: none; color: inherit; border-radius: 999px; padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; }
-      .xp-chip[aria-pressed="true"] { border-color: var(--accent, #7c5cff); background: color-mix(in srgb, var(--accent, #7c5cff) 18%, transparent); }
+      .xp-chip[aria-pressed="true"] { border-color: var(--accent, #8CCFC6); background: color-mix(in srgb, var(--accent, #8CCFC6) 18%, transparent); }
       .xp-faces { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
       .xp-faces .xp-chip { font-size: 20px; padding: 6px 0; border-radius: 8px; }
       .xp input, .xp textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border, #333); border-radius: 6px;

@@ -18,7 +18,7 @@
 }
 .my-card[data-fx="strong"]::after {
   background:
-    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(255, 255, 255, .13) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
+    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(237, 232, 221, .13) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
     radial-gradient(300px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 46%, transparent), transparent 72%);
 }
 .my-card[data-fx].fx-on::after { opacity: 1; }
@@ -34,7 +34,7 @@
 }
 .my-card[data-surface="light"][data-fx="strong"]::after {
   background:
-    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(255, 255, 255, .45) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
+    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(237, 232, 221, .45) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
     radial-gradient(300px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 22%, transparent), transparent 72%);
 }
 

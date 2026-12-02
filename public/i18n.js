@@ -4,6 +4,9 @@
 // Die Wahl wird im Browser gemerkt (localStorage „xyntal-lang“).
 // Seiten ohne Wörterbuch (ohne i18n-en.js) übersetzen nicht selbst und bleiben deutsch:
 // Dort führt „EN“ zur englischen Adresse aus <link rel="alternate" hreflang="en">, die der Server übersetzt.
+// Eigener Schlüssel: Braucht derselbe deutsche Text je nach Stelle eine andere englische Fassung
+// („Meine“ = „Mine“ als Filter, aber „My“ vor einem Hauptwort), bekommt das Element data-i18n-key="…".
+// Seine direkten Textknoten werden dann unter diesem Schlüssel statt unter ihrem Text nachgeschlagen.
 (() => {
   const KEY = "xyntal-lang";
   const ATTRS = ["placeholder", "aria-label", "title", "alt"];
@@ -33,10 +36,11 @@
 
   const norm = (s) => s.replace(/\s+/g, " ").trim();
 
-  function translate(de) {
+  function translate(de, ownKey) {
     const key = norm(de);
     if (!key) return de;
-    let en = DICT[key];
+    let en = ownKey ? DICT[ownKey] : undefined;
+    if (en === undefined) en = DICT[key];
     if (en === undefined) {
       for (const [re, rep] of PATTERNS) {
         const m = key.match(re);
@@ -49,12 +53,15 @@
     return lead + en + trail;
   }
 
+  // Eigener Schlüssel eines Textknotens: data-i18n-key am direkten Elternelement (sonst null).
+  const ownKey = (node) => node.parentElement?.getAttribute("data-i18n-key") || null;
+
   const blocked = (el) => !el || el.closest?.("[data-no-i18n], [contenteditable='true']");
 
   function applyText(node) {
     if (!origText.has(node)) { origText.set(node, node.data); tracked.add(node); }
     const de = origText.get(node);
-    const want = lang === "en" ? translate(de) : de;
+    const want = lang === "en" ? translate(de, ownKey(node)) : de;
     if (node.data !== want) node.data = want;
   }
   function applyImg(el) {
@@ -116,7 +123,7 @@
   function textFor(node, fallback) {
     const de = origText.get(node);
     if (de === undefined) return fallback;
-    return lang === "en" ? translate(de) : de;
+    return lang === "en" ? translate(de, ownKey(node)) : de;
   }
 
   /* ---------- Umschalter in der Kopfzeile, zwischen Suche und Bewerben ----------
