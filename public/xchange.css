@@ -254,6 +254,79 @@ a:hover { text-decoration-color: var(--t-1); }
   .xc-flow__n { grid-row: 1 / span 3; margin-bottom: 0; }
 }
 
+/* ---------- Hinweiskasten (Warum Pflicht) ---------- */
+.xc-hint { display: grid; gap: 12px; padding: clamp(20px, 2.6vw, 32px); background: rgba(var(--t-rgb), .045); box-shadow: inset 0 2px 0 0 var(--bl); }
+.xc-hint h3 { font: 700 clamp(1.25rem, 1.7vw, 1.6rem)/1.08 var(--f-display); font-stretch: 78%; letter-spacing: -.005em; }
+.xc-hint p { color: var(--t-2); font-size: .97rem; line-height: 1.55; max-width: 76ch; }
+.xc-steps__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.xc-steps__btns .xc-btn { margin-top: 0; }
+
+/* ---------- Team: drei Rollen an einer Linie (Optik der Stufen), darunter das Bewerbungsformular ---------- */
+.xc-jobs { display: grid; border-top: 1px solid var(--line-2); }
+.xc-job { display: grid; align-content: start; gap: 14px; padding: 26px 0 34px; border-bottom: 1px solid var(--line); min-width: 0; }
+@media (min-width: 1000px) {
+  .xc-jobs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .xc-job { padding-inline: clamp(16px, 1.8vw, 28px); border-left: 1px solid var(--line); }
+  .xc-job:first-child { padding-left: 0; border-left: 0; }
+}
+.xc-job header { display: grid; align-content: start; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.xc-job h3 { font: 800 clamp(1.7rem, 2.4vw, 2.3rem)/1 var(--f-display); font-stretch: 66%; letter-spacing: -.005em; overflow-wrap: anywhere; }
+.xc-job__about, .xc-job__time { font-size: .94rem; line-height: 1.45; color: var(--t-2); }
+.xc-job h4 { margin: 8px 0 0; font: 400 .66rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.xc-job ul { display: grid; align-content: start; gap: 10px; font-size: .94rem; line-height: 1.45; }
+.xc-job li { position: relative; padding-left: 24px; color: var(--t-2); }
+.xc-job li::before { content: ""; position: absolute; left: 2px; top: .42em; width: 11px; height: 6px; border-left: 1.5px solid var(--t-3); border-bottom: 1.5px solid var(--t-3); transform: rotate(-45deg); }
+.xc-job__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.xc-team__notes { display: grid; gap: 14px; justify-items: start; }
+.xc-team__notes .xc-note { max-width: 76ch; }
+.xc-note b { color: var(--t-1); font-weight: 600; }
+.xc-team__notes .xc-cta { margin-top: 8px; }
+
+.xc-apply { display: grid; gap: clamp(24px, 3vw, 40px) var(--gap); padding-top: clamp(28px, 3.6vw, 48px); border-top: 1px solid var(--line-2); scroll-margin-top: 88px; }
+@media (min-width: 900px) {
+  .xc-apply { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
+  .xc-apply__head { position: sticky; top: 108px; }
+  .xc-apply > .xc-form, .xc-apply > .xc-done { grid-column: 2; }
+}
+.xc-apply__head { display: grid; gap: 12px; }
+.xc-apply__head h3 { font: 800 clamp(1.8rem, 2.8vw, 2.7rem)/.98 var(--f-display); font-stretch: 64%; letter-spacing: -.01em; text-wrap: balance; }
+.xc-apply__head p { color: var(--t-2); font-size: .97rem; line-height: 1.5; max-width: 40ch; }
+.xc-form { display: grid; gap: 22px; max-width: 720px; min-width: 0; }
+.xc-form__role { display: grid; gap: 22px; }
+.xc-field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.xc-field label, .xc-field legend { padding: 0; font-weight: 600; font-size: .97rem; line-height: 1.35; color: var(--t-1); }
+.xc-field legend { margin-bottom: 8px; }
+.xc-opt { margin-left: 6px; font: 400 .66rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); white-space: nowrap; }
+.xc-field input[type="text"], .xc-field input[type="email"], .xc-field input[type="url"], .xc-field select, .xc-field textarea {
+  width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 10px;
+  background: var(--g-3); color: var(--t-1); font: 400 1rem/1.45 var(--f-text);
+}
+.xc-field textarea { resize: vertical; min-height: 132px; }
+.xc-field select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--t-2) 50%), linear-gradient(135deg, var(--t-2) 50%, transparent 50%); background-position: calc(100% - 21px) 50%, calc(100% - 15px) 50%; background-size: 6px 6px; background-repeat: no-repeat; }
+.xc-field ::placeholder { color: var(--t-3); opacity: 1; }
+.xc-field input:focus-visible, .xc-field select:focus-visible, .xc-field textarea:focus-visible { outline: 2px solid var(--bl); outline-offset: 2px; border-radius: 10px; }
+.xc-field [aria-invalid="true"], .xc-field.is-invalid .xc-choice label { border-color: #FFA194; box-shadow: inset 0 0 0 1px #FFA194; }
+.xc-field__help { font-size: .86rem; line-height: 1.45; color: var(--t-3); }
+.xc-field__err { font-size: .9rem; line-height: 1.45; color: #FFA194; }
+.xc-choice { display: flex; flex-wrap: wrap; gap: 10px; }
+.xc-choice label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px 8px 12px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-2); font-weight: 400; color: var(--t-2); cursor: pointer; }
+.xc-choice label:has(input:checked) { box-shadow: inset 0 0 0 1.5px var(--bl); color: var(--t-1); }
+.xc-choice input, .xc-check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--bl); }
+.xc-check { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; align-items: start; font-weight: 400 !important; color: var(--t-2) !important; cursor: pointer; }
+.xc-check input { margin-top: 3px; }
+.xc-form__msg { padding: 14px 16px; border-radius: 10px; font-size: .94rem; line-height: 1.45; color: var(--t-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.xc-form__msg.is-error { color: #FFD1CA; box-shadow: inset 0 0 0 1px #FFA194; }
+.xc-form .xc-btn { justify-self: start; }
+button.xc-btn { border: 0; cursor: pointer; font-family: var(--f-text); -webkit-appearance: none; appearance: none; }
+button.xc-btn[disabled] { opacity: .6; cursor: progress; }
+.xc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.xc-done { display: grid; gap: 12px; justify-items: start; max-width: 720px; }
+.xc-done:empty { display: none; }
+.xc-done:focus-visible { outline-offset: 12px; }
+.xc-done h4 { margin: 0; font: 800 clamp(1.6rem, 2.4vw, 2.2rem)/1 var(--f-display); font-stretch: 66%; letter-spacing: -.005em; }
+.xc-done p { color: var(--t-2); font-size: .97rem; line-height: 1.55; max-width: 62ch; }
+@media (max-width: 480px) { .xc-form .xc-btn, .xc-team__notes .xc-btn { white-space: normal; text-align: center; } }
+
 /* ---------- Regeln ---------- */
 .xc-rules { display: grid; border-top: 1px solid var(--line-2); }
 @media (min-width: 820px) { .xc-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); } }

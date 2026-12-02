@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=158" defer></script>
+  <script src="i18n-en.js?v=160" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <style>
@@ -84,6 +84,7 @@
         <button role="tab" data-tab="reports" data-group="daily" data-platform data-perm="reports.handle" aria-selected="false"><i class="xa-ico" data-ico="flag"></i><span>Meldungen</span> <em id="c-reports"></em></button>
         <p class="xa-group" data-group-title="content">Inhalte</p>
         <button role="tab" data-tab="cards" data-group="content" data-site aria-selected="false"><i class="xa-ico" data-ico="card"></i><span>Karten</span> <em id="c-cards"></em></button>
+        <button role="tab" data-tab="xteam" data-group="content" data-site aria-selected="false"><i class="xa-ico" data-ico="users"></i><span>Xchange-Team</span> <em id="c-xteam"></em></button>
         <button role="tab" data-tab="projects" data-group="content" data-platform data-perm="oversight.view" aria-selected="false"><i class="xa-ico" data-ico="kanban"></i><span>Projekte</span> <em id="c-projects"></em></button>
         <button role="tab" data-tab="workspaces" data-group="content" data-platform data-perm="oversight.view" aria-selected="false"><i class="xa-ico" data-ico="grid"></i><span>Arbeitsbereiche</span> <em id="c-workspaces"></em></button>
         <button role="tab" data-tab="announcements" data-group="content" data-platform data-perm="announcements.manage" aria-selected="false"><i class="xa-ico" data-ico="megaphone"></i><span>Ankündigungen</span> <em id="c-announcements"></em></button>
@@ -136,6 +137,8 @@
       <div data-panel="cards" hidden></div>
       <div data-panel="signups" hidden></div>
       <div data-panel="newsletter" hidden></div>
+      <!-- Bewerbungen fürs Xchange-Team (Tabelle xchange_team_applications, nur Website-Admins) -->
+      <div data-panel="xteam" data-no-i18n hidden></div>
 
       <!-- Firmenverträge (Tabelle business_contracts, nur Website-Admins); Vertragstext bleibt deutsch -->
       <div data-panel="contracts" data-no-i18n hidden></div>
@@ -161,7 +164,7 @@
 <script src="/pages/admin-vouchers.js?v=1"></script>
 <script src="/pages/admin-partners.js?v=1"></script>
 <script src="/pages/admin-card-list.js?v=1"></script>
-<script src="/pages/admin.js?v=12"></script>
+<script src="/pages/admin.js?v=15"></script>
 <script src="/pages/admin-people.js?v=9"></script>
 <script src="/account-menu.js?v=33" defer></script>
 <script src="/site-search.js?v=3" defer></script>
