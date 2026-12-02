@@ -1176,6 +1176,7 @@ window.XYNTAL_EN = {
   "Beim Login fragen wir nach dem Code aus deiner App.": "We'll ask for the code from your app when you log in.",
   "Dein Konto ist nur mit Passwort bzw. Login-Anbieter geschützt.": "Your account is only protected by your password or login provider.",
   "Mit 2FA brauchst du beim Login zusätzlich einen Code aus einer Authenticator-App – z. B. Google Authenticator, Microsoft Authenticator, 1Password oder die Passwörter-App auf dem iPhone. Wer dein Passwort kennt, kommt ohne dein Handy trotzdem nicht rein.": "With 2FA you also need a code from an authenticator app when you log in – e.g. Google Authenticator, Microsoft Authenticator, 1Password or the Passwords app on iPhone. Anyone who knows your password still can't get in without your phone.",
+  "Die 2FA gilt auch für die Xyntal-Desktop-App – dort nimmst du einfach denselben Code aus derselben Authenticator-App.": "2FA also works for the Xyntal desktop app – just use the same code from the same authenticator app.",
   "2FA einrichten": "Set up 2FA",
   "2FA ausschalten": "Turn off 2FA",
   "Wirklich ausschalten?": "Really turn off?",
