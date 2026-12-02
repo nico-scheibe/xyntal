@@ -13,12 +13,13 @@
 // Bewegung reduzieren: kein Schnee, kein Einschalten, kein Funkeln; Logo als Standbild; der Rest steht still da.
 // Bildrate: unter 40 fps über 2 s halbiert die Flocken, ein zweiter Einbruch beendet den Schnee.
 (() => {
-  // ---- Rabattcode im Geschenk der Startseite ----
-  // GIFT_CODE_LIVE erst auf true setzen, wenn der Code XMAS24 in Stripe angelegt ist und der Server ihn annimmt.
-  // Solange false, zeigt das Geschenk nur einen Gruß („Schau bald wieder rein“); zum Testen: /?xmas=1&gift=1.
-  // Ab 25.12. (Ende 24.12., 23:59 Uhr Berlin) zeigt es „Die Aktion ist vorbei“. Stripe prüft Gültigkeit und Ablauf.
-  const GIFT_CODE_LIVE = false;
-  const GIFT_CODE = "XMAS24";
+  // ---- Geschenke der Startseite ----
+  // Rabattcodes stehen nicht in dieser Datei: Sie kommen vom Server über public/xmas-gifts.js (Haken unten,
+  // window.XyntalXmasGifts.open). Ohne dieses Skript zeigt ein Geschenk nur einen Gruß („Schau bald wieder rein“),
+  // ab 25.12. (Ende 24.12., 23:59 Uhr Berlin) „Die Aktion ist vorbei“. Zum Testen der Karte: /?xmas=1&gift=1
+  // zeigt einen offensichtlichen Platzhalter („DEMO-CODE“), keinen echten Code.
+  // Auf true, sobald public/xmas-gifts.js existiert (sonst gäbe es live einen 404).
+  const LOAD_GIFTS_SCRIPT = false;
 
   if (window.__xyntalXmas) return;
   window.__xyntalXmas = true;
@@ -27,7 +28,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=7";
+  css.href = "/xmas.css?v=8";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -147,7 +148,7 @@
     }
 
     // ---------- Karte (Dialog) – auch für public/xmas-gifts.js: window.XyntalXmas.openCard(opts) ----------
-    // opts: title, text, code?, fine?, ctaHref? (nur Pfade auf dieser Website, z. B. „/preise“), ctaLabel?,
+    // opts: title, text, code?, fine?, ctaHref? (nur Adressen dieser Website, z. B. „/preise“; geprüft per URL-Parser), ctaLabel?,
     // returnFocus? (Element, das nach dem Schließen den Fokus bekommt). Alle Texte nur über textContent.
     // Schließen: ×, Esc, Klick daneben. Fokus bleibt in der Karte (Tab läuft im Kreis).
     let dlg = null, ret = null;
@@ -214,8 +215,14 @@
         focusFirst = copy;
       }
       if (opts.fine) card.append(mk("p", "xmas-gift-card__fine", opts.fine));
-      // Nur Pfade dieser Website zulassen („/…“, nicht „//…“), damit kein fremdes Ziel hineinkommt
-      const href = typeof opts.ctaHref === "string" && /^\/(?!\/)/.test(opts.ctaHref) ? opts.ctaHref : null;
+      // Prüfung per URL-Parser (Regex ließ sich mit „/\\host“ oder „/\t/host“ umgehen): nur gleiche Herkunft, nur http(s)
+      let href = null;
+      if (typeof opts.ctaHref === "string") {
+        try {
+          const u = new URL(opts.ctaHref, location.origin);
+          if (u.origin === location.origin && /^https?:$/.test(u.protocol)) href = u.pathname + u.search + u.hash;
+        } catch { /* ungültige Adresse: kein Link */ }
+      }
       if (href) {
         const a = mk("a", "xmas-gift-card__cta", opts.ctaLabel || (E ? "View plans" : "Tarife ansehen"));
         a.href = href;
@@ -261,6 +268,14 @@
       label();
       if (typeof MutationObserver === "function") new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["lang"] });
       heroEl.append(tree, gifts);
+      // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
+      if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
+        const gs = document.createElement("script");
+        gs.src = "/xmas-gifts.js?v=1";
+        gs.defer = true;
+        gs.dataset.xmasGifts = "";
+        document.head.append(gs);
+      }
       if (!still) tree.querySelectorAll(".xfs-light, .xfs-glow").forEach(twinkle);
 
       // Lage berechnen: Desktop zwischen Kopfzeile und .hero__foot, Breite 0,6 × Höhe; Handy (< 768) zwischen
@@ -294,19 +309,18 @@
       const now = new Date();
       const promoYear = now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear();
       const over = Date.now() > Date.UTC(promoYear, 11, 24, 22, 59, 59);   // 24.12., 23:59 Uhr Berlin
-      const showCode = !over && (GIFT_CODE_LIVE || (q.get("xmas") === "1" && q.get("gift") === "1"));
+      const demo = !over && q.get("xmas") === "1" && q.get("gift") === "1";   // nur Test: Platzhalter-Code
       const ownCard = (b) => {
         const E = en();
         const plans = { ctaHref: E && /^\/en/.test(location.pathname) ? "/en/preise" : "/preise", ctaLabel: E ? "View plans" : "Tarife ansehen", returnFocus: b };
         if (over) return openCard({ ...plans, title: E ? "Happy holidays" : "Frohe Feiertage", text: E ? "The promotion has ended – thanks for stopping by and happy holidays!" : "Die Aktion ist vorbei – danke fürs Vorbeischauen und frohe Feiertage!" });
-        if (!showCode) return openCard({ ...plans, title: E ? "Merry Christmas" : "Frohe Weihnachten", text: E ? "Merry Christmas from the Xyntal team! Check back soon – there's a surprise waiting here." : "Frohe Weihnachten vom Xyntal-Team! Schau bald wieder rein – hier wartet noch eine Überraschung." });
+        if (!demo) return openCard({ ...plans, title: E ? "Merry Christmas" : "Frohe Weihnachten", text: E ? "Merry Christmas from the Xyntal team! Check back soon – there's a surprise waiting here." : "Frohe Weihnachten vom Xyntal-Team! Schau bald wieder rein – hier wartet noch eine Überraschung." });
         openCard({
           ...plans,
-          title: E ? "Your holiday gift" : "Dein Weihnachtsgeschenk",
-          text: E ? "24% off your Xyntal subscription – for the first 3 months." : "24 % auf dein Xyntal-Abo – die ersten 3 Monate.",
-          code: GIFT_CODE,
-          fine: E ? "Valid until Dec 24, 11:59 pm (CET). Enter the code in the checkout under “Add promotion code”. For new subscriptions."
-            : "Gültig bis 24.12., 23:59 Uhr. Gib den Code im Bezahlfenster bei ‚Rabattcode‘ ein. Gilt für neue Abos.",
+          title: E ? "Your holiday gift (demo)" : "Dein Weihnachtsgeschenk (Demo)",
+          text: E ? "Test view of the card – the real code comes from the server." : "Testansicht der Karte – der echte Code kommt vom Server.",
+          code: "DEMO-CODE",
+          fine: E ? "Placeholder, not a valid code." : "Platzhalter, kein gültiger Code.",
         });
       };
       btns.forEach((b, i) => {
