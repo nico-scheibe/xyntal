@@ -416,6 +416,14 @@ end $$;
 -- gibt. Sie hat nur die einschränkende Regel "2FA erzwingen" und keine erlaubende Policy,
 -- es kommt also ohnehin niemand an sie heran. Hier nur die Rechte wegnehmen; ob die
 -- Tabelle weg kann, entscheidet der Mensch, nicht diese Migration.
-revoke all on public."Xyntal" from anon, authenticated;
+-- Nachtrag: Die Tabelle wurde am 2.12.2026 auf Wunsch des Nutzers auf der Live-Datenbank gelöscht. Die Rechte
+-- werden deshalb nur noch weggenommen, wo sie (noch) existiert; sonst nur ein Hinweis statt eines Abbruchs.
+do $$ begin
+  if to_regclass('public."Xyntal"') is null then
+    raise notice 'public."Xyntal" fehlt: am 2.12.2026 gelöscht, Rechte übersprungen.';
+    return;
+  end if;
+  revoke all on public."Xyntal" from anon, authenticated;
+end $$;
 
 commit;
