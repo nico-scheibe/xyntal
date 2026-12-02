@@ -26,7 +26,7 @@
   <!-- Schriften liegen lokal. Die zwei, die der erste Bildschirm braucht, werden vorgeladen. -->
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plexsans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/neu.css?v=36">
+  <link rel="stylesheet" href="css/neu.css?v=37">
   <link rel="stylesheet" href="/site-search.css?v=4">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
@@ -72,7 +72,7 @@
   <a class="top__logo" href="/" aria-label="Xyntal Startseite">
     <svg width="22" height="22" aria-hidden="true"><use href="#mark"/></svg><span>xyntal</span>
   </a>
-  <nav class="top__nav" aria-label="Hauptnavigation">
+  <nav class="top__nav" id="top-nav" aria-label="Hauptnavigation">
     <a href="#funktionen">Funktionen</a>
     <a href="/demo">App-Demo</a>
     <a href="/matching">Matching</a>
@@ -84,6 +84,10 @@
   <div class="top__right topbar-inner">
     <a class="top__login" href="/login" data-account>Login</a>
     <a class="pill pill--sm" href="/login#registrieren" data-apply>Konto anlegen</a>
+    <!-- Handy: die Hauptnavigation klappt über diesen Knopf auf (js/neu.js) -->
+    <button class="top__menu nav-toggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="top-nav" data-top-menu>
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
   </div>
 </header>
 
@@ -574,7 +578,7 @@
 <script src="js/hero-gl.js?v=10" defer></script>
 <script src="/i18n-en.js?v=163" defer></script>
 <script src="/i18n.js?v=36" defer></script>
-<script src="js/neu.js?v=15" defer></script>
+<script src="js/neu.js?v=16" defer></script>
 <script src="/site-chat.js?v=22" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
