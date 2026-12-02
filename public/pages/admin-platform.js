@@ -176,6 +176,7 @@
         : err && err.code === "NETWORK" ? "Der App-Server ist gerade nicht erreichbar." : reason(err));
       return;
     }
+    if (!S.me.staffRole && S.me.staffNeedsTwoFactor) { gate("Deine Staff-Rolle gilt erst mit Zwei-Faktor-Anmeldung. Schalte in der Xyntal-App unter Einstellungen → Sicherheit die 2FA ein und melde dich neu an."); return; }
     if (!S.me.staffRole) { gate("Dein App-Konto hat keine Staff-Rolle. Rollen vergibt ein Inhaber in der App oder hier unter „Nutzer“."); return; }
     try { const r = await api("GET", "/admin/rbac"); S.matrix = r.matrix || {}; S.role = r.role || S.me.staffRole; }
     catch (err) { gate(reason(err)); return; }
