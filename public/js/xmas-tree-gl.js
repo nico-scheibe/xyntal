@@ -13,7 +13,12 @@
      (Ereignis), Kugeln ab 600 ms. Gilt für Desktop, Handy und jeden Besuch.
    - Zweite Ebene (eigener 2D-Canvas über den Punkten): Bodenschein, Kugeln, Stern mit Strahlen, Funken.
    - Lesbarkeit: Punkte in den Zeilen der Überschrift auf 35 % gedimmt.
-   - Drosselung: unter 45 fps über 2 s jeder zweite Punkt, keine Funken; zweiter Einbruch: Standbild.
+   - Drosselung (Bildrate je 2 s gemessen): Ein Fenster zählt nur, wenn das Dokument sichtbar war, der Hero im Bild
+     lag und kein Einzelbild länger als 250 ms dauerte (Hintergrund, Pause, Scroll-Ruckler). „Schlecht“ heißt unter
+     40 fps UND unter 70 % der besten gemessenen Rate (Bildschirmrate). Erst 2 schlechte Fenster in Folge senken
+     eine Stufe: 1 halbe Punkte, keine Funken · 2 dazu Auflösung 1× · 3 Viertel der Punkte · 4 Standbild (sauberes
+     Ruhebild wie bei reduzierter Bewegung, nie verwirbelte Punkte). Gute Fenster (ab 85 % der Rate) heben die
+     Stufe wieder, ebenso das Zurückkommen auf Tab/Hero (scene.wake) und ein Neuversuch nach 30 s (verdoppelt sich).
 
    Ereignisse an xmas.js (document, „xmas:tree“): { phase: "layout", bx, by, r0, ht, phone } (Fuß des Baums
    im Hero), { phase: "gifts" } (Geschenke einblenden), { phase: "none" } (kein Baum möglich: SVG-Ersatz).
@@ -55,7 +60,7 @@
 
     create: function (env) {
       var N = env.N, nM = env.nMark, phone = env.phone, calm = env.calm, hero = env.hero;
-      var home = env.home, pos = env.pos, col = env.col, meta = env.meta, look = env.look, css = env.css;
+      var home = env.home, pos = env.pos, vel = env.vel, col = env.col, meta = env.meta, look = env.look, css = env.css;
       var counts = phone ? COUNTS.phone : (COUNTS[env.mode] || COUNTS['2d']);
       var S = counts[1];
       var T_STAR = calm ? 0 : 0.3, T_GIFTS = calm ? 0 : 0.5, T_BALLS = calm ? 0 : 0.6, T_FADE = 0.9;
@@ -195,8 +200,12 @@
       for (i = nM; i < N; i++) { si[i] = 3; mp[i] = 1; }   // Staub: graue weiche Punkte
       // Baum reagiert nicht auf den Zeiger: ptrR 0 → hero-gl.js sim() schiebt keine Punkte weg (Zeiger-Physik
       // machte den Baum bei vielen Punkten langsam, dann griff der fps-Fallback und er fror als Standbild ein)
-      var scene = { nDraw: N, colDirty: true, css2: css2, mp: mp, si: si, sprites: [soft('140,207,198'), soft('242,200,121'), soft('237,232,221'), soft('150,150,160')], ptrR: 0, ptrF: 0, halt: false };
+      var scene = { nDraw: N, colDirty: true, css2: css2, mp: mp, si: si, sprites: [soft('140,207,198'), soft('242,200,121'), soft('237,232,221'), soft('150,150,160')], ptrR: 0, ptrF: 0, halt: false, level: 0, dprMax: 0, relayout: false, retryMs: 30000 };
       var level = 0, win = null, giftsSent = false;
+      // Drosselung: ref = beste gemessene Rate, bad/good = Fenster in Folge, upNeed = gute Fenster bis zum Hochstufen
+      var ref = 0, bad = 0, good = 0, upNeed = 3, LV_STILL = 4;
+      function drawCount(lv) { return lv >= 3 ? Math.floor(N / 4) : lv >= 1 ? Math.floor(N / 2) : N; }
+      function heroInView() { var r = hero.getBoundingClientRect(); return r.bottom > 0 && r.top < (window.innerHeight || 1) && r.width > 0; }
       var cosP = 1, sinP = 0, cosR = 1, sinR = 0;
 
       // Projektion eines Baumpunkts (Radius r, Winkel a, Höhe y nach oben) auf den Bildschirm; out = [x, y, s, z]
@@ -236,7 +245,7 @@
       // Einblenden 0 → 1 in 900 ms (ease-out) statt der Rampe des X
       scene.fadeAt = function (t) { return calm ? 1 : eout(t / T_FADE); };
       scene.frame = function (t, now) {
-        var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
+        var gap = last ? now - last : 0, dt = last ? Math.min(0.05, gap / 1000) : 0.016;
         last = now; tNow = t;
         if (!calm) {
           phi += dt * TAU / 28 * (1 + 2 * spr);   // dreht sich von selbst; kein Neigen zum Zeiger, kein Wischen (tiltX/tiltZ bleiben 0)
@@ -246,17 +255,52 @@
         place(calm ? 99 : t);
         if (calm) for (var i = 0; i < nM; i++) { pos[i * 3] = home[i * 2]; pos[i * 3 + 1] = home[i * 2 + 1]; pos[i * 3 + 2] = 0; }
         if (!giftsSent && (calm || t >= T_GIFTS)) { giftsSent = true; emit({ phase: 'gifts' }); }
-        // Bildrate je 2 s messen (erst nach dem Eintritt): unter 45 fps → halbe Punkte, keine Funken; nochmal → Standbild
+        // Bildrate je 2 s messen (erst nach dem Eintritt); Fenster mit Pause, Hintergrund oder Hero außer Sicht verwerfen
         if (!calm && t > T_BALLS + 0.8) {
-          if (!win) win = { t0: now, n: 0 };
-          win.n++;
-          if (now - win.t0 >= 2000) {
-            var fps = win.n * 1000 / (now - win.t0); win = null;
-            scene.fps = fps;
-            if (fps < 45) { if (!level) { level = 1; scene.nDraw = Math.floor(N / 2); } else { level = 2; scene.halt = true; } }
+          if (gap > 250 || document.hidden) win = null;                    // Einzelbild zu lang: Fenster verwerfen, neu beginnen
+          else if (!win) win = { t0: now, n: 0 };
+          else {
+            win.n++;
+            if (now - win.t0 >= 2000) {
+              var fps = win.n * 1000 / (now - win.t0); win = null;
+              if (heroInView()) measured(fps);
+            }
           }
         }
       };
+      function setLevel(lv) {
+        var before = scene.nDraw;
+        level = scene.level = state().level = lv;   // state(): zum Prüfen von außen (XyHero.tree.level, .fps)
+        scene.nDraw = lv >= LV_STILL ? N : drawCount(lv);
+        // Wieder dazukommende Punkte: gleich auf ihren (aktuellen) Platz, ruhig – sie lagen still und alt
+        for (var i = before; i < scene.nDraw; i++) { pos[i * 3] = home[i * 2]; pos[i * 3 + 1] = home[i * 2 + 1]; pos[i * 3 + 2] = 0; if (vel) { vel[i * 2] = 0; vel[i * 2 + 1] = 0; } }
+        var cap = lv >= 2 ? 1 : 0;
+        if (cap !== scene.dprMax) { scene.dprMax = cap; scene.relayout = true; }
+        scene.halt = lv >= LV_STILL;
+        bad = 0; good = 0; win = null;
+      }
+      function measured(fps) {
+        scene.fps = state().fps = fps;
+        if (fps > ref) ref = Math.min(fps, 240);
+        if (fps < 40 && fps < 0.7 * ref) {
+          good = 0;
+          if (++bad >= 2) { setLevel(level + 1); upNeed = Math.min(upNeed * 2, 10); }   // nach jedem Absenken länger warten (höchstens 20 s)
+        } else {
+          bad = 0;
+          if (level > 0 && fps >= 0.85 * ref && ++good >= upNeed) setLevel(level - 1);
+        }
+      }
+      // Standbild: sauberes Ruhebild (alle Punkte am Platz, keine Energie), wie bei reduzierter Bewegung
+      scene.rest = function () {
+        for (var i = 0; i < N; i++) { pos[i * 3] = home[i * 2]; pos[i * 3 + 1] = home[i * 2 + 1]; pos[i * 3 + 2] = 0; if (vel) { vel[i * 2] = 0; vel[i * 2 + 1] = 0; } }
+        win = null;
+      };
+      // Animation läuft (wieder) an (Tab sichtbar, Hero im Bild, Neuversuch): Messung neu, aus dem Standbild eine Stufe hoch
+      scene.wake = function () {
+        last = 0; win = null; bad = 0; good = 0;
+        if (level >= LV_STILL) setLevel(LV_STILL - 1);
+      };
+      document.addEventListener('visibilitychange', function () { win = null; });
       // Zweite Ebene zeichnen: Bodenschein, Kugeln, Stern, Funken
       scene.drawFx = function () {
         var t = calm ? 99 : tNow;
