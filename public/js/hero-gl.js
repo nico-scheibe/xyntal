@@ -30,7 +30,7 @@
     api.xmas = 'pending';
     api.start = function () { api.wantStart = true; };
     var tag = document.createElement('script');
-    tag.src = '/js/xmas-tree-gl.js?v=3';
+    tag.src = '/js/xmas-tree-gl.js?v=4';
     tag.onload = function () { if (window.XyXmasTree) main(); else tag.onerror(); };
     tag.onerror = function () {
       api.xmas = 'none'; document.documentElement.classList.add('xmas-tree-none');
@@ -206,6 +206,7 @@
     var r = hero.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     dpr = Math.min(window.devicePixelRatio || 1, mode === 'gl' ? 2 : 1.5);
+    if (scene && scene.dprMax) dpr = Math.min(dpr, scene.dprMax);   // Lichtbaum gedrosselt: geringere Auflösung
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     small = W <= 760;
     if (small) { size = Math.min(W * 0.92, H * 0.46); cx = W * 0.56; cy = 84 + size * 0.52; }
@@ -239,15 +240,20 @@
   }
   hero.addEventListener('pointermove', onMove, { passive: true });
   hero.addEventListener('pointerdown', onMove, { passive: true });
-  hero.addEventListener('pointerleave', function () { ptr.on = false; });
+  // Zeiger weg (Hero oder Fenster verlassen, Fenster ohne Fokus): Punkte federn zurück
+  function ptrOff() { ptr.on = false; }
+  hero.addEventListener('pointerleave', ptrOff);
+  hero.addEventListener('pointercancel', ptrOff);
+  window.addEventListener('blur', ptrOff);
+  document.documentElement.addEventListener('mouseleave', ptrOff);
 
   // ---------- Lichtbaum (nur im Weihnachtszeitraum) ----------
   var scene = tree ? tree.create({ mode: mode, phone: phone, calm: calm, N: N, nMark: N_MARK, hero: hero, canvas: canvas,
-    home: home, pos: pos, col: col, meta: meta, look: look, css: css, ptr: ptr }) : null;
+    home: home, pos: pos, vel: vel, col: col, meta: meta, look: look, css: css, ptr: ptr }) : null;
   if (scene) api.xmas = 'tree';
 
   // ---------- Zeichnen ----------
-  var running = false, started = false, visible = true, fade = 0, spread = 0, raf = 0, t0 = 0;
+  var running = false, started = false, visible = true, fade = 0, spread = 0, raf = 0, t0 = 0, retry = 0;
   function drawGL() {
     gl.uniform1f(loc.spread, scene ? 0 : spread); gl.uniform1f(loc.fade, fade);
     gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
@@ -302,8 +308,16 @@
   function frame(now) {
     raf = 0;
     if (!running) return;
-    sim(now); draw();
-    if (scene && scene.halt) { stop(); return; }   // Lichtbaum zu langsam: Standbild
+    if (scene && scene.relayout) { scene.relayout = false; layout(); }   // Drosselstufe mit anderer Auflösung
+    sim(now);
+    // Lichtbaum auch auf der niedrigsten Stufe zu langsam: sauberes Ruhebild (nie mitten in der Bewegung einfrieren),
+    // nach scene.retryMs (verdoppelt sich) oder beim Zurückkommen auf Tab/Hero neuer Versuch
+    if (scene && scene.halt) {
+      scene.rest(); draw(); stop();
+      clearTimeout(retry); retry = setTimeout(play, scene.retryMs); scene.retryMs = Math.min(scene.retryMs * 2, 480000);
+      return;
+    }
+    draw();
     raf = requestAnimationFrame(frame);
   }
   function sim(now) {
@@ -334,7 +348,13 @@
       pos[j + 2] += (e - pos[j + 2]) * 0.2;
     }
   }
-  function play() { if (started && visible && !document.hidden && !calm && !raf) { running = true; raf = requestAnimationFrame(frame); } }
+  function play() {
+    if (started && visible && !document.hidden && !calm && !raf) {
+      clearTimeout(retry);
+      if (scene) scene.wake();   // Messung neu beginnen, aus dem Standbild eine Stufe hoch
+      running = true; raf = requestAnimationFrame(frame);
+    }
+  }
   function stop() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
 
   layout();
@@ -342,7 +362,7 @@
   var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); if (calm) still(); }, 120); });
   if (scene && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); if (calm) still(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; visible ? play() : stop(); }).observe(hero);
-  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { ptr.on = false; stop(); } else play(); });
 
   // Geht der WebGL-Kontext verloren (Treiber, Energiesparen), läuft die Animation auf 2D weiter.
   if (mode === 'gl') canvas.addEventListener('webglcontextlost', function (e) {
