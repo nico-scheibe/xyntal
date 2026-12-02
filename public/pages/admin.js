@@ -493,7 +493,9 @@ async function setBetaStatus(id, status, { mail = true } = {}) {
 }
 
 // Bewerbungen fürs Xchange-Team (/xchange#bewerbung, Tabelle xchange_team_applications,
-// supabase/migrations/20261202130000_xchange_team_bewerbungen.sql): ansehen, Status setzen, löschen.
+// supabase/migrations/20261202130000_xchange_team_bewerbungen.sql, 20261206130000_xchange_team_discord.sql): ansehen,
+// Status setzen, löschen. Neue Bewerbungen hängen an einem Konto mit Discord; nach „angenommen“/„abgelehnt“ schickt der
+// Discord-Bot eine DM (bei „angenommen“ mit Team-Rolle) und meldet das Ergebnis in notified_status/notify_result.
 // Alles, was Bewerber:innen geschrieben haben, kommt nur über textContent in die Seite (kein innerHTML),
 // Links sind nur mit http(s) anklickbar.
 const TEAM_ROLES = { creator: "Content Creator", mod_de: "Moderation Deutsch", mod_en: "Moderation Englisch", design: "Design" };
@@ -519,13 +521,48 @@ const teamSafeLink = (link) => {
     return /^https?:$/.test(url.protocol) && !url.username && !url.password && url.hostname ? url.href : "";
   } catch { return ""; }
 };
+// Stand der Discord-Benachrichtigung aus status, notified_status, notify_result, notify_attempts (Ergebniscodes des Bots:
+// ok, dm_closed, not_member, member_failed, role_missing, role_failed, dm_failed). "" = nichts anzeigen (noch offen).
+const TEAM_NOTIFY_RETRY = {
+  not_member: "nicht auf dem Server – wird erneut versucht",
+  member_failed: "Mitglied konnte nicht geladen werden – wird erneut versucht",
+  role_missing: "Rolle nicht eingerichtet – wird erneut versucht, sobald sie eingerichtet ist",
+  role_failed: "Rolle konnte nicht vergeben werden – wird erneut versucht",
+  role_failed_abgelehnt: "Rolle konnte nicht entzogen werden – wird erneut versucht",
+  dm_failed: "Nachricht konnte nicht gesendet werden – wird erneut versucht",
+};
+// Konto der Bewerbung gelöscht (user_id leer) oder im Website-Admin gesperrt: Der Bot vergibt dann keine Rolle
+// (xchange_team_notices liefert angenommene Bewerbungen solcher Konten nicht). Eine Sperre nur im Auth-Server
+// (auth.users.banned_until) sieht diese Liste nicht.
+const teamAccountGone = (a) => {
+  if (!a.discord_id) return false;
+  if (!a.user_id) return true;
+  const member = ((lastData && lastData.members) || []).find((m) => m.id === a.user_id);
+  return !!(member && member.banned);
+};
+const teamNotice = (a) => {
+  if (a.status !== "angenommen" && a.status !== "abgelehnt") return "";
+  if (!a.discord_id) return "Discord: keine Nachricht (Bewerbung ohne verknüpftes Konto)";
+  if (a.status === "angenommen" && a.notified_status !== a.status && teamAccountGone(a)) return "Discord: Konto gesperrt/gelöscht – keine Rolle";
+  if (a.notified_status === a.status) {
+    if (a.notify_result === "dm_closed") return a.status === "angenommen" ? "Discord: DM geschlossen, Rolle vergeben" : "Discord: DM geschlossen, Nachricht nicht zugestellt";
+    return `Discord: benachrichtigt am ${fmt(a.notified_at)}`;
+  }
+  const expired = a.decided_at && Date.now() - new Date(a.decided_at).getTime() > 14 * 864e5;
+  if (expired) return "Discord: nicht benachrichtigt (nach 14 Tagen aufgegeben)";
+  if (a.notify_attempts > 0 && a.notify_result) {
+    const key = a.notify_result === "role_failed" && a.status === "abgelehnt" ? "role_failed_abgelehnt" : a.notify_result;
+    return `Discord: ${TEAM_NOTIFY_RETRY[key] || `Fehler (${a.notify_result}) – wird erneut versucht`}`;
+  }
+  return "Discord: noch nicht benachrichtigt";
+};
 function renderTeam(team) {
   const panel = document.querySelector('[data-panel="xteam"]');
   const counter = document.getElementById("c-xteam");
   if (!panel) return;
   const head = teamEl("div", { className: "panel-heading" }, teamEl("div", null,
     teamEl("p", { className: "admin-kicker" }, "XCHANGE"), teamEl("h2", null, "Bewerbungen fürs Xchange-Team"),
-    teamEl("p", { className: "hint" }, "Aus dem Formular auf /xchange: Content Creator, Moderation und Design. Laut Datenschutzerklärung spätestens 6 Monate nach Abschluss des Verfahrens löschen.")));
+    teamEl("p", { className: "hint" }, "Aus dem Formular auf /xchange: Content Creator, Moderation und Design. Bei „Angenommen“ oder „Abgelehnt“ bekommt die Person automatisch eine Discord-Nachricht, bei „Angenommen“ zusätzlich die Team-Rolle (nicht bei gesperrten oder gelöschten Konten). Bei Ablehnung schreibt der Bot der Person. Eine Team-Rolle, die er für diese Bewerbung vergeben hat, nimmt er wieder weg; von Hand vergebene Rollen bleiben. Laut Datenschutzerklärung spätestens 6 Monate nach Abschluss des Verfahrens löschen.")));
   if (!team || team.error) {
     if (counter) counter.textContent = "";
     const missing = /could not find|does not exist|schema cache/i.test((team && team.error) || "");
@@ -546,12 +583,17 @@ function renderTeam(team) {
   };
   const rows = team.map((a) => {
     const link = teamSafeLink(a.link);
+    // Neu (mit Konto): E-Mail bestätigt, Discord aus der Verknüpfung. Altbestand: Angaben aus dem Formular, ungeprüft.
+    const linked = !!a.discord_id;
+    const notice = teamNotice(a);
     const person = teamEl("td", null,
       teamEl("b", null, a.name), teamEl("br"),
       small(teamEl("a", { className: "text-link", href: `mailto:${encodeURIComponent(a.email)}` }, a.email)), teamEl("br"),
-      small("E-Mail nicht bestätigt – beim ersten Kontakt nachfragen"), teamEl("br"),
-      small(`Discord: ${a.discord}`), teamEl("br"),
-      small(`${fmt(a.created_at)}${a.lang === "en" ? " · EN" : ""}`));
+      ...(linked
+        ? [small(`Discord: ${a.discord_name || "(ohne Namen)"}`), teamEl("br"), small(`Discord-ID: ${a.discord_id}`), teamEl("br")]
+        : [small("E-Mail nicht bestätigt – beim ersten Kontakt nachfragen"), teamEl("br"), small(`Discord: ${a.discord || "–"}`), teamEl("br")]),
+      small(`${fmt(a.created_at)}${a.lang === "en" ? " · EN" : ""}`),
+      ...(notice ? [teamEl("br"), small(notice)] : []));
     const about = teamEl("td", null,
       teamEl("span", { className: "xa-pill xa-pill-accent" }, TEAM_ROLES[a.role] || a.role), teamEl("br"),
       small(`Alter ${a.age_group} · ${TEAM_HOURS[a.hours] || a.hours}`), teamEl("br"),
@@ -585,11 +627,19 @@ function rerenderTeam(msg) {
     const row = lastData.team.find((a) => String(a.id) === sel.dataset.teamStatus);
     if (!row || !(sel.value in TEAM_STATUS)) return;
     sel.disabled = true;
+    const before = row.status;
     try {
-      const changed = unwrap(await sb.from("xchange_team_applications").update({ status: sel.value }).eq("id", row.id).select("id,status"));
+      const changed = unwrap(await sb.from("xchange_team_applications").update({ status: sel.value }).eq("id", row.id)
+        .select("id,status,decided_at,notified_status,notified_at,notify_result,notify_attempts"));
       if (!changed.length) throw Error("Bewerbung nicht mehr vorhanden oder keine Berechtigung.");
-      row.status = changed[0].status;
-      rerenderTeam(`${row.name}: ${TEAM_STATUS[row.status]}. Eine E-Mail geht dabei nicht raus.`);
+      Object.assign(row, changed[0]);
+      const decided = row.status === "angenommen" || row.status === "abgelehnt";
+      const note = !decided ? (before === "angenommen" && row.status === "neu" ? " Der Bot ändert dann nichts; eine vergebene Team-Rolle bleibt bestehen." : "")
+        : !row.discord_id ? " Diese Bewerbung hat kein verknüpftes Discord, eine Nachricht geht nicht raus."
+        : row.notified_status === row.status ? " Die Person wurde über diesen Stand schon benachrichtigt."
+        : row.status === "angenommen" && teamAccountGone(row) ? " Konto gesperrt/gelöscht – keine Rolle, keine Nachricht."
+        : ` Die Person bekommt automatisch eine Discord-Nachricht.${row.status === "abgelehnt" ? " Bei Ablehnung schreibt der Bot der Person. Eine Team-Rolle, die er für diese Bewerbung vergeben hat, nimmt er wieder weg; von Hand vergebene Rollen bleiben." : ""}`;
+      rerenderTeam(`${row.name}: ${TEAM_STATUS[row.status]}.${note}`);
     } catch (err) { sel.value = row.status; sel.disabled = false; teamMsg(`Nicht gespeichert: ${err.message}`); }
   });
   teamPanel?.addEventListener("click", async (e) => {

@@ -20,9 +20,21 @@
 --   h) Nach 20261202150000: anon, authenticated und public haben kein EXECUTE mehr und bekommen „permission denied“;
 --      service_role darf die Funktion ausführen (so ruft sie die Edge Function xchange-team-apply auf), hat aber
 --      weiter kein Recht auf die Tabelle.
+--   Ab hier supabase/migrations/20261206130000_xchange_team_discord.sql (zweimal):
+--   i) Struktur: alte Signatur weg, neue mit p_user_id nur für service_role, neue Spalten, Altbestand bleibt gültig.
+--   j) Neue Fassung: ohne/unbekanntes Konto XCHANGE_TEAM_LOGIN, ohne Discord XCHANGE_TEAM_NO_DISCORD, unbestätigte
+--      E-Mail XCHANGE_TEAM_EMAIL_UNCONFIRMED, gesperrt XCHANGE_TEAM_INVALID:account. E-Mail, Discord-Kennung und
+--      -Name kommen aus dem Konto. Feldprüfungen, Honeypot und Mengenbremse wie bisher.
+--   k) Je Konto: gleiche Rolle in 24 h still ignoriert, höchstens 4 in 24 h.
+--   l) Trigger: Wechsel auf angenommen/abgelehnt setzt decided_at und notify_attempts = 0.
+--   n) Desktop-App: Verknüpfung aus xchange_app_links zählt (Website vor App; fremde Website-Kennung zählt nicht);
+--      my_xchange_discord() nur für authenticated, nur das eigene Konto, ohne Discord-Kennung.
+--   m) Bot: falscher/fehlender Schlüssel 42501; xchange_team_notices wählt genau die offenen Zeilen (älteste zuerst,
+--      höchstens 50); xchange_team_notice_done mit done true/false; umentschieden → nichts; ungültige Angaben 22023.
 --
--- NACHGEBILDET (vereinfacht): auth.uid(), public.profiles, public.is_admin() ohne Sperre und 2FA – die echte
---   Fassung prüfen tests/is_admin_sperre.sql und tests/admin_media_log.sql.
+-- NACHGEBILDET (vereinfacht): auth.uid(), auth.users, auth.identities, public.profiles (mit Sperre), public.ban_active(),
+--   public.xchange_bot_keys, public.is_admin() ohne Sperre und 2FA – die echte Fassung prüfen
+--   tests/is_admin_sperre.sql und tests/admin_media_log.sql.
 --
 -- Nur in einer separaten leeren lokalen Datenbank ausführen. Niemals gegen Produktion.
 --   psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/xchange_team.sql
@@ -41,12 +53,23 @@ alter default privileges in schema public grant all on tables to anon, authentic
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create table public.profiles (id uuid primary key, is_admin boolean not null default false);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, banned_until timestamptz);
+create table auth.identities (id uuid primary key default gen_random_uuid(), user_id uuid not null references auth.users on delete cascade,
+  provider text not null, provider_id text not null, identity_data jsonb not null default '{}', created_at timestamptz default now());
+create table public.profiles (id uuid primary key, is_admin boolean not null default false, banned boolean not null default false, banned_until timestamptz);
+create function public.ban_active(p_banned boolean, p_until timestamptz) returns boolean language sql stable set search_path = '' as $$
+  select coalesce(p_banned, false) and (p_until is null or p_until > now());
+$$;
+create table public.xchange_app_links (profile_id uuid primary key references public.profiles(id) on delete cascade,
+  discord_id text not null unique check (discord_id ~ '^[0-9]{5,25}$'), updated_at timestamptz not null default now());
+revoke all on public.xchange_app_links from public, anon, authenticated;
+create table public.xchange_bot_keys (key_hash text primary key, label text not null default '', created_at timestamptz not null default now());
+revoke all on public.xchange_bot_keys from public, anon, authenticated, service_role;
 revoke all on public.profiles from anon, authenticated;
 create function public.is_admin() returns boolean language sql stable security definer set search_path = '' as $$
   select coalesce((select is_admin from public.profiles where id = auth.uid()), false);
 $$;
-insert into public.profiles values ('00000000-0000-0000-0000-000000000001', false), ('00000000-0000-0000-0000-000000000002', true);
+insert into public.profiles (id, is_admin) values ('00000000-0000-0000-0000-000000000001', false), ('00000000-0000-0000-0000-000000000002', true);
 
 \i supabase/migrations/20261202130000_xchange_team_bewerbungen.sql
 \i supabase/migrations/20261202130000_xchange_team_bewerbungen.sql
@@ -219,4 +242,281 @@ select public.test_check(public.test_apply('{"role":"admin"}') = 'XCHANGE_TEAM_I
 select public.test_check(public.test_apply('{"website":"x"}') = 'ok', 'h7 service_role: Honeypot weiter still ignoriert');
 reset role;
 select public.test_check(not has_table_privilege('service_role', 'public.xchange_team_applications', 'select,insert,update,delete'), 'h8 service_role weiter ohne Tabellenrecht');
+-- ---------- i) Konto und Discord (20261206130000) ----------
+\i supabase/migrations/20261206130000_xchange_team_discord.sql
+\i supabase/migrations/20261206130000_xchange_team_discord.sql
+select public.test_check((select count(*) = 1 from pg_proc where proname = 'apply_for_xchange_team'), 'i1 genau eine Fassung von apply_for_xchange_team');
+select public.test_check(to_regprocedure('public.apply_for_xchange_team(text, text, text, text, text, text, text, text, text, text, boolean, text, text)') is null, 'i2 alte Signatur gelöscht');
+select public.test_check((select prosecdef and proconfig @> array['search_path=""']
+  and has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('anon', oid, 'execute')
+  and not has_function_privilege('authenticated', oid, 'execute') and not has_function_privilege('public', oid, 'execute')
+  from pg_proc where oid = 'public.apply_for_xchange_team(uuid, text, text, text, text, text, text, text, text, boolean, text, text)'::regprocedure),
+  'i3 neue Signatur: SECURITY DEFINER, fester search_path, EXECUTE nur service_role');
+select public.test_check((select count(*) = 8 from information_schema.columns where table_schema = 'public' and table_name = 'xchange_team_applications'
+  and column_name in ('user_id', 'discord_id', 'discord_name', 'decided_at', 'notified_status', 'notified_at', 'notify_result', 'notify_attempts')), 'i4 neue Spalten da');
+select public.test_check((select count(*) > 0 and bool_and(discord_id is null and user_id is null and decided_at is null) from public.xchange_team_applications), 'i5 Altbestand bleibt (ohne discord_id)');
+select public.test_check(not has_table_privilege('anon', 'public.xchange_team_applications', 'select,insert,update,delete')
+  and not has_table_privilege('service_role', 'public.xchange_team_applications', 'select,insert,update,delete')
+  and not has_column_privilege('authenticated', 'public.xchange_team_applications', 'notified_status', 'update')
+  and not has_column_privilege('authenticated', 'public.xchange_team_applications', 'decided_at', 'update')
+  and has_column_privilege('authenticated', 'public.xchange_team_applications', 'status', 'update'), 'i6 Rechte: authenticated ändert nur status');
+do $$ begin
+  begin insert into public.xchange_team_applications (role,name,email,age_group,hours,motivation,role_answer) values ('creator','x','x@example.invalid','18-24','1-2',repeat('x',80),'x');
+    raise exception 'TEST FEHLGESCHLAGEN: i7'; exception when check_violation then raise notice 'OK: i7 CHECK ohne discord und discord_id'; end;
+  begin insert into public.xchange_team_applications (role,name,email,discord_id,age_group,hours,motivation,role_answer) values ('creator','x','x@example.invalid','123abc','18-24','1-2',repeat('x',80),'x');
+    raise exception 'TEST FEHLGESCHLAGEN: i8'; exception when check_violation then raise notice 'OK: i8 CHECK Format discord_id'; end;
+end $$;
+
+-- Konten: U1 verknüpft und bestätigt, U2 ohne Discord, U3 E-Mail unbestätigt, U4 im Profil gesperrt,
+-- U5 im Auth-Server gesperrt, U6 befristete Sperre abgelaufen, U7 ohne E-Mail (nur Telefon)
+insert into auth.users (id, email, email_confirmed_at, banned_until) values
+  ('10000000-0000-0000-0000-000000000001', 'Lena@Example.invalid', now(), null),
+  ('10000000-0000-0000-0000-000000000002', 'ohne@example.invalid', now(), null),
+  ('10000000-0000-0000-0000-000000000003', 'offen@example.invalid', null, null),
+  ('10000000-0000-0000-0000-000000000004', 'gesperrt@example.invalid', now(), null),
+  ('10000000-0000-0000-0000-000000000005', 'authsperre@example.invalid', now(), now() + interval '1 day'),
+  ('10000000-0000-0000-0000-000000000006', 'frei@example.invalid', now(), now() - interval '1 day'),
+  ('10000000-0000-0000-0000-000000000007', null, null, null);
+insert into public.profiles (id, banned, banned_until) values
+  ('10000000-0000-0000-0000-000000000001', false, null), ('10000000-0000-0000-0000-000000000004', true, null),
+  ('10000000-0000-0000-0000-000000000006', true, now() - interval '1 hour');
+insert into auth.identities (user_id, provider, provider_id, identity_data) values
+  ('10000000-0000-0000-0000-000000000001', 'email', '10000000-0000-0000-0000-000000000001', '{}'),
+  ('10000000-0000-0000-0000-000000000001', 'discord', '123456789012345678', '{"full_name":"lena.builds","name":"lena.builds#0","custom_claims":{"global_name":"Lena\u0007 B."}}'),
+  ('10000000-0000-0000-0000-000000000003', 'discord', '123456789012345673', '{"full_name":"offen"}'),
+  ('10000000-0000-0000-0000-000000000004', 'discord', '123456789012345674', '{"full_name":"gesperrt"}'),
+  ('10000000-0000-0000-0000-000000000005', 'discord', '123456789012345675', '{"full_name":"authsperre"}'),
+  ('10000000-0000-0000-0000-000000000006', 'discord', '123456789012345676', jsonb_build_object('global_name', repeat('N', 70))),
+  ('10000000-0000-0000-0000-000000000007', 'discord', '123456789012345677', '{"full_name":"telefon"}');
+
+-- Neue Fassung aufrufen: gültige Bewerbung, einzelne Felder ersetzt. Ergebnis 'ok' oder die Fehlermeldung.
+create function public.test_apply2(p_user uuid, p jsonb default '{}') returns text language plpgsql as $$
+declare d jsonb := jsonb_build_object('role', 'creator', 'name', ' Lena ', 'age_group', '16-17', 'hours', '3-5',
+  'motivation', repeat('x', 80), 'role_answer', 'Ein Video.', 'experience', 'egal', 'link', '', 'consent', true, 'lang', 'de', 'website', '') || p;
+begin
+  perform public.apply_for_xchange_team(p_user, d->>'role', d->>'name', d->>'age_group', d->>'hours',
+    d->>'motivation', d->>'role_answer', d->>'experience', d->>'link', (d->>'consent')::boolean, d->>'lang', d->>'website');
+  return 'ok';
+exception when others then return SQLERRM;
+end $$;
+grant execute on function public.test_apply2(uuid, jsonb) to anon, authenticated, service_role;
+
+-- ---------- j) neue Fassung ----------
+delete from public.xchange_team_applications;
+set role anon;
+select public.test_check(public.test_denied($q$select public.apply_for_xchange_team('10000000-0000-0000-0000-000000000001','creator','Lena','18-24','3-5',repeat('x',80),'x','','',true,'de','')$q$), 'j0 anon ruft die neue Fassung nicht auf');
+reset role;
+set role service_role;
+select public.test_check(public.test_apply2(null) = 'XCHANGE_TEAM_LOGIN', 'j1 ohne Konto: XCHANGE_TEAM_LOGIN');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-0000000000ff') = 'XCHANGE_TEAM_LOGIN', 'j2 unbekanntes Konto: XCHANGE_TEAM_LOGIN');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000002') = 'XCHANGE_TEAM_NO_DISCORD', 'j3 ohne Discord: XCHANGE_TEAM_NO_DISCORD');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000003') = 'XCHANGE_TEAM_EMAIL_UNCONFIRMED', 'j4 E-Mail unbestätigt');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000007') = 'XCHANGE_TEAM_EMAIL_UNCONFIRMED', 'j5 Konto ohne E-Mail');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000004') = 'XCHANGE_TEAM_INVALID:account', 'j6 im Profil gesperrt');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000005') = 'XCHANGE_TEAM_INVALID:account', 'j7 im Auth-Server gesperrt');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000002', '{"website":"x"}') = 'ok', 'j8 Honeypot: still, auch ohne Discord');
+-- Feldprüfungen wie bisher
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001', v.p::jsonb) = 'XCHANGE_TEAM_INVALID:' || v.feld, 'j9 ' || v.feld || ' ' || v.p)
+from (values ('{"role":"admin"}', 'role'), ('{"name":" ​"}', 'name'), ('{"role":"mod_de"}', 'age_group'), ('{"hours":"9"}', 'hours'),
+  ('{"motivation":"zu kurz"}', 'motivation'), ('{"role_answer":" "}', 'role_answer'), ('{"role":"design"}', 'link'),
+  ('{"link":"https://xyntal.com@evil.example"}', 'link'), ('{"link":"javascript:alert(1)"}', 'link'), ('{"consent":false}', 'consent')) as v(p, feld);
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001') = 'ok', 'j10 verknüpftes Konto bewirbt sich');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000006', '{"role":"design","link":"a.de"}') = 'ok', 'j11 abgelaufene Sperre hindert nicht');
+reset role;
+select public.test_check((select row(user_id, email, discord, discord_id, discord_name, name, experience, status, notify_attempts)
+  is not distinct from row('10000000-0000-0000-0000-000000000001'::uuid, 'lena@example.invalid', null::text, '123456789012345678', 'Lena B.', 'Lena', '', 'neu', 0)
+  from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000001'), 'j12 E-Mail, Discord-Kennung und -Name aus dem Konto (Steuerzeichen weg)');
+select public.test_check((select discord_name = repeat('N', 64) from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000006'), 'j13 Discord-Name auf 64 Zeichen gekürzt');
+select public.test_check(public.test_count() = 2, 'j14 nur zwei Zeilen');
+-- Mengenbremse bleibt
+insert into public.xchange_team_applications (role, name, email, discord, age_group, hours, motivation, role_answer, created_at)
+select 'creator', 'Füller', 'f' || n || '@fueller.invalid', 'fueller', '18-24', '1-2', repeat('x', 80), 'x', now() - interval '30 minutes' from generate_series(1, 198) n;
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001', '{"role":"design","link":"a.de"}') = 'XCHANGE_TEAM_RATE', 'j15 ab 200 in 60 Minuten Schluss');
+reset role;
+delete from public.xchange_team_applications where email like '%@fueller.invalid';
+
+-- ---------- k) je Konto ----------
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001', '{"name":"Anders"}') = 'ok', 'k1 gleiche Rolle: kein Fehler');
+reset role;
+select public.test_check((select count(*) = 1 from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000001'), 'k2 aber keine zweite Zeile');
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001', '{"role":"design","link":"a.de"}') = 'ok'
+  and public.test_apply2('10000000-0000-0000-0000-000000000001', '{"role":"mod_de","age_group":"18-24"}') = 'ok'
+  and public.test_apply2('10000000-0000-0000-0000-000000000001', '{"role":"mod_en","age_group":"18-24"}') = 'ok', 'k3 andere Rollen gehen');
+reset role;
+select public.test_check((select count(*) = 4 from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000001'), 'k4 vier Zeilen');
+update public.xchange_team_applications set created_at = now() - interval '25 hours' where user_id = '10000000-0000-0000-0000-000000000001' and role = 'creator';
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001') = 'ok', 'k5 nach 24 Stunden dieselbe Rolle wieder');
+reset role;
+select public.test_check((select count(*) = 5 from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000001'), 'k6 Zeile angelegt');
+update public.xchange_team_applications set created_at = now() - interval '25 hours' where user_id = '10000000-0000-0000-0000-000000000001' and role = 'design';
+update public.xchange_team_applications set created_at = now() where user_id = '10000000-0000-0000-0000-000000000001' and role = 'creator';
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000001', '{"role":"design","link":"a.de"}') = 'ok', 'k7 fünfte in 24 Stunden: kein Fehler');
+reset role;
+select public.test_check((select count(*) = 5 from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000001'), 'k8 aber keine Zeile (höchstens 4 je Konto)');
+-- Die Grenze gilt je Konto, nicht je Adresse: anderes Konto geht
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000006') = 'ok', 'k9 anderes Konto unabhängig');
+reset role;
+
+-- ---------- l) Trigger ----------
+create function public.test_row(p_id bigint) returns public.xchange_team_applications language sql security definer set search_path = '' as $$
+  select * from public.xchange_team_applications where id = p_id $$;
+create temporary table t_ids as select min(id) filter (where role = 'mod_de') as a, min(id) filter (where role = 'mod_en') as b
+  from public.xchange_team_applications where user_id = '10000000-0000-0000-0000-000000000001';
+grant select on t_ids to authenticated;
+update public.xchange_team_applications set notify_attempts = 3, notify_result = 'not_member' where id = (select a from t_ids);
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
+update public.xchange_team_applications set status = 'angenommen' where id = (select a from t_ids);
+select set_config('request.jwt.claim.sub', '', false);
+reset role;
+select public.test_check((select decided_at > now() - interval '1 minute' and notify_attempts = 0 from public.test_row((select a from t_ids))), 'l1 Admin nimmt an: decided_at gesetzt, Versuche auf 0');
+update public.xchange_team_applications set decided_at = now() - interval '2 days', notify_attempts = 2 where id = (select a from t_ids);
+update public.xchange_team_applications set status = 'angenommen' where id = (select a from t_ids);
+select public.test_check((select decided_at < now() - interval '1 day' and notify_attempts = 2 from public.test_row((select a from t_ids))), 'l2 gleicher Status noch einmal: nichts ändert sich');
+update public.xchange_team_applications set status = 'neu' where id = (select a from t_ids);
+select public.test_check((select decided_at < now() - interval '1 day' from public.test_row((select a from t_ids))), 'l3 zurück auf neu: decided_at bleibt');
+update public.xchange_team_applications set status = 'abgelehnt' where id = (select a from t_ids);
+select public.test_check((select decided_at > now() - interval '1 minute' and notify_attempts = 0 from public.test_row((select a from t_ids))), 'l4 Admin lehnt ab: decided_at neu, Versuche auf 0');
+
+-- ---------- n) Desktop-App-Verknüpfung und my_xchange_discord ----------
+create function public.test_sqlstate(q text) returns text language plpgsql as $$
+begin execute q; return 'ok'; exception when others then return SQLSTATE; end $$;
+grant execute on function public.test_sqlstate(text) to anon, authenticated;
+-- U8: nur in der App verknüpft. U9: App-Kennung gehört auf der Website U1 (zählt nicht). U1 hat zusätzlich eine
+-- App-Verknüpfung: die Website-Kennung gilt.
+insert into auth.users (id, email, email_confirmed_at) values
+  ('10000000-0000-0000-0000-000000000008', 'app@example.invalid', now()),
+  ('10000000-0000-0000-0000-000000000009', 'fremd@example.invalid', now());
+insert into public.profiles (id) values ('10000000-0000-0000-0000-000000000008'), ('10000000-0000-0000-0000-000000000009');
+insert into public.xchange_app_links (profile_id, discord_id) values
+  ('10000000-0000-0000-0000-000000000008', '223456789012345678'),
+  ('10000000-0000-0000-0000-000000000009', '123456789012345678'),
+  ('10000000-0000-0000-0000-000000000001', '323456789012345678');
+set role service_role;
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000008', '{"role":"design","link":"a.de"}') = 'ok', 'n1 App-Verknüpfung zählt');
+select public.test_check(public.test_apply2('10000000-0000-0000-0000-000000000009') = 'XCHANGE_TEAM_NO_DISCORD', 'n2 App-Kennung, die auf der Website einem anderen Konto gehört, zählt nicht');
+reset role;
+select public.test_check((select discord_id = '223456789012345678' and discord_name is null from public.xchange_team_applications
+  where user_id = '10000000-0000-0000-0000-000000000008'), 'n3 Kennung aus der App, ohne Namen');
+select public.test_check((select bool_and(discord_id = '123456789012345678') from public.xchange_team_applications
+  where user_id = '10000000-0000-0000-0000-000000000001'), 'n4 Website vor App');
+select public.test_check((select not has_function_privilege('anon', oid, 'execute') and not has_function_privilege('public', oid, 'execute')
+  and not has_function_privilege('service_role', oid, 'execute') and has_function_privilege('authenticated', oid, 'execute')
+  and prosecdef and proconfig @> array['search_path=""'] from pg_proc where proname = 'my_xchange_discord'), 'n5 my_xchange_discord: nur authenticated, SECURITY DEFINER');
+select public.test_check((select not has_function_privilege('anon', oid, 'execute') and not has_function_privilege('authenticated', oid, 'execute')
+  and not has_function_privilege('service_role', oid, 'execute') and not has_function_privilege('public', oid, 'execute')
+  from pg_proc where proname = 'xchange_discord_of'), 'n6 xchange_discord_of: intern, kein EXECUTE');
+set role anon;
+select public.test_check(public.test_denied('select * from public.my_xchange_discord()'), 'n8 anon: kein EXECUTE');
+select public.test_check(public.test_denied($q$select * from public.xchange_discord_of('10000000-0000-0000-0000-000000000001')$q$), 'n9 anon: xchange_discord_of gesperrt');
+reset role;
+set role authenticated;
+select public.test_check(public.test_denied($q$select * from public.xchange_discord_of('10000000-0000-0000-0000-000000000001')$q$), 'n10 authenticated: xchange_discord_of gesperrt');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000001', false);
+select public.test_check((select row(linked, discord_name) = row(true, 'Lena B.') from public.my_xchange_discord()), 'n11 eigenes Konto (Website): verknüpft mit Name');
+select public.test_check((select count(*) = 1 from public.my_xchange_discord()), 'n12 genau eine Zeile, nur das eigene Konto');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000008', false);
+select public.test_check((select linked and discord_name is null from public.my_xchange_discord()), 'n13 nur App: verknüpft, ohne Namen');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000002', false);
+select public.test_check((select not linked and discord_name is null from public.my_xchange_discord()), 'n14 ohne Discord: nicht verknüpft');
+select set_config('request.jwt.claim.sub', '10000000-0000-0000-0000-000000000009', false);
+select public.test_check((select not linked from public.my_xchange_discord()), 'n15 fremde Website-Kennung über die App: nicht verknüpft');
+select set_config('request.jwt.claim.sub', '', false);
+select public.test_check(public.test_sqlstate('select * from public.my_xchange_discord()') = '42501', 'n16 ohne Anmeldung: 42501');
+reset role;
+select public.test_check((select array_agg(p.parameter_name::text order by p.ordinal_position) = array['linked', 'discord_name']
+  from information_schema.routines r join information_schema.parameters p on p.specific_name = r.specific_name
+  where r.routine_name = 'my_xchange_discord' and p.parameter_mode = 'OUT'), 'n17 Rückgabe nur linked und discord_name (keine Kennung)');
+
+-- ---------- m) Bot-Abfragen ----------
+insert into public.xchange_bot_keys (key_hash, label) values (encode(sha256(convert_to('bot-schluessel-mit-mindestens-32-zeichen', 'UTF8')), 'hex'), 'test');
+set role anon;
+select public.test_check(public.test_sqlstate($q$select * from public.xchange_team_notices(null)$q$) = '42501', 'm1 notices ohne Schlüssel: 42501');
+select public.test_check(public.test_sqlstate($q$select * from public.xchange_team_notices('kurz')$q$) = '42501', 'm2 notices mit kurzem Schlüssel: 42501');
+select public.test_check(public.test_sqlstate($q$select * from public.xchange_team_notices('falscher-schluessel-mit-mindestens-32-zeichen')$q$) = '42501', 'm3 notices mit falschem Schlüssel: 42501');
+select public.test_check(public.test_sqlstate($q$select public.xchange_team_notice_done('falscher-schluessel-mit-mindestens-32-zeichen', 1, 'angenommen', 'ok', true)$q$) = '42501', 'm4 done mit falschem Schlüssel: 42501');
+reset role;
+-- Testzeilen: alles andere aus dem Weg
+delete from public.xchange_team_applications;
+insert into public.xchange_team_applications (id, role, name, email, discord, discord_id, age_group, hours, motivation, role_answer, lang, status, decided_at, notified_status, user_id)
+overriding system value values
+  (101, 'creator', 'A', 'a@x.invalid', null, '100000000000000001', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '2 hours', null, '10000000-0000-0000-0000-000000000001'),
+  (102, 'mod_en',  'B', 'b@x.invalid', null, '100000000000000002', '18-24', '1-2', repeat('x', 80), 'x', 'en', 'abgelehnt',  now() - interval '3 hours', null, '10000000-0000-0000-0000-000000000001'),
+  (103, 'creator', 'C', 'c@x.invalid', null, '100000000000000003', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'neu',        null, null, '10000000-0000-0000-0000-000000000001'),
+  (104, 'creator', 'D', 'd@x.invalid', null, '100000000000000004', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '1 hour', 'angenommen', '10000000-0000-0000-0000-000000000001'),
+  (105, 'creator', 'E', 'e@x.invalid', null, '100000000000000005', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '15 days', null, '10000000-0000-0000-0000-000000000001'),
+  (106, 'creator', 'F', 'f@x.invalid', 'altname', null,           '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '1 hour', null, null),
+  (107, 'creator', 'G', 'g@x.invalid', null, '100000000000000007', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '30 minutes', 'abgelehnt', '10000000-0000-0000-0000-000000000001'),
+  -- Konto gelöscht (user_id leer), im Profil gesperrt (U4), im Auth-Server gesperrt (U5): angenommen → nicht liefern
+  (108, 'creator', 'H', 'h@x.invalid', null, '100000000000000008', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '20 minutes', null, null),
+  (109, 'creator', 'I', 'i@x.invalid', null, '100000000000000009', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '20 minutes', null, '10000000-0000-0000-0000-000000000004'),
+  (110, 'creator', 'J', 'j@x.invalid', null, '100000000000000010', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '20 minutes', null, '10000000-0000-0000-0000-000000000005'),
+  -- abgelehnt bei gelöschtem Konto: weiter liefern (Nachricht, Entzug einer vom Bot vergebenen Rolle)
+  (111, 'creator', 'K', 'k@x.invalid', null, '100000000000000011', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'abgelehnt',  now() - interval '4 hours', null, null),
+  -- befristete Sperre abgelaufen (U6): wieder liefern
+  (112, 'creator', 'L', 'l@x.invalid', null, '100000000000000012', '18-24', '1-2', repeat('x', 80), 'x', 'de', 'angenommen', now() - interval '10 minutes', null, '10000000-0000-0000-0000-000000000006');
+update public.xchange_team_applications set notify_attempts = 2 where id = 101;
+set role anon;
+select public.test_check((select array_agg(id order by ord) = array[111, 102, 101, 107, 112]::bigint[]
+  from (select n.id, row_number() over () as ord from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') n) x),
+  'm5 notices: nur offene Entscheidungen mit discord_id, jünger als 14 Tage, älteste zuerst; angenommen nur bei bestehendem, nicht gesperrtem Konto, abgelehnt immer');
+select public.test_check((select row(n.discord_id, n.role, n.status, n.lang, n.attempts) = row('100000000000000002', 'mod_en', 'abgelehnt', 'en', 0)
+  from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') n where n.id = 102), 'm6 notices liefert Kennung, Rolle, Status, Sprache, Versuche');
+select public.test_check((select attempts = 2 from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') n where n.id = 101), 'm7 attempts = notify_attempts');
+reset role;
+-- Nach der Annahme gesperrt: angenommene Zeile fällt raus, abgelehnte desselben Kontos bleibt; nach Entsperren wieder da
+update public.profiles set banned = true where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+select public.test_check((select not bool_or(id = 101) and bool_or(id = 102) from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen')), 'm7b gesperrt: keine Rolle mehr, Ablehnung weiter');
+reset role;
+update public.profiles set banned = false where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+select public.test_check(exists (select 1 from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') where id = 101), 'm7c entsperrt: wieder offen');
+-- done = false: Versuch zählen, Ergebnis merken, taucht weiter auf
+select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 101, 'angenommen', 'not_member', false);
+reset role;
+select public.test_check((select notify_attempts = 3 and notify_result = 'not_member' and notified_status is null from public.test_row(101)), 'm8 done=false: Versuche +1, Ergebnis gemerkt');
+set role anon;
+select public.test_check(exists (select 1 from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') where id = 101), 'm9 done=false: Zeile bleibt offen');
+select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 101, 'angenommen', 'member_failed', false);
+-- done = true: zugestellt
+select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 101, 'angenommen', 'dm_closed', true);
+reset role;
+select public.test_check((select notified_status = 'angenommen' and notified_at > now() - interval '1 minute' and notify_result = 'dm_closed' and notify_attempts = 4
+  from public.test_row(101)), 'm10 done=true: notified_status, notified_at, Ergebnis gesetzt (member_failed zählte mit)');
+set role anon;
+select public.test_check(not exists (select 1 from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') where id = 101), 'm11 done=true: Zeile nicht mehr offen');
+-- umentschieden: Bot meldet den alten Status → nichts
+select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 102, 'angenommen', 'ok', true);
+select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 102, 'angenommen', 'role_failed', false);
+reset role;
+select public.test_check((select notified_status is null and notified_at is null and notify_result is null and notify_attempts = 0 from public.test_row(102)), 'm12 umentschieden: done für alten Status ändert nichts');
+-- Admin entscheidet nach Zustellung um: taucht wieder auf, Versuche wieder 0
+update public.xchange_team_applications set status = 'abgelehnt' where id = 101;
+set role anon;
+select public.test_check((select attempts = 0 and status = 'abgelehnt' from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen') where id = 101), 'm13 nach Umentscheidung wieder offen, Versuche 0');
+-- ungültige Angaben
+select public.test_check(public.test_sqlstate($q$select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 102, 'neu', 'ok', true)$q$) = '22023', 'm14 Status neu: 22023');
+select public.test_check(public.test_sqlstate($q$select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 102, 'abgelehnt', 'Nicht OK!', true)$q$) = '22023', 'm15 Ergebnis außerhalb [a-z_]: 22023');
+select public.test_check(public.test_sqlstate($q$select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 102, 'abgelehnt', repeat('a', 41), true)$q$) = '22023', 'm16 Ergebnis zu lang: 22023');
+select public.test_check(public.test_sqlstate($q$select public.xchange_team_notice_done('bot-schluessel-mit-mindestens-32-zeichen', 102, 'abgelehnt', 'ok', null)$q$) = '22023', 'm17 done null: 22023');
+select public.test_check(public.test_denied('select 1 from public.xchange_team_applications'), 'm18 anon liest die Tabelle weiter nicht');
+reset role;
+-- höchstens 50
+insert into public.xchange_team_applications (role, name, email, discord_id, age_group, hours, motivation, role_answer, status, decided_at)
+select 'creator', 'V', 'v' || n || '@x.invalid', (200000000000000000 + n)::text, '18-24', '1-2', repeat('x', 80), 'x', 'angenommen', now() - n * interval '1 minute'
+  from generate_series(1, 60) n;
+update public.xchange_team_applications set user_id = '10000000-0000-0000-0000-000000000001' where email like 'v%@x.invalid';
+set role anon;
+select public.test_check((select count(*) = 50 from public.xchange_team_notices('bot-schluessel-mit-mindestens-32-zeichen')), 'm19 höchstens 50 Zeilen');
+reset role;
+select public.test_check((select bool_and(has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute')
+  and not has_function_privilege('public', p.oid, 'execute') and p.prosecdef and p.proconfig @> array['search_path=""'])
+  from pg_proc p where p.proname in ('xchange_team_notices', 'xchange_team_notice_done')), 'm20 Bot-Abfragen: SECURITY DEFINER, EXECUTE anon/authenticated');
 select 'xchange team ok' as ergebnis;

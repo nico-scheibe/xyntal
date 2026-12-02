@@ -182,7 +182,7 @@ a:hover { text-decoration-color: var(--t-1); }
 @media (min-width: 900px) {
   .xc-apply { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; }
   .xc-apply__head { position: sticky; top: 108px; }
-  .xc-apply > .xc-form, .xc-apply > .xc-done { grid-column: 2; }
+  .xc-apply > .xc-form, .xc-apply > .xc-done, .xc-apply > .xc-gate { grid-column: 2; }
 }
 .xc-apply__head { display: grid; gap: 12px; }
 .xc-apply__head h3 { font: 800 clamp(1.8rem, 2.8vw, 2.7rem)/.98 var(--f-display); font-stretch: 64%; letter-spacing: -.01em; text-wrap: balance; }
@@ -212,6 +212,7 @@ a:hover { text-decoration-color: var(--t-1); }
 .xc-check input { margin-top: 3px; }
 .xc-form__msg { padding: 14px 16px; border-radius: 10px; font-size: .94rem; line-height: 1.45; color: var(--t-1); box-shadow: inset 0 0 0 1px var(--line-2); }
 .xc-form__msg.is-error { color: #FFD1CA; box-shadow: inset 0 0 0 1px #FFA194; }
+.xc-form__msg .xc-msg-action { margin-top: 12px; color: var(--t-1); }
 .xc-form .xc-btn { justify-self: start; }
 /* Bot-Schutz (Turnstile): ohne Rückfrage unsichtbar und ohne Platz; erst .is-open (setzt xchange.js) gibt ihm Höhe.
    Das Widget füllt die Breite, mindestens 300px; darunter rendert xchange.js „compact“. */
@@ -222,11 +223,18 @@ button.xc-btn { border: 0; cursor: pointer; font-family: var(--f-text); -webkit-
 button.xc-btn[disabled] { opacity: .6; cursor: progress; }
 .xc-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .xc-done { display: grid; gap: 12px; justify-items: start; max-width: 720px; }
+/* Zugang zur Bewerbung (xchange.js): nicht angemeldet, Discord fehlt, E-Mail unbestätigt */
+.xc-gate { display: grid; gap: 14px; justify-items: start; max-width: 720px; padding: 20px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.xc-gate[hidden] { display: none; }
+.xc-gate p { color: var(--t-2); font-size: .97rem; line-height: 1.55; max-width: 62ch; }
+.xc-gate .xc-cta { gap: 12px; }
+.xc-who { overflow-wrap: anywhere; }
+.xc-who b { color: var(--t-1); font-weight: 600; }
 .xc-done:empty { display: none; }
 .xc-done:focus-visible { outline-offset: 12px; }
 .xc-done h4 { margin: 0; font: 800 clamp(1.6rem, 2.4vw, 2.2rem)/1 var(--f-display); font-stretch: 66%; letter-spacing: -.005em; }
 .xc-done p { color: var(--t-2); font-size: .97rem; line-height: 1.55; max-width: 62ch; }
-@media (max-width: 480px) { .xc-form .xc-btn, .xc-team__notes .xc-btn { white-space: normal; text-align: center; } }
+@media (max-width: 480px) { .xc-form .xc-btn, .xc-team__notes .xc-btn, .xc-gate .xc-btn { white-space: normal; text-align: center; } }
 
 /* ---------- Regeln ---------- */
 .xc-rules { display: grid; border-top: 1px solid var(--line-2); }

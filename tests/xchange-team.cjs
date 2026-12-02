@@ -1,4 +1,5 @@
-// Bewerbungsformular fürs Xchange-Team (public/xchange.js): Prüfung der Angaben, Link, Einordnung der Server-Antwort,
+// Bewerbungsformular fürs Xchange-Team (public/xchange.js): Zugang (angemeldet, Discord verknüpft, E-Mail bestätigt),
+// Prüfung der Angaben, Link, Einordnung der Server-Antwort, Absenden mit dem Access-Token der Sitzung,
 // dazu: jedes Feld der Seite kommt im Skript vor, und jeder deutsche Text des Formulars steht im Wörterbuch.
 // Läuft ohne Browser: node tests/xchange-team.cjs
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
@@ -7,27 +8,24 @@ const win = {};
 const ctx = vm.createContext({ window: win, matchMedia: () => ({ matches: true }),
   document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, documentElement: { classList: { add() {} } } } });
 vm.runInContext(fs.readFileSync(path.join(root, 'xchange.js'), 'utf8'), ctx);
-const { validate, normalizeLink, classify, countText, endpoint, payload, ROLES, MSG } = win.XyntalXchangeTeam;
+const { validate, normalizeLink, classify, countText, endpoint, headers, payload, access, linkFrom, ROLES, MSG } = win.XyntalXchangeTeam;
 
-const good = { role: 'creator', name: ' Lena ', email: ' Lena@Example.invalid ', discord: '@lena.builds', age_group: '16-17', hours: '3-5',
+const good = { role: 'creator', name: ' Lena ', age_group: '16-17', hours: '3-5',
   motivation: 'x'.repeat(80), role_answer: 'Ein Video über die erste Pitch-Session.', experience: 'egal', link: '', consent: true };
 let r = validate(good);
 assert.equal(Object.keys(r.errors).join(), '', 'gültige Bewerbung als Content Creator ab 16');
-assert.equal(r.values.email, 'lena@example.invalid'); assert.equal(r.values.name, 'Lena'); assert.equal(r.values.discord, 'lena.builds');
+assert.equal(r.values.name, 'Lena'); assert.equal(r.values.email, undefined, 'keine E-Mail aus dem Formular'); assert.equal(r.values.discord, undefined, 'kein Discord aus dem Formular');
 assert.equal(r.values.experience, '', 'Erfahrungsfeld gibt es nur bei der Moderation');
 
 // Pflichtfelder: leer -> je ein Fehler mit dem vorgesehenen Text
 r = validate({});
-assert.equal(Object.keys(r.errors).sort().join(), 'age_group,consent,discord,email,hours,motivation,name,role');
-assert.equal(r.errors.email, MSG.emailEmpty);
-assert.equal(validate({ ...good, email: 'lena@' }).errors.email, MSG.emailInvalid);
+assert.equal(Object.keys(r.errors).sort().join(), 'age_group,consent,hours,motivation,name,role');
 assert.equal(validate({ ...good, motivation: 'x'.repeat(79) }).errors.motivation, MSG.motivation);
 assert.equal(validate({ ...good, motivation: '😀'.repeat(79) }).errors.motivation, MSG.motivation, 'Emoji zählen wie in der Datenbank als ein Zeichen');
 assert.equal(validate({ ...good, role_answer: '   ' }).errors.role_answer, MSG.role_answer);
 assert.equal(validate({ ...good, consent: false }).errors.consent, MSG.consent);
 assert.equal(validate({ ...good, role: 'admin' }).errors.role, MSG.role);
 assert.equal(validate({ ...good, role: 'constructor' }).errors.role, MSG.role, 'geerbte Schlüssel sind keine Rollen');
-assert.equal(validate({ ...good, discord: 'a b' }).errors.discord, MSG.discord);
 
 // Moderation erst ab 18, Creator und Design ab 16
 for (const role of ['mod_de', 'mod_en']) {
@@ -49,7 +47,6 @@ for (const bad of ['https:///xyntal.com@evil.example', 'https://\\/xyntal.com@ev
 assert.equal(normalizeLink('https://a.example/x?mail=a@b.de'), 'https://a.example/x?mail=a@b.de', '@ hinter dem Host ist erlaubt');
 // Leerraum, auch geschützt und unsichtbar: zählt nicht als Inhalt
 assert.equal(validate({ ...good, name: '\u00a0\u200b\u3000' }).errors.name, MSG.name);
-assert.equal(validate({ ...good, discord: 'a\u00a0b' }).errors.discord, MSG.discord);
 assert.equal(validate({ ...good, role_answer: '\u2003\ufeff\u200b' }).errors.role_answer, MSG.role_answer);
 assert.equal(validate({ ...good, motivation: '\u00a0'.repeat(90) }).errors.motivation, MSG.motivation);
 assert.equal(validate({ ...good, motivation: 'a' + ' \u200b'.repeat(45) + 'b' }).errors.motivation, MSG.motivation, 'Leerraum-Folgen zählen als ein Zeichen');
@@ -88,6 +85,15 @@ assert.equal(classify(503, { message: 'not_configured' }).kind, 'setup');
 assert.equal(classify(503, { message: 'captcha_unavailable' }).kind, 'server');
 assert.equal(classify(502, { message: 'XCHANGE_TEAM_SERVER' }).kind, 'server');
 assert.equal(classify(429, { code: '53400', message: 'XCHANGE_TEAM_RATE' }).kind, 'busy');
+// Konto: nicht angemeldet, ohne Discord, E-Mail unbestätigt, gesperrt
+assert.equal(classify(401, { message: 'XCHANGE_TEAM_LOGIN' }).kind, 'login');
+assert.equal(classify(409, { code: '22023', message: 'XCHANGE_TEAM_NO_DISCORD' }).kind, 'no_discord');
+assert.equal(classify(403, { code: '22023', message: 'XCHANGE_TEAM_EMAIL_UNCONFIRMED' }).kind, 'email_unconfirmed');
+assert.equal(classify(400, { code: '22023', message: 'XCHANGE_TEAM_INVALID:account' }).kind, 'account');
+assert.equal(MSG.login, 'Bitte melde dich an, um dich zu bewerben.');
+assert.equal(MSG.no_discord, 'Bitte verknüpfe zuerst dein Discord-Konto mit Xyntal.');
+assert.equal(MSG.email_unconfirmed, 'Bitte bestätige zuerst deine E-Mail-Adresse.');
+assert.match(MSG.doneText, /^Wir melden uns per Discord-Nachricht, sobald entschieden ist\./); assert.doesNotMatch(MSG.doneText, /E-Mail|Spam/);
 assert.equal(MSG.captcha, 'Die Sicherheitsprüfung hat nicht geklappt. Bitte klick noch einmal auf „Bewerbung abschicken“.');
 assert.equal(MSG.captchaBlocked, 'Die Sicherheitsprüfung konnte nicht geladen werden. Prüf, ob ein Werbeblocker sie blockiert, oder schreib uns an admin@xyntal.com.');
 
@@ -96,12 +102,61 @@ assert.equal(endpoint({ supabaseUrl: 'https://db.xyntal.de' }), 'https://db.xynt
 assert.equal(endpoint({ supabaseUrl: 'https://db.xyntal.de/' }), 'https://db.xyntal.de/functions/v1/xchange-team-apply');
 const sent = payload(validate({ ...good, role: 'mod_en', age_group: '18-24' }).values, 'en', 'tok-123');
 assert.equal(sent.turnstile_token, 'tok-123', 'Token wird mitgeschickt');
-assert.deepEqual(Object.keys(sent).sort(), ['p_age_group', 'p_consent', 'p_discord', 'p_email', 'p_experience', 'p_hours', 'p_lang', 'p_link', 'p_motivation', 'p_name', 'p_role', 'p_role_answer', 'p_website', 'turnstile_token']);
-assert.equal(sent.p_role, 'mod_en'); assert.equal(sent.p_email, 'lena@example.invalid'); assert.equal(sent.p_consent, true); assert.equal(sent.p_lang, 'en'); assert.equal(sent.p_website, '');
+assert.deepEqual(Object.keys(sent).sort(), ['p_age_group', 'p_consent', 'p_experience', 'p_hours', 'p_lang', 'p_link', 'p_motivation', 'p_name', 'p_role', 'p_role_answer', 'p_website', 'turnstile_token']);
+assert.equal(sent.p_role, 'mod_en'); assert.equal(sent.p_consent, true); assert.equal(sent.p_lang, 'en'); assert.equal(sent.p_website, '');
 assert.equal(payload(validate(good).values, 'fr', 't').p_lang, 'de');
 const js = fs.readFileSync(path.join(root, 'xchange.js'), 'utf8');
 assert.doesNotMatch(js, /rest\/v1\/rpc/, 'kein direkter Aufruf der Datenbankfunktion');
-assert.match(js, /fetch\(endpoint\(cfg\), \{[\s\S]{0,300}JSON\.stringify\(payload\(v, document\.documentElement\.lang, token\)\)/, 'Absenden nutzt endpoint() und payload() mit dem Token');
+assert.match(js, /fetch\(endpoint\(cfg\), \{[\s\S]{0,300}headers: headers\(cfg, accessToken\),[\s\S]{0,100}JSON\.stringify\(payload\(v, document\.documentElement\.lang, token\)\)/, 'Absenden nutzt endpoint(), headers() mit Access-Token und payload() mit dem Token');
+// Access-Token der Sitzung als Bearer, der anon-Schlüssel nur als apikey
+assert.deepEqual(JSON.parse(JSON.stringify(headers({ supabaseKey: 'anon-key' }, 'user-jwt'))), { apikey: 'anon-key', Authorization: 'Bearer user-jwt', 'Content-Type': 'application/json' });
+assert.match(js, /var accessToken = "";[\s\S]{0,300}auth\.getSession\(\)[\s\S]{0,320}if \(!accessToken\) \{ setBusy\(false\); showStatus\(MSG\.login, false, reLoginAction\); return; \}/, 'ohne Sitzung wird nichts gesendet');
+assert.ok(js.indexOf('if (!accessToken)') < js.indexOf('var token = await captchaToken();'), 'ohne Sitzung wird kein Turnstile-Token verbraucht');
+// Zugang aus dem Konto
+assert.equal(access(null).state, 'login'); assert.equal(access({ id: 'u', is_anonymous: true }).state, 'login');
+assert.equal(access({ id: 'u', email: 'a@b.de', email_confirmed_at: 'x', identities: [{ provider: 'email' }] }).state, 'discord');
+assert.equal(access({ id: 'u', email: 'a@b.de', email_confirmed_at: null, identities: [{ provider: 'discord', identity_data: {} }] }).state, 'email');
+assert.equal(access({ id: 'u', email: '', email_confirmed_at: 'x', identities: [{ provider: 'discord', identity_data: {} }] }).state, 'email');
+let a = access({ id: 'u', email: 'Lena@Example.invalid', email_confirmed_at: 'x', identities: [{ provider: 'email' }, { provider: 'discord', identity_data: { full_name: 'lena.builds', custom_claims: { global_name: ' Lena\u0007 B. ' } } }] });
+assert.equal(a.state, 'ok'); assert.equal(a.discordName, 'Lena B.'); assert.equal(a.email, 'lena@example.invalid');
+assert.equal(access({ id: 'u', email: 'a@b.de', email_confirmed_at: 'x', identities: [{ provider: 'discord', identity_data: { full_name: 'lena.builds' } }] }).discordName, 'lena.builds');
+assert.equal(access({ id: 'u', email: 'a@b.de', email_confirmed_at: 'x', identities: [{ provider: 'discord', identity_data: { global_name: 'N'.repeat(70) } }] }).discordName.length, 64);
+// my_xchange_discord(): zählt auch die Desktop-App-Verknüpfung; ohne Funktion Rückfall auf die Identitäten
+const confirmed = { id: 'u', email: 'a@b.de', email_confirmed_at: 'x', identities: [{ provider: 'email' }] };
+assert.equal(access(confirmed, { linked: true, discord_name: '' }).state, 'ok', 'App-Verknüpfung zählt');
+assert.equal(access(confirmed, { linked: true, discord_name: '' }).discordName, 'Discord', 'App ohne Namen');
+assert.equal(access(confirmed, { linked: true, discord_name: 'Lena' }).discordName, 'Lena');
+assert.equal(access({ ...confirmed, identities: [{ provider: 'discord', identity_data: { full_name: 'x' } }] }, { linked: false, discord_name: '' }).state, 'discord', 'Antwort der Datenbank gilt');
+assert.equal(access(confirmed, null).state, 'discord', 'ohne Funktion: nur Identitäten');
+assert.equal(access({ ...confirmed, email_confirmed_at: null }, { linked: true, discord_name: 'x' }).state, 'email');
+assert.equal(access(null, { linked: true }).state, 'login');
+assert.deepEqual(JSON.parse(JSON.stringify(linkFrom({ data: [{ linked: true, discord_name: 'Lena' }], error: null }))), { linked: true, discord_name: 'Lena' });
+assert.deepEqual(JSON.parse(JSON.stringify(linkFrom({ data: [{ linked: false, discord_name: null }], error: null }))), { linked: false, discord_name: '' });
+assert.equal(linkFrom({ data: null, error: { code: 'PGRST202' } }), null, 'Funktion fehlt: Rückfall');
+assert.equal(linkFrom(null), null); assert.equal(linkFrom({ data: [], error: null }), null); assert.equal(linkFrom({ data: [{ linked: 'ja' }] }), null);
+assert.match(js, /client\.rpc\("my_xchange_discord"\)/, 'Zugang über my_xchange_discord');
+assert.doesNotMatch(js, /discord_id/, 'das Formular kennt keine Discord-Kennung');
+// Sitzung beim Absenden abgelaufen: Formular bleibt, Meldung mit „Neu anmelden“, Eingaben werden vorher gesichert
+assert.equal(MSG.reLogin, 'Neu anmelden');
+assert.match(js, /if \(!accessToken\) \{ setBusy\(false\); showStatus\(MSG\.login, false, reLoginAction\); return; \}/);
+assert.match(js, /if \(result\.kind === "login"\) \{ showStatus\(MSG\.login, false, reLoginAction\); return; \}/);
+assert.match(js, /var reLoginAction = \{ label: MSG\.reLogin, href: "\/login\?next=xchange", onClick: leaving \}/);
+assert.match(js, /function leaving\(\) \{ saveDraft\(\); remember\(\); \}/); assert.match(js, /a\.addEventListener\("click", leaving\)/, 'Gate-Knöpfe sichern den Entwurf');
+const draftFields = /DRAFT_FIELDS = (\[[^\]]*\])/.exec(js);
+assert.ok(draftFields && !JSON.parse(draftFields[1]).includes('website'), 'Honeypot wird nicht gesichert');
+assert.deepEqual(JSON.parse(draftFields[1]).sort(), ['age_group', 'experience', 'hours', 'link', 'motivation', 'name', 'role', 'role_answer']);
+assert.match(js, /sessionStorage\.setItem\(DRAFT_KEY/); assert.match(js, /Date\.now\(\) - Number\(d\.at\) < RETURN_MAX_MS/, 'Entwurf höchstens 30 Minuten');
+assert.match(js, /function finish\(\) \{[\s\S]{0,200}dropDraft\(\);/, 'nach dem Absenden gelöscht');
+assert.match(MSG.gateDiscord, /Komm danach auf diese Seite zurück, deine Eingaben bleiben gespeichert\.$/);
+// Admin: Texte zum Entzug und gesperrte/gelöschte Konten
+assert.match(adminSrc, /Bei Ablehnung schreibt der Bot der Person\. Eine Team-Rolle, die er für diese Bewerbung vergeben hat, nimmt er wieder weg; von Hand vergebene Rollen bleiben\./);
+assert.doesNotMatch(adminSrc, /Bei Ablehnung wird keine Rolle entzogen/);
+assert.match(adminSrc, /Konto gesperrt\/gelöscht – keine Rolle/); assert.match(adminSrc, /Rolle konnte nicht entzogen werden/);
+assert.match(adminSrc, /Der Bot ändert dann nichts; eine vergebene Team-Rolle bleibt bestehen\./);
+// Name und Adresse nur als Text, Anmelde-Links mit Rücksprung zur Seite
+assert.match(js, /whoEl\.textContent = info\.discordName \+ " \(" \+ info\.email \+ "\)"/); assert.doesNotMatch(js, /\.innerHTML\s*=/);
+assert.match(js, /"\/login\?next=xchange"/); assert.match(js, /"\/login\?next=xchange#registrieren"/); assert.match(js, /"\/profil#sicherheit"/);
+assert.match(js, /c\.auth\.getUser\(\)/, 'Zugang über getUser (Server), nicht nur aus dem Speicher');
 assert.match(js, /action: "xchange_team"/); assert.match(js, /appearance: "interaction-only"/);
 assert.match(js, /if \(!token\) \{[\s\S]{0,200}captcha\.blocked \? MSG\.captchaBlocked : MSG\.captcha/, 'ohne Token wird nichts gesendet');
 assert.ok(js.indexOf('var token = await captchaToken();') < js.indexOf('fetch(endpoint(cfg)'), 'erst das Token, dann senden');
@@ -112,10 +167,16 @@ assert.match(js, /form\.addEventListener\("focusin", captchaWarm, \{ once: true 
 console.log('PASS: Prüfung der Bewerbung, Moderation ab 18, Link nur http(s), Server-Antworten, Absenden über die Edge Function mit Token');
 
 // Seite: Felder, Sprungziele, keine veralteten Aussagen
+function visibleTeam(h) { return h.slice(h.indexOf('id="team"'), h.indexOf('</section>', h.indexOf('id="team"'))); }
 const html = fs.readFileSync(path.join(root, 'xchange.html'), 'utf8');
-for (const name of ['role', 'name', 'email', 'discord', 'age_group', 'hours', 'motivation', 'role_answer', 'experience', 'link', 'consent', 'website'])
+for (const name of ['role', 'name', 'age_group', 'hours', 'motivation', 'role_answer', 'experience', 'link', 'consent', 'website'])
   assert.match(html, new RegExp(`name="${name}"`), 'Feld ' + name);
-for (const id of ['team', 'bewerbung', 'xc-team-form', 'xt-done', 'xt-summary', 'xt-status', 'xt-captcha']) assert.ok(html.includes(`id="${id}"`), 'id ' + id);
+for (const name of ['email', 'discord']) assert.doesNotMatch(html, new RegExp(`name="${name}"`), 'Feld entfernt: ' + name);
+for (const id of ['team', 'bewerbung', 'xc-team-form', 'xt-done', 'xt-summary', 'xt-status', 'xt-captcha', 'xt-gate']) assert.ok(html.includes(`id="${id}"`), 'id ' + id);
+assert.match(html, /<form class="xc-form" id="xc-team-form"[^>]* hidden>/, 'Formular erst nach der Prüfung des Zugangs sichtbar');
+assert.match(html, /<b data-team-who data-no-i18n><\/b>/, 'Discord-Name und Adresse werden nicht übersetzt');
+assert.match(html, /Rückmeldung per Discord-Nachricht/); assert.match(html, /Team-Rolle auf dem Server, danach/);
+assert.doesNotMatch(visibleTeam(html), /melden wir uns per E-Mail|Hierhin schicken wir/);
 for (const role of Object.keys(ROLES)) {
   assert.ok(html.includes(`<option value="${role}">`), 'Option ' + role);
   assert.ok(html.includes(`data-team-role="${role}"`), 'Rollenkarte wählt ' + role);
@@ -143,7 +204,7 @@ assert.doesNotMatch(css, /\.xc-(tier|plans|offer|lib|formats|pill|status|role|bi
 
 // Wörterbuch: jeder Text des Skripts und der neue Zähler haben eine englische Fassung
 const w = {}; vm.runInNewContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), { window: w });
-const texts = [...Object.values(MSG), 'Zum Profil', 'Im Team mitmachen', 'Was als Nächstes kommt', 'Mehr ist geplant.', 'Ein Konto, automatisch freigeschaltet.',
+const texts = [...Object.values(MSG), 'Du bewirbst dich als', 'Im Team mitmachen', 'Was als Nächstes kommt', 'Mehr ist geplant.', 'Ein Konto, automatisch freigeschaltet.',
   'Wir planen weitere Funktionen für Xchange und arbeiten gerade an der Umsetzung. Sobald etwas startet, steht es auf dem Server in #announcements.',
   'Nein. Der Server ist kostenlos, du brauchst nur ein Xyntal-Konto, ein Free-Konto reicht.', 'Xyntal Pro gratis, solange du aktiv moderierst',
   'Xchange ist für Leute, die mitmachen.', 'Mitmachen statt nur dabei sein.', 'Xchange lebt von Leuten, die sich einbringen: fragen, antworten, Feedback geben.'];

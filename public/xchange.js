@@ -26,10 +26,11 @@
   });
 })();
 
-// Bewerbung fürs Xchange-Team (#bewerbung): Rollenwahl, Prüfung, Bot-Schutz (Cloudflare Turnstile), Absenden an die
-// Edge Function xchange-team-apply (supabase/functions/xchange-team-apply). Sie prüft das Token und ruft dann
-// apply_for_xchange_team auf (supabase/migrations/20261202130000_xchange_team_bewerbungen.sql); dieselben Regeln
-// prüft die Datenbank noch einmal. Direkt über die Schnittstelle lässt sich die Funktion nicht mehr aufrufen (20261202150000).
+// Bewerbung fürs Xchange-Team (#bewerbung): Anmeldung und Discord-Verknüpfung prüfen, Rollenwahl, Prüfung, Bot-Schutz
+// (Cloudflare Turnstile), Absenden an die Edge Function xchange-team-apply (supabase/functions/xchange-team-apply).
+// Sie prüft das Access-Token der Sitzung und das Turnstile-Token und ruft dann apply_for_xchange_team auf
+// (supabase/migrations/20261206130000_xchange_team_discord.sql); E-Mail und Discord kommen dort aus dem Konto.
+// Dieselben Regeln prüft die Datenbank noch einmal. Bewerben geht nur angemeldet mit verknüpftem Discord.
 // Texte stehen hier auf Deutsch; i18n.js übersetzt eingefügten Text selbst, Platzhalter laufen über t().
 (function () {
   "use strict";
@@ -61,9 +62,6 @@
   var MSG = {
     role: "Bitte wähl eine Rolle aus.",
     name: "Bitte sag uns, wie wir dich nennen dürfen.",
-    emailEmpty: "Bitte gib deine E-Mail-Adresse an.",
-    emailInvalid: "Diese Adresse sieht nicht vollständig aus. Bitte prüf sie noch mal.",
-    discord: "Bitte gib deinen Discord-Namen an.",
     age_group: "Bitte wähl deine Altersgruppe aus.",
     ageMod: "Für die Moderation musst du mindestens 18 sein. Als Content Creator oder im Design kannst du dich schon ab 16 bewerben.",
     hours: "Bitte wähl aus, wie viel Zeit du hast.",
@@ -81,17 +79,29 @@
     captchaBlocked: "Die Sicherheitsprüfung konnte nicht geladen werden. Prüf, ob ein Werbeblocker sie blockiert, oder schreib uns an admin@xyntal.com.",
     captchaConfirm: "Bitte bestätige kurz, dass du kein Bot bist.",
     setup: "Das Bewerbungsformular wird gerade eingerichtet. Bitte versuch es später noch einmal oder schreib uns an admin@xyntal.com.",
+    login: "Bitte melde dich an, um dich zu bewerben.",
+    no_discord: "Bitte verknüpfe zuerst dein Discord-Konto mit Xyntal.",
+    email_unconfirmed: "Bitte bestätige zuerst deine E-Mail-Adresse.",
+    account: "Mit diesem Konto ist gerade keine Bewerbung möglich. Bei Fragen schreib uns an admin@xyntal.com.",
     doneTitle: "Danke, deine Bewerbung ist da.",
-    doneText: "Wir melden uns per E-Mail, in der Regel innerhalb von zwei Wochen. Schau auch im Spam-Ordner nach. Falls dein Discord noch nicht mit Xyntal verknüpft ist, kannst du das jetzt erledigen.",
+    doneText: "Wir melden uns per Discord-Nachricht, sobald entschieden ist. In der Regel dauert das bis zu zwei Wochen.",
+    // Zugang zur Bewerbung (über dem Formular)
+    gateCheck: "Einen Moment, wir prüfen deine Anmeldung …",
+    gateLogin: "Zum Bewerben brauchst du ein Xyntal-Konto, das mit Discord verknüpft ist. Ein Free-Konto reicht. Über Discord schicken wir dir auch unsere Antwort.",
+    gateDiscord: "Fast geschafft: Verknüpfe dein Discord-Konto mit Xyntal. Darüber schicken wir dir unsere Antwort und bei einer Zusage deine Team-Rolle. Komm danach auf diese Seite zurück, deine Eingaben bleiben gespeichert.",
+    gateEmail: "Bitte bestätige zuerst deine E-Mail-Adresse. Den Link findest du in der Mail von Xyntal, schau auch im Spam-Ordner nach. Danach lädst du diese Seite neu.",
+    gateError: "Wir konnten deine Anmeldung gerade nicht prüfen. Bitte lade die Seite neu.",
+    reLogin: "Neu anmelden",
+    gateLoginBtn: "Anmelden", gateSignupBtn: "Konto anlegen", gateDiscordBtn: "Discord verknüpfen", gateReload: "Seite neu laden",
   };
   // Reihenfolge wie im Formular: das erste fehlerhafte Feld bekommt den Fokus
-  var ORDER = ["role", "name", "email", "discord", "age_group", "hours", "motivation", "role_answer", "experience", "link", "consent"];
+  var ORDER = ["role", "name", "age_group", "hours", "motivation", "role_answer", "experience", "link", "consent"];
   var LINK_RE = /^https?:\/\/[^\s<>"']+\.[^\s<>"']+$/i;
   // Zeichen zählen wie die Datenbank (ein Emoji = ein Zeichen)
   var count = function (s) { return Array.from(s).length; };
   // Leerraum wie in der Datenbank: auch geschützte, schmale und unsichtbare Leerzeichen (U+00A0, U+200B, U+FEFF …)
   var WS = "\\s\\u00a0\\u1680\\u2000-\\u200d\\u2028\\u2029\\u202f\\u205f\\u2060\\u3000\\ufeff";
-  var WS_EDGES = new RegExp("^[" + WS + "]+|[" + WS + "]+$", "g"), WS_RUN = new RegExp("[" + WS + "]+", "g"), WS_ANY = new RegExp("[" + WS + "]");
+  var WS_EDGES = new RegExp("^[" + WS + "]+|[" + WS + "]+$", "g"), WS_RUN = new RegExp("[" + WS + "]+", "g");
   var clean = function (s) { return String(s == null ? "" : s).replace(WS_EDGES, ""); };
   // Länge der Motivation: Leerraum-Folgen zählen als ein Zeichen (80 Leerzeichen sind keine Begründung)
   var countText = function (s) { return count(clean(s).replace(WS_RUN, " ")); };
@@ -115,16 +125,13 @@
   function validate(d) {
     var errors = {}, str = function (k) { return clean(d[k]); };
     var v = {
-      role: str("role"), name: str("name"), email: str("email").toLowerCase(), discord: str("discord").replace(/^@+/, ""),
+      role: str("role"), name: str("name"),
       age_group: str("age_group"), hours: str("hours"), motivation: str("motivation"), role_answer: str("role_answer"),
       experience: str("experience"), link: "", consent: d.consent === true,
     };
     var role = Object.prototype.hasOwnProperty.call(ROLES, v.role) ? ROLES[v.role] : null;
     if (!role) errors.role = MSG.role;
     if (!v.name || count(v.name) > 80 || /[\u0000-\u001f\u007f]/.test(v.name)) errors.name = MSG.name;
-    if (!v.email) errors.email = MSG.emailEmpty;
-    else if (v.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errors.email = MSG.emailInvalid;
-    if (count(v.discord) < 2 || count(v.discord) > 40 || WS_ANY.test(v.discord)) errors.discord = MSG.discord;
     if (AGES.indexOf(v.age_group) < 0) errors.age_group = MSG.age_group;
     else if (role && role.adult && v.age_group === "16-17") errors.age_group = MSG.ageMod; // Moderation erst ab 18
     if (HOURS.indexOf(v.hours) < 0) errors.hours = MSG.hours;
@@ -142,11 +149,16 @@
     return { errors: errors, values: v };
   }
 
-  // Antwort der Edge Function einordnen: "ok", "invalid" (mit Feld), "captcha" (Token abgelehnt), "busy" (Mengenbremse),
+  // Antwort der Edge Function einordnen: "ok", "invalid" (mit Feld), "login" (nicht angemeldet), "no_discord",
+  // "email_unconfirmed", "account" (Konto gesperrt), "captcha" (Token abgelehnt), "busy" (Mengenbremse),
   // "setup" (Funktion fehlt oder ist nicht eingerichtet) oder "server"
   function classify(status, body) {
     if (status >= 200 && status < 300) return { kind: "ok" };
     var text = (body && (body.message || body.code || body.hint)) ? [body.code, body.message, body.details, body.hint].join(" ") : String(body || "");
+    if (/XCHANGE_TEAM_LOGIN/.test(text)) return { kind: "login" };
+    if (/XCHANGE_TEAM_NO_DISCORD/.test(text)) return { kind: "no_discord" };
+    if (/XCHANGE_TEAM_EMAIL_UNCONFIRMED/.test(text)) return { kind: "email_unconfirmed" };
+    if (/XCHANGE_TEAM_INVALID:account\b/.test(text)) return { kind: "account" };
     var invalid = /XCHANGE_TEAM_INVALID:([a-z_]+)/.exec(text);
     if (invalid && ORDER.indexOf(invalid[1]) >= 0) return { kind: "invalid", field: invalid[1] };
     if (/XCHANGE_TEAM_CAPTCHA/.test(text)) return { kind: "captcha" };
@@ -155,18 +167,46 @@
     return { kind: "server" };
   }
 
-  // Adresse der Edge Function und Inhalt der Anfrage: geprüfte Werte plus das Turnstile-Token
+  // Adresse der Edge Function und Inhalt der Anfrage: geprüfte Werte plus das Turnstile-Token.
+  // E-Mail und Discord schickt das Formular nicht mit: Die Datenbank nimmt sie aus dem Konto.
   function endpoint(cfg) { return String((cfg && cfg.supabaseUrl) || "").replace(/\/+$/, "") + "/functions/v1/xchange-team-apply"; }
+  function headers(cfg, accessToken) {
+    return { apikey: cfg.supabaseKey, Authorization: "Bearer " + accessToken, "Content-Type": "application/json" };
+  }
   function payload(v, lang, token) {
     return {
-      p_role: v.role, p_name: v.name, p_email: v.email, p_discord: v.discord, p_age_group: v.age_group, p_hours: v.hours,
+      p_role: v.role, p_name: v.name, p_age_group: v.age_group, p_hours: v.hours,
       p_motivation: v.motivation, p_role_answer: v.role_answer, p_experience: v.experience, p_link: v.link,
       p_consent: v.consent, p_lang: lang === "en" ? "en" : "de", p_website: "", turnstile_token: token,
     };
   }
 
+  // Zugang aus dem Konto: "login", "discord", "email" oder "ok" mit Name und Adresse.
+  // user = Antwort von auth.getUser(); link = Zeile aus my_xchange_discord() ({ linked, discord_name }), die auch die
+  // Verknüpfung aus der Desktop-App kennt. Ohne link (Funktion fehlt noch) zählen nur die Identitäten der Website.
+  // Discord-Name wie in der Datenbank: global_name, sonst Benutzername; bei App-Verknüpfung ohne Namen „Discord“.
+  function access(user, link) {
+    if (!user || !user.id || user.is_anonymous) return { state: "login" };
+    var ids = Array.isArray(user.identities) ? user.identities : [];
+    var discord = null;
+    for (var i = 0; i < ids.length; i++) if (ids[i] && ids[i].provider === "discord") { discord = ids[i]; break; }
+    var linked = link ? link.linked === true : !!discord;
+    if (!linked) return { state: "discord" };
+    if (!user.email || !user.email_confirmed_at) return { state: "email" };
+    var d = (discord && discord.identity_data) || {}, claims = d.custom_claims || {};
+    var pick = [link && link.discord_name, d.global_name, claims.global_name, d.full_name, d.user_name, d.name].map(clean).filter(Boolean);
+    var name = Array.from((pick[0] || "").replace(/[\u0000-\u001f\u007f]/g, "")).slice(0, 64).join("");
+    return { state: "ok", discordName: name || "Discord", email: String(user.email).toLowerCase() };
+  }
+  // Antwort von rpc("my_xchange_discord") → link für access(); null = Funktion fehlt oder Fehler (dann Identitäten)
+  function linkFrom(res) {
+    if (!res || res.error) return null;
+    var row = Array.isArray(res.data) ? res.data[0] : res.data;
+    return row && typeof row.linked === "boolean" ? { linked: row.linked, discord_name: typeof row.discord_name === "string" ? row.discord_name : "" } : null;
+  }
+
   // Für tests/xchange-team.cjs
-  window.XyntalXchangeTeam = { validate: validate, normalizeLink: normalizeLink, classify: classify, countText: countText, endpoint: endpoint, payload: payload, ROLES: ROLES, MSG: MSG };
+  window.XyntalXchangeTeam = { validate: validate, normalizeLink: normalizeLink, classify: classify, countText: countText, endpoint: endpoint, headers: headers, payload: payload, access: access, linkFrom: linkFrom, ROLES: ROLES, MSG: MSG };
 
   var form = document.getElementById("xc-team-form");
   if (!form || !form.elements) return;
@@ -183,7 +223,8 @@
   // Meldung unter dem Formular. admin@xyntal.com wird ein mailto-Link; aufgebaut aus Knoten, nicht per innerHTML.
   // Der Text wird hier selbst übersetzt (data-no-i18n am Element), weil er um den Link herum geteilt wird.
   var MAIL = "admin@xyntal.com";
-  function showStatus(text, info) {
+  // action: { label, href, onClick } – optionaler Knopf unter der Meldung (z. B. „Neu anmelden“)
+  function showStatus(text, info, action) {
     status.replaceChildren();
     status.hidden = !text;
     status.classList.toggle("is-error", !info);
@@ -192,7 +233,133 @@
       if (i) { var a = document.createElement("a"); a.href = "mailto:" + MAIL; a.textContent = MAIL; status.append(a); }
       if (part) status.append(document.createTextNode(part));
     });
+    if (action) {
+      var btn = document.createElement("a");
+      btn.className = "xc-btn xc-btn--sm xc-btn--ghost xc-msg-action";
+      btn.href = action.href; btn.textContent = t(action.label);
+      if (action.onClick) btn.addEventListener("click", action.onClick);
+      status.append(document.createElement("br"), btn);
+    }
   }
+
+  /* ---------- Entwurf: Eingaben über Anmeldung oder Discord-Verknüpfung retten ----------
+     Vor dem Weg zum Login oder Profil werden die Feldwerte (ohne Honeypot) in sessionStorage gesichert und beim
+     nächsten Laden der Seite wieder eingesetzt. Höchstens 30 Minuten alt; nach erfolgreichem Absenden gelöscht. */
+  var DRAFT_KEY = "xyntal-xchange-draft", DRAFT_FIELDS = ["role", "name", "age_group", "hours", "motivation", "role_answer", "experience", "link"];
+  function saveDraft() {
+    var v = {}, any = false;
+    DRAFT_FIELDS.forEach(function (k) { var x = el[k] ? String(el[k].value || "") : ""; v[k] = x.slice(0, 2000); if (x) any = true; });
+    v.consent = !!el.consent.checked;
+    if (!any) return; // leeres Formular überschreibt keinen gesicherten Entwurf
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), v: v })); } catch (e) { /* ohne Speicher kein Entwurf */ }
+  }
+  function dropDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* egal */ } }
+  function readDraft() {
+    var d = null;
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { d = null; }
+    if (!d || !d.v || typeof d.v !== "object" || !(Date.now() - Number(d.at) < RETURN_MAX_MS)) { dropDraft(); return null; }
+    return d.v;
+  }
+  // Vor dem Verlassen der Seite (Gate-Knöpfe, „Neu anmelden“)
+  function leaving() { saveDraft(); remember(); }
+
+  /* ---------- Zugang: angemeldet, Discord verknüpft, E-Mail bestätigt? ----------
+     Supabase-Client wie account-menu.js: Bibliothek nur bei Bedarf laden, Sitzung über session-share.js.
+     Ohne gespeicherte Sitzung wird nichts geladen. Die echte Prüfung macht der Server (Edge Function + Datenbank). */
+  var gate = $("xt-gate"), whoLine = form.querySelector("[data-team-who-line]"), whoEl = form.querySelector("[data-team-who]");
+  var SESSION_KEY = "sb-db-auth-token", RETURN_KEY = "xyntal-xchange-apply", RETURN_MAX_MS = 30 * 60 * 1000;
+  var hasStoredSession = function () {
+    try { var s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); return !!(s && s.access_token); } catch (e) { return false; }
+  };
+  var clientPromise = null;
+  function getClient() {
+    if (typeof sb !== "undefined" && sb) return Promise.resolve(sb); // eslint-disable-line no-undef
+    if (!clientPromise) {
+      var lib = window.supabase ? Promise.resolve() : (window.__xyntalSb = window.__xyntalSb || new Promise(function (res, rej) {
+        var sc = document.createElement("script"); sc.src = "/vendor/supabase.js?v=31"; sc.onload = res; sc.onerror = rej; document.head.append(sc);
+      }));
+      clientPromise = lib.then(function () {
+        if (typeof sb !== "undefined" && sb) return sb; // eslint-disable-line no-undef
+        var cfg = window.XYNTAL_CONFIG || {};
+        // Als globales sb ablegen: account-menu.js nimmt dann denselben Client statt eines zweiten
+        window.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, window.XyntalSession ? window.XyntalSession.clientOptions : undefined);
+        return window.sb;
+      });
+      clientPromise.catch(function () { clientPromise = null; });
+    }
+    return clientPromise;
+  }
+  // Nach Anmeldung, Registrierung oder Verknüpfung zurück zur Bewerbung (login kennt nur ?next=xchange, keinen Anker)
+  var remember = function () { try { sessionStorage.setItem(RETURN_KEY, String(Date.now())); } catch (e) { /* egal */ } };
+  var returning = (function () {
+    try {
+      var at = Number(sessionStorage.getItem(RETURN_KEY)) || 0;
+      sessionStorage.removeItem(RETURN_KEY);
+      return at > 0 && Date.now() - at < RETURN_MAX_MS;
+    } catch (e) { return false; }
+  })();
+  var accessState = "";
+  function showGate(state, info) {
+    accessState = state;
+    var ok = state === "ok";
+    form.hidden = !ok;
+    gate.hidden = ok;
+    whoLine.hidden = !ok;
+    if (ok) { whoEl.textContent = info.discordName + " (" + info.email + ")"; return; }
+    var text = { check: MSG.gateCheck, login: MSG.gateLogin, discord: MSG.gateDiscord, email: MSG.gateEmail, error: MSG.gateError }[state] || MSG.gateError;
+    var p = document.createElement("p");
+    p.textContent = text;
+    var kids = [p];
+    var btn = function (label, href, primary) {
+      var a = document.createElement("a");
+      a.className = "xc-btn xc-btn--sm " + (primary ? "xc-btn--discord" : "xc-btn--ghost");
+      a.href = href; a.textContent = label;
+      a.addEventListener("click", leaving);
+      return a;
+    };
+    var row = document.createElement("div");
+    row.className = "xc-cta";
+    if (state === "login") row.append(btn(MSG.gateLoginBtn, "/login?next=xchange", true), btn(MSG.gateSignupBtn, "/login?next=xchange#registrieren", false));
+    else if (state === "discord") row.append(btn(MSG.gateDiscordBtn, "/profil#sicherheit", true));
+    else if (state === "error") {
+      var again = document.createElement("button");
+      again.type = "button"; again.className = "xc-btn xc-btn--sm xc-btn--ghost"; again.textContent = MSG.gateReload;
+      again.addEventListener("click", function () { location.reload(); });
+      row.append(again);
+    }
+    if (row.childNodes.length) kids.push(row);
+    gate.replaceChildren.apply(gate, kids);
+  }
+  // Zugang prüfen. getUser() fragt den Server (Bestätigung der E-Mail), my_xchange_discord() die Discord-Verknüpfung
+  // aus Website oder Desktop-App (supabase/migrations/20261206130000) – nicht nur den Speicher.
+  function checkAccess() {
+    if (!hasStoredSession()) { showGate("login"); return Promise.resolve("login"); }
+    var client;
+    return getClient()
+      .then(function (c) { client = c; return c.auth.getUser(); })
+      .then(function (res) {
+        var user = res && res.data && res.data.user;
+        // Abgelaufene oder widerrufene Sitzung: wie nicht angemeldet
+        if (!user) return { state: "login" };
+        var rpc = typeof client.rpc === "function" ? Promise.resolve(client.rpc("my_xchange_discord")).catch(function () { return null; }) : Promise.resolve(null);
+        return rpc.then(function (r) { return access(user, linkFrom(r)); });
+      })
+      .then(function (a) {
+        showGate(a.state, a);
+        return a.state;
+      })
+      .catch(function () { showGate("error"); return "error"; });
+  }
+  checkAccess().then(function (state) {
+    if (!returning || location.hash === "#bewerbung") return;
+    var box = $("bewerbung");
+    if (box) box.scrollIntoView({ block: "start" });
+    if (state === "ok") setTimeout(function () { try { el.role.focus({ preventScroll: true }); } catch (e) { /* egal */ } }, 0);
+  });
+  // Zurück aus einem anderen Tab (z. B. Discord im Profil verknüpft): noch einmal prüfen
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && accessState && accessState !== "ok" && accessState !== "check") checkAccess();
+  });
 
   // Rolle: Frage, Platzhalter, Link-Beschriftung und Zusatzfeld wechseln
   function applyRole() {
@@ -236,6 +403,23 @@
     counter.textContent = countText(el.motivation.value) + " von mindestens " + MIN_MOTIVATION + " Zeichen";
   }
   el.motivation.addEventListener("input", updateCount);
+  // Gesicherten Entwurf einsetzen: erst die Rolle (sie bestimmt Frage und Felder), dann die übrigen Felder
+  (function restoreDraft() {
+    var d = readDraft();
+    if (!d) return;
+    var str = function (k) { return typeof d[k] === "string" ? d[k] : ""; };
+    if (Object.prototype.hasOwnProperty.call(ROLES, str("role"))) {
+      el.role.value = str("role");
+      lastQuestion = ROLES[str("role")].label;
+      applyRole();
+    }
+    ["name", "motivation", "role_answer", "experience", "link"].forEach(function (k) { if (el[k]) el[k].value = str(k); });
+    ["age_group", "hours"].forEach(function (k) {
+      var want = str(k);
+      Array.prototype.forEach.call(form.querySelectorAll('input[name="' + k + '"]'), function (r) { r.checked = r.value === want; });
+    });
+    el.consent.checked = d.consent === true;
+  })();
   updateCount();
 
   function setError(name, text) {
@@ -378,7 +562,7 @@
 
   function read() {
     return {
-      role: el.role.value, name: el.name.value, email: el.email.value, discord: el.discord.value,
+      role: el.role.value, name: el.name.value,
       age_group: el.age_group.value, hours: el.hours.value, motivation: el.motivation.value,
       role_answer: el.role_answer.value, experience: el.experience.value, link: el.link.value, consent: el.consent.checked,
     };
@@ -387,13 +571,14 @@
   var lastSent = function () { try { return Number(sessionStorage.getItem(SENT_KEY)) || 0; } catch (e) { return 0; } };
   function finish() {
     try { sessionStorage.setItem(SENT_KEY, String(Date.now())); } catch (e) { /* ohne Speicher keine Pause */ }
+    dropDraft();
     form.hidden = true;
-    var h = document.createElement("h4"), p = document.createElement("p"), a = document.createElement("a");
+    var h = document.createElement("h4"), p = document.createElement("p");
     h.textContent = MSG.doneTitle; p.textContent = MSG.doneText;
-    a.className = "xc-btn xc-btn--ghost xc-btn--sm"; a.href = "/profil#sicherheit"; a.textContent = "Zum Profil";
-    done.replaceChildren(h, p, a);
+    done.replaceChildren(h, p);
     done.focus();
   }
+  var reLoginAction = { label: MSG.reLogin, href: "/login?next=xchange", onClick: leaving };
   var busy = false;
   function setBusy(on) {
     busy = on; button.disabled = on;
@@ -413,6 +598,15 @@
     // Ohne Site Key gibt es kein Token, und ohne Token nimmt der Server nichts an
     if (!TURNSTILE_KEY || !captcha.box) { showStatus(MSG.setup); return; }
     setBusy(true);
+    // Access-Token der Sitzung (supabase-js erneuert es bei Bedarf). Ohne Sitzung: zurück zum Anmelde-Hinweis.
+    var accessToken = "";
+    try {
+      var client = await getClient();
+      var got = await client.auth.getSession();
+      accessToken = (got && got.data && got.data.session && got.data.session.access_token) || "";
+    } catch (e) { accessToken = ""; }
+    // Sitzung abgelaufen: Formular bleibt stehen, Eingaben werden vor dem Login gesichert
+    if (!accessToken) { setBusy(false); showStatus(MSG.login, false, reLoginAction); return; }
     var token = await captchaToken();
     if (!token) {
       setBusy(false);
@@ -424,7 +618,7 @@
     try {
       var res = await fetch(endpoint(cfg), {
         method: "POST",
-        headers: { apikey: cfg.supabaseKey, Authorization: "Bearer " + cfg.supabaseKey, "Content-Type": "application/json" },
+        headers: headers(cfg, accessToken),
         body: JSON.stringify(payload(v, document.documentElement.lang, token)),
         signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
       });
@@ -437,9 +631,16 @@
     setBusy(false);
     if (result.kind === "ok") { finish(); return; }
     captchaReset(); // das Token ist verbraucht
+    // Konto passt nicht (mehr): Meldung zeigen und den Zugang neu prüfen (blendet ggf. den Hinweis über dem Formular ein)
+    if (result.kind === "login") { showStatus(MSG.login, false, reLoginAction); return; }
+    if (result.kind === "no_discord" || result.kind === "email_unconfirmed") {
+      showStatus(MSG[result.kind]);
+      checkAccess();
+      return;
+    }
     if (result.kind === "invalid") {
       // Die Datenbank hat ein Feld abgelehnt, das hier durchging: dieses Feld markieren
-      var again = validate(read()).errors, fallback = { email: MSG.emailInvalid, link: MSG.linkInvalid, age_group: MSG.ageMod };
+      var again = validate(read()).errors, fallback = { link: MSG.linkInvalid, age_group: MSG.ageMod };
       var one = {}; one[result.field] = again[result.field] || fallback[result.field] || MSG[result.field] || MSG.summary;
       showErrors(one);
       return;
