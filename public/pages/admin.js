@@ -12,11 +12,28 @@ const BETA_FOCUS = { entwicklung: "Entwicklung", design: "Design", gruendung: "G
 const BETA_HOURS = { "1-2": "1–2 Std./Woche", "3-5": "3–5 Std./Woche", "6+": "mehr als 5 Std./Woche" };
 const BETA_STATUS = { neu: "Neu", in_pruefung: "In Prüfung", eingeladen: "Eingeladen", warteliste: "Warteliste", angenommen: "Angenommen", abgelehnt: "Abgelehnt" };
 
+// Hat das Konto einen bestätigten 2FA-Faktor (Authenticator-App)?
+async function hasVerifiedFactor() {
+  try {
+    const { data } = await sb.auth.mfa.listFactors();
+    return !!data && (data.totp || []).some((f) => f.status === "verified");
+  } catch { return false; }
+}
+
 // Zwei Zugänge: Website-Admin (profiles.is_admin, Supabase) für Warteliste, Karten und Beta;
 // Staff-Rolle auf dem App-Server (admin-platform.js) für die Plattform-Bereiche. Wer nur eine
 // der beiden Rollen hat, sieht nur diese Gruppe in der Seitenleiste.
 async function load() {
   const me = await currentMember();
+  // Website-Admin nur mit 2FA: ohne bestätigten Faktor ist is_admin() in der Datenbank false
+  // (supabase/migrations/20261205130000_admin_nur_mit_2fa.sql). Dann gleich sagen, warum.
+  if (me && me.is_admin && !await hasVerifiedFactor()) {
+    siteReadyResolve({ admin: false });
+    document.getElementById("login-msg").textContent = "Der Adminbereich geht nur mit Zwei-Faktor-Anmeldung. Richte sie in deinem Profil unter „Sicherheit“ ein und öffne den Adminbereich danach neu.";
+    loginView.hidden = false;
+    adminView.hidden = true;
+    return;
+  }
   if (!me || !me.is_admin) {
     const platform = window.XyntalAdminPlatform ? await window.XyntalAdminPlatform.ready : { staff: false };
     if (platform.staff) {
