@@ -118,7 +118,7 @@
       // Baumfarben gleich von Anfang an (kein X)
       for (i = 0; i < nM; i++) { var cc = kind[i] ? GOLD : SAGE; col[i * 3] = cc[0]; col[i * 3 + 1] = cc[1]; col[i * 3 + 2] = cc[2]; mp[i] = 1; }
 
-      // Kugeln (24, Handy 14): Rot, jede dritte #FFF6E6; gehen ab T_BALLS je 200 ms an, zufällig über 600 ms
+      // Kugeln (24, Handy 14): Rot, jede dritte Gold #F2C879; gehen ab T_BALLS je 200 ms an, zufällig über 600 ms
       var NB = phone ? 14 : 24, balls = [];
       for (i = 0; i < NB; i++) balls.push({ h: 0.08 + 0.8 * ((i + Math.random()) / NB), a: Math.random() * TAU, s: phone ? 5 + Math.random() * 2 : 6 + Math.random() * 3, c: i % 3 === 2 ? 1 : 0, on: T_BALLS + Math.random() * 0.6, ph: Math.random() * TAU });
       // Funken (40/20/12) steigen vom Stern auf
@@ -135,11 +135,11 @@
       var g = fx.getContext('2d');
       var BALL = [sprite(64, function (x, m) {
         var r = x.createRadialGradient(m, m, 0, m, m, m);
-        r.addColorStop(0, 'rgba(255,226,214,1)'); r.addColorStop(0.12, 'rgba(236,104,90,1)'); r.addColorStop(0.3, 'rgba(224,87,74,.32)'); r.addColorStop(0.6, 'rgba(224,87,74,.08)'); r.addColorStop(1, 'rgba(224,87,74,0)');
+        r.addColorStop(0, 'rgba(255,226,214,1)'); r.addColorStop(0.12, 'rgba(236,104,90,1)'); r.addColorStop(0.3, 'rgba(224,87,74,.18)'); r.addColorStop(0.6, 'rgba(224,87,74,.08)'); r.addColorStop(1, 'rgba(224,87,74,0)');
         x.fillStyle = r; x.fillRect(0, 0, 2 * m, 2 * m);
       }), sprite(64, function (x, m) {
         var r = x.createRadialGradient(m, m, 0, m, m, m);
-        r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.12, 'rgba(255,246,230,1)'); r.addColorStop(0.3, 'rgba(255,246,230,.28)'); r.addColorStop(0.6, 'rgba(255,246,230,.07)'); r.addColorStop(1, 'rgba(255,246,230,0)');
+        r.addColorStop(0, 'rgba(255,246,230,1)'); r.addColorStop(0.12, 'rgba(242,200,121,1)'); r.addColorStop(0.3, 'rgba(242,200,121,.18)'); r.addColorStop(0.6, 'rgba(242,200,121,.07)'); r.addColorStop(1, 'rgba(242,200,121,0)');
         x.fillStyle = r; x.fillRect(0, 0, 2 * m, 2 * m);
       })];
       var DOT = sprite(16, function (x, m) {
@@ -293,14 +293,14 @@
           gr.addColorStop(0, 'rgba(242,200,121,' + (0.12 * show).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(242,200,121,0)');
           g.fillStyle = gr; g.fillRect(-1, -1, 2, 2); g.restore();
         }
-        // Kugeln mit Hof (3×), pulsieren 3 s
+        // Kugeln mit Hof (1,8×), pulsieren 3 s
         for (var k = 0; k < balls.length; k++) {
           var b = balls[k], on = calm ? 1 : clamp((t - b.on) / 0.2, 0, 1);
           if (on <= 0) continue;
           var o = proj(R0 * prof(b.h) * 1.02, b.a + phi, b.h * Ht);
           var dn = clamp((o[3] / (R0 * 1.12) + 1) / 2, 0, 1);
           var pulse = calm ? 1 : 0.8 + 0.2 * (0.5 - 0.5 * Math.cos(TAU * t / 3 + b.ph));
-          var s = b.s * 3 * (1 - 0.3 * dn) * o[2];
+          var s = b.s * 1.8 * (1 - 0.3 * dn) * o[2];
           g.globalAlpha = on * pulse * (1 - 0.55 * dn) * dimAt(o[0], o[1]);
           g.drawImage(BALL[b.c], o[0] - s, o[1] - s, s * 2, s * 2);
         }

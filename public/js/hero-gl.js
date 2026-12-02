@@ -30,7 +30,7 @@
     api.xmas = 'pending';
     api.start = function () { api.wantStart = true; };
     var tag = document.createElement('script');
-    tag.src = '/js/xmas-tree-gl.js?v=2';
+    tag.src = '/js/xmas-tree-gl.js?v=3';
     tag.onload = function () { if (window.XyXmasTree) main(); else tag.onerror(); };
     tag.onerror = function () {
       api.xmas = 'none'; document.documentElement.classList.add('xmas-tree-none');
