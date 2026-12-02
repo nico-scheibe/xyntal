@@ -55,7 +55,7 @@
 
     create: function (env) {
       var N = env.N, nM = env.nMark, phone = env.phone, calm = env.calm, hero = env.hero;
-      var home = env.home, pos = env.pos, col = env.col, meta = env.meta, look = env.look, css = env.css, ptr = env.ptr;
+      var home = env.home, pos = env.pos, col = env.col, meta = env.meta, look = env.look, css = env.css;
       var counts = phone ? COUNTS.phone : (COUNTS[env.mode] || COUNTS['2d']);
       var S = counts[1];
       var T_STAR = calm ? 0 : 0.3, T_GIFTS = calm ? 0 : 0.5, T_BALLS = calm ? 0 : 0.6, T_FADE = 0.9;
@@ -187,13 +187,15 @@
       }
 
       // ---------- Zustand ----------
-      var phi = calm ? 20 * DEG : 0, spin = 0, tiltX = 0, tiltZ = 0, spr = 0, last = 0, tNow = 0;
+      var phi = calm ? 20 * DEG : 0, tiltX = 0, tiltZ = 0, spr = 0, last = 0, tNow = 0;
       // Weiche Lichtpunkte für den 2D-Zeichner (statt Quadraten): Salbei, Gold, Weiß (angestoßen)
       var soft = function (rgb) { return sprite(32, function (x, m) { var r = x.createRadialGradient(m, m, 0, m, m, m); r.addColorStop(0, 'rgba(' + rgb + ',1)'); r.addColorStop(0.3, 'rgba(' + rgb + ',.85)'); r.addColorStop(0.62, 'rgba(' + rgb + ',.18)'); r.addColorStop(1, 'rgba(' + rgb + ',0)'); x.fillStyle = r; x.fillRect(0, 0, 2 * m, 2 * m); }); };
       var si = new Uint8Array(N);
       for (i = 0; i < nM; i++) si[i] = kind[i];
       for (i = nM; i < N; i++) { si[i] = 3; mp[i] = 1; }   // Staub: graue weiche Punkte
-      var scene = { nDraw: N, colDirty: true, css2: css2, mp: mp, si: si, sprites: [soft('140,207,198'), soft('242,200,121'), soft('237,232,221'), soft('150,150,160')], ptrR: 120, ptrF: 4, halt: false };
+      // Baum reagiert nicht auf den Zeiger: ptrR 0 → hero-gl.js sim() schiebt keine Punkte weg (Zeiger-Physik
+      // machte den Baum bei vielen Punkten langsam, dann griff der fps-Fallback und er fror als Standbild ein)
+      var scene = { nDraw: N, colDirty: true, css2: css2, mp: mp, si: si, sprites: [soft('140,207,198'), soft('242,200,121'), soft('237,232,221'), soft('150,150,160')], ptrR: 0, ptrF: 0, halt: false };
       var level = 0, win = null, giftsSent = false;
       var cosP = 1, sinP = 0, cosR = 1, sinR = 0;
 
@@ -228,25 +230,6 @@
         }
       }
 
-      // ---------- Zeiger, Wischen (Handy) ----------
-      var drag = null;
-      if (phone && !calm) {
-        canvas.style.touchAction = 'pan-y';
-        hero.addEventListener('pointerdown', function (e) {
-          if (e.pointerType === 'mouse') return;
-          var r = hero.getBoundingClientRect(), y = e.clientY - r.top;
-          if (y < by - Ht - 40 || y > by + 30) return;
-          drag = { x: e.clientX, id: e.pointerId };
-        }, { passive: true });
-        hero.addEventListener('pointermove', function (e) {
-          if (!drag || e.pointerId !== drag.id) return;
-          var dx = e.clientX - drag.x; drag.x = e.clientX;
-          spin = dx / (R0 * 1.4);
-        }, { passive: true });
-        var endDrag = function () { drag = null; };
-        hero.addEventListener('pointerup', endDrag); hero.addEventListener('pointercancel', endDrag);
-      }
-
       scene.layout = layout;
       scene.setCanvas = function (c) { canvas = c; if (c.parentNode && fx.parentNode !== c.parentNode) c.parentNode.insertBefore(fx, c.nextSibling); };
       scene.spread = function (p) { spr = clamp(p, 0, 1); };
@@ -256,11 +239,7 @@
         var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
         last = now; tNow = t;
         if (!calm) {
-          phi += dt * TAU / 28 * (1 + 2 * spr) + spin;
-          spin *= drag ? 0.6 : 0.94;
-          var tz = 0, tx = 0;
-          if (ptr.on && now - ptr.last < 2600) { tz = clamp((ptr.x - bx) / (W * 0.5), -1, 1) * 18 * DEG; tx = clamp((ptr.y - (by - Ht / 2)) / (H * 0.5), -1, 1) * 6 * DEG; }
-          tiltZ += (tz - tiltZ) * 0.06; tiltX += (tx - tiltX) * 0.06;
+          phi += dt * TAU / 28 * (1 + 2 * spr);   // dreht sich von selbst; kein Neigen zum Zeiger, kein Wischen (tiltX/tiltZ bleiben 0)
         }
         var pitch = 8 * DEG + tiltX;
         cosP = Math.cos(pitch); sinP = Math.sin(pitch); cosR = Math.cos(-tiltZ * 0.5); sinR = Math.sin(-tiltZ * 0.5);
