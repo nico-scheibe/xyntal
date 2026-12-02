@@ -6,10 +6,12 @@
 (() => {
   const X = window.XyntalApp;
   const { esc, t } = X;
+  // Tarifkarten, Preisformat und Schalter teilt sich /tarif mit /preise (pages/tarife-kit.js, tarife.css)
+  const K = window.XyTarife && window.XyTarife.tiers;
   const box = document.getElementById("billing");
   const notice = document.getElementById("notice");
   const returnTo = location.origin + location.pathname;
-  let data = null, yearly = false, busy = false;
+  let data = null, cycle = "month", busy = false;
 
   const lang = () => (window.XyntalI18n ? window.XyntalI18n.get() : document.documentElement.lang === "en" ? "en" : "de");
   const locale = () => (lang() === "en" ? "en-GB" : "de-DE");
@@ -47,31 +49,19 @@
   // dazu gift = { plan, endsAt, upgradeTo, continueMonthly }. Fehlen die Felder (älterer Server), bleibt alles wie bisher.
   const giftOf = (d) => (d.source === "gift" && d.gift && typeof d.gift === "object" ? d.gift : null);
   const granted = (d) => d.source === "granted";
-  // Geschenkt: Upgrade auf größere Tarife (sofort, Monat oder Jahr) und – wenn erlaubt – derselbe Tarif als
-  // Monatsabo ab Geschenkende. Beides über den normalen Checkout (go). Ein Abo zum Verwalten gibt es noch nicht.
+  // Geschenkt: Upgrade auf größere Tarife (sofort, Monat oder Jahr) läuft über die Karten unter „Alle Tarife“;
+  // hier bleibt – wenn erlaubt – derselbe Tarif als Monatsabo ab Geschenkende. Beides über den normalen
+  // Checkout (go). Ein Abo zum Verwalten gibt es noch nicht.
   function giftActions(d, g) {
     const plans = d.plans || [];
-    const find = (id) => plans.find((p) => p.id === id);
-    const ups = (Array.isArray(g.upgradeTo) ? g.upgradeTo : []).filter((id) => typeof id === "string" && id);
-    const upButtons = ups.map((id) => {
-      const p = find(id);
-      const cents = p ? (yearly ? p.yearlyPriceCents : p.priceCents) : 0;
-      const tag = cents > 0 ? ` · ${price(cents)}${t(yearly ? "/Jahr" : "/Monat")}` : "";
-      return `<button class="btn btn-small" type="button" data-upgrade="${esc(id)}" ${d.configured === false ? "disabled" : ""}>${esc(t("Auf {plan} upgraden").replace("{plan}", planName(id)) + tag)}</button>`;
-    }).join("");
-    const same = find(g.plan);
+    const ups = (Array.isArray(g.upgradeTo) ? g.upgradeTo : []).filter((id) => typeof id === "string" && id && plans.some((p) => p.id === id));
+    const same = plans.find((p) => p.id === g.plan);
     const cont = g.continueMonthly
       ? `<div class="xm-actions"><button class="btn btn-small btn-ghost" type="button" data-continue="${esc(g.plan)}" ${d.configured === false ? "disabled" : ""}>${esc(t("Nach Ablauf weiterlaufen lassen") + (same && same.priceCents > 0 ? ` · ${price(same.priceCents)}${t("/Monat")}` : ""))}</button></div>
         <p class="xm-billing-hint">${esc(t("Erste Zahlung am {date}.").replace("{date}", day(g.endsAt || d.renewsAt)))}</p>`
       : "";
-    if (!upButtons && !cont) return "";
-    return `${upButtons ? `
-        <div class="xm-tabs" role="group" aria-label="${esc(t("Abrechnung"))}">
-          <button type="button" class="xm-chip" aria-pressed="${!yearly}" data-interval="month">${esc(t("Monatlich"))}</button>
-          <button type="button" class="xm-chip" aria-pressed="${yearly}" data-interval="year">${esc(t("Jährlich – zwei Monate gratis"))}</button>
-        </div>
-        <div class="xm-actions">${upButtons}</div>
-        <p class="xm-billing-hint">${esc(t("Ein Upgrade startet sofort als Abo; dein Geschenk endet damit."))}</p>` : ""}${cont}`;
+    const up = ups.length ? `<p class="xm-billing-hint">${esc(t("Ein Upgrade startet sofort als Abo; dein Geschenk endet damit."))}</p>` : "";
+    return up + cont;
   }
 
   function planPanel(d) {
@@ -216,51 +206,50 @@
       </section>`;
   }
 
-  // Die Feature-Zeilen eines Tarifs, die KI-Budget-Zeile als Anfragen statt in Euro.
-  function planFeatures(p, d) {
-    const call = Number((d.ai || {}).callCents || 0);
-    if (!p.aiBudgetLine || !(p.aiIncludedCents > 0) || !(call > 0)) return p.features || [];
-    const line = t("etwa {n} KI-Anfragen pro Monat inklusive").replace("{n}", count(requests(p.aiIncludedCents, call)));
-    return (p.features || []).map((f) => (f === p.aiBudgetLine ? line : f));
-  }
-
-  // Upgrade-Karten nur für Free: bezahlte Tarife wechseln im Abo-Portal (der Server lehnt
-  // einen zweiten Checkout ab). Beschreibung und Feature-Zeilen kommen vom Server schon
-  // in der Seitensprache, daher data-no-i18n.
-  const quarterOnly = (p) => Array.isArray(p.intervals) && !p.intervals.includes("month") && p.intervals.includes("quarter");
-  function plansPanel(d) {
+  // Alle Tarife als Karten, für jedes Konto – in denselben zwei Reihen wie auf /preise.
+  // Was der Knopf einer Karte tut, hängt am Konto: Free kauft über den Checkout, ein Abo wechselt
+  // im Abo-Portal (der Server lehnt einen zweiten Checkout ab), ein Geschenk kann nur nach oben,
+  // eine Freischaltung von Xyntal läuft über uns. Beschreibung und Leistungen kommen vom Server
+  // schon in der Seitensprache; die Karten setzt pages/tarife-kit.js (nur esc/textContent).
+  const currentId = (d) => (d.plan === "Start" ? "Free" : d.plan);
+  function tierCta(p, d) {
+    if (p.id === currentId(d)) return { cta: K.cta.current(t("Dein aktueller Tarif")) };
+    const g = giftOf(d);
     const free = d.plan === "Free" || d.plan === "Start";
-    const plans = (d.plans || []).filter((p) => p.priceCents > 0 && p.contactSales !== true);
-    if (!free || !plans.length) return "";
-    const cards = plans.map((p) => {
-      // Business gibt es nur vierteljährlich oder jährlich: dort steht das Quartal statt des Monats.
-      const quarterly = !yearly && quarterOnly(p);
-      const full = yearly ? p.yearlyPriceCents : quarterly ? p.quarterlyPriceCents : p.priceCents;
-      const unit = t(yearly ? "/Jahr" : quarterly ? "/Quartal" : "/Monat");
-      const company = p.businessOnly
-        ? `<p class="xm-billing-text"><b>${esc(p.trialDays > 0 && !yearly ? t("Nur für Unternehmen · 30 Tage kostenlos") : t("Nur für Unternehmen"))}</b></p>`
-        : "";
-      return `
-        <article class="xm-person xm-plan">
-          <div class="xm-billing-head"><h3 data-no-i18n>${esc(p.name)}</h3></div>
-          <p class="xm-plan-price"><b>${esc(price(full))}</b>${esc(unit)}</p>${company}
-          <p class="xm-billing-text" data-no-i18n>${esc(p.blurb)}</p>
-          <ul class="xm-plan-features" data-no-i18n>${planFeatures(p, d).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
-          <div class="xm-actions"><button class="btn btn-small" type="button" data-upgrade="${esc(p.id)}" ${d.configured ? "" : "disabled"}>${esc(t("{plan} wählen").replace("{plan}", p.name))}</button></div>
-        </article>`;
-    }).join("");
+    let cta, pay = true;
+    if (p.contactSales || granted(d)) { cta = (off) => (off ? K.cta.button({}, t("Kontakt aufnehmen"), true) : K.cta.contact(p)); pay = false; }
+    else if (g) {
+      const ups = Array.isArray(g.upgradeTo) ? g.upgradeTo : [];
+      if (!ups.includes(p.id)) return { cta: K.cta.text(t("Während deines Geschenks nicht wählbar")) };
+      cta = (off) => K.cta.button({ "data-upgrade": p.id }, t("Auf {plan} upgraden").replace("{plan}", p.name), off);
+    } else if (free) cta = (off) => K.cta.button({ "data-upgrade": p.id }, t("Auf {plan} upgraden").replace("{plan}", p.name), off);
+    else cta = (off) => K.cta.button({ "data-portal": "" }, t("Im Abo-Portal wechseln"), off);
+    // Zahlung überfällig: alles gesperrt, der Grund steht darunter. Ohne Stripe: nur die Zahlwege gesperrt.
+    if (d.locked) return { cta: cta(true), note: t("Begleiche zuerst die offene Rechnung im Abo-Portal.") };
+    if (pay && d.configured === false) return { cta: cta(true), note: t("Zahlungen sind auf diesem Server noch nicht eingerichtet.") };
+    return { cta: cta(false) };
+  }
+  function tiersPanel(d) {
+    const plans = d.plans || [];
+    if (!K || !plans.length) return "";
+    const call = Number((d.ai || {}).callCents || 0);
+    const hot = K.hotOf(plans);
+    const cur = currentId(d);
     return `
-      <div class="xm-billing-plans">
-        <div class="xm-billing-head">
-          <h2>${esc(t("Tarif upgraden"))}</h2>
-          <div class="xm-tabs" role="group" aria-label="${esc(t("Abrechnung"))}">
-            <button type="button" class="xm-chip" aria-pressed="${!yearly}" data-interval="month">${esc(t("Monatlich"))}</button>
-            <button type="button" class="xm-chip" aria-pressed="${yearly}" data-interval="year">${esc(t("Jährlich – zwei Monate gratis"))}</button>
-          </div>
+      <section class="xt xt-section" aria-labelledby="tiers-head">
+        <div class="xm-billing-head xt-head">
+          <h2 id="tiers-head">${esc(t("Alle Tarife"))}</h2>
+          ${K.cycleSwitch(plans, cycle)}
         </div>
-        <div class="xm-list">${cards}</div>
-        <p class="xm-billing-hint">${esc(t("Endpreise. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG)."))}</p>
-      </div>`;
+        ${K.rows(plans, (p) => ({
+          ...tierCta(p, d),
+          cycle, callCents: call,
+          hot: p === hot,
+          current: p.id === cur,
+          tag: p.id === cur ? t("Dein Tarif") : p === hot ? t("Einstieg mit KI") : p.businessOnly ? t("Nur für Firmen") : "",
+        }))}
+        <p class="xt-fine">${esc(t("Endpreise in Euro pro Konto. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG)."))}</p>
+      </section>`;
   }
 
   // Gutschein einlösen (POST /billing/vouchers/redeem): Tage in einem Tarif oder KI-Guthaben.
@@ -281,8 +270,9 @@
     if (!data) return;
     // Ein angefangener Code übersteht das Neuzeichnen (die Seite lädt sich jede Minute neu).
     const typed = (box.querySelector("[data-voucher] input") || {}).value || "";
-    box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${voucherPanel()}${limitsPanel(data)}${plansPanel(data)}`;
+    box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${tiersPanel(data)}${voucherPanel()}${limitsPanel(data)}`;
     if (typed) box.querySelector("[data-voucher] input").value = typed;
+    if (K) K.paintCards(box, data.plans || [], cycle);
   }
 
   async function redeem(form) {
@@ -343,16 +333,20 @@
   }
 
   box.addEventListener("click", (e) => {
+    if (K && data) {
+      if (K.moreFromClick(e)) return;
+      const next = K.cycleFromClick(e, cycle);
+      if (next) { cycle = next; K.paintCards(box, data.plans || [], cycle, true); return; }
+    }
     const b = e.target.closest("button");
-    if (!b) return;
+    if (!b || b.disabled) return;
     if (b.hasAttribute("data-retry")) { load(); return; }
     if (b.dataset.pack) { go("/billing/credits/checkout", { cents: Number(b.dataset.pack) }, b); return; }
     // „month“ rechnet der Server bei Business vierteljährlich ab.
-    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: yearly ? "year" : "month" }, b); return; }
+    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: cycle === "year" ? "year" : "month" }, b); return; }
     // Geschenk: derselbe Tarif als Monatsabo, erste Zahlung am Geschenkende (rechnet der Server)
     if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b); return; }
     if (b.hasAttribute("data-portal")) { go("/billing/portal", {}, b); return; }
-    if (b.dataset.interval) { yearly = b.dataset.interval === "year"; render(); }
   });
 
   // Zurück von Stripe: Hinweis zeigen, den Parameter aus der Adresse nehmen.

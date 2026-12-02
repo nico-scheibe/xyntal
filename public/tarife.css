@@ -5,7 +5,8 @@
    Der Logo-Verlauf ist Licht und Linie, nie Fläche.
    Alles hängt an .xs (auf <main>), damit Kopf- und Fußzeile unberührt bleiben.
    Aufbau: 1 Variablen · 2 Grundlagen · 3 Bausteine · 4 Zählwerk · 5 Regler und Schalter
-           6 Vergleichstabelle · 7 Fragen · 8 Ruhige Fassung · 9 Druck
+           6 Vergleichstabelle · 7 Fragen · 8 Ruhige Fassung · 9 Druck · 10 Tarifkarten
+   Ausnahme: Die Köpfe der Tarifkarten (10) tragen dunkle, getönte Verläufe als Fläche.
    ========================================================================== */
 
 /* ---------- 1 Variablen ---------- */
@@ -276,4 +277,145 @@
   .xs-cmp tbody tr { break-inside: avoid; }
   .xs-y svg { stroke: #111 !important; } .xs-y path { stroke-dashoffset: 0 !important; }
   .xs-q__a { display: grid !important; }
+}
+
+/* ---------- 10 Tarifkarten: /preise und /tarif (pages/tarife-kit.js → tiers) ----------
+   Hängt an .xt statt an .xs, damit /tarif die Karten ohne die übrige Preisseite nutzen kann.
+   Kopf: getönter Verlauf, Text immer #ECEAE4 (hell: #121211), jeweils mindestens 4.5:1. */
+.xt {
+  --g-0: #0B0B0A; --g-2: #121211; --g-3: #1B1B19;
+  --t-1: #ECEAE4; --t-2: #D3CFC5; --t-3: #A9A7A0; --t-rgb: 236, 234, 228;
+  --line: rgba(var(--t-rgb), .15); --line-2: rgba(var(--t-rgb), .32);
+  --pu: #5FB3A9; --bl: #8CCFC6; --cy: #8CCFC6;
+  --grad: linear-gradient(90deg, var(--pu), var(--bl) 50%, var(--cy));
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.3, 1.35, .5, 1);
+  --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --f-text: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color: var(--t-1); font-family: var(--f-text);
+}
+:where(.xt) *, :where(.xt) *::before, :where(.xt) *::after { box-sizing: border-box; }
+:where(.xt) :is(p, ul, h3) { margin: 0; padding: 0; }
+:where(.xt) ul { list-style: none; }
+:where(.xt) a { text-decoration: none; }
+:where(.xt) button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+.xt :focus-visible { outline: 2px solid var(--t-1); outline-offset: 3px; }
+
+/* Kopfzeile des Bereichs: Überschrift links, Schalter rechts */
+.xt-cycle { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font: 500 .95rem/1.2 var(--f-text); color: var(--t-1); }
+.xt-cycle__w { color: var(--t-3); cursor: pointer; user-select: none; transition: color .25s; }
+.xt-cycle__w.is-on { color: var(--t-1); }
+.xt .xt-switch { min-height: 44px; padding: 0; }
+.xt-cycle__save { padding: 5px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .45); color: var(--cy); font: 400 .72rem/1.2 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; }
+
+/* /tarif: eigener Abschnitt mit Überschrift und Schalter in einer Zeile */
+.xt-section { margin-top: 36px; }
+.xt-head { margin-bottom: 24px; }
+.xt-head .xt-cycle { margin-left: auto; }
+
+/* Reihen und Raster */
+.xt-row + .xt-row { margin-top: clamp(40px, 5vw, 64px); }
+.xt-row__label { margin-bottom: 18px; font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.xt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch; padding-top: 8px; }
+.xt-co { display: grid; align-content: start; gap: 14px; justify-items: start; padding: 24px 4px 0 0; }
+.xt-co__h { font: 800 clamp(1.8rem, 2.6vw, 2.6rem)/.95 var(--f-display); font-stretch: 62%; letter-spacing: -.01em; }
+.xt-co__p { color: var(--t-2); font-size: .95rem; line-height: 1.5; }
+.xt-co .xs-tlink i { font-style: normal; }
+
+/* Karte */
+.xt-card {
+  --head: linear-gradient(160deg, #3A3A36, #1B1B19); --acc: #A9A7A0; --ink: #ECEAE4;
+  position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; container-type: inline-size;
+  border-radius: 24px; background: #171716; box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .12);
+}
+.xt-card[data-tone="plus"] { --head: linear-gradient(160deg, #2F6E67, #1D4541 60%, #171716); --acc: #8CCFC6; }
+.xt-card[data-tone="pro"] { --head: linear-gradient(160deg, #7A5F28, #4A3A1C 55%, #1B1B19); --acc: #D9B25F; }
+.xt-card[data-tone="ultra"] { --head: linear-gradient(160deg, #8A4A2E, #552C1C 55%, #1B1B19); --acc: #D98C66; }
+.xt-card[data-tone="business"] { --head: linear-gradient(160deg, #262624, #1D4541); --acc: #8CCFC6; }
+.xt-card[data-tone="enterprise"] { --head: linear-gradient(160deg, #EDE8DD, #D9D2C2); --acc: #EDE8DD; --ink: #121211; }
+.xt-card[data-tone="enterprise-plus"] { --head: linear-gradient(160deg, #D9D2C2, #B8AF9C); --acc: #D9D2C2; --ink: #121211; }
+.xt-card.is-hot { margin-top: -8px; box-shadow: inset 0 0 0 1px #8CCFC6, 0 0 0 1px rgba(140, 207, 198, .35), 0 0 36px -6px rgba(140, 207, 198, .38); }
+
+.xt-card.is-hot .xt-card__head { padding-top: 32px; }
+.xt-card.is-current:not(.is-hot) { box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .6); }
+
+.xt-card__head { display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--head); color: var(--ink); }
+.xt-card__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; min-height: 2.4rem; }
+.xt .xt-card__name { font-family: var(--f-display) !important; font-weight: 800 !important; letter-spacing: -.01em !important; font-size: 2.4rem; line-height: 1; font-stretch: 62%; color: inherit; overflow-wrap: anywhere; }
+.xt-card__tag { flex: none; padding: 5px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; font: 400 .68rem/1.2 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.xt-card__blurb { min-height: calc(2 * 1.45em); font-size: .95rem; line-height: 1.45; }
+.xt-card__cost { display: grid; gap: 6px; }
+.xt-card__price { font: 800 clamp(2.2rem, 22cqi, 3.2rem)/1 var(--f-display); font-stretch: 62%; letter-spacing: -.01em; min-height: 1em; }
+.xt-card__amt { display: inline-flex; align-items: baseline; gap: .18em; }
+.xt-card__amt small { font: 500 .95rem/1 var(--f-text); font-stretch: 100%; }
+.xt-card__amt small:empty { display: none; }
+.xt-card__per { min-height: 1.4em; font-size: .9rem; line-height: 1.4; }
+.xt-card__act { display: grid; gap: 10px; margin-top: 4px; }
+.xt-card__note { font-size: .85rem; line-height: 1.4; }
+
+/* Knopf: volle Breite, Creme auf Dunkel; auf hellen Köpfen umgekehrt */
+.xt .xt-cta.xs-pill { width: 100%; min-height: 48px; white-space: normal; text-align: center; line-height: 1.2; }
+.xt .xt-cta.xs-pill::after { content: none; }
+.xt-card.is-light .xt-cta.xs-pill { background: #121211; color: #ECEAE4 !important; }
+.xt-card.is-light .xt-cta.xs-pill:hover { background: #262624; }
+.xt .xt-cta.xs-pill[disabled] { cursor: not-allowed; opacity: .55; }
+.xt .xt-cta.xs-pill[disabled]:hover i { transform: none; }
+.xt-cta--current, .xt-cta--text { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 16px; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; font-size: .95rem; line-height: 1.3; text-align: center; }
+.xt-cta--text { box-shadow: inset 0 0 0 1px rgba(var(--t-rgb), .45); }
+.xt-card.is-light .xt-cta--text { box-shadow: inset 0 0 0 1px rgba(18, 18, 17, .45); }
+.xt-cta--current .xt-ico { width: 18px; height: 18px; }
+.xt-card.is-light .xt-card__head :focus-visible { outline-color: #121211; }
+
+/* Körper: KI-Zeile und Basiszeile, darunter eingerückt die Leistungen */
+.xt-card__body { flex: 1; display: grid; align-content: start; gap: 16px; padding: 22px 24px 20px; }
+.xt-feat { display: grid; gap: 18px; }
+.xt-feat > li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; align-items: start; font-size: .95rem; line-height: 1.4; color: var(--t-1); }
+.xt-feat > li > span { padding-top: 1px; }
+.xt-ico { display: block; width: 20px; height: 20px; }
+.xt-feat > li.xt-feat__ai { color: var(--acc); }
+.xt-feat__ai .xt-ico { color: var(--acc); }
+.xt-feat__base .xt-ico { color: var(--t-3); }
+.xt-feat > li > ul { grid-column: 2; display: grid; gap: 7px; margin-top: 9px; }
+.xt-feat > li > ul > li { position: relative; padding-left: 20px; color: var(--t-2); font-size: .9rem; line-height: 1.4; }
+.xt-feat > li > ul > li::before { content: ""; position: absolute; left: 2px; top: -3px; width: 10px; height: calc(.7em + 3px); border-left: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); border-bottom-left-radius: 3px; }
+.xt-card:not(.is-open) .is-more { display: none; }
+.xt-more { justify-self: start; padding: 4px 0; color: var(--t-1); font-size: .88rem; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 4px; }
+.xt-more:hover { text-decoration-color: var(--cy); }
+.xt-more--sm { display: none; }
+
+.xt-card__foot { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 0 24px; padding: 16px 0 22px; border-top: 1px solid rgba(236, 234, 228, .12); font-size: .88rem; }
+
+/* Ladezustand: Umrisse in den Tönen, 40 % Deckkraft */
+.xt-card--ghost { min-height: 520px; opacity: .4; }
+.xt-card--ghost .xt-card__head { min-height: 300px; }
+.xt-card--ghost.is-hot { margin-top: 0; }
+.xt-msg { margin: 0 0 18px; color: var(--t-2); font-size: .97rem; }
+.xt-msg:empty { display: none; }
+.xt-fine { margin-top: 26px; color: var(--t-3); font-size: .88rem; }
+
+@media (min-width: 1200px) {
+  .xt-co .xs-tlink { margin-top: 4px; }
+}
+@media (max-width: 1199px) {
+  .xt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xt-grid--co .xt-co { grid-column: 1 / -1; padding: 0 0 6px; }
+  .xt-grid--co .xt-co:empty { display: none; }
+}
+@media (max-width: 759px) {
+  .xt-grid { grid-template-columns: 1fr; }
+  .xt-card.is-hot { margin-top: 0; }
+  .xt-card.is-hot .xt-card__head { padding-top: 24px; }
+  .xt-card:not(.is-open) .is-more-sm { display: none; }
+  .xt-more--sm { display: inline; }
+  .xt-card--ghost { min-height: 420px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt *, .xt *::before, .xt *::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
+}
+@media print {
+  .xt-cycle, .xt-card__act, .xt-more, .xt-card__foot { display: none !important; }
+  .xt-card { break-inside: avoid; box-shadow: inset 0 0 0 1px #999; }
+  .xt-card__head { background: #fff; color: #111; }
+  .xt-card:not(.is-open) .is-more, .xt-card:not(.is-open) .is-more-sm { display: list-item; }
 }
