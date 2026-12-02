@@ -23,12 +23,12 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
-  <script src="i18n-en.js?v=158" defer></script>
+  <script src="i18n-en.js?v=160" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <link rel="stylesheet" href="/site-footer.css?v=6">
   <link rel="stylesheet" href="/site-header.css?v=20">
   <link rel="stylesheet" href="/site-search.css?v=4">
-  <link rel="stylesheet" href="xchange.css?v=13">
+  <link rel="stylesheet" href="xchange.css?v=14">
   <link rel="canonical" href="https://xyntal.com/xchange">
   <link rel="alternate" hreflang="de" href="https://xyntal.com/xchange">
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en/xchange">
@@ -73,7 +73,7 @@
       </div>
       <ul class="xc-facts" aria-label="Auf einen Blick">
         <li><b>Kostenlos</b><span>starten</span></li>
-        <li><b>4</b><span>Stufen</span></li>
+        <li><b>Xyntal-Konto</b><span>Pflicht, Free reicht</span></li>
         <li><b>Englisch</b><span>Hauptsprache</span></li>
         <li><b>Ab 16</b><span>Jahren</span></li>
       </ul>
@@ -141,7 +141,7 @@
       </article>
       <article class="xc-card" data-reveal>
         <h3>Echte Menschen, kein Spam</h3>
-        <p>Ein eigener Bot erkennt Scam, Phishing und Raids. Das Mod-Team hält Werbung und Fake-Projekte draußen.</p>
+        <p>Ein eigener Bot erkennt Scam, Phishing und Raids. Das Mod-Team hält Werbung und Fake-Projekte draußen. Jedes Mitglied ist mit einem Xyntal-Konto verknüpft.</p>
       </article>
       <article class="xc-card" data-reveal>
         <h3>Direkt verbunden mit Xyntal</h3>
@@ -439,11 +439,16 @@
       <p>Du musst nichts doppelt bezahlen oder einrichten. Der Xchange-Bot liest deinen Tarif aus dem verknüpften Xyntal-Konto und setzt die passende Rolle.</p>
     </header>
     <ol class="xc-flow" aria-label="So wird deine Rolle gesetzt">
-      <li data-reveal><span class="xc-flow__n">1</span><h3>Xyntal-Konto</h3><p>Dein Profil mit Tarif: Free, Plus, Pro oder Ultra.</p></li>
+      <li data-reveal><span class="xc-flow__n">1</span><h3>Xyntal-Konto</h3><p>Dein Profil mit Tarif: Free, Plus, Pro oder Ultra. Pflicht, Free reicht.</p></li>
       <li data-reveal><span class="xc-flow__n">2</span><h3>Discord verknüpfen</h3><p>Einmal im Profil unter Sicherheit, bei den Anmeldemethoden.</p></li>
       <li data-reveal><span class="xc-flow__n">3</span><h3>Bot gleicht ab</h3><p>Alle paar Minuten und wenn du dem Server beitrittst. Mit /lounge geht es sofort.</p></li>
       <li data-reveal><span class="xc-flow__n">4</span><h3>Rolle ist da</h3><p>Builder ab Plus. Ab Pro öffnet sich die private Founder Lounge.</p></li>
     </ol>
+    <aside class="xc-hint" aria-labelledby="xc-why" data-reveal>
+      <h3 id="xc-why">Warum das Verknüpfen Pflicht ist</h3>
+      <p>In Xchange sollst du wissen, mit wem du sprichst. Deshalb verknüpft jedes Mitglied sein Discord-Konto mit einem Xyntal-Konto, ein kostenloses Free-Konto reicht. So halten wir Bots, Fake- und Spam-Konten draußen, damit hinter jedem Konto ein echter Mensch steht.</p>
+      <p>Wer noch nicht verknüpft ist, bekommt vom Bot eine Direktnachricht und hat 7 Tage Zeit. In dieser Zeit kannst du lesen, aber nicht schreiben. Gelöscht wird nichts. Verknüpfst du in der Frist, kannst du sofort wieder schreiben. Nach den 7 Tagen nimmt der Bot auch deine übrigen Rollen.</p>
+    </aside>
   </section>
 
   <!-- ============ REGELN ============ -->
@@ -467,28 +472,241 @@
   <section class="xc-sec xc-join" id="beitreten" aria-labelledby="xc-join">
     <header class="xc-sec__head">
       <p class="xc-label">So kommst du rein</p>
-      <h2 id="xc-join">In drei Minuten dabei.</h2>
+      <h2 id="xc-join">In wenigen Minuten dabei.</h2>
     </header>
     <ol class="xc-steps">
       <li data-reveal>
         <span class="xc-flow__n">1</span>
         <h3>Server beitreten</h3>
-        <p>Über den Einladungslink. Kostenlos, ein Discord-Konto reicht.</p>
+        <p>Über den Einladungslink. Kostenlos, du brauchst ein Discord-Konto.</p>
         <a class="xc-btn xc-btn--discord xc-btn--sm" href="#beitreten" data-xchange-invite>Zum Discord</a>
       </li>
       <li data-reveal>
         <span class="xc-flow__n">2</span>
-        <h3>Regeln lesen, dich vorstellen</h3>
-        <p>Schreib kurz, wer du bist, woran du baust und wen du suchst.</p>
+        <h3>Mit deinem Xyntal-Konto verknüpfen</h3>
+        <p>Pflicht für alle Mitglieder, ein kostenloses Free-Konto reicht. Verknüpfe Discord in deinem Xyntal-Profil unter Sicherheit oder melde dich bei Xyntal mit Discord an, tippe dann auf dem Server /lounge: Du kannst sofort schreiben und bekommst die Rolle zu deinem Tarif.</p>
+        <div class="xc-steps__btns">
+          <a class="xc-btn xc-btn--ghost xc-btn--sm" href="/profil#sicherheit">Zum Profil</a>
+          <a class="xc-btn xc-btn--ghost xc-btn--sm" href="/login#registrieren">Konto anlegen</a>
+        </div>
       </li>
       <li data-reveal>
         <span class="xc-flow__n">3</span>
-        <h3>Optional: Discord verknüpfen</h3>
-        <p>Verknüpfe Discord in deinem Xyntal-Profil und tippe auf dem Server /lounge. Dann bekommst du sofort die Rolle zu deinem Tarif.</p>
-        <a class="xc-btn xc-btn--ghost xc-btn--sm" href="/profil#sicherheit">Zum Profil</a>
+        <h3>Regeln lesen, dich vorstellen</h3>
+        <p>Schreib kurz, wer du bist, woran du baust und wen du suchst.</p>
       </li>
     </ol>
     <p class="xc-note" data-xchange-pending hidden>Der Einladungslink wird gerade eingerichtet und erscheint hier in Kürze.</p>
+  </section>
+
+  <!-- ============ TEAM ============ -->
+  <section class="xc-sec" id="team" aria-labelledby="xc-team">
+    <header class="xc-sec__head">
+      <p class="xc-label">Mitmachen</p>
+      <h2 id="xc-team">Mach Xchange mit uns.</h2>
+      <p>Wir bauen Xchange gerade auf und suchen Leute, die mitgestalten: in Videos, im Chat und im Design. Du brauchst keine Abschlüsse, sondern Lust auf Verantwortung und ein paar Stunden pro Woche.</p>
+    </header>
+    <div class="xc-jobs">
+      <article class="xc-job" data-reveal>
+        <header>
+          <h3 id="xc-job-creator">Content Creator</h3>
+          <p class="xc-job__about">Du zeigst in kurzen Videos, was in Xchange und Xyntal passiert, und erzählst die Geschichten der Mitglieder.</p>
+        </header>
+        <h4>Das machst du</h4>
+        <ul>
+          <li>Kurze Videos für TikTok, Reels und Shorts planen, drehen und schneiden</li>
+          <li>Formate entwickeln, z. B. Erklärvideos, Einblicke in Termine, Projektvorstellungen</li>
+          <li>Geschichten von Mitgliedern erzählen, immer mit ihrem Einverständnis</li>
+          <li>Ideen mit dem Team abstimmen, bevor etwas online geht</li>
+        </ul>
+        <h4>Das bringst du mit</h4>
+        <ul>
+          <li>Du schaust selbst Short-Videos und merkst, warum manche funktionieren</li>
+          <li>Ein Handy reicht, Erfahrung mit einer Schnitt-App ist ein Plus</li>
+          <li>Ab 16, keine Abschlüsse und keine Follower-Zahl nötig</li>
+          <li>Du hältst Absprachen ein</li>
+        </ul>
+        <h4>Zeitaufwand</h4>
+        <p class="xc-job__time">2–4 Stunden pro Woche</p>
+        <h4>Das bekommst du</h4>
+        <ul>
+          <li>Team-Rolle auf dem Server</li>
+          <li>Direkter Draht zum Gründerteam</li>
+          <li>Mitsprache bei Formaten</li>
+          <li>Videos, die du im Portfolio zeigen kannst</li>
+          <li>Erfahrung mit Content für ein echtes Produkt</li>
+        </ul>
+        <div class="xc-job__cta">
+          <a class="xc-btn xc-btn--ghost xc-btn--sm" href="#bewerbung" data-team-role="creator" aria-describedby="xc-job-creator">Zur Bewerbung</a>
+        </div>
+      </article>
+      <article class="xc-job" data-reveal>
+        <header>
+          <h3 id="xc-job-mod">Moderation (Deutsch und Englisch)</h3>
+          <p class="xc-job__about">Du sorgst dafür, dass Xchange ein Ort bleibt, an dem man seine Arbeit gern zeigt. Die Rolle ist in beiden Sprachen gleich. Die Hauptsprache ist Englisch, dazu gibt es deutsche Kanäle.</p>
+        </header>
+        <h4>Das machst du</h4>
+        <ul>
+          <li>Kanäle im Blick behalten, Spam, Werbung und Regelverstöße entfernen</li>
+          <li>Neue Mitglieder begrüßen und Fragen zu Regeln und Ablauf beantworten</li>
+          <li>Bei Streit ruhig eingreifen: Ideen kritisieren, nie Menschen</li>
+          <li>Hilfreiche Antworten mit /kudos auszeichnen</li>
+        </ul>
+        <h4>Das bringst du mit</h4>
+        <ul>
+          <li>Du schreibst sicher auf Deutsch oder Englisch, je nach Rolle</li>
+          <li>Du bleibst sachlich, auch wenn es hitzig wird</li>
+          <li>Du kennst Discord oder lernst es schnell</li>
+          <li>Ab 18; Mod-Erfahrung hilft, ist aber keine Voraussetzung</li>
+        </ul>
+        <h4>Zeitaufwand</h4>
+        <p class="xc-job__time">2–5 Stunden pro Woche, gern in kurzen Einheiten</p>
+        <h4>Das bekommst du</h4>
+        <ul>
+          <li>Xyntal Pro gratis, solange du aktiv moderierst (damit auch die Founder Lounge)</li>
+          <li>Mod-Rolle auf dem Server</li>
+          <li>Direkter Draht zum Gründerteam</li>
+          <li>Mitsprache bei Regeln und Abläufen</li>
+          <li>Erfahrung in Moderation und Konfliktlösung</li>
+        </ul>
+        <div class="xc-job__cta">
+          <a class="xc-btn xc-btn--ghost xc-btn--sm" href="#bewerbung" data-team-role="mod_de" aria-describedby="xc-job-mod">Moderation Deutsch</a>
+          <a class="xc-btn xc-btn--ghost xc-btn--sm" href="#bewerbung" data-team-role="mod_en" aria-describedby="xc-job-mod">Moderation Englisch</a>
+        </div>
+      </article>
+      <article class="xc-job" data-reveal>
+        <header>
+          <h3 id="xc-job-design">Design</h3>
+          <p class="xc-job__about">Du gibst Xchange ein Gesicht, von der Ankündigung auf dem Server bis zum Element auf der Website.</p>
+        </header>
+        <h4>Das machst du</h4>
+        <ul>
+          <li>Grafiken für den Server: Banner, Icons, Event-Ankündigungen</li>
+          <li>Vorlagen für Social-Media-Beiträge</li>
+          <li>Einzelne Website-Elemente passend zum bestehenden Look</li>
+          <li>Feedback geben und einholen, bevor etwas live geht</li>
+        </ul>
+        <h4>Das bringst du mit</h4>
+        <ul>
+          <li>Du kannst ein paar Arbeiten zeigen, auch Schul- und Eigenprojekte zählen</li>
+          <li>Ein Tool deiner Wahl, z. B. Figma, Canva, Affinity oder Photoshop</li>
+          <li>Du kannst einen bestehenden Stil aufgreifen und weiterentwickeln</li>
+          <li>Ab 16, keine Ausbildung nötig</li>
+        </ul>
+        <h4>Zeitaufwand</h4>
+        <p class="xc-job__time">2–4 Stunden pro Woche, oft projektweise</p>
+        <h4>Das bekommst du</h4>
+        <ul>
+          <li>Team-Rolle auf dem Server</li>
+          <li>Direkter Draht zum Gründerteam</li>
+          <li>Mitsprache beim Look</li>
+          <li>Arbeiten, die du im Portfolio zeigen kannst</li>
+          <li>Erfahrung mit einem echten Produkt</li>
+        </ul>
+        <div class="xc-job__cta">
+          <a class="xc-btn xc-btn--ghost xc-btn--sm" href="#bewerbung" data-team-role="design" aria-describedby="xc-job-design">Zur Bewerbung</a>
+        </div>
+      </article>
+    </div>
+    <div class="xc-team__notes">
+      <p class="xc-note"><b>Vergütung:</b> Moderator:innen bekommen Xyntal Pro gratis, solange sie aktiv sind. Content Creator und Design sind aktuell eine Mitarbeit im Community-Team, alles Weitere klären wir offen im Gespräch.</p>
+      <p class="xc-note">Nach deiner Bewerbung melden wir uns per E-Mail, in der Regel innerhalb von zwei Wochen. Passt es, folgt ein kurzes Gespräch auf Discord. Für die Mitarbeit brauchst du ein mit Discord verknüpftes Xyntal-Konto, ein Free-Konto reicht.</p>
+      <div class="xc-cta"><a class="xc-btn xc-btn--discord" href="#bewerbung">Zur Bewerbung</a></div>
+    </div>
+    <div class="xc-apply" id="bewerbung">
+      <header class="xc-apply__head">
+        <h3 id="xc-apply-h">Bewerbung fürs Xchange-Team</h3>
+        <p>Ein Formular für alle Rollen. Felder ohne „optional“ sind Pflicht.</p>
+      </header>
+      <form class="xc-form" id="xc-team-form" aria-labelledby="xc-apply-h" novalidate>
+        <p class="xc-form__msg is-error" id="xt-summary" role="alert" hidden></p>
+        <div class="xc-field" data-field="role">
+          <label for="xt-role">Für welche Rolle bewirbst du dich?</label>
+          <select id="xt-role" name="role" required aria-describedby="xt-role-err">
+            <option value="" data-i18n-key="xchange.rolle-waehlen">Rolle wählen</option>
+            <option value="creator">Content Creator</option>
+            <option value="mod_de">Moderation Deutsch</option>
+            <option value="mod_en">Moderation Englisch</option>
+            <option value="design">Design</option>
+          </select>
+          <p class="xc-field__err" id="xt-role-err" hidden></p>
+        </div>
+        <div class="xc-field" data-field="name">
+          <label for="xt-name">Name oder Nickname</label>
+          <input id="xt-name" name="name" type="text" maxlength="80" autocomplete="nickname" required aria-describedby="xt-name-help xt-name-err">
+          <p class="xc-field__help" id="xt-name-help">So sprechen wir dich an.</p>
+          <p class="xc-field__err" id="xt-name-err" hidden></p>
+        </div>
+        <div class="xc-field" data-field="email">
+          <label for="xt-email">E-Mail</label>
+          <input id="xt-email" name="email" type="email" maxlength="254" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="du@beispiel.de" required aria-describedby="xt-email-help xt-email-err">
+          <p class="xc-field__help" id="xt-email-help">Hierhin schicken wir unsere Antwort.</p>
+          <p class="xc-field__err" id="xt-email-err" hidden></p>
+        </div>
+        <div class="xc-field" data-field="discord">
+          <label for="xt-discord">Discord-Name</label>
+          <input id="xt-discord" name="discord" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. lena.builds" required aria-describedby="xt-discord-help xt-discord-err">
+          <p class="xc-field__help" id="xt-discord-help">Dein Benutzername, nicht der Anzeigename.</p>
+          <p class="xc-field__err" id="xt-discord-err" hidden></p>
+        </div>
+        <fieldset class="xc-field" data-field="age_group" aria-describedby="xt-age_group-help xt-age_group-err">
+          <legend>Alter</legend>
+          <div class="xc-choice">
+            <label><input type="radio" name="age_group" value="16-17" required> <span>16–17</span></label>
+            <label><input type="radio" name="age_group" value="18-24" required> <span>18–24</span></label>
+            <label><input type="radio" name="age_group" value="25-34" required> <span>25–34</span></label>
+            <label><input type="radio" name="age_group" value="35+" required> <span>35+</span></label>
+          </div>
+          <p class="xc-field__help" id="xt-age_group-help">Bewerben kannst du dich ab 16, für die Moderation ab 18.</p>
+          <p class="xc-field__err" id="xt-age_group-err" hidden></p>
+        </fieldset>
+        <fieldset class="xc-field" data-field="hours" aria-describedby="xt-hours-help xt-hours-err">
+          <legend>Wie viele Stunden pro Woche hast du realistisch Zeit?</legend>
+          <div class="xc-choice">
+            <label><input type="radio" name="hours" value="1-2" required> <span>1–2 Stunden</span></label>
+            <label><input type="radio" name="hours" value="3-5" required> <span>3–5 Stunden</span></label>
+            <label><input type="radio" name="hours" value="6+" required> <span>6 oder mehr</span></label>
+          </div>
+          <p class="xc-field__help" id="xt-hours-help">Ehrlich ist besser als viel.</p>
+          <p class="xc-field__err" id="xt-hours-err" hidden></p>
+        </fieldset>
+        <div class="xc-field" data-field="motivation">
+          <label for="xt-motivation">Warum willst du ins Xchange-Team?</label>
+          <textarea id="xt-motivation" name="motivation" rows="5" maxlength="1500" placeholder="Was reizt dich an der Rolle, und was bringst du mit? Ein paar Sätze reichen." required aria-describedby="xt-motivation-help xt-motivation-err"></textarea>
+          <p class="xc-field__help" id="xt-motivation-help">0 von mindestens 80 Zeichen</p>
+          <p class="xc-field__err" id="xt-motivation-err" hidden></p>
+        </div>
+        <div class="xc-form__role" data-role-fields hidden>
+        <div class="xc-field" data-field="role_answer">
+          <label for="xt-role_answer"><span data-roleq-label></span></label>
+          <textarea id="xt-role_answer" name="role_answer" rows="5" maxlength="1500" required aria-describedby="xt-role_answer-help xt-role_answer-err"></textarea>
+          <p class="xc-field__help" id="xt-role_answer-help">Antworte gern auf Englisch.</p>
+          <p class="xc-field__err" id="xt-role_answer-err" hidden></p>
+        </div>
+        <div class="xc-field" data-field="experience" hidden>
+          <label for="xt-experience">Hast du schon mal eine Community oder einen Streit moderiert? Wenn ja: wo, und was hast du gemacht? <span class="xc-opt">optional</span></label>
+          <textarea id="xt-experience" name="experience" rows="4" maxlength="1000" aria-describedby="xt-experience-help xt-experience-err"></textarea>
+          <p class="xc-field__help" id="xt-experience-help">Auch Klassenchat, Verein oder Gaming-Server zählen.</p>
+          <p class="xc-field__err" id="xt-experience-err" hidden></p>
+        </div>
+        <div class="xc-field" data-field="link">
+          <label for="xt-link"><span data-link-label></span> <span class="xc-opt" data-link-opt>optional</span></label>
+          <input id="xt-link" name="link" type="url" maxlength="300" inputmode="url" autocapitalize="off" spellcheck="false" autocomplete="url" placeholder="https://" data-no-i18n aria-describedby="xt-link-help xt-link-err">
+          <p class="xc-field__help" id="xt-link-help" hidden></p>
+          <p class="xc-field__err" id="xt-link-err" hidden></p>
+        </div>
+        </div>
+        <div class="xc-hp" aria-hidden="true" data-no-i18n><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="xc-note">Für die Mitarbeit brauchst du ein Xyntal-Konto, das mit deinem Discord verknüpft ist. Ein Free-Konto reicht. Noch keins? <a href="/login#registrieren">Kostenlos anlegen</a></p>
+        <div class="xc-field xc-field--check" data-field="consent">
+          <label class="xc-check" for="xt-consent"><input type="checkbox" id="xt-consent" name="consent" required aria-describedby="xt-consent-err"> <span>Ich bin einverstanden, dass Xyntal meine Angaben zur Bearbeitung meiner Bewerbung speichert. Mehr dazu in der <a href="/datenschutz#xchange-team" data-i18n-key="xchange.datenschutzerklaerung">Datenschutzerklärung</a>.</span></label>
+          <p class="xc-field__err" id="xt-consent-err" hidden></p>
+        </div>
+        <p class="xc-form__msg is-error" id="xt-status" role="alert" data-no-i18n hidden></p>
+        <button class="xc-btn xc-btn--discord" type="submit" data-team-submit><span data-team-label data-i18n-key="xchange.bewerbung-abschicken">Bewerbung abschicken</span><span data-team-sending hidden>Wird gesendet …</span></button>
+      </form>
+      <div class="xc-done" id="xt-done" role="status" aria-live="polite" tabindex="-1"></div>
+    </div>
   </section>
 
   <!-- ============ FAQ ============ -->
@@ -501,7 +719,8 @@
       <details><summary>Kostet Xchange etwas?</summary><p>Nein. Der Server und der Bereich Open sind kostenlos und bleiben es. Was heute frei ist, bleibt frei. Die Rollen Builder und Founder Lounge hängen an deinem Xyntal-Tarif.</p></details>
       <details><summary>Was bringt mir eine bezahlte Stufe konkret?</summary><p>Als Builder bekommst du verlässliche Hilfe: eine Antwort innerhalb von 48 Stunden, Reviews für deine Arbeit, die wöchentliche Feedback-Runde und den Tester-Tausch. In der Founder Lounge kommen ein kuratiertes Intro pro Monat, die Gründer-Bibliothek, die Pitch-Session und die privaten Kanäle dazu. Einiges davon richten wir gerade ein; was schon läuft, steht oben bei „Was drin ist“.</p></details>
       <details><summary>Was steht in der Bibliothek?</summary><p>Vorlagen, mit denen du direkt arbeitest: Launch-Checkliste, Produktseite, Preise und Testbericht ab Builder; Pitch-Deck, Finanzplan, Gründungs-Checkliste, Vertragsmuster und eine Übersicht der Förderungen ab Founder Lounge. Muster zu Recht und Steuern ersetzen keine Beratung.</p></details>
-      <details><summary>Brauche ich ein Xyntal-Konto?</summary><p>Für Open nicht. Für die Rollen Builder und Founder Lounge verknüpfst du dein Discord-Konto mit deinem Xyntal-Konto oder meldest dich bei Xyntal mit Discord an. Daran erkennt der Bot deinen Tarif.</p></details>
+      <details><summary>Brauche ich ein Xyntal-Konto?</summary><p>Ja. Jedes Mitglied verknüpft sein Discord-Konto mit einem Xyntal-Konto. Ein kostenloses Free-Konto reicht, bezahlen musst du dafür nichts. So halten wir Bots, Fake- und Spam-Konten draußen. Verknüpfen kannst du im Xyntal-Profil unter Sicherheit bei den Anmeldemethoden, oder du meldest dich bei Xyntal mit Discord an. Mit /lounge auf dem Server wird sofort abgeglichen. Am verknüpften Konto erkennt der Bot auch deinen Tarif.</p></details>
+      <details><summary>Was passiert, wenn ich nicht verknüpfe?</summary><p>Der Bot schickt dir eine Direktnachricht, und du hast 7 Tage Zeit. In dieser Zeit kannst du lesen, aber nicht schreiben. Gelöscht wird nichts. Verknüpfst du in der Frist, kannst du sofort wieder schreiben. Nach den 7 Tagen nimmt der Bot auch deine übrigen Rollen.</p></details>
       <details><summary>Muss ich für Xchange ein eigenes Abo abschließen?</summary><p>Nein. Die Xchange-Stufen sind mit den Xyntal-Abos verbunden: Plus schaltet Builder frei, Pro und Ultra die Founder Lounge. Du zahlst einmal für Xyntal und bekommst beides, die App und die Community.</p></details>
       <details><summary>Was passiert, wenn ich kündige?</summary><p>Deine Rolle bleibt bis zum Ende des bezahlten Zeitraums. Danach bist du wieder in Open und behältst alles, was dort frei ist.</p></details>
       <details><summary>Wie komme ich in den Inner Circle?</summary><p>Der Inner Circle ist geplant und noch nicht offen. Vorgesehen ist eine kurze Bewerbung mit fünf Fragen. Wenn er startet, steht es auf dem Server in #announcements.</p></details>
@@ -574,7 +793,7 @@
 </footer>
 
 <script src="/config.js?v=2" defer></script>
-<script src="/xchange.js?v=2" defer></script>
+<script src="/xchange.js?v=5" defer></script>
 <script src="landing.js?v=swipe-54" defer></script>
 <script src="/effects.js?v=40" defer></script>
 <script src="/account-menu.js?v=33" defer></script>
