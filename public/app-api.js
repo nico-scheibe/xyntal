@@ -119,10 +119,12 @@
     throw err;
   }
 
-  async function raw(method, path, { body, token } = {}) {
+  async function raw(method, path, { body, token, siteToken } = {}) {
     const headers = { accept: "application/json", "accept-language": lang() };
     if (body !== undefined) headers["content-type"] = "application/json";
     if (token) headers.authorization = `Bearer ${token}`;
+    // Nur an den eigenen App-Server (API + path), nie an einen anderen Host
+    if (siteToken) headers["x-website-token"] = siteToken;
     let res;
     try {
       res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -134,14 +136,21 @@
     return { ok: res.ok, status: res.status, data: json.data, code: error.code, message: error.message || t("Das hat nicht geklappt. Versuch es gleich noch einmal."), details: error.details, retryAfter: Number(res.headers.get("retry-after")) || 0 };
   }
 
+  // Das aktuelle Supabase-Access-Token der Website, leer wenn keins da oder abgelaufen.
+  async function siteToken() {
+    try { const site = await websiteSession(); return (site && site.token) || ""; } catch { return ""; }
+  }
+
   // Ein API-Aufruf mit App-Sitzung; eine abgelaufene wird einmal neu getauscht.
-  async function api(method, path, body, { silent = false } = {}) {
+  // `websiteToken`: zusätzlich das Supabase-Access-Token als X-Website-Token mitschicken
+  // (nur wo der Server es braucht, z. B. der Abo-Checkout für Weihnachtsgeschenke).
+  async function api(method, path, body, { silent = false, websiteToken = false } = {}) {
     let s = await session({ silent });
-    let res = await raw(method, path, { body, token: s.token });
+    let res = await raw(method, path, { body, token: s.token, siteToken: websiteToken ? await siteToken() : "" });
     if (res.status === 401 && res.code === "UNAUTHENTICATED") {
       try { localStorage.removeItem(STORE); } catch { /* egal */ }
       s = await session({ fresh: true, silent });
-      res = await raw(method, path, { body, token: s.token });
+      res = await raw(method, path, { body, token: s.token, siteToken: websiteToken ? await siteToken() : "" });
     }
     if (!res.ok) throw new ApiError(res.status, res.code, res.message, res.details);
     return res.data;

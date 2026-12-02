@@ -89,22 +89,26 @@ html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - va
 /* ---------- Schneedecke mit Szene oben in der Fußzeile ----------
    Eigener Block am Anfang von footer.foot (Höhe reserviert, nichts ragt in den Inhalt darüber).
    Boden: zwei flache Hügel-Ebenen über die volle Breite (Höhenunterschied ≤ 40 %). Darauf links und in der
-   Mitte das Dorf (wird rechts beschnitten, wenn der Platz bis zur Tanne nicht reicht), rechts die Tanne. */
+   Mitte das Dorf (wird rechts beschnitten, wenn der Platz bis zum Wald nicht reicht), rechts der Wald.
+   Wald (.xmas-foot__scene) steht HINTER der Schneekante: Sein Boden (y = 138 von 150) liegt am Desktop 10,6 px,
+   am Handy 7,4 px über der Unterkante; die Kante deckt überall mindestens 13 px (Handy 8,6 px) ab. So versinken
+   Stämme, Geschenke und Schneemann leicht im Schnee, ohne zweite Schneekante oder Lücke. */
 .xmas-foot {
   position: relative; height: 180px; margin: 0 calc(-1 * var(--pad, 20px));
-  pointer-events: none;
+  pointer-events: none; isolation: isolate;
 }
 .xmas-foot__ground {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 1;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 26' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F5F3EE'/%3E%3Cstop offset='1' stop-color='%23DCDDD8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 14C40 9 80 8 120 11S200 18 250 13S340 8 390 11S450 15 480 14V26H0Z' fill='url(%23a)'/%3E%3C/svg%3E") 0 100% / 480px 100% repeat-x,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 26' preserveAspectRatio='none'%3E%3Cpath d='M0 9C50 5 90 5 140 8S230 13 280 7S340 6 360 9V26H0Z' fill='%23C9CFD2'/%3E%3C/svg%3E") 120px 100% / 360px 100% repeat-x;
   filter: drop-shadow(0 -6px 18px rgba(245, 243, 238, .10));
 }
-.xmas-foot__scene { position: absolute; right: 8%; bottom: 8px; display: block; width: auto; height: 140px; aspect-ratio: 300 / 160; overflow: visible; }
+.xmas-foot__scene { position: absolute; right: 6%; bottom: 0; display: block; width: auto; height: 132px; aspect-ratio: 360 / 150; overflow: visible; }
 .xmas-foot__village {
   position: absolute; left: 2%; bottom: 4px; display: block; height: 170px;
-  width: min(calc(90% - 272px), calc(170px * 760 / 180));
+  /* endet 10 px vor dem Wald (Wald: 317 px breit, rechts 6 %) */
+  width: min(calc(92% - 327px), calc(170px * 760 / 180));
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
           mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
 }
@@ -126,7 +130,8 @@ html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - va
 @media (max-width: 767px) {
   .xmas-foot { height: 110px; }
   .xmas-foot__ground { height: 16px; }
-  .xmas-foot__scene { height: 92px; bottom: 4px; right: 5%; }
+  /* Handy: Wald im Ausschnitt so breit wie bisher (172 px), außen werden die Randtannen beschnitten */
+  .xmas-foot__scene { height: 92px; bottom: 0; right: 5%; width: 172px; aspect-ratio: auto; overflow: hidden; }
   /* Handy: nur der linke Ausschnitt des Dorfs (zwei Häuser, Kirche, zwei Gruppen mit vier Figuren) */
   .xmas-foot__village { left: 1%; height: 100px; width: calc(94% - 182px); }
 }

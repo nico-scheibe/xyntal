@@ -303,6 +303,61 @@
     redeem(form);
   });
 
+  // ---------- Geburtsdatum fürs erste App-Konto (wie im Profil unter Matching; der Server prüft: ab 16) ----------
+  const birthLimit = () => { const d = new Date(); return [d.getFullYear() - 16, String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-"); };
+  let savingBirth = false;
+  function askBirthdate() {
+    // Neu aufgebaut (z. B. nach Sprachwechsel): ein schon eingetipptes Datum bleibt stehen
+    const prev = box.querySelector("[data-birthdate-input]");
+    const kept = prev ? prev.value : "";
+    box.innerHTML = `<div class="xm-style xm-birth" data-birth>
+      <p>${esc(t("Für deinen Tarif brauchen wir einmal dein Geburtsdatum – Xyntal ist ab 16 Jahren."))}</p>
+      <div class="xm-birth-row">
+        <label>${esc(t("Geburtsdatum"))}
+          <input type="date" autocomplete="bday" min="1900-01-01" max="${esc(birthLimit())}" data-birthdate-input>
+        </label>
+        <button class="btn btn-small btn-primary" type="button" data-birthdate-save>${esc(t("Speichern und weiter"))}</button>
+      </div>
+      <p class="xm-status" data-birthdate-status role="status" aria-live="polite"></p>
+    </div>`;
+    if (kept) box.querySelector("[data-birthdate-input]").value = kept;
+  }
+  const birthSay = (text, kind = "") => {
+    const el = box.querySelector("[data-birthdate-status]");
+    if (el) { el.textContent = text; el.className = `xm-status${kind ? " " + kind : ""}`; }
+  };
+  async function sendBirthdate() {
+    const input = box.querySelector("[data-birthdate-input]");
+    const button = box.querySelector("[data-birthdate-save]");
+    if (!input || !button || savingBirth) return;
+    const v = input.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || v > birthLimit()) {
+      birthSay(v ? t("Xyntal ist ab 16 Jahren. Sobald du 16 wirst, bist du herzlich willkommen.") : t("Bitte gib dein Geburtsdatum an."), "error");
+      input.focus();
+      return;
+    }
+    savingBirth = true;
+    button.disabled = true; button.textContent = t("Wird gespeichert …");
+    birthSay("");
+    // Auch auf der Website nachtragen, falls es dort noch fehlt (Fehler egal, z. B. schon eingetragen)
+    if (typeof sb !== "undefined" && sb) sb.rpc("set_my_birthdate", { p_birthdate: v }).then(() => {}, () => {});
+    try {
+      // Tauscht die Sitzung mit Geburtsdatum gegen das App-Konto; der App-Server prüft ab 16 erneut.
+      await X.session({ birthdate: v });
+    } catch (err) {
+      savingBirth = false;
+      if (err && err.code === "SIGNED_OUT") { load(); return; }
+      button.disabled = false; button.textContent = t("Speichern und weiter");
+      birthSay(fail(err), "error");
+      return;
+    }
+    savingBirth = false;
+    await load();
+  }
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches && e.target.matches("[data-birthdate-input]")) { e.preventDefault(); sendBirthdate(); }
+  });
+
   // ---------- Laden ----------
   async function load() {
     try {
@@ -310,6 +365,7 @@
       render();
     } catch (err) {
       data = null;
+      if (err && err.code === "BIRTHDATE_REQUIRED") { askBirthdate(); return; }
       box.innerHTML = err && err.status === 401
         ? `<div class="xm-empty"><p>${esc(t("Logg dich ein, um deinen Tarif und dein KI-Guthaben zu sehen."))}</p><a class="btn btn-small" href="/login?next=tarif">${esc(t("Einloggen"))}</a></div>`
         : `<div class="xm-empty"><p>${esc(fail(err))}</p><button class="btn btn-small btn-ghost" type="button" data-retry>${esc(t("Noch einmal versuchen"))}</button></div>`;
@@ -317,12 +373,13 @@
   }
 
   // Ein Checkout oder das Portal öffnet Stripe im selben Tab; danach kommt man hierher zurück.
-  async function go(path, body, button) {
+  // `options` geht an X.api (z. B. { websiteToken: true } nur für den Abo-Checkout).
+  async function go(path, body, button, options) {
     if (busy) return;
     busy = true;
     if (button) { button.disabled = true; button.textContent = t("Weiter zu Stripe …"); }
     try {
-      const r = await X.api("POST", path, { ...body, returnTo });
+      const r = await X.api("POST", path, { ...body, returnTo }, options);
       if (r && r.url) { location.href = r.url; return; }
       say(t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal."), "error");
     } catch (err) {
@@ -341,11 +398,12 @@
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     if (b.hasAttribute("data-retry")) { load(); return; }
+    if (b.hasAttribute("data-birthdate-save")) { sendBirthdate(); return; }
     if (b.dataset.pack) { go("/billing/credits/checkout", { cents: Number(b.dataset.pack) }, b); return; }
     // „month“ rechnet der Server bei Business vierteljährlich ab.
-    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: cycle === "year" ? "year" : "month" }, b); return; }
+    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: cycle === "year" ? "year" : "month" }, b, { websiteToken: true }); return; }
     // Geschenk: derselbe Tarif als Monatsabo, erste Zahlung am Geschenkende (rechnet der Server)
-    if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b); return; }
+    if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b, { websiteToken: true }); return; }
     if (b.hasAttribute("data-portal")) { go("/billing/portal", {}, b); return; }
   });
 
@@ -377,7 +435,7 @@
   setInterval(refresh, 60_000);
 
   // Beschreibung und Feature-Zeilen kommen vom Server in der Seitensprache: neu holen.
-  document.addEventListener("xyntal:lang", load);
+  document.addEventListener("xyntal:lang", () => { if (!savingBirth) load(); });
   // Erst nach den verzögert geladenen Skripten rendern: sonst steht der Text vor
   // der Übersetzung (i18n.js) auf der Seite, und eingefüllte Sätze wie
   // „Aktiv bis …“ blieben auf Englisch deutsch.

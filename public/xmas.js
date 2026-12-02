@@ -7,7 +7,8 @@
 //   - Lichterkette an der Unterkante der Kopfzeile, Lichtschein darunter
 //   - Weihnachts-Logo als animiertes WebP im Logo-Link (Platz reserviert, Navigation rückt mit)
 //   - Schnee in drei Tiefen (hinten klein/blass, Mitte, vorn groß und unscharf), vorn über der Textspalte blasser
-//   - Schneedecke mit Weihnachtsdorf (Menschen, Netzwerk-Linien) und Tanne oben in footer.foot (nicht auf /nachrichten)
+//   - Schneedecke mit Weihnachtsdorf (Menschen, Netzwerk-Linien) und kleinem Wald um eine geschmückte Tanne
+//     oben in footer.foot (nicht auf /nachrichten)
 //   - Grußkarte unten links, blendet sich nach 8 s (Handy 6 s) aus (nicht auf /nachrichten)
 // Deko fängt keine Klicks ab (außer dem Schließen-Knopf; das Logo-Bild gehört zum Logo-Link).
 // Bewegung reduzieren: kein Schnee, kein Einschalten, kein Funkeln; Logo als Standbild; der Rest steht still da.
@@ -28,7 +29,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=13";
+  css.href = "/xmas.css?v=14";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -885,16 +886,12 @@
     return `<svg viewBox="0 0 ${VW} ${g.vh}" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">${defs}${shadow}${body}${shine}</svg>`;
   };
 
-  // ---------- Szene für die Fußzeile (handgebautes SVG, Boden = Schneekante in xmas.css) ----------
-  // Tanne in drei Grüntönen mit Stern, Lichtern (Gold, glimmen) und Kugeln (Rot, Gold, Salbei), Geschenke,
-  // zwei blasse Tannen dahinter, kleiner Schneemann. Feste Farben, keine externen Dateien.
+  // ---------- Tannen-Bausteine (Wald in der Fußzeile, großer Baum im Hero) ----------
+  // Ebene einer Tanne: Spitze (cx, y), halbe Breite hw, Höhe hh, Unterkante leicht nach unten gebogen
   const tier = (cx, y, hw, hh) => `M${cx} ${y}L${cx + hw} ${y + hh}Q${cx} ${y + hh + 7} ${cx - hw} ${y + hh}Z`;
   const half = (cx, y, hw, hh) => `M${cx} ${y}L${cx} ${y + hh + 3.5}Q${cx - hw * 0.5} ${y + hh + 5} ${cx - hw} ${y + hh}Z`;
   // Schnee auf den Zweigen: Linie entlang der unteren Kante einer Ebene
   const cap = (cx, y, hw, hh) => `M${cx - hw} ${y + hh}Q${cx} ${y + hh + 7} ${cx + hw} ${y + hh}`;
-  const TIERS = [[150, 22, 26, 34], [150, 44, 38, 40], [150, 70, 52, 46]];
-  const LIGHTS = [[142, 50], [156, 56], [166, 62], [133, 66], [146, 74], [160, 82], [176, 90], [124, 92], [138, 100], [152, 106], [168, 112], [186, 116], [112, 114]];
-  const BALLS = [[150, 62, "#E0574A"], [130, 86, "#8CCFC6"], [170, 78, "#F2C879"], [182, 104, "#E0574A"], [118, 106, "#F2C879"], [148, 92, "#E0574A"], [160, 120, "#8CCFC6"], [134, 120, "#E0574A"]];
   const star = (cx, cy, R, r) => {
     let d = "";
     for (let i = 0; i < 10; i++) {
@@ -903,11 +900,6 @@
     }
     return d + "Z";
   };
-  const gift = (x, y, w, h, fill, shade, bow) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${fill}"/>` +
-    `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.22}" fill="${shade}" opacity=".35"/>` +
-    `<rect x="${x + w / 2 - 1.6}" y="${y}" width="3.2" height="${h}" fill="#F2C879"/>` +
-    `<rect x="${x}" y="${y + h * 0.42}" width="${w}" height="3" fill="#F2C879"/>` +
-    (bow ? `<path d="M${x + w / 2} ${y}c-4-6-10-5-8 0c1 2 5 1 8 0zM${x + w / 2} ${y}c4-6 10-5 8 0c-1 2-5 1-8 0z" fill="#D9A94F"/>` : "");
   // ---------- Weihnachtsdorf mit Menschen (links und Mitte der Schneekante, eigenes SVG) ----------
   // viewBox 760 × 180, Boden bei y = 166. Hinten kleinere, blassere Häuser mit Kirchturm, vorn vier Häuser
   // (Kränze, Lichter am Dach, Schornsteine mit Rauch), Marktstand mit Goldlichtern, Laterne, kleine Tannen.
@@ -1027,31 +1019,71 @@
     bigBalls.map(([x, y, c]) => `<circle cx="${fx(x)}" cy="${fx(y)}" r="9" fill="${c}"/><circle cx="${fx(x - 3)}" cy="${fx(y - 3.2)}" r="2.4" fill="#fff" opacity=".55"/>`).join("") +
     `<circle class="xfs-glow" cx="200" cy="40" r="44" fill="url(#xt-star)"/><path d="${star(200, 40, 24, 10)}" fill="#F2C879"/>` +
     `<path d="M40 560Q80 500 160 512Q200 500 240 512Q320 500 360 560Z" fill="url(#xt-snow)"/>`;
-  const SCENE = VILLAGE + `<svg class="xmas-foot__scene" viewBox="0 0 300 160" preserveAspectRatio="xMidYMax meet">` +
+  // ---------- Wald für die Fußzeile (rechts, eigenes SVG, viewBox 360 × 150, feste Werte) ----------
+  // Geschmückte Tanne in der Mitte (Stern, Lichter in Gold, Kugeln in Rot, Gold, Salbei), dazu neun Tannen in
+  // drei Tiefen: hinten klein, dunkel und blass, Mitte halb kräftig, vorn mit vollen Grüntönen; Schneekappen
+  // auf jeder Ebene. Geschenke am Fuß der Tanne, Schneemann links davor.
+  // Boden: alle Stämme, Geschenke und der Schneemann stehen auf y = FG (12 Einheiten über der SVG-Unterkante)
+  // und reichen 2–4 Einheiten darunter. Das SVG sitzt mit bottom: 0 HINTER der Schneekante (.xmas-foot__ground,
+  // xmas.css); die Kante liegt überall höher als FG und deckt die Füße ab – kein eigener Schneehaufen, keine Lücke.
+  const FG = 138;
+  const TIERS = [[180, 26, 23, 28], [180, 46, 34, 34], [180, 70, 46, 42]];
+  const LIGHTS = [], BALLS = [], GARLAND = [];
+  TIERS.forEach(([c, y, a, b], i) => {
+    // Lichterkette als Bogen über jede Ebene, vier Lichter darauf; drei Kugeln je Ebene
+    const y0 = y + b * 0.62, x0 = c - a * 0.5, x1 = c + a * 0.5, p0 = y0 - 4, p1 = y0 + 9, p2 = y0 + 3;
+    GARLAND.push(`M${fx(x0)} ${fx(p0)}Q${c} ${fx(p1)} ${fx(x1)} ${fx(p2)}`);
+    for (let k = 1; k < 5; k++) {
+      const t = k / 5, u = 1 - t;
+      LIGHTS.push([fx(u * u * x0 + 2 * u * t * c + t * t * x1), fx(u * u * p0 + 2 * u * t * p1 + t * t * p2)]);
+    }
+    BALLS.push([fx(c - a * 0.4), fx(y + b * 0.86), ["#E0574A", "#8CCFC6", "#F2C879"][i]], [fx(c + a * 0.42), fx(y + b * 0.8), ["#F2C879", "#E0574A", "#8CCFC6"][i]], [fx(c + a * 0.08), fx(y + b * 0.98), ["#8CCFC6", "#F2C879", "#E0574A"][i]]);
+  });
+  // Kleine Tanne: x Mitte, h Höhe von der Spitze bis zum Boden, d Tiefe (0 hinten, 1 Mitte, 2 vorn)
+  const FIR = [[0, 0.19, 0.28], [0.18, 0.27, 0.3], [0.38, 0.35, 0.36]];
+  const fir = (x, h, d) => {
+    const top = FG - h, tw = fx(Math.max(3, h * 0.08));
+    const ts = FIR.map(([o, w, k]) => [x, fx(top + o * h), fx(w * h), fx(k * h)]);
+    let s = `<rect x="${fx(x - tw / 2)}" y="${fx(top + 0.7 * h)}" width="${tw}" height="${fx(0.3 * h + 4)}" fill="#3B2C21"/>`;
+    s += ts.map(([c, y, a, b]) => d
+      ? `<path d="${tier(c, y, a + 1.5, b + 1)}" fill="${d > 1 ? "#123328" : "#10291F"}"/><path d="${tier(c, y, a, b)}" fill="${d > 1 ? "#18402F" : "#123328"}"/><path d="${half(c, y, a, b)}" fill="${d > 1 ? "#1F5A41" : "#18402F"}"/>`
+      : `<path d="${tier(c, y, a, b)}" fill="#10291F"/>`).join("");
+    s += `<g fill="none" stroke="#F5F3EE" stroke-linecap="round" stroke-width="${[1.6, 2, 2.4][d]}" opacity="${[0.45, 0.7, 0.85][d]}">${ts.map(([c, y, a, b]) => `<path d="${cap(c, y, a, b)}"/>`).join("")}</g>`;
+    return d < 2 ? `<g opacity="${d ? 0.85 : 0.5}">${s}</g>` : s;
+  };
+  // Geschenk: Unterkante y + h (eine Einheit unter FG, also leicht im Schnee)
+  const gift = (x, y, w, h, fill, shade, bow) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${fill}"/>` +
+    `<rect x="${x}" y="${y}" width="${w}" height="${h * 0.22}" fill="${shade}" opacity=".35"/>` +
+    `<rect x="${x + w / 2 - 1.6}" y="${y}" width="3.2" height="${h}" fill="#F2C879"/>` +
+    `<rect x="${x}" y="${y + h * 0.42}" width="${w}" height="3" fill="#F2C879"/>` +
+    (bow ? `<path d="M${x + w / 2} ${y}c-4-6-10-5-8 0c1 2 5 1 8 0zM${x + w / 2} ${y}c4-6 10-5 8 0c-1 2-5 1-8 0z" fill="#D9A94F"/>` : "");
+  const SCENE = VILLAGE + `<svg class="xmas-foot__scene" viewBox="0 0 360 150" preserveAspectRatio="xMidYMax slice">` +
     `<defs><radialGradient id="xfs-star"><stop offset="0" stop-color="#F2C879" stop-opacity=".55"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="xfs-l"><stop offset="0" stop-color="#F2C879" stop-opacity=".8"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient>` +
     `<linearGradient id="xfs-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F3EE"/><stop offset="1" stop-color="#DCDDD8"/></linearGradient></defs>` +
-    // Hintergrund: zwei blasse Tannen
-    `<g fill="#10291F">${[[236, 70, 22, 26], [236, 88, 30, 30], [236, 108, 38, 32], [272, 92, 16, 20], [272, 106, 22, 22], [272, 122, 28, 22]].map(([c, y, a, b]) => `<path d="${tier(c, y, a, b)}"/>`).join("")}</g>` +
-    `<g fill="none" stroke="#F5F3EE" stroke-linecap="round" stroke-width="2" opacity=".45">${[[236, 70, 22, 26], [236, 88, 30, 30], [236, 108, 38, 32], [272, 92, 16, 20], [272, 106, 22, 22]].map(([c, y, a, b]) => `<path d="${cap(c, y, a, b)}"/>`).join("")}</g>` +
-    // Stamm, Tanne (Schatten, Fläche, Licht von links), Schneekappen
-    `<rect x="144" y="128" width="12" height="16" rx="1.5" fill="#3B2C21"/>` +
+    // Hinten: vier kleine, blasse Tannen; Mitte: zwei halb kräftige
+    fir(40, 58, 0) + fir(112, 64, 0) + fir(248, 60, 0) + fir(322, 54, 0) +
+    fir(78, 76, 1) + fir(268, 80, 1) +
+    // Große Tanne: Stamm, Ebenen (Schatten, Fläche, Licht von links), Schneekappen
+    `<rect x="174" y="108" width="12" height="34" rx="1.5" fill="#3B2C21"/>` +
     TIERS.map(([c, y, a, b]) => `<path d="${tier(c, y, a + 2, b + 1)}" fill="#123328"/><path d="${tier(c, y, a, b)}" fill="#18402F"/><path d="${half(c, y, a, b)}" fill="#1F5A41"/>`).join("") +
     `<g fill="none" stroke="#F5F3EE" stroke-linecap="round" stroke-width="3" opacity=".85">${TIERS.map(([c, y, a, b]) => `<path d="${cap(c, y, a + 1, b)}"/>`).join("")}</g>` +
-    // Lichterkette am Baum: feine Linien, glimmende Lichter
-    `<path d="M136 50Q152 60 168 56M120 72Q150 86 182 74M110 98Q150 116 192 100M104 120Q150 132 198 118" fill="none" stroke="#5C5A52" stroke-width=".8" opacity=".8"/>` +
+    // Lichterkette: feine Linien, glimmende Lichter, Kugeln
+    `<path d="${GARLAND.join("")}" fill="none" stroke="#5C5A52" stroke-width=".8" opacity=".8"/>` +
     LIGHTS.map(([x, y]) => `<circle class="xfs-glow" cx="${x}" cy="${y}" r="5" fill="url(#xfs-l)"/><circle class="xfs-light" cx="${x}" cy="${y}" r="1.6" fill="#F2C879"/>`).join("") +
-    BALLS.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${c}"/><circle cx="${x - 1.2}" cy="${y - 1.3}" r="1" fill="#fff" opacity=".55"/>`).join("") +
+    BALLS.map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${c}"/><circle cx="${fx(x - 1.1)}" cy="${fx(y - 1.2)}" r="1" fill="#fff" opacity=".55"/>`).join("") +
     // Stern mit Schein
-    `<circle class="xfs-star-glow" cx="150" cy="18" r="18" fill="url(#xfs-star)"/><path d="${star(150, 18, 9, 3.8)}" fill="#F2C879"/>` +
-    // Geschenke
-    gift(96, 122, 24, 20, "#E0574A", "#000", true) + gift(118, 130, 16, 12, "#8CCFC6", "#000", false) +
-    gift(162, 118, 24, 24, "#EDE6D6", "#000", true) + gift(184, 128, 18, 14, "#E0574A", "#000", false) +
-    // Schneemann links
+    `<circle class="xfs-star-glow" cx="180" cy="24" r="16" fill="url(#xfs-star)"/><path d="${star(180, 24, 9, 3.8)}" fill="#F2C879"/>` +
+    // Vorn: drei kräftige Tannen
+    fir(20, 52, 2) + fir(300, 58, 2) + fir(340, 48, 2) +
+    // Geschenke am Fuß der großen Tanne
+    gift(134, 114, 24, 25, "#E0574A", "#000", true) + gift(156, 120, 16, 19, "#8CCFC6", "#000", false) +
+    gift(190, 112, 24, 27, "#EDE6D6", "#000", true) + gift(212, 120, 16, 19, "#E0574A", "#000", false) +
+    // Schneemann links vor dem Wald (Unterkante y = 140)
+    `<g transform="translate(70 -3)">` +
     `<circle cx="42" cy="130" r="13" fill="url(#xfs-snow)"/><circle cx="42" cy="110" r="9" fill="url(#xfs-snow)"/>` +
     `<circle cx="39" cy="108" r="1.1" fill="#2A2A26"/><circle cx="45" cy="108" r="1.1" fill="#2A2A26"/><path d="M42 111l6 1.5-6 1z" fill="#D9A94F"/>` +
     `<path d="M33 116q9 5 18 0v3q-9 5-18 0z" fill="#E0574A"/><circle cx="42" cy="125" r="1" fill="#2A2A26"/><circle cx="42" cy="131" r="1" fill="#2A2A26"/>` +
-    // Schneehaufen am Fuß
-    `<path d="M20 144Q60 130 96 140Q150 130 210 140Q250 132 290 144Z" fill="url(#xfs-snow)"/>` +
+    `</g>` +
     `</svg><span class="xmas-foot__ground"></span>`;
 })();
