@@ -569,7 +569,8 @@ const SECURITY_HEADERS = {
   // Instagram, Vimeo) sowie die Einbettungen der freien Seite xyntal.com/name (YouTube, Vimeo, Spotify; page-canvas.js).
   // Vorschaubilder kommen als blob: vom App-Server (img-src blob:).
   // https://challenges.cloudflare.com (script-src, frame-src): Cloudflare Turnstile, Bot-Schutz bei „Konto anlegen“
-  // (pages/login.js lädt es nur, wenn in config.js ein turnstileSiteKey steht).
+  // (pages/login.js) und im Bewerbungsformular fürs Xchange-Team (xchange.js); geladen nur, wenn in config.js ein
+  // turnstileSiteKey steht. Die Bewerbung selbst geht an db.xyntal.de/functions/v1/xchange-team-apply (connect-src).
   // media-src https://db.xyntal.de: Profilbild und Banner als Video (MP4/WebM) streamen über signierte
   // URLs aus den privaten Buckets avatars/banners (u.js, xcard.js/banners.js, meine-karte.js).
   'Content-Security-Policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://db.xyntal.de https://media.giphy.com https://media0.giphy.com https://media1.giphy.com https://media2.giphy.com https://media3.giphy.com https://media4.giphy.com https://i.giphy.com; media-src 'self' blob: https://db.xyntal.de; font-src 'self'; connect-src 'self' https://api.xyntal.de https://db.xyntal.de wss://db.xyntal.de https://*.sibforms.com; frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://player.vimeo.com https://open.spotify.com; form-action 'self' https://*.sibforms.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'",

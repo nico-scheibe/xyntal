@@ -26,8 +26,10 @@
   });
 })();
 
-// Bewerbung fürs Xchange-Team (#bewerbung): Rollenwahl, Prüfung, Absenden über apply_for_xchange_team
-// (supabase/migrations/20261202130000_xchange_team_bewerbungen.sql). Dieselben Regeln prüft die Datenbank noch einmal.
+// Bewerbung fürs Xchange-Team (#bewerbung): Rollenwahl, Prüfung, Bot-Schutz (Cloudflare Turnstile), Absenden an die
+// Edge Function xchange-team-apply (supabase/functions/xchange-team-apply). Sie prüft das Token und ruft dann
+// apply_for_xchange_team auf (supabase/migrations/20261202130000_xchange_team_bewerbungen.sql); dieselben Regeln
+// prüft die Datenbank noch einmal. Direkt über die Schnittstelle lässt sich die Funktion nicht mehr aufrufen (20261202150000).
 // Texte stehen hier auf Deutsch; i18n.js übersetzt eingefügten Text selbst, Platzhalter laufen über t().
 (function () {
   "use strict";
@@ -75,6 +77,9 @@
     offline: "Keine Verbindung. Prüf dein Internet und versuch es noch mal.",
     rate: "Du hast gerade schon eine Bewerbung geschickt. Warte bitte kurz, bevor du es noch mal versuchst.",
     busy: "Gerade kommen sehr viele Bewerbungen an. Bitte versuch es in ein paar Minuten noch einmal.",
+    captcha: "Die Sicherheitsprüfung hat nicht geklappt. Bitte klick noch einmal auf „Bewerbung abschicken“.",
+    captchaBlocked: "Die Sicherheitsprüfung konnte nicht geladen werden. Prüf, ob ein Werbeblocker sie blockiert, oder schreib uns an admin@xyntal.com.",
+    captchaConfirm: "Bitte bestätige kurz, dass du kein Bot bist.",
     setup: "Das Bewerbungsformular wird gerade eingerichtet. Bitte versuch es später noch einmal oder schreib uns an admin@xyntal.com.",
     doneTitle: "Danke, deine Bewerbung ist da.",
     doneText: "Wir melden uns per E-Mail, in der Regel innerhalb von zwei Wochen. Schau auch im Spam-Ordner nach. Falls dein Discord noch nicht mit Xyntal verknüpft ist, kannst du das jetzt erledigen.",
@@ -137,19 +142,31 @@
     return { errors: errors, values: v };
   }
 
-  // Antwort der Schnittstelle einordnen: "ok", "invalid" (mit Feld), "busy" (Mengenbremse), "setup" oder "server"
+  // Antwort der Edge Function einordnen: "ok", "invalid" (mit Feld), "captcha" (Token abgelehnt), "busy" (Mengenbremse),
+  // "setup" (Funktion fehlt oder ist nicht eingerichtet) oder "server"
   function classify(status, body) {
     if (status >= 200 && status < 300) return { kind: "ok" };
     var text = (body && (body.message || body.code || body.hint)) ? [body.code, body.message, body.details, body.hint].join(" ") : String(body || "");
     var invalid = /XCHANGE_TEAM_INVALID:([a-z_]+)/.exec(text);
     if (invalid && ORDER.indexOf(invalid[1]) >= 0) return { kind: "invalid", field: invalid[1] };
+    if (/XCHANGE_TEAM_CAPTCHA/.test(text)) return { kind: "captcha" };
     if (status === 429 || /XCHANGE_TEAM_RATE/.test(text)) return { kind: "busy" };
-    if (/PGRST202|could not find the function|schema cache/i.test(text)) return { kind: "setup" };
+    if (status === 404 || /not_configured|PGRST202|could not find the function|schema cache/i.test(text)) return { kind: "setup" };
     return { kind: "server" };
   }
 
+  // Adresse der Edge Function und Inhalt der Anfrage: geprüfte Werte plus das Turnstile-Token
+  function endpoint(cfg) { return String((cfg && cfg.supabaseUrl) || "").replace(/\/+$/, "") + "/functions/v1/xchange-team-apply"; }
+  function payload(v, lang, token) {
+    return {
+      p_role: v.role, p_name: v.name, p_email: v.email, p_discord: v.discord, p_age_group: v.age_group, p_hours: v.hours,
+      p_motivation: v.motivation, p_role_answer: v.role_answer, p_experience: v.experience, p_link: v.link,
+      p_consent: v.consent, p_lang: lang === "en" ? "en" : "de", p_website: "", turnstile_token: token,
+    };
+  }
+
   // Für tests/xchange-team.cjs
-  window.XyntalXchangeTeam = { validate: validate, normalizeLink: normalizeLink, classify: classify, countText: countText, ROLES: ROLES, MSG: MSG };
+  window.XyntalXchangeTeam = { validate: validate, normalizeLink: normalizeLink, classify: classify, countText: countText, endpoint: endpoint, payload: payload, ROLES: ROLES, MSG: MSG };
 
   var form = document.getElementById("xc-team-form");
   if (!form || !form.elements) return;
@@ -166,9 +183,10 @@
   // Meldung unter dem Formular. admin@xyntal.com wird ein mailto-Link; aufgebaut aus Knoten, nicht per innerHTML.
   // Der Text wird hier selbst übersetzt (data-no-i18n am Element), weil er um den Link herum geteilt wird.
   var MAIL = "admin@xyntal.com";
-  function showStatus(text) {
+  function showStatus(text, info) {
     status.replaceChildren();
     status.hidden = !text;
+    status.classList.toggle("is-error", !info);
     if (!text) return;
     t(text).split(MAIL).forEach(function (part, i) {
       if (i) { var a = document.createElement("a"); a.href = "mailto:" + MAIL; a.textContent = MAIL; status.append(a); }
@@ -245,6 +263,119 @@
     return !first;
   }
 
+  /* ---------- Bot-Schutz (Cloudflare Turnstile), Muster wie pages/login.js ----------
+     Geladen wird das Skript von Cloudflare erst, wenn das Formular in Sicht kommt oder ein Feld den Fokus bekommt.
+     Geprüft wird das Token in der Edge Function; ohne gültiges Token wird keine Bewerbung gespeichert. */
+  var TURNSTILE_KEY = String((window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.turnstileSiteKey) || "").trim();
+  var TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  var CAPTCHA_TIMEOUT_MS = 15000;
+  // interactive: Cloudflare zeigt gerade eine Rückfrage (Checkbox). blocked: Skript ließ sich nicht laden.
+  var captcha = { box: $("xt-captcha"), loading: null, widget: null, token: "", waiter: null, interactive: false, onInteractive: null, blocked: false };
+  // Wartet das Absenden auf das Token? Dann jetzt Bescheid geben: Token oder "" bei Fehler
+  function captchaSettle(token) {
+    captcha.token = token;
+    var waiter = captcha.waiter;
+    captcha.waiter = null;
+    if (waiter) waiter(token);
+  }
+  // Skript einmal laden; nach einem Fehler versucht es der nächste Aufruf erneut
+  function captchaScript() {
+    if (!captcha.loading) {
+      captcha.loading = new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = TURNSTILE_SRC;
+        s.async = true;
+        s.onload = function () { if (window.turnstile) resolve(); else reject(new Error("turnstile")); };
+        s.onerror = function () { s.remove(); reject(new Error("turnstile")); };
+        document.head.append(s);
+      }).then(function () { captcha.blocked = false; }, function (err) { captcha.loading = null; captcha.blocked = true; throw err; });
+    }
+    return captcha.loading;
+  }
+  function captchaRender() {
+    if (captcha.widget !== null || !captcha.box) return;
+    captcha.box.hidden = false;
+    captcha.widget = window.turnstile.render(captcha.box, {
+      sitekey: TURNSTILE_KEY,
+      action: "xchange_team",
+      // Menschen sehen in der Regel nichts; nur bei einer Rückfrage erscheint das Feld
+      appearance: "interaction-only",
+      theme: "dark",
+      language: document.documentElement.lang === "en" ? "en" : "de",
+      size: window.matchMedia("(max-width: 359px)").matches ? "compact" : "flexible",
+      callback: function (token) { captchaSettle(token); },
+      "before-interactive-callback": function () {
+        captcha.interactive = true;
+        captcha.box.classList.add("is-open");
+        if (captcha.onInteractive) captcha.onInteractive(true);
+      },
+      "after-interactive-callback": function () {
+        captcha.interactive = false;
+        if (captcha.onInteractive) captcha.onInteractive(false);
+      },
+      "expired-callback": function () { captchaSettle(""); },
+      "timeout-callback": function () { captchaSettle(""); },
+      "error-callback": function () { captchaSettle(""); return true; },
+    });
+  }
+  // Skript laden und Widget einsetzen (mehrfach aufrufbar)
+  function captchaStart() {
+    if (!TURNSTILE_KEY || !captcha.box) return Promise.resolve();
+    return captchaScript().then(captchaRender);
+  }
+  // Token fürs Absenden. Ist noch keins da, kurz warten. Die Frist gilt nur, solange Cloudflare nichts zeigt;
+  // bei einer Rückfrage wartet das Absenden, bis ein Token kommt, ein Fehler auftritt oder die Rückfrage abläuft.
+  // "" = kein Token (Skript blockiert, Widget-Fehler, Frist abgelaufen): Dann wird nichts gesendet.
+  function captchaToken() {
+    if (captcha.token) return Promise.resolve(captcha.token);
+    return new Promise(function (resolve) {
+      var timer = null;
+      var arm = function (interactive) {
+        clearTimeout(timer);
+        showStatus(interactive ? MSG.captchaConfirm : "", true);
+        timer = interactive ? null : setTimeout(function () { captchaSettle(""); }, CAPTCHA_TIMEOUT_MS);
+      };
+      captcha.waiter = function (token) { clearTimeout(timer); captcha.onInteractive = null; showStatus(""); resolve(token); };
+      captcha.onInteractive = arm;
+      arm(captcha.interactive);
+      captchaStart().catch(function () { captchaSettle(""); });
+    });
+  }
+  // Ein Token gilt nur einmal: nach jedem Versuch ein neues holen
+  function captchaReset() {
+    captcha.token = "";
+    captcha.interactive = false;
+    if (captcha.widget === null || !window.turnstile) {
+      captchaStart().catch(function () { /* beim nächsten Absenden erscheint der Hinweis */ });
+      return;
+    }
+    captcha.box.classList.remove("is-open");
+    try { window.turnstile.reset(captcha.widget); } catch (e) { /* beim nächsten Absenden zeigt sich der Fehler */ }
+  }
+  // Sprache gewechselt: Widget in der neuen Sprache neu einsetzen
+  document.addEventListener("xyntal:lang", function () {
+    if (captcha.widget === null || !window.turnstile) return;
+    try { window.turnstile.remove(captcha.widget); } catch (e) { /* egal */ }
+    captcha.widget = null;
+    captcha.token = "";
+    captcha.interactive = false;
+    captcha.box.classList.remove("is-open");
+    try { captchaRender(); } catch (e) { /* beim nächsten Absenden erscheint der Hinweis */ }
+  });
+  // Erst laden, wenn das Formular gebraucht wird
+  if (TURNSTILE_KEY && captcha.box) {
+    var captchaWarm = function () { captchaStart().catch(function () { /* beim Absenden erscheint der Hinweis */ }); };
+    form.addEventListener("focusin", captchaWarm, { once: true });
+    if ("IntersectionObserver" in window) {
+      var captchaSeen = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (e) { return e.isIntersecting; })) return;
+        captchaSeen.disconnect();
+        captchaWarm();
+      }, { rootMargin: "200px 0px" });
+      captchaSeen.observe(form);
+    }
+  }
+
   function read() {
     return {
       role: el.role.value, name: el.name.value, email: el.email.value, discord: el.discord.value,
@@ -279,17 +410,22 @@
     if (Date.now() - lastSent() < COOLDOWN) { showStatus(MSG.rate); return; }
     if (navigator.onLine === false) { showStatus(MSG.offline); return; }
     var cfg = window.XYNTAL_CONFIG || {}, v = checked.values;
+    // Ohne Site Key gibt es kein Token, und ohne Token nimmt der Server nichts an
+    if (!TURNSTILE_KEY || !captcha.box) { showStatus(MSG.setup); return; }
     setBusy(true);
+    var token = await captchaToken();
+    if (!token) {
+      setBusy(false);
+      showStatus(captcha.blocked ? MSG.captchaBlocked : MSG.captcha);
+      captchaReset();
+      return;
+    }
     var result;
     try {
-      var res = await fetch(cfg.supabaseUrl + "/rest/v1/rpc/apply_for_xchange_team", {
+      var res = await fetch(endpoint(cfg), {
         method: "POST",
         headers: { apikey: cfg.supabaseKey, Authorization: "Bearer " + cfg.supabaseKey, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          p_role: v.role, p_name: v.name, p_email: v.email, p_discord: v.discord, p_age_group: v.age_group, p_hours: v.hours,
-          p_motivation: v.motivation, p_role_answer: v.role_answer, p_experience: v.experience, p_link: v.link,
-          p_consent: v.consent, p_lang: document.documentElement.lang === "en" ? "en" : "de", p_website: "",
-        }),
+        body: JSON.stringify(payload(v, document.documentElement.lang, token)),
         signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
       });
       var body = res.ok ? null : await res.text().then(function (text) { try { return JSON.parse(text); } catch (e) { return text; } }).catch(function () { return ""; });
@@ -300,6 +436,7 @@
     }
     setBusy(false);
     if (result.kind === "ok") { finish(); return; }
+    captchaReset(); // das Token ist verbraucht
     if (result.kind === "invalid") {
       // Die Datenbank hat ein Feld abgelehnt, das hier durchging: dieses Feld markieren
       var again = validate(read()).errors, fallback = { email: MSG.emailInvalid, link: MSG.linkInvalid, age_group: MSG.ageMod };

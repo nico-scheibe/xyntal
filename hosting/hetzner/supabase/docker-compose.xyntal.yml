@@ -9,6 +9,8 @@
 #   wie im bisherigen Supabase-Projekt.
 # • Neue Konten prüft auf Wunsch die Edge Function check-signup-captcha gegen Cloudflare
 #   Turnstile (Auth-Hook „before user created“). Ohne Schlüssel in .env ist das aus.
+# • Bewerbungen fürs Xchange-Team nimmt die Edge Function xchange-team-apply an: Turnstile prüfen,
+#   dann apply_for_xchange_team mit dem Dienstschlüssel. Ohne TURNSTILE_SECRET_KEY lehnt sie alles ab.
 services:
   api-gw:
     ports: !override
@@ -76,6 +78,8 @@ services:
       BREVO_SIGNUP_TEMPLATE_ID: ${BREVO_SIGNUP_TEMPLATE_ID:-5}
       SEND_EMAIL_HOOK_SECRET: ${SEND_EMAIL_HOOK_SECRET}
       # check-signup-captcha: Ohne TURNSTILE_SECRET_KEY lässt die Funktion jede Konto-Anlage durch.
+      # xchange-team-apply: Ohne TURNSTILE_SECRET_KEY lehnt die Funktion jede Bewerbung ab (503). Sie nutzt außerdem
+      # SUPABASE_URL und SUPABASE_SERVICE_ROLE_KEY, die das Supabase-Setup dem Functions-Container schon mitgibt.
       # TURNSTILE_HOSTNAMES (kommagetrennt: xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de): leer = Hostname nicht prüfen.
       TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
       TURNSTILE_HOSTNAMES: ${TURNSTILE_HOSTNAMES:-}
