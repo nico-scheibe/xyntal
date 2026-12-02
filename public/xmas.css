@@ -1,0 +1,66 @@
+/* Xyntal – Weihnachts-Look (1. Dezember bis 6. Januar), eingebunden von xmas.js.
+   Leise statt bunt: Schnee in der Textfarbe (#EDE8DD), ein kleiner goldener Stern am Logo, ein
+   schmaler Gruß unten links im Stil des Assistenten (site-chat.css: eckig, dunkel, feine Linie).
+   Nichts davon fängt Klicks ab außer dem Schließen-Knopf; kein Element ist breiter als der Bildschirm. */
+html.xmas { --xm-gold: #D9BC7E; --xm-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z' fill='%23D9BC7E'/%3E%3C/svg%3E"); }
+
+/* ---------- Schnee: fest über dem Inhalt, unter der Kopfzeile, nach unten ausgeblendet ---------- */
+.xmas-snow {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40;
+  pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 80%);
+          mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 80%);
+}
+
+/* ---------- Stern am Logo (Unterseiten: .nav .logo, Startseite: .top > .top__logo) ---------- */
+/* Absolut gesetzt: das Logo wird nicht breiter, die Navigation verschiebt sich nicht */
+html.xmas .nav .logo, html.xmas .top > .top__logo { position: relative; }
+html.xmas .nav .logo::after,
+html.xmas .top > .top__logo::after {
+  content: ""; position: absolute; right: -10px; top: -5px; pointer-events: none;
+  width: 8px; height: 8px;
+  background: var(--xm-star) center / contain no-repeat;
+  animation: xmas-twinkle 4.8s ease-in-out infinite;
+}
+@keyframes xmas-twinkle { 0%, 100% { opacity: .55; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+
+/* ---------- Gruß ---------- */
+.xmas-band {
+  position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 59;
+  display: flex; align-items: center; gap: 10px; box-sizing: border-box;
+  max-width: min(420px, calc(100vw - 32px)); min-height: 44px; padding: 0 6px 0 14px;
+  border: 1px solid #45453F; border-radius: 2px; background: rgba(24, 24, 23, .94);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  font: 500 13.5px/1.35 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #ECEAE4;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1);
+}
+.xmas-band.is-in { opacity: 1; transform: none; }
+.xmas-band::before {   /* feine goldene Linie oben */
+  content: ""; position: absolute; left: 14px; right: 14px; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--xm-gold), transparent); opacity: .7; pointer-events: none;
+}
+.xmas-band__star { flex: none; width: 10px; height: 10px; background: var(--xm-star) center / contain no-repeat; }
+.xmas-band__text { min-width: 0; padding: 10px 0; }
+.xmas-band__close {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 2px;
+  background: none; color: #A09E98; font: 400 20px/1 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer;
+  transition: color .2s;
+}
+.xmas-band__close:hover { color: #ECEAE4; }
+.xmas-band__close:focus-visible { outline: 2px solid #ECEAE4; outline-offset: 1px; }
+
+/* Handy: über dem Knopf des Assistenten (44 px hoch, unten rechts), volle Breite mit Rand */
+@media (max-width: 640px) {
+  .xmas-band { left: 12px; right: 12px; max-width: none; bottom: calc(68px + env(safe-area-inset-bottom)); }
+}
+
+/* Bewegung reduzieren: kein Funkeln, kein Einschweben (Schnee entsteht dann gar nicht, siehe xmas.js) */
+@media (prefers-reduced-motion: reduce) {
+  html.xmas .nav .logo::after, html.xmas .top > .top__logo::after { animation: none; opacity: .9; }
+  .xmas-band { transition: none; opacity: 1; transform: none; }
+}
+
+@media print { .xmas-snow, .xmas-band { display: none !important; } }
