@@ -28,7 +28,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=8";
+  css.href = "/xmas.css?v=11";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -231,44 +231,69 @@
       }
       dlg.append(back, card);
       document.body.append(dlg);
+      // Vom Geschenk aus aufgehen (.9 → 1, 320 ms), wenn die Karte zu einem Geschenk gehört
+      if (ret && ret.classList && ret.classList.contains("xmas-gift")) {
+        const gr = ret.getBoundingClientRect(), cr = card.getBoundingClientRect();
+        card.style.transformOrigin = `${Math.round(gr.left + gr.width / 2 - cr.left)}px ${Math.round(gr.top + gr.height / 2 - cr.top)}px`;
+        card.classList.add("is-grow");
+      }
       document.addEventListener("keydown", onCardKey, true);
       focusFirst.focus();
       return { close: closeCard };
     };
     window.XyntalXmas = { openCard };
 
-    // ---------- Startseite: Weihnachtsbaum mit Geschenken statt Partikel-X ----------
-    // Nur auf / bzw. /en und nur, wenn js/neu-boot.js die Klasse xmas-hero gesetzt hat (dann startet
-    // js/hero-gl.js gar nicht). Baum als SVG hinter dem Text, Geschenke als echte Knöpfe darüber.
-    // Position: rechts, zwischen Kopfzeile und Fußzeile des Hero (Handy: zwischen Kopfzeile und Einleitung).
+    // ---------- Startseite: Lichtbaum mit Geschenken ----------
+    // Den Baum zeichnet js/hero-gl.js mit js/xmas-tree-gl.js (Canvas hinter dem Text). Hier stehen die Geschenke als
+    // echte Knöpfe: Lage aus dem Ereignis „xmas:tree“ (phase „layout“: Fuß des Baums), Einblenden bei phase „gifts“.
+    // Geht kein Canvas (phase „none“ oder nach 4 s nichts gehört): SVG-Baum als Ersatz, Geschenke sofort da.
     const heroEl = document.querySelector(".hero[data-hero]");
     const homePath = /^\/(en\/?)?(index\.html)?$/.test(location.pathname);
     if (heroEl && homePath && root.classList.contains("xmas-hero")) {
-      const tree = document.createElementNS(SVG, "svg");
-      tree.setAttribute("class", "xmas-tree");
-      tree.setAttribute("viewBox", "0 0 400 560");
-      tree.setAttribute("preserveAspectRatio", "xMidYMax meet");
-      tree.setAttribute("aria-hidden", "true");
-      tree.setAttribute("focusable", "false");
-      // TREE enthält nur feste Werte aus dieser Datei (keine Daten von außen) – innerHTML ist daher unbedenklich.
-      tree.innerHTML = TREE;
       const gifts = document.createElement("div");
       gifts.className = "xmas-gifts";
-      const GIFTS = [["#E0574A", "#B8443A"], ["#8CCFC6", "#6FAFA6"], ["#EDE6D6", "#CFC6B2"], ["#E0574A", "#B8443A"]];
-      const btns = GIFTS.map(([c, d], i) => {
+      // Größen Desktop / Handy (Breite × Höhe), Körper hell oben links → dunkel unten rechts, Band
+      const GIFTS = [
+        { d: [64, 54], m: [44, 38], c: ["#E0574A", "#A8352B"], band: "#F2C879" },
+        { d: [52, 44], m: [40, 34], c: ["#8CCFC6", "#4E9A90"], band: "#F2C879" },
+        { d: [72, 60], m: [48, 40], c: ["#ECEAE4", "#B9B7B0"], band: "#E0574A" },
+        { d: [56, 48], m: [42, 36], c: ["#1F3A31", "#12241E"], band: "#F2C879" },
+      ];
+      const opened = new Set();
+      const btns = GIFTS.map((g, i) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = `xmas-gift xmas-gift--${i}`;
-        // Geschenk-Zeichnung: feste Werte (Farben aus GIFTS), keine Daten von außen
-        b.innerHTML = `<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><rect x="10" y="34" width="80" height="50" rx="3" fill="${c}"/><rect x="10" y="34" width="80" height="9" fill="${d}"/><rect x="45" y="34" width="10" height="50" fill="#F2C879"/>` +
-          `<g class="xmas-gift__lid"><rect x="5" y="22" width="90" height="15" rx="3" fill="${c}"/><rect x="45" y="22" width="10" height="15" fill="#F2C879"/><path d="M50 22c-10-16-30-14-24-2c3 5 14 4 24 2zM50 22c10-16 30-14 24-2c-3 5-14 4-24 2z" fill="#D9A94F"/><circle cx="50" cy="21" r="4.5" fill="#F2C879"/></g></svg>`;
+        b.dataset.giftIndex = String(i);
+        b.style.setProperty("--gw", `${g.d[0]}px`); b.style.setProperty("--gh", `${g.d[1]}px`);
+        b.style.setProperty("--gwm", `${g.m[0]}px`); b.style.setProperty("--ghm", `${g.m[1]}px`);
+        // Geschenk-Zeichnung: nur feste Werte aus GIFTS, keine Daten von außen
+        b.innerHTML = `<span class="xmas-gift__box"><svg viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs>` +
+          `<linearGradient id="xgb${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g.c[0]}"/><stop offset="1" stop-color="${g.c[1]}"/></linearGradient>` +
+          `<linearGradient id="xgs${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+          `<linearGradient id="xgr${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${g.band}"/><stop offset=".5" stop-color="#FFF6E6" stop-opacity=".9"/><stop offset="1" stop-color="${g.band}"/></linearGradient>` +
+          `<radialGradient id="xgg${i}"><stop offset="0" stop-color="#F2C879" stop-opacity=".32"/><stop offset="1" stop-color="#F2C879" stop-opacity="0"/></radialGradient></defs>` +
+          `<ellipse cx="50" cy="82" rx="50" ry="5" fill="url(#xgg${i})"/>` +
+          `<rect x="9" y="32" width="82" height="50" rx="3" fill="url(#xgb${i})"/><rect x="9" y="32" width="82" height="50" rx="3" fill="url(#xgs${i})"/>` +
+          `<rect x="9" y="32" width="82" height="4" fill="#000" opacity=".22"/>` +
+          `<rect x="46" y="32" width="8" height="50" fill="url(#xgr${i})" opacity=".92"/>` +
+          `<g class="xmas-gift__lid"><rect x="5" y="21" width="90" height="13" rx="2.5" fill="url(#xgb${i})"/><rect x="5" y="21" width="90" height="13" rx="2.5" fill="url(#xgs${i})"/>` +
+          `<rect x="7" y="21.3" width="86" height=".9" rx=".45" fill="#fff" opacity=".6"/>` +
+          `<rect x="46" y="21" width="8" height="13" fill="url(#xgr${i})"/>` +
+          `<path d="M50 21c-5-10-17-11-16-4c1 4 9 5 16 4zM50 21c5-10 17-11 16-4c-1 4-9 5-16 4z" fill="${g.band}"/>` +
+          `<path d="M47.5 17.5c-3-5-9-6.5-10.5-3.5M52.5 17.5c3-5 9-6.5 10.5-3.5" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".55"/>` +
+          `<ellipse cx="50" cy="20.5" rx="3.4" ry="2.8" fill="${g.band}"/><ellipse cx="49" cy="19.6" rx="1.2" ry=".8" fill="#fff" opacity=".6"/></g></svg>` +
+          `<span class="xmas-gift__shine"></span></span>`;
         gifts.append(b);
         return b;
       });
-      const label = () => btns.forEach((b) => b.setAttribute("aria-label", en() ? "Open gift" : "Geschenk öffnen"));
+      const label = () => btns.forEach((b, i) => {
+        const o = opened.has(i), n = i + 1;
+        b.setAttribute("aria-label", en() ? (o ? `View gift ${n}` : `Open gift ${n}`) : (o ? `Geschenk ${n} ansehen` : `Geschenk ${n} öffnen`));
+      });
       label();
       if (typeof MutationObserver === "function") new MutationObserver(label).observe(root, { attributes: true, attributeFilter: ["lang"] });
-      heroEl.append(tree, gifts);
+      heroEl.append(gifts);
       // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
       if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
         const gs = document.createElement("script");
@@ -277,30 +302,114 @@
         gs.dataset.xmasGifts = "";
         document.head.append(gs);
       }
-      if (!still) tree.querySelectorAll(".xfs-light, .xfs-glow").forEach(twinkle);
 
-      // Lage berechnen: Desktop zwischen Kopfzeile und .hero__foot, Breite 0,6 × Höhe; Handy (< 768) zwischen
-      // Kopfzeile und Einleitungszeile, breiter (Geschenke links und rechts vom Baum)
-      const place = () => {
-        const hr = heroEl.getBoundingClientRect();
-        const top = (header ? header.getBoundingClientRect().height : 76) + 10;
-        const m = mobile();
-        const below = m ? (heroEl.querySelector(".hero__h")?.previousElementSibling || heroEl.querySelector(".hero__h")) : heroEl.querySelector(".hero__foot");
-        const bottom = below ? below.getBoundingClientRect().top - hr.top - (m ? 10 : 12) : hr.height * 0.85;
-        const h = Math.max(110, bottom - top);
-        const w = m ? Math.min(hr.width * 0.9, h * 2.2) : Math.min(hr.width * 0.45, h * 0.6);
-        for (const el of [tree, gifts]) {
-          el.style.top = `${Math.round(top)}px`;
-          el.style.height = `${Math.round(h)}px`;
-          el.style.width = `${Math.round(w)}px`;
-        }
-        gifts.style.setProperty("--w", `${Math.round(w)}px`);
-        gifts.classList.toggle("is-row", m);
+      // Lage: zwei Geschenke links, zwei rechts vom Fuß (bx, by), Unterkante 8 px unter dem Fuß; darunter bleiben
+      // 18 px frei (Hinweis von xmas-gifts.js), die Trennlinie liegt 40 px unter dem Fuß
+      let lay = null;
+      const position = (d) => {
+        lay = d;
+        const ph = !!d.phone, f = ph ? [-1.25, -0.5, 0.5, 1.25] : [-0.95, -0.45, 0.45, 0.95];
+        const span = d.r0 * (ph ? 1.25 : 0.95) + (ph ? 34 : 50);
+        const ch = ph ? 48 : 60;
+        gifts.style.left = `${Math.round(d.bx - span)}px`;
+        gifts.style.top = `${Math.round(d.by + 8 - ch)}px`;
+        gifts.style.width = `${Math.round(span * 2)}px`;
+        gifts.style.height = `${ch}px`;
+        gifts.classList.toggle("is-row", ph);   // Handy-Reihe (xmas-gifts.css setzt den Hinweis dann enger darunter)
+        btns.forEach((b, i) => {
+          const g = GIFTS[i], w = Math.max(48, ph ? g.m[0] : g.d[0]);
+          b.style.left = `${Math.round(span + f[i] * d.r0 - w / 2)}px`;
+          b.style.width = `${w}px`;
+        });
       };
-      place();
-      let pt = 0;
-      addEventListener("resize", () => { clearTimeout(pt); pt = setTimeout(place, 120); }, { passive: true });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+      let entered = false, shineT = 0;
+      const enter = (now) => {
+        if (entered) return;
+        entered = true;
+        btns.forEach((b, i) => setTimeout(() => b.classList.add("is-in"), now || still ? 0 : i * 90));
+        if (!still) {
+          let k = 0;
+          shineT = setInterval(() => {
+            const b = btns[k++ % btns.length];
+            b.classList.remove("is-shine"); void b.offsetWidth; b.classList.add("is-shine");
+            setTimeout(() => b.classList.remove("is-shine"), 950);
+          }, 6000);
+        }
+      };
+      // Ersatz ohne Canvas: SVG-Baum (TREE) an derselben Stelle wie der Lichtbaum
+      let fallbackOn = false;
+      const fallback = () => {
+        if (fallbackOn) return;
+        fallbackOn = true;
+        const tree = document.createElementNS(SVG, "svg");
+        tree.setAttribute("class", "xmas-tree");
+        tree.setAttribute("viewBox", "0 0 400 560");
+        tree.setAttribute("preserveAspectRatio", "xMidYMax meet");
+        tree.setAttribute("aria-hidden", "true");
+        tree.setAttribute("focusable", "false");
+        // TREE enthält nur feste Werte aus dieser Datei (keine Daten von außen) – innerHTML ist daher unbedenklich.
+        tree.innerHTML = TREE;
+        heroEl.insertBefore(tree, gifts);
+        if (!still) tree.querySelectorAll(".xfs-light, .xfs-glow").forEach(twinkle);
+        const calc = () => {
+          const hr = heroEl.getBoundingClientRect(), ph = innerWidth < 860;
+          let ht, bx, by;
+          if (!ph) {
+            const foot = heroEl.querySelector(".hero__foot");
+            ht = Math.min(0.72 * hr.height, 560); bx = 0.8 * hr.width;
+            by = (foot ? foot.getBoundingClientRect().top - hr.top : hr.height * 0.85) - 40;
+          } else {
+            const first = [...heroEl.children].find((el) => !/^(canvas|svg)$/i.test(el.tagName) && !el.classList.contains("xmas-gifts"));
+            const stageTop = (first ? first.getBoundingClientRect().top - hr.top : 324) - 250;
+            ht = 190; bx = hr.width / 2; by = stageTop + 30 + ht;
+          }
+          const w = ht * 400 / 560;
+          Object.assign(tree.style, { left: `${Math.round(bx - w / 2)}px`, top: `${Math.round(by - ht)}px`, width: `${Math.round(w)}px`, height: `${Math.round(ht)}px` });
+          position({ bx, by, r0: 0.36 * ht, ht, phone: ph });
+        };
+        calc();
+        addEventListener("resize", () => setTimeout(calc, 120), { passive: true });
+        enter(true);
+      };
+      const st = (window.XyHero && window.XyHero.tree) || {};
+      if (st.layout) position(st.layout);
+      if (st.gifts) enter(true);
+      if (st.none || (window.XyHero && window.XyHero.xmas === "none")) fallback();
+      document.addEventListener("xmas:tree", (e) => {
+        const d = e.detail || {};
+        if (d.phase === "layout") position(d);
+        else if (d.phase === "gifts") enter(false);
+        else if (d.phase === "none") fallback();
+      });
+      setTimeout(() => { if (!lay) fallback(); else if (!entered) enter(true); }, 4500);
+
+      // Funken: 6 beim Zeigen/Fokus aus dem Deckel, 40 beim Öffnen strahlenförmig (nicht bei reduzierter Bewegung)
+      const sparks = (b, n, dist, cls) => {
+        if (still) return;
+        const r = b.getBoundingClientRect(), box = b.querySelector(".xmas-gift__box").getBoundingClientRect();
+        const layer = document.createElement("span");
+        layer.className = `xmas-sparks ${cls}`;
+        layer.setAttribute("aria-hidden", "true");
+        layer.style.left = `${Math.round(box.left + box.width / 2)}px`;
+        layer.style.top = `${Math.round(cls === "is-burst" ? box.top + box.height / 2 : box.top + box.height * 0.3)}px`;
+        for (let k = 0; k < n; k++) {
+          const s = document.createElement("i");
+          const a = cls === "is-burst" ? (k / n) * Math.PI * 2 + Math.random() * 0.2 : -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
+          const d = dist * (0.6 + Math.random() * 0.4);
+          s.style.setProperty("--dx", `${(Math.cos(a) * d).toFixed(1)}px`);
+          s.style.setProperty("--dy", `${(Math.sin(a) * d).toFixed(1)}px`);
+          layer.append(s);
+        }
+        document.body.append(layer);
+        setTimeout(() => layer.remove(), 800);
+        return r;
+      };
+      let lastSpark = 0;
+      btns.forEach((b) => {
+        const hover = () => { const n = Date.now(); if (n - lastSpark < 500) return; lastSpark = n; sparks(b, 6, 26, "is-hover"); };
+        b.addEventListener("mouseenter", hover);
+        b.addEventListener("focus", () => { if (b.matches(":focus-visible")) hover(); });
+      });
 
       // ---------- Geschenk öffnen ----------
       // Haken für public/xmas-gifts.js (Rabatte je Konto, andere Sitzung): Erst das Ereignis „xmas:gift“
@@ -325,10 +434,11 @@
         });
       };
       btns.forEach((b, i) => {
-        b.dataset.giftIndex = String(i);
         b.addEventListener("click", () => {
           if (cardOpen()) return;
-          b.classList.add("is-open");
+          b.classList.add("is-open", "is-opened");
+          sparks(b, 40, 140, "is-burst");
+          if (!opened.has(i)) { opened.add(i); label(); }
           const evt = new CustomEvent("xmas:gift", { detail: { index: i, button: b }, cancelable: true });
           const go = document.dispatchEvent(evt);
           const ext = !!(window.XyntalXmasGifts && typeof window.XyntalXmasGifts.open === "function");

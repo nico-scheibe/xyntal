@@ -636,3 +636,12 @@ a { color: inherit; text-decoration: none; }
 /* Sechs Hauptlinks (seit /xchange): nicht umbrechen, auf mittleren Breiten enger */
 .top__nav a { white-space: nowrap; }
 @media (max-width: 1100px) { .top__nav { gap: 14px; font-size: .86rem; } }
+/* Weihnachtszeitraum (html.xmas-hero aus js/neu-boot.js, Lichtbaum js/xmas-tree-gl.js): kein Ersatz-X.
+   Am Handy (< 860 px) eine 250 px hohe Bühne für den Lichtbaum über der ersten Textzeile – im Fluss
+   reserviert (::before), damit Baum und Geschenke nichts vom Hero-Text verdecken. */
+html.xmas-hero .hero__fallback { display: none !important; }
+html.xmas-tree-none .hero__gl { display: none; }
+@media (max-width: 859px) {
+  html.xmas-hero .hero { padding-top: 108px; }
+  html.xmas-hero .hero::before { content: ""; display: block; flex: none; height: 250px; }
+}
