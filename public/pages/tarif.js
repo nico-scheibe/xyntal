@@ -43,16 +43,54 @@
   const fail = (err) => (err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal.");
 
   // ---------- Bereiche ----------
+  // Herkunft des Tarifs (GET /billing, neuere App-Server): source „subscription“ | „gift“ | „granted“ | „free“,
+  // dazu gift = { plan, endsAt, upgradeTo, continueMonthly }. Fehlen die Felder (älterer Server), bleibt alles wie bisher.
+  const giftOf = (d) => (d.source === "gift" && d.gift && typeof d.gift === "object" ? d.gift : null);
+  const granted = (d) => d.source === "granted";
+  // Geschenkt: Upgrade auf größere Tarife (sofort, Monat oder Jahr) und – wenn erlaubt – derselbe Tarif als
+  // Monatsabo ab Geschenkende. Beides über den normalen Checkout (go). Ein Abo zum Verwalten gibt es noch nicht.
+  function giftActions(d, g) {
+    const plans = d.plans || [];
+    const find = (id) => plans.find((p) => p.id === id);
+    const ups = (Array.isArray(g.upgradeTo) ? g.upgradeTo : []).filter((id) => typeof id === "string" && id);
+    const upButtons = ups.map((id) => {
+      const p = find(id);
+      const cents = p ? (yearly ? p.yearlyPriceCents : p.priceCents) : 0;
+      const tag = cents > 0 ? ` · ${price(cents)}${t(yearly ? "/Jahr" : "/Monat")}` : "";
+      return `<button class="btn btn-small" type="button" data-upgrade="${esc(id)}" ${d.configured === false ? "disabled" : ""}>${esc(t("Auf {plan} upgraden").replace("{plan}", planName(id)) + tag)}</button>`;
+    }).join("");
+    const same = find(g.plan);
+    const cont = g.continueMonthly
+      ? `<div class="xm-actions"><button class="btn btn-small btn-ghost" type="button" data-continue="${esc(g.plan)}" ${d.configured === false ? "disabled" : ""}>${esc(t("Nach Ablauf weiterlaufen lassen") + (same && same.priceCents > 0 ? ` · ${price(same.priceCents)}${t("/Monat")}` : ""))}</button></div>
+        <p class="xm-billing-hint">${esc(t("Erste Zahlung am {date}.").replace("{date}", day(g.endsAt || d.renewsAt)))}</p>`
+      : "";
+    if (!upButtons && !cont) return "";
+    return `${upButtons ? `
+        <div class="xm-tabs" role="group" aria-label="${esc(t("Abrechnung"))}">
+          <button type="button" class="xm-chip" aria-pressed="${!yearly}" data-interval="month">${esc(t("Monatlich"))}</button>
+          <button type="button" class="xm-chip" aria-pressed="${yearly}" data-interval="year">${esc(t("Jährlich – zwei Monate gratis"))}</button>
+        </div>
+        <div class="xm-actions">${upButtons}</div>
+        <p class="xm-billing-hint">${esc(t("Ein Upgrade startet sofort als Abo; dein Geschenk endet damit."))}</p>` : ""}${cont}`;
+  }
+
   function planPanel(d) {
     const ai = d.ai || {};
     const free = d.plan === "Free" || d.plan === "Start";
+    const g = giftOf(d), byXyntal = granted(d);
     const status = d.locked
       ? t("Die letzte Zahlung ist nicht durchgegangen. Begleiche die Rechnung im Abo-Portal, dann ist Xyntal wieder frei.")
       : free
         ? t("Free ist kostenlos, so lange du willst. Bezahlte Tarife bringen mehr Arbeitsbereiche, Mitglieder, Speicher, Automationen und ein KI-Budget pro Monat.")
-        : d.renewsAt
-          ? t("Aktiv bis {date} – dann verlängert er sich, oder er endet, wenn er für eine feste Zeit gutgeschrieben wurde.").replace("{date}", day(d.renewsAt))
-          : t("Aktiv ohne Enddatum.");
+        : g
+          ? t("Geschenkt bis {date}.").replace("{date}", day(g.endsAt || d.renewsAt))
+          : byXyntal
+            ? (d.renewsAt ? t("Von Xyntal freigeschaltet bis {date}.").replace("{date}", day(d.renewsAt)) : t("Von Xyntal freigeschaltet."))
+            : d.renewsAt
+              ? t("Aktiv bis {date} – dann verlängert er sich, oder er endet, wenn er für eine feste Zeit gutgeschrieben wurde.").replace("{date}", day(d.renewsAt))
+              : t("Aktiv ohne Enddatum.");
+    // Geschenk und Freischaltung haben (noch) kein Abo: kein Portal, kein Kündigen
+    const noSub = free || g || byXyntal;
     return `
       <section class="xm-detail xm-billing">
         <div class="xm-billing-head">
@@ -61,9 +99,10 @@
           ${d.locked ? `<span class="xm-pill xm-warn">${esc(t("Zahlung überfällig"))}</span>` : ""}
         </div>
         <p class="xm-billing-text ${d.locked ? "xm-bad" : ""}">${esc(status)}</p>
-        ${free ? "" : `<div class="xm-actions"><button class="btn btn-small btn-ghost" type="button" data-portal>${esc(t("Abo verwalten"))}</button></div>`}
-        ${free || !ai ? "" : `<p class="xm-billing-hint">${esc(t("Tarif wechseln, Zahlungsmethode, Rechnungen und Kündigung findest du im Abo-Portal von Stripe."))}</p>`}
-        ${free ? "" : `<p class="xm-billing-hint"><a class="text-link" href="/kuendigen">${esc(t("Verträge hier kündigen"))}</a></p>`}
+        ${g && !d.locked ? giftActions(d, g) : ""}
+        ${noSub ? "" : `<div class="xm-actions"><button class="btn btn-small btn-ghost" type="button" data-portal>${esc(t("Abo verwalten"))}</button></div>`}
+        ${noSub || !ai ? "" : `<p class="xm-billing-hint">${esc(t("Tarif wechseln, Zahlungsmethode, Rechnungen und Kündigung findest du im Abo-Portal von Stripe."))}</p>`}
+        ${noSub ? "" : `<p class="xm-billing-hint"><a class="text-link" href="/kuendigen">${esc(t("Verträge hier kündigen"))}</a></p>`}
       </section>`;
   }
 
@@ -310,6 +349,8 @@
     if (b.dataset.pack) { go("/billing/credits/checkout", { cents: Number(b.dataset.pack) }, b); return; }
     // „month“ rechnet der Server bei Business vierteljährlich ab.
     if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: yearly ? "year" : "month" }, b); return; }
+    // Geschenk: derselbe Tarif als Monatsabo, erste Zahlung am Geschenkende (rechnet der Server)
+    if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b); return; }
     if (b.hasAttribute("data-portal")) { go("/billing/portal", {}, b); return; }
     if (b.dataset.interval) { yearly = b.dataset.interval === "year"; render(); }
   });
