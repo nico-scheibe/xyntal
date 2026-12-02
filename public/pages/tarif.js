@@ -327,12 +327,13 @@
   }
 
   // Ein Checkout oder das Portal öffnet Stripe im selben Tab; danach kommt man hierher zurück.
-  async function go(path, body, button) {
+  // `options` geht an X.api (z. B. { websiteToken: true } nur für den Abo-Checkout).
+  async function go(path, body, button, options) {
     if (busy) return;
     busy = true;
     if (button) { button.disabled = true; button.textContent = t("Weiter zu Stripe …"); }
     try {
-      const r = await X.api("POST", path, { ...body, returnTo });
+      const r = await X.api("POST", path, { ...body, returnTo }, options);
       if (r && r.url) { location.href = r.url; return; }
       say(t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal."), "error");
     } catch (err) {
@@ -348,9 +349,9 @@
     if (b.hasAttribute("data-retry")) { load(); return; }
     if (b.dataset.pack) { go("/billing/credits/checkout", { cents: Number(b.dataset.pack) }, b); return; }
     // „month“ rechnet der Server bei Business vierteljährlich ab.
-    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: yearly ? "year" : "month" }, b); return; }
+    if (b.dataset.upgrade) { go("/billing/checkout", { plan: b.dataset.upgrade, interval: yearly ? "year" : "month" }, b, { websiteToken: true }); return; }
     // Geschenk: derselbe Tarif als Monatsabo, erste Zahlung am Geschenkende (rechnet der Server)
-    if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b); return; }
+    if (b.dataset.continue) { go("/billing/checkout", { plan: b.dataset.continue, interval: "month" }, b, { websiteToken: true }); return; }
     if (b.hasAttribute("data-portal")) { go("/billing/portal", {}, b); return; }
     if (b.dataset.interval) { yearly = b.dataset.interval === "year"; render(); }
   });
