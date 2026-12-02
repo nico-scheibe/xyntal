@@ -9,8 +9,14 @@
 --   (Argumenttyp public.beta_applications, Trigger-Funktionen public.*).
 --
 -- ENTHÄLT:
---   Spalten in public.beta_applications (nullable, ohne Default):
+--   Spalten in public.beta_applications:
 --     auto_review_code text, auto_review_note text, auto_reviewed_at timestamptz, auto_accepted_at timestamptz
+--     (nullable, ohne Default) und review_locked boolean not null default false
+--   Tabelle public.beta_application_events (Verlauf: gelöschte und überarbeitete Bewerbungen) wie im pg_dump
+--     vom 2.12.2026: Spalten, Check, Identity, Primärschlüssel, zwei Indizes, Fremdschlüssel auf auth.users,
+--     RLS mit den Regeln "2FA erzwingen" (RESTRICTIVE) und "Bewerbungsverlauf lesen (Admins)", Rechte auf Tabelle
+--     und Sequenz. Die Tabellenrechte sind dieselben wie in 20261117150000_tabellenrechte_zurueck.sql (dort nur
+--     anon/authenticated; service_role-ALL und die Sequenzrechte kommen hier dazu). Steht vor den Funktionen.
 --   Funktionen (Rechte je Funktion wie live: EXECUTE für anon, authenticated, service_role; rls_auto_enable
 --   zusätzlich für PUBLIC; Owner wird nicht gesetzt):
 --     auto_review_beta_application(), beta_norm(text), beta_review_hint(text), beta_review_note(text),
@@ -24,16 +30,16 @@
 --     recheck_beta_on_identity (AFTER INSERT) auf auth.identities
 --   Storage: Eimer xyntal-app-files (privat, ohne Größen- und Typ-Grenze) und die Regeln
 --     "xyntal app files read" (SELECT) und "xyntal app files write" (INSERT) auf storage.objects.
+--     Die Regeln brauchen xyntal_app.file_permission(uuid) aus dem Repo der nativen App. Fehlt die Funktion
+--     (Neuaufbau nur aus diesem Repo), werden sie übersprungen (raise notice) statt abzubrechen; dann diese Datei
+--     nach dem Schema der App erneut ausführen. Live existiert die Funktion, dort greift der normale Weg.
 --
 -- ABLÖSUNG: enforce_message_update() ersetzt hier die Fassung aus 20261028140000_message_features.sql. Live ist sie
 --   neuer (Ausnahme für service_role, die App-Brücke). Auch die Rechte folgen live: anon und authenticated haben
 --   dort EXECUTE, anders als das revoke in 20261028140000. 20261028140000 danach nicht mehr allein einspielen,
 --   sonst fällt die service_role-Ausnahme weg – diese Datei dann erneut ausführen.
 --
--- NICHT IN DIESER DATEI, aber von den Objekten oben gebraucht (fehlen im Repo, live vorhanden):
---   public.beta_application_events (Tabelle; nur Rechte in 20261117150000), Spalte public.beta_applications.review_locked,
---   Schema xyntal_app mit xyntal_app.file_permission(uuid) (Anlage im Repo der nativen App). Ohne
---   xyntal_app.file_permission scheitern die beiden Storage-Regeln beim Anlegen.
+-- NICHT IN DIESER DATEI: Schema xyntal_app mit xyntal_app.file_permission(uuid) (Anlage im Repo der nativen App).
 --
 -- Ausführen im Supabase SQL Editor als postgres. Läuft als Transaktion. Darf mehrfach laufen.
 
@@ -44,6 +50,40 @@ alter table public.beta_applications add column if not exists auto_review_code t
 alter table public.beta_applications add column if not exists auto_review_note text;
 alter table public.beta_applications add column if not exists auto_reviewed_at timestamptz;
 alter table public.beta_applications add column if not exists auto_accepted_at timestamptz;
+alter table public.beta_applications add column if not exists review_locked boolean not null default false;
+
+-- ---------- beta_application_events (wie live, pg_dump vom 2.12.2026) ----------
+create table if not exists public.beta_application_events (
+    id bigint NOT NULL GENERATED ALWAYS AS IDENTITY (
+        SEQUENCE NAME public.beta_application_events_id_seq
+        START WITH 1
+        INCREMENT BY 1
+        NO MINVALUE
+        NO MAXVALUE
+        CACHE 1
+    ),
+    user_id uuid,
+    email_hash text DEFAULT ''::text NOT NULL,
+    event text NOT NULL,
+    status text,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT beta_application_events_event_check CHECK ((event = ANY (ARRAY['geloescht'::text, 'ueberarbeitet'::text]))),
+    CONSTRAINT beta_application_events_pkey PRIMARY KEY (id),
+    CONSTRAINT beta_application_events_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE
+);
+create index if not exists beta_application_events_hash_idx on public.beta_application_events using btree (email_hash);
+create index if not exists beta_application_events_user_idx on public.beta_application_events using btree (user_id, event, created_at desc);
+
+alter table public.beta_application_events enable row level security;
+drop policy if exists "2FA erzwingen" on public.beta_application_events;
+CREATE POLICY "2FA erzwingen" ON public.beta_application_events AS RESTRICTIVE TO authenticated USING (( SELECT public.mfa_ok() AS mfa_ok)) WITH CHECK (( SELECT public.mfa_ok() AS mfa_ok));
+drop policy if exists "Bewerbungsverlauf lesen (Admins)" on public.beta_application_events;
+CREATE POLICY "Bewerbungsverlauf lesen (Admins)" ON public.beta_application_events FOR SELECT TO authenticated USING (( SELECT public.is_admin() AS is_admin));
+
+revoke all on table public.beta_application_events from public, anon, authenticated;
+grant all on table public.beta_application_events to service_role;
+grant select on table public.beta_application_events to authenticated;
+grant all on sequence public.beta_application_events_id_seq to anon, authenticated, service_role;
 
 -- ---------- Funktionen (wortgleich zu live) ----------
 CREATE OR REPLACE FUNCTION public.auto_review_beta_application()
@@ -563,12 +603,20 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('xyntal-app-files', 'xyntal-app-files', false, null, null)
 on conflict (id) do nothing;
 
-drop policy if exists "xyntal app files read" on storage.objects;
-create policy "xyntal app files read" on storage.objects as PERMISSIVE for SELECT to authenticated
-  using (((bucket_id = 'xyntal-app-files'::text) AND (xyntal_app.file_permission(((storage.foldername(name))[1])::uuid) IS NOT NULL)));
-drop policy if exists "xyntal app files write" on storage.objects;
-create policy "xyntal app files write" on storage.objects as PERMISSIVE for INSERT to authenticated
-  with check (((bucket_id = 'xyntal-app-files'::text) AND (xyntal_app.file_permission(((storage.foldername(name))[1])::uuid) = 'edit'::text)));
+-- Regeln nur, wenn xyntal_app.file_permission(uuid) existiert (kommt aus dem Repo der nativen App).
+do $$
+begin
+  if to_regprocedure('xyntal_app.file_permission(uuid)') is null then
+    raise notice 'xyntal_app.file_permission(uuid) fehlt: Regeln "xyntal app files read/write" übersprungen. Nach dem Schema der nativen App diese Datei erneut ausführen.';
+    return;
+  end if;
+  drop policy if exists "xyntal app files read" on storage.objects;
+  create policy "xyntal app files read" on storage.objects as PERMISSIVE for SELECT to authenticated
+    using (((bucket_id = 'xyntal-app-files'::text) AND (xyntal_app.file_permission(((storage.foldername(name))[1])::uuid) IS NOT NULL)));
+  drop policy if exists "xyntal app files write" on storage.objects;
+  create policy "xyntal app files write" on storage.objects as PERMISSIVE for INSERT to authenticated
+    with check (((bucket_id = 'xyntal-app-files'::text) AND (xyntal_app.file_permission(((storage.foldername(name))[1])::uuid) = 'edit'::text)));
+end $$;
 
 notify pgrst, 'reload schema';
 commit;
