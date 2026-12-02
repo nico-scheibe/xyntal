@@ -46,6 +46,8 @@ mfaForm.addEventListener("submit", (e) => {
       mfaForm.elements.code.focus();
       throw err;
     }
+    // Gemerkt wird nur nach dem echten Code. Klappt es nicht, ist die Anmeldung trotzdem fertig.
+    if (data.remember) await rememberThisDevice().catch(() => {});
     location.href = NEXT;
   });
 });

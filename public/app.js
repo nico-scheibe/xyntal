@@ -125,11 +125,70 @@ async function submitWith(form, statusEl, fn) {
 }
 
 // 2FA: Ist angemeldet, braucht aber noch den Code aus der Authenticator-App?
+// Ein gemerktes Gerät (7 Tage, supabase/migrations/20261205120000_geraet_merken.sql) ersetzt den Code für diese Sitzung.
 async function mfaPending() {
   try {
-    const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    return !!data && data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+    if (!await mfaCodeMissing()) return false;
+    return !await sessionTrusted();
   } catch { return false; }
+}
+// Hat die Sitzung den echten Code (aal2) noch nicht, obwohl das Konto 2FA hat? Passwort- und E-Mail-Änderungen
+// brauchen ihn immer, auch auf einem gemerkten Gerät.
+async function mfaCodeMissing() {
+  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !!data && data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+}
+
+// Der Schlüssel des gemerkten Geräts liegt je Konto im Browser; die Datenbank kennt nur seinen Hash.
+const TRUSTED_DEVICE_KEY = (uid) => `xyntal-2fa-geraet:${uid}`;
+function storedDeviceToken(uid) {
+  try { return localStorage.getItem(TRUSTED_DEVICE_KEY(uid)); } catch { return null; }
+}
+function storeDeviceToken(uid, token) {
+  try {
+    if (token) localStorage.setItem(TRUSTED_DEVICE_KEY(uid), token);
+    else localStorage.removeItem(TRUSTED_DEVICE_KEY(uid));
+  } catch { /* privater Modus: dann eben ohne Merken */ }
+}
+// Die Antwort gilt je Sitzung; eine neue Anmeldung (neue Sitzung) fragt neu.
+let trustedFor = null;
+// Gilt die 2FA dieser Sitzung über ein gemerktes Gerät? Löst den gespeicherten Schlüssel einmal für die Sitzung ein.
+async function sessionTrusted() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return false;
+  const sid = sessionIdOf(session.access_token);
+  if (trustedFor && trustedFor.sid === sid) return trustedFor.ok;
+  let ok = false;
+  const asked = await sb.rpc("my_session_trusted");
+  if (!asked.error && asked.data === true) ok = true;
+  else if (!rpcMissing(asked)) {
+    const token = storedDeviceToken(session.user.id);
+    if (token) {
+      const used = await sb.rpc("use_trusted_device", { p_token: token });
+      ok = !used.error && used.data === true;
+      // Abgelaufen, vergessen oder nach einer Passwort-/E-Mail-Änderung ungültig: Schlüssel weg.
+      if (!used.error && used.data === false) storeDeviceToken(session.user.id, null);
+    }
+  }
+  trustedFor = { sid, ok };
+  return ok;
+}
+// Sitzungskennung aus dem Token (nur zum Zwischenspeichern der Antwort, nicht zur Prüfung).
+function sessionIdOf(accessToken) {
+  try {
+    const part = String(accessToken || "").split(".")[1] || "";
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))).session_id || null;
+  } catch { return null; }
+}
+// Direkt nach dem Code: dieses Gerät 7 Tage merken.
+async function rememberThisDevice() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return false;
+  const res = await sb.rpc("trust_this_device");
+  if (res.error || !res.data || !res.data.token) return false;
+  storeDeviceToken(session.user.id, res.data.token);
+  trustedFor = null;
+  return true;
 }
 // Name der aktuellen Seite, z. B. "profil"
 function pageName() {
