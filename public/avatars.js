@@ -16,7 +16,7 @@ function avatarLimits(me) {
   if (me.is_admin === true) return { video: null, seconds: null, animated: null };
   switch (String(me.plan || '')) {
     case 'Pro': case 'Crew': case 'Nexus': return { video: 25 * MB, seconds: 30, animated: 8 * MB };
-    case 'Ultra': case 'Foundry': case 'Ascend': return { video: 60 * MB, seconds: 60, animated: 16 * MB };
+    case 'Ultra': case 'Foundry': case 'Ascend': case 'Creator': return { video: 60 * MB, seconds: 60, animated: 16 * MB };
     case 'Enterprise': case 'Enterprise+': case 'Works': case 'Works Custom': return { video: 150 * MB, seconds: 120, animated: 32 * MB };
     default: return { video: 10 * MB, seconds: 15, animated: 4 * MB };
   }
