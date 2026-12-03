@@ -92,6 +92,14 @@ async function load() {
       member.banned_until = ban.banned_until || null;
       member.banned = ban.banned === true && (!member.banned_until || new Date(member.banned_until) > new Date());
     });
+    // Status 'pending' heißt nicht mehr „gesperrt“: Wer seit dem letzten Speichern 16 geworden ist, steht noch auf
+    // pending, ist aber aktiv. admin_profile_review_problems() nennt je wartendem Profil den Grund (null = nichts
+    // fehlt); solche Profile zeigt die Liste als aktiv. Schlägt der Aufruf fehl, bleibt die Anzeige beim Status.
+    const problems = await sb.rpc("admin_profile_review_problems").then(unwrap)
+      .then((rows) => new Map((rows || []).map((r) => [r.id, r.problem || null]))).catch(() => null);
+    if (problems) members.forEach((member) => {
+      if (member.status === "pending" && problems.has(member.id) && problems.get(member.id) === null) member.status = "approved";
+    });
     const team = await sb.from("xchange_team_applications").select("*").order("created_at", { ascending: false }).limit(TEAM_LIMIT)
       .then(unwrap).catch((err) => ({ error: err.message }));
     data = { members, signups, newsletter, beta, cards, invites, listedIds, team };

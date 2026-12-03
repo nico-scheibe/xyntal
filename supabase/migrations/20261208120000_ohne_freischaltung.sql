@@ -8,7 +8,7 @@
 --     (wie profile_review_problem() in 20261127170000_ohne_freischaltung_alle_karten.sql; verborgene
 --     Apple-Adressen bekommen keine Bestätigungsmail),
 --   - die Altersgrenze erfüllt (age_ok: Geburtsdatum ab 16, oder Bestandskonto ohne Datum).
---   Die Regel steht genau einmal in member_active(uuid). is_active_member() fragt sie für das eigene Konto,
+--   Die Regel steht genau einmal in private.member_active(uuid). is_active_member() fragt sie für das eigene Konto,
 --   is_approved_member() bedeutet ab jetzt dasselbe wie is_active_member(). Damit ziehen alle Regeln, die
 --   is_approved_member() nutzen (Beiträge, Kommentare, Likes, Reaktionen, Börse, Projekte, Treffen lesen,
 --   event_counts …), ohne eigene Änderung mit.
@@ -22,13 +22,23 @@
 --   admin_set_birthdate() dürfen weiter auf 'pending' zurückstufen, keine Regel hängt mehr daran.
 --
 -- ERSETZT (jeweils die neueste Fassung, Bedingungen sonst wortgleich):
---   member_active(uuid)            neu, security definer, für anon/authenticated (Policies laufen mit den
---                                  Rechten des Fragenden). Verrät nur „aktiv ja/nein“ und nicht, warum; dieselbe
---                                  Auskunft gibt schon die Leseregel auf profiles (Zeile sichtbar oder nicht).
---                                  age_ok(uuid) bleibt für anon/authenticated gesperrt.
+--   private.member_active(uuid)    neu, security definer, im Schema private. Das Schema liefert PostgREST nicht
+--                                  aus (hosting/hetzner/supabase: PGRST_DB_SCHEMAS bleibt beim Supabase-Standard
+--                                  public, storage, graphql_public), die Funktion ist also kein RPC. anon und
+--                                  authenticated haben nur USAGE auf dem Schema und EXECUTE auf die zwei Funktionen,
+--                                  weil Policies mit den Rechten des Fragenden laufen. age_ok(uuid) bleibt gesperrt.
+--   private.minor_hidden(uuid)     neu, ebenso: true, wenn ein ANGEMELDETES Konto, das selbst kein aktives Mitglied
+--                                  ist (kein Geburtsdatum, unter 16 …), das Profil eines Kontos unter 18 lesen will.
+--                                  Dann bleibt die Zeile verborgen; sonst sähe es dessen Kontaktspalten (about,
+--                                  offer, seek, linkedin, instagram, website …; Spaltenrecht aus
+--                                  20261203120000_profiles_spalten_authenticated.sql). Gäste (anon) lesen diese
+--                                  Spalten ohnehin nicht (20261202120000), für sie gilt card_contact_hidden().
 --   is_active_member()             20261113140000: + Anmeldung über Apple/Google … zählt als bestätigt.
---   is_approved_member()           20261118120000: status = 'approved' … → is_active_member().
---   "Profile lesen"                20261127150000: status = 'approved' and not ban_active → member_active(id).
+--   is_approved_member()           20261118120000: status = 'approved' … → is_active_member(). EXECUTE nicht mehr
+--                                  für PUBLIC, nur noch für anon und authenticated (die Leseregeln für Beiträge,
+--                                  Treffen usw. laufen auch für Gäste und brauchen es).
+--   "Profile lesen"                20261127150000: status = 'approved' and not ban_active → member_active(id);
+--                                  im zweiten und dritten Zweig zusätzlich not private.minor_hidden(id).
 --   "Profile lesen (angemeldet)"   20261118120000: not ban_active and status = 'approved' → member_active(id).
 --   "Nachrichten senden"           20261118140000: Empfänger status = 'approved' → member_active(recipient_id).
 --   "Eigene Hinweise lesen" und
@@ -82,8 +92,12 @@ do $$ begin
   end if;
 end $$;
 
--- ---------- 2) Die eine Regel: aktives Mitglied ----------
-create or replace function public.member_active(p_id uuid)
+-- ---------- 2) Die eine Regel: aktives Mitglied (Schema private, kein RPC) ----------
+create schema if not exists private;
+revoke all on schema private from public;
+grant usage on schema private to anon, authenticated;
+
+create or replace function private.member_active(p_id uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
   select p_id is not null and exists (
     select 1 from public.profiles p join auth.users u on u.id = p.id
@@ -96,14 +110,26 @@ returns boolean language sql stable security definer set search_path = '' as $$
        and public.age_ok(p.id)
   );
 $$;
-revoke execute on function public.member_active(uuid) from public;
-grant execute on function public.member_active(uuid) to anon, authenticated;
+revoke execute on function private.member_active(uuid) from public;
+grant execute on function private.member_active(uuid) to anon, authenticated;
+
+-- Profil unter 18 und ein angemeldeter Betrachter, der selbst kein aktives Mitglied ist (Regel wie
+--   card_contact_hidden() in 20261204120000_karten_kontakt_unter_18.sql, nur für den anderen Betrachter).
+create or replace function private.minor_hidden(p_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select (select auth.uid()) is not null
+     and exists (select 1 from public.member_birthdates b
+                  where b.id = p_id and b.birthdate > (current_date - interval '18 years')::date)
+     and not public.is_active_member();
+$$;
+revoke execute on function private.minor_hidden(uuid) from public;
+grant execute on function private.minor_hidden(uuid) to anon, authenticated;
 
 -- Grundlage: 20261113140000_age_gate_publishing.sql. Neu: die Regel aus member_active(), damit auch
 --   Apple/Google ohne email_confirmed_at zählt. not beta_application_required() bleibt (liefert heute false).
 create or replace function public.is_active_member()
 returns boolean language sql stable security definer set search_path = '' as $$
-  select public.member_active(auth.uid()) and not public.beta_application_required();
+  select private.member_active(auth.uid()) and not public.beta_application_required();
 $$;
 revoke execute on function public.is_active_member() from public;
 grant execute on function public.is_active_member() to anon, authenticated;
@@ -114,16 +140,20 @@ create or replace function public.is_approved_member()
 returns boolean language sql stable security definer set search_path = '' as $$
   select public.is_active_member();
 $$;
+revoke execute on function public.is_approved_member() from public;
+grant execute on function public.is_approved_member() to anon, authenticated;
 
 -- ---------- 3) Profile lesen ----------
--- Grundlage: "Profile lesen" aus 20261127150000_profile_public_with_card.sql. Neu ist allein der zweite Zweig.
+-- Grundlage: "Profile lesen" aus 20261127150000_profile_public_with_card.sql. Neu: member_active() im zweiten Zweig
+--   und in beiden Zweigen für Fremde not minor_hidden() (Kontaktspalten unter 18 nur für aktive Mitglieder).
 drop policy if exists "Profile lesen" on public.profiles;
 create policy "Profile lesen" on public.profiles
   for select to anon, authenticated
   using (
     id = (select auth.uid())
-    or (public.member_active(id) and (is_public or (select public.is_active_member())))
-    or (not public.ban_active(banned, banned_until) and status <> 'rejected' and public.has_public_card(id))
+    or (private.member_active(id) and (is_public or (select public.is_active_member())) and not private.minor_hidden(id))
+    or (not public.ban_active(banned, banned_until) and status <> 'rejected' and public.has_public_card(id)
+        and not private.minor_hidden(id))
     or (select public.is_admin())
   );
 
@@ -131,7 +161,7 @@ create policy "Profile lesen" on public.profiles
 drop policy if exists "Profile lesen (angemeldet)" on public.profiles;
 create policy "Profile lesen (angemeldet)" on public.profiles
   for select to authenticated
-  using (public.member_active(id) and (select public.is_active_member()));
+  using (private.member_active(id) and (select public.is_active_member()));
 
 -- ---------- 4) Nachrichten nur an aktive Mitglieder ----------
 -- Grundlage: "Nachrichten senden" aus 20261118140000_altersgrenze_nachziehen.sql.
@@ -142,7 +172,7 @@ create policy "Nachrichten senden" on public.messages
     sender_id = (select auth.uid())
     and recipient_id <> (select auth.uid())
     and (select public.is_active_member())
-    and public.member_active(recipient_id)
+    and private.member_active(recipient_id)
   );
 
 -- ---------- 5) Eigene Benachrichtigungen: jedes angemeldete Konto ----------
@@ -162,7 +192,7 @@ begin
   insert into public.notifications(recipient_id, kind, sender_id, comment_id, post_id)
   select p.author_id, 'comment', new.author_id, new.id, new.post_id
   from public.posts p
-  where p.id = new.post_id and p.author_id <> new.author_id and public.member_active(p.author_id);
+  where p.id = new.post_id and p.author_id <> new.author_id and private.member_active(p.author_id);
   return new;
 end;
 $$;
@@ -241,7 +271,7 @@ begin
            end
       from (
         select i.provider_id::text as did, p.plan as pl, p.id as pid,
-               public.member_active(p.id) as ok,
+               private.member_active(p.id) as ok,
                0 as rank
           from auth.identities i
           join public.profiles p on p.id = i.user_id
@@ -249,7 +279,7 @@ begin
            and i.provider_id::text = any (p_discord_ids)
         union all
         select l.discord_id, p.plan, p.id,
-               public.member_active(p.id),
+               private.member_active(p.id),
                1
           from public.xchange_app_links l
           join public.profiles p on p.id = l.profile_id
@@ -306,7 +336,10 @@ $$;
 revoke execute on function public.my_profile_review() from public, anon;
 grant execute on function public.my_profile_review() to authenticated;
 
--- ---------- 11) Bestand: wartende Profile, denen nichts fehlt ----------
+-- ---------- 11) Frühere Fassung im Schema public entfernen (falls diese Datei schon einmal so lief) ----------
+drop function if exists public.member_active(uuid);
+
+-- ---------- 12) Bestand: wartende Profile, denen nichts fehlt ----------
 update public.profiles p set status = 'approved'
  where p.status = 'pending' and public.profile_review_problem(p) is null;
 

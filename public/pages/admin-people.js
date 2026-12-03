@@ -104,8 +104,9 @@
       //   nur unter „Unbestätigt“; die Datenbank löscht es nach 24 Stunden (purge_unconfirmed_accounts).
       ghost: unconfirmed && !a && !b,
       // Bestätigt, Profil noch 'pending': Geburtsdatum fehlt oder unter 16 (eine Freischaltung gibt es nicht mehr;
-      //   supabase/migrations/20261208120000_ohne_freischaltung.sql). Nur Anzeige, keine Aufgabe.
-      inactive: !!m && m.status === "pending" && !unconfirmed,
+      //   supabase/migrations/20261208120000_ohne_freischaltung.sql). Nur Anzeige, keine Aufgabe. Wem nichts fehlt, den
+      //   setzt admin.js schon beim Laden auf approved (admin_profile_review_problems).
+      inactive: !!m && m.status === "pending" && !unconfirmed && !(m.banned === true),
       rejected: !!m && m.status === "rejected",
       betaOn: !!(m && m.is_beta_tester) || (!!b && b.status === "angenommen"),
       betaWaiting: !!b && (b.status === "neu" || b.status === "in_pruefung"),

@@ -195,6 +195,7 @@ $$;
 -- 08 offen    unbestätigt, nie angemeldet, alt                                    → nicht aktiv, wird aufgeräumt
 -- 09 bestät.  bestätigt, nie angemeldet, alt, kein Datum, pending                 → nicht aktiv, bleibt stehen
 -- 0a bestät.  ab 16, E-Mail wird erst nach der Migration bestätigt                → danach aktiv, ohne Hinweis
+-- 0b 17       17 Jahre, bestätigt, approved, öffentliche Karte                    → aktiv; für angemeldete Nicht-Mitglieder verborgen
 insert into auth.users (id, email, email_confirmed_at, confirmation_sent_at, created_at) values
   ('00000000-0000-0000-0000-000000000001', 'alt@example.com',      now(), null, '2026-10-01'),
   ('00000000-0000-0000-0000-000000000002', 'wartend@example.com',  now(), null, now()),
@@ -205,7 +206,8 @@ insert into auth.users (id, email, email_confirmed_at, confirmation_sent_at, cre
   ('00000000-0000-0000-0000-000000000007', 'google@example.com',   null,  null, now()),
   ('00000000-0000-0000-0000-000000000008', 'offen@example.com',    null,  now() - interval '3 days', now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000009', 'bestaetigt@example.com', now(), now() - interval '3 days', now() - interval '3 days'),
-  ('00000000-0000-0000-0000-00000000000a', 'spaet@example.com',    null,  now(), now());
+  ('00000000-0000-0000-0000-00000000000a', 'spaet@example.com',    null,  now(), now()),
+  ('00000000-0000-0000-0000-00000000000b', 'siebzehn@example.com', now(), null, now());
 insert into auth.identities (user_id, provider, provider_id) values
   ('00000000-0000-0000-0000-000000000007', 'google', 'g-7'),
   ('00000000-0000-0000-0000-000000000002', 'discord', 'd-2'),
@@ -224,14 +226,17 @@ insert into public.profiles (id, name, status, banned, created_at) values
   ('00000000-0000-0000-0000-000000000007', 'Google',    'pending',  false, now()),
   ('00000000-0000-0000-0000-000000000008', '',          'pending',  false, now() - interval '3 days'),
   ('00000000-0000-0000-0000-000000000009', '',          'pending',  false, now() - interval '3 days'),
-  ('00000000-0000-0000-0000-00000000000a', 'Spät',      'pending',  false, now());
+  ('00000000-0000-0000-0000-00000000000a', 'Spät',      'pending',  false, now()),
+  ('00000000-0000-0000-0000-00000000000b', 'Siebzehn',  'approved', false, now());
 insert into public.member_birthdates (id, birthdate) values
   ('00000000-0000-0000-0000-000000000002', '2000-01-01'),
   ('00000000-0000-0000-0000-000000000003', (current_date - interval '15 years')::date),
   ('00000000-0000-0000-0000-000000000005', '2000-01-01'),
   ('00000000-0000-0000-0000-000000000006', '2000-01-01'),
   ('00000000-0000-0000-0000-000000000007', '2000-01-01'),
-  ('00000000-0000-0000-0000-00000000000a', '2000-01-01');
+  ('00000000-0000-0000-0000-00000000000a', '2000-01-01'),
+  ('00000000-0000-0000-0000-00000000000b', (current_date - interval '17 years')::date);
+insert into public.waitlist_cards (user_id, handle, is_public) values ('00000000-0000-0000-0000-00000000000b', 'siebzehn', true);
 set session_replication_role = origin;
 
 -- ---------- Prüfhilfen ----------
@@ -277,27 +282,33 @@ begin
       ('00000000-0000-0000-0000-000000000003', false), ('00000000-0000-0000-0000-000000000004', false),
       ('00000000-0000-0000-0000-000000000005', false), ('00000000-0000-0000-0000-000000000006', false),
       ('00000000-0000-0000-0000-000000000007', true),  ('00000000-0000-0000-0000-000000000008', false),
-      ('00000000-0000-0000-0000-000000000009', false)) v(uid, want) loop
+      ('00000000-0000-0000-0000-000000000009', false), ('00000000-0000-0000-0000-00000000000b', true)) v(uid, want) loop
     perform public.test_as(r.uid);
     perform public.test_check(public.is_active_member() = r.want, format('b: is_active_member %s = %s', r.uid, r.want));
     perform public.test_check(public.is_approved_member() = r.want, format('b: is_approved_member %s = %s', r.uid, r.want));
-    perform public.test_check(public.member_active(r.uid::uuid) = r.want, format('b: member_active %s = %s', r.uid, r.want));
+    perform public.test_check(private.member_active(r.uid::uuid) = r.want, format('b: member_active %s = %s', r.uid, r.want));
   end loop;
 end $$;
 
 -- c) Profile lesen: angemeldet und als Gast sieht man genau die aktiven Konten (und sich selbst)
 select public.test_as('00000000-0000-0000-0000-000000000001');
-select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Wartend'],
+select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Siebzehn', 'Wartend'],
   'c: Mitglied sieht genau die aktiven Profile');
 select public.test_as('00000000-0000-0000-0000-000000000003');
 select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Jung', 'Wartend'],
-  'c: unter 16 sieht die aktiven Profile und das eigene');
+  'c: unter 16 sieht die aktiven Profile und das eigene, aber kein Profil unter 18 (auch nicht über die Karte)');
+select public.test_as('00000000-0000-0000-0000-000000000004');
+select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Ohne', 'Wartend'],
+  'c: ohne Geburtsdatum kein Profil unter 18 (Kontaktspalten)');
 reset role;
 set role anon;
 select public.test_as(null);
-select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Wartend'],
-  'c: Gast sieht genau die aktiven Profile');
-select public.test_check(public.member_active('00000000-0000-0000-0000-000000000002'), 'c: member_active für anon aufrufbar');
+select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Siebzehn', 'Wartend'],
+  'c: Gast sieht genau die aktiven Profile (Kontaktspalten sind für anon ohnehin gesperrt)');
+select public.test_check(to_regprocedure('public.member_active(uuid)') is null, 'c: member_active liegt nicht im ausgelieferten Schema public');
+select public.test_check(not exists (select 1 from pg_proc p, aclexplode(p.proacl) a
+  where p.oid = 'public.is_approved_member()'::regprocedure and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
+  'c: is_approved_member nicht mehr für PUBLIC');
 do $$ begin
   begin
     perform public.age_ok('00000000-0000-0000-0000-000000000003');

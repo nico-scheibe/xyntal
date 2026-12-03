@@ -479,9 +479,11 @@ function accessNotice(v, what, { open = false } = {}) {
 
 // Geburtsdatum fehlt (z. B. neues Konto über Google oder Apple): auf jeder Seite oben ein Hinweis mit dem Weg
 // dorthin. Ohne Datum ist das Konto nicht aktiv; mit Datum ab 16 sofort voll nutzbar. Nicht auf /profil (dort steht
-// das Formular selbst) und nicht auf /login.
+// das Formular selbst), nicht auf /login und nicht eingebettet (z. B. /meine-karte?embed=1 im Profil).
 (async () => {
   if (!sb || /^(profil|login|passwort-neu|admin)$/.test(pageName())) return;
+  if (window.self !== window.top || new URLSearchParams(location.search).has("embed")
+      || document.documentElement.classList.contains("mk-embed")) return;
   const { data: { session } } = await sb.auth.getSession();
   if (!session || (await myAccessProblem()) !== "birthdate") return;
   const main = document.querySelector("main");
