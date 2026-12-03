@@ -102,9 +102,20 @@
    Eine echte Tabelle. Der Kopf jeder Spalte ist eine Karte über drei Tabellenzeilen
    (Name · Beschreibung · Preis, Hinweis, Knopf) – so stehen Preise, Hinweise und Knöpfe
    aller Karten von selbst auf einer Linie. Zwischen den Karten liegt ein durchsichtiger Rand
-   (--gx), die hervorgehobene Spalte trägt darunter in jeder Zeile einen Hauch Mint.
+   (--gx), die hervorgehobene Spalte trägt darunter in jeder Zeile einen Hauch ihrer Tariffarbe.
    Breit (ab 1200 px): alle Spalten. Schmaler: ein Tarif zur Zeit, Auswahl über der Tabelle. */
 .xp-vs { --gx: 6px; --cp: 18px; --hl: rgba(140, 207, 198, .1); --hl: color-mix(in srgb, var(--cy) 10%, transparent); }
+/* Tariffarben: jede Tarifzelle und jede Auswahl-Pille trägt data-plan (Tarif-Id). --plan-color färbt
+   die Kopfkarte (außer Free, die bleibt dunkel), Häkchen, Knopf unten und die gewählte Pille.
+   Dunkle Schrift (#0B0B0A / #1B1B19) auf jeder Farbe mindestens 9:1. Unbekannte Tarife: Creme. */
+.xp-vs { --plan-color: var(--t-1); }
+.xp-vs [data-plan="Free"] { --plan-color: var(--t-3); }
+.xp-vs [data-plan="Plus"] { --plan-color: #EDE8DD; }
+.xp-vs [data-plan="Pro"] { --plan-color: #8CCFC6; }
+.xp-vs [data-plan="Ultra"] { --plan-color: #F0B98D; }
+.xp-vs [data-plan="Business"] { --plan-color: #BDB5EC; }
+.xp-vs [data-plan="Enterprise"] { --plan-color: #A9CBEA; }
+.xp-vs [data-plan="Enterprise+"] { --plan-color: #E3CB7E; }
 .xp-vs__pick { display: none; }
 .xp-vs__t { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: .92rem; }
 .xp-vs__c0 { width: 22%; }
@@ -118,13 +129,13 @@
 .xp-vs__r1 [data-c] { padding-top: var(--cp) !important; border-radius: 20px 20px 0 0; }
 .xp-vs__r2 [data-c] { padding-top: 8px !important; }
 .xp-vs__r3 [data-c] { padding-top: 18px !important; padding-bottom: var(--cp) !important; border-radius: 0 0 20px 20px; }
-.xp-vs thead .is-hot { background: var(--cy) padding-box; color: var(--g-0); }
+.xp-vs thead .is-tint { background: var(--plan-color) padding-box; color: var(--g-0); }
 
 .xp-vs__top { display: flex; align-items: center; gap: 10px; height: 2.2rem; white-space: nowrap; }
 .xp-vs__name { font: 800 2.1rem/1 var(--f-display); font-stretch: 62%; letter-spacing: -.01em; color: inherit; }
 .xp-vs__tag { flex: none; padding: 5px 9px; border-radius: 999px; background: var(--g-0); color: var(--t-1); font: 600 .72rem/1 var(--f-text); white-space: nowrap; }
 .xp-vs__blurb { min-height: calc(3 * 1.45em); color: var(--t-2); font-size: .9rem; line-height: 1.45; }
-.xp-vs .is-hot .xp-vs__blurb, .xp-vs .is-hot .xp-vs__hint, .xp-vs .is-hot .xp-vs__unit { color: var(--g-3); }
+.xp-vs .is-tint .xp-vs__blurb, .xp-vs .is-tint .xp-vs__hint, .xp-vs .is-tint .xp-vs__unit, .xp-vs .is-tint .xp-vs__amt small { color: var(--g-3); }
 .xp-vs__price { display: flex; align-items: flex-end; height: 2.4rem; white-space: nowrap; }
 .xp-vs__amt { display: inline-flex; align-items: baseline; gap: .35em; }
 .xp-vs__amt small { font: 500 .9rem/1 var(--f-text); }
@@ -134,25 +145,25 @@
 .xp-vs__hint { height: 1.4em; margin-top: 6px; color: var(--t-2); font-size: .82rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .xp-vs__act { margin-top: 16px; }
 
-/* Knöpfe: Creme auf Dunkel, auf der Mint-Karte dunkel; unten in der Tabelle als Umriss */
+/* Knöpfe: Creme auf Dunkel, auf den farbigen Karten dunkel; unten in der Tabelle als Umriss */
 .xp-vs .xt .xt-cta.xs-pill, .xp-vs .xt-cta.xs-pill { width: 100%; min-height: 46px; padding: 0 12px; white-space: nowrap; font-size: .94rem; font-weight: 600; }
 .xp-vs .xt-cta.xs-pill::after, .xp-vs .xt-cta i { display: none; }
-.xp-vs thead .is-hot .xt-cta.xs-pill { background: var(--g-0); color: var(--t-1) !important; }
-.xp-vs thead .is-hot .xt-cta.xs-pill:hover { background: var(--g-3); }
-.xp-vs thead .is-hot :focus-visible { outline-color: var(--g-0); }
+.xp-vs thead .is-tint .xt-cta.xs-pill { background: var(--g-0); color: var(--t-1) !important; }
+.xp-vs thead .is-tint .xt-cta.xs-pill:hover { background: var(--g-3); }
+.xp-vs thead .is-tint :focus-visible { outline-color: var(--g-0); }
 .xp-vs tfoot .xt-cta.xs-pill { background: transparent; color: var(--t-1) !important; box-shadow: inset 0 0 0 1px var(--line-2); }
 .xp-vs tfoot .xt-cta.xs-pill:hover { box-shadow: inset 0 0 0 1px var(--t-1); }
-.xp-vs tfoot .is-hot .xt-cta.xs-pill { background: var(--cy); color: var(--g-0) !important; box-shadow: none; }
+.xp-vs tfoot .is-hot .xt-cta.xs-pill { background: var(--plan-color); color: var(--g-0) !important; box-shadow: none; }
 
 /* Körper */
 .xp-vs tbody :is(th, td) { padding: 13px calc(var(--gx) + var(--cp)); border-bottom: 1px solid var(--line); line-height: 1.4; }
 .xp-vs tbody th[scope="row"] { padding-left: 0; color: var(--t-2); }
 .xp-vs tbody td { color: var(--t-1); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.xp-vs tbody td.is-hot { background: linear-gradient(var(--hl), var(--hl)) center / calc(100% - 2 * var(--gx)) 100% no-repeat; }
+.xp-vs tbody td.is-hot { --hl: color-mix(in srgb, var(--plan-color) 10%, transparent); background: linear-gradient(var(--hl), var(--hl)) center / calc(100% - 2 * var(--gx)) 100% no-repeat; }
 .xp-vs tbody .xp-vs__grp th { padding: 34px 0 10px; border-bottom-color: var(--line-2); color: var(--cy); font: 600 .82rem/1.3 var(--f-text); letter-spacing: .02em; }
 .xp-vs tbody:first-of-type .xp-vs__grp th { padding-top: 30px; }
 .xp-vs .xs-y, .xp-vs .xs-n { vertical-align: -4px; }
-.xp-vs .xs-y svg { stroke: var(--cy); }
+.xp-vs .xs-y svg { stroke: var(--plan-color); }
 .xp-vs tfoot th { padding: 20px 16px 0 0; vertical-align: middle; color: var(--t-3); }
 .xp-vs tfoot td { padding: 20px var(--gx) 0; }
 
@@ -175,6 +186,7 @@
   .xp-vs__box { max-width: 600px; }
   .xp-vs__pick { display: inline-flex; max-width: 100%; margin-bottom: 18px; }
   .xp-vs__pick button { padding: 0 14px; }
+  .xp-vs__pick .xs-seg__thumb, .xp-vs__pick:not(.is-ready) button[aria-pressed="true"] { background: var(--plan-color); }
   .xp-vs__t, .xp-vs__t :is(thead, tbody, tfoot, tr, th, td) { display: block; width: auto; }
   .xp-vs__t colgroup, .xp-vs__corner { display: none !important; }
   .xp-vs__box[data-col="0"] [data-c]:not([data-c="0"]), .xp-vs__box[data-col="1"] [data-c]:not([data-c="1"]),
@@ -245,7 +257,10 @@
   .xp-edge { display: block; margin-top: 18pt; }
   .xp-all__ctl, .xp-vs__pick, .xp-vs__act, .xp-vs tfoot, .xp-vs__ghost { display: none !important; }
   .xp-vs { --t-1: #111; --t-2: #333; --t-3: #555; --g-0: #fff; --g-3: #fff; --cy: #111; --line: rgba(0, 0, 0, .15); --line-2: rgba(0, 0, 0, .3); --hl: transparent; }
-  .xp-vs thead [data-c], .xp-vs thead .is-hot { background: none; color: #111; box-shadow: inset 0 0 0 1px #999; }
+  .xp-vs thead [data-c], .xp-vs thead .is-tint { background: none; color: #111; box-shadow: inset 0 0 0 1px #999; }
+  .xp-vs .is-tint :is(.xp-vs__blurb, .xp-vs__hint, .xp-vs__unit, .xp-vs__amt small) { color: #333; }
+  .xp-vs [data-plan] { --plan-color: #111; }
+  .xp-vs tbody td.is-hot { --hl: transparent; }
   .xp-vs__tag { box-shadow: inset 0 0 0 1px #111; }
   .xp-vs__hint { white-space: normal; height: auto; }
   .xp-vs tbody tr { break-inside: avoid; }
