@@ -456,7 +456,7 @@
     ["mute", "users.ban", "mute <Konto> [Dauer] [Grund]", "Konto stummschalten: lesen ja, Nachrichten, Reaktionen und Beiträge nein."],
     ["unmute", "users.ban", "unmute <Konto>", "Stummschaltung aufheben."],
     ["kick", "content.moderate", "kick <Konto> <Arbeitsbereich> [Grund]", "Konto aus einem seiner Arbeitsbereiche entfernen. Fragt vorher nach."],
-    ["plan", "billing.manage", "plan <Konto> <Tage> [Tarif] <Grund>", "Mitgliedschaftstage gutschreiben (30, 30d, 4w). Sie zählen ab dem Ende der laufenden Mitgliedschaft. Ein kostenloses Konto braucht den Tarif (Plus, Pro, Ultra); ein bezahltes behält seinen, außer du nennst einen anderen. Die Tage laufen von selbst ab. Wer nur ein Website-Konto hat, wird über die E-Mail-Adresse gefunden und bekommt ein App-Konto, das er beim ersten Login in der App übernimmt."],
+    ["plan", "billing.manage", "plan <Konto> <Tage> [Tarif] <Grund>", "Mitgliedschaftstage gutschreiben (30, 30d, 4w). Sie zählen ab dem Ende der laufenden Mitgliedschaft. Ein kostenloses Konto braucht den Tarif (Plus, Pro, Ultra oder Creator – Creator ist nicht käuflich, nur fürs Xchange-Creator-Team); ein bezahltes behält seinen, außer du nennst einen anderen. Die Tage laufen von selbst ab. Wer nur ein Website-Konto hat, wird über die E-Mail-Adresse gefunden und bekommt ein App-Konto, das er beim ersten Login in der App übernimmt."],
     ["unplan", "billing.manage", "unplan <Konto> <Grund>", "Einen von Hand vergebenen Tarif zurücknehmen: Das Konto ist sofort wieder im kostenlosen Tarif. Per Abo bezahlte Tarife werden nie entfernt. Fragt vorher nach."],
     ["credit", "billing.manage", "credit <Konto> <Euro> <Grund>", "KI-Guthaben gutschreiben (5, 2,50; negativ korrigiert). Das Konto bezahlt seine KI-Aufrufe daraus, sobald das Inklusivbudget des Tarifs aufgebraucht ist."],
     ["uncredit", "billing.manage", "uncredit <Konto> [Euro] <Grund>", "Von Hand gutgeschriebenes KI-Guthaben zurücknehmen: den Betrag, ohne Betrag alles, was davon übrig ist. Bezahltes Guthaben wird nie entfernt."],
@@ -517,7 +517,8 @@
     return cents > 0 && cents <= 50000 ? (m[1] ? -cents : cents) : undefined;
   }
   // Bezahlte Tarife, die plan vergeben kann – Spiegel des Katalogs in server/src/billing/routes.ts; der Server prüft den echten.
-  const PLAN_IDS = ["Plus", "Pro", "Ultra", "Enterprise", "Enterprise+"];
+  // Creator ist nicht käuflich (Xchange-Creator-Team, Umfang wie Ultra), lässt sich aber von Hand vergeben.
+  const PLAN_IDS = ["Plus", "Pro", "Ultra", "Creator", "Enterprise", "Enterprise+"];
   // Tage für plan: "30", "30d"/"30t" oder "4w"; Stunden sind keine Tage.
   function parseDays(token) {
     const m = /^(\d{1,5})(d|t|w)?$/i.exec(token || ""); if (!m) return undefined;

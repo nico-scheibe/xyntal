@@ -139,7 +139,7 @@
       const MB = 1024 * 1024;
       switch (String(me.plan || "")) {
         case "Pro": case "Crew": case "Nexus": return { bytes: 25 * MB, seconds: 30, animated: 8 * MB };
-        case "Ultra": case "Foundry": case "Ascend": return { bytes: 60 * MB, seconds: 60, animated: 16 * MB };
+        case "Ultra": case "Foundry": case "Ascend": case "Creator": return { bytes: 60 * MB, seconds: 60, animated: 16 * MB };
         case "Enterprise": case "Enterprise+": case "Works": case "Works Custom": return { bytes: 150 * MB, seconds: 120, animated: 32 * MB };
         default: return { bytes: 10 * MB, seconds: 15, animated: 4 * MB };
       }

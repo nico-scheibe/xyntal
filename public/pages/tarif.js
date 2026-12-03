@@ -50,11 +50,15 @@
   // dazu gift = { plan, endsAt, upgradeTo, continueMonthly }. Fehlen die Felder (älterer Server), bleibt alles wie bisher.
   const giftOf = (d) => (d.source === "gift" && d.gift && typeof d.gift === "object" ? d.gift : null);
   const granted = (d) => d.source === "granted";
+  // Creator: für das Xchange-Creator-Team, Umfang wie Ultra, nicht käuflich. Er steht nicht im Katalog
+  // (plans) und darf auch nie als Karte erscheinen; kein Abo, also kein Portal und kein Kündigen.
+  const creator = (d) => d.plan === "Creator";
+  const forSale = (plans) => (plans || []).filter((p) => p && p.id !== "Creator");
   // Geschenkt: Upgrade auf größere Tarife (sofort, Monat oder Jahr) läuft über die Karten unter „Alle Tarife“;
   // hier bleibt – wenn erlaubt – derselbe Tarif als Monatsabo ab Geschenkende. Beides über den normalen
   // Checkout (go). Ein Abo zum Verwalten gibt es noch nicht.
   function giftActions(d, g) {
-    const plans = d.plans || [];
+    const plans = forSale(d.plans);
     const ups = (Array.isArray(g.upgradeTo) ? g.upgradeTo : []).filter((id) => typeof id === "string" && id && plans.some((p) => p.id === id));
     const same = plans.find((p) => p.id === g.plan);
     const cont = g.continueMonthly
@@ -75,13 +79,15 @@
         ? t("Free ist kostenlos, so lange du willst. Bezahlte Tarife bringen mehr Arbeitsbereiche, Mitglieder, Speicher, Automationen und ein KI-Budget pro Monat.")
         : g
           ? t("Geschenkt bis {date}.").replace("{date}", day(g.endsAt || d.renewsAt))
+          : creator(d)
+            ? t("Für das Xchange-Creator-Team · nicht käuflich")
           : byXyntal
             ? (d.renewsAt ? t("Von Xyntal freigeschaltet bis {date}.").replace("{date}", day(d.renewsAt)) : t("Von Xyntal freigeschaltet."))
             : d.renewsAt
               ? t("Aktiv bis {date} – dann verlängert er sich, oder er endet, wenn er für eine feste Zeit gutgeschrieben wurde.").replace("{date}", day(d.renewsAt))
               : t("Aktiv ohne Enddatum.");
     // Geschenk und Freischaltung haben (noch) kein Abo: kein Portal, kein Kündigen
-    const noSub = free || g || byXyntal;
+    const noSub = free || g || byXyntal || creator(d);
     return `
       <section class="xm-detail xm-billing">
         <div class="xm-billing-head">
@@ -222,7 +228,7 @@
     const mine = (d.plans || []).find((q) => q.id === currentId(d));
     const viaUs = !free && !g && (p.businessOnly || (mine && mine.businessOnly));
     let cta, pay = true;
-    if (p.contactSales || granted(d) || viaUs) { cta = (off) => (off ? K.cta.button({}, t("Kontakt aufnehmen"), true) : K.cta.contact(p)); pay = false; }
+    if (p.contactSales || granted(d) || creator(d) || viaUs) { cta = (off) => (off ? K.cta.button({}, t("Kontakt aufnehmen"), true) : K.cta.contact(p)); pay = false; }
     else if (g) {
       const ups = Array.isArray(g.upgradeTo) ? g.upgradeTo : [];
       if (!ups.includes(p.id)) return { cta: K.cta.text(t("Während deines Geschenks nicht wählbar")) };
@@ -235,7 +241,7 @@
     return { cta: cta(false) };
   }
   function tiersPanel(d) {
-    const plans = d.plans || [];
+    const plans = forSale(d.plans);
     if (!K || !plans.length) return "";
     const call = Number((d.ai || {}).callCents || 0);
     const hot = K.hotOf(plans);
@@ -280,7 +286,7 @@
     const open = K ? K.openIds(box) : [];
     box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${tiersPanel(data)}${voucherPanel()}${limitsPanel(data)}`;
     if (typed) box.querySelector("[data-voucher] input").value = typed;
-    if (K) { K.paintCards(box, data.plans || [], cycle, false, again); K.reopen(box, open); }
+    if (K) { K.paintCards(box, forSale(data.plans), cycle, false, again); K.reopen(box, open); }
   }
 
   async function redeem(form) {
@@ -401,7 +407,7 @@
     if (K && data) {
       if (K.moreFromClick(e)) return;
       const next = K.cycleFromClick(e, cycle);
-      if (next) { cycle = next; K.paintCards(box, data.plans || [], cycle, true); return; }
+      if (next) { cycle = next; K.paintCards(box, forSale(data.plans), cycle, true); return; }
     }
     const b = e.target.closest("button");
     if (!b || b.disabled) return;

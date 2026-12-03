@@ -32,12 +32,16 @@
     // source/gift schickt ein neuerer App-Server; fehlen sie, bleibt alles wie bisher.
     const g = d.source === "gift" && d.gift && typeof d.gift === "object" ? d.gift : null;
     const byXyntal = d.source === "granted";
+    // Creator: Xchange-Creator-Team, Umfang wie Ultra, nicht käuflich – kein Abo zu verwalten.
+    const creator = d.plan === "Creator";
     const text = d.locked
       ? t("Die letzte Zahlung ist nicht durchgegangen. Begleiche die Rechnung im Abo-Portal, dann ist Xyntal wieder frei.")
       : free
         ? t("Du nutzt Free. Tarife und KI-Guthaben findest du unter Tarif & KI-Guthaben.")
         : g
           ? t("Geschenkt bis {date}.").replace("{date}", day(g.endsAt || d.renewsAt))
+        : creator
+          ? t("Für das Xchange-Creator-Team · nicht käuflich")
         : byXyntal
           ? (d.renewsAt ? t("Von Xyntal freigeschaltet bis {date}.").replace("{date}", day(d.renewsAt)) : t("Von Xyntal freigeschaltet."))
         : d.renewsAt
@@ -51,7 +55,7 @@
       <p class="hint ${d.locked ? "xm-bad" : ""}">${esc(text)}</p>
       <div class="btn-row sec-row">
         <a class="btn btn-small" href="/tarif">${esc(t(free ? "Tarif upgraden" : "Tarif & KI-Guthaben"))}</a>
-        ${free || g || byXyntal || d.subscribed === false ? "" : `<button class="btn btn-small btn-ghost" type="button" data-pb-portal>${esc(t("Abo verwalten"))}</button>`}
+        ${free || g || byXyntal || creator || d.subscribed === false ? "" : `<button class="btn btn-small btn-ghost" type="button" data-pb-portal>${esc(t("Abo verwalten"))}</button>`}
       </div>`;
   }
 

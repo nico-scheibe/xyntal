@@ -29,6 +29,9 @@
 --   l) Trigger: Wechsel auf angenommen/abgelehnt setzt decided_at und notify_attempts = 0.
 --   n) Desktop-App: Verknüpfung aus xchange_app_links zählt (Website vor App; fremde Website-Kennung zählt nicht);
 --      my_xchange_discord() nur für authenticated, nur das eigene Konto, ohne Discord-Kennung.
+--   o) Ab supabase/migrations/20261209140000_xchange_team_service_role_lesen.sql (zweimal): service_role liest genau
+--      user_id, role, status (Abfrage des Creator-Syncs), nicht email/name/discord_id/age_group, schreibt nichts;
+--      anon und authenticated unverändert.
 --   m) Bot: falscher/fehlender Schlüssel 42501; xchange_team_notices wählt genau die offenen Zeilen (älteste zuerst,
 --      höchstens 50); xchange_team_notice_done mit done true/false; umentschieden → nichts; ungültige Angaben 22023.
 --
@@ -519,4 +522,35 @@ reset role;
 select public.test_check((select bool_and(has_function_privilege('anon', p.oid, 'execute') and has_function_privilege('authenticated', p.oid, 'execute')
   and not has_function_privilege('public', p.oid, 'execute') and p.prosecdef and p.proconfig @> array['search_path=""'])
   from pg_proc p where p.proname in ('xchange_team_notices', 'xchange_team_notice_done')), 'm20 Bot-Abfragen: SECURITY DEFINER, EXECUTE anon/authenticated');
+
+-- ---------- o) 20261209140000_xchange_team_service_role_lesen.sql (zweimal) ----------
+-- Vorher: service_role liest nichts (Stand nach 20261206130000); Rechte von anon/authenticated festhalten
+select public.test_check(not has_any_column_privilege('service_role', 'public.xchange_team_applications', 'select'), 'o1 vorher: service_role liest nichts');
+create temp table rechte_vorher as
+  select r.rolname, a.attname, has_column_privilege(r.rolname, a.attrelid, a.attnum, 'select') as s,
+         has_column_privilege(r.rolname, a.attrelid, a.attnum, 'update') as u
+    from pg_attribute a cross join (values ('anon'), ('authenticated')) r(rolname)
+   where a.attrelid = 'public.xchange_team_applications'::regclass and a.attnum > 0 and not a.attisdropped;
+\i supabase/migrations/20261209140000_xchange_team_service_role_lesen.sql
+\i supabase/migrations/20261209140000_xchange_team_service_role_lesen.sql
+select public.test_check(not exists (
+  select 1 from rechte_vorher v join pg_attribute a on a.attrelid = 'public.xchange_team_applications'::regclass and a.attname = v.attname
+   where has_column_privilege(v.rolname, a.attrelid, a.attnum, 'select') <> v.s or has_column_privilege(v.rolname, a.attrelid, a.attnum, 'update') <> v.u),
+  'o2 anon/authenticated unverändert');
+-- Wie in Supabase umgeht service_role den Zeilenschutz
+alter role service_role bypassrls;
+set role service_role;
+select public.test_check((select count(*) > 0 from public.xchange_team_applications where role = 'creator' and status = 'angenommen'), 'o3 service_role liest user_id/role/status (Abfrage des Syncs)');
+select public.test_check((select count(*) > 0 from public.xchange_team_applications where role = 'creator' and status = 'angenommen' and user_id = '10000000-0000-0000-0000-000000000001'), 'o4 user_id lesbar und filterbar');
+select public.test_check(public.test_denied('select email from public.xchange_team_applications'), 'o5 service_role liest email nicht');
+select public.test_check(public.test_denied('select name from public.xchange_team_applications'), 'o6 service_role liest name nicht');
+select public.test_check(public.test_denied('select discord_id from public.xchange_team_applications'), 'o7 service_role liest discord_id nicht');
+select public.test_check(public.test_denied('select age_group from public.xchange_team_applications'), 'o8 service_role liest age_group nicht');
+select public.test_check(public.test_denied('select * from public.xchange_team_applications'), 'o9 service_role: select * scheitert');
+select public.test_check(public.test_denied($q$update public.xchange_team_applications set status = 'neu'$q$), 'o10 service_role ändert nichts');
+reset role;
+alter role service_role nobypassrls;
+set role anon;
+select public.test_check(public.test_denied('select user_id from public.xchange_team_applications'), 'o11 anon liest weiter nichts');
+reset role;
 select 'xchange team ok' as ergebnis;

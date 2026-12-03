@@ -1,4 +1,4 @@
--- Geburtsdatum aus der App (Migration 20261209120000_geburtsdatum_aus_app.sql).
+-- Geburtsdatum aus der App (Migration 20261209150000_geburtsdatum_aus_app.sql).
 -- Geprüft wird: service_set_birthdates() trägt ein Datum nur ein, wenn die Website noch keins hat (nie überschreiben),
 -- macht dieselben Folgeschritte wie set_my_birthdate() (ab 16 → aktives Mitglied, unter 16 → gesperrt, Karte offline,
 -- abgelehnt bleibt abgelehnt), lehnt ungültige Einträge ab, isoliert einen scheiternden Eintrag ('error'), meldet
@@ -182,8 +182,8 @@ grant execute on function public.test_claims(text) to anon, authenticated, servi
 select public.test_check(not private.member_active('00000000-0000-0000-0000-000000000001'), 'vorher: 01 ohne Datum nicht aktiv');
 
 -- ---------- Migration, zweimal ----------
-\i supabase/migrations/20261209120000_geburtsdatum_aus_app.sql
-\i supabase/migrations/20261209120000_geburtsdatum_aus_app.sql
+\i supabase/migrations/20261209150000_geburtsdatum_aus_app.sql
+\i supabase/migrations/20261209150000_geburtsdatum_aus_app.sql
 
 -- a) Rechte: anon und authenticated dürfen nicht, service_role darf; nicht für PUBLIC
 do $$
