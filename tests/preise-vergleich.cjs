@@ -106,7 +106,7 @@ function row(html, label) {
   assert.deepEqual(row(t, 'Ordner'), ['25', '200', '1.000', 'Unbegrenzt']);
   assert.deepEqual(row(t, 'Claude-Modelle'), ['✗', 'Haiku', 'Haiku + Sonnet', 'Haiku + Sonnet']);
   // KI wie in #guthaben und der FAQ: Anfragen statt Euro (200 / 0,121 = 1652 → abgerundet 1.650)
-  assert.deepEqual(row(t, 'KI inklusive im Monat'), ['Nur Profil, 1×', 'etwa 1.650 Anfragen', 'etwa 8.250 Anfragen', 'etwa 33.050 Anfragen']);
+  assert.deepEqual(row(t, 'KI inklusive im Monat'), ['Starthilfe: Profil 1×, Bildschirm 3× im Monat', 'etwa 1.650 Anfragen', 'etwa 8.250 Anfragen', 'etwa 33.050 Anfragen']);
   assert.deepEqual(row(t, 'Eigene KI-Agenten'), ['✗', '2', '10', 'Unbegrenzt']);
   assert.deepEqual(row(t, 'KI erklärt geteilten Bildschirm'), ['3× im Monat', '30× im Monat', '100× im Monat', '300× im Monat']);
   assert.deepEqual(row(t, 'Aktive Automationen'), ['1', '10', '50', '100']);
