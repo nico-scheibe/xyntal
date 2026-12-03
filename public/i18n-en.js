@@ -2,7 +2,7 @@
 // Neue deutsche Texte auf der Website hier ergänzen, sonst bleiben sie auf Englisch deutsch.
 window.XYNTAL_EN = {
   "Wichtig": "Important",
-  "Ohne Xyntal-Karte schlägt dich niemand vor.": "Without a Xyntal card, nobody gets you suggested.",
+  "Ohne Xyntal-Karte findet dich niemand.": "Without a Xyntal card, nobody finds you.",
   "Vorschläge entstehen nur aus Xyntal-Karten. Wer keine hat, taucht bei anderen nicht auf und bekommt selbst keine passenden Leute. Deine Karte steht in ein paar Minuten, auf der Website oder in der App: dein Vorhaben, deine Skills, deine Zeit.": "Suggestions are built from Xyntal cards only. Without one, you do not show up for others and get no matches yourself. Your card takes a few minutes, on the website or in the app: your plan, your skills, your time.",
   "Karte jetzt erstellen": "Create your card now",
   "Geht direkt hier auf der Website oder in der App.": "Works right here on the website or in the app.",
@@ -3699,7 +3699,7 @@ window.XYNTAL_EN = {
   "die Demo mit Beispieldaten": "the demo with sample data",
   "Stand der Entwicklung": "Current status",
   "Xyntal ist in der Beta. Profile, Mitglieder, Community und Nachrichten funktionieren, Vorschläge mit Begründung und Projekte mit offenen Rollen laufen in der App. Die gemeinsamen Arbeitsbereiche sind in Entwicklung. Rückmeldungen aus der Beta fließen direkt in die nächsten Schritte ein.": "Xyntal is in beta. Profiles, members, community and messages work; suggestions with reasons and projects with open roles run in the app. Shared workspaces are in development. Feedback from the beta feeds directly into the next steps.",
-  "Der Zugang zur Beta läuft über eine kurze Bewerbung mit drei Fragen: Was baust du, wen suchst du, wie viel Zeit hast du. So sind von Anfang an Menschen dabei, die wirklich etwas vorhaben. Jede Bewerbung wird geprüft und per E-Mail beantwortet. Starten kannst du kostenlos, bezahlt wird nur, wenn du mehr willst.": "Access to the beta is through a short application with three questions: what are you building, who are you looking for, how much time do you have. That way the people on Xyntal from the start are the ones who really plan to build something. Every application is reviewed and answered by email. Starting is free; you only pay if you want more.",
+  "Xyntal ist in der Beta und offen für alle: Konto anlegen, App für Mac oder Windows laden, loslegen. Starten kannst du kostenlos, bezahlt wird nur, wenn du mehr willst.": "Xyntal is in beta and open to everyone: create an account, download the app for Mac or Windows, get started. You can start for free and only pay if you want more.",
   "Fragen, Partnerschaften oder Presse:": "Questions, partnerships or press:",
   ". Angaben zum Anbieter stehen im": ". Provider details are in the",
   "Noch nichts Konkretes vor? Wir sagen dir Bescheid, wenn Xyntal für alle offen ist, und schreiben nur, wenn es etwas Neues gibt.": "Nothing concrete planned yet? We'll let you know when Xyntal opens to everyone, and only write when there's something new.",
@@ -4079,6 +4079,10 @@ window.XYNTAL_EN = {
   "Finden": "Find",
   "Zusammen bauen": "Build together",
   "Dranbleiben": "Keep going",
+  "01 · Finden": "01 · Find",
+  "02 · Zusammen bauen": "02 · Build together",
+  "03 · Dranbleiben": "03 · Keep going",
+  "APP · BETA": "APP · BETA",
   "Die richtigen Leute, mit Begründung.": "The right people, with reasons.",
   "Vom ersten Hallo zum fertigen Projekt.": "From first hello to finished project.",
   "Weniger Chaos, mehr erledigt.": "Less chaos, more done.",
