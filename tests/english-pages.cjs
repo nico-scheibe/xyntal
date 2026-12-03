@@ -19,7 +19,8 @@ const root = path.resolve(__dirname, '../public');
     }).on('error', reject).end();
   });
   try {
-    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange'];
+    // beta fehlt bewusst: seit „Beta-Bewerbung von der Website entfernen“ ist beta.html nur noch eine Weiterleitung (noindex, unten geprüft)
+    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange'];
     const en = (p) => (p === 'index' ? '/en' : '/en/' + p), de = (p) => (p === 'index' ? '/' : '/' + p);
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     for (const p of pages) {
@@ -56,14 +57,24 @@ const root = path.resolve(__dirname, '../public');
     assert.match((await get('xyntal.com', '/en')).body, /You have the idea\./);
     assert.match((await get('xyntal.com', '/en/preise')).body, /Start for free\./);
     assert.match((await get('xyntal.com', '/en/mitglieder')).body, /<meta name="robots" content="noindex, follow">/);
-    // App-Screenshots: englische Fassung aus assets/img/en/, die deutsche Seite behält die deutschen Bilder
+    // App-Screenshots: jedes Bild der deutschen Startseite kommt auf /en in der englischen Fassung aus assets/img/en/,
+    // sofern es die gibt (die App-Galerie zeigt seit „Bilder immer englisch“ auch auf Deutsch die englischen Bilder)
     const enHome = (await get('xyntal.com', '/en')).body;
-    for (const shot of ['discover-2880', 'profil-1440', 'home-1920', 'chat-960', 'projects-1920']) {
-      assert.ok(fs.existsSync(path.join(root, 'assets/img/en', shot + '.webp')), 'Datei en/' + shot);
-      assert.ok(enHome.includes('/assets/img/en/' + shot + '.webp'), 'englisches Bild ' + shot);
+    const shots = [...new Set([...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/assets\/img\/(?:en\/)?([a-z0-9-]+\.webp)/g)].map((m) => m[1]))];
+    assert.ok(shots.length >= 5, 'Screenshots auf der Startseite: ' + shots.length);
+    for (const shot of shots) {
+      assert.ok(fs.existsSync(path.join(root, 'assets/img/en', shot)), 'Datei en/' + shot);
+      assert.ok(enHome.includes('/assets/img/en/' + shot), 'englisches Bild ' + shot);
     }
     assert.doesNotMatch(enHome, /\/assets\/img\/(?!en\/)[a-z0-9-]+\.webp/, 'kein deutsches Bild auf /en');
-    assert.doesNotMatch((await get('xyntal.com', '/')).body, /assets\/img\/en\//, 'deutsche Startseite ohne englische Bilder');
+    // /en/beta: nur die Weiterleitung (noindex, zum Konto anlegen), keine eigene englische Seite in der Sitemap
+    const enBeta = await get('xyntal.com', '/en/beta');
+    assert.ok(enBeta.status === 200 || enBeta.status === 302, '/en/beta ' + enBeta.status);
+    if (enBeta.status === 200) {
+      assert.match(enBeta.body, /<meta name="robots" content="noindex">/, '/en/beta noindex');
+      assert.match(enBeta.body, /location\.replace\('\/login#registrieren'\)/, '/en/beta Weiterleitung');
+    } else assert.equal(enBeta.headers.location, '/beta');
+    assert.ok(!sitemap.includes('/beta</loc>'), 'beta nicht in der Sitemap');
     // was unter data-no-i18n steht, bleibt unverändert
     assert.match((await get('xyntal.com', '/en/ueber-uns')).body, /<a href="mailto:admin@xyntal.com" data-no-i18n>admin@xyntal.com<\/a>/);
 
