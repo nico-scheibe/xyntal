@@ -59,8 +59,9 @@ revoke all on public.member_birthdates from anon, authenticated;
 create table public.waitlist_cards (
   id bigint generated always as identity primary key,
   user_id uuid references public.profiles (id) on delete set null,
-  handle text, name text, role text, level text, skills text[], hours text, mode text, city text,
-  looking text, pitch text, link text, design jsonb, is_public boolean not null default false,
+  handle text, name text, role text, level text, skills text[], hours text, mode text,
+  city text not null default '', -- wie in Produktion: not null default ''
+  looking text, pitch text, link text not null default '', design jsonb, is_public boolean not null default false,
   lang text, page jsonb, page_views integer not null default 0,
   created_at timestamptz not null default now()
 );
@@ -243,6 +244,8 @@ insert into public.member_birthdates (id, birthdate) values
   ('00000000-0000-0000-0000-00000000000b', (current_date - interval '17 years')::date);
 insert into public.waitlist_cards (user_id, handle, is_public, city, link) values ('00000000-0000-0000-0000-00000000000b', 'siebzehn', true, 'Regensburg', 'https://example.com');
 update public.profiles set linkedin = 'https://linkedin.com/in/siebzehn' where id = '00000000-0000-0000-0000-00000000000b';
+-- Volljährige Karte ohne Stadt und ohne Link: Vergleichsfall für die Maskierung
+insert into public.waitlist_cards (user_id, handle, is_public) values ('00000000-0000-0000-0000-000000000001', 'altkonto', true);
 set session_replication_role = origin;
 
 -- ---------- Prüfhilfen ----------
@@ -306,12 +309,19 @@ select public.test_check((select array_agg(name order by name) from public.profi
 select public.test_as('00000000-0000-0000-0000-000000000004');
 select public.test_check((select array_agg(name order by name) from public.profiles) = array['Ohne'],
   'c: ohne Geburtsdatum nur das eigene Profil – kein Vergleich mit der Gast-Ansicht verrät ein Alter');
-select public.test_check((select (public.get_public_card('siebzehn')->>'city') is null
-                            and (public.get_public_card('siebzehn')->'profile'->>'linkedin') = ''),
-  'c: get_public_card maskiert unter 18 für nicht aktive Angemeldete');
-select public.test_check((select bool_and(e->>'city' is null and e->>'link' is null)
+select public.test_check((public.get_public_card('siebzehn')->>'city') = ''
+                         and (public.get_public_card('siebzehn')->>'link') = ''
+                         and (public.get_public_card('siebzehn')->'profile'->>'linkedin') = '',
+  'c: get_public_card maskiert unter 18 für nicht aktive Angemeldete mit leerem Text');
+select public.test_check((select bool_and(e->>'city' = '' and e->>'link' = '')
                             from jsonb_array_elements(public.get_member_cards()) e where e->>'handle' = 'siebzehn'),
-  'c: get_member_cards maskiert unter 18 für nicht aktive Angemeldete');
+  'c: get_member_cards maskiert unter 18 für nicht aktive Angemeldete mit leerem Text');
+select public.test_check(
+  (select jsonb_build_object('city', e->'city', 'link', e->'link') from jsonb_array_elements(public.get_member_cards()) e where e->>'handle' = 'siebzehn')
+  = (select jsonb_build_object('city', e->'city', 'link', e->'link') from jsonb_array_elements(public.get_member_cards()) e where e->>'handle' = 'altkonto')
+  and jsonb_build_object('city', public.get_public_card('siebzehn')->'city', 'link', public.get_public_card('siebzehn')->'link')
+    = jsonb_build_object('city', public.get_public_card('altkonto')->'city', 'link', public.get_public_card('altkonto')->'link'),
+  'c: maskierte Karte nicht von volljähriger Karte ohne Stadt/Link unterscheidbar');
 select public.test_as('00000000-0000-0000-0000-000000000001');
 select public.test_check((public.get_public_card('siebzehn')->>'city') = 'Regensburg'
                          and (public.get_public_card('siebzehn')->'profile'->>'linkedin') <> '',
@@ -321,7 +331,9 @@ set role anon;
 select public.test_as(null);
 select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Siebzehn', 'Wartend'],
   'c: Gast sieht genau die aktiven Profile (Kontaktspalten sind für anon ohnehin gesperrt)');
-select public.test_check((public.get_public_card('siebzehn')->>'city') is null, 'c: Gast: get_public_card weiter maskiert');
+select public.test_check((public.get_public_card('siebzehn')->>'city') = ''
+  and (public.get_public_card('siebzehn')->'city') = (public.get_public_card('altkonto')->'city'),
+  'c: Gast: get_public_card maskiert, nicht von leerer Stadt unterscheidbar');
 select public.test_check(to_regprocedure('public.member_active(uuid)') is null, 'c: member_active liegt nicht im ausgelieferten Schema public');
 select public.test_check(not exists (select 1 from pg_proc p, aclexplode(p.proacl) a
   where p.oid = 'public.is_approved_member()'::regprocedure and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
