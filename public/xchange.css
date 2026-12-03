@@ -279,8 +279,37 @@ body.xc .cmdk-input input { color: var(--t-1); }
 body.xc .cmdk-item { color: var(--t-2); }
 body.xc .cmdk-item[aria-selected="true"] { background: var(--g-4); color: var(--t-1); }
 
+/* ---------- Winter (nur bei html.xmas, das setzt xmas.js vom 1.12. bis 6.1.) ----------
+   Ohne die Klasse ist alles mit .xc-xm weg und die Seite unverändert. Gold nur für Sterne und
+   Winter-Zeilen, die Knöpfe bleiben türkis. Schnee kommt global aus xmas.js. */
+html:not(.xmas) .xc-xm { display: none; }
+.xc-xm-star { display: block; flex: none; width: 10px; height: 10px; fill: var(--xm-gold, #F2C879); }
+.xc-xm-gold { color: var(--xm-gold, #F2C879); }
+/* 1. Pille unter dem Etikett */
+.xc-xm-pill {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 12px 6px 10px;
+  border: 1px solid var(--xm-gold, #F2C879); border-radius: 999px;
+  font: 400 .66rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--xm-gold, #F2C879);
+}
+.xc-xm-twinkle { animation: xc-xm-twinkle 3.6s ease-in-out infinite; }
+@keyframes xc-xm-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(.78); } }
+/* 3. Trennlinie zwischen Einstieg und Mehrwert; die negativen Ränder heben den zusätzlichen Zeilenabstand des Seitenrasters auf */
+.xc-xm-divider { display: flex; align-items: center; gap: 12px; min-width: 0; margin-block: calc(var(--scene) * -.5); }
+.xc-xm-divider span { flex: 1 1 0; min-width: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2)); }
+.xc-xm-divider span:last-child { background: linear-gradient(90deg, var(--line-2), transparent); }
+.xc-xm-divider .xc-xm-star { width: 14px; height: 14px; }
+.xc-xm-divider .xc-xm-star--sm { width: 8px; height: 8px; opacity: .8; }
+/* 4. Dünne zweite Zeile unter „Mehr ist geplant.“ */
+.xc-sec__head h2 .xc-xm-sub { font-size: .5em; line-height: 1.04; margin-top: .26em; }
+/* 5. Gruß unter dem Schluss (Stern darüber) */
+.xc-final .xc-xm-wish {
+  display: grid; justify-items: start; gap: 12px; width: auto; max-width: 62ch; margin-top: clamp(28px, 4vw, 48px); padding-top: 0; border-top: 0;
+  font: 400 .72rem/1.5 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--xm-gold, #F2C879);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .xc-xm-twinkle { animation: none; }
   .xc-btn, .xc-btn--discord::after, .xc-faq summary::after { transition: none; }
   .js-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
 }

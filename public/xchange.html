@@ -23,12 +23,12 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
-  <script src="i18n-en.js?v=170" defer></script>
+  <script src="i18n-en.js?v=171" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <link rel="stylesheet" href="/site-footer.css?v=6">
   <link rel="stylesheet" href="/site-header.css?v=20">
   <link rel="stylesheet" href="/site-search.css?v=4">
-  <link rel="stylesheet" href="xchange.css?v=17">
+  <link rel="stylesheet" href="xchange.css?v=18">
   <link rel="canonical" href="https://xyntal.com/xchange">
   <link rel="alternate" hreflang="de" href="https://xyntal.com/xchange">
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en/xchange">
@@ -62,7 +62,9 @@
   <section class="xc-hero" aria-labelledby="xc-title">
     <div class="xc-hero__text">
       <p class="xc-kicker">Xchange · Die Discord-Community von Xyntal</p>
-      <h1 id="xc-title">Hier triffst du die Leute, <span class="xc-thin">mit denen du baust.</span></h1>
+      <!-- Winter-Akzente (nur bei html.xmas sichtbar, siehe xchange.css) -->
+      <p class="xc-xm xc-xm-pill"><svg class="xc-xm-star xc-xm-twinkle" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z"/></svg>Winter-Edition 2026</p>
+      <h1 id="xc-title">Hier triffst du die Leute, <span class="xc-thin">mit denen du baust. <span class="xc-xm xc-xm-gold">Auch zwischen den Jahren.</span></span></h1>
       <p class="xc-lead">Xchange ist der Ort, an dem Gründer:innen, Entwickler:innen und Designer:innen in Echtzeit zusammenkommen: Ideen teilen, ehrliches Feedback bekommen, Mitgründer finden und zeigen, woran sie gerade arbeiten.</p>
       <div class="xc-cta">
         <a class="xc-btn xc-btn--discord" href="#beitreten" data-xchange-invite>
@@ -115,6 +117,8 @@
     </figure>
   </section>
 
+  <div class="xc-xm xc-xm-divider" aria-hidden="true"><span></span><svg class="xc-xm-star xc-xm-star--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z"/></svg><svg class="xc-xm-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z"/></svg><svg class="xc-xm-star xc-xm-star--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z"/></svg><span></span></div>
+
   <!-- ============ MEHRWERT ============ -->
   <section class="xc-sec" aria-labelledby="xc-value">
     <header class="xc-sec__head">
@@ -153,7 +157,7 @@
   <section class="xc-sec" aria-labelledby="xc-next">
     <header class="xc-sec__head">
       <p class="xc-label">Was als Nächstes kommt</p>
-      <h2 id="xc-next">Mehr ist geplant.</h2>
+      <h2 id="xc-next">Mehr ist geplant. <span class="xc-xm xc-thin xc-xm-gold xc-xm-sub">Das neue Jahr bringt es mit.</span></h2>
       <p>Wir planen weitere Funktionen für Xchange und arbeiten gerade an der Umsetzung. Sobald etwas startet, steht es auf dem Server in #announcements.</p>
     </header>
   </section>
@@ -262,6 +266,7 @@
         <p class="xc-job__time">2–4 Stunden pro Woche</p>
         <h4>Das bekommst du</h4>
         <ul>
+          <li>Eigener Creator-Plan, nicht käuflich: Er schaltet in App und Discord frei, was du brauchst, um Content über Xyntal zu produzieren</li>
           <li>Team-Rolle auf dem Server</li>
           <li>Direkter Draht zum Gründerteam</li>
           <li>Mitsprache bei Formaten</li>
@@ -341,7 +346,7 @@
       </article>
     </div>
     <div class="xc-team__notes">
-      <p class="xc-note"><b>Vergütung:</b> Moderator:innen bekommen Xyntal Pro gratis, solange sie aktiv sind. Content Creator und Design sind aktuell eine Mitarbeit im Community-Team, alles Weitere klären wir offen im Gespräch.</p>
+      <p class="xc-note"><b>Vergütung:</b> Moderator:innen bekommen Xyntal Pro gratis, solange sie aktiv sind. Content Creator bekommen einen eigenen Creator-Plan, den man nicht kaufen kann: Damit produzierst du mit App und Discord Content über Xyntal, solange du im Creator-Team aktiv bist. Design ist aktuell eine Mitarbeit im Community-Team, alles Weitere klären wir offen im Gespräch.</p>
       <p class="xc-note">Bewerben kannst du dich mit einem Xyntal-Konto, das mit Discord verknüpft ist, ein Free-Konto reicht. Nach deiner Bewerbung bekommst du die Rückmeldung per Discord-Nachricht, in der Regel innerhalb von zwei Wochen. Bei einer Zusage bekommst du die Team-Rolle auf dem Server, danach besprechen wir alles Weitere auf Discord.</p>
       <div class="xc-cta"><a class="xc-btn xc-btn--discord" href="#bewerbung">Zur Bewerbung</a></div>
     </div>
@@ -456,6 +461,7 @@
       <a class="xc-btn xc-btn--discord" href="#beitreten" data-xchange-invite>Xchange beitreten</a>
       <a class="xc-btn xc-btn--ghost" href="/login#registrieren">Xyntal-Konto anlegen</a>
     </div>
+    <p class="xc-xm xc-xm-wish"><svg class="xc-xm-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0 L13.6 10.4 L24 12 L13.6 13.6 L12 24 L10.4 13.6 L0 12 L10.4 10.4 Z"/></svg><span>Frohe Festtage – und ein Jahr, in dem aus Ideen Projekte werden.</span></p>
   </section>
 
 </main>
