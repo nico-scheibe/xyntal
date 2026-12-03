@@ -9,7 +9,9 @@ const root = path.resolve(__dirname, '../public');
 (async () => {
   let server;
   const source = fs.readFileSync(path.resolve(__dirname, '../hosting/daki/server.cjs'), 'utf8');
-  const serving = source.slice(source.indexOf('const types =')).replace(/\.listen\(Number\(process.env.SERVER_PORT \|\| process.env.PORT \|\| 4129\), '0.0.0.0'[^)]*\)\)/, ".listen(0, '127.0.0.1')");
+  const original = source.slice(source.indexOf('const types ='));
+  const serving = original.replace(/\.listen\(Number\([^\n]*?'0\.0\.0\.0'[^\n]*?\);/, ".listen(0, '127.0.0.1');");
+  assert.notEqual(serving, original, 'listen-Zeile nicht ersetzt');
   vm.runInNewContext(serving, { require, Buffer, AbortSignal, fetch: async () => { throw new Error('kein fetch erwartet'); }, http: { createServer: fn => (server = http.createServer(fn)) }, fs, path, root, URL, process: { env: {} }, console,
     commit: 'test', updating: false, update() {}, setInterval() {}, mediaHandler: () => false, profileMeta: async (handle) => handle === 'nico' ? { title: 'Nico · xyntal.com/nico', description: 'Baut Xyntal.' } : handle === 'stoerung' ? undefined : null, withProfileMeta: (h) => h });
   if (!server.listening) await new Promise(resolve => server.once('listening', resolve));
