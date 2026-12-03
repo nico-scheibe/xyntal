@@ -20,7 +20,7 @@ function birthdateProblem(value) {
 }
 
 function render(m) {
-  birthdateForm.hidden = true; // wird in explainReview wieder eingeblendet, wenn das Datum fehlt
+  birthdateForm.hidden = true; // wird in explainAccess wieder eingeblendet, wenn das Datum fehlt
   document.getElementById("hello").innerHTML = `Hallo, <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}.</em>`;
   const fresh = new URLSearchParams(location.search).has("neu");
   let notice = "";
@@ -30,51 +30,52 @@ function render(m) {
   if (banned) {
     const until = m.banned_until ? new Date(m.banned_until).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
     notice = `<div class="notice"><strong>Dein Konto ist gesperrt${until ? ` bis ${until}` : ""}.</strong> Solange die Sperre läuft, kannst du Profil und Karte nicht ändern, und andere sehen sie nicht. Bei Fragen melde dich per E-Mail.</div>`;
-  } else if (m.status === "pending") {
-    notice = `<div class="notice" data-review-notice>${fresh ? "<strong>Willkommen bei Xyntal!</strong> " : ""}Du kannst schon <a class="text-link" href="mitglieder">andere Mitglieder anschreiben</a>; Projekte legst du in der Xyntal-App an. Dein Profil schaue ich mir zusätzlich persönlich an und schalte es frei – dann erscheint es auch öffentlich.</div>`;
   } else if (m.status === "rejected") {
-    notice = `<div class="notice">Dein Profil wurde nicht freigeschaltet. Bei Fragen melde dich gern per E-Mail.</div>`;
+    notice = `<div class="notice">Dein Konto kann die Community gerade nicht nutzen. Bei Fragen schreib uns gern eine E-Mail.</div>`;
+  } else {
+    // Füllt explainAccess: was dem Konto noch fehlt, sonst (nur direkt nach der Anmeldung) die Begrüßung
+    notice = `<div class="notice" data-access-notice hidden></div>`;
   }
   if (!m.headline && !banned) {
-    notice = `<div class="notice"><strong>Fast fertig:</strong> Schreib in einem Satz, woran du arbeitest – dann kann dein Profil freigeschaltet werden. <a class="text-link" href="#profile">Zu Profil &amp; Links</a></div>` + notice;
+    notice = `<div class="notice"><strong>Tipp:</strong> Schreib in einem Satz, woran du arbeitest – so finden dich die richtigen Leute. <a class="text-link" href="#profile">Zu Profil &amp; Links</a></div>` + notice;
   }
   document.getElementById("notice").innerHTML = notice;
-  if (m.status === "pending" && !banned) explainReview(fresh);
+  if (m.status !== "rejected" && !banned) explainAccess(fresh);
   document.getElementById("preview").innerHTML = `<div class="members-grid" style="grid-template-columns: 1fr; margin-top: 0">${memberCard(m)}</div>`;
   renderOverview();
 }
 
-// Was der automatischen Freischaltung noch fehlt (supabase/migrations/…_auto_approve_profiles.sql).
-// Die fehlende „Woran arbeitest du?“-Zeile nennt schon der „Fast fertig“-Hinweis darüber.
-const REVIEW_HINTS = {
-  name: "Trag deinen Namen ein (mindestens 2 Zeichen) – dann wird dein Profil automatisch freigeschaltet.",
-  email: "Bestätige noch deine E-Mail-Adresse über den Link in der Mail, die wir dir geschickt haben – danach wird dein Profil automatisch freigeschaltet.",
-  content: "Ein Text in deinem Profil passt nicht zu den <a class=\"text-link\" href=\"community-richtlinien\">Community-Richtlinien</a>. Pass ihn an, dann wird dein Profil automatisch freigeschaltet.",
-  birthdate: "Dein Profil wartet noch auf dein Geburtsdatum. <a class=\"text-link\" href=\"#birthdate-form\">Trag es hier ein</a> – Xyntal ist ab 16 Jahren. Danach kann dein Profil freigeschaltet werden.",
+// Was dem Konto zum vollen Zugang noch fehlt (my_profile_review(), supabase/migrations/20261208120000_ohne_freischaltung.sql).
+// Eine Freischaltung gibt es nicht: Bestätigtes Konto + Geburtsdatum ab 16 = alles nutzbar.
+const ACCESS_HINTS = {
+  birthdate: "<strong>Noch ein Schritt:</strong> Trag unten dein Geburtsdatum ein, dann kannst du Xyntal voll nutzen. <a class=\"text-link\" href=\"#birthdate-form\">Zum Geburtsdatum</a>",
+  underage: "Xyntal ist ab 16 Jahren. Sobald du 16 bist, kannst du alles nutzen. Bis dahin sehen andere dein Profil nicht.",
+  email: "Bestätige noch deine E-Mail-Adresse über den Link in unserer Mail. Danach kannst du Xyntal voll nutzen.",
 };
-async function explainReview(fresh) {
-  const box = document.querySelector("[data-review-notice]");
+const ACCESS_WELCOME = "<strong>Willkommen bei Xyntal!</strong> Du kannst sofort loslegen: <a class=\"text-link\" href=\"mitglieder\">Mitglieder entdecken und anschreiben</a>. Projekte legst du in der Xyntal-App an.";
+// undefined = noch unbekannt, null = nichts fehlt, sonst der Grund aus my_profile_review()
+let access;
+async function explainAccess(fresh) {
+  const box = document.querySelector("[data-access-notice]");
   if (!box) return;
   try {
-    const { data } = await sb.rpc("my_profile_review");
+    const { data, error } = await sb.rpc("my_profile_review");
+    if (error) throw error;
     const r = Array.isArray(data) ? data[0] : data;
     if (!r) return;
-    const welcome = fresh ? "<strong>Willkommen bei Xyntal!</strong> " : "";
-    // Fehlendes Geburtsdatum: unabhängig von der Automatik erklären und das Formular zeigen
-    if (r.problem === "birthdate") {
+    access = r.problem || null;
+    renderOverview();
+    // Fehlendes Geburtsdatum: Formular zeigen, unabhängig vom Profilstatus
+    if (access === "birthdate") {
       birthdateForm.elements.birthdate.max = birthdateLimit();
       birthdateForm.hidden = false;
-      box.innerHTML = `${welcome}${REVIEW_HINTS.birthdate}`;
-      return;
+      if (location.hash === "#birthdate-form") fromHash();
     }
-    // Ohne Automatik (abgeschaltet oder vom Admin übernommen) bleibt der Satz zur
-    // persönlichen Prüfung stehen; sonst steht da, was noch fehlt.
-    if (!r.automatic) return;
-    box.innerHTML = REVIEW_HINTS[r.problem]
-      ? `${welcome}${REVIEW_HINTS[r.problem]}`
-      : `${welcome}Du kannst schon <a class="text-link" href="mitglieder">andere Mitglieder anschreiben</a>; Projekte legst du in der Xyntal-App an. Sobald dein Profil vollständig ist, wird es automatisch freigeschaltet – dann erscheint es auch öffentlich.`;
+    const html = ACCESS_HINTS[access] || (fresh && !access ? ACCESS_WELCOME : "");
+    box.innerHTML = html;
+    box.hidden = !html;
   } catch {
-    // ohne die Migration oder offline bleibt der allgemeine Hinweis stehen
+    // ohne die Migration oder offline: kein Hinweis
   }
 }
 
@@ -217,7 +218,7 @@ form.addEventListener("submit", (e) => {
     requireFields(data, ["name", "headline"], "Name und „Woran arbeitest du?“ dürfen nicht leer sein.");
     // Ausdrückliche Spaltenliste: ein leeres select() verlangt alle Spalten und scheitert, seit ein Konto die
     // internen nicht mehr direkt liest (20261203120000_profiles_spalten_authenticated.sql). Zurück kommen die
-    // gespeicherten Felder und der Status (die automatische Freischaltung kann ihn beim Speichern ändern).
+    // gespeicherten Felder und der Status (die Automatik in der Datenbank kann ihn beim Speichern ändern).
     const updated = unwrap(await sb.from("profiles").update(profileFrom(data)).eq("id", me.id)
       .select("id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public, status").single());
     me = { ...me, ...updated };
@@ -266,7 +267,7 @@ const POV_STEPS = [
 ];
 const matchingDone = (p) => !!p && ["skills", "goals"].every((k) => Array.isArray(p[k]) && p[k].length > 0) && !!p.collaborationIntent && !!p.availability;
 const PLAN_NAMES = { Start: "Free" };
-const PROFILE_STATES = { approved: ["Freigeschaltet", "ok"], pending: ["Wartet auf Freischaltung", "open"], rejected: ["Nicht freigeschaltet", "open"] };
+const ACCESS_STATES = { birthdate: ["Geburtsdatum fehlt", "open"], underage: ["Ab 16 Jahren", "open"], email: ["E-Mail bestätigen", "open"] };
 
 function setTile(name, html, kind = "") {
   const el = document.querySelector(`[data-pov-status="${name}"]`);
@@ -278,7 +279,8 @@ function renderOverview() {
   if (!me) return;
   // Kacheln
   const banned = me.banned === true && (!me.banned_until || new Date(me.banned_until) > new Date());
-  const state = banned ? ["Gesperrt", "open"] : PROFILE_STATES[me.status];
+  const state = banned ? ["Gesperrt", "open"] : me.status === "rejected" ? ["Eingeschränkt", "open"]
+    : access === undefined ? null : access ? ACCESS_STATES[access] || null : ["Voll aktiv", "ok"];
   setTile("profil", state ? esc(state[0]) : "", state ? state[1] : "");
   if (pov.card !== undefined) {
     if (!pov.card) setTile("karte", "Noch keine Karte", "open");
