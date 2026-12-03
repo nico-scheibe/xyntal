@@ -670,12 +670,12 @@ html.xmas-hero .hero {
   --xm-glow: 520px 440px at var(--xm-fx) calc(var(--xm-fy) - 200px);
   --xm-haze: 70% 55% at 0% 100%;
   /* Oberste Ebene (Ergänzung zur Vorgabe): Die letzten 120 px laufen genau in den Seitengrund #0B1320 aus –
-     sonst bliebe an der Unterkante eine Stufe zu .problem (Boden, Tannengrün-Dunst, Vignette enden dort hart). */
+     sonst bliebe an der Unterkante eine Stufe zu .problem (Boden, Nachtdunst, Vignette enden dort hart). */
   background:
     linear-gradient(180deg, transparent calc(100% - 120px), #0B1320 100%),
     radial-gradient(130% 100% at 55% 40%, transparent 60%, rgba(3, 6, 12, .5) 100%),
     radial-gradient(var(--xm-glow), rgba(242, 200, 121, .13), rgba(242, 200, 121, .05) 45%, transparent 72%),
-    radial-gradient(var(--xm-haze), rgba(18, 51, 40, .45), transparent 70%),
+    radial-gradient(var(--xm-haze), rgba(19, 30, 45, .45), transparent 70%),
     linear-gradient(180deg, transparent calc(var(--xm-fy) - 24px), #16232F calc(var(--xm-fy) + 6px), #101A26 calc(var(--xm-fy) + 140px), #0B1320 100%),
     linear-gradient(180deg, #0B1220 0%, #0D1726 40%, #111E2E var(--xm-fy));
 }
@@ -686,6 +686,8 @@ html.xmas-hero .hero {
     --xm-haze: 90% 40% at 0% 100%;
   }
 }
-html.xmas-hero main { background: linear-gradient(180deg, #0B1320 0%, #0B1320 12%, #0B1624 55%, #0C1D1E 100%); }
-html.xmas-hero .end { background: radial-gradient(70% 60% at 50% 100%, rgba(242, 200, 121, .07), transparent 70%); }
-html.xmas-hero .foot { background: linear-gradient(180deg, #0C1D1E, #0A1716); }
+/* Durchgehend nachtblau: main endet genau in der Startfarbe von .foot; der Goldschein von .end ist an der
+   Unterkante schon ganz ausgelaufen (Mitte 45 % über dem Rand > 70 % von 60 % Höhe), sonst Kante über .xmas-foot. */
+html.xmas-hero main { background: linear-gradient(180deg, #0B1320 0%, #0B1320 12%, #0B1624 55%, #09101B 100%); }
+html.xmas-hero .end { background: radial-gradient(70% 60% at 50% 55%, rgba(242, 200, 121, .07), transparent 70%); }
+html.xmas-hero .foot { background: linear-gradient(180deg, #09101B, #060A12); }
