@@ -87,14 +87,21 @@ function row(html, label) {
   assert.match(t, /<caption class="sr-only">Tarife für Einzelpersonen im Vergleich<\/caption>/);
   assert.equal((t.match(/<th scope="col"/g) || []).length, 5, 'Ecke + vier Kopfkarten');
   assert.match(t, /Funktionen vergleichen<\/span><span class="xp-vs__cs">Alle Leistungen, Zeile für Zeile/);
-  assert.match(t, /<th scope="col" data-c="2" class="is-hot"><span class="xp-vs__top"><span class="xp-vs__name">Pro<\/span><span class="xp-vs__tag">Empfohlen<\/span>/);
+  assert.match(t, /<th scope="col" data-c="2" data-plan="Pro" class="is-hot is-tint"><span class="xp-vs__top"><span class="xp-vs__name">Pro<\/span><span class="xp-vs__tag">Empfohlen<\/span>/);
+  // Tariffarben: jede Kopfkarte trägt ihre Tarif-Id; alle außer Free sind vollflächig gefärbt
+  assert.match(t, /<th scope="col" data-c="0" data-plan="Free"><span/, 'Free bleibt dunkel');
+  assert.match(t, /<th scope="col" data-c="1" data-plan="Plus" class="is-tint">/);
+  assert.match(t, /<th scope="col" data-c="3" data-plan="Ultra" class="is-tint">/);
+  assert.equal((t.match(/<td data-c="1" data-plan="Plus" class="is-tint"/g) || []).length, 2, 'Beschreibung und Preis der Plus-Karte gefärbt');
+  assert.doesNotMatch(t.split('</thead>')[1], /is-tint/, 'Tabellenkörper ohne Vollfläche');
   assert.equal((t.match(/class="xp-vs__tag"/g) || []).length, 1, 'nur eine Karte mit Badge');
   assert.equal((t.match(/<tbody>/g) || []).length, 5, 'fünf Gruppen');
   for (const g of ['Basis', 'Xyntal KI', 'Automationen', 'Verlauf', 'Community &amp; Support']) assert.match(t, new RegExp(`<th scope="rowgroup" colspan="5">${g}</th>`));
   // die hervorgehobene Spalte ist in jeder Körperzeile markiert
   const bodyRows = t.split('<tbody>').slice(1).join('').match(/<tr><th scope="row">.*?<\/tr>/gs);
   assert.ok(bodyRows.length >= 17);
-  for (const r of bodyRows) assert.match(r, /<td data-c="2" class="is-hot">/);
+  for (const r of bodyRows) assert.match(r, /<td data-c="2" data-plan="Pro" class="is-hot">/);
+  for (const r of bodyRows) assert.match(r, /<td data-c="3" data-plan="Ultra">/);
   assert.match(t, /<tfoot><tr><th scope="row">Bereit\?<\/th>/);
   assert.match(t, /role="img" aria-label="Enthalten"/);
   assert.match(t, /role="img" aria-label="Nicht enthalten"/);
@@ -126,7 +133,9 @@ function row(html, label) {
   // Firmen-Tabelle
   const c = P.tableHtml({ kind: 'co', plans: co, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
   assert.equal((c.match(/<th scope="col"/g) || []).length, 4);
-  assert.match(c, /<th scope="col" data-c="0" class="is-hot"><span class="xp-vs__top"><span class="xp-vs__name">Business<\/span><\/span>/);
+  assert.match(c, /<th scope="col" data-c="0" data-plan="Business" class="is-hot is-tint"><span class="xp-vs__top"><span class="xp-vs__name">Business<\/span><\/span>/);
+  assert.match(c, /<th scope="col" data-c="1" data-plan="Enterprise" class="is-tint">/);
+  assert.match(c, /<th scope="col" data-c="2" data-plan="Enterprise\+" class="is-tint">/);
   assert.match(c, /Firmen-Tarife vergleichen<\/span><span class="xp-vs__cs">Alles aus Ultra ist enthalten/);
   for (const g of ['Umfang', 'Vertrag &amp; Betreuung']) assert.match(c, new RegExp(`<th scope="rowgroup" colspan="4">${g}</th>`));
   assert.deepEqual(row(c, 'Mitglieder pro Arbeitsbereich'), ['300', 'Unbegrenzt', 'Unbegrenzt']);
@@ -146,11 +155,15 @@ function row(html, label) {
   // unbekannter Tarif: Textzeilen zeigen „–“ statt etwas zu erfinden
   const odd = P.tableHtml({ kind: 'self', plans: [{ ...PLANS[1], id: 'Neu', name: 'Neu' }], cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
   assert.deepEqual(row(odd, 'Ordner'), ['–']);
+  // … und keine Vollfläche: die Karte bleibt neutral dunkel wie Free, statt wie Plus auszusehen
+  assert.match(odd, /<th scope="col" data-c="0" data-plan="Neu" class="is-hot"><span/);
+  assert.doesNotMatch(odd, /is-tint/);
 
   // esc(): Texte aus der API landen nie als Markup
   const evil = [{ ...PLANS[1], id: 'x"><script>', name: '<img src=x onerror=alert(1)>', blurb: '<b>fett</b>' }];
   const e = P.tableHtml({ kind: 'self', plans: evil, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) }) + P.pickHtml(evil, 0);
   assert.doesNotMatch(e, /<img|<script|<b>fett/);
+  assert.doesNotMatch(e, /data-plan="x"/, 'Tarif-Id im data-plan maskiert');
   assert.match(e, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(e, /data-plan-id="x&quot;&gt;&lt;script&gt;"/);
   // Kaufknopf: eingeloggt + Jährlich führt Einzeltarife nach /tarif?zeitraum=jahr, Firmen (Business) immer nach /tarif
@@ -165,7 +178,17 @@ function row(html, label) {
   assert.match(X.tiers.card(by('Business')), /href="\/preise#firmen"/);
   assert.match(X.tiers.card(by('Pro')), /href="\/preise#tarife"/);
   // Auswahl für schmale Bildschirme
-  assert.match(P.pickHtml(self, 2), /<button type="button" data-value="2" aria-pressed="true">Pro<\/button>/);
+  assert.match(P.pickHtml(self, 2), /<button type="button" data-value="2" data-plan="Pro" aria-pressed="true">Pro<\/button>/);
+  assert.match(P.pickHtml(self, 2), /^<div class="xs-seg xp-vs__pick" role="group" aria-label="Tarif zeigen" data-plan="Pro" data-no-i18n>/, 'Pille in der Farbe des gewählten Tarifs');
+  // jede Tarif-Id hat genau eine Farbe in preise.css, alle verschieden
+  const CSS = fs.readFileSync(path.join(root, 'preise.css'), 'utf8');
+  const colors = PLANS.map((p) => { const m = CSS.match(new RegExp(`\\.xp-vs \\[data-plan="${p.id.replace('+', '\\+')}"\\] \\{ --plan-color: ([^;]+); \\}`)); assert.ok(m, 'Farbe fehlt für ' + p.id); return m[1]; });
+  assert.equal(new Set(colors).size, PLANS.length, 'Tariffarben unterscheiden sich');
+  // unbekannte Ids fallen auf dieselbe neutrale Farbe zurück wie Free
+  assert.match(CSS, /\.xp-vs \{ --plan-color: var\(--t-3\); \}/);
+  assert.equal(colors[0], 'var(--t-3)');
+  // Firmen edel: Champagner, Platin, Gold
+  assert.deepEqual(colors.slice(4), ['#D6C29B', '#C6CAD0', '#C6A55A']);
 }
 
 // ---- Englisch ----

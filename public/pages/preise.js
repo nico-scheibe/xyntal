@@ -168,7 +168,12 @@
     const hot = kind === "self" ? hotSelf(list) : hotCo(list);
     const groups = kind === "self" ? selfGroups(callCents) : coGroups(callCents);
     const n = list.length;
-    const cls = (p, i) => ` data-c="${i}"${p === hot ? ' class="is-hot"' : ""}`;
+    // data-plan: Tariffarbe aus preise.css · is-tint: Kopfkarte vollflächig in der Tariffarbe
+    // (bekannte bezahlte Tarife; Free und unbekannte Ids bleiben dunkel)
+    const cls = (p, i, card) => {
+      const c = [p === hot && "is-hot", card && FEATS[p.id] && !(K.isFree(p) && !p.contactSales) && "is-tint"].filter(Boolean).join(" ");
+      return ` data-c="${i}" data-plan="${esc(p.id)}"${c ? ` class="${c}"` : ""}`;
+    };
     const baseOf = () => {
       const f = (list[0] && Array.isArray(list[0].features) ? list[0].features : []).map(String).find((s) => /^(?:Alles aus|Everything in)\s+/.test(s));
       const from = f && f.replace(/^(?:Alles aus|Everything in)\s+/, "");
@@ -177,11 +182,11 @@
     const corner = kind === "self"
       ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
       : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
-    const head = list.map((p, i) => `<th scope="col"${cls(p, i)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
-    const blurbs = list.map((p, i) => `<td${cls(p, i)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
+    const head = list.map((p, i) => `<th scope="col"${cls(p, i, true)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
+    const blurbs = list.map((p, i) => `<td${cls(p, i, true)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
     const costs = list.map((p, i) => {
       const pr = priceOf(p, cycle);
-      return `<td${cls(p, i)} data-plan-id="${esc(p.id)}"><div class="xp-vs__cost">
+      return `<td${cls(p, i, true)} data-plan-id="${esc(p.id)}"><div class="xp-vs__cost">
         <p class="xp-vs__price"><span class="sr-only" data-say>${esc(pr.say)}</span><span class="xp-vs__amt" aria-hidden="true"><small data-pre>${esc(pr.pre)}</small><b data-amt>${esc(pr.amount)}</b><span class="xp-vs__unit" data-unit>${esc(pr.unit)}</span></span></p>
         <p class="xp-vs__hint" data-hint>${esc(pr.hint)}</p>
         <div class="xp-vs__act">${ctaOf(p).cta}</div>
@@ -204,9 +209,10 @@
       ${foot}
     </table>`;
   }
-  // Auswahl „ein Tarif zur Zeit“ für schmale Bildschirme
+  // Auswahl „ein Tarif zur Zeit“ für schmale Bildschirme; data-plan am Umschalter = gewählter Tarif (Farbe der Pille)
   function pickHtml(list, hotIndex) {
-    return `<div class="xs-seg xp-vs__pick" role="group" aria-label="${esc(T("Tarif zeigen", "Show plan"))}" data-no-i18n>${list.map((p, i) => `<button type="button" data-value="${i}" aria-pressed="${i === hotIndex}">${esc(p.name)}</button>`).join("")}</div>`;
+    const on = list[hotIndex] ? ` data-plan="${esc(list[hotIndex].id)}"` : "";
+    return `<div class="xs-seg xp-vs__pick" role="group" aria-label="${esc(T("Tarif zeigen", "Show plan"))}"${on} data-no-i18n>${list.map((p, i) => `<button type="button" data-value="${i}" data-plan="${esc(p.id)}" aria-pressed="${i === hotIndex}">${esc(p.name)}</button>`).join("")}</div>`;
   }
 
   // Ziel des Kaufknopfs. Eingeloggt geht der gewählte Zeitraum mit nach /tarif (pages/tarif.js liest
@@ -285,7 +291,7 @@
       box.dataset.col = String(col);
       box.innerHTML = pickHtml(list, col) + tableHtml({ kind, plans: list, cycle, callCents, ctaOf });
       const pick = $(".xp-vs__pick", box);
-      pick._seg = X.seg(pick, (v) => { box.dataset.col = v; });
+      pick._seg = X.seg(pick, (v) => { box.dataset.col = v; if (list[v]) pick.dataset.plan = list[v].id; });
       box.querySelectorAll(".xs-y:empty").forEach((y) => { y.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path pathLength="1" d="M3.5 9.6l3.6 3.6 7.4-8"/></svg>'; });
       box.removeAttribute("aria-busy");
     }
