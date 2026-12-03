@@ -285,16 +285,22 @@ body.xc .cmdk-item[aria-selected="true"] { background: var(--g-4); color: var(--
 html:not(.xmas) .xc-xm { display: none; }
 .xc-xm-star { display: block; flex: none; width: 10px; height: 10px; fill: var(--xm-gold, #F2C879); }
 .xc-xm-gold { color: var(--xm-gold, #F2C879); }
-/* 1. Pille unter dem Etikett */
+/* 1. Pille in der Zeile des Etiketts, rechts daneben. Der negative Rand hält die Zeile so hoch wie ohne Pille,
+   damit beim späten Setzen von html.xmas nichts verrutscht. Auf schmalen Bildschirmen passt sie nicht daneben:
+   Dort steht sie unter dem Etikett (darüber hängt die Lichterkette); nur dort rückt die Überschrift beim Einblenden nach. */
+.xc-hero .xc-kicker { position: relative; }
 .xc-xm-pill {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 12px 6px 10px;
+  display: inline-flex; flex: none; align-items: center; gap: 8px; margin-block: -6px; padding: 5px 12px 5px 10px;
   border: 1px solid var(--xm-gold, #F2C879); border-radius: 999px;
   font: 400 .66rem/1.2 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--xm-gold, #F2C879);
 }
 .xc-xm-twinkle { animation: xc-xm-twinkle 3.6s ease-in-out infinite; }
 @keyframes xc-xm-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(.78); } }
-/* 3. Trennlinie zwischen Einstieg und Mehrwert; die negativen Ränder heben den zusätzlichen Zeilenabstand des Seitenrasters auf */
-.xc-xm-divider { display: flex; align-items: center; gap: 12px; min-width: 0; margin-block: calc(var(--scene) * -.5); }
+@media (max-width: 640px) { .xc-xm-pill { position: absolute; left: 0; top: calc(100% + 10px); margin: 0; } html.xmas .xc-hero .xc-kicker { margin-bottom: 35px; } }
+/* 3. Trennlinie zwischen Einstieg und Mehrwert: liegt im Mehrwert-Abschnitt, aber absolut mittig im Abstand darüber,
+   damit sie keinen Platz im Seitenraster braucht (Abstand mit und ohne Winter gleich) */
+.xc-sec:has(> .xc-xm-divider) { position: relative; }
+.xc-xm-divider { position: absolute; left: 0; right: 0; top: calc(var(--scene) * -.5); transform: translateY(-50%); display: flex; align-items: center; gap: 12px; min-width: 0; pointer-events: none; }
 .xc-xm-divider span { flex: 1 1 0; min-width: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2)); }
 .xc-xm-divider span:last-child { background: linear-gradient(90deg, var(--line-2), transparent); }
 .xc-xm-divider .xc-xm-star { width: 14px; height: 14px; }
