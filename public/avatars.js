@@ -29,6 +29,26 @@ function avatarVideo(url) {
   video.src = url;
   return video;
 }
+// Zweiter Weg ohne Sitzung, wie public/u.js: mit dem anon-Schlüssel. Nötig, wenn die Sitzung
+// profiles nicht lesen darf (2FA-Konto noch auf aal1, Regel "2FA erzwingen") — dann scheitert die
+// Lese-Regel der Profilbilder mit der Sitzung, obwohl ein Gast das Bild sehen dürfte.
+async function anonAvatarUrl(path) {
+  const cfg = window.XYNTAL_CONFIG || {};
+  if (!cfg.supabaseUrl || !cfg.supabaseKey) throw new Error('no config');
+  const auth = { apikey: cfg.supabaseKey, Authorization: `Bearer ${cfg.supabaseKey}` };
+  if (isVideoAvatar(path)) {
+    const res = await fetch(`${cfg.supabaseUrl}/storage/v1/object/sign/avatars/${path}`, {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresIn: 3600 }),
+    });
+    if (!res.ok) throw new Error('sign failed');
+    const body = await res.json();
+    if (!body || typeof body.signedURL !== 'string') throw new Error('no url');
+    return `${cfg.supabaseUrl}/storage/v1${body.signedURL}`;
+  }
+  const res = await fetch(`${cfg.supabaseUrl}/storage/v1/object/authenticated/avatars/${path}`, { headers: auth });
+  if (!res.ok) throw new Error('download failed');
+  return URL.createObjectURL(await res.blob());
+}
 async function hydrateAvatar(el) {
   const path = el.dataset.avatarPath;
   if (!validAvatarPath(path) || el.dataset.avatarLoading) return;
@@ -48,6 +68,8 @@ async function hydrateAvatar(el) {
             entry.url = URL.createObjectURL(data);
             return entry.url;
           });
+      // Nur wenn der Weg mit der Sitzung scheitert: einmal ohne Sitzung nachladen.
+      entry.promise = entry.promise.catch(() => anonAvatarUrl(path).then(url => { entry.url = url; return url; }));
       avatarFiles.set(path, entry);
     }
     const url = await entry.promise;
