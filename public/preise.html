@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=169" defer></script>
+  <script src="i18n-en.js?v=170" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -33,10 +33,10 @@
   <link rel="stylesheet" href="/site-header.css?v=20">
   <link rel="stylesheet" href="/site-search.css?v=4">
   <link rel="stylesheet" href="/tarife.css?v=12">
-  <link rel="stylesheet" href="/preise.css?v=13">
+  <link rel="stylesheet" href="/preise.css?v=14">
   <meta property="og:url" content="https://xyntal.com/preise">
   <meta property="og:locale" content="de_DE">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xyntal","item":"https://xyntal.com/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://xyntal.com/preise"}]},{"@type":"FAQPage","@id":"https://xyntal.com/preise#fragen","mainEntity":[{"@type":"Question","name":"Was kostet Xyntal in der Beta?","acceptedAnswer":{"@type":"Answer","text":"Nichts. Wer in der Beta dabei ist, nutzt Xyntal kostenlos. Bezahlte Tarife sind für später gedacht – und für alle, die schon jetzt mehr Platz, KI oder Automationen brauchen."}},{"@type":"Question","name":"Welcher Tarif passt zu mir?","acceptedAnswer":{"@type":"Answer","text":"Allein oder zu fünft ohne KI reicht Free. Mit KI in der App oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, ab eigenen KI-Agenten oder Teams bis 25 Leute Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten."}},{"@type":"Question","name":"Was heißt „KI-Anfragen inklusive“?","acceptedAnswer":{"@type":"Answer","text":"Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif gibt es keine KI – bis auf einmal das Profil per KI ausfüllen."}},{"@type":"Question","name":"Kann ich jederzeit wechseln oder kündigen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Tarif wechseln und kündigen kannst du jederzeit in der App oder auf der Website unter Profil → Tarif."}},{"@type":"Question","name":"Wer braucht Enterprise?","acceptedAnswer":{"@type":"Answer","text":"Firmen ab 300 Leuten und alle, die einen Jahresvertrag auf Rechnung mit Bestellnummer brauchen. Das läuft nicht über die Kasse, sondern persönlich – mehr dazu unter Xyntal für Firmen."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xyntal","item":"https://xyntal.com/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://xyntal.com/preise"}]},{"@type":"FAQPage","@id":"https://xyntal.com/preise#fragen","mainEntity":[{"@type":"Question","name":"Was kostet Xyntal in der Beta?","acceptedAnswer":{"@type":"Answer","text":"Nichts. Wer in der Beta dabei ist, nutzt Xyntal kostenlos. Bezahlte Tarife sind für später gedacht – und für alle, die schon jetzt mehr Platz, KI oder Automationen brauchen."}},{"@type":"Question","name":"Welcher Tarif passt zu mir?","acceptedAnswer":{"@type":"Answer","text":"Allein oder zu fünft ohne KI reicht Free. Mit KI in der App, ersten eigenen KI-Agenten oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, für Teams bis 25 Leute oder eigene Rollen und Rechte Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten."}},{"@type":"Question","name":"Was heißt „KI-Anfragen inklusive“?","acceptedAnswer":{"@type":"Answer","text":"Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif ist kein Kontingent enthalten: Die KI füllt einmal dein Profil aus und erklärt dreimal im Monat einen geteilten Bildschirm."}},{"@type":"Question","name":"Kann ich jederzeit wechseln oder kündigen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Tarif wechseln und kündigen kannst du jederzeit in der App oder auf der Website unter Profil → Tarif."}},{"@type":"Question","name":"Wer braucht Enterprise?","acceptedAnswer":{"@type":"Answer","text":"Firmen ab 300 Leuten und alle, die einen Jahresvertrag auf Rechnung mit Bestellnummer brauchen. Das läuft nicht über die Kasse, sondern persönlich – mehr dazu unter Xyntal für Firmen."}}]}]}</script>
   <link rel="stylesheet" href="/footer-home.css?v=11">
 </head>
 <body>
@@ -79,31 +79,32 @@
     </div>
   </section>
 
-  <!-- ============ 01 · TARIFE: alle Karten in zwei Reihen ============ -->
+  <!-- ============ 01 · TARIFE: Funktionsvergleich, Einzelpersonen oder Firmen ============ -->
   <section class="xs-scene xp-all" id="tarife" aria-labelledby="tarife-title" data-in>
     <header class="xs-head">
       <p class="xs-mono xs-label">01 / Tarife</p>
       <h2 class="xs-h2" id="tarife-title">Alle Tarife</h2>
       <p class="xs-lead">Von allein bis zur ganzen Firma. Fang mit Free an und wechsle, wenn du mehr brauchst.</p>
-      <div class="xt xp-all__cycle" data-cycle-slot></div>
+      <div class="xp-all__ctl">
+        <div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>
+          <button type="button" data-value="self" aria-pressed="true">Einzelpersonen</button>
+          <button type="button" data-value="co" aria-pressed="false">Firmen</button>
+        </div>
+        <div class="xs-seg" role="group" aria-label="Abrechnung" data-cycle-seg>
+          <button type="button" data-value="month" aria-pressed="true">Monatlich</button>
+          <button type="button" data-value="year" aria-pressed="false">Jährlich</button>
+          <span class="xp-all__save" data-save data-no-i18n></span>
+          <span class="sr-only" aria-live="polite" data-cycle-live data-no-i18n></span>
+        </div>
+      </div>
     </header>
 
-    <div class="xt" data-tiers>
+    <div class="xt xp-vs" data-tiers>
       <p class="xt-msg" data-plans-status role="status">Tarife werden geladen …</p>
-      <div data-tier-rows aria-busy="true">
-        <div class="xt-row"><div class="xt-grid">
-          <div class="xt-card xt-card--ghost" data-tone="free" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-          <div class="xt-card xt-card--ghost" data-tone="plus" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-          <div class="xt-card xt-card--ghost" data-tone="pro" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-          <div class="xt-card xt-card--ghost" data-tone="ultra" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-        </div></div>
-        <div class="xt-row"><div class="xt-grid xt-grid--co">
-          <div class="xt-co" aria-hidden="true"></div>
-          <div class="xt-card xt-card--ghost" data-tone="business" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-          <div class="xt-card xt-card--ghost is-light" data-tone="enterprise" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-          <div class="xt-card xt-card--ghost is-light" data-tone="enterprise-plus" aria-hidden="true"><div class="xt-card__head"></div><div class="xt-card__body"></div></div>
-        </div></div>
-      </div>
+      <div class="xp-vs__ghost" aria-hidden="true" data-vs-ghost><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="xp-vs__box" data-vs="self" aria-busy="true" hidden></div>
+      <div class="xp-vs__box" data-vs="co" aria-busy="true" hidden></div>
+      <p class="xt-fine xp-vs__self-only">Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.</p>
       <p class="xt-fine">Endpreise in Euro pro Konto. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).</p>
     </div>
   </section>
@@ -152,19 +153,6 @@
     <div class="xp-ai__cta" data-credit-cta></div>
   </section>
 
-  <!-- ============ 03 · VERGLEICH ============ -->
-  <section class="xs-scene xp-cmp" id="vergleich" aria-labelledby="vergleich-title" data-compare data-in>
-    <header class="xs-head">
-      <p class="xs-mono xs-label">03 / Vergleich</p>
-      <h2 class="xs-h2" id="vergleich-title">Zeile für Zeile.</h2>
-      <p class="xs-lead">Alle Grenzen nebeneinander. Tipp auf einen Namen, um die Spalte hervorzuheben.</p>
-    </header>
-    <div class="xs-cmp is-loading" data-cmp>
-      <div class="xs-cmp__jump" role="group" aria-label="Tarif zeigen" data-noprint></div>
-      <div class="xs-cmp__scroll"><table data-compare-table></table></div>
-    </div>
-  </section>
-
   <!-- ============ DIE KANTE: dahinter liegt die Seite für Firmen ============ -->
   <a class="xp-edge" href="/unternehmen" data-in>
     <div class="xp-edge__say">
@@ -190,7 +178,7 @@
   <!-- ============ FRAGEN ============ -->
   <section class="xs-faq" id="fragen" aria-labelledby="fragen-title" data-faq>
     <div class="xs-faq__head">
-      <p class="xs-mono xs-label">04 / Fragen</p>
+      <p class="xs-mono xs-label">03 / Fragen</p>
       <h2 class="xs-faq__title" id="fragen-title">Häufige Fragen</h2>
       <div class="xs-faq__out">
         <p>Deine Frage ist nicht dabei? Der Xyntal-Assistent kennt die Tarife und antwortet sofort.</p>
@@ -201,9 +189,9 @@
       <details class="xs-q" id="frage-beta"><summary>Was kostet Xyntal in der Beta?<i aria-hidden="true"></i></summary>
         <div class="xs-q__a"><p>Nichts. Wer in der Beta dabei ist, nutzt Xyntal kostenlos. Bezahlte Tarife sind für später gedacht – und für alle, die schon jetzt mehr Platz, KI oder Automationen brauchen.</p><a class="xs-q__link" href="#frage-beta">Link zu dieser Frage</a></div></details>
       <details class="xs-q" id="frage-welcher"><summary>Welcher Tarif passt zu mir?<i aria-hidden="true"></i></summary>
-        <div class="xs-q__a"><p>Allein oder zu fünft ohne KI reicht Free. Mit KI in der App oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, ab eigenen KI-Agenten oder Teams bis 25 Leute Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten.</p><a class="xs-q__link" href="#frage-welcher">Link zu dieser Frage</a></div></details>
+        <div class="xs-q__a"><p>Allein oder zu fünft ohne KI reicht Free. Mit KI in der App, ersten eigenen KI-Agenten oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, für Teams bis 25 Leute oder eigene Rollen und Rechte Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten.</p><a class="xs-q__link" href="#frage-welcher">Link zu dieser Frage</a></div></details>
       <details class="xs-q" id="frage-ki"><summary>Was heißt „KI-Anfragen inklusive“?<i aria-hidden="true"></i></summary>
-        <div class="xs-q__a"><p>Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif gibt es keine KI – bis auf einmal das Profil per KI ausfüllen.</p><a class="xs-q__link" href="#frage-ki">Link zu dieser Frage</a></div></details>
+        <div class="xs-q__a"><p>Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif ist kein Kontingent enthalten: Die KI füllt einmal dein Profil aus und erklärt dreimal im Monat einen geteilten Bildschirm.</p><a class="xs-q__link" href="#frage-ki">Link zu dieser Frage</a></div></details>
       <details class="xs-q" id="frage-wechseln"><summary>Kann ich jederzeit wechseln oder kündigen?<i aria-hidden="true"></i></summary>
         <div class="xs-q__a"><p>Ja. Tarif wechseln und kündigen kannst du jederzeit in der App oder auf der Website unter Profil → Tarif.</p><a class="xs-q__link" href="#frage-wechseln">Link zu dieser Frage</a></div></details>
       <details class="xs-q" id="frage-enterprise"><summary>Wer braucht Enterprise?<i aria-hidden="true"></i></summary>
@@ -267,8 +255,8 @@
 <script src="avatars.js?v=40"></script>
 <script src="notifications.js?v=44"></script>
 <script src="effects.js?v=40"></script>
-<script src="/pages/tarife-kit.js?v=2" defer></script>
-<script src="/pages/preise.js?v=5" defer></script>
+<script src="/pages/tarife-kit.js?v=3" defer></script>
+<script src="/pages/preise.js?v=6" defer></script>
 <script src="/account-menu.js?v=48" defer></script>
 <script src="/xmas-gift-banner.js?v=2" defer></script>
 <script src="/site-search.js?v=4" defer></script>
