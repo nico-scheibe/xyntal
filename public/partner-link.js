@@ -4,11 +4,18 @@
 // 2) Ein Hinweis zeigt das Angebot (1 Monat Plus gratis), bis das Konto da ist.
 // 3) Sobald jemand angemeldet ist, löst die Seite den Code einmal ein (POST /me/partner).
 //    Der Server entscheidet: nur neue Konten (14 Tage), nur einmal, bezahlte Konten bekommen nichts dazu.
+//    Ein brandneues Website-Konto hat noch kein App-Konto; der Server legt es nur mit Geburtsdatum an.
+//    Deshalb merkt sich die Registrierung (pages/login.js) das Datum im Partner-Eintrag, bis eingelöst ist.
 // Geladen von account-menu.js, nur wenn ein Partner-Link im Spiel ist.
 (() => {
-  const API = (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de";
+  const CFG = window.XYNTAL_CONFIG || {};
+  const API = CFG.appApiUrl || "https://api.xyntal.de";
   const KEY = "xyntal-partner";
-  const SB_TOKEN = "sb-rralgrlujoupprwlvoyo-auth-token";
+  // Wie in app-api.js: Speicherschlüssel der Supabase-Sitzung aus der Projekt-Adresse
+  const SB_TOKEN = (() => {
+    try { return `sb-${new URL(CFG.supabaseUrl || "https://db.xyntal.de").hostname.split(".")[0]}-auth-token`; }
+    catch { return "sb-db-auth-token"; }
+  })();
   const KEEP_MS = 30 * 86400000;
   const en = () => document.documentElement.lang === "en";
   const T = (de, eng) => (en() ? eng : de);
@@ -87,8 +94,11 @@
     claiming = true;
     try {
       const app = await loadAppApi();
+      // Erstes App-Konto: Geburtsdatum aus der Registrierung mitgeben (geht nur an den eigenen App-Server)
+      if (p.birthdate) await app.session({ birthdate: p.birthdate, silent: true });
       const r = await app.api("POST", "/me/partner", { code: p.code });
-      save({ ...p, done: true, status: r.status });
+      const { birthdate, hidden, ...rest } = p;
+      save({ ...rest, done: true, status: r.status });
       if (r.status === "granted") {
         const until = new Date(r.until).toLocaleDateString(en() ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric" });
         const el = bar(T(`Danke, dass du über ${esc(p.name)} gekommen bist: <b>${esc(r.plan)} ist aktiv</b> bis ${esc(until)}.`,
@@ -98,6 +108,12 @@
     } catch (e) {
       // Unbekannter Code: vergessen. Sonst (Netz, Sitzung) beim nächsten Seitenaufruf erneut.
       if (e && e.status === 404) { try { localStorage.removeItem(KEY); } catch { /* egal */ } }
+      // Kein App-Konto und kein gemerktes Geburtsdatum: sagen, was fehlt, statt still zu scheitern
+      else if (e && e.code === "BIRTHDATE_REQUIRED") {
+        bar(T("Fast geschafft: Trag einmal dein Geburtsdatum im Profil unter Matching ein, dann ist dein Gratis-Monat Plus aktiv.",
+          "Almost there: add your date of birth once in your profile under Matching, then your free month of Plus is active."),
+          location.pathname.startsWith("/profil") ? null : { href: "/profil#matching", label: T("Zum Profil", "Go to profile") });
+      }
     } finally { claiming = false; }
   }
 
@@ -114,7 +130,15 @@
     }
   }
 
-  window.addEventListener("storage", (e) => { if (e.key === SB_TOKEN && signedIn()) { const p = load(); if (p && !p.done) claim(p); } });
-  window.XyntalPartner = { pending: () => { const p = load(); return p && !p.done ? p : null; }, offer };
+  const retry = () => { if (!signedIn()) return; const p = load(); if (p && !p.done) claim(p); };
+  window.addEventListener("storage", (e) => { if (e.key === SB_TOKEN) retry(); });
+  // Geburtsdatum im Matching-Reiter eingetragen (profil-matching.js): App-Konto da, jetzt einlösen
+  document.addEventListener("xyntal:matching-profile", retry);
+  // Registrierung (pages/login.js): Geburtsdatum für das erste App-Konto merken, nur solange etwas offen ist
+  const rememberBirthdate = (date) => {
+    const p = load();
+    if (p && !p.done && /^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))) save({ ...p, birthdate: String(date) });
+  };
+  window.XyntalPartner = { pending: () => { const p = load(); return p && !p.done ? p : null; }, offer, rememberBirthdate };
   run();
 })();

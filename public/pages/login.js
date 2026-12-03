@@ -402,6 +402,15 @@ signupForm.addEventListener("submit", (e) => {
     if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(code)) {
       try { localStorage.setItem("xyntal-ref-handle", JSON.stringify({ handle: code, at: Date.now() })); } catch { /* geht auch ohne */ }
     }
+    // Partner-Link offen (partner-link.js): Geburtsdatum fürs erste App-Konto merken, sonst kann
+    // das Gratis-Plus nach der Anmeldung nicht eingelöst werden. Direkt im Speicher, falls das Skript fehlt.
+    if (window.XyntalPartner && window.XyntalPartner.rememberBirthdate) window.XyntalPartner.rememberBirthdate(d.birthdate);
+    else {
+      try {
+        const p = JSON.parse(localStorage.getItem("xyntal-partner") || "null");
+        if (p && p.code && !p.done && /^\d{4}-\d{2}-\d{2}$/.test(String(d.birthdate || ""))) localStorage.setItem("xyntal-partner", JSON.stringify({ ...p, birthdate: String(d.birthdate) }));
+      } catch { /* geht auch ohne */ }
+    }
     if (result.session) { location.href = NEXT; return; }
     signupForm.hidden = true;
     showProviders(false);

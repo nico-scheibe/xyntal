@@ -362,7 +362,7 @@
     try { pending = pending || /"code"/.test(localStorage.getItem("xyntal-partner") || "") && !/"done":true/.test(localStorage.getItem("xyntal-partner")); } catch { /* privat */ }
     if (!pending || document.querySelector('script[src^="/partner-link.js"]')) return;
     const s = document.createElement("script");
-    s.src = "/partner-link.js?v=8";
+    s.src = "/partner-link.js?v=9";
     s.defer = true;
     document.head.append(s);
   }
