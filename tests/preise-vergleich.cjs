@@ -113,7 +113,7 @@ function row(html, label) {
   assert.deepEqual(row(t, 'Ordner'), ['25', '200', '1.000', 'Unbegrenzt']);
   assert.deepEqual(row(t, 'Claude-Modelle'), ['✗', 'Haiku', 'Haiku + Sonnet', 'Haiku + Sonnet']);
   // KI wie in #guthaben und der FAQ: Anfragen statt Euro (200 / 0,121 = 1652 → abgerundet 1.650)
-  assert.deepEqual(row(t, 'KI inklusive im Monat'), ['Starthilfe: Profil 1×, Bildschirm 3× im Monat', 'etwa 1.650 Anfragen', 'etwa 8.250 Anfragen', 'etwa 33.050 Anfragen']);
+  assert.deepEqual(row(t, 'KI inklusive im Monat'), ['Starthilfe: Profil 1× per KI ausfüllen, Bildschirm-KI 3× im Monat', 'etwa 1.650 Anfragen', 'etwa 8.250 Anfragen', 'etwa 33.050 Anfragen']);
   assert.deepEqual(row(t, 'Eigene KI-Agenten'), ['✗', '2', '10', 'Unbegrenzt']);
   assert.deepEqual(row(t, 'KI erklärt geteilten Bildschirm'), ['3× im Monat', '30× im Monat', '100× im Monat', '300× im Monat']);
   assert.deepEqual(row(t, 'Aktive Automationen'), ['1', '10', '50', '100']);
@@ -189,6 +189,33 @@ function row(html, label) {
   assert.equal(colors[0], 'var(--t-3)');
   // Firmen edel: Champagner, Platin, Gold
   assert.deepEqual(colors.slice(4), ['#D6C29B', '#C6CAD0', '#C6A55A']);
+}
+
+// ---- KI-Zeilen aus limits (neuere App-Server: aiModels, screenAiPerMonth, hourlyAgents, profileAiStarterRuns) ----
+{
+  const { X, P } = load('de');
+  const AI = {
+    Free: { aiModels: [], screenAiPerMonth: 5, hourlyAgents: false, profileAiStarterRuns: 2, aiCreditPurchase: false },
+    Plus: { aiModels: ['Claude Haiku 5.5'], screenAiPerMonth: 30, hourlyAgents: false, profileAiStarterRuns: null, aiCreditPurchase: true },
+    Pro: { aiModels: ['Claude Haiku 5.5', 'Claude Sonnet 5.5'], screenAiPerMonth: 100, hourlyAgents: true, profileAiStarterRuns: null, aiCreditPurchase: true },
+    Ultra: { aiModels: ['Claude Haiku 5.5', 'Claude Sonnet 5.5'], screenAiPerMonth: null, hourlyAgents: true, profileAiStarterRuns: null, aiCreditPurchase: true },
+  };
+  const self = P.split(PLANS).self.map((p) => ({ ...p, limits: { ...p.limits, ...AI[p.id] } }));
+  const t = P.tableHtml({ kind: 'self', plans: self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
+  assert.deepEqual(row(t, 'Claude-Modelle'), ['✗', 'Haiku 5.5', 'Haiku 5.5 + Sonnet 5.5', 'Haiku 5.5 + Sonnet 5.5']);
+  assert.deepEqual(row(t, 'KI erklärt geteilten Bildschirm'), ['5× im Monat', '30× im Monat', '100× im Monat', 'Unbegrenzt']);
+  assert.deepEqual(row(t, 'Eigene KI-Agenten'), ['✗', '2 · höchstens täglich', '10', 'Unbegrenzt']);
+  assert.equal(row(t, 'KI inklusive im Monat')[0], 'Starthilfe: Profil 2× per KI ausfüllen, Bildschirm-KI 5× im Monat');
+  // Ein anderer Anbieter: die Zeile heißt dann „KI-Modelle“ und zeigt die vollen Namen
+  const gpt = self.map((p) => (p.limits.aiModels.length ? { ...p, limits: { ...p.limits, aiModels: ['GPT-4o mini'] } } : p));
+  const g = P.tableHtml({ kind: 'self', plans: gpt, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
+  assert.deepEqual(row(g, 'KI-Modelle'), ['✗', 'GPT-4o mini', 'GPT-4o mini', 'GPT-4o mini']);
+  // Free-Karte (tarife-kit): dieselbe Starthilfe, die Katalogzeilen dazu fallen weg
+  const free = { ...self[0], features: ['3 Arbeitsbereiche', 'Profil einmal per KI ausfüllen', 'Geteilten Bildschirm 3× im Monat von der KI erklären lassen'] };
+  const parts = X.tiers.featureParts(free, CALL);
+  assert.equal(parts.ai.sub, 'Profil 2× per KI ausfüllen, Bildschirm-KI 5× im Monat');
+  assert.deepEqual(json(parts.rest), ['3 Arbeitsbereiche']);
+  assert.equal(X.starter(undefined), 'Profil 1× per KI ausfüllen, Bildschirm-KI 3× im Monat', 'ohne Grenzen: Werte des Servers für Free');
 }
 
 // ---- Englisch ----

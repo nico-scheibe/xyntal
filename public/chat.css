@@ -126,6 +126,13 @@ body.messages-page .site-footer { display: none; }
 .xc-insight p { margin: 2px 0 0; color: var(--xc-text-2); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .xc-insight .xm-score { width: 44px; height: 44px; }
 .xc-insight .xm-score b { font-size: 14px; color: inherit; }
+/* Eingeklappt: nur der Knopf, geladen wird erst auf Klick (KI-Budget) */
+.xc-insight-open { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0; border: 0; background: none; color: #A6DDD5; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.xc-insight-open::after { content: "›"; font-size: 15px; line-height: 1; }
+.xc-insight-open:hover { text-decoration: underline; }
+.xc-insight-open:focus-visible { outline: 2px solid #A6DDD5; outline-offset: 2px; }
+.xc-insight p.xc-insight-wait { margin: 0; }
+.xc-insight .xm-ai-label { display: flex; margin: 3px 0 0; font-size: 11.5px; }
 .xc-link { border: 0; background: none; color: #A6DDD5 !important; font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .xc-link:hover { text-decoration: underline; }
 .xc-filterbar { display: flex; align-items: center; gap: 10px; padding: 7px 16px; border-bottom: 1px solid var(--xc-line); background: var(--xc-wash); color: var(--xc-text-2); font-size: 13px; }

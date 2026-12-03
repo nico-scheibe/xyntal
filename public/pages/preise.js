@@ -2,9 +2,10 @@
 // dieselbe Quelle wie Profil → Tarif und der Xyntal-Assistent. Ohne Konto und ohne Supabase.
 // Darstellung: ein Funktionsvergleich (#tarife) als echte Tabelle – Einzelpersonen (Free bis Ultra)
 // oder Firmen (Business, Enterprise, Enterprise+), umschaltbar; darunter KI-Guthaben.
-// Preise und Grenzen kommen aus dieser einen Antwort. Was der Katalog nur als Leistungstext kennt
-// (Ordner, Verlauf, Claude-Modelle …), steht unten in FEATS – jeder Wert belegt durch die
-// Leistungstexte von PLANS im App-Server (server/src/billing/routes.ts).
+// Preise und Grenzen kommen aus dieser einen Antwort – auch die KI-Zeilen (limits.aiModels, screenAiPerMonth,
+// hourlyAgents, profileAiStarterRuns). Was der Katalog nur als Leistungstext kennt (Ordner, Verlauf …), steht
+// unten in FEATS – jeder Wert belegt durch die Leistungstexte von PLANS im App-Server (server/src/billing/routes.ts).
+// Die KI-Werte in FEATS (model, screen) gelten nur noch, wenn ein älterer Server die Felder nicht schickt.
 (() => {
   const X = window.XyTarife;
   if (!X) return;
@@ -47,9 +48,9 @@
   const aiCell = (callCents) => limit((l, p) => {
     if (!l.ai) {
       if (!K.isFree(p)) return no();
-      // Free: kein Kontingent, aber Starthilfe – wie in der FAQ „Was heißt KI-Anfragen inklusive?“
-      const n = count((FEATS[p.id] || {}).screen || 0);
-      return esc(T(`Starthilfe: Profil 1×, Bildschirm ${n}× im Monat`, `Starter help: profile once, screen ${n}× a month`));
+      // Free: kein Kontingent, aber Starthilfe – wie in der FAQ „Was heißt KI-Anfragen inklusive?“ und auf der Free-Karte
+      const screen = "screenAiPerMonth" in l ? l.screenAiPerMonth : (FEATS[p.id] || {}).screen ?? 3;
+      return esc(T("Starthilfe: ", "Starter help: ") + X.starter({ ...l, screenAiPerMonth: screen }));
     }
     if (p.aiIncludedCents > 0 && callCents > 0) {
       const n = count(requests(p.aiIncludedCents, callCents));
@@ -57,10 +58,30 @@
     }
     return yes();
   });
+  // KI-Modelle: aus limits.aiModels (Anzeigenamen wie „Claude Haiku 5.5“; leer = keine KI), sonst FEATS.model.
+  // Steht „Claude“ schon in der Zeilenbezeichnung, fällt es in den Zellen weg.
+  const hasModels = (p) => !!(p.limits && Array.isArray(p.limits.aiModels));
+  const allClaude = (plans) => plans.filter(hasModels).every((p) => p.limits.aiModels.every((m) => /^Claude\b/.test(String(m))));
+  const modelsCell = (claude) => (p) => {
+    if (!hasModels(p)) return feat("model")(p);
+    const names = p.limits.aiModels.map((m) => String(m)).filter(Boolean);
+    if (!names.length) return no();
+    return esc(names.map((m) => (claude ? m.replace(/^Claude\s+/, "") : m)).join(" + "));
+  };
+  // Bildschirm-KI pro Monat: limits.screenAiPerMonth (null = unbegrenzt), sonst FEATS.screen
+  const screenCell = (p) => {
+    if (!(p.limits && "screenAiPerMonth" in p.limits)) return feat("screen", (n) => esc(T(`${count(n)}× im Monat`, `${count(n)}× a month`)))(p);
+    const n = p.limits.screenAiPerMonth;
+    if (n === null) return esc(UNLIMITED());
+    return Number(n) > 0 ? esc(T(`${count(Number(n))}× im Monat`, `${count(Number(n))}× a month`)) : no();
+  };
+  // Eigene Agenten: Anzahl aus limits.agents; ohne stündliche Läufe (limits.hourlyAgents === false) der Hinweis „täglich“
+  const agentsCell = limit((l) => (l.agents === 0 ? no() : esc(lim(l.agents) + (l.hourlyAgents === false ? T(" · höchstens täglich", " · at most daily") : ""))));
   const support = (v) => ({ Normal: T("Standard", "Standard"), High: T("Bevorzugt", "Priority"), Urgent: T("Höchste Priorität", "Highest priority") }[v] || v);
 
   // Zeilengruppen: [Überschrift, [[Bezeichnung, Zelle(p)], …]]
-  function selfGroups(callCents) {
+  function selfGroups(callCents, plans = []) {
+    const claude = allClaude(plans);
     return [
       [T("Basis", "Basics"), [
         [T("Arbeitsbereiche", "Workspaces"), limit((l) => esc(lim(l.workspaces)))],
@@ -70,10 +91,10 @@
         [T("Ordner", "Folders"), feat("folders", (v) => esc(num(v)))],
       ]],
       [T("Xyntal KI", "Xyntal AI"), [
-        [T("Claude-Modelle", "Claude models"), feat("model")],
+        [claude ? T("Claude-Modelle", "Claude models") : T("KI-Modelle", "AI models"), modelsCell(claude)],
         [T("KI inklusive im Monat", "AI included per month"), aiCell(callCents)],
-        [T("Eigene KI-Agenten", "Custom AI agents"), limit((l) => (l.agents === 0 ? no() : esc(lim(l.agents))))],
-        [T("KI erklärt geteilten Bildschirm", "AI explains a shared screen"), feat("screen", (n) => esc(T(`${count(n)}× im Monat`, `${count(n)}× a month`)))],
+        [T("Eigene KI-Agenten", "Custom AI agents"), agentsCell],
+        [T("KI erklärt geteilten Bildschirm", "AI explains a shared screen"), screenCell],
       ]],
       [T("Automationen", "Automations"), [
         [T("Aktive Automationen", "Active automations"), limit((l) => esc(count(l.activeAutomations)))],
@@ -166,7 +187,7 @@
   function tableHtml(opts) {
     const { kind, plans: list, cycle, callCents, ctaOf } = opts;
     const hot = kind === "self" ? hotSelf(list) : hotCo(list);
-    const groups = kind === "self" ? selfGroups(callCents) : coGroups(callCents);
+    const groups = kind === "self" ? selfGroups(callCents, list) : coGroups(callCents);
     const n = list.length;
     // data-plan: Tariffarbe aus preise.css · is-tint: Kopfkarte vollflächig in der Tariffarbe
     // (bekannte bezahlte Tarife; Free und unbekannte Ids bleiben dunkel)

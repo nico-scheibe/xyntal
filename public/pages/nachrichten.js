@@ -540,7 +540,7 @@
     try {
       await Promise.all([loadMessages(), loadMembers(id), loadChatTags()]);
       const c = conv(id);
-      if (c && !isGroup(c)) loadInsight(c.partnerId);
+      if (c && !isGroup(c)) insightTeaser(c.partnerId);
       if (c && isGroup(c)) loadAccess(id);
       markRead();
     } catch (err) {
@@ -577,20 +577,39 @@
     catch { S.chatTags = []; }
     renderInfo();
   }
+  // Einblick zur Zusammenarbeit (nur 1:1). GET /matches/people/:id kann eine KI-Erklärung schreiben und
+  // damit KI-Budget verbrauchen – deshalb lädt er erst, wenn man ihn aufklappt, nie beim Öffnen eines Gesprächs.
+  // Einmal geladen, bleibt er für diesen Besuch im Speicher (S.insight) und erscheint dann gleich.
+  function insightTeaser(partnerId) {
+    const box = threadEl.querySelector("[data-insight]");
+    if (!partnerId || !box) return;
+    if (S.insight.has(partnerId)) { loadInsight(partnerId); return; }
+    box.innerHTML = `<button type="button" class="xc-insight-open" data-insight-open aria-expanded="false" data-no-i18n>${esc(X.T("Einblick zur Zusammenarbeit anzeigen", "Show collaboration insight"))}</button>`;
+    box.hidden = false;
+  }
   async function loadInsight(partnerId) {
     if (!partnerId) return;
+    const box = threadEl.querySelector("[data-insight]");
     if (!S.insight.has(partnerId)) {
+      if (box) { box.innerHTML = `<p class="xc-insight-wait" role="status" data-no-i18n>${esc(X.T("Einblick wird geladen …", "Loading insight …"))}</p>`; box.hidden = false; }
       S.insight.set(partnerId, X.api("GET", `/matches/people/${encodeURIComponent(partnerId)}`).then((r) => r.match).catch(() => null));
     }
     const m = await S.insight.get(partnerId);
     const c = conv(S.active);
-    if (!m || !c || c.partnerId !== partnerId) return;
-    const box = threadEl.querySelector("[data-insight]");
+    if (!c || c.partnerId !== partnerId) return;
+    const now = threadEl.querySelector("[data-insight]");
+    if (!now) return;
+    if (!m) { now.innerHTML = `<p class="xc-insight-wait" role="status" data-no-i18n>${esc(X.T("Für dieses Gespräch gibt es gerade keinen Einblick.", "No insight for this conversation right now."))}</p>`; now.hidden = false; return; }
     const p = userNow(partnerId);
-    box.innerHTML = `${X.scoreRing(m.overall)}<div><b>${esc(t("Einblick zur Zusammenarbeit"))}</b><p data-no-i18n>${esc((m.explanation && m.explanation.summary || "").split("\n")[0])}</p></div>
+    now.innerHTML = `${X.scoreRing(m.overall)}<div><b>${esc(t("Einblick zur Zusammenarbeit"))}</b>${X.explanationLabel(m.explanation)}<p data-no-i18n>${esc((m.explanation && m.explanation.summary || "").split("\n")[0])}</p></div>
       <a class="xc-link" href="${p && p.websiteCard && HANDLE.test(p.websiteCard.handle || "") ? `/${esc(p.websiteCard.handle)}` : `/fuer-dich?person=${encodeURIComponent(partnerId)}`}">${esc(t("Profil ansehen"))} →</a>`;
-    box.hidden = false;
+    now.hidden = false;
   }
+  threadEl.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-insight-open]")) return;
+    const c = conv(S.active);
+    if (c && !isGroup(c)) loadInsight(c.partnerId);
+  });
 
   async function loadMessages({ older = false } = {}) {
     const id = S.active;
@@ -2326,7 +2345,7 @@
     S.insight.clear();
     renderThreadShell(); renderMessages({ stick: true }); renderInfo();
     const c = conv(S.active);
-    if (c && !isGroup(c)) loadInsight(c.partnerId);
+    if (c && !isGroup(c)) insightTeaser(c.partnerId);
   });
   setTimeout(() => boot().catch((err) => { notice.innerHTML = `<div class="notice">${esc(fail(err))}</div>`; }), 300);
 })();

@@ -17,6 +17,7 @@ Object.assign(window.XYNTAL_EN, {
   "Personen als Xyntal-Karte mit Passung, dazu Projekte, Arbeitsbereiche und Communities.": "People as Xyntal cards with their fit, plus projects, workspaces and communities.",
   "KI-Center": "AI center",
   "Lass dir den Tag planen, Risiken finden oder ein Team-Update schreiben – oder schalte KI-Agenten ein.": "Have it plan your day, find risks or write a team update – or switch on AI agents.",
+  "Lass dir den Tag planen, Risiken finden oder ein Team-Update schreiben – oder schalte KI-Agenten ein. Die Antworten sind Beispiele, keine echte KI.": "Have it plan your day, find risks or write a team update – or switch on AI agents. The answers are samples, not real AI.",
   "Kalender und Fokus": "Calendar and focus",
   "Fokusblöcke anlegen und einen 50-Minuten-Timer starten.": "Add focus blocks and start a 50-minute timer.",
   "Automationen": "Automations",

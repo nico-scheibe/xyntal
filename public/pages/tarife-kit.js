@@ -327,7 +327,19 @@ window.XyTarife = (() => {
 
   // Leistungen einer Karte: KI-Zeile, Basiszeile („Alles aus …“, am Text erkannt) und der Rest.
   const BASE_RE = /^(?:Alles aus|Everything in)\s+(.+)$/;
-  const PROFILE_ONCE = () => T("Profil einmal per KI ausfüllen", "AI fills in your profile once");
+  // Starthilfe ohne KI-Tarif (Free): „Profil 1× per KI ausfüllen, Bildschirm-KI 3× im Monat“. Die Zahlen kommen aus
+  // limits (GET /billing/plans: profileAiStarterRuns, screenAiPerMonth) bzw. den Grenzen des Kontos (GET /billing:
+  // entitlements); fehlen sie (älterer Server, Katalog ohne limits), gelten die Werte des App-Servers für Free.
+  function starter(l) {
+    const lim = l || {};
+    const prof = Number(lim.profileAiStarterRuns) > 0 ? Number(lim.profileAiStarterRuns) : 1;
+    const screen = typeof lim.screenAiPerMonth === "number" ? lim.screenAiPerMonth : lim.screenAiPerMonth === null ? null : 3;
+    const a = prof === 1 ? T("Profil 1× per KI ausfüllen", "AI fills in your profile once") : T(`Profil ${count(prof)}× per KI ausfüllen`, `AI fills in your profile ${count(prof)}×`);
+    const b = screen === null ? T("Bildschirm-KI unbegrenzt", "unlimited screen AI") : screen > 0 ? T(`Bildschirm-KI ${count(screen)}× im Monat`, `screen AI ${count(screen)}× a month`) : "";
+    return b ? `${a}, ${b}` : a;
+  }
+  // Leistungstexte des Katalogs, die die Starthilfe-Zeile schon sagt (Free-Karte)
+  const STARTER_LINE = /^(?:Profil einmal per KI ausfüllen|AI fills in your profile once|Geteilten Bildschirm .+ von der KI erklären lassen|Ask AI about a shared screen .+)$/;
   function featureParts(p, callCents) {
     const all = Array.isArray(p.features) ? p.features.map(String) : [];
     let ai = null;
@@ -340,12 +352,12 @@ window.XyTarife = (() => {
       };
     } else if (isFree(p)) {
       // Nur Free sagt „keine KI“; fehlt die Angabe bei einem bezahlten Tarif, entfällt die Zeile.
-      ai = { text: T("Keine KI inklusive", "No AI included"), sub: PROFILE_ONCE() };
+      ai = { text: T("Keine KI inklusive", "No AI included"), sub: starter(p.limits), starter: true };
     }
     let baseFrom = "";
     const rest = all.filter((f) => {
       if (p.aiBudgetLine && f === p.aiBudgetLine) return false;
-      if (ai && !(cents(p.aiIncludedCents) > 0) && f === ai.sub) return false;
+      if (ai && ai.starter && STARTER_LINE.test(f)) return false;
       const m = !baseFrom && f.match(BASE_RE);
       if (m) { baseFrom = m[1]; return false; }
       return true;
@@ -487,5 +499,5 @@ window.XyTarife = (() => {
 
   const tiers = { company, isFree, twoCycles, intervalOf, openIds, reopen, planPrice, priceSay, saving, featureParts, hotOf, cta, card, rows, cycleSwitch, cycleFromClick, paintCards, moreFromClick };
 
-  return { en, T, loc, esc, api, calm, clamp, euro, count, bytes, requests, odometer, tween, seg, watch, toast, copy, faq, table, tiers };
+  return { en, T, loc, esc, api, calm, clamp, euro, count, bytes, requests, starter, odometer, tween, seg, watch, toast, copy, faq, table, tiers };
 })();
