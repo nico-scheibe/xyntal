@@ -76,10 +76,8 @@
     const { rows, names } = shown;
     list.innerHTML = rows.length ? rows.map(n => {
       const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
-        : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}`
-        : n.kind === 'approved' ? 'mitglieder' : 'nachrichten';
+        : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}` : 'nachrichten';
       const text = n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b data-no-i18n>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
-        : n.kind === 'approved' ? 'Du bist freigeschaltet – dein Profil ist jetzt für Mitglieder sichtbar.'
         : 'Jemand hat deinen Beitrag kommentiert.';
       return `<a class="notification-item${n.read_at ? '' : ' unread'}" href="${esc(href)}" data-notification="${esc(n.id)}"><span>${text}</span><small>${esc(timeAgo(n.created_at))}${n.read_at ? '' : ' · ungelesen'}</small></a>`;
     }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.</p>';
@@ -91,8 +89,10 @@
     if (busy || !active) return;
     busy = true;
     try {
+      // Ältere Hinweise der Art 'approved' („freigeschaltet“) gibt es noch in der Tabelle; seit
+      // 20261208120000_ohne_freischaltung.sql entstehen keine mehr, angezeigt und gezählt werden sie nicht.
       const result = await db.from('notifications').select('id, kind, sender_id, post_id, created_at, read_at')
-        .order('created_at', { ascending: false }).limit(30);
+        .neq('kind', 'approved').order('created_at', { ascending: false }).limit(30);
       // Sicheres Vorab-Deployment: ohne Migration bleibt die Glocke unsichtbar.
       if (result.error && ['PGRST205', '42P01'].includes(result.error.code)) { root.hidden = true; return; }
       const rows = unwrap(result);
@@ -106,7 +106,7 @@
           for (const p of people) names[p.id] = (p.name || '').trim();
         } catch { /* generic text below */ }
       }
-      const { count, error } = await db.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+      const { count, error } = await db.from('notifications').select('id', { count: 'exact', head: true }).neq('kind', 'approved').is('read_at', null);
       if (error) throw error;
       root.hidden = false;
       badge.hidden = !count;

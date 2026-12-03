@@ -429,25 +429,70 @@ function avatar(name, cls = "", path = "", item = "") {
   return `<div class="avatar ${avatarTone(name)} ${esc(cls)}${symbol ? " avatar-symbol" : ""}" ${safePath ? `data-avatar-path="${esc(safePath)}"` : ""} aria-hidden="true">${symbol ? symbol.svg : `<span>${esc(initials(name))}</span>`}</div>`;
 }
 
-// Wer schaut gerade? { me, isMember (freigeschaltet), canAct (Konto, nicht abgelehnt), isAdmin }
+// Was dem eigenen Konto zum vollen Zugang fehlt (my_profile_review(), supabase/migrations/20261208120000_ohne_freischaltung.sql):
+// null = nichts, "email", "banned", "birthdate" (fehlt), "underage" (unter 16), "unknown" (Abfrage gescheitert oder
+// Funktion fehlt). Einmal je Seitenaufruf; nach dem Eintragen des Geburtsdatums lädt die Seite neu.
+let accessCheck = null;
+function myAccessProblem() {
+  if (!sb) return Promise.resolve("unknown");
+  if (!accessCheck) {
+    accessCheck = sb.rpc("my_profile_review").then((res) => {
+      if (res.error) return "unknown";
+      const r = Array.isArray(res.data) ? res.data[0] : res.data;
+      return r ? r.problem || null : "unknown";
+    }, () => "unknown");
+  }
+  return accessCheck;
+}
+
+// Wer schaut gerade? { me, isMember (aktives Mitglied), canAct (Konto, nicht abgelehnt), isAdmin, problem }
+// Aktives Mitglied: nicht abgelehnt, nicht gesperrt, bestätigt und ab 16 – dieselbe Regel wie is_active_member()
+// in der Datenbank. Der Profilstatus 'pending' sperrt nichts mehr. problem: siehe myAccessProblem(), dazu "rejected".
 // canAct reicht für Projekte anlegen und Nachrichten schreiben (siehe supabase/018_open_projects_messages.sql)
 async function viewer() {
   const me = await currentMember();
-  return { me, isMember: !!me && me.status === "approved", canAct: !!me && me.status !== "rejected", isAdmin: !!me && me.is_admin };
+  if (!me) return { me, isMember: false, canAct: false, isAdmin: false, problem: null };
+  const banned = me.banned === true && (!me.banned_until || new Date(me.banned_until) > new Date());
+  let problem = me.status === "rejected" ? "rejected" : banned ? "banned" : await myAccessProblem();
+  // Ohne Antwort der Datenbank: nicht abgelehnt und nicht gesperrt reicht für die Oberfläche (der Server prüft selbst)
+  if (problem === "unknown") problem = null;
+  const isMember = !problem;
+  return { me, isMember, canAct: me.status !== "rejected", isAdmin: !!me.is_admin, problem };
 }
 
-// Hinweisbox für Gäste und nicht freigeschaltete Mitglieder
-// open: true = die Funktion braucht nur ein Konto, keine Freischaltung
+// Hinweisbox für Gäste und Konten, denen noch etwas fehlt
+// open: true = die Funktion braucht nur ein Konto, kein aktives Mitglied
+// Fehlt nur das Geburtsdatum, steht der Hinweis schon oben auf der Seite (birthdateBanner) – hier dann nichts.
 function accessNotice(v, what, { open = false } = {}) {
   if (v.isMember || (open && v.canAct)) return "";
-  if (v.me && v.me.status === "rejected") {
-    return `<div class="notice">Dein Profil wurde nicht freigeschaltet. Bei Fragen melde dich gern per E-Mail.</div>`;
-  }
   if (v.me) {
-    return `<div class="notice">Dein Profil wartet noch auf Freigabe. Danach kannst du ${what} und siehst alle Inhalte.</div>`;
+    const problem = v.problem || (v.me.status === "rejected" ? "rejected" : "other");
+    if (problem === "birthdate") return "";
+    if (problem === "rejected") return `<div class="notice">Dein Konto kann die Community gerade nicht nutzen. Bei Fragen schreib uns gern eine E-Mail.</div>`;
+    if (problem === "banned") return `<div class="notice">Dein Konto ist gesperrt. Solange die Sperre läuft, kannst du hier nichts schreiben. Bei Fragen schreib uns gern eine E-Mail.</div>`;
+    if (problem === "underage") return `<div class="notice">Xyntal ist ab 16 Jahren. Sobald du 16 bist, kannst du hier ${what}.</div>`;
+    if (problem === "email") return `<div class="notice">Bestätige noch deine E-Mail-Adresse über den Link in unserer Mail. Danach kannst du ${what}.</div>`;
+    return `<div class="notice">Deinem Konto fehlt noch etwas. <a class="text-link" href="profil">In deinem Profil</a> siehst du, was.</div>`;
   }
   return `<div class="notice">Du siehst hier, was Mitglieder öffentlich geteilt haben. <a class="text-link" href="login#registrieren">Lege ein Konto an</a> oder <a class="text-link" href="login">logg dich ein</a>, um ${what}${open ? " zu können" : " und alles zu sehen"}.</div>`;
 }
+
+// Geburtsdatum fehlt (z. B. neues Konto über Google oder Apple): auf jeder Seite oben ein Hinweis mit dem Weg
+// dorthin. Ohne Datum ist das Konto nicht aktiv; mit Datum ab 16 sofort voll nutzbar. Nicht auf /profil (dort steht
+// das Formular selbst) und nicht auf /login.
+(async () => {
+  if (!sb || /^(profil|login|passwort-neu|admin)$/.test(pageName())) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session || (await myAccessProblem()) !== "birthdate") return;
+  const main = document.querySelector("main");
+  if (!main || document.querySelector("[data-birthdate-banner]")) return;
+  const box = document.createElement("div");
+  box.className = "wrap narrow";
+  box.dataset.birthdateBanner = "";
+  box.innerHTML = `<div class="notice" role="status"><strong>Noch ein Schritt:</strong> Trag dein Geburtsdatum ein, dann kannst du Xyntal voll nutzen. <a class="text-link" href="profil#birthdate-form">Jetzt eintragen</a></div>`;
+  const head = main.querySelector(":scope > .page-head");
+  if (head) head.after(box); else main.prepend(box);
+})();
 
 // Navigation: Link zu Nachrichten mit Zähler ungelesener Nachrichten
 (async () => {

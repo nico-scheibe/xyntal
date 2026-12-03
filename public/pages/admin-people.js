@@ -4,7 +4,7 @@
 //   • Website-Konten (Supabase, admin.js → lastData.members)
 //   • Beta-Bewerbungen (Supabase, admin.js → lastData.beta)
 // Ein Klick auf eine Zeile öffnet rechts die Person mit großen, klar benannten Knöpfen
-// (Freischalten, Beta freischalten, Verifizieren, Sperren …). Jede Aktion wirkt auf alle
+// (Beta freischalten, Verifizieren, Ablehnen, Sperren …). Jede Aktion wirkt auf alle
 // Konten der Person, für die man Rechte hat; die Rechte prüfen Server und Supabase.
 (() => {
   const SITE = window.XyntalAdminSite;
@@ -103,7 +103,9 @@
       // Nur ein unbestätigtes Website-Konto, sonst nichts: meist Tests oder Skripte. Zählt nirgends mit und steht
       //   nur unter „Unbestätigt“; die Datenbank löscht es nach 24 Stunden (purge_unconfirmed_accounts).
       ghost: unconfirmed && !a && !b,
-      pending: !!m && m.status === "pending" && !unconfirmed,
+      // Bestätigt, Profil noch 'pending': Geburtsdatum fehlt oder unter 16 (eine Freischaltung gibt es nicht mehr;
+      //   supabase/migrations/20261208120000_ohne_freischaltung.sql). Nur Anzeige, keine Aufgabe.
+      inactive: !!m && m.status === "pending" && !unconfirmed,
       rejected: !!m && m.status === "rejected",
       betaOn: !!(m && m.is_beta_tester) || (!!b && b.status === "angenommen"),
       betaWaiting: !!b && (b.status === "neu" || b.status === "in_pruefung"),
@@ -118,7 +120,7 @@
 
   const FILTERS = [
     ["all", "Alle", (r) => !r.v.ghost],
-    ["todo", "Warten auf dich", (r) => r.v.pending || r.v.betaWaiting],
+    ["todo", "Warten auf dich", (r) => r.v.betaWaiting],
     ["beta", "Beta-Tester", (r) => r.v.betaOn],
     ["applied", "Beta-Bewerbungen", (r) => !!r.beta],
     ["banned", "Gesperrt", (r) => r.v.banned],
@@ -140,7 +142,7 @@
     const list = P.rows.filter((r) => f(r) && matches(r, q));
     if (P.sort === "name") list.sort((x, y) => x.v.name.localeCompare(y.v.name, "de"));
     else if (P.sort === "old") list.sort((x, y) => time(x.v.created) - time(y.v.created));
-    else list.sort((x, y) => (y.v.pending || y.v.betaWaiting) - (x.v.pending || x.v.betaWaiting) || time(y.v.created) - time(x.v.created));
+    else list.sort((x, y) => y.v.betaWaiting - x.v.betaWaiting || time(y.v.created) - time(x.v.created));
     return list;
   }
   const rowByKey = (key) => P.rows.find((r) => r.key === key);
@@ -185,7 +187,6 @@
     const refs = d.invites && Array.isArray(d.invites.referrals) ? d.invites.referrals : [];
     const unmailed = P.siteAdmin && Array.isArray(d.beta) ? autoUnmailed(d.beta).length : 0;
     return [
-      [P.rows.filter((r) => r.v.pending).length, "Personen warten auf Freischaltung", "Neue Website-Konten prüfen und freischalten.", { filter: "todo" }],
       [P.rows.filter((r) => r.v.betaWaiting).length, "Beta-Bewerbungen warten", "Lesen und mit einem Klick freischalten oder ablehnen.", { filter: "todo" }],
       [unmailed, "Status-Mails noch nicht verschickt", "Automatisch angenommene Beta-Tester wissen noch nichts davon.", { mail: true }],
       [can("tickets.handle") ? s.openTickets || 0 : 0, "Support-Tickets offen", "Fragen von Nutzern beantworten.", { tab: "support" }],
@@ -197,7 +198,7 @@
     const set = (id, n) => { const el = document.getElementById(id); if (el) { el.textContent = n ? String(n) : ""; el.hidden = !n; } };
     const t = todos();
     set("c-start", t.reduce((n, x) => n + x[0], 0));
-    set("c-people", P.rows.filter((r) => r.v.pending || r.v.betaWaiting).length);
+    set("c-people", P.rows.filter((r) => r.v.betaWaiting).length);
     const s = P.stats || {};
   }
 
@@ -262,7 +263,7 @@
   function statusPills(r) {
     const v = r.v, out = [];
     if (v.unconfirmed) out.push(pill("E-Mail nicht bestätigt"));
-    if (v.pending) out.push(pill("Wartet auf Freischaltung", "warn"));
+    if (v.inactive) out.push(pill("Geburtsdatum fehlt oder unter 16"));
     if (v.rejected) out.push(pill("Abgelehnt", "danger"));
     if (v.banned) out.push(pill(v.bannedUntil ? `Gesperrt bis ${day(v.bannedUntil)}` : "Gesperrt", "danger"));
     if (v.muted) out.push(pill(v.mutedUntil ? `Stumm bis ${day(v.mutedUntil)}` : "Stumm", "warn"));
@@ -281,7 +282,6 @@
     return [r.app ? pill("App") : "", r.site ? pill("Website") : ""].filter(Boolean).join(" ") || `<span class="xp-none">kein Konto</span>`;
   }
   function quickAction(r) {
-    if (r.v.pending && P.siteAdmin) return ["approve", "Freischalten"];
     if (r.v.betaWaiting && P.siteAdmin) return ["beta-on", "Beta freischalten"];
     return ["open", "Öffnen"];
   }
@@ -289,7 +289,7 @@
   function renderList() {
     if (!peoplePanel.querySelector("[data-xp-list]")) {
       peoplePanel.innerHTML = `
-        <div class="xp-head"><div><h1>Nutzer</h1><p class="hint">Alle Menschen an einem Ort – App-Konten, Website-Konten und Beta-Bewerbungen. Klick auf eine Person, um sie freizuschalten, für die Beta freizugeben, zu verifizieren oder zu sperren.</p></div>
+        <div class="xp-head"><div><h1>Nutzer</h1><p class="hint">Alle Menschen an einem Ort – App-Konten, Website-Konten und Beta-Bewerbungen. Klick auf eine Person, um sie für die Beta freizugeben, zu verifizieren, abzulehnen oder zu sperren.</p></div>
           <div class="row-actions"><button type="button" data-xp-refresh>Aktualisieren</button><button type="button" data-xp-csv>Liste als CSV</button></div></div>
         <div class="xp-toolbar">
           <label class="xp-search"><span class="sr-only">Suchen</span><input type="search" data-xp-search placeholder="Suchen: Name, E-Mail oder @handle" autocomplete="off"></label>
@@ -338,10 +338,8 @@
     const bar = $("[data-xp-bulk]", peoplePanel); if (!bar) return;
     const picked = P.rows.filter((r) => P.sel.has(r.key));
     bar.hidden = !picked.length;
-    const canApprove = P.siteAdmin && picked.some((r) => r.v.pending);
     const canBeta = P.siteAdmin && picked.some((r) => !r.v.betaOn && (r.beta || r.site));
     bar.innerHTML = picked.length ? `<span><b>${picked.length}</b> ausgewählt</span>
-      ${canApprove ? `<button type="button" class="xp-primary" data-xp-bulk="approve">Freischalten</button>` : ""}
       ${canBeta ? `<button type="button" class="xp-primary" data-xp-bulk="beta-on">Beta freischalten</button>` : ""}
       <button type="button" data-xp-bulk="mail">E-Mail an Auswahl</button>
       <button type="button" data-xp-bulk="csv">Auswahl als CSV</button>
@@ -369,8 +367,9 @@
     const v = r.v, a = r.app, m = r.site, b = r.beta, out = [];
     const me = PLAT && PLAT.me && a && PLAT.me() && PLAT.me().id === a.id;
     const add = (act, label, hint, tone = "") => out.push(`<button type="button" class="xp-action ${tone}" data-xp-act="${act}"><b>${esc(label)}</b><small>${esc(hint)}</small></button>`);
-    if (P.siteAdmin && m && v.pending) { add("approve", "Freischalten", "Darf die Website ab sofort voll nutzen.", "is-primary"); add("reject", "Ablehnen", "Konto bleibt, wird aber nicht freigeschaltet."); }
-    if (P.siteAdmin && m && v.rejected) add("approve", "Doch freischalten", "Die Ablehnung zurücknehmen.");
+    // Konten sind ohne Freischaltung aktiv. Ablehnen sperrt ein Konto dauerhaft aus der Community, bis ein Admin es zurücknimmt.
+    if (P.siteAdmin && m && !v.rejected && !v.protected) add("reject", "Ablehnen", "Konto bleibt, kann die Community aber nicht mehr nutzen.");
+    if (P.siteAdmin && m && v.rejected) add("approve", "Ablehnung zurücknehmen", "Das Konto kann Xyntal wieder voll nutzen.");
     if (P.siteAdmin && (b || m)) {
       if (!v.betaOn) add("beta-on", "Beta freischalten", b ? "Nimmt die Bewerbung an, schickt eine Mail und schaltet die Downloads frei." : "Gibt Zugang zur Beta und den Desktop-Downloads.", v.betaWaiting ? "is-primary" : "");
       else add("beta-off", "Beta entziehen", "Kein Zugang mehr zur Beta, ohne Mail.");
@@ -600,9 +599,10 @@
         } catch (err) { if (/duplicate|unique/i.test(err.message)) throw Error(`xyntal.com/${value} ist schon vergeben.`); throw err; }
         return value ? `Wunsch-Link xyntal.com/${value} gespeichert.` : "Wunsch-Link freigegeben.";
       }
-      case "approve": await rpc("admin_set_status", { p_id: m.id, p_status: "approved" }); return `${v.name} ist freigeschaltet.`;
+      // Zurück auf pending: Die Automatik setzt das Profil gleich wieder auf approved, wenn nichts fehlt.
+      case "approve": await rpc("admin_set_status", { p_id: m.id, p_status: "pending" }); return `${v.name}: Ablehnung zurückgenommen.`;
       case "reject": {
-        if (!(await ask({ title: `${v.name} ablehnen?`, text: "Das Konto bleibt bestehen, wird aber nicht freigeschaltet. Du kannst das später ändern.", confirm: "Ablehnen", danger: true }))) return null;
+        if (!(await ask({ title: `${v.name} ablehnen?`, text: "Das Konto bleibt bestehen, kann die Community aber nicht mehr nutzen. Du kannst das später zurücknehmen.", confirm: "Ablehnen", danger: true }))) return null;
         await rpc("admin_set_status", { p_id: m.id, p_status: "rejected" }); return `${v.name} ist abgelehnt.`;
       }
       case "beta-on":
@@ -841,17 +841,16 @@
       return listMsg(`Mail an ${plural(mails.length, "Person", "Personen")} vorbereitet (in BCC, niemand sieht die anderen Adressen).`);
     }
     if (kind === "csv") return csv(picked, "xyntal-nutzer-auswahl.csv");
-    const todo = kind === "approve" ? picked.filter((r) => r.v.pending) : picked.filter((r) => !r.v.betaOn && (r.beta || r.site));
+    if (kind !== "beta-on") return;
+    const todo = picked.filter((r) => !r.v.betaOn && (r.beta || r.site));
     if (!todo.length) return;
-    const label = kind === "approve" ? "freischalten" : "für die Beta freischalten";
-    if (!(await ask({ title: `${plural(todo.length, "Person", "Personen")} ${label}?`, text: kind === "beta-on" ? "Wer sich beworben hat, bekommt dazu eine Status-Mail." : "Alle Ausgewählten dürfen die Website danach voll nutzen.", confirm: "Ja, los" }))) return;
+    if (!(await ask({ title: `${plural(todo.length, "Person", "Personen")} für die Beta freischalten?`, text: "Wer sich beworben hat, bekommt dazu eine Status-Mail.", confirm: "Ja, los" }))) return;
     button.disabled = true;
     let ok = 0; const failed = [];
     for (const r of todo) {
       listMsg(`Wird erledigt … ${ok + failed.length + 1} von ${todo.length}`);
       try {
-        if (kind === "approve") await rpc("admin_set_status", { p_id: r.site.id, p_status: "approved" });
-        else if (r.beta) await setBetaStatus(r.beta.id, "angenommen");
+        if (r.beta) await setBetaStatus(r.beta.id, "angenommen");
         else await rpc("admin_set_beta_tester", { p_id: r.site.id, p_is_beta_tester: true });
         ok++;
       } catch (err) { failed.push(`${r.v.name}: ${failText(err)}`); }
@@ -862,7 +861,7 @@
   }
   function csv(rows, file) {
     downloadCsv(file, ["Name", "E-Mail", "Handle", "Status", "Beta", "App-Konto", "Website-Konto", "Dabei seit"],
-      rows.map((r) => [r.v.name, r.v.email, r.v.handle ? `@${r.v.handle}` : "", [r.v.unconfirmed && "unbestätigt", r.v.pending && "wartet", r.v.rejected && "abgelehnt", r.v.banned && "gesperrt", r.v.muted && "stumm", r.v.verified && "verifiziert", r.v.team].filter(Boolean).join(", ") || "aktiv",
+      rows.map((r) => [r.v.name, r.v.email, r.v.handle ? `@${r.v.handle}` : "", [r.v.unconfirmed && "unbestätigt", r.v.inactive && "Geburtsdatum fehlt oder unter 16", r.v.rejected && "abgelehnt", r.v.banned && "gesperrt", r.v.muted && "stumm", r.v.verified && "verifiziert", r.v.team].filter(Boolean).join(", ") || "aktiv",
         r.v.betaOn ? "freigeschaltet" : r.beta ? `Bewerbung: ${BETA_STATUS[r.beta.status] || r.beta.status}` : "", r.app ? "ja" : "nein", r.site ? "ja" : "nein", day(r.v.created)]));
   }
 
@@ -882,7 +881,7 @@
 
   // Unbestätigte Konten älter als 24 Stunden sofort löschen (dieselbe Regel wie der nächtliche Lauf)
   async function purgeUnconfirmed(button) {
-    const ok = await ask({ title: "Unbestätigte Konten löschen?", text: "Gelöscht werden nur Konten, die ihre E-Mail-Adresse seit über 24 Stunden nicht bestätigt und sich nie angemeldet haben. Freigeschaltete, abgelehnte und Admin-Konten bleiben.", confirm: "Löschen", danger: true });
+    const ok = await ask({ title: "Unbestätigte Konten löschen?", text: "Gelöscht werden nur Konten, die ihre E-Mail-Adresse seit über 24 Stunden nicht bestätigt und sich nie angemeldet haben. Abgelehnte und Admin-Konten sowie Anmeldungen über Google oder Apple bleiben.", confirm: "Löschen", danger: true });
     if (!ok) return;
     button.disabled = true;
     try {

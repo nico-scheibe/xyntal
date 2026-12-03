@@ -494,7 +494,7 @@ function setupAvatarEditor(member, onChange) {
     finally { busy = false; renderPreview(); }
   });
   // Symbol wählen (profiles.avatar_item): schreibt nur diese Spalte, ein Foto bleibt unberührt.
-  // Freischaltung zeigt die Oberfläche aus den Profilfeldern; der Server prüft beim Speichern (Trigger).
+  // Welche Stufe erreicht ist, zeigt die Oberfläche aus den Profilfeldern; der Server prüft beim Speichern (Trigger).
   const itemBox = form.querySelector('[data-avatar-items]');
   const itemStatus = form.querySelector('[data-avatar-item-status]');
   const itemClear = form.querySelector('[data-avatar-item-clear]');
@@ -516,14 +516,15 @@ function setupAvatarEditor(member, onChange) {
   }
   const itemFilled = (v, field) => itemLen(v) >= itemMin[field];
   function itemTier(m) {
-    if (m.status !== 'approved') return 0;
+    // Wie avatar_item_unlocked_by() (supabase/migrations/20261208120000_ohne_freischaltung.sql): nur abgelehnte Konten nicht
+    if (m.status === 'rejected') return 0;
     const complete = itemFilled(m.headline, 'headline') && itemFilled(m.about, 'about')
       && (itemFilled(m.offer, 'offer') || itemFilled(m.seek, 'seek'))
       && (itemFilled(m.linkedin, 'linkedin') || itemFilled(m.website, 'website'));
     return complete ? 2 : 1;
   }
-  // Hinweis auf gesperrten Kacheln: ohne Freigabe des Kontos nicht „Profil ausfüllen“
-  const itemLockText = reached => reached === 0 ? 'Dein Konto muss zuerst freigeschaltet werden.' : 'Profil ausfüllen';
+  // Hinweis auf gesperrten Kacheln: bei abgelehnten Konten nicht „Profil ausfüllen“
+  const itemLockText = reached => reached === 0 ? 'Für dein Konto gerade nicht verfügbar.' : 'Profil ausfüllen';
   function renderItems() {
     if (!itemBox) return;
     const reached = itemTier(current);

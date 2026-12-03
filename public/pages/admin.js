@@ -7,7 +7,9 @@ window.XyntalAdminSite = { ready: new Promise((r) => { siteReadyResolve = r; }),
 const siteChanged = () => document.dispatchEvent(new CustomEvent("xa:site-data"));
 const PROVIDER_LABELS = { google: "Google", apple: "Apple", linkedin_oidc: "LinkedIn", phone: "Handynummer" };
 const fmt = (ts) => new Date(ts).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
-const statusLabel = { pending: "Wartet", approved: "Freigeschaltet", rejected: "Abgelehnt" };
+// Profilstatus nur für die Anzeige: Rechte hängen nicht am Status (supabase/migrations/20261208120000_ohne_freischaltung.sql).
+// pending = bestätigt oder nicht, aber noch nicht aktiv (meist fehlt das Geburtsdatum oder es liegt unter 16).
+const statusLabel = { pending: "Noch nicht aktiv", approved: "Aktiv", rejected: "Abgelehnt" };
 const BETA_FOCUS = { entwicklung: "Entwicklung", design: "Design", gruendung: "Gründung", vertrieb: "Vertrieb & Wachstum", anderes: "Etwas anderes" };
 const BETA_HOURS = { "1-2": "1–2 Std./Woche", "3-5": "3–5 Std./Woche", "6+": "mehr als 5 Std./Woche" };
 const BETA_STATUS = { neu: "Neu", in_pruefung: "In Prüfung", eingeladen: "Eingeladen", warteliste: "Warteliste", angenommen: "Angenommen", abgelehnt: "Abgelehnt" };
