@@ -45,7 +45,12 @@
   const limit = (fn) => (p) => (p.limits ? fn(p.limits, p) : NA);
   const requests = (cents, callCents) => X.requests(cents, callCents);
   const aiCell = (callCents) => limit((l, p) => {
-    if (!l.ai) return K.isFree(p) ? esc(T("Nur Profil, 1×", "Profile only, once")) : no();
+    if (!l.ai) {
+      if (!K.isFree(p)) return no();
+      // Free: kein Kontingent, aber Starthilfe – wie in der FAQ „Was heißt KI-Anfragen inklusive?“
+      const n = count((FEATS[p.id] || {}).screen || 0);
+      return esc(T(`Starthilfe: Profil 1×, Bildschirm ${n}× im Monat`, `Starter help: profile once, screen ${n}× a month`));
+    }
     if (p.aiIncludedCents > 0 && callCents > 0) {
       const n = count(requests(p.aiIncludedCents, callCents));
       return esc(T(`etwa ${n} Anfragen`, `about ${n} requests`));
