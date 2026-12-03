@@ -163,9 +163,10 @@
     const hot = kind === "self" ? hotSelf(list) : hotCo(list);
     const groups = kind === "self" ? selfGroups(callCents) : coGroups(callCents);
     const n = list.length;
-    // data-plan: Tariffarbe aus preise.css · is-tint: Kopfkarte vollflächig in der Tariffarbe (alle außer Free)
+    // data-plan: Tariffarbe aus preise.css · is-tint: Kopfkarte vollflächig in der Tariffarbe
+    // (bekannte bezahlte Tarife; Free und unbekannte Ids bleiben dunkel)
     const cls = (p, i, card) => {
-      const c = [p === hot && "is-hot", card && !(K.isFree(p) && !p.contactSales) && "is-tint"].filter(Boolean).join(" ");
+      const c = [p === hot && "is-hot", card && FEATS[p.id] && !(K.isFree(p) && !p.contactSales) && "is-tint"].filter(Boolean).join(" ");
       return ` data-c="${i}" data-plan="${esc(p.id)}"${c ? ` class="${c}"` : ""}`;
     };
     const baseOf = () => {

@@ -155,6 +155,9 @@ function row(html, label) {
   // unbekannter Tarif: Textzeilen zeigen „–“ statt etwas zu erfinden
   const odd = P.tableHtml({ kind: 'self', plans: [{ ...PLANS[1], id: 'Neu', name: 'Neu' }], cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
   assert.deepEqual(row(odd, 'Ordner'), ['–']);
+  // … und keine Vollfläche: die Karte bleibt neutral dunkel wie Free, statt wie Plus auszusehen
+  assert.match(odd, /<th scope="col" data-c="0" data-plan="Neu" class="is-hot"><span/);
+  assert.doesNotMatch(odd, /is-tint/);
 
   // esc(): Texte aus der API landen nie als Markup
   const evil = [{ ...PLANS[1], id: 'x"><script>', name: '<img src=x onerror=alert(1)>', blurb: '<b>fett</b>' }];
@@ -181,6 +184,11 @@ function row(html, label) {
   const CSS = fs.readFileSync(path.join(root, 'preise.css'), 'utf8');
   const colors = PLANS.map((p) => { const m = CSS.match(new RegExp(`\\.xp-vs \\[data-plan="${p.id.replace('+', '\\+')}"\\] \\{ --plan-color: ([^;]+); \\}`)); assert.ok(m, 'Farbe fehlt für ' + p.id); return m[1]; });
   assert.equal(new Set(colors).size, PLANS.length, 'Tariffarben unterscheiden sich');
+  // unbekannte Ids fallen auf dieselbe neutrale Farbe zurück wie Free
+  assert.match(CSS, /\.xp-vs \{ --plan-color: var\(--t-3\); \}/);
+  assert.equal(colors[0], 'var(--t-3)');
+  // Firmen edel: Champagner, Platin, Gold
+  assert.deepEqual(colors.slice(4), ['#D6C29B', '#C6CAD0', '#C6A55A']);
 }
 
 // ---- Englisch ----

@@ -107,15 +107,16 @@
 .xp-vs { --gx: 6px; --cp: 18px; --hl: rgba(140, 207, 198, .1); --hl: color-mix(in srgb, var(--cy) 10%, transparent); }
 /* Tariffarben: jede Tarifzelle und jede Auswahl-Pille trägt data-plan (Tarif-Id). --plan-color färbt
    die Kopfkarte (außer Free, die bleibt dunkel), Häkchen, Knopf unten und die gewählte Pille.
-   Dunkle Schrift (#0B0B0A / #1B1B19) auf jeder Farbe mindestens 9:1. Unbekannte Tarife: Creme. */
-.xp-vs { --plan-color: var(--t-1); }
-.xp-vs [data-plan="Free"] { --plan-color: var(--t-3); }
+   Dunkle Schrift (#0B0B0A / #1B1B19) auf jeder Farbe mindestens 7:1. Firmen: Champagner → Platin → Gold.
+   Unbekannte Tarife: neutral wie Free (dunkle Karte, preise.js färbt nur Tarife aus FEATS). */
+.xp-vs { --plan-color: var(--t-3); }
 .xp-vs [data-plan="Plus"] { --plan-color: #EDE8DD; }
 .xp-vs [data-plan="Pro"] { --plan-color: #8CCFC6; }
 .xp-vs [data-plan="Ultra"] { --plan-color: #F0B98D; }
-.xp-vs [data-plan="Business"] { --plan-color: #BDB5EC; }
-.xp-vs [data-plan="Enterprise"] { --plan-color: #A9CBEA; }
-.xp-vs [data-plan="Enterprise+"] { --plan-color: #E3CB7E; }
+.xp-vs [data-plan="Free"] { --plan-color: var(--t-3); }
+.xp-vs [data-plan="Business"] { --plan-color: #D6C29B; }
+.xp-vs [data-plan="Enterprise"] { --plan-color: #C6CAD0; }
+.xp-vs [data-plan="Enterprise+"] { --plan-color: #C6A55A; }
 .xp-vs__pick { display: none; }
 .xp-vs__t { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: .92rem; }
 .xp-vs__c0 { width: 22%; }
@@ -187,6 +188,7 @@
   .xp-vs__pick { display: inline-flex; max-width: 100%; margin-bottom: 18px; }
   .xp-vs__pick button { padding: 0 14px; }
   .xp-vs__pick .xs-seg__thumb, .xp-vs__pick:not(.is-ready) button[aria-pressed="true"] { background: var(--plan-color); }
+  .xp-vs__pick .xs-seg__thumb { transition: clip-path .5s var(--ease), background-color .5s var(--ease); }
   .xp-vs__t, .xp-vs__t :is(thead, tbody, tfoot, tr, th, td) { display: block; width: auto; }
   .xp-vs__t colgroup, .xp-vs__corner { display: none !important; }
   .xp-vs__box[data-col="0"] [data-c]:not([data-c="0"]), .xp-vs__box[data-col="1"] [data-c]:not([data-c="1"]),
