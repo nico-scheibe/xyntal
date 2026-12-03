@@ -75,7 +75,8 @@
         <div class="pf-main">
           ${eggHtml(c)}
           ${profileHtml(c)}
-          ${me && UUID.test(c.user_id || "") && !own && window.XyntalApp ? `<section class="xm xm-public" aria-label="${esc(t("Eure Passung"))}" data-match hidden></section>` : ""}
+          ${me && UUID.test(c.user_id || "") && !own && window.XyntalApp ? `<section class="pf-section" aria-labelledby="pf-brief-title" data-brief hidden></section>
+          <section class="xm xm-public" aria-label="${esc(t("Eure Passung"))}" data-match hidden></section>` : ""}
           ${member ? "" : `<div class="pf-join"><p>${esc(t("Auf Xyntal finden Entwickler, Designer und Gründer die richtigen Leute für ihre Idee."))}</p><a class="btn btn-glass btn-sm" href="/login#registrieren">${esc(t("Konto anlegen"))}</a></div>`}
         </div>
       </div>`);
@@ -371,6 +372,34 @@
       ${sections || `<p class="pf-muted">${esc(t("Lerne die Person hinter der Idee kennen."))}</p>`}`;
   }
   function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } }
+  // App-Konto zur Website-Id – einmal pro Seitenaufruf, für Passung und Kurzvorstellung zusammen
+  const appProfiles = new Map();
+  const appProfile = (websiteId) => {
+    if (!appProfiles.has(websiteId)) {
+      const p = window.XyntalApp.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`).then((r) => r.profile);
+      p.catch(() => appProfiles.delete(websiteId));
+      appProfiles.set(websiteId, p);
+    }
+    return appProfiles.get(websiteId);
+  };
+  // Kurz vorgestellt – zwei, drei Sätze der KI aus dem öffentlichen Profil (GET /users/:id/ai-summary,
+  // wie in der iOS-App: MemberBriefSection). Nur für Angemeldete; bei jedem Fehler (nicht angemeldet,
+  // nicht sichtbar, KI aus, Limit) und bei zu wenig Angaben bleibt der Bereich einfach weg.
+  async function loadBrief(websiteId) {
+    const box = root.querySelector("[data-brief]");
+    if (!box) return;
+    const X = window.XyntalApp;
+    try {
+      const profile = await appProfile(websiteId);
+      const r = await X.api("GET", `/users/${encodeURIComponent(profile.id)}/ai-summary`, undefined, { silent: true });
+      const text = r && typeof r.summary === "string" ? r.summary.trim() : "";
+      if (!text || r.empty === true || !box.isConnected) return;
+      box.innerHTML = `<h2 id="pf-brief-title">${esc(X.T("Kurz vorgestellt", "In brief"))}</h2>
+        <div>${X.aiLabel()}<p class="pf-prose" data-no-i18n>${esc(text)}</p>
+        <p class="xm-ai-note" data-no-i18n>${esc(X.T("KI-Zusammenfassung aus dem öffentlichen Profil – kann Fehler enthalten. Wer jemand ist, zeigt erst ein Gespräch.", "AI summary of the public profile – may contain mistakes. Who someone is only shows in a conversation."))}</p></div>`;
+      box.hidden = false;
+    } catch { /* still weglassen */ }
+  }
   // Eure Passung – vom Matching des App-Servers (wie „Für dich“), nur für Angemeldete.
   // Ist die Person dort nicht sichtbar (privat, blockiert), bleibt der Bereich einfach weg.
   async function loadMatch(websiteId) {
@@ -378,7 +407,7 @@
     if (!box) return;
     const X = window.XyntalApp;
     try {
-      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`);
+      const profile = await appProfile(websiteId);
       const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`);
       if (!box.isConnected) return;
       const btn = (attrs, label) => `<button class="btn btn-glass btn-sm" type="button" ${attrs}>${esc(t(label))}</button>`;
@@ -388,7 +417,7 @@
             ${X.scoreRing(match.overall, "xm-lg")}
             <div><p class="xm-kicker">${esc(t("Eure Passung"))}</p><h2><span>${esc(t("Du und"))}</span> <span data-no-i18n>${esc(profile.displayName)}</span></h2></div>
           </div>
-          ${match.explanation && match.explanation.summary ? `<p class="xm-summary" data-no-i18n>${esc(match.explanation.summary)}</p>` : ""}
+          ${match.explanation && match.explanation.summary ? `<div>${X.explanationLabel(match.explanation)}<p class="xm-summary" data-no-i18n>${esc(match.explanation.summary)}</p></div>` : ""}
           <details><summary>${esc(t("Wie sich die Passung zusammensetzt"))}</summary><div class="xm-explain">${X.explanationHtml({ ...match, explanation: null })}</div></details>
           <div class="profile-actions" style="justify-content:flex-start">
             ${btn(`data-match-save aria-pressed="${match.saved}"`, match.saved ? "Gespeichert ✓" : "Speichern")}
@@ -455,7 +484,7 @@
       });
       if (!res.ok) throw new Error(String(res.status));
       const card = await res.json();
-      if (card && card.name && !editing) { renderCard(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
+      if (card && card.name && !editing) { renderCard(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadBrief(card.user_id); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (location.hash === "#gestalten" && me && card.user_id === me.id) startEditor();
         return; }
       if (card && card.name && editing) return;

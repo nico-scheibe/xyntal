@@ -1125,10 +1125,26 @@
     // Einzelne Aufrufe kosten Bruchteile eines Cents: kleine Beträge mit vier Nachkommastellen statt 0,00 €.
     const eur = (cents) => (cents === null || cents === undefined ? "–" : (cents / 100).toLocaleString("de-DE", { minimumFractionDigits: cents !== 0 && Math.abs(cents) < 1 ? 4 : 2, maximumFractionDigits: cents !== 0 && Math.abs(cents) < 1 ? 4 : 2 }) + " €");
     p.querySelector('[data-act="refresh"]').addEventListener("click", loaders.ai);
+    // Aufschlüsselung nach Funktion, Modell und Oberfläche (neuere App-Server; fehlt ein Feld, fehlt seine Tabelle).
+    // Leere Funktionsnamen sind Aufrufe von vor der Erfassung der Funktion: „(alt)“.
+    const list = (v) => (Array.isArray(v) ? v : []);
+    const pct = (x) => `${(Math.max(0, Math.min(1, Number(x) || 0)) * 100).toLocaleString("de-DE", { maximumFractionDigits: 1 })} %`;
+    const SURFACE = { app: "App", web: "Website", site: "Website", discord: "Discord", ios: "iOS", agent: "Agent", system: "System", automation: "Automation" };
+    const breakdown = (r) => {
+      const feats = list(r.byFeature), models = list(r.byModel), surfaces = list(r.bySurface);
+      const hit = typeof r.cacheHitRate === "number" && Number.isFinite(r.cacheHitRate);
+      if (!feats.length && !models.length && !surfaces.length && !hit) return "";
+      const byCost = (a, b) => (Number(b.costCents) || 0) - (Number(a.costCents) || 0);
+      return `${hit ? `<div class="xa-stats">${stat("Cache-Trefferquote", pct(r.cacheHitRate), "Anteil der Eingabe-Tokens aus dem Prompt-Cache")}</div>` : ""}
+        ${feats.length ? `<h3 class="xa-h3">Nach Funktion</h3>${table(["Funktion", "Anfragen", "Eingabe-Tokens", "davon Cache", "Ausgabe-Tokens", "Kosten"], [...feats].sort(byCost).map((f) => `<tr><td>${f.feature ? `<code>${esc(f.feature)}</code>` : "(alt)"}</td><td>${num(f.requests)}</td><td>${num(f.inputTokens)}</td><td>${num(f.cachedInputTokens)}</td><td>${num(f.outputTokens)}</td><td><b>${eur(Number(f.costCents) || 0)}</b></td></tr>`).join(""))}` : ""}
+        ${models.length ? `<h3 class="xa-h3">Nach Modell</h3>${table(["Modell", "Anbieter", "Anfragen", "Kosten"], [...models].sort(byCost).map((m) => `<tr><td>${m.model ? `<code>${esc(m.model)}</code>` : "(alt)"}</td><td>${esc(m.provider || "–")}</td><td>${num(m.requests)}</td><td><b>${eur(Number(m.costCents) || 0)}</b></td></tr>`).join(""))}` : ""}
+        ${surfaces.length ? `<h3 class="xa-h3">Nach Oberfläche</h3>${table(["Oberfläche", "Anfragen", "Kosten"], [...surfaces].sort(byCost).map((x) => `<tr><td>${esc(SURFACE[x.surface] || x.surface || "(alt)")}</td><td>${num(x.requests)}</td><td><b>${eur(Number(x.costCents) || 0)}</b></td></tr>`).join(""))}` : ""}`;
+    };
     try {
       const r = await api("GET", "/admin/ai");
       p.querySelector(".xa-loading").outerHTML = `${r.configured ? "" : '<div class="notice">Auf dem Server ist kein API-Schlüssel für den KI-Proxy hinterlegt – „KI fragen“ ist nicht verfügbar, es entsteht keine Nutzung.</div>'}
         <div class="xa-stats">${stat("Anfragen", num(r.totals.requests))}${stat("Eingabe-Tokens", num(r.totals.inputTokens))}${stat("Ausgabe-Tokens", num(r.totals.outputTokens))}${stat("Ablehnungen", num(r.totals.refusals), "", r.totals.refusals ? "warn" : "")}${stat("Berechnet diesen Monat", eur(r.totals.monthCents ?? 0))}${stat("Berechnet gesamt", eur(r.totals.costCents ?? 0))}${stat("Modellkosten (geschätzt)", eur(r.totals.modelCostCents ?? 0))}</div>
+        ${breakdown(r)}
         <h3 class="xa-h3">Nutzung je Konto</h3>
         ${r.perUser.length ? table(["Konto", "Anfragen", "Tokens", "Diesen Monat", "Kosten", "Guthaben übrig", "Ablehnungen"], r.perUser.map((u) => `<tr><td>${esc(u.displayName || "Gelöschtes Konto")}<br><small>${esc(u.email || "")}</small></td><td>${num(u.requests)}</td><td>${num(u.tokens)}</td><td>${eur(u.monthCents ?? 0)}</td><td title="davon aus Guthaben: ${eur(u.creditPaidCents ?? 0)}"><b>${eur(u.costCents ?? 0)}</b></td><td>${eur(u.creditCents)}</td><td>${num(u.refusals)}</td></tr>`).join("")) : empty(r.configured ? "Noch keine KI-Nutzung." : "Keine Nutzung – der KI-Proxy ist nicht eingerichtet.")}
         <h3 class="xa-h3">Letzte Ablehnungen</h3>

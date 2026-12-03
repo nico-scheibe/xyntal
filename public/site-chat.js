@@ -1,6 +1,8 @@
-// Xyntal-Assistent: kleiner Chat unten rechts auf der Website (Spezifikation A–D, L in XYNTAL-KI-SPEZIFIKATION.md).
-// Die Antworten kommen von der KI des App-Servers (POST /site/chat, ohne Konto). Der Verlauf bleibt nur in
-// diesem Tab (sessionStorage); an den Server gehen die letzten 12 Nachrichten ohne Fehlerblasen.
+// Xyntal-Assistent: kleiner Chat unten rechts auf der Website (Spezifikation A–D, L in XYNTAL-KI-SPEZIFIKATION.md
+// im Wurzelordner des Repos). Die Antworten kommen von der KI des App-Servers (POST /site/chat, ohne Konto) –
+// gestreamt (Server-Sent Events), wenn der Server das kann, sonst als JSON. Der Verlauf bleibt nur in diesem
+// Tab (sessionStorage); an den Server gehen die letzten 12 Nachrichten ohne Fehlerblasen. Daumen hoch/runter
+// gehen anonym an POST /site/chat/feedback (nur Bewertung und Grund, kein Nachrichtentext).
 (() => {
   // In eingebetteten Seiten (z. B. Karten-Editor im Profil) zeigt schon die äußere Seite den Assistenten
   let framed = false;
@@ -18,7 +20,7 @@
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   // Verlauf: { id, role: "user", text, att? } | { id, role: "assistant", versions: [{ text, plan, aborted }], v, fb?, fbReason? }
-  // Fehler: { id, role: "assistant", error: "offline" | "down" | "rate" | "daily" | "blocked", reason?, until?, retry }
+  // Fehler: { id, role: "assistant", error: "offline" | "down" | "rate" | "daily" | "busy" | "blocked", reason?, until?, retry }
   let msgs = [];
   try { msgs = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { msgs = []; }
   if (!Array.isArray(msgs)) msgs = [];
@@ -116,8 +118,35 @@
   const PII = [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}(?:\s?[A-Z0-9]{1,3})?\b/i, /(?:\+|\b00)\d[\d\s/().-]{7,}\d|\b0\d{2,4}[\s/-]?\d{4,}\b/, /\b(passwort|password|kennwort)\s*[:=]/i];
   const hasPII = (t) => PII.some((r) => r.test(t.replace(/admin@xyntal\.com/gi, "")));
 
-  const PLAN_LINE = { Free: ["Kostenlos, für den Einstieg", "Free, to get started"], Plus: ["Für alle, die jede Woche liefern", "For builders shipping every week"], Pro: ["Für kleine Teams mit KI und Agenten", "For small teams with AI and agents"], Ultra: ["Für Teams, die viel automatisieren", "For teams that automate a lot"], Enterprise: ["Für Firmen, auf Anfrage", "For companies, on request"], "Enterprise+": ["Für große Firmen, auf Anfrage", "For large companies, on request"] };
-  const planCard = (id) => `<div class="sc-plan"><span class="sc-mono">${T("Empfehlung", "Recommendation")}</span><b>${esc(id)}</b><small>${esc((PLAN_LINE[id] || ["", ""])[en() ? 1 : 0])}</small><a href="${id.startsWith("Enterprise") ? "mailto:admin@xyntal.com" : "/preise"}">${id.startsWith("Enterprise") ? T("Kontakt aufnehmen", "Get in touch") : T("Mehr ansehen", "Learn more")} →</a></div>`;
+  // Kurzbeschreibung der Tarif-Karte. Zuerst aus dem Katalog des App-Servers (GET /billing/plans, Text „blurb“
+  // in der UI-Sprache, Free mit der Starthilfe aus den Grenzen); diese Zeilen nur, solange er nicht geladen ist.
+  const PLAN_LINE = { Free: ["Kostenlos: Profil 1× per KI ausfüllen, Bildschirm-KI 3× im Monat", "Free: AI fills in your profile once, screen AI 3× a month"], Plus: ["Für alle, die jede Woche liefern – mit KI und 2 eigenen Agenten", "For builders shipping every week – with AI and 2 custom agents"], Pro: ["Für Teams, die gemeinsam bauen – mit stärkeren Claude-Modellen", "For teams that build together – with stronger Claude models"], Ultra: ["Für kleine Firmen, die viel automatisieren", "For small companies that automate a lot"], Business: ["Für mittlere Firmen, vierteljährlich oder jährlich", "For mid-sized companies, quarterly or yearly"], Enterprise: ["Für Firmen, auf Anfrage", "For companies, on request"], "Enterprise+": ["Für große Firmen, auf Anfrage", "For large companies, on request"] };
+  const catalog = { de: null, en: null };
+  let catalogLoading = null;
+  function loadCatalog() {
+    const lang = en() ? "en" : "de";
+    if (catalog[lang] || catalogLoading) return;
+    catalogLoading = fetch(`${api()}/billing/plans`, { headers: { "accept-language": lang } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (Array.isArray(j?.data?.plans)) { catalog[lang] = j.data.plans; if (!busy && isOpen()) renderLog(); } })
+      .catch(() => { /* Karte bleibt bei PLAN_LINE */ })
+      .finally(() => { catalogLoading = null; });
+  }
+  const starterLine = (l) => {
+    const prof = Number(l.profileAiStarterRuns), screen = l.screenAiPerMonth;
+    const parts = [];
+    if (prof > 0) parts.push(prof === 1 ? T("Profil 1× per KI ausfüllen", "AI fills in your profile once") : T(`Profil ${prof}× per KI ausfüllen`, `AI fills in your profile ${prof}×`));
+    if (typeof screen === "number" && screen > 0) parts.push(T(`Bildschirm-KI ${screen}× im Monat`, `screen AI ${screen}× a month`));
+    return parts.join(", ");
+  };
+  function planLine(id) {
+    const p = (catalog[en() ? "en" : "de"] || []).find((x) => x && x.id === id);
+    if (!p || typeof p.blurb !== "string" || !p.blurb) { loadCatalog(); return (PLAN_LINE[id] || ["", ""])[en() ? 1 : 0]; }
+    const l = p.limits || {};
+    const extra = l.ai === false ? starterLine(l) : "";
+    return extra ? `${p.blurb} ${T("Dazu", "Includes")}: ${extra}.` : p.blurb;
+  }
+  const planCard = (id) => `<div class="sc-plan"><span class="sc-mono">${T("Empfehlung", "Recommendation")}</span><b>${esc(id)}</b><small>${esc(planLine(id))}</small><a href="${id.startsWith("Enterprise") ? "mailto:admin@xyntal.com" : id === "Business" ? "/preise#firmen" : "/preise"}">${id.startsWith("Enterprise") ? T("Kontakt aufnehmen", "Get in touch") : T("Mehr ansehen", "Learn more")} →</a></div>`;
   const SUGGEST = () => [
     T("Was ist Xyntal?", "What is Xyntal?"),
     T("Wie funktioniert das Matching?", "How does matching work?"),
@@ -128,6 +157,7 @@
     offline: () => T("Keine Verbindung. Prüf dein Internet und versuch es noch mal.", "No connection. Check your internet and try again."),
     down: () => T("Der Assistent ist gerade nicht erreichbar.", "The assistant isn't available right now."),
     daily: () => T("Für heute sind alle Fragen aufgebraucht. Schreib gern an admin@xyntal.com – ich antworte persönlich.", "That's all questions for today. Feel free to write to admin@xyntal.com."),
+    busy: () => T("Der Assistent hat heute so viel zu tun, dass er bis morgen Pause macht. Schreib gern an admin@xyntal.com.", "The assistant is so busy today that it's taking a break until tomorrow. Feel free to write to admin@xyntal.com."),
     blocked: () => T("Dabei kann ich nicht helfen.", "I can't help with that."),
   };
   const rateText = (m) => { const s = Math.max(0, Math.ceil((m.until - Date.now()) / 1000)); return s > 0 ? T(`Kurz durchatmen – in ${s} Sekunden geht's weiter.`, `Take a breath – back in ${s} seconds.`) : T("Weiter geht's.", "Ready again."); };
@@ -251,13 +281,13 @@
     }
     if (m.error) {
       const text = m.error === "rate" ? rateText(m) : ERR[m.error]();
-      const canRetry = m.error !== "daily" && m.error !== "blocked" && !(m.error === "rate" && m.until > Date.now());
+      const canRetry = m.error !== "daily" && m.error !== "busy" && m.error !== "blocked" && !(m.error === "rate" && m.until > Date.now());
       return `<li class="sc-msg sc-bot sc-err" data-id="${m.id}"><div class="sc-bubble" ${m.error === "rate" ? 'data-rate="1"' : ""}><p>${esc(text)}${m.reason ? ` <span class="sc-reason">${esc(m.reason)}</span>` : ""}</p></div>${canRetry ? `<div class="sc-tools"><button type="button" class="sc-btn" data-sc="retry" data-id="${m.id}">${T("Erneut versuchen", "Try again")}</button></div>` : ""}</li>`;
     }
     const v = m.versions[m.v] || { text: "" };
     const streaming = streamId === m.id;
     const nav = m.versions.length > 1 ? `<span class="sc-ver"><button type="button" class="sc-tool" data-sc="ver-prev" data-id="${m.id}" aria-label="${T("Vorherige Antwort", "Previous answer")}"${m.v === 0 ? " disabled" : ""}>‹</button><span>${m.v + 1}/${m.versions.length}</span><button type="button" class="sc-tool" data-sc="ver-next" data-id="${m.id}" aria-label="${T("Nächste Antwort", "Next answer")}"${m.v === m.versions.length - 1 ? " disabled" : ""}>›</button></span>` : "";
-    const fb = fbOpen === m.id ? `<div class="sc-fb" role="group" aria-label="${T("Was war nicht gut?", "What wasn't good?")}">${[T("Falsch", "Wrong"), T("Unklar", "Unclear"), T("Nicht hilfreich", "Not helpful")].map((r) => `<button type="button" class="sc-btn" data-sc="fb-reason" data-id="${m.id}">${esc(r)}</button>`).join("")}<button type="button" class="sc-btn" data-sc="fb-skip" data-id="${m.id}">${T("Überspringen", "Skip")}</button></div>` : "";
+    const fb = fbOpen === m.id ? `<div class="sc-fb" role="group" aria-label="${T("Was war nicht gut?", "What wasn't good?")}">${FB_REASONS().map(([key, r]) => `<button type="button" class="sc-btn" data-sc="fb-reason" data-id="${m.id}" data-reason="${key}">${esc(r)}</button>`).join("")}<button type="button" class="sc-btn" data-sc="fb-skip" data-id="${m.id}">${T("Überspringen", "Skip")}</button></div>` : "";
     const tools = streaming ? "" : `<div class="sc-tools">${tool("copy", m.id, T("Kopieren", "Copy"), "copy")}${TTS ? tool("speak", m.id, speakingId === m.id ? T("Vorlesen stoppen", "Stop reading") : T("Vorlesen", "Read aloud"), "speak", ` aria-pressed="${speakingId === m.id}"`) : ""}${lastAssistant ? tool("regen", m.id, T("Neu generieren", "Regenerate"), "regen") : ""}${nav}${tool("fb-up", m.id, T("Gute Antwort", "Good answer"), "up", ` aria-pressed="${m.fb === "up"}"`)}${tool("fb-down", m.id, T("Schlechte Antwort", "Bad answer"), "down", ` aria-pressed="${m.fb === "down"}"`)}</div>`;
     return `<li class="sc-msg sc-bot" data-id="${m.id}"><div class="sc-bubble sc-md">${md(v.text)}${v.aborted ? `<span class="sc-flag">${T("abgebrochen", "stopped")}</span>` : ""}</div>${v.plan && !streaming ? planCard(v.plan) : ""}${tools}${fb}</li>`;
   }
@@ -290,15 +320,77 @@
     ? { role: "user", text: (m.text + (m.att ? `\n\n[${m.att.name}]\n${m.att.text}` : "")).slice(0, MAX) }
     : { role: "assistant", text: (m.versions[m.v]?.text || "").trim() }).filter((m) => m.text).slice(-12);
 
-  async function fetchReply(body) {
+  // Fehler des Servers einordnen – aus einer JSON-Antwort (error-Objekt) oder einem SSE-Ereignis „error“.
+  // 429 trägt bei neueren Servern scope: ip_minute (kurz warten), ip_day (Tageslimit dieser Adresse),
+  // bot_day/global_day (Tagesdeckel des Assistenten). Ältere Server: Text der Meldung wie bisher.
+  function classify(status, err, headers) {
+    const e = err || {};
+    const code = String(e.code || ""), scope = String(e.scope || "");
+    if (status === 429 || /RATE_LIMIT/i.test(code)) {
+      if (scope === "ip_day") return { kind: "daily" };
+      if (scope === "global_day" || scope === "bot_day") return { kind: "busy" };
+      if (scope !== "ip_minute" && /daily|today/i.test(String(e.message || ""))) return { kind: "daily" };
+      const after = (headers && (Number(headers.get("retry-after")) || Number(headers.get("x-ratelimit-reset")))) || 30;
+      return { kind: "rate", after: Math.min(Math.max(after, 3), 120) };
+    }
+    if (/CONTENT|POLICY|BLOCK|MODERAT/i.test(code)) return { kind: "blocked", reason: e.message };
+    return { kind: "down" };
+  }
+
+  // Server-Sent Events lesen: „delta“ hängt Text an, „done“ ist die fertige Antwort (zählt), „error“ bricht ab.
+  // alive() verlängert die Zeitgrenze bei jedem Stück – nur Stille bricht ab, nicht eine lange Antwort.
+  async function readStream(res, onDelta, alive) {
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "", got = "", done = null;
+    const handle = (block) => {
+      let event = "message", data = "";
+      for (const line of block.split(/\r?\n/)) {
+        if (!line || line.startsWith(":")) continue;
+        const i = line.indexOf(":");
+        const field = i < 0 ? line : line.slice(0, i);
+        const val = i < 0 ? "" : line.slice(i + 1).replace(/^ /, "");
+        if (field === "event") event = val;
+        else if (field === "data") data += (data ? "\n" : "") + val;
+      }
+      if (!data) return;
+      let j;
+      try { j = JSON.parse(data); } catch { return; }
+      if (event === "delta" && j && typeof j.text === "string" && j.text) { got += j.text; onDelta(j.text); }
+      else if (event === "done") done = { reply: j && typeof j.reply === "string" && j.reply.trim() ? j.reply : got, plan: j && typeof j.plan === "string" ? j.plan : null };
+      else if (event === "error") throw classify(0, j);
+    };
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (value) {
+        alive();
+        buf += dec.decode(value, { stream: true });
+        let k;
+        while ((k = buf.search(/\r?\n\r?\n/)) >= 0) {
+          const block = buf.slice(0, k);
+          buf = buf.slice(k).replace(/^\r?\n\r?\n/, "");
+          handle(block);
+          if (done) { reader.cancel().catch(() => {}); return done; }
+        }
+      }
+      if (end) break;
+    }
+    if (buf.trim()) handle(buf);
+    if (done && done.reply.trim()) return done;
+    throw { kind: "down" }; // Verbindung ohne „done“ abgerissen: Antwort unvollständig
+  }
+
+  // onDelta(text): Stück einer gestreamten Antwort. Rückgabe: { reply, plan } – bei JSON auf einmal.
+  async function fetchReply(body, onDelta) {
     for (let attempt = 0; attempt < 2; attempt++) {
       const ctl = new AbortController();
       run.ctl = ctl;
-      let timedOut = false;
-      const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, TIMEOUT);
+      let timedOut = false, timer = 0;
+      const arm = () => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; ctl.abort(); }, TIMEOUT); };
+      arm();
       let res;
       try {
-        res = await fetch(`${api()}/site/chat`, { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", "accept-language": en() ? "en" : "de" }, body: JSON.stringify(body) });
+        res = await fetch(`${api()}/site/chat`, { method: "POST", signal: ctl.signal, headers: { "content-type": "application/json", accept: "text/event-stream, application/json", "accept-language": en() ? "en" : "de" }, body: JSON.stringify(body) });
       } catch {
         clearTimeout(timer);
         if (run.stopped) throw { kind: "stopped" };
@@ -306,57 +398,66 @@
         if (attempt === 0) continue; // C2: einmal automatisch wiederholen
         throw { kind: "offline" };
       }
+      if (res.ok && res.body && /text\/event-stream/i.test(res.headers.get("content-type") || "")) {
+        try { return await readStream(res, onDelta, arm); }
+        catch (e) {
+          if (run.stopped) throw { kind: "stopped" };
+          if (e && e.kind) throw e;
+          throw { kind: timedOut || navigator.onLine === false ? "offline" : "down" };
+        } finally { clearTimeout(timer); }
+      }
       clearTimeout(timer);
       const json = await res.json().catch(() => ({}));
       if (run.stopped) throw { kind: "stopped" };
-      if (res.ok && json.data?.reply) return json.data;
-      if (res.status === 429) {
-        const msg = String(json.error?.message || "");
-        if (/daily|today/i.test(msg)) throw { kind: "daily" };
-        const after = Number(res.headers.get("retry-after")) || Number(res.headers.get("x-ratelimit-reset")) || 30;
-        throw { kind: "rate", after: Math.min(Math.max(after, 3), 120) };
-      }
-      if (/CONTENT|POLICY|BLOCK|MODERAT/i.test(String(json.error?.code || ""))) throw { kind: "blocked", reason: json.error?.message };
-      if (res.status >= 500 && attempt === 0) continue;
-      throw { kind: "down" };
+      if (res.ok && json.data?.reply) return { reply: json.data.reply, plan: json.data.plan || null };
+      const err = classify(res.status, json.error, res.headers);
+      if (err.kind === "down" && res.status >= 500 && attempt === 0) continue;
+      throw err;
     }
     throw { kind: "down" };
   }
 
-  // Eine Antwort holen und wortweise zeigen (B7). regenId: neue Fassung an diese Antwort hängen (B9).
+  // Eine Antwort holen (B7): gestreamt erscheint sie Stück für Stück, als JSON auf einmal.
+  // regenId: neue Fassung an diese Antwort hängen (B9).
   async function request({ regenId = null, fromInput = "" } = {}) {
+    flushFeedback();
     busy = true; streamId = null; fbOpen = null;
-    run = { stopped: false, ctl: null, timer: 0 };
+    run = { stopped: false, ctl: null };
     const me = run;
     renderLog(); announce(T("Xyntal KI denkt nach …", "Xyntal AI is thinking …"));
     const history = regenId ? wire(msgs.slice(0, msgs.findIndex((m) => m.id === regenId))) : wire();
-    let target = null;
-    try {
-      const data = await fetchReply({ messages: history });
+    let target = null, ver = null, frame = 0;
+    // Erst mit dem ersten Stück (oder der fertigen Antwort) entsteht die Blase – bis dahin „denkt nach“.
+    const begin = () => {
+      if (ver) return ver;
       if (regenId) { target = msgs.find((m) => m.id === regenId); target.versions.push({ text: "", plan: null }); target.v = target.versions.length - 1; }
       else { target = { id: uid(), role: "assistant", versions: [{ text: "", plan: null }], v: 0 }; msgs.push(target); }
-      const ver = target.versions[target.v];
+      ver = target.versions[target.v];
       streamId = target.id; renderLog();
-      const parts = data.reply.split(/(\s+)/);
-      const step = Math.max(2, Math.ceil(parts.length / 90));
-      await new Promise((done) => {
-        let i = 0;
-        const tick = () => {
-          if (me.stopped) { ver.aborted = true; return done(); }
-          ver.text += parts.slice(i, i + step).join(""); i += step;
-          paintStream(target);
-          if (i >= parts.length) { ver.plan = data.plan || null; return done(); }
-          me.timer = setTimeout(tick, reduced() ? 0 : 22);
-        };
-        tick();
-      });
-      announce(plain(ver.text) + (ver.aborted ? " – " + T("abgebrochen", "stopped") : ""));
+      return ver;
+    };
+    const onDelta = (piece) => {
+      if (me.stopped) return;
+      begin().text += piece;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; if (run === me) paintStream(target); });
+    };
+    try {
+      const data = await fetchReply({ messages: history }, onDelta);
+      const v = begin();
+      v.text = data.reply; v.plan = data.plan || null;
+      announce(plain(v.text));
     } catch (e) {
       const kind = e?.kind || "down";
       if (kind === "stopped") {
-        if (!regenId) msgs.push({ id: uid(), role: "assistant", versions: [{ text: "", aborted: true }], v: 0 });
-        announce(T("Abgebrochen", "Stopped"));
+        if (ver) { ver.aborted = true; announce(plain(ver.text) + " – " + T("abgebrochen", "stopped")); }
+        else { if (!regenId) msgs.push({ id: uid(), role: "assistant", versions: [{ text: "", aborted: true }], v: 0 }); announce(T("Abgebrochen", "Stopped")); }
       } else {
+        // Mitten im Stream abgerissen: die halbe Antwort fällt weg, an ihre Stelle kommt die Fehlerblase
+        if (ver) {
+          if (regenId) { target.versions.pop(); target.v = Math.max(0, target.versions.length - 1); }
+          else msgs = msgs.filter((m) => m !== target);
+          streamId = null;
+        }
         const err = { id: uid(), role: "assistant", error: kind, retry: regenId ? { regenId } : kind === "offline" && fromInput ? "input" : "last" };
         if (kind === "rate") err.until = Date.now() + e.after * 1000;
         if (kind === "blocked" && e.reason) err.reason = e.reason;
@@ -370,12 +471,30 @@
         if (kind === "rate") startCountdown();
       }
     }
+    if (frame) cancelAnimationFrame(frame);
     if (run !== me) return;
     busy = false; streamId = null; run = null; save();
     clearTimeout(speakTimer);
     speakTimer = setTimeout(() => { speakTimer = 0; coreState(); }, 2800);
     renderLog();
     if (isOpen()) $("#sc-input")?.focus();
+  }
+
+  // ---- Feedback (Daumen): anonym an POST /site/chat/feedback, ohne Nachrichtentext, ohne Konto.
+  // Nebenbei, ohne zu warten; scheitert es, merkt das niemand. m.fb bleibt die Anzeige (sessionStorage),
+  // m.fbSent verhindert, dass dieselbe Bewertung zweimal geht.
+  const FB_REASONS = () => [["wrong", T("Falsch", "Wrong")], ["unclear", T("Unklar", "Unclear")], ["not_helpful", T("Nicht hilfreich", "Not helpful")]];
+  function sendFeedback(m, rating, reason = "") {
+    if (!m || m.fbSent === rating + ":" + reason) return;
+    m.fbSent = rating + ":" + reason;
+    try {
+      fetch(`${api()}/site/chat/feedback`, { method: "POST", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ rating, ...(reason ? { reason: reason.slice(0, 200) } : {}), surface: "web" }) }).catch(() => {});
+    } catch { /* egal */ }
+  }
+  // Daumen runter ohne gewählten Grund (Fenster offen gelassen): beim nächsten Schritt ohne Grund senden
+  function flushFeedback(except = null) {
+    const m = fbOpen && fbOpen !== except ? byId(fbOpen) : null;
+    if (m && m.fb === "down" && !m.fbSent) sendFeedback(m, "down");
   }
 
   let countdown = 0;
@@ -409,7 +528,7 @@
   const ticketFail = (e) => (e && e.message) || T("Das hat nicht geklappt. Versuch es gleich noch einmal oder schreib an ", "That did not work. Try again in a moment or write to ") + SUPPORT_MAIL;
   async function supportApi(method, path, body) {
     if (!window.XyntalApp) {
-      await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "/app-api.js?v=8"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
+      await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "/app-api.js?v=9"; sc.onload = ok; sc.onerror = no; document.head.append(sc); });
     }
     return window.XyntalApp.api(method, path, body, { silent: true });
   }
@@ -680,10 +799,10 @@
       case "regen": if (!busy) request({ regenId: id }); break;
       case "ver-prev": m.v = Math.max(0, m.v - 1); save(); renderLog(); break;
       case "ver-next": m.v = Math.min(m.versions.length - 1, m.v + 1); save(); renderLog(); break;
-      case "fb-up": m.fb = m.fb === "up" ? null : "up"; m.fbReason = null; fbOpen = null; save(); renderLog(); if (m.fb) toast(T("Danke für dein Feedback", "Thanks for your feedback")); break;
-      case "fb-down": m.fb = m.fb === "down" ? null : "down"; fbOpen = m.fb ? id : null; save(); renderLog(); break;
-      case "fb-reason": m.fbReason = b.textContent; fbOpen = null; save(); renderLog(); toast(T("Danke für dein Feedback", "Thanks for your feedback")); break;
-      case "fb-skip": fbOpen = null; renderLog(); toast(T("Danke für dein Feedback", "Thanks for your feedback")); break;
+      case "fb-up": flushFeedback(id); m.fb = m.fb === "up" ? null : "up"; m.fbReason = null; fbOpen = null; if (m.fb) sendFeedback(m, "up"); save(); renderLog(); if (m.fb) toast(T("Danke für dein Feedback", "Thanks for your feedback")); break;
+      case "fb-down": flushFeedback(id); m.fb = m.fb === "down" ? null : "down"; m.fbSent = m.fb ? null : m.fbSent; fbOpen = m.fb ? id : null; save(); renderLog(); break;
+      case "fb-reason": m.fbReason = b.textContent; fbOpen = null; sendFeedback(m, "down", b.dataset.reason || ""); save(); renderLog(); toast(T("Danke für dein Feedback", "Thanks for your feedback")); break;
+      case "fb-skip": fbOpen = null; sendFeedback(m, "down"); save(); renderLog(); toast(T("Danke für dein Feedback", "Thanks for your feedback")); break;
       case "edit": if (!busy) { editId = id; renderLog(); const ta = root.querySelector(".sc-edit"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } break;
       case "edit-cancel": editId = null; renderLog(); break;
       case "edit-save": { // B10: Frage ändern, alles danach fällt weg, Antwort neu

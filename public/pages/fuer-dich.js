@@ -157,7 +157,7 @@
     const para = (s) => `<p data-no-i18n>${esc(s)}</p>`;
     return `
       <section class="fd-panel fd-summary">
-        ${paragraphs.length ? para(paragraphs[0]) : ""}
+        ${paragraphs.length ? `<div>${X.explanationLabel(m.explanation)}${para(paragraphs[0])}</div>` : ""}
         ${paragraphs.length > 1 ? `<div class="fd-summary-more" id="summary-more" hidden>${paragraphs.slice(1).map(para).join("")}</div>
           <button class="fd-more" type="button" data-more aria-expanded="false" aria-controls="summary-more">${esc(t("Mehr lesen"))}</button>` : ""}
         ${m.lowData ? `<p class="fd-note">${esc(t("Noch wenige Angaben – je mehr ihr beide ausfüllt, desto genauer wird die Passung."))}</p>` : ""}

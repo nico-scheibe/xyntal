@@ -465,7 +465,32 @@
     ai: (p) => euro(p.aiIncludedCents) + (callCents > 0 ? ` · ${T(`etwa ${count(X.requests(p.aiIncludedCents, callCents))} Anfragen`, `about ${count(X.requests(p.aiIncludedCents, callCents))} requests`)}` : ""),
     automations: (p) => count(p.limits.activeAutomations),
     runs: (p) => (p.limits.automationRunsPerMonth === null ? T("Unbegrenzt (Fair Use)", "Unlimited (fair use)") : count(p.limits.automationRunsPerMonth)),
+    // KI-Zeilen aus limits (neuere App-Server). Fehlt das Feld, wirft need() – dann bleibt der Stand der Seite.
+    agents: (p) => {
+      const l = need(p, "agents"), h = l.hourlyAgents;
+      if (l.agents === 0) return { html: NO() };
+      return (l.agents === null ? T("Unbegrenzt", "Unlimited") : count(l.agents)) + (h === true ? T(", stündlich", ", hourly") : h === false ? T(", höchstens täglich", ", at most daily") : "");
+    },
+    models: (p) => {
+      const names = need(p, "aiModels").aiModels.map(String).filter(Boolean);
+      return names.length ? names.map((m) => (claudeOnly ? m.replace(/^Claude\s+/, "") : m)).join(" + ") : { html: NO() };
+    },
+    screen: (p) => {
+      const n = need(p, "screenAiPerMonth").screenAiPerMonth;
+      return n === null ? T("Unbegrenzt", "Unlimited") : Number(n) > 0 ? T(`${count(Number(n))}× im Monat`, `${count(Number(n))}× a month`) : { html: NO() };
+    },
   };
+  // Zeilenbeschriftung, sobald die Werte vom Server kommen (die Zeile sagt dann nicht mehr „unbegrenzt“/„Sonnet“ vorweg)
+  const LIVE_LABEL = {
+    agents: () => T("KI-Agenten", "AI agents"),
+    models: () => (claudeOnly ? T("Claude-Modelle", "Claude models") : T("KI-Modelle", "AI models")),
+  };
+  const NO = () => `<span class="xs-n" role="img" aria-label="${esc(T("Nicht enthalten", "Not included"))}"></span>`;
+  function need(p, key) {
+    if (!p.limits || !(key in p.limits) || (key === "aiModels" && !Array.isArray(p.limits.aiModels))) throw new Error(key);
+    return p.limits;
+  }
+  let claudeOnly = true;
   function render() {
     const list = companyPlans();
     // Kopf des Blatts: Name und Preis bleiben beim Scrollen stehen, darunter Einzelheiten und Buchung
@@ -481,9 +506,21 @@
     }).join("")}</tr></tbody>`);
     // Grenzen aus dem Katalog, wo der Server sie liefert; sonst bleibt der Stand aus der Seite stehen.
     if (live) {
+      claudeOnly = list.every((p) => !p.limits || !Array.isArray(p.limits.aiModels) || p.limits.aiModels.every((m) => /^Claude\b/.test(String(m))));
       for (const tr of $$("tr[data-live]", sheet)) {
-        const fn = LIVE[tr.dataset.live];
-        list.forEach((p, i) => { const td = tr.children[i + 1]; if (td && p.limits && p.limits.storageBytes !== undefined) { try { td.textContent = fn(p); } catch { /* Feld fehlt: Stand der Seite bleibt */ } } });
+        const key = tr.dataset.live, fn = LIVE[key];
+        if (!fn) continue;
+        let filled = 0;
+        list.forEach((p, i) => {
+          const td = tr.children[i + 1];
+          if (!td || !p.limits || p.limits.storageBytes === undefined) return;
+          try {
+            const v = fn(p);
+            if (v && typeof v === "object") td.innerHTML = v.html; else td.textContent = v;
+            filled++;
+          } catch { /* Feld fehlt: Stand der Seite bleibt */ }
+        });
+        if (filled && LIVE_LABEL[key]) { const th = tr.querySelector("th"); th.textContent = LIVE_LABEL[key](); th.setAttribute("data-no-i18n", ""); }
       }
     }
     const trial = plans.find((p) => p.trialDays > 0)?.trialDays;

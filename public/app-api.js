@@ -15,6 +15,8 @@
   })();
   const lang = () => (window.XyntalI18n ? window.XyntalI18n.get() : document.documentElement.lang === "en" ? "en" : "de");
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  // Für Texte, die (noch) nicht im Wörterbuch stehen: Deutsch und Englisch direkt nebeneinander
+  const T = (de, en) => (lang() === "en" ? en : de);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   class ApiError extends Error {
@@ -304,12 +306,21 @@
     const v = Math.max(0, Math.min(100, Math.round(n || 0)));
     return `<span class="xm-score xm-${tone(v)} ${cls}" style="--v:${v}" role="img" aria-label="${esc(t("Passung"))} ${v} %"><b data-no-i18n>${v}</b><small>%</small></span>`;
   }
+  // Kennzeichnung für Texte, die eine KI geschrieben hat (Match-Erklärung, Kurzvorstellung) –
+  // überall dieselbe kleine Zeile, Aussehen in matching.css (.xm-ai-label).
+  function aiLabel() {
+    return `<span class="xm-ai-label" data-no-i18n><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg>${esc(T("Von KI geschrieben", "Written by AI"))}</span>`;
+  }
+  // Match-Erklärung: Label nur, wenn der Server sagt, dass die KI sie geschrieben hat (explanation.source,
+  // neuere App-Server). Ältere Server liefern kein source – dann bleibt das Label weg.
+  const explanationLabel = (explanation) => (explanation && explanation.source === "ai" ? aiLabel() : "");
+
   function explanationHtml(m) {
     const dims = (m.dimensions || []).filter((d) => d.applicable).sort((a, b) => b.weight - a.weight || b.score - a.score);
     const signals = (list, kind) => (list || []).map((s) =>
       `<li class="xm-signal xm-${kind}"><b data-no-i18n>${esc(s.label)}</b>${s.detail ? ` <span data-no-i18n>${esc(s.detail)}</span>` : ""}<em data-no-i18n>${s.delta > 0 ? "+" : ""}${esc(s.delta)}</em></li>`).join("");
     return `
-      ${m.explanation && m.explanation.summary ? `<p class="xm-summary" data-no-i18n>${esc(m.explanation.summary)}</p>` : ""}
+      ${m.explanation && m.explanation.summary ? `${explanationLabel(m.explanation)}<p class="xm-summary" data-no-i18n>${esc(m.explanation.summary)}</p>` : ""}
       ${m.lowData ? `<p class="xm-hint">${esc(t("Noch wenige Angaben – je mehr ihr beide ausfüllt, desto genauer wird die Passung."))}</p>` : ""}
       <div class="xm-dims">${dims.map((d) => `
         <div class="xm-dim">
@@ -362,8 +373,8 @@
   }
 
   window.XyntalApp = {
-    API, ApiError, api, upload, me, session, forget, esc, t,
+    API, ApiError, api, upload, me, session, forget, esc, t, T,
     TAGS, tagLabel, canonicalTag, label, AVAILABILITY, INTENT, HOURS, VISIBILITY, WORK_TYPES, WORK_DIMS,
-    scoreRing, explanationHtml, askDismissReason, record,
+    scoreRing, explanationHtml, aiLabel, explanationLabel, askDismissReason, record,
   };
 })();

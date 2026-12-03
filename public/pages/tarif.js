@@ -101,10 +101,15 @@
     // Free hat keine Xyntal AI (bis auf den einen Profil-Assistenten) und kann
     // deshalb auch kein Guthaben kaufen – statt Paketen nur der Hinweis.
     if (d.entitlements && d.entitlements.ai === false) {
+      // Starthilfe aus den Grenzen des Kontos (screenAiPerMonth), derselbe Satz wie auf /preise und der Free-Karte
+      const help = window.XyTarife ? window.XyTarife.starter(d.entitlements) : X.T("Profil 1× per KI ausfüllen, Bildschirm-KI 3× im Monat", "AI fills in your profile once, screen AI 3× a month");
+      const free = X.T(
+        `Xyntal AI ist Teil der bezahlten Tarife. In Free hast du eine Starthilfe: ${help}. Ab Plus ist Claude eingebaut, mit 2 eigenen KI-Agenten und KI-Guthaben zum Aufladen; ab Pro kommen die stärkeren Claude-Modelle dazu.`,
+        `Xyntal AI is part of the paid plans. On Free you get starter help: ${help}. From Plus, Claude is built in, with 2 custom AI agents and AI credit you can top up; Pro adds the stronger Claude models.`);
       return `
       <section class="xm-detail xm-billing">
         <div class="xm-billing-head"><h2>${esc(t("Xyntal AI"))}</h2></div>
-        <p class="xm-billing-text">${esc(t("Xyntal AI ist Teil der bezahlten Tarife. In Free kannst du dein Profil einmal per KI ausfüllen lassen; ab Plus ist Claude eingebaut, ab Pro mit den stärkeren Claude-Modellen."))}</p>
+        <p class="xm-billing-text" data-no-i18n>${esc(free)}</p>
       </section>`;
     }
     const ai = d.ai || {};

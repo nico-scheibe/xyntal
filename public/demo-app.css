@@ -440,6 +440,9 @@
 .xa-ai-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .xa-ai-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--xa-line2); }
 .xa-ai-head .xa-title { font-size: 18px !important; }
+/* Hinweis im simulierten KI-Center: Beispielantworten, keine echte KI */
+.xa-sim { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 9px; border: 1px solid var(--xa-line2); border-radius: 999px; color: var(--xa-muted); font-size: 11.5px; line-height: 1.3; white-space: nowrap; }
+@media (max-width: 560px) { .xa-sim { white-space: normal; } }
 .xa-ai-thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; }
 .xa-ai-empty { margin: auto !important; display: grid; justify-items: center; gap: 14px; max-width: 460px; text-align: center; color: var(--xa-muted); }
 .xa-ai-empty .xa-icon-tile { color: #B7A3FF; background: rgba(139, 108, 255, 0.1); }
