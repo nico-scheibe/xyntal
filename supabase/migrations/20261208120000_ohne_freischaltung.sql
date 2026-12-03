@@ -27,18 +27,21 @@
 --                                  public, storage, graphql_public), die Funktion ist also kein RPC. anon und
 --                                  authenticated haben nur USAGE auf dem Schema und EXECUTE auf die zwei Funktionen,
 --                                  weil Policies mit den Rechten des Fragenden laufen. age_ok(uuid) bleibt gesperrt.
---   private.minor_hidden(uuid)     neu, ebenso: true, wenn ein ANGEMELDETES Konto, das selbst kein aktives Mitglied
---                                  ist (kein Geburtsdatum, unter 16 …), das Profil eines Kontos unter 18 lesen will.
---                                  Dann bleibt die Zeile verborgen; sonst sähe es dessen Kontaktspalten (about,
---                                  offer, seek, linkedin, instagram, website …; Spaltenrecht aus
---                                  20261203120000_profiles_spalten_authenticated.sql). Gäste (anon) lesen diese
---                                  Spalten ohnehin nicht (20261202120000), für sie gilt card_contact_hidden().
+--   card_contact_hidden(uuid)      20261204120000: maskierte Stadt, Karten-Link und Social-Links von Konten unter 18
+--                                  nur für Gäste. Jetzt für jeden Betrachter, der kein aktives Mitglied ist (Gast
+--                                  oder angemeldet ohne Geburtsdatum, unter 16 …). get_member_cards() und
+--                                  get_public_card() rufen sie schon auf und ziehen ohne Änderung mit.
 --   is_active_member()             20261113140000: + Anmeldung über Apple/Google … zählt als bestätigt.
 --   is_approved_member()           20261118120000: status = 'approved' … → is_active_member(). EXECUTE nicht mehr
 --                                  für PUBLIC, nur noch für anon und authenticated (die Leseregeln für Beiträge,
 --                                  Treffen usw. laufen auch für Gäste und brauchen es).
---   "Profile lesen"                20261127150000: status = 'approved' and not ban_active → member_active(id);
---                                  im zweiten und dritten Zweig zusätzlich not private.minor_hidden(id).
+--   "Profile lesen"                20261127150000: status = 'approved' and not ban_active → member_active(id).
+--                                  Dazu: Ein ANGEMELDETES Konto, das selbst kein aktives Mitglied ist, sieht keine
+--                                  fremden Profile (eigene Zeile bleibt). Sonst sähe es die Kontaktspalten (about,
+--                                  offer, seek, linkedin, instagram, website …; Spaltenrecht aus
+--                                  20261203120000_profiles_spalten_authenticated.sql) – und eine Regel nur für
+--                                  Profile unter 18 verriete im Vergleich mit der Gast-Ansicht, wer 16 oder 17 ist.
+--                                  Gäste unverändert (sie lesen nur sieben Spalten, 20261202120000).
 --   "Profile lesen (angemeldet)"   20261118120000: not ban_active and status = 'approved' → member_active(id).
 --   "Nachrichten senden"           20261118140000: Empfänger status = 'approved' → member_active(recipient_id).
 --   "Eigene Hinweise lesen" und
@@ -113,17 +116,9 @@ $$;
 revoke execute on function private.member_active(uuid) from public;
 grant execute on function private.member_active(uuid) to anon, authenticated;
 
--- Profil unter 18 und ein angemeldeter Betrachter, der selbst kein aktives Mitglied ist (Regel wie
---   card_contact_hidden() in 20261204120000_karten_kontakt_unter_18.sql, nur für den anderen Betrachter).
-create or replace function private.minor_hidden(p_id uuid)
-returns boolean language sql stable security definer set search_path = '' as $$
-  select (select auth.uid()) is not null
-     and exists (select 1 from public.member_birthdates b
-                  where b.id = p_id and b.birthdate > (current_date - interval '18 years')::date)
-     and not public.is_active_member();
-$$;
-revoke execute on function private.minor_hidden(uuid) from public;
-grant execute on function private.minor_hidden(uuid) to anon, authenticated;
+-- Frühere Fassung dieser Datei (Regel nur für Profile unter 18) entfernen; ersetzt durch Block 3.
+drop policy if exists "Profile lesen" on public.profiles;
+drop function if exists private.minor_hidden(uuid);
 
 -- Grundlage: 20261113140000_age_gate_publishing.sql. Neu: die Regel aus member_active(), damit auch
 --   Apple/Google ohne email_confirmed_at zählt. not beta_application_required() bleibt (liefert heute false).
@@ -144,16 +139,16 @@ revoke execute on function public.is_approved_member() from public;
 grant execute on function public.is_approved_member() to anon, authenticated;
 
 -- ---------- 3) Profile lesen ----------
--- Grundlage: "Profile lesen" aus 20261127150000_profile_public_with_card.sql. Neu: member_active() im zweiten Zweig
---   und in beiden Zweigen für Fremde not minor_hidden() (Kontaktspalten unter 18 nur für aktive Mitglieder).
+-- Grundlage: "Profile lesen" aus 20261127150000_profile_public_with_card.sql. Neu: member_active() im zweiten Zweig,
+--   und fremde Profile nur für Gäste oder aktive Mitglieder (je Abfrage einmal ausgewertet, (select …)).
 drop policy if exists "Profile lesen" on public.profiles;
 create policy "Profile lesen" on public.profiles
   for select to anon, authenticated
   using (
     id = (select auth.uid())
-    or (private.member_active(id) and (is_public or (select public.is_active_member())) and not private.minor_hidden(id))
-    or (not public.ban_active(banned, banned_until) and status <> 'rejected' and public.has_public_card(id)
-        and not private.minor_hidden(id))
+    or (((select auth.uid()) is null or (select public.is_active_member()))
+        and ((private.member_active(id) and (is_public or (select public.is_active_member())))
+             or (not public.ban_active(banned, banned_until) and status <> 'rejected' and public.has_public_card(id))))
     or (select public.is_admin())
   );
 
@@ -162,6 +157,16 @@ drop policy if exists "Profile lesen (angemeldet)" on public.profiles;
 create policy "Profile lesen (angemeldet)" on public.profiles
   for select to authenticated
   using (private.member_active(id) and (select public.is_active_member()));
+
+-- Grundlage: card_contact_hidden() aus 20261204120000_karten_kontakt_unter_18.sql. Neu: not is_active_member()
+--   statt auth.uid() is null. Für Gäste ist is_active_member() false, für sie ändert sich nichts.
+create or replace function public.card_contact_hidden(p_id uuid)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.member_birthdates b
+                  where b.id = p_id and b.birthdate > (current_date - interval '18 years')::date)
+     and not public.is_active_member();
+$$;
+revoke execute on function public.card_contact_hidden(uuid) from public, anon, authenticated;
 
 -- ---------- 4) Nachrichten nur an aktive Mitglieder ----------
 -- Grundlage: "Nachrichten senden" aus 20261118140000_altersgrenze_nachziehen.sql.

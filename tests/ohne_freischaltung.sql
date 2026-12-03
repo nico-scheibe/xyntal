@@ -61,8 +61,11 @@ create table public.waitlist_cards (
   user_id uuid references public.profiles (id) on delete set null,
   handle text, name text, role text, level text, skills text[], hours text, mode text, city text,
   looking text, pitch text, link text, design jsonb, is_public boolean not null default false,
+  lang text, page jsonb, page_views integer not null default 0,
   created_at timestamptz not null default now()
 );
+create table public.profile_links (id uuid primary key default gen_random_uuid(), user_id uuid, title text, url text,
+  icon text, position integer not null default 0, active boolean not null default true, created_at timestamptz not null default now());
 
 -- wie in 20261103180000_website_ban.sql
 create function public.ban_active(p_banned boolean, p_until timestamptz)
@@ -159,6 +162,8 @@ values (encode(sha256(convert_to('test-schluessel-mit-mindestens-32-zeichen', 'U
 \i supabase/migrations/20261127120000_unbestaetigte_konten.sql
 -- Automatik und profile_review_problem() (mit Apple/Google) werden GELADEN.
 \i supabase/migrations/20261127170000_ohne_freischaltung_alle_karten.sql
+-- card_contact_hidden(), get_member_cards() und get_public_card() werden GELADEN.
+\i supabase/migrations/20261204120000_karten_kontakt_unter_18.sql
 
 -- Profil-Symbole: nur die Hilfsfunktionen, auf die avatar_item_unlocked_by() baut (20261115120000).
 create function public.avatar_items() returns table (item text, tier int) language sql stable as $$
@@ -236,7 +241,8 @@ insert into public.member_birthdates (id, birthdate) values
   ('00000000-0000-0000-0000-000000000007', '2000-01-01'),
   ('00000000-0000-0000-0000-00000000000a', '2000-01-01'),
   ('00000000-0000-0000-0000-00000000000b', (current_date - interval '17 years')::date);
-insert into public.waitlist_cards (user_id, handle, is_public) values ('00000000-0000-0000-0000-00000000000b', 'siebzehn', true);
+insert into public.waitlist_cards (user_id, handle, is_public, city, link) values ('00000000-0000-0000-0000-00000000000b', 'siebzehn', true, 'Regensburg', 'https://example.com');
+update public.profiles set linkedin = 'https://linkedin.com/in/siebzehn' where id = '00000000-0000-0000-0000-00000000000b';
 set session_replication_role = origin;
 
 -- ---------- Prüfhilfen ----------
@@ -295,16 +301,27 @@ select public.test_as('00000000-0000-0000-0000-000000000001');
 select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Siebzehn', 'Wartend'],
   'c: Mitglied sieht genau die aktiven Profile');
 select public.test_as('00000000-0000-0000-0000-000000000003');
-select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Jung', 'Wartend'],
-  'c: unter 16 sieht die aktiven Profile und das eigene, aber kein Profil unter 18 (auch nicht über die Karte)');
+select public.test_check((select array_agg(name order by name) from public.profiles) = array['Jung'],
+  'c: unter 16 sieht nur das eigene Profil');
 select public.test_as('00000000-0000-0000-0000-000000000004');
-select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Ohne', 'Wartend'],
-  'c: ohne Geburtsdatum kein Profil unter 18 (Kontaktspalten)');
+select public.test_check((select array_agg(name order by name) from public.profiles) = array['Ohne'],
+  'c: ohne Geburtsdatum nur das eigene Profil – kein Vergleich mit der Gast-Ansicht verrät ein Alter');
+select public.test_check((select (public.get_public_card('siebzehn')->>'city') is null
+                            and (public.get_public_card('siebzehn')->'profile'->>'linkedin') = ''),
+  'c: get_public_card maskiert unter 18 für nicht aktive Angemeldete');
+select public.test_check((select bool_and(e->>'city' is null and e->>'link' is null)
+                            from jsonb_array_elements(public.get_member_cards()) e where e->>'handle' = 'siebzehn'),
+  'c: get_member_cards maskiert unter 18 für nicht aktive Angemeldete');
+select public.test_as('00000000-0000-0000-0000-000000000001');
+select public.test_check((public.get_public_card('siebzehn')->>'city') = 'Regensburg'
+                         and (public.get_public_card('siebzehn')->'profile'->>'linkedin') <> '',
+  'c: aktive Mitglieder sehen Stadt und Links');
 reset role;
 set role anon;
 select public.test_as(null);
 select public.test_check((select array_agg(name order by name) from public.profiles) = array['Alt', 'Google', 'Siebzehn', 'Wartend'],
   'c: Gast sieht genau die aktiven Profile (Kontaktspalten sind für anon ohnehin gesperrt)');
+select public.test_check((public.get_public_card('siebzehn')->>'city') is null, 'c: Gast: get_public_card weiter maskiert');
 select public.test_check(to_regprocedure('public.member_active(uuid)') is null, 'c: member_active liegt nicht im ausgelieferten Schema public');
 select public.test_check(not exists (select 1 from pg_proc p, aclexplode(p.proacl) a
   where p.oid = 'public.is_approved_member()'::regprocedure and a.grantee = 0 and a.privilege_type = 'EXECUTE'),
