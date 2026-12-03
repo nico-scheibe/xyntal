@@ -232,7 +232,7 @@
         skills: d.skills, hours: d.hours, link: B.linkUrl(d.link), handle: B.validHandle(d.handle) ? d.handle : "",
         design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, banner: d.banner, order: d.order, off: d.off },
         is_premium: d.premium, hasBannerImage: !!d.bannerUrl,
-        is_admin: flag("is_admin"), is_verified: flag("is_verified"), is_beta_tester: flag("is_beta_tester"),
+        is_admin: flag("is_admin"), is_verified: flag("is_verified"), is_beta_tester: flag("is_beta_tester"), is_creator: flag("is_creator"),
         user_id: member?.id || "",
       },
       avatar: d.photo ? { url: d.photo, video: d.photoIsVideo === true } : null,

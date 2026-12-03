@@ -80,6 +80,9 @@ insert into auth.identities values
   ('discord', '666666666666666666', '00000000-0000-0000-0000-000000000005'),
   ('discord', '888888888888888888', '00000000-0000-0000-0000-000000000007'),
   ('discord', '101010101010101010', '00000000-0000-0000-0000-000000000009');
+-- Creator (Xchange-Creator-Team, nicht käuflich, Migration 20261209120000_creator_tarif.sql): kommt wie jeder Tarif an
+insert into public.profiles (id, plan, status) values ('00000000-0000-0000-0000-000000000010', 'Creator', 'approved');
+insert into auth.identities values ('discord', '121212121212121212', '00000000-0000-0000-0000-000000000010');
 -- App-Verknüpfungen: Konto 1 hat einen zweiten Discord-Account, Konto 3 nur die App,
 -- und 222… ist bei Konto 2 (Website) und Konto 4 (App) eingetragen.
 insert into public.xchange_app_links (profile_id, discord_id) values
@@ -100,6 +103,8 @@ begin
   if n <> 2 then raise exception 'erwartet 2 Treffer, bekommen %', n; end if;
   select plan into p from public.xchange_plans('test-schluessel-mit-mindestens-32-zeichen', array['111111111111111111']);
   if p <> 'Pro' then raise exception 'erwartet Pro, bekommen %', p; end if;
+  select plan into p from public.xchange_plans('test-schluessel-mit-mindestens-32-zeichen', array['121212121212121212']);
+  if p is distinct from 'Creator' then raise exception 'erwartet Creator, bekommen %', p; end if;
 end $$;
 
 -- Konto-Kennung: gleich für zwei Discord-Accounts desselben Kontos, verschieden je Konto

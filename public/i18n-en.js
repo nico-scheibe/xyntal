@@ -3120,6 +3120,7 @@ window.XYNTAL_EN = {
   "Geschenkt bis {date}.": "Gifted until {date}.",
   "Von Xyntal freigeschaltet.": "Unlocked by Xyntal.",
   "Von Xyntal freigeschaltet bis {date}.": "Unlocked by Xyntal until {date}.",
+  "Für das Xchange-Creator-Team · nicht käuflich": "For the Xchange creator team · not for sale",
   "Auf {plan} upgraden": "Upgrade to {plan}",
   "Ein Upgrade startet sofort als Abo; dein Geschenk endet damit.": "An upgrade starts a subscription right away; your gift ends with it.",
   "Nach Ablauf weiterlaufen lassen": "Keep it running after it ends",

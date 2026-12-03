@@ -230,6 +230,13 @@ function row(html, label) {
   for (const de of ['Tarife zeigen für', 'Einzelpersonen', 'Firmen', 'Monatlich', 'Jährlich', 'Abrechnung', '03 / Fragen', 'Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.']) {
     assert.ok(win.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
   }
+  // Creator (Xchange-Creator-Team) ist nicht käuflich: /preise und /tarif nehmen ihn aus dem Katalog,
+  // und /tarif zeigt ihn als eigenen Tarif mit Hinweis statt mit Abo-Knöpfen.
+  assert.match(PAGE, /plans = json\.data\.plans\.filter\(\(p\) => p && p\.id !== "Creator"\)/, '/preise filtert Creator');
+  const TARIF = fs.readFileSync(path.join(root, 'pages/tarif.js'), 'utf8');
+  assert.match(TARIF, /const forSale = \(plans\) => \(plans \|\| \[\]\)\.filter\(\(p\) => p && p\.id !== "Creator"\)/);
+  assert.match(TARIF, /const plans = forSale\(d\.plans\);\n    if \(!K \|\| !plans\.length\) return "";/, 'die Karten unter „Alle Tarife“ kommen aus forSale');
+  assert.equal(win.XYNTAL_EN['Für das Xchange-Creator-Team · nicht käuflich'], 'For the Xchange creator team · not for sale');
 }
 
 console.log('preise-vergleich ok');

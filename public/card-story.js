@@ -60,7 +60,7 @@
       // banner_path (öffentliche Karte) oder hasBannerImage (Editor): „Eigenes Bild“ nur mit Datei
       banner: B ? B.effective(d.banner, c.is_premium === true, !!(c.banner_path || c.hasBannerImage)) : "theme",
       blocks: order.filter((b) => !off.includes(b)),
-      admin: c.is_admin === true, verified: c.is_verified === true, beta: c.is_beta_tester === true, firstUser,
+      admin: c.is_admin === true, verified: c.is_verified === true, beta: c.is_beta_tester === true, creator: c.is_creator === true, firstUser,
     };
   }
 
@@ -134,6 +134,8 @@
     // Abzeichen oben rechts
     const badges = [];
     if (m.admin) badges.push({ text: t("Admin").toUpperCase(), bg: "rgba(10,12,22,0.74)", fg: "#fff", ring: "#8FD0FF" });
+    // Creator: Eigenname, nicht übersetzt; Farben wie .mc-badge-creator in xcard.css
+    if (m.creator) badges.push({ text: "Creator", bg: "rgba(255,94,77,0.24)", fg: "#FFF4EF", ring: "rgba(255,170,140,0.5)" });
     if (m.firstUser) badges.push({ text: "Last Egg Standing", bg: "#E6CBA4", fg: "#3A2410" });
     if (!m.admin) badges.push(m.firstUser ? { text: `01 ${t("First User")}`, bg: "#3FE0F0", fg: "#06181B" } : { text: t("Early Access"), bg: "rgba(0,0,0,0.32)", fg: "#fff" });
     if (m.beta && !m.admin) badges.push({ text: t("Beta-Tester"), bg: "rgba(63,224,240,0.2)", fg: "#F2FAFF", ring: "rgba(119,210,255,0.42)" });
