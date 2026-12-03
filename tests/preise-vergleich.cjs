@@ -87,7 +87,7 @@ function row(html, label) {
   assert.match(t, /<caption class="sr-only">Tarife für Einzelpersonen im Vergleich<\/caption>/);
   assert.equal((t.match(/<th scope="col"/g) || []).length, 5, 'Ecke + vier Kopfkarten');
   assert.match(t, /Funktionen vergleichen<\/span><span class="xp-vs__cs">Alle Leistungen, Zeile für Zeile/);
-  assert.match(t, /<th scope="col" data-c="2" class="is-hot"><span class="xp-vs__top"><span class="xp-vs__name">Pro<\/span><span class="xp-vs__tag">Am beliebtesten<\/span>/);
+  assert.match(t, /<th scope="col" data-c="2" class="is-hot"><span class="xp-vs__top"><span class="xp-vs__name">Pro<\/span><span class="xp-vs__tag">Empfohlen<\/span>/);
   assert.equal((t.match(/class="xp-vs__tag"/g) || []).length, 1, 'nur eine Karte mit Badge');
   assert.equal((t.match(/<tbody>/g) || []).length, 5, 'fünf Gruppen');
   for (const g of ['Basis', 'Xyntal KI', 'Automationen', 'Verlauf', 'Community &amp; Support']) assert.match(t, new RegExp(`<th scope="rowgroup" colspan="5">${g}</th>`));
@@ -178,7 +178,7 @@ function row(html, label) {
   assert.equal(P.priceOf(by('Free'), 'month').hint, 'No card needed');
   assert.equal(P.priceOf(by('Business'), 'month').hint, '897 € per quarter · 30 days free');
   const t = P.tableHtml({ kind: 'self', plans: P.split(PLANS).self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
-  assert.match(t, /Most popular/);
+  assert.match(t, /<span class="xp-vs__tag">Recommended<\/span>/);
   assert.deepEqual(row(t, 'Folders'), ['25', '200', '1,000', 'Unlimited']);
   assert.deepEqual(row(t, 'Automation history and audit log'), ['7 days', '30 days', '1 year', '3 years']);
   const c = P.tableHtml({ kind: 'co', plans: P.split(PLANS).co, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });

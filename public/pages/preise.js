@@ -172,7 +172,7 @@
     const corner = kind === "self"
       ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
       : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
-    const head = list.map((p, i) => `<th scope="col"${cls(p, i)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Am beliebtesten", "Most popular"))}</span>` : ""}</span></th>`).join("");
+    const head = list.map((p, i) => `<th scope="col"${cls(p, i)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
     const blurbs = list.map((p, i) => `<td${cls(p, i)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
     const costs = list.map((p, i) => {
       const pr = priceOf(p, cycle);
