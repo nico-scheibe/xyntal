@@ -2,7 +2,7 @@
 // Neue deutsche Texte auf der Website hier ergänzen, sonst bleiben sie auf Englisch deutsch.
 window.XYNTAL_EN = {
   "Wichtig": "Important",
-  "Ohne Xyntal-Karte schlägt dich niemand vor.": "Without a Xyntal card, nobody gets you suggested.",
+  "Ohne Xyntal-Karte findet dich niemand.": "Without a Xyntal card, nobody finds you.",
   "Vorschläge entstehen nur aus Xyntal-Karten. Wer keine hat, taucht bei anderen nicht auf und bekommt selbst keine passenden Leute. Deine Karte steht in ein paar Minuten, auf der Website oder in der App: dein Vorhaben, deine Skills, deine Zeit.": "Suggestions are built from Xyntal cards only. Without one, you do not show up for others and get no matches yourself. Your card takes a few minutes, on the website or in the app: your plan, your skills, your time.",
   "Karte jetzt erstellen": "Create your card now",
   "Geht direkt hier auf der Website oder in der App.": "Works right here on the website or in the app.",
