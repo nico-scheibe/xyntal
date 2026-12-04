@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 # Umgezogene Seiten wie in hosting/daki/server.cjs (MOVED_PAGES)
-MOVED_PAGES = {"/brief": "/ueber-uns"}
+MOVED_PAGES = {"/brief": "/ueber-uns", "/partner": "/kooperationen"}
 
 
 class Handler(SimpleHTTPRequestHandler):

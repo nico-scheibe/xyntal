@@ -427,9 +427,10 @@ const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=ut
 // (plus demo-i18n.js, beta-i18n.js) übersetzt – damit Suchmaschinen und Vorschauen englischen Text unter einer
 // eigenen Adresse bekommen, ohne dass es zwei Fassungen jeder Seite zu pflegen gibt. Was im Wörterbuch fehlt,
 // bleibt deutsch stehen. AGB und Widerruf gibt es bewusst nur auf Deutsch (nicht übersetzt).
-const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange']);
-// Umgezogene Seiten: alte Adresse -> neue (dauerhaft). /brief war bis November 2026 der Brief, heute „Über uns“.
-const MOVED_PAGES = new Map([['/brief', '/ueber-uns'], ['/en/brief', '/en/ueber-uns']]);
+const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen']);
+// Umgezogene Seiten: alte Adresse -> neue (dauerhaft). /brief war bis November 2026 der Brief, heute „Über uns“;
+// /partner war bis Dezember 2026 die Partnerseite, heute „Kooperationen“.
+const MOVED_PAGES = new Map([['/brief', '/ueber-uns'], ['/en/brief', '/en/ueber-uns'], ['/partner', '/kooperationen'], ['/en/partner', '/en/kooperationen']]);
 const enCache = new Map(); // "commit:seite" -> HTML
 let enDict = { commit: null, dict: {}, patterns: [] };
 function englishDict(currentRoot) {
@@ -446,11 +447,13 @@ const EN_ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: '
 const enDecode = (s) => s.replace(/&(amp|lt|gt|quot|#39|nbsp|shy);/g, (m, n) => EN_ENTITIES[n]).replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16)));
 const enText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/ /g, '&nbsp;').replace(/­/g, '&shy;');
 const enAttr = (s) => enText(s).replace(/"/g, '&quot;');
-// Wie translate() in public/i18n.js: Schlüssel = Text mit zusammengefassten Leerzeichen; undefined = kein Eintrag
-function englishText(de, { dict, patterns }) {
+// Wie translate() in public/i18n.js: Schlüssel = Text mit zusammengefassten Leerzeichen; undefined = kein Eintrag.
+// ownKey: data-i18n-key des direkten Elternelements, wird zuerst nachgeschlagen (wie im Browser).
+function englishText(de, { dict, patterns }, ownKey) {
   const key = de.replace(/\s+/g, ' ').trim();
   if (!key) return undefined;
-  let en = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : undefined;
+  let en = ownKey && Object.prototype.hasOwnProperty.call(dict, ownKey) ? dict[ownKey] : undefined;
+  if (en === undefined) en = Object.prototype.hasOwnProperty.call(dict, key) ? dict[key] : undefined;
   if (en === undefined) {
     for (const [re, rep] of patterns) {
       const m = key.match(re);
@@ -489,7 +492,7 @@ function englishHtml(html, words) {
       }
       out.push('<' + m[2] + attrs + '>');
       if (!EN_VOID.has(name) && !/\/\s*$/.test(attrs)) {
-        stack.push({ name, blocks });
+        stack.push({ name, blocks, key: (/\sdata-i18n-key="([^"]*)"/.exec(attrs) || [])[1] || null });
         if (blocks) blocked++;
         if (name === 'script' || name === 'style') { // Inhalt unverändert bis zum Ende-Tag
           const end = html.toLowerCase().indexOf('</' + name, re.lastIndex);
@@ -500,7 +503,7 @@ function englishHtml(html, words) {
     } else if (tok[0] === '<' || blocked || !tok.trim()) {
       out.push(tok);
     } else {
-      const en = englishText(enDecode(tok), words);
+      const en = englishText(enDecode(tok), words, stack.length ? stack[stack.length - 1].key : null);
       out.push(en === undefined ? tok : enText(en));
     }
   }

@@ -1,10 +1,10 @@
-// Xyntal – Partnerseite: dezentes Einblenden beim Scrollen.
-// Setzt .is-visible auf .partner-reveal-Elemente (Animation steht in partner.html).
+// Xyntal – Kooperationsseite: dezentes Einblenden beim Scrollen.
+// Setzt .is-visible auf .koop-reveal-Elemente (Animation steht in kooperationen.html).
 // Läuft ohne Bibliotheken; ohne Unterstützung sofort sichtbar.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!still && "IntersectionObserver" in window) document.documentElement.classList.add("partner-anim");
-  const els = document.querySelectorAll(".partner-reveal");
+  if (!still && "IntersectionObserver" in window) document.documentElement.classList.add("koop-anim");
+  const els = document.querySelectorAll(".koop-reveal");
   if (still || !("IntersectionObserver" in window)) {
     els.forEach((el) => el.classList.add("is-visible"));
     return;
