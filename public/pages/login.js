@@ -3,7 +3,21 @@ const form = document.getElementById("login");
 const status = document.getElementById("status");
 // Nach dem Login zurück zur gewünschten Seite – nur bekannte Ziele
 const nextParam = new URLSearchParams(location.search).get("next") || "";
-const NEXT = (/^[a-z-]{2,30}$/.test(nextParam) && nextParam !== "login") ? nextParam : "profil";
+const HAS_NEXT = /^[a-z-]{2,30}$/.test(nextParam) && nextParam !== "login";
+const NEXT = HAS_NEXT ? nextParam : "profil";
+// Wohin nach der Anmeldung? Ein ausdrückliches ?next= gewinnt; sonst landen Admins im Adminbereich.
+// needProfile: nur mit gelesener Profilzeile ein Ziel, sonst null. Beim bloßen Aufruf von /login nötig, denn
+// ohne Profil schicken die Zielseiten (z. B. profil.js) zurück auf login – das wäre eine Endlosschleife.
+async function landingPage({ needProfile = false } = {}) {
+  if (HAS_NEXT && !needProfile) return NEXT;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return needProfile ? null : NEXT;
+    const { data } = await myProfile(session.user.id);
+    if (!data) return needProfile ? null : NEXT;
+    return !HAS_NEXT && data.is_admin === true ? "admin" : NEXT;
+  } catch { return needProfile ? null : NEXT; }
+}
 const mfaForm = document.getElementById("mfa"), mfaStatus = document.getElementById("mfa-status");
 
 // Zweiter Schritt: Code aus der Authenticator-App
@@ -17,12 +31,15 @@ function showMfa() {
 (async () => {
   if (!sb) return;
   const back = new URLSearchParams(location.search + "&" + location.hash.slice(1));
-  const fromProvider = back.has("access_token") || back.has("code");
   const { data: { session } } = await sb.auth.getSession();
   // Fehlertext aus der URL wird bewusst nicht angezeigt (manipulierbar); fester Text genügt
   if (back.has("error_description")) setStatus(status, "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.", "error");
+  // Schon angemeldet (auch nach der Rückkehr vom Anbieter): gleich weiter, statt das Formular zu zeigen
   if (session && await mfaPending()) showMfa();
-  else if (session && fromProvider) location.replace(NEXT);
+  else if (session) {
+    const target = await landingPage({ needProfile: true });
+    if (target) location.replace(target);
+  }
 })();
 mfaForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -48,7 +65,7 @@ mfaForm.addEventListener("submit", (e) => {
     }
     // Gemerkt wird nur nach dem echten Code. Klappt es nicht, ist die Anmeldung trotzdem fertig.
     if (data.remember) await rememberThisDevice().catch(() => {});
-    location.href = NEXT;
+    location.href = await landingPage();
   });
 });
 document.getElementById("mfa-cancel").addEventListener("click", async (e) => {
@@ -108,7 +125,7 @@ form.addEventListener("submit", (e) => {
       throw err;
     }
     if (await mfaPending()) { setStatus(status, ""); showMfa(); return; }
-    location.href = NEXT;
+    location.href = await landingPage();
   });
 });
 
