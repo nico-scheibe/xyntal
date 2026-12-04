@@ -16,10 +16,42 @@
     return;
   }
 
+  // Englische Seiten (/en, /en/preise): Rücksprungziel „en“ bzw. „en/<seite>“ für /login?next= (pages/login.js
+  // nextTarget). Nur Seiten mit englischer Fassung (wie EN_PAGES in hosting/daki/server.cjs), sonst null.
+  // Das Ziel kommt allein aus dem geprüften Pfad der Seite, nie aus Eingaben.
+  const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen"]);
+  function enNext(pathname) {
+    const m = /^en(?:\/([a-z-]{2,30}))?$/.exec(String(pathname || "").replace(/^\/|\.html$|\/$/g, ""));
+    if (!m || !EN_NEXT_PAGES.has(m[1] || "index")) return null;
+    return !m[1] || m[1] === "index" ? "en" : "en/" + m[1];
+  }
+  // Einfache Anmelde-Links ohne Ziel (/login, /login#registrieren) auf englischen Seiten: ?next= ergänzen, Anker
+  // bleibt. Links mit eigenem ?… (schon ein next) bleiben, deutsche Seiten bleiben unverändert.
+  function addEnNext(scope, next) {
+    const list = scope.matches && scope.matches("a[href]") ? [scope] : [];
+    if (scope.querySelectorAll) list.push(...scope.querySelectorAll("a[href]"));
+    for (const a of list) {
+      const m = /^\/login(#[A-Za-z0-9_-]*)?$/.exec(a.getAttribute("href"));
+      if (m) a.setAttribute("href", "/login?next=" + next + (m[1] || ""));
+    }
+  }
+  function initEnLogin() {
+    const next = enNext(location.pathname);
+    if (!next || !document.body) return;
+    addEnNext(document.body, next);
+    // auch Links, die später entstehen (Konto-Menü, nachgeladene Karten)
+    new MutationObserver((list) => {
+      for (const r of list) {
+        if (r.type === "attributes") addEnNext(r.target, next);
+        else r.addedNodes.forEach((n) => { if (n.nodeType === 1) addEnNext(n, next); });
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+  }
+
   const EN = {
     "Konto": "Account", "Einloggen": "Log in", "Konto anlegen": "Create account",
     "Noch kein Konto?": "No account yet?", "Mein Profil": "My profile", "Meine Karte": "My card", "Für dich": "For you",
-    "Nachrichten": "Messages", "Projekte": "Projects", "Abmelden": "Log out", "Kontomenü": "Account menu",
+    "Nachrichten": "Messages", "Empfehlen": "Refer", "Projekte": "Projects", "Abmelden": "Log out", "Kontomenü": "Account menu",
     "Angemeldet als": "Signed in as", "Admin-Bereich": "Admin area", "Menü": "Menu", "Schließen": "Close",
   };
   const t = (de) => (document.documentElement.lang === "en" && EN[de]) || de;
@@ -107,6 +139,7 @@
     admin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9v-5z"/></svg>',
     login: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 4.5H18a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-4.5M4.5 12h10M11 8.5 14.5 12 11 15.5"/></svg>',
     neu: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8.2" r="3.6"/><path d="M3.5 20c.9-3.6 3.5-5.6 6.5-5.6 1.4 0 2.7.4 3.8 1.2M18 14v6M15 17h6"/></svg>',
+    empfehlen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11h15v8.5h-15zM3.5 7.5h17V11h-17zM12 7.5v12M12 7.5c-1-2.6-4.5-3.4-4.5-1.2 0 1.2 2.3 1.2 4.5 1.2zM12 7.5c1-2.6 4.5-3.4 4.5-1.2 0 1.2-2.3 1.2-4.5 1.2z"/></svg>',
     logout: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4.5H6A1.5 1.5 0 0 0 4.5 6v12A1.5 1.5 0 0 0 6 19.5h4.5M19.5 12h-10M16 8.5l3.5 3.5-3.5 3.5"/></svg>',
   };
 
@@ -211,13 +244,15 @@
           <a href="/fuer-dich" role="menuitem">${ICONS.match}${t("Für dich")}</a>
           <a href="/meine-karte" role="menuitem">${ICONS.karte}${t("Meine Karte")}</a>
           <a href="/nachrichten" role="menuitem">${ICONS.nachrichten}${t("Nachrichten")}</a>
+          <a href="/empfehlen" role="menuitem">${ICONS.empfehlen}${t("Empfehlen")}</a>
           ${state.admin ? `<a href="${ADMIN_URL}" role="menuitem">${ICONS.admin}${t("Admin-Bereich")}</a>` : ""}
           <div class="acct-sep"></div>
           <button class="acct-item acct-out" type="button" role="menuitem" data-acct-logout>${ICONS.logout}${t("Abmelden")}</button>`;
       } else {
         btn.innerHTML = ICON_USER;
-        const next = location.pathname.replace(/^\/|\.html$/g, "");
-        const loginHref = /^[a-z-]{2,30}$/.test(next) && next !== "login" ? `/login?next=${next}` : "/login";
+        // Auf englischen Seiten (/en, /en/preise) mit „en/“: Die Anmeldung führt dann zurück auf die englische Adresse (pages/login.js)
+        const next = location.pathname.replace(/^\/|\.html$|\/$/g, "");
+        const loginHref = /^(en\/)?[a-z-]{2,30}$/.test(next) && next !== "login" ? `/login?next=${next}` : "/login";
         menu.innerHTML = `
           <a href="${loginHref}" role="menuitem">${ICONS.login}${t("Einloggen")}</a>
           <div class="acct-hint">${t("Noch kein Konto?")}</div>
@@ -367,8 +402,8 @@
     document.head.append(s);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { init(); initPartner(); });
-  else { init(); initPartner(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { init(); initPartner(); initEnLogin(); });
+  else { init(); initPartner(); initEnLogin(); }
 })();
 
 // Weihnachts-Look (xmas.js, xmas.css): nur vom 1. Dezember bis 6. Januar (Datum im Browser), danach
@@ -385,7 +420,7 @@
   if (document.querySelector('main[data-profile], script[src^="/u.js"]') || new URLSearchParams(location.search).has("embed")) return;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
-  s.src = "/xmas.js?v=14";
+  s.src = "/xmas.js?v=16";
   s.defer = true;
   document.head.append(s);
 })();

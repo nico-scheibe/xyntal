@@ -2,7 +2,7 @@
 // Für die eigene Seite xyntal.com/name (u.js) und den Karten-Editor /meine-karte (meine-karte.js).
 //
 // Aufbau: Markengrund #1C1C1C, darauf die Karte (so wie xcard.js/xcard.css/banners.css sie zeigen,
-// als Standbild – Hover-Effekte aus card-fx.js und Animationen bleiben weg), darunter das Feld
+// als Standbild – der Effekt aus card-fx.js als Standbild über XyntalCardFx.paint, keine Animation), darunter das Feld
 // „xyntal.com/name“ (dort legt man den Link-Sticker hin) und „@xyntal“ in Blau (#4C8DFF, einzige Akzentfarbe).
 // Oben 250 px und unten 340 px bleiben frei: Dort blendet Instagram Fortschrittsbalken, Profilname
 // und Antwortfeld ein.
@@ -30,6 +30,7 @@
   const BLOCKS = ["place", "pitch", "skills", "stats", "looking"];
   const LEVELS = ["Einsteiger", "Fortgeschritten", "Profi"];
   const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+  const EFFECTS = ["none", "tilt", "network", "aurora", "holo", "edge"];
   const isHex = (s) => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
   // Farben wie xcard.css (--mc-*)
   const SURFACE = {
@@ -45,6 +46,8 @@
     const off = Array.isArray(d.off) ? d.off.filter((b) => BLOCKS.includes(b)) : [];
     const firstUser = window.XyntalCardHtml?.isFirstUser ? window.XyntalCardHtml.isFirstUser(c) : false;
     const handle = String(c.handle || "").toLowerCase();
+    // Gespeicherter Effekt wie xcard.js; Altdaten ohne effect: fx soft/strong ⇒ Neigung (zeichnet nichts)
+    const effect = d.effect !== undefined ? (EFFECTS.includes(d.effect) ? d.effect : "none") : d.fx === "soft" || d.fx === "strong" ? "tilt" : "none";
     return {
       name: String(c.name || "").trim() || "?",
       role: c.role || "", level: LEVELS.includes(c.level) ? c.level : "",
@@ -60,6 +63,7 @@
       // banner_path (öffentliche Karte) oder hasBannerImage (Editor): „Eigenes Bild“ nur mit Datei
       banner: B ? B.effective(d.banner, c.is_premium === true, !!(c.banner_path || c.hasBannerImage)) : "theme",
       blocks: order.filter((b) => !off.includes(b)),
+      effect, fx: d.fx === "strong" ? "strong" : "soft",
       admin: c.is_admin === true, verified: c.is_verified === true, beta: c.is_beta_tester === true, creator: c.is_creator === true, firstUser,
     };
   }
@@ -131,6 +135,13 @@
     } else {
       window.XyntalBanners.paint(g, m.banner, CARD_W, COVER, C, m.banner === "image" ? media.banner : null);
     }
+    // Effekt-Standbild (card-fx.js): Netzwerk/Nordlicht im Titelbild unter Profilbild und Abzeichen
+    const fxPaint = () => {
+      if (paintCard.height && window.XyntalCardFx?.paint) {
+        window.XyntalCardFx.paint(g, m.effect, m.fx, CARD_W, H, COVER, C, 30, { surface: m.surface, image: m.banner === "image" });
+      }
+    };
+    if (m.effect === "network" || m.effect === "aurora") fxPaint();
     // Abzeichen oben rechts
     const badges = [];
     if (m.admin) badges.push({ text: t("Admin").toUpperCase(), bg: "rgba(10,12,22,0.74)", fg: "#fff", ring: "#8FD0FF" });
@@ -296,6 +307,8 @@
     g.fillText(m.handle ? `xyntal.com/${m.handle}` : "xyntal.com", CARD_W - PAD, y + footH / 2);
     y += footH + 20;
     g.restore();
+    // Holo-Schimmer und Lichtkante liegen über der ganzen Karte (wie in card-fx.css)
+    if (m.effect === "holo" || m.effect === "edge") fxPaint();
     return Math.ceil(y);
   }
 

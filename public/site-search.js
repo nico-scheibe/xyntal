@@ -19,6 +19,7 @@
     { label: "Matching", href: "/matching", keys: "passung punkte rechnung gewichte arbeitsstil vorschläge" },
     { label: "Preise", href: "/preise", keys: "tarife kosten plan free pro business abo" },
     { label: "Für Firmen", href: "/unternehmen", keys: "unternehmen firma business festpreis team" },
+    { label: "Kooperationen", href: "/kooperationen", keys: "kooperation partner partnerschaft partnership affiliate provision sonderkondition angebot" },
     { label: "Xchange – Discord-Community", href: "/xchange", keys: "xchange discord community server team bewerbung moderation creator design feedback" },
     { label: "Über uns", href: "/ueber-uns", keys: "über uns xyntal warum idee mission kontakt" },
     { label: "Konto anlegen", href: "/login#registrieren", keys: "konto anmelden registrieren account beitreten" },

@@ -6,7 +6,7 @@
   const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
   // Gesperrte Namen wie in supabase/016_account_cards.sql – nie als „noch frei“ anbieten
   const BLOCKED = new Set(["admin", "api", "app", "about", "beta", "bestaetigt", "blog", "datenschutz", "demo", "help", "hilfe", "impressum",
-    "karte", "login", "logout", "mail", "meine-karte", "mitglieder", "mitglied-werden", "nachrichten", "news", "partner", "passwort-neu",
+    "karte", "login", "logout", "mail", "meine-karte", "mitglieder", "mitglied-werden", "nachrichten", "news", "partner", "kooperationen", "passwort-neu",
     "preise", "pricing", "profil", "projekte", "register", "settings", "signup", "support", "team", "warteliste", "www",
     "xyntal", "invite", "boerse", "community", "events"]);
   const SUPA = "https://db.xyntal.de";
@@ -378,8 +378,8 @@
     if (!box) return;
     const X = window.XyntalApp;
     try {
-      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`);
-      const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`);
+      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`, undefined, { silent: true });
+      const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`, undefined, { silent: true });
       if (!box.isConnected) return;
       const btn = (attrs, label) => `<button class="btn btn-glass btn-sm" type="button" ${attrs}>${esc(t(label))}</button>`;
       box.innerHTML = `

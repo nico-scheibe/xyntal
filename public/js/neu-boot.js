@@ -14,6 +14,20 @@
     var xp = new URLSearchParams(location.search), xq = xp.get('xmas'), xd = new Date();
     xmas = xq !== '0' && !xp.has('embed') && window.top === window && (xq === '1' || xd.getMonth() === 11 || (xd.getMonth() === 0 && xd.getDate() <= 6));
     if (xmas) d.classList.add('xmas-hero');
+    // Weihnachtsgeschenke (Geschenke stellt xmas.js nur auf der Startseite auf; Ende 24.12., 23:59 Uhr Berlin wie
+    // public/xmas-gifts.js): Hinweis-Karte in p.hero__tag (css/neu.css). Abgemeldet steht sie so ab dem ersten Zeichnen
+    // da, angemeldet setzt sie xmas-gifts.js; die Zeile hat bis Aktionsende eine feste Mindesthöhe.
+    if (xmas && /^\/(en\/?)?(index\.html)?$/.test(location.pathname) && Date.now() <= Date.UTC(2026, 11, 24, 22, 59, 59)) d.classList.add('xmas-gift-on');
+  } catch (e) {}
+  // Englische Startseite (/en): „Konto anlegen“ in der Geschenk-Karte führt nach der Registrierung zurück auf /en
+  // (pages/login.js löst next=en auf). Der Server schreibt das inzwischen selbst um; hier für den Fall, dass er
+  // noch den alten Stand hat.
+  try {
+    if (/^\/en\/?$/.test(location.pathname)) document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('a.xg-hint--out[href^="/login?next=index"]').forEach(function (a) {
+        a.setAttribute('href', a.getAttribute('href').replace(/^\/login\?next=index(?=#|$)/, '/login?next=en'));
+      });
+    });
   } catch (e) {}
   // Logo-Animation (WebGL) nur ab 860 px und ohne reduzierte Bewegung. Sonst steht das SVG (js/hero-gl.js).
   if (!xmas && (calm || !window.matchMedia('(min-width: 860px)').matches)) d.classList.add('no-gl');

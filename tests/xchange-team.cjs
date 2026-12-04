@@ -140,7 +140,7 @@ assert.doesNotMatch(js, /discord_id/, 'das Formular kennt keine Discord-Kennung'
 assert.equal(MSG.reLogin, 'Neu anmelden');
 assert.match(js, /if \(!accessToken\) \{ setBusy\(false\); showStatus\(MSG\.login, false, reLoginAction\); return; \}/);
 assert.match(js, /if \(result\.kind === "login"\) \{ showStatus\(MSG\.login, false, reLoginAction\); return; \}/);
-assert.match(js, /var reLoginAction = \{ label: MSG\.reLogin, href: "\/login\?next=xchange", onClick: leaving \}/);
+assert.match(js, /var reLoginAction = \{ label: MSG\.reLogin, href: loginHref\(location\.pathname\), onClick: leaving \}/);
 assert.match(js, /function leaving\(\) \{ saveDraft\(\); remember\(\); \}/); assert.match(js, /a\.addEventListener\("click", leaving\)/, 'Gate-Knöpfe sichern den Entwurf');
 const draftFields = /DRAFT_FIELDS = (\[[^\]]*\])/.exec(js);
 assert.ok(draftFields && !JSON.parse(draftFields[1]).includes('website'), 'Honeypot wird nicht gesichert');
@@ -155,7 +155,12 @@ assert.match(adminSrc, /Konto gesperrt\/gelöscht – keine Rolle/); assert.matc
 assert.match(adminSrc, /Der Bot ändert dann nichts; eine vergebene Team-Rolle bleibt bestehen\./);
 // Name und Adresse nur als Text, Anmelde-Links mit Rücksprung zur Seite
 assert.match(js, /whoEl\.textContent = info\.discordName \+ " \(" \+ info\.email \+ "\)"/); assert.doesNotMatch(js, /\.innerHTML\s*=/);
-assert.match(js, /"\/login\?next=xchange"/); assert.match(js, /"\/login\?next=xchange#registrieren"/); assert.match(js, /"\/profil#sicherheit"/);
+assert.match(js, /btn\(MSG\.gateLoginBtn, loginHref\(location\.pathname\), true\), btn\(MSG\.gateSignupBtn, loginHref\(location\.pathname, "#registrieren"\), false\)/);
+// deutsch zurück auf /xchange, auf /en/xchange zurück auf die englische Adresse
+const { loginHref } = win.XyntalXchangeTeam;
+assert.equal(loginHref('/xchange'), '/login?next=xchange'); assert.equal(loginHref('/xchange', '#registrieren'), '/login?next=xchange#registrieren');
+assert.equal(loginHref('/xchange.html'), '/login?next=xchange'); assert.equal(loginHref('/english'), '/login?next=xchange');
+assert.equal(loginHref('/en/xchange'), '/login?next=en/xchange'); assert.equal(loginHref('/en/xchange', '#registrieren'), '/login?next=en/xchange#registrieren'); assert.match(js, /"\/profil#sicherheit"/);
 assert.match(js, /c\.auth\.getUser\(\)/, 'Zugang über getUser (Server), nicht nur aus dem Speicher');
 assert.match(js, /action: "xchange_team"/); assert.match(js, /appearance: "interaction-only"/);
 assert.match(js, /if \(!token\) \{[\s\S]{0,200}captcha\.blocked \? MSG\.captchaBlocked : MSG\.captcha/, 'ohne Token wird nichts gesendet');

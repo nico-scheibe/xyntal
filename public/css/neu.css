@@ -691,3 +691,35 @@ html.xmas-hero .hero {
 html.xmas-hero main { background: linear-gradient(180deg, #0B1320 0%, #0B1320 12%, #0B1624 55%, #09101B 100%); }
 html.xmas-hero .end { background: radial-gradient(70% 60% at 50% 55%, rgba(242, 200, 121, .07), transparent 70%); }
 html.xmas-hero .foot { background: linear-gradient(180deg, #09101B, #060A12); }
+
+/* Weihnachtsgeschenk-Hinweis (bis 24.12., 23:59 Uhr Berlin): flache Karte an Stelle von „Beta · App für Mac und Windows“
+   in p.hero__tag – kein eigenes Element davor im Hero, weil xmas.js / js/hero-gl.js den Baum am Handy an der Oberkante
+   des ersten Hero-Kinds ausrichten. html.xmas-gift-on (js/neu-boot.js, vor dem ersten Zeichnen): feste Mindesthöhe,
+   abgemeldet gleich die Karte aus index.html (.xg-hint--out). Angemeldet setzt xmas-gifts.js .is-xg und eine eigene
+   Karte (.xg-hint--in), sobald der Zustand vom Server da ist. Ohne JS: keine Klasse, nur der Beta-Text. */
+.xg-hint { display: none; }
+html.xmas-gift-on .hero__tag { min-height: 56px; }
+/* Schmale Handys: die Karte bricht auf zwei bis drei Zeilen um. Mindesthöhe so hoch wie die umgebrochene Karte,
+   damit die Überschrift beim späteren Wechsel (angemeldet) nicht nach unten springt. */
+@media (max-width: 480px) { html.xmas-gift-on .hero__tag { min-height: 74px; } }
+@media (max-width: 359px) { html.xmas-gift-on .hero__tag { min-height: 90px; } }
+html.xmas-gift-on:not(.beta-in) .hero__tag::before, .hero__tag.is-xg::before,
+html.xmas-gift-on:not(.beta-in) .hero__tag > .hero__beta, .hero__tag.is-xg > .hero__beta { display: none; }
+html.xmas-gift-on:not(.beta-in) .hero__tag > .xg-hint--out, .hero__tag.is-xg > .xg-hint--in { display: inline-flex; }
+.xg-hint {
+  align-items: center; gap: 10px; max-width: 100%; padding: 10px 16px 10px 12px;
+  border: 1px solid rgba(140, 207, 198, .4); border-radius: var(--r-win); background: rgba(140, 207, 198, .08);
+  color: var(--t-1); text-transform: none; letter-spacing: normal; text-align: left;
+  transition: background-color .25s var(--ease), border-color .25s var(--ease);
+}
+a.xg-hint:hover { border-color: var(--ac); background: rgba(140, 207, 198, .14); }
+.xg-hint__icon { flex: none; width: 18px; height: 18px; fill: none; stroke: #F2C879; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xg-hint__txt { display: grid; min-width: 0; }
+.xg-hint__t { font: 600 15px/18px var(--f-text); color: var(--t-1); }
+.xg-hint__s { font: 400 13px/16px var(--f-text); color: var(--t-2); }
+.xg-hint__t, .xg-hint__s { overflow-wrap: break-word; }
+.xg-hint__arr { flex: none; color: var(--ac); font: 400 15px/1 var(--f-text); transition: transform .4s var(--ease); }
+a.xg-hint:hover .xg-hint__arr { transform: translateX(4px); }
+.xg-hint.is-fade { animation: xg-hint-in .2s ease-out both; }
+@keyframes xg-hint-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .xg-hint.is-fade { animation: none; } .xg-hint__arr { transition: none; } }

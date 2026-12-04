@@ -298,7 +298,7 @@
       // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
       if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
         const gs = document.createElement("script");
-        gs.src = "/xmas-gifts.js?v=2";
+        gs.src = "/xmas-gifts.js?v=4";
         gs.defer = true;
         gs.dataset.xmasGifts = "";
         document.head.append(gs);
