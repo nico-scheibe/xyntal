@@ -36,28 +36,16 @@
   const SEND_FAILED = "Konnte nicht gesendet werden. Versuch es gleich noch mal.";
   const COMPANY_STATUS = { submitted: "Eingereicht", in_talks: "Im Gespräch", won: "Vertrag zustande gekommen", lost: "Nicht zustande gekommen" };
   const PLATFORM = { tiktok: "TikTok", instagram: "Instagram", youtube: "YouTube", other: "Andere" };
-  // Der Server antwortet englisch; nur die bekannten Fälle bekommen einen eigenen Text, sonst SEND_FAILED.
-  const SERVER_TEXT = [
-    [/recommended many companies today/i, "Du hast heute schon viele Firmen empfohlen. Versuch es morgen wieder."],
-    [/submitted many videos today/i, "Du hast heute schon viele Videos eingereicht. Versuch es morgen wieder."],
-    [/already been submitted/i, "Dieses Video wurde schon eingereicht."],
-    [/full video link/i, "Bitte füg den vollständigen Link zum Video ein, nicht den Kurzlink."],
-    [/once every 7 days/i, "Erneut prüfen lassen geht einmal alle 7 Tage."],
-    [/not reached the views yet/i, "Erneut prüfen lassen geht nur bei Videos, die die Aufrufe noch nicht erreicht haben."],
-  ];
-  const openLimitText = (n) => fill("Du hast gerade {n} Videos in Prüfung. Sobald eins geprüft ist, kannst du das nächste einreichen.", { n });
-
-  // Fehler eines Aufrufs als Text; Anmeldefälle wie im Bereich oben.
+  // Fehler eines Aufrufs als Text. Der Server übersetzt seine Meldungen selbst (accept-language aus app-api.js):
+  // Bei 4xx steht dort schon der passende Satz (Tageslimit, 5 Videos in Prüfung, doppeltes Video, Prüfregeln).
+  // Nur Netz und Serverfehler bekommen den eigenen Text.
   function errorText(err) {
-    if (!err || !err.status || err.code === "NETWORK") return t(SEND_FAILED);
+    if (!err || !err.status || err.code === "NETWORK" || err.status >= 500) return t(SEND_FAILED);
     if (err.code === "BIRTHDATE_REQUIRED") return t(BIRTHDATE);
     if (/^TWOFA_|SUPABASE_MFA/.test(String(err.code || ""))) return t(TWOFA);
     if (err.code === "SIGNED_OUT") return t("Deine Sitzung ist abgelaufen. Bitte logg dich neu ein.");
-    const msg = String(err.message || "");
-    const open = msg.match(/already have (\d+) videos waiting/i);
-    if (open) return openLimitText(open[1]);
-    for (const [re, de] of SERVER_TEXT) if (re.test(msg)) return t(de);
-    return t(SEND_FAILED);
+    const msg = String(err.message || "").trim();
+    return err.status >= 400 && err.status < 500 && msg ? msg : t(SEND_FAILED);
   }
 
   const OFFLINE = "Keine Verbindung. Deine Empfehlungen sind sicher – wir zeigen sie, sobald du wieder online bist.";
@@ -102,12 +90,12 @@
     box.append(el("p", "", t(/^TWOFA_|SUPABASE_MFA/.test(String(err.code || "")) ? TWOFA : LOAD_FAILED)), again);
   }
 
-  // Der Link: vom App-Server, sonst von der Website (Wunsch-Link + /invite, wie bisher).
+  // Der Link in derselben Form wie unter Profil und Tarif: xyntal.com/<Wunsch-Link>/invite.
+  // Der Name kommt vom App-Server (handle), sonst von der Website (get_my_invites).
+  const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/i;
   function linkUrl() {
-    const own = data && typeof data.link === "string" ? safeHttps(data.link) : "";
-    if (own) return own;
-    if (site && site.handle && /^[a-z0-9][a-z0-9_-]{2,19}$/i.test(site.handle)) return `https://xyntal.com/${site.handle}/invite`;
-    return "";
+    const handle = [data && data.handle, site && site.handle].find((h) => typeof h === "string" && HANDLE.test(h));
+    return handle ? `https://xyntal.com/${handle.toLowerCase()}/invite` : "";
   }
 
   // Zahlen: von /me/affiliate; ohne Brücke liefert der Server leere Zahlen, dann die der Website.
@@ -137,8 +125,9 @@
       $(`[data-stat=${key}]`).textContent = inv ? String(inv[key]) : loading ? "…" : "–";
     }
     const earned = $("[data-earned]");
-    earned.hidden = !inv;
-    if (inv) earned.textContent = fill("{days} Plus-Tage verdient · {rewards} Prämien erhalten", { days: inv.days, rewards: num(data && data.rewardsReceived) });
+    const rewards = num(data && data.rewardsReceived);
+    earned.hidden = !inv || (inv.days === 0 && rewards === 0);
+    if (inv) earned.textContent = fill("{days} Plus-Tage verdient · {rewards} Prämien erhalten", { days: inv.days, rewards });
     $("[data-waiting]").hidden = !inv || inv.pending <= 0;
     const limit = $("[data-month-limit]");
     const full = !!inv && inv.monthUsed >= inv.monthLimit;
@@ -403,6 +392,8 @@
     try {
       if (!X) throw { status: 0 };
       const res = await X.api("POST", path, body);
+      // Stand nicht geladen: den neuen Eintrag trotzdem zeigen (beim nächsten Laden kommt die ganze Liste)
+      if (!data) data = { companies: [], videos: [] };
       if (kind === "company") {
         if (res && res.company && data) data.companies = [res.company, ...(Array.isArray(data.companies) ? data.companies : [])];
         form.reset();

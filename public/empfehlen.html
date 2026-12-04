@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="/tarife.css?v=12">
   <link rel="stylesheet" href="/preise.css?v=16">
   <link rel="stylesheet" href="/unternehmen.css?v=13">
-  <link rel="stylesheet" href="/empfehlen.css?v=2">
+  <link rel="stylesheet" href="/empfehlen.css?v=3">
   <link rel="stylesheet" href="/footer-home.css?v=11">
 </head>
 <body>
@@ -150,7 +150,7 @@
           <div><dt>Wartend</dt><dd class="xs-num" data-stat="pending" data-no-i18n>…</dd></div>
         </dl>
         <p class="xe-small" data-earned data-no-i18n hidden></p>
-        <p class="xe-small" data-waiting hidden>Deine 7 Tage kommen, sobald die Person Xyntal an ein paar Tagen genutzt hat.</p>
+        <p class="xe-small" data-waiting hidden>Manche Gutschriften kommen erst, wenn die Person Xyntal an ein paar Tagen genutzt hat.</p>
         <p class="xe-small xe-small--hint" data-month-limit data-no-i18n hidden></p>
         <div class="xe-vouchers" data-vouchers hidden>
           <p class="xe-small"><span>Deine Gutscheine. Einlösen unter</span> <a class="xs-tlink" href="/tarif">Profil → Tarif</a></p>
@@ -162,7 +162,7 @@
       <div class="xe-block" id="firma-empfehlen" aria-labelledby="company-title">
         <h3 class="xe-h3" id="company-title">Firma empfehlen</h3>
         <p class="xe-small xe-small--hint" data-company-limit data-no-i18n hidden></p>
-        <form class="xu-form xe-form" data-form="company" novalidate>
+        <form class="xu-form xe-form" data-form="company" method="post" action="#" novalidate>
           <div class="xu-field"><label for="xe-c-company">Firma</label><input id="xe-c-company" name="company" autocomplete="organization" maxlength="120" required aria-describedby="xe-e-company"><p class="xu-field__err" id="xe-e-company" data-err="company" data-no-i18n></p></div>
           <div class="xu-field"><label for="xe-c-contact">Ansprechperson</label><input id="xe-c-contact" name="contactName" autocomplete="off" maxlength="120" required aria-describedby="xe-e-contactName"><p class="xu-field__err" id="xe-e-contactName" data-err="contactName" data-no-i18n></p></div>
           <div class="xu-field xu-field--wide"><label for="xe-c-email">E-Mail</label><input id="xe-c-email" name="contactEmail" type="email" inputmode="email" autocomplete="off" maxlength="254" required aria-describedby="xe-e-contactEmail"><p class="xu-field__err" id="xe-e-contactEmail" data-err="contactEmail" data-no-i18n></p></div>
@@ -190,7 +190,7 @@
       <details class="xe-block xe-details" id="video-einreichen" data-video-details>
         <summary><span class="xe-h3">Video einreichen</span><i aria-hidden="true"></i></summary>
         <div class="xe-details__body">
-          <form class="xu-form xe-form" data-form="video" novalidate>
+          <form class="xu-form xe-form" data-form="video" method="post" action="#" novalidate>
             <div class="xu-field xu-field--wide"><label for="xe-v-url">Link zum Video</label><input id="xe-v-url" name="url" type="url" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://" required aria-describedby="xe-e-url"><p class="xu-field__err" id="xe-e-url" data-err="url" data-no-i18n></p></div>
             <div class="xu-field--wide xe-platform">
               <p class="xe-platform__l" id="xe-v-platform-l">Plattform</p>
@@ -303,7 +303,7 @@
 <script src="effects.js?v=40"></script>
 <script src="/app-api.js?v=8"></script>
 <script src="/pages/tarife-kit.js?v=3" defer></script>
-<script src="/empfehlen.js?v=2" defer></script>
+<script src="/empfehlen.js?v=3" defer></script>
 <script src="/account-menu.js?v=54" defer></script>
 <script src="/site-search.js?v=5" defer></script>
 <script src="/site-chat.js?v=23" defer></script>
