@@ -1,0 +1,45 @@
+/* /empfehlen – Empfehlungsprogramm. Baut auf matching.css (xm-detail, xm-billing, xm-dialog) und invite.css auf. */
+.aff [hidden] { display: none !important; }
+.aff-guest, .aff-member { display: grid; gap: 20px; min-width: 0; }
+.aff-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.aff-more summary { cursor: pointer; color: var(--xm-accent, var(--accent)); font-size: 14px; font-weight: 600; }
+.aff-more[open] > p { margin-top: 10px; }
+.aff-more p + p { margin-top: 6px; }
+.aff-gate { display: grid; gap: 10px; padding: 14px 16px; border: 1px dashed var(--xm-line-2, var(--line-2)); border-radius: 2px; }
+.aff-gate p { margin: 0; font-size: 14px; color: var(--xm-text-2, var(--text-2)); }
+.aff-gate .xm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Listen: Name links (kürzt), Status rechts, immer gedämpft */
+.aff-list, .aff-vouchers { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--xm-line, var(--line)); }
+.aff-list li, .aff-vouchers li { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--xm-line, var(--line)); min-width: 0; }
+.aff-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.aff-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text); }
+.aff-name a { color: inherit; }
+.aff-state { flex: 0 1 auto; text-align: right; font-size: 12px; color: var(--xm-text-3, var(--text-3)); }
+.aff-sub { font-size: 12px; color: var(--xm-text-3, var(--text-3)); }
+.aff-note { margin: 0; font-size: 13px; color: var(--xm-text-2, var(--text-2)); white-space: pre-line; overflow-wrap: anywhere; }
+.aff-vouchers li { grid-template-columns: 1fr auto; align-items: center; font-size: 13px; color: var(--xm-text-2, var(--text-2)); }
+.aff-vouchers code { font: 600 13px/1.3 var(--mono, ui-monospace, monospace); color: var(--text); overflow-wrap: anywhere; }
+.aff-list .btn, .aff-vouchers .btn { justify-self: start; }
+
+/* Dialoge */
+.aff-dialog { max-height: calc(100dvh - 32px); overflow: auto; }
+.aff-dialog textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel-2); color: inherit; font: inherit; resize: vertical; }
+.aff-dialog input, .aff-dialog textarea { font-size: 16px; } /* iOS zoomt sonst beim Tippen */
+.aff-dialog .aff-check { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-weight: 500; font-size: 14px; }
+.aff-dialog .aff-check input, .aff-dialog .aff-radio input { width: 20px; height: 20px; margin: 1px 0 0; padding: 0; accent-color: var(--xm-accent, var(--accent)); }
+.aff-platform { margin: 0; padding: 0; border: 0; display: grid; gap: 6px; min-width: 0; }
+.aff-platform legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.aff-dialog .aff-radio { display: inline-flex; grid-template-columns: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--xm-line-2); border-radius: 2px; font-weight: 500; font-size: 14px; cursor: pointer; }
+.aff-dialog .aff-radio:has(input:checked) { border-color: var(--xm-accent, var(--accent)); background: var(--xm-soft, transparent); }
+.aff-dialog .xm-status:empty { display: none; }
+.aff-dialog .btn[disabled] { opacity: .5; cursor: not-allowed; }
+.aff-dialog .xm-row .btn { min-height: 44px; }
+
+@media (max-width: 480px) {
+  .aff-dialog .xm-dialog-body { padding: 18px; }
+  .aff-dialog .xm-row { flex-direction: column-reverse; align-items: stretch; }
+  .aff-cta .btn, .aff-member .xm-actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .aff-row { flex-wrap: wrap; }
+  .aff-state { text-align: left; flex-basis: 100%; }
+}

@@ -23,7 +23,7 @@
 }
 .my-card[data-banner="waves"] .mc-cover {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='96' viewBox='0 0 160 96'%3E%3Cpath d='M0 62c20-10 40-10 60 0s40 10 60 0 40-10 60 0V96H0z' fill='%23fff' fill-opacity='.14'/%3E%3Cpath d='M0 76c20-8 40-8 60 0s40 8 60 0 40-8 60 0V96H0z' fill='%23000' fill-opacity='.18'/%3E%3C/svg%3E") 0 100% / 160px 96px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='96' viewBox='0 0 240 96'%3E%3Cpath d='M0 62c20-10 40-10 60 0s40 10 60 0 40-10 60 0 40 10 60 0V96H0z' fill='%23fff' fill-opacity='.14'/%3E%3Cpath d='M0 76c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0V96H0z' fill='%23000' fill-opacity='.18'/%3E%3C/svg%3E") 0 100% / 240px 96px repeat-x,
     linear-gradient(180deg, rgba(10, 10, 16, .02), rgba(26, 26, 35, .35)), var(--tg);
 }
 .my-card[data-banner="stripes"] .mc-cover {
@@ -126,3 +126,57 @@
 .bf-banners .bf-btag { position: absolute; top: 5px; right: 5px; padding: 2px 6px; border-radius: 999px; background: rgba(0, 0, 0, .6); color: #fff; font: 700 12px/1.2 var(--f-text, sans-serif); letter-spacing: .04em; }
 .bf-banner-upload { margin-top: 10px; display: grid; gap: 8px; }
 .bf-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ---- Effekte im Karten-Editor (card-builder.js; Effekt-Ebenen: card-fx.css) ----
+   Kacheln wie die Banner-Auswahl: kleine .my-card (56 px) mit Kartenfarben und Banner, im Ruhezustand Standbild
+   (data-still), Bewegung nur bei Hover/Tastaturfokus. Gesperrte Kacheln bleiben klickbar (Vorschau). */
+.bf-effects .my-card.bf-fxsw {
+  display: block; height: 56px; padding: 0; gap: 0; border: 1px solid transparent; border-radius: 12px; box-shadow: none;
+}
+.bf-effects .bf-fxsw .mc-cover { height: 34px; margin: 0; padding: 0; }
+.bf-effects .is-locked { cursor: pointer; }
+.bf-effects .is-locked .bf-fxsw { opacity: .7; }
+.bf-effects .is-blocked { cursor: not-allowed; }
+.bf-effects .is-blocked .bf-fxsw { opacity: .55; }
+.bf-effects .bf-fxtag { z-index: 6; display: inline-flex; align-items: center; gap: 3px; font-size: 11px; letter-spacing: .02em; }
+.bf-effects .bf-fxtag svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.bf-effects .bf-fxtag.is-new { background: #8CCFC6; color: #0F1A18; }
+.bf-fx-plus { margin-top: -6px; }
+.bf-field.is-off { opacity: .5; }
+.bf-field.is-off .bf-seg label { cursor: default; }
+
+/* Pille über der Vorschaukarte, solange ein gesperrter Effekt nur zur Vorschau gewählt ist */
+.bp-fx-pill {
+  position: absolute; top: -8px; left: 50%; translate: -50% 0; z-index: 6; margin: 0; padding: 5px 12px; border-radius: 999px;
+  background: rgba(18, 18, 17, .88); border: 1px solid rgba(140, 207, 198, .55); color: var(--text, #ECEAE4);
+  font: 600 12.5px/1.3 var(--f-text, sans-serif); white-space: nowrap; pointer-events: none;
+}
+.bp-fx-pill:empty { opacity: 0; padding: 0; border: 0; }
+
+/* Freischalt-Box */
+.bf-unlock { display: grid; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid var(--line, #2B2B28); background: rgba(237, 232, 221, .03); }
+.bf-unlock.is-preview { border-color: rgba(140, 207, 198, .45); }
+.bf-unlock-head { font: 600 14.5px/1.35 var(--f-text, sans-serif); color: var(--text, #ECEAE4); }
+.bf-unlock-row { display: grid; gap: 8px; justify-items: start; padding: 12px; border-radius: 12px; border: 1px solid transparent; background: rgba(237, 232, 221, .03); }
+.bf-unlock-row.is-hl { border-color: rgba(140, 207, 198, .55); background: rgba(140, 207, 198, .07); }
+.bf-unlock-title { font: 600 13.5px/1.3 var(--f-text, sans-serif); color: var(--text, #ECEAE4); }
+.bf-unlock-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+.bf-unlock-bar i { height: 5px; border-radius: 3px; background: rgba(237, 232, 221, .1); }
+.bf-unlock-bar i.on { background: #8CCFC6; }
+.bf-unlock-done { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ok, #34D399); }
+.bf-unlock-done svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bf-unlock-plus { font-size: 13px; color: var(--text-2, #A09E98); }
+.bf-unlock-end { justify-self: start; }
+.bf-unlock-skel { display: grid; gap: 8px; }
+.bf-unlock-skel i { display: block; height: 12px; border-radius: 6px; background: rgba(237, 232, 221, .07); }
+.bf-unlock-skel i:nth-child(1) { width: 60%; }
+.bf-unlock-skel i:nth-child(3) { width: 40%; }
+@media (prefers-reduced-motion: no-preference) {
+  .bf-unlock-skel i { animation: bf-skel 1.4s ease-in-out infinite alternate; }
+}
+@keyframes bf-skel { to { background: rgba(237, 232, 221, .13); } }
+
+/* Freischalt-Moment (einmal pro Konto und Stufe), über den Reitern */
+.bf-fx-moment { display: grid; gap: 8px; margin: 14px 0 2px; padding: 16px; border-radius: 16px; border-color: rgba(140, 207, 198, .45); }
+.bf-fx-moment-title { font: 600 15px/1.3 var(--f-text, sans-serif); color: var(--text, #ECEAE4); }
+.bf-fx-moment-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
