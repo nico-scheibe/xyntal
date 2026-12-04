@@ -4,11 +4,18 @@
 // 2) Ein Hinweis zeigt das Angebot (1 Monat Plus gratis), bis das Konto da ist.
 // 3) Sobald jemand angemeldet ist, löst die Seite den Code einmal ein (POST /me/partner).
 //    Der Server entscheidet: nur neue Konten (14 Tage), nur einmal, bezahlte Konten bekommen nichts dazu.
+//    Ein brandneues Website-Konto hat noch kein App-Konto; der Server legt es nur mit Geburtsdatum an.
+//    Deshalb merkt sich die Registrierung (pages/login.js) das Datum im Partner-Eintrag, bis eingelöst ist.
 // Geladen von account-menu.js, nur wenn ein Partner-Link im Spiel ist.
 (() => {
-  const API = (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de";
+  const CFG = window.XYNTAL_CONFIG || {};
+  const API = CFG.appApiUrl || "https://api.xyntal.de";
   const KEY = "xyntal-partner";
-  const SB_TOKEN = "sb-rralgrlujoupprwlvoyo-auth-token";
+  // Wie in app-api.js: Speicherschlüssel der Supabase-Sitzung aus der Projekt-Adresse
+  const SB_TOKEN = (() => {
+    try { return `sb-${new URL(CFG.supabaseUrl || "https://db.xyntal.de").hostname.split(".")[0]}-auth-token`; }
+    catch { return "sb-db-auth-token"; }
+  })();
   const KEEP_MS = 30 * 86400000;
   const en = () => document.documentElement.lang === "en";
   const T = (de, eng) => (en() ? eng : de);
@@ -16,7 +23,13 @@
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } };
   const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* privat: nur diese Seite */ } };
-  const signedIn = () => { try { return !!JSON.parse(localStorage.getItem(SB_TOKEN) || "null")?.access_token; } catch { return false; } };
+  const sbSession = () => { try { return JSON.parse(localStorage.getItem(SB_TOKEN) || "null"); } catch { return null; } };
+  const signedIn = () => !!sbSession()?.access_token;
+  const sessionUser = () => String(sbSession()?.user?.id || "");
+  const withoutDate = (p) => { const { birthdate, birthdateFor, ...rest } = p; return rest; };
+  // Fehler, die an Sitzung, Netz oder einer Eingabe hängen: später erneut. Alle anderen 4xx sind endgültig.
+  const RETRY_CODES = ["SIGNED_OUT", "NETWORK", "RATE_LIMITED", "BIRTHDATE_REQUIRED", "TWOFA_REQUIRED", "TWOFA_INVALID", "TWOFA_CANCELLED", "SUPABASE_MFA_REQUIRED"];
+  const isFinal = (e) => !!e && e.status >= 400 && e.status < 500 && e.status !== 401 && e.status !== 429 && !RETRY_CODES.includes(e.code);
 
   const offer = (p) => p.days === 30 ? T(`1 Monat ${p.plan} gratis`, `1 month of ${p.plan} free`) : T(`${p.days} Tage ${p.plan} gratis`, `${p.days} days of ${p.plan} free`);
 
@@ -66,7 +79,9 @@
       const { data } = await res.json();
       // Ein Besuch zählt pro Browser einmal, auch wenn der Link mehrmals geöffnet wird.
       if (!prev || prev.code !== data.code) fetch(`${API}/partners/${data.code}/visit`, { method: "POST", keepalive: true }).catch(() => {});
-      save({ code: data.code, name: data.name, plan: data.plan, days: data.days, at: Date.now() });
+      // Ein schon gemerktes Geburtsdatum (Registrierung) bleibt beim erneuten Öffnen des Links erhalten
+      const keep = prev && prev.code === data.code ? { birthdate: prev.birthdate, birthdateFor: prev.birthdateFor } : {};
+      save({ ...keep, code: data.code, name: data.name, plan: data.plan, days: data.days, at: Date.now() });
     } catch { /* Server nicht erreichbar: Link einfach ignorieren */ }
   }
 
@@ -82,13 +97,25 @@
   }
 
   let claiming = false;
-  async function claim(p) {
+  async function claim(start) {
     if (claiming) return;
     claiming = true;
+    let p = load() || start;
     try {
+      // Das Geburtsdatum gehört zu genau dem Konto, das es bei der Registrierung angegeben hat
+      if (p.birthdate && (!p.birthdateFor || p.birthdateFor !== sessionUser())) { p = withoutDate(p); save(p); }
       const app = await loadAppApi();
+      // Erstes App-Konto: Geburtsdatum aus der Registrierung mitgeben (geht nur an den eigenen App-Server).
+      // Es wird genau einmal versucht; nur bei Netzfehlern bleibt es für den nächsten Seitenaufruf.
+      if (p.birthdate) {
+        try { await app.session({ birthdate: p.birthdate, silent: true }); }
+        catch (e) { if (!e || e.code !== "NETWORK") { p = withoutDate(p); save(p); } throw e; }
+        p = withoutDate(p);
+        save(p);
+      }
       const r = await app.api("POST", "/me/partner", { code: p.code });
-      save({ ...p, done: true, status: r.status });
+      const { hidden, ...rest } = withoutDate(p);
+      save({ ...rest, done: true, status: r.status });
       if (r.status === "granted") {
         const until = new Date(r.until).toLocaleDateString(en() ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric" });
         const el = bar(T(`Danke, dass du über ${esc(p.name)} gekommen bist: <b>${esc(r.plan)} ist aktiv</b> bis ${esc(until)}.`,
@@ -98,6 +125,15 @@
     } catch (e) {
       // Unbekannter Code: vergessen. Sonst (Netz, Sitzung) beim nächsten Seitenaufruf erneut.
       if (e && e.status === 404) { try { localStorage.removeItem(KEY); } catch { /* egal */ } }
+      // Endgültig abgelehnt (z. B. Alter, ungültige Angaben): nicht 30 Tage lang weiter versuchen
+      else if (isFinal(e)) save({ ...withoutDate(p), done: true, status: "failed" });
+      // Kein App-Konto und kein gemerktes Geburtsdatum: sagen, was fehlt, statt still zu scheitern
+      // (außer der Hinweis wurde schon einmal geschlossen)
+      else if (e && e.code === "BIRTHDATE_REQUIRED" && !p.hidden) {
+        bar(T("Fast geschafft: Trag einmal dein Geburtsdatum im Profil unter Matching ein, dann ist dein Gratis-Monat Plus aktiv.",
+          "Almost there: add your date of birth once in your profile under Matching, then your free month of Plus is active."),
+          location.pathname.startsWith("/profil") ? null : { href: "/profil#matching", label: T("Zum Profil", "Go to profile") });
+      }
     } finally { claiming = false; }
   }
 
@@ -112,9 +148,39 @@
       bar(T(`Über ${esc(p.name)}: <b>${esc(offer(p))}</b> für dein neues Konto.`, `Via ${esc(p.name)}: <b>${esc(offer(p))}</b> for your new account.`),
         onSignup ? null : { href: "/mitglied-werden", label: T("Konto anlegen", "Create account") });
     }
+    watchSignIn();
   }
 
-  window.addEventListener("storage", (e) => { if (e.key === SB_TOKEN && signedIn()) { const p = load(); if (p && !p.done) claim(p); } });
-  window.XyntalPartner = { pending: () => { const p = load(); return p && !p.done ? p : null; }, offer };
-  run();
+  // Angemeldet: Angebotshinweis weg, Code einlösen
+  const retry = () => {
+    if (!signedIn()) return;
+    const p = load();
+    if (!p || p.done) return;
+    document.querySelector(".xp-bar")?.remove();
+    claim(p);
+  };
+  // Nach der E-Mail-Bestätigung landet die Sitzung im selben Tab erst kurz nach dem Laden im Speicher
+  // (das storage-Ereignis kommt nur in anderen Tabs): auf die Anmeldung hören und ein paar Sekunden nachsehen.
+  function watchSignIn() {
+    let left = 5, found = false;
+    const check = () => { if (found || !signedIn()) return false; found = true; retry(); return true; };
+    const tick = () => { if (!check() && --left > 0) setTimeout(tick, 1000); };
+    setTimeout(tick, 1000);
+    const client = typeof sb !== "undefined" && sb && sb.auth ? sb : null;
+    if (client) client.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") setTimeout(check, 0); });
+  }
+  window.addEventListener("storage", (e) => { if (e.key === SB_TOKEN) retry(); });
+  // Geburtsdatum im Matching-Reiter eingetragen (profil-matching.js): App-Konto da, jetzt einlösen
+  document.addEventListener("xyntal:matching-profile", retry);
+  // Registrierung (pages/login.js): Geburtsdatum für das erste App-Konto merken, gebunden an die
+  // Supabase-ID des neuen Kontos und nur solange etwas offen ist. Wartet kurz auf fromUrl(), falls
+  // das Formular abgeschickt wird, während der Partner-Link noch geprüft wird.
+  let ready = Promise.resolve();
+  const rememberBirthdate = async (date, userId) => {
+    await Promise.race([ready, new Promise((r) => setTimeout(r, 3000))]);
+    const p = load();
+    if (p && !p.done && userId && /^\d{4}-\d{2}-\d{2}$/.test(String(date || ""))) save({ ...p, birthdate: String(date), birthdateFor: String(userId) });
+  };
+  window.XyntalPartner = { pending: () => { const p = load(); return p && !p.done ? p : null; }, offer, rememberBirthdate };
+  ready = run().catch(() => {});
 })();

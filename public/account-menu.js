@@ -318,6 +318,14 @@
         localStorage.removeItem("xyntal-app-session");
       } catch { /* egal */ }
       try { localStorage.removeItem(TOKEN); localStorage.removeItem(CACHE); } catch { /* egal */ }
+      // Ein für die Partner-Einlösung gemerktes Geburtsdatum (partner-link.js) nicht für die nächste Person liegen lassen
+      try {
+        const partner = JSON.parse(localStorage.getItem("xyntal-partner") || "null");
+        if (partner && (partner.birthdate || partner.birthdateFor)) {
+          delete partner.birthdate; delete partner.birthdateFor;
+          localStorage.setItem("xyntal-partner", JSON.stringify(partner));
+        }
+      } catch { /* egal */ }
       if (window.XyntalSession) window.XyntalSession.clear(); // auch auf den anderen xyntal.com-Adressen abmelden
       location.href = "/";
     });
@@ -397,7 +405,7 @@
     try { pending = pending || /"code"/.test(localStorage.getItem("xyntal-partner") || "") && !/"done":true/.test(localStorage.getItem("xyntal-partner")); } catch { /* privat */ }
     if (!pending || document.querySelector('script[src^="/partner-link.js"]')) return;
     const s = document.createElement("script");
-    s.src = "/partner-link.js?v=8";
+    s.src = "/partner-link.js?v=10";
     s.defer = true;
     document.head.append(s);
   }
