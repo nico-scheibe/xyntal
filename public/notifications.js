@@ -41,7 +41,7 @@
   if (!document.querySelector('link[href^="/site-bell.css"]')) {
     await new Promise(done => {
       const link = document.createElement('link');
-      link.rel = 'stylesheet'; link.href = '/site-bell.css?v=1';
+      link.rel = 'stylesheet'; link.href = '/site-bell.css?v=8';
       link.onload = link.onerror = done;
       document.head.append(link);
     });
@@ -64,12 +64,35 @@
   const all = root.querySelector('[data-read-all]');
   let busy = false;
   let active = true;
+  // aria-label der Glocke in der Seitensprache (Wörterbuch und Muster in i18n-en.js); die Zahl bleibt eine Zahl.
+  // i18n.js setzt das Attribut bei einem Sprachwechsel auf den Text ohne Zahl zurück: danach neu setzen.
+  let unread = 0;
+  const t = de => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  const label = () => root.querySelector('summary').setAttribute('aria-label', t(unread ? `Benachrichtigungen, ${unread} ungelesen` : 'Benachrichtigungen'));
+  // Liste aus den zuletzt geladenen Zeilen. Die Texte stehen deutsch im Dokument, i18n.js übersetzt sie
+  // (Wörterbuch und Muster in i18n-en.js). Namen sind Nutzerdaten: data-no-i18n, damit sie nie übersetzt werden.
+  let shown = null;
+  const paint = () => {
+    const { rows, names } = shown;
+    list.innerHTML = rows.length ? rows.map(n => {
+      const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
+        : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}` : 'nachrichten';
+      const text = n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b data-no-i18n>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
+        : 'Jemand hat deinen Beitrag kommentiert.';
+      return `<a class="notification-item${n.read_at ? '' : ' unread'}" href="${esc(href)}" data-notification="${esc(n.id)}"><span>${text}</span><small>${esc(timeAgo(n.created_at))}${n.read_at ? '' : ' · ungelesen'}</small></a>`;
+    }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.</p>';
+  };
+  // Sprachwechsel: Die Texte stellt i18n.js selbst um. Neu aufbauen, weil das Datum älterer Hinweise
+  // (timeAgo) in der Sprache des Aufbaus formatiert wird.
+  document.addEventListener('xyntal:lang', () => { label(); if (shown) paint(); });
   async function refresh() {
     if (busy || !active) return;
     busy = true;
     try {
+      // Ältere Hinweise der Art 'approved' („freigeschaltet“) gibt es noch in der Tabelle; seit
+      // 20261208120000_ohne_freischaltung.sql entstehen keine mehr, angezeigt und gezählt werden sie nicht.
       const result = await db.from('notifications').select('id, kind, sender_id, post_id, created_at, read_at')
-        .order('created_at', { ascending: false }).limit(30);
+        .neq('kind', 'approved').order('created_at', { ascending: false }).limit(30);
       // Sicheres Vorab-Deployment: ohne Migration bleibt die Glocke unsichtbar.
       if (result.error && ['PGRST205', '42P01'].includes(result.error.code)) { root.hidden = true; return; }
       const rows = unwrap(result);
@@ -83,25 +106,20 @@
           for (const p of people) names[p.id] = (p.name || '').trim();
         } catch { /* generic text below */ }
       }
-      const { count, error } = await db.from('notifications').select('id', { count: 'exact', head: true }).is('read_at', null);
+      const { count, error } = await db.from('notifications').select('id', { count: 'exact', head: true }).neq('kind', 'approved').is('read_at', null);
       if (error) throw error;
       root.hidden = false;
       badge.hidden = !count;
       badge.textContent = count > 99 ? '99+' : String(count || '');
-      root.querySelector('summary').setAttribute('aria-label', `Benachrichtigungen${count ? `, ${count} ungelesen` : ''}`);
+      unread = count || 0;
+      label();
       all.disabled = !count;
-      list.innerHTML = rows.length ? rows.map(n => {
-        const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
-          : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}`
-          : n.kind === 'approved' ? 'mitglieder' : 'nachrichten';
-        const text = n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
-          : n.kind === 'approved' ? 'Du bist freigeschaltet – dein Profil ist jetzt für Mitglieder sichtbar.'
-          : 'Jemand hat deinen Beitrag kommentiert.';
-        return `<a class="notification-item${n.read_at ? '' : ' unread'}" href="${esc(href)}" data-notification="${esc(n.id)}"><span>${text}</span><small>${esc(timeAgo(n.created_at))}${n.read_at ? '' : ' · ungelesen'}</small></a>`;
-      }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.</p>';
+      shown = { rows, names };
+      paint();
       setStatus(status, '');
     } catch {
       root.hidden = false;
+      shown = null;
       list.innerHTML = '<p class="empty-small">Benachrichtigungen konnten nicht geladen werden.</p>';
       all.disabled = true;
     } finally { busy = false; }

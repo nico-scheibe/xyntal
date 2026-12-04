@@ -155,7 +155,24 @@ alter table public.next_event    enable row level security;
 revoke all on public.profiles, public.newsletter, public.event_signups, public.next_event from anon, authenticated;
 
 -- Profile: lesen ja; ändern nur die eigenen Inhaltsfelder (nicht status / is_admin)
-grant select on public.profiles to anon, authenticated;
+-- anon (Besucher ohne Konto) hat nur Spaltenrechte, NIE select auf die ganze Tabelle: sonst liefert
+-- /rest/v1/profiles?select=* jedem auch is_admin und alle später ergänzten internen Spalten.
+-- Maßgeblich ist supabase/migrations/20261202120000_profiles_spalten_anon.sql; sie gibt zusätzlich
+-- avatar_path und banner_path frei (die Spalten entstehen erst in späteren Dateien) und prüft den Stand.
+-- Diese Datei NICHT allein auf eine bestehende Datenbank einspielen. Bei einem Neuaufbau die ganze Kette
+-- ausführen: 20261117140000_profiles_grants_zurueck.sql gibt anon zwischendurch wieder die ganze Tabelle,
+-- 20261202120000 nimmt das zurück.
+-- authenticated (angemeldete Mitglieder) ebenso: nur die Inhaltsspalten, NIE die ganze Tabelle. Sonst liest
+-- jedes Konto bei allen sichtbaren Profilen is_admin und die später ergänzten internen Spalten (is_premium,
+-- plan, is_beta_tester, banned, banned_until, review_locked). Die eigene Zeile mit internen Feldern liefert
+-- public.get_my_profile() (unten). Maßgeblich ist
+-- supabase/migrations/20261203120000_profiles_spalten_authenticated.sql; sie gibt zusätzlich avatar_path,
+-- banner_path, is_verified und -- nur falls die Spalte existiert -- avatar_item frei (die Spalten entstehen
+-- erst in späteren Dateien), legt
+-- public.admin_member_flags() an, stellt die Upload-Regeln um und prüft den Stand.
+grant select (id, name, headline, about, phase, category, offer, seek, linkedin, instagram, website,
+              is_public, status, created_at) on public.profiles to authenticated;
+grant select (id, name, headline, status, created_at) on public.profiles to anon;
 grant update (name, headline, about, phase, category, offer, seek, linkedin, instagram, website, is_public)
   on public.profiles to authenticated;
 
@@ -240,6 +257,17 @@ begin
 end;
 $$;
 
+-- Eigenes Profil mit allen Spalten, auch den internen (is_admin …), die authenticated nicht direkt lesen darf.
+-- Kein Argument: beantwortet nur auth.uid().
+-- Diese Fassung ist die Grundlage. Live verlangt die Funktion zusätzlich public.mfa_ok() (2FA), siehe
+-- 20261203120000_profiles_spalten_authenticated.sql; mfa_ok() wird in dieser Datei nicht angelegt.
+-- Dort entsteht auch public.admin_member_flags() (is_verified, is_beta_tester, banned, banned_until für Admins);
+-- die Spalten dazu gibt es in dieser Datei noch nicht.
+create function public.get_my_profile()
+returns setof public.profiles language sql stable security definer set search_path = '' as $$
+  select * from public.profiles where id = auth.uid();
+$$;
+
 -- Admin: alle Mitglieder inkl. E-Mail-Adresse
 create function public.admin_members()
 returns table (
@@ -301,11 +329,11 @@ $$;
 revoke execute on function
   public.normalize_url(text), public.is_admin(), public.is_approved_member(),
   public.subscribe_newsletter(text), public.delete_my_account(), public.admin_members(),
-  public.admin_set_status(uuid, text), public.admin_delete_member(uuid)
+  public.admin_set_status(uuid, text), public.admin_delete_member(uuid), public.get_my_profile()
 from public, anon, authenticated;
 
 grant execute on function public.is_admin(), public.is_approved_member() to anon, authenticated;
 grant execute on function public.subscribe_newsletter(text) to anon, authenticated;
-grant execute on function public.delete_my_account() to authenticated;
+grant execute on function public.delete_my_account(), public.get_my_profile() to authenticated;
 grant execute on function public.admin_members(), public.admin_set_status(uuid, text), public.admin_delete_member(uuid)
   to authenticated;

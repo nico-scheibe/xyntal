@@ -7,6 +7,7 @@
   };
   const BLOCKS = ["place", "pitch", "skills", "stats", "looking"];
   const LEVELS = ["Einsteiger", "Fortgeschritten", "Profi"];
+  const EFFECTS = ["none", "tilt", "network", "aurora", "holo", "edge"];
   // This profile was matched to the requested account. Use only its public
   // card identifier/handle here; never ship the account email to visitors.
   const FIRST_USER_ID = "be172112-15cd-49de-af85-e7f71dfeac47";
@@ -25,7 +26,13 @@
     const cols = theme === "custom" ? [d.c1, d.c2] : THEMES[theme];
     const grad = `linear-gradient(120deg, ${cols.map((col, k, a) => `${col} ${Math.round((k / (a.length - 1)) * 100)}%`).join(", ")})`;
     const surface = d.surface === "light" ? "light" : "dark", shape = d.shape === "rounded" ? "rounded" : "circle", layout = d.layout === "center" ? "center" : "left";
-    const fx = d.fx === "soft" || d.fx === "strong" ? d.fx : "off";
+    // Effekt (card-fx.js): nur Werte aus der Liste. Altdaten ohne effect: fx soft/strong ⇒ Neigung, sonst keiner.
+    // Die Freischaltung kennt die Karte nicht – gezeigt wird der gespeicherte Effekt (der Server prüft beim Speichern).
+    let effect, fx;
+    if (d.effect !== undefined) { effect = EFFECTS.includes(d.effect) ? d.effect : "none"; fx = d.fx === "strong" ? "strong" : "soft"; }
+    else if (d.fx === "soft" || d.fx === "strong") { effect = "tilt"; fx = d.fx; }
+    else { effect = "none"; fx = "soft"; }
+    const still = d.still === true;
     const order = (Array.isArray(d.order) ? d.order.filter((b) => BLOCKS.includes(b)) : []).concat(BLOCKS).filter((b, i, a) => a.indexOf(b) === i);
     const off = Array.isArray(d.off) ? d.off.filter((b) => BLOCKS.includes(b)) : [];
     const name = c.name || "?";
@@ -50,10 +57,13 @@
       stats: `<div class="mc-stats"><div><span>${esc(t("Zeit"))}</span><b>${esc(t(`${Number(c.hours) || 0} Std./Woche`))}</b><i class="mc-bar"><i style="width:${Math.min(100, ((Number(c.hours) || 0) / 20) * 100)}%"></i></i></div>${level ? `<div><span>${esc(t("Erfahrung"))}</span><b>${esc(t(level))}</b><i class="mc-dots">${[0, 1, 2].map((k) => `<i class="${k <= lv ? "on" : ""}"></i>`).join("")}</i></div>` : ""}</div>`,
     };
     const message = typeof opts.messageUrl === "string" && opts.messageUrl ? `<a class="mc-message mc-link-button" href="${esc(opts.messageUrl)}">Nachricht schreiben</a>` : "";
-    return `<article class="my-card${firstUser ? " is-first-user" : ""}${snowman ? " mc-snow" : ""}" data-first-user="${firstUser ? "true" : "false"}" data-theme="${theme}" data-surface="${surface}" data-shape="${shape}" data-layout="${layout}" data-fx="${fx}" data-banner="${banner}" style="--tg:${grad};--t1:${cols[0]}">
+    // Fuß: Website-Link, Adresse der Karte (nur mit Wunsch-Link) und Anschreiben-Knopf; ohne Inhalt entfällt er samt Trennlinie
+    const foot = `${link ? `<a class="mc-link mc-link-button" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>${esc(linkText)} ↗</a>` : ""}${c.handle ? `<span class="mc-site" data-no-i18n>xyntal.com/${esc(c.handle)}</span>` : ""}${message}`;
+    return `<article class="my-card${firstUser ? " is-first-user" : ""}${snowman ? " mc-snow" : ""}" data-first-user="${firstUser ? "true" : "false"}" data-theme="${theme}" data-surface="${surface}" data-shape="${shape}" data-layout="${layout}" data-effect="${effect}" data-fx="${fx}"${still ? ' data-still="true"' : ""} data-banner="${banner}" style="--tg:${grad};--t1:${cols[0]}">
           <div class="mc-cover" aria-hidden="true"${banner === "image" ? ` data-banner-path="${esc(bannerPath)}"` : ""}>
             ${c.is_admin === true ? `<span class="mc-badge mc-badge-admin"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="xa-g" x1="4" y1="3" x2="20" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8FD0FF"/><stop offset=".55" stop-color="#6D7BFF"/><stop offset="1" stop-color="#B07CFF"/></linearGradient></defs><path d="M12 2.6 4.6 5.5v5.9c0 4.5 3.1 8.3 7.4 9.9 4.3-1.6 7.4-5.4 7.4-9.9V5.5z" fill="url(#xa-g)"/><path d="m8.6 12.1 2.4 2.4 4.6-4.8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(t("Admin"))}</span>` : ""}
             <span class="mc-badges">
+            ${c.is_creator === true ? `<span class="mc-badge mc-badge-creator" data-no-i18n><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>Creator</span>` : ""}
             ${snowman ? `<span class="mc-badge mc-badge-snowman" title="Snowman"><img src="/badges/snowman.png" alt="" width="28" height="30" loading="lazy" decoding="async">Snowman</span>` : ""}
             ${firstUser ? `<span class="mc-badge mc-badge-egg" title="Last Egg Standing"><img src="/badges/egg-full.png" alt="" width="19" height="30" loading="lazy" decoding="async">Last Egg Standing</span>` : ""}
             ${c.is_admin === true ? "" : `<span class="mc-badge${firstUser ? " mc-badge-first-user" : ""}">${esc(t(firstUser ? "First User" : "Early Access"))}</span>`}
@@ -62,11 +72,11 @@
           </div>
           <div class="mc-head"><span class="mc-avatar"${opts.avatarAttrs ? " " + opts.avatarAttrs : ""}><span>${esc(name[0].toUpperCase())}</span></span></div>
           <div class="mc-id">
-            <${heading} class="mc-name${firstUser ? " mc-name-first-user" : ""}" data-no-i18n>${esc(name)}${c.is_verified === true ? ' <span class="verified-mark" role="img" aria-label="Verifiziertes Mitglied" title="Verifiziertes Mitglied"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.2 10.3 3.1 3.1 6.7-7"/></svg></span>' : ""}</${heading}>
+            <${heading} class="mc-name${firstUser ? " mc-name-first-user" : ""}" data-no-i18n>${esc(name)}${c.is_verified === true ? ` <span class="verified-mark" role="img" aria-label="${esc(t("Verifiziertes Mitglied"))}" title="${esc(t("Verifiziertes Mitglied"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.2 10.3 3.1 3.1 6.7-7"/></svg></span>` : ""}</${heading}>
             <p class="mc-role">${esc(t(c.role || ""))}${level ? ` · ${esc(t(level))}` : ""}</p>
           </div>
           <div class="mc-blocks">${order.filter((b) => !off.includes(b)).map((b) => blocks[b]).join("")}</div>
-          <div class="mc-foot">${link ? `<a class="mc-link mc-link-button" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>${esc(linkText)} ↗</a>` : ""}<span class="mc-site" data-no-i18n>xyntal.com/${esc(c.handle)}</span>${message}</div>
+          ${foot ? `<div class="mc-foot">${foot}</div>` : ""}
         </article>`;
   }
 

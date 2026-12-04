@@ -30,7 +30,7 @@ assert.equal(tom.v.name, 'Tom App'); assert(tom.v.banned && tom.v.verified && to
 assert.equal(tom.v.created, '2026-09-01', 'Dabei seit = ältestes Konto');
 const lena = by('e:lena@example.invalid');
 assert.equal(lena.beta.id, 11, 'pro Person zählt die neueste Bewerbung');
-assert(lena.v.pending && lena.v.betaWaiting);
+assert(lena.v.inactive && lena.v.betaWaiting);
 assert(by('e:max@example.invalid').beta && !by('e:max@example.invalid').site, 'Bewerbung ohne Konto bekommt eigene Zeile');
 assert.equal(by('e:nur-app@example.invalid').v.team, 'Moderator');
 const count = (key) => rows.filter(FILTERS.find((f) => f[0] === key)[2]).length;
@@ -38,3 +38,18 @@ assert.deepEqual({ todo: count('todo'), beta: count('beta'), applied: count('app
 assert(matches(lena, 'nachbarschaft'), 'Suche findet das Projekt aus der Bewerbung');
 assert(matches(tom, '@tom') && !matches(tom, 'zzz'));
 console.log('PASS: Zusammenführen per E-Mail, neueste Bewerbung, Zeilen ohne Konto, Filterzahlen, Suche');
+
+// Unbestätigte Konten (admin_members().confirmed = false)
+const ghostRows = buildRows([
+  { id: 'g1', email: 'otp-test1@example.com', name: null, status: 'pending', confirmed: false, created_at: '2026-11-25' },
+  { id: 'g2', email: 'echt@example.invalid', name: 'Echt', status: 'pending', confirmed: false, created_at: '2026-11-25' },
+  { id: 'g3', email: 'alt@example.invalid', name: 'Alt', status: 'pending', created_at: '2026-11-25' },
+], [], [{ id: 30, user_id: 'g2', email: 'echt@example.invalid', name: 'Echt', status: 'neu', created_at: '2026-11-25' }]);
+const gcount = (key) => ghostRows.filter(FILTERS.find((f) => f[0] === key)[2]).length;
+const g = (email) => ghostRows.find((r) => r.key === `e:${email}`);
+assert(g('otp-test1@example.com').v.ghost && !g('otp-test1@example.com').v.inactive, 'nur unbestätigtes Konto: ausgeblendet, nicht als „noch nicht aktiv“');
+assert(!g('echt@example.invalid').v.ghost && g('echt@example.invalid').v.unconfirmed, 'mit Bewerbung bleibt die Person sichtbar');
+assert(g('alt@example.invalid').v.inactive && !g('alt@example.invalid').v.unconfirmed, 'ohne Spalte confirmed (alte Datenbank): wie bisher');
+// Ohne Freischaltung (20261208120000_ohne_freischaltung.sql): ein wartendes Profil ist keine Aufgabe mehr, nur die Bewerbung
+assert.deepEqual({ all: gcount('all'), unconfirmed: gcount('unconfirmed'), todo: gcount('todo') }, { all: 2, unconfirmed: 2, todo: 1 });
+console.log('PASS: Unbestätigte Konten zählen nicht mit und stehen unter „Unbestätigt“');

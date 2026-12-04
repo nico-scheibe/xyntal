@@ -28,9 +28,12 @@
     if (!uid || !token || !cfg.supabaseUrl || !cfg.supabaseKey) return false;
     if (session.expires_at && session.expires_at * 1000 < Date.now()) return false;
     try {
-      const r = await fetch(`${cfg.supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=is_beta_tester`, {
-        headers: { apikey: cfg.supabaseKey, authorization: `Bearer ${token}` },
-      });
+      // is_beta_tester der eigenen Zeile liefert nur get_my_profile()
+      // (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql). Fehlt die Funktion noch (404),
+      // wie bisher aus der Tabelle lesen.
+      const headers = { apikey: cfg.supabaseKey, authorization: `Bearer ${token}` };
+      let r = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/get_my_profile`, { method: "POST", headers: { ...headers, "content-type": "application/json" }, body: "{}" });
+      if (r.status === 404) r = await fetch(`${cfg.supabaseUrl}/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=is_beta_tester`, { headers });
       const rows = r.ok ? await r.json() : [];
       return Array.isArray(rows) && rows[0] && rows[0].is_beta_tester === true;
     } catch {
@@ -137,7 +140,7 @@
   const DAYS = [["Mo", "Mon"], ["Di", "Tue"], ["Mi", "Wed"], ["Do", "Thu"], ["Fr", "Fri"], ["Sa", "Sat"], ["So", "Sun"]];
   const PRIO = { high: ["Hoch", "High"], mid: ["Mittel", "Medium"], low: ["Niedrig", "Low"] };
   // Werte wie in der App: Plan „Start“, Status „Online“
-  const STATUS = [["online", ["Online", "Online"], "#45C99B"], ["away", ["Abwesend", "Away"], "#D9A54E"], ["busy", ["Beschäftigt", "Busy"], "#E05E6D"], ["dnd", ["Nicht stören", "Do not disturb"], "#E05E6D"], ["invisible", ["Unsichtbar", "Invisible"], "#8A8EA4"]];
+  const STATUS = [["online", ["Online", "Online"], "#45C99B"], ["away", ["Abwesend", "Away"], "#D9A54E"], ["busy", ["Beschäftigt", "Busy"], "#E05E6D"], ["dnd", ["Nicht stören", "Do not disturb"], "#E05E6D"], ["invisible", ["Unsichtbar", "Invisible"], "#928F80"]];
 
   const task = (id, title, prio, status, who, due) => ({ id, title, prio, status, who, due: due || null });
   const seed = () => ({
@@ -925,7 +928,7 @@
     lea: { hue: ["#B36BFF", "#FF7AB8"], badges: [["Früher Zugang", "Early access"]], focus: ["Design", "Design"], lvl: ["Profi", "Expert"], n: 3, bio: ["Ich baue Design-Systeme und mag frühe Produkte, bei denen noch alles offen ist.", "I build design systems and like early products where everything is still open."], seek: ["ein Team für frühe Produkte", "a team for early products"] },
     mia: { hue: ["#E05E6D", "#D9A54E"], badges: [["Beta-Tester", "Beta tester"]], focus: ["Musik", "Music"], lvl: ["Fortgeschritten", "Advanced"], n: 2, bio: ["Ich produziere für Indie-Künstler und höre sofort, ob ein Song trägt.", "I produce for indie artists and hear at once whether a song works."], seek: ["ein Projekt zum Mitbauen", "a project to help build"] },
     clara: { hue: ["#D9A54E", "#FF6A3D"], badges: [["Früher Zugang", "Early access"]], focus: ["Wachstum", "Growth"], lvl: ["Fortgeschritten", "Advanced"], n: 2, bio: ["Ich habe eine Musik-Community mit 12.000 Mitgliedern aufgebaut.", "I grew a music community to 12,000 members."], seek: ["ein Team für meine Idee", "a team for my idea"] },
-    paul: { hue: ["#8A8EA4", "#4C8DFF"], badges: [["Beta-Tester", "Beta tester"]], focus: ["Entwicklung", "Engineering"], lvl: ["Einsteiger", "Beginner"], n: 1, bio: ["Ich baue APIs in Go und habe gerade viel Zeit für ein neues Projekt.", "I build APIs in Go and have lots of time for a new project right now."], seek: ["ein Projekt zum Mitbauen", "a project to help build"] },
+    paul: { hue: ["#928F80", "#4C8DFF"], badges: [["Beta-Tester", "Beta tester"]], focus: ["Entwicklung", "Engineering"], lvl: ["Einsteiger", "Beginner"], n: 1, bio: ["Ich baue APIs in Go und habe gerade viel Zeit für ein neues Projekt.", "I build APIs in Go and have lots of time for a new project right now."], seek: ["ein Projekt zum Mitbauen", "a project to help build"] },
   };
   const COMM_SCORE = { indie: 84, audio: 93, design: 79, ai: 88, nocode: 64 };
   function viewDiscover(s) {
@@ -1164,7 +1167,7 @@
         <ul class="xa-flist">${["plan", "deck", "screens"].map((id) => { const f = s.files.find((x) => x.id === id); return `<li><button type="button" class="xa-plain" data-act="file-ai" data-id="${id}" data-k="aif-${id}">${icon(f.type === "doc" ? "file" : f.type)}${esc(f.name)}</button></li>`; }).join("")}</ul>
         <h4 class="xa-kicker">${T("KI-Agenten", "AI agents")}</h4>
         <button type="button" class="xa-agentbox" data-act="aitab" data-v="agents" data-k="ai-agbox"><i></i><span><b>${T(`${s.approvals.length} warten auf Prüfung`, `${s.approvals.length} awaiting review`)}</b><small>${T(`${s.agents.length} Agenten eingerichtet`, `${s.agents.length} agents set up`)}</small></span></button>
-        <ul class="xa-flist">${s.agents.map((a) => `<li><button type="button" class="xa-plain" data-act="aitab" data-v="agents" data-k="aia-${a.id}"><span class="xa-dot" style="--h:${a.on ? "#45C99B" : "#8A8EA4"}"></span>${esc(L(a.name))}</button></li>`).join("")}</ul>
+        <ul class="xa-flist">${s.agents.map((a) => `<li><button type="button" class="xa-plain" data-act="aitab" data-v="agents" data-k="aia-${a.id}"><span class="xa-dot" style="--h:${a.on ? "#45C99B" : "#928F80"}"></span>${esc(L(a.name))}</button></li>`).join("")}</ul>
         <h4 class="xa-kicker">${T("Schnellaktionen", "Quick actions")}</h4>
         <div class="xa-qgrid">${AI_ACTIONS.map(([id, label]) => `<button type="button" data-act="ai" data-v="${id}" data-k="aiq-${id}"${s.aiBusy ? " disabled" : ""}>${L(label)}</button>`).join("")}</div>
       </aside>
@@ -1338,7 +1341,7 @@
     return VIEWS[r.area](s);
   };
   let logoN = 0;
-  const LOGO = () => { const n = "xa" + uid + "-" + (logoN++ % 4); return `<svg class="xa-logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${n}a" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B36BFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient><linearGradient id="${n}b" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient><mask id="${n}m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#${n}b)" stroke-width="4.6" stroke-linecap="round" mask="url(#${n}m)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#${n}a)" stroke-width="4.6" stroke-linecap="round"/></svg>`; };
+  const LOGO = () => { const n = "xa" + uid + "-" + (logoN++ % 4); return `<svg class="xa-logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${n}a" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient><linearGradient id="${n}b" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient><mask id="${n}m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#${n}b)" stroke-width="4.6" stroke-linecap="round" mask="url(#${n}m)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#${n}a)" stroke-width="4.6" stroke-linecap="round"/></svg>`; };
 
   /* ---------- Einbinden ---------- */
   hosts.forEach((host, hostIndex) => {

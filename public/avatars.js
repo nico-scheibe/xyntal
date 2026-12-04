@@ -16,7 +16,7 @@ function avatarLimits(me) {
   if (me.is_admin === true) return { video: null, seconds: null, animated: null };
   switch (String(me.plan || '')) {
     case 'Pro': case 'Crew': case 'Nexus': return { video: 25 * MB, seconds: 30, animated: 8 * MB };
-    case 'Ultra': case 'Foundry': case 'Ascend': return { video: 60 * MB, seconds: 60, animated: 16 * MB };
+    case 'Ultra': case 'Foundry': case 'Ascend': case 'Creator': return { video: 60 * MB, seconds: 60, animated: 16 * MB };
     case 'Enterprise': case 'Enterprise+': case 'Works': case 'Works Custom': return { video: 150 * MB, seconds: 120, animated: 32 * MB };
     default: return { video: 10 * MB, seconds: 15, animated: 4 * MB };
   }
@@ -204,6 +204,14 @@ async function serverLagerListe(memberId, asAdmin) {
 function lagerFehler(status, asAdmin, bereitsEntfernt, grund) {
   console.error('Kontolöschung: eigener Server-Speicher antwortet', status, grund || '', asAdmin ? '(Admin-Weg)' : '(eigener Weg)');
   const dazu = bereitsEntfernt ? ` ${bereitsEntfernt} Datei(en) wurden dort vorher bereits entfernt; ein erneuter Versuch macht weiter.` : '';
+  // 403 "mfa required": Der Sitzung fehlt die Zwei-Faktor-Bestätigung (media-store.cjs, identify). Das ist KEINE Sperre.
+  // Feste Texte ohne Anhang, damit public/i18n-en.js sie wortgleich übersetzen kann. Auf dem Admin-Weg geht es um
+  // die Sitzung des Admins und das Konto eines anderen Mitglieds, auf dem eigenen Weg um das eigene Konto.
+  if (status === 403 && grund === 'mfa required') {
+    return new Error(asAdmin
+      ? 'Deiner Sitzung fehlt die Zwei-Faktor-Bestätigung. Melde dich neu an und gib den Code aus deiner Authenticator-App ein, dann versuch es noch einmal. Das Konto des Mitglieds bleibt bis dahin bestehen.'
+      : 'Deiner Sitzung fehlt die Zwei-Faktor-Bestätigung. Melde dich neu an und gib den Code aus deiner Authenticator-App ein, dann versuch es noch einmal. Dein Konto bleibt bis dahin bestehen.');
+  }
   if (asAdmin) return new Error(`Der eigene Server-Speicher antwortet mit ${status}. Es wurde dort nichts weiter gelöscht und das Konto bleibt bestehen.${dazu}`);
   // Die Sperre wird am RUMPF erkannt, nicht am Status: Auf dem eigenen Weg ist 403 heute eindeutig die Sperre
   // (media-store.cjs, apiRoute prüft sie vor der Admin-Verzweigung), aber käme je eine Schutzschicht vor die
@@ -339,7 +347,7 @@ async function prepareAvatar(file, me = null) {
     if (!bitmap.width || !bitmap.height || bitmap.width * bitmap.height > 40000000) throw new Error('Das Bild ist zu groß. Bitte verkleinere es vor dem Hochladen.');
     const canvas = document.createElement('canvas'); canvas.width = canvas.height = 512;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#0B0A12'; ctx.fillRect(0, 0, 512, 512);
+    ctx.fillStyle = '#0B0B0B'; ctx.fillRect(0, 0, 512, 512);
     const side = Math.min(bitmap.width, bitmap.height);
     ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 512, 512);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
@@ -420,7 +428,7 @@ function setupAvatarEditor(member, onChange) {
   cancel.addEventListener('click', () => { ++preparing; selected = null; input.value = ''; setStatus(status, ''); renderPreview(); });
   async function changePicture(path, successText) {
     const old = current.avatar_path;
-    const updated = unwrap(await sb.from('profiles').update({ avatar_path: path }).eq('id', current.id).select().single());
+    const updated = unwrap(await sb.from('profiles').update({ avatar_path: path }).eq('id', current.id).select('avatar_path, status').single());
     current = { ...current, ...updated };
     selected = null; input.value = '';
     onChange(current);
@@ -486,7 +494,7 @@ function setupAvatarEditor(member, onChange) {
     finally { busy = false; renderPreview(); }
   });
   // Symbol wählen (profiles.avatar_item): schreibt nur diese Spalte, ein Foto bleibt unberührt.
-  // Freischaltung zeigt die Oberfläche aus den Profilfeldern; der Server prüft beim Speichern (Trigger).
+  // Welche Stufe erreicht ist, zeigt die Oberfläche aus den Profilfeldern; der Server prüft beim Speichern (Trigger).
   const itemBox = form.querySelector('[data-avatar-items]');
   const itemStatus = form.querySelector('[data-avatar-item-status]');
   const itemClear = form.querySelector('[data-avatar-item-clear]');
@@ -508,14 +516,15 @@ function setupAvatarEditor(member, onChange) {
   }
   const itemFilled = (v, field) => itemLen(v) >= itemMin[field];
   function itemTier(m) {
-    if (m.status !== 'approved') return 0;
+    // Wie avatar_item_unlocked_by() (supabase/migrations/20261208120000_ohne_freischaltung.sql): nur abgelehnte Konten nicht
+    if (m.status === 'rejected') return 0;
     const complete = itemFilled(m.headline, 'headline') && itemFilled(m.about, 'about')
       && (itemFilled(m.offer, 'offer') || itemFilled(m.seek, 'seek'))
       && (itemFilled(m.linkedin, 'linkedin') || itemFilled(m.website, 'website'));
     return complete ? 2 : 1;
   }
-  // Hinweis auf gesperrten Kacheln: ohne Freigabe des Kontos nicht „Profil ausfüllen“
-  const itemLockText = reached => reached === 0 ? 'Dein Konto muss zuerst freigeschaltet werden.' : 'Profil ausfüllen';
+  // Hinweis auf gesperrten Kacheln: bei abgelehnten Konten nicht „Profil ausfüllen“
+  const itemLockText = reached => reached === 0 ? 'Für dein Konto gerade nicht verfügbar.' : 'Profil ausfüllen';
   function renderItems() {
     if (!itemBox) return;
     const reached = itemTier(current);
@@ -542,7 +551,7 @@ function setupAvatarEditor(member, onChange) {
     if (busy) return;
     busy = true; renderItems(); setStatus(itemStatus, 'Symbol wird gespeichert …');
     try {
-      const updated = unwrap(await sb.from('profiles').update({ avatar_item: item }).eq('id', current.id).select().single());
+      const updated = unwrap(await sb.from('profiles').update({ avatar_item: item }).eq('id', current.id).select('avatar_item, status').single());
       current = { ...current, ...updated };
       onChange(current);
       setStatus(itemStatus, !item ? 'Ohne Symbol zeigen wir wieder deine Initialen.'

@@ -7,17 +7,17 @@
    Beispiel-Karten im Einstieg tragen die Farben, die Mitglieder selbst wählen.
    ===================================================================== */
 :root {
-  --bg: #1F1F21;
-  --bg-2: #242424;
-  --bg-3: #2A2A2A;
+  --bg: #121211;
+  --bg-2: #171716;
+  --bg-3: #1B1B19;
   --text: #ECEAE4;
   --text-2: #A09E98;
-  --text-3: #8A8882;
-  --line: #333333;
-  --line-2: #4A4A4A;
-  --key: #4C8DFF;
-  --key-glow: rgba(76, 141, 255, 0.35);
-  --key-soft: rgba(76, 141, 255, 0.14);
+  --text-3: #918F89;
+  --line: #2B2B28;
+  --line-2: #45453F;
+  --key: #8CCFC6;
+  --key-glow: rgba(140, 207, 198, 0.35);
+  --key-soft: rgba(237, 232, 221, 0.14);
   --f-serif: "Archivo", "Arial Narrow", Arial, sans-serif;
   --f-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
@@ -285,7 +285,7 @@ body.front .site-footer a { text-decoration: none; }
 .pv-why { margin-top: 6px; padding-left: 12px; border-left: 2px solid var(--key); color: var(--text-2); font-size: 14px; }
 .place-says { font: italic 400 1.1rem/1.4 var(--f-serif); color: var(--text-2); max-width: 30ch; }
 .place-us .place-where { color: var(--key); }
-.place-us .place-view { border-color: rgba(76, 141, 255, 0.45); }
+.place-us .place-view { border-color: rgba(140, 207, 198, 0.45); }
 .place-us .place-says { color: var(--text); }
 @media (min-width: 900px) {
   .places { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
@@ -398,7 +398,7 @@ p, dd, li { text-wrap: pretty; }
 }
 
 /* Etwas mehr Kontrast für Fließ- und Nebentexte */
-:root { --text-2: #B6B4AD; --text-3: #8A8882; --line: #363636; --line-2: #505050; }
+:root { --text-2: #B6B4AD; --text-3: #918F89; --line: #363636; --line-2: #505050; }
 
 /* Kopfzeile (nur Startseite): ein Bewerben-Knopf zur Zeit, gleiche Höhen, weniger Kästen */
 @media (min-width: 641px) {

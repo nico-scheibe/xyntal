@@ -16,20 +16,25 @@
 
   function updateLink() {
     const d = B.get(), ok = B.validHandle(d.handle);
-    urlLabel.textContent = `xyntal.com/${ok ? d.handle : "deinname"}`;
+    // Der eingetragene Link ist Nutzertext und bleibt, wie er ist; nur das Beispiel „deinname“ wird übersetzt.
+    urlLabel.textContent = `xyntal.com/${ok ? d.handle : t("deinname")}`;
     pubHint.hidden = ok;
     view.hidden = !savedHandle;
     if (savedHandle) view.href = `/${savedHandle}`;
   }
+  document.addEventListener("xyntal:lang", updateLink);
   function markDirty() { dirty = true; saveBtn.textContent = t("Änderungen speichern"); updateLink(); }
 
   // Server-Karte → Builder
   const fromServer = (c) => {
     const d = c.design && typeof c.design === "object" ? c.design : {};
+    // Effekt mit Altdaten-Regel (card-builder.js effectOf): ohne effect ⇒ fx soft/strong = Neigung, sonst keiner
+    const fx = B.fx.effectOf(d);
     return {
       name: c.name || "", role: c.role || "Entwicklung", level: c.level || "Fortgeschritten", skills: c.skills || [], hours: c.hours || 8,
       mode: c.mode || "Hybrid", city: c.city || "", looking: c.looking || "Mitgründer:in", pitch: c.pitch || "", link: c.link || "",
-      handle: c.handle || "", theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, fx: d.fx, banner: d.banner, order: d.order, off: d.off,
+      handle: c.handle || "", theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: fx.effect, fx: fx.fx, still: d.still === true,
+      banner: d.banner, order: d.order, off: d.off,
     };
   };
 
@@ -183,6 +188,8 @@
       saveBtn.disabled = true;
       say(t("Dein Konto ist gesperrt. Solange die Sperre läuft, kannst du deine Karte nicht ändern, und sie wird nicht angezeigt."), "error");
     }
+    // Gespeicherter Effekt bleibt immer wählbar; Neues freischalten über my_card_effects
+    B.fx.setSaved(card ? B.fx.effectOf(card.design).effect : "none");
     if (card) {
       B.set(fromServer(card));
       savedHandle = card.handle || "";
@@ -217,6 +224,15 @@
     dirty = false;
     updateLink();
     story?.soon(600);
+    B.fx.connect({
+      load: async () => unwrap(await sb.rpc("my_card_effects")),
+      markSeen: async (tier) => unwrap(await sb.rpc("mark_card_effects_seen", { p_tier: tier })),
+      // Derselbe Link wie in „Freunde einladen“ (invite.js): Wunsch-Link + /invite
+      inviteUrl: async () => {
+        const d = unwrap(await sb.rpc("get_my_invites"));
+        return d && B.validHandle(d.handle || "") ? `https://xyntal.com/${d.handle}/invite` : "";
+      },
+    });
   }
 
   // ---- Story-Bild für Instagram (card-story.js): dieselbe Karte wie unter xyntal.com/name ----
@@ -228,9 +244,10 @@
       card: {
         name: d.name.trim(), role: d.role, level: d.level, city: d.city.trim(), mode: d.mode, pitch: d.pitch.trim(), looking: d.looking,
         skills: d.skills, hours: d.hours, link: B.linkUrl(d.link), handle: B.validHandle(d.handle) ? d.handle : "",
-        design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, banner: d.banner, order: d.order, off: d.off },
+        // Effekt: nie die Vorschau (B.fx.kept)
+        design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: B.fx.kept(), fx: d.fx, banner: d.banner, order: d.order, off: d.off },
         is_premium: d.premium, hasBannerImage: !!d.bannerUrl,
-        is_admin: flag("is_admin"), is_verified: flag("is_verified"), is_beta_tester: flag("is_beta_tester"),
+        is_admin: flag("is_admin"), is_verified: flag("is_verified"), is_beta_tester: flag("is_beta_tester"), is_creator: flag("is_creator"),
         user_id: member?.id || "",
       },
       avatar: d.photo ? { url: d.photo, video: d.photoIsVideo === true } : null,
@@ -252,15 +269,29 @@
     if (!d.handle) { say(t("Bitte wähle einen Wunsch-Link – darunter ist deine Karte öffentlich zu sehen."), "error"); $("#bf-handle")?.focus(); return; }
     if (!B.validHandle(d.handle)) { say(t("Der Wunsch-Link braucht 3–20 Zeichen: Kleinbuchstaben, Zahlen, - und _."), "error"); $("#bf-handle")?.focus(); return; }
     saveBtn.disabled = true; say(t("Wird gespeichert …"));
+    // Vorschau eines gesperrten Effekts wird nicht gespeichert: es bleibt der zuletzt freie bzw. gespeicherte Effekt
+    const wasPreview = B.fx.isPreview(), sentEffect = B.fx.kept();
     try {
       const res = unwrap(await sb.rpc("save_my_card", {
         p_name: d.name.trim().slice(0, 24), p_role: d.role, p_skills: d.skills.slice(0, 4), p_hours: d.hours, p_looking: d.looking,
         p_pitch: d.pitch.trim().slice(0, 120), p_lang: document.documentElement.lang === "en" ? "en" : "de",
         p_city: d.city.trim().slice(0, 40), p_mode: d.mode, p_level: d.level, p_link: B.linkUrl(d.link), p_handle: d.handle,
         p_public: true,
-        p_design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, fx: d.fx, banner: d.banner, order: d.order, off: d.off },
+        p_design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: sentEffect, fx: d.fx,
+          ...(d.still ? { still: true } : {}), banner: d.banner, order: d.order, off: d.off },
       }));
       const fresh = unwrap(await sb.rpc("get_my_card"));
+      // Der Server setzt einen nicht freigeschalteten Effekt still zurück (ohne Meldung): gespeicherten Effekt vergleichen
+      let fxNote = "";
+      if (fresh) {
+        const kept = B.fx.effectOf(fresh.design).effect;
+        if (wasPreview || kept !== sentEffect) {
+          fxNote = t("Gespeichert. {effekt} war nur eine Vorschau – auf deiner Karte bleibt „{alt}“.")
+            .split("{effekt}").join(B.fx.label(wasPreview ? d.effect : sentEffect)).split("{alt}").join(B.fx.label(kept));
+        }
+        B.fx.setSaved(kept);
+        if (kept !== sentEffect) B.fx.reload();
+      }
       if (fresh) { B.set({ handle: fresh.handle || "" }); savedHandle = fresh.handle || ""; }
       if (importedWaitlistCard && fresh) {
         try { localStorage.removeItem("xyntal-waitlist-card"); } catch { /* Karte ist bereits sicher auf dem Server. */ }
@@ -270,6 +301,7 @@
       dirty = false; saveBtn.textContent = t("Karte speichern"); updateLink();
       if (res === "taken") say(t("Gespeichert – aber dieser Wunsch-Link ist schon vergeben. Dein bisheriger Link bleibt."), "error");
       else if (res === "invalid") say(t("Gespeichert – dieser Wunsch-Link ist nicht verfügbar. Dein bisheriger Link bleibt."), "error");
+      else if (fxNote) say(fxNote, "ok");
       else if (fresh && fresh.is_public) say(t(`Gespeichert. Dein Profil ist unter xyntal.com/${fresh.handle} zu sehen.`), "ok");
       // Karte gespeichert, Wunsch-Link reserviert, aber nicht öffentlich: Das kann nur am
       // fehlenden Geburtsdatum liegen (sonst macht der Trigger member_cards_public sie online).
@@ -278,6 +310,12 @@
       else say(t("Gespeichert."), "ok");
       // eingebettet im Profilbereich: Übersicht oben aktualisieren
       if (window.parent !== window) window.parent.postMessage({ type: "xyntal-card-saved" }, location.origin);
+      // Link gespeichert und Karte öffentlich: direkt zur eigenen Profilseite xyntal.com/name
+      // (nicht, wenn der Hinweis zur Effekt-Vorschau gelesen werden soll)
+      if (fresh && fresh.is_public && fresh.handle && res !== "taken" && res !== "invalid" && !fxNote) {
+        const target = `/${encodeURIComponent(fresh.handle)}`;
+        setTimeout(() => { try { window.top.location.href = target; } catch { location.href = target; } }, 900);
+      }
     } catch (err) {
       say(friendlyError(err), "error");
     } finally { saveBtn.disabled = false; }

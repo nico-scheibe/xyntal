@@ -15,24 +15,32 @@
 /* ---------- 2 Variablen ---------- */
 :root {
   /* Farben: Seitengrund, Text, Akzent, heller Akzent (Verlauf nur fürs Logo und als Linie) */
-  --g-0: #151516;
-  --g-1: #1A1A1C;
-  --g-2: #1F1F21;   /* Seitengrund */
-  --g-3: #262629;
-  --g-4: #2E2E32;
-  --g-5: #3A3A3F;
-  --t-1: #ECEAE4;   /* Text */
-  --t-2: #B9B7B0;   /* Text gedämpft */
-  --t-3: #918F89;   /* Etiketten, Nebensätze */
-  --t-rgb: 236, 234, 228;
-  --bl: #4C8DFF;
-  --cy: #4C8DFF;
-  --soft: #8FB8FF;  /* heller Akzent: „fehlenden Menschen“ */
-  --pu: #B36BFF;
-  --grad: linear-gradient(90deg, var(--pu), var(--bl) 50%, var(--cy));
+  /* Tinte & Signal: Grau mit blauem Stich, ein einziger Akzent (Türkis, #8CCFC6): dunkel als Fläche, im hellen Ton als Text und Linie */
+  --g-0: #0B0B0A;
+  --g-1: #0E0E0D;
+  --g-2: #121211;   /* Seitengrund */
+  --g-3: #1B1B19;
+  --g-4: #262624;
+  --g-5: #363632;
+  --t-1: #EDE8DD;   /* Text */
+  --t-2: #D3CFC5;   /* Text gedämpft (heller für mehr Kontrast) */
+  --t-3: #ABAA9E;   /* Etiketten, Nebensätze */
+  --t-rgb: 237, 232, 221;
+  --ac: #8CCFC6;    /* Akzent als Text, Linie, Fokus: Türkis */
+  --ac-2: #A6DDD5;  /* derselbe Ton, noch heller */
+  --ac-rgb: 140, 207, 198;
+  --ac-fill: #8CCFC6;   /* Akzent als Fläche: Türkis */
+  --ac-fill-2: #A6DDD5; /* Fläche, heller (Hover) */
+  --ac-edge: #8CCFC6;   /* feine Kante um Akzentflächen */
+  --ink: #121211;   /* Text auf der (hellen) Akzentfläche */
+  --bl: #8CCFC6;    /* nur noch im Logo */
+  --cy: var(--ac);
+  --soft: var(--ac); /* Hervorhebung im großen Satz: „fehlenden Menschen“ */
+  --pu: #5FB3A9;    /* nur noch im Logo */
+  --grad: linear-gradient(var(--ac), var(--ac));
   /* Haarlinien */
-  --line: rgba(var(--t-rgb), .10);
-  --line-2: rgba(var(--t-rgb), .22);
+  --line: rgba(var(--t-rgb), .15);
+  --line-2: rgba(var(--t-rgb), .32);
   /* Schriften: Archivo für Überschriften, IBM Plex Sans für Fließtext, JetBrains Mono für Labels */
   --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
   --f-text: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -58,12 +66,6 @@ body {
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
-/* Raster: feine Spaltenlinien hinter allem. Die Außenlinien liegen im Rand. */
-body::before {
-  content: ""; position: fixed; inset: 0 calc(var(--pad) * .45); z-index: 0; pointer-events: none;
-  background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 100%;
-  border-right: 1px solid var(--line); opacity: .45;
-}
 /* Korn über dem Dunkel */
 body::after {
   content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .09;
@@ -77,7 +79,7 @@ ul, ol { list-style: none; }
 fieldset { border: 0; min-width: 0; }
 button { font: inherit; }
 a { color: inherit; text-decoration: none; }
-::selection { background: var(--bl); color: #fff; }
+::selection { background: rgba(var(--t-rgb), .28); color: var(--t-1); }
 :focus-visible { outline: 2px solid var(--cy); outline-offset: 4px; border-radius: 4px; }
 .defs { position: absolute; }
 .skip { position: absolute; left: var(--pad); top: -80px; z-index: 300; background: var(--t-1); color: var(--g-0); padding: 10px 16px; border-radius: 999px; }
@@ -93,20 +95,14 @@ a { color: inherit; text-decoration: none; }
 .sec-head { display: grid; gap: 0; }
 .sec-title { font: 800 clamp(2.1rem, 5.6vw, 6.2rem)/.92 var(--f-display); font-stretch: 62%; letter-spacing: -.015em; text-wrap: balance; margin-top: 18px; }
 
-/* Pillen-Knopf: helle Fläche, das Farblicht liegt als Linie darunter */
+/* Pillen-Knopf: Fläche in hellem Türkis, dunkle Schrift */
 .pill {
   position: relative; display: inline-flex; align-items: center; gap: .7em;
-  padding: .95em 1.55em; border-radius: 999px; background: var(--t-1); color: var(--g-0);
-  font: 500 1rem/1 var(--f-text); white-space: nowrap; min-height: 44px;
+  padding: .95em 1.55em; border-radius: 999px; background: var(--ac-fill); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ac-edge);
+  font: 600 1rem/1 var(--f-text); white-space: nowrap; min-height: 44px;
   transition: background .3s var(--ease);
 }
-.pill::after {
-  content: ""; position: absolute; left: 18%; right: 18%; bottom: -7px; height: 2px; border-radius: 2px;
-  background: var(--grad); filter: blur(1.5px); opacity: .9; transform: scaleX(.55);
-  transition: transform .5s var(--ease), opacity .3s;
-}
-.pill:hover { background: #fff; }
-.pill:hover::after, .pill:focus-visible::after { transform: scaleX(1.25); }
+.pill:hover { background: var(--ac-fill-2); box-shadow: inset 0 0 0 1px var(--ac-fill-2); }
 .pill__arr { display: inline-block; transition: transform .4s var(--ease); }
 .pill:hover .pill__arr { transform: translateX(5px); }
 .pill--lg { padding: 1.15em 1.9em; font-size: 1.125rem; }
@@ -119,8 +115,8 @@ a { color: inherit; text-decoration: none; }
 /* App-Fenster: Rahmen mit Licht von oben und Tiefe nach unten */
 .win {
   position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-win);
-  background: #0B0E16; isolation: isolate;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.09), 0 1px 0 0 rgba(255,255,255,.22) inset,
+  background: #0E0D0D; isolation: isolate;
+  box-shadow: 0 0 0 1px rgba(237,232,221,.09), 0 1px 0 0 rgba(237,232,221,.22) inset,
               0 2px 4px rgba(0,0,0,.4), 0 24px 48px -12px rgba(0,0,0,.55);
 }
 .win::before { /* Lichtkante oben in Logo-Farben */
@@ -151,11 +147,6 @@ a { color: inherit; text-decoration: none; }
 .js [data-words][data-rv] { opacity: 1; transform: none; }
 .js [data-rv] .w__i { transform: translate3d(0, 118%, 0); }
 .js [data-rv].is-in .w__i { transform: none; transition: transform 1.1s var(--ease-o); transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 55ms); }
-/* Handy: Karten in seitlichen Scrollern kommen von rechts statt von unten (kein Höhensprung im Scroller) */
-@media (max-width: 860px) {
-  .js .cmp__card[data-rv] { transform: translate3d(28px, 0, 0); }
-  .js .cmp__card[data-rv].is-in { transform: none; }
-}
 /* Die kurze Farblinie vor dem Etikett zeichnet sich */
 .js .label[data-rv]::before { transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s var(--ease-o) .2s; }
 .js .label[data-rv].is-in::before { transform: none; }
@@ -179,21 +170,20 @@ a { color: inherit; text-decoration: none; }
 .how__steps.is-track::after { content: ""; position: absolute; left: 0; right: 0; top: 16px; height: 3px; border-radius: 3px; background: var(--grad); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
 .how__step { z-index: 1; }   /* Schritte samt Nummern liegen über beiden Linien */
 .how__node { transition: background-color .5s ease-out, color .5s ease-out, box-shadow .6s ease-out; }
-.how__step.is-on > .how__node { background: var(--t-1); color: var(--g-0); box-shadow: 0 0 0 6px rgba(76, 141, 255, .16); }
+.how__step.is-on > .how__node { background: var(--ac-fill); color: var(--ink); box-shadow: 0 0 0 1px var(--ac-edge), 0 0 0 6px rgba(var(--ac-rgb), .18); }
 .how__title, .how__text { transition: opacity .6s ease-out; }
 .is-track .how__step:not(.is-on) > .how__title, .is-track .how__step:not(.is-on) > .how__text { opacity: .45; }
 @media (max-width: 760px) {
   .how__steps.is-track::after { left: 16px; right: auto; top: 18px; bottom: 18px; width: 3px; height: auto; transform: scaleY(var(--p, 0)); transform-origin: 50% 0; }
 }
 
-/* Vergleich: die Linie über der Xyntal-Zeile zieht sich in Farbe durch, wenn die Karte da ist */
-.cmp__row--new { position: relative; }
-.cmp__row--new::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: var(--grad); opacity: .7; transform-origin: 0 50%; }
-.js [data-rv] > .cmp__row--new::before { transform: scaleX(0); }
-.js [data-rv].is-in > .cmp__row--new::before { transform: none; transition: transform 1.2s var(--ease-o); transition-delay: calc(var(--d, 0ms) + 350ms); }
+/* Vergleich: unter jeder Zeile zieht sich die Linie im Akzentton durch, wenn die Zeile da ist */
+.cmp__row::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--grad); opacity: .55; transform-origin: 0 50%; }
+.js .cmp__row[data-rv]::after { transform: scaleX(0); }
+.js .cmp__row[data-rv].is-in::after { transform: none; transition: transform 1.2s var(--ease-o); transition-delay: calc(var(--d, 0ms) + 300ms); }
 
 /* App-Fenster: nach dem Einblenden zieht einmal ein Lichtstreif über jedes Fenster. */
-.win::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .16) 50%, transparent 65%); transform: translate3d(-100%, 0, 0); }
+.win::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(237, 232, 221, .16) 50%, transparent 65%); transform: translate3d(-100%, 0, 0); }
 .js .app__shots.is-in .win::after { animation: win-glint 1.5s var(--ease) .7s 1 both; }
 .js .app__shots.is-in .app__shot:nth-child(2) .win::after { animation-delay: .85s; }
 .js .app__shots.is-in .app__shot:nth-child(3) .win::after { animation-delay: 1s; }
@@ -212,7 +202,9 @@ a { color: inherit; text-decoration: none; }
 
 /* Mit Maus: das App-Fenster hebt sich leicht. Die Spalten darüber sind kein Bedienelement und bleiben ruhig. */
 @media (hover: hover) and (pointer: fine) {
-  .app__fig .win { transition: transform .7s var(--ease-o); }
+  /* Die Maus trifft den ruhenden Rahmen, nicht das sich hebende Fenster. Sonst rutscht der Rand beim Heben
+     unter dem Zeiger weg, Hover geht aus und wieder an, und das Bild flackert. Im Fenster ist nichts anklickbar. */
+  .app__fig .win { pointer-events: none; transition: transform .7s var(--ease-o); }
   .app__fig:hover .win { transform: translate3d(0, -6px, 0) scale(1.012); }
 }
 
@@ -229,7 +221,7 @@ a { color: inherit; text-decoration: none; }
   position: fixed; left: 0; right: 0; top: 0; z-index: 80; display: flex; align-items: center; justify-content: space-between; gap: var(--gap);
   padding: 18px var(--pad); transition: transform .5s var(--ease), background .3s;
 }
-.top.is-solid { background: rgba(31, 31, 33, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
+.top.is-solid { background: rgba(18, 18, 17, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
 .top.is-away { transform: translateY(-110%); }
 .top__logo { display: inline-flex; align-items: center; gap: 9px; font: 600 1.15rem/1 var(--f-display); font-stretch: 110%; letter-spacing: -.01em; }
 .top__nav { display: flex; gap: clamp(18px, 2.4vw, 40px); font-size: .94rem; color: var(--t-2); }
@@ -237,14 +229,38 @@ a { color: inherit; text-decoration: none; }
 .top__nav a:hover, .top__login:hover, .foot nav a:hover { color: var(--t-1); }
 .top__right { display: flex; align-items: center; gap: 22px; font-size: .94rem; }
 .top__login { color: var(--t-2); }
-@media (max-width: 760px) { .top__nav { display: none; } }
+/* Handy: Navigation hinter dem Menü-Knopf, klappt als Fläche unter der Kopfzeile auf (js/neu.js) */
+.top__menu { display: none; }
+@media (max-width: 760px) {
+  .top__nav { display: none; }
+  /* „Konto anlegen“ steht im Kontomenü und im Einstieg; in der Zeile wäre sonst kein Platz für den Menü-Knopf */
+  .top__right .pill--sm[data-apply] { display: none; }
+  .top__menu {
+    order: 6; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex: none;
+    width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: rgba(var(--t-rgb), .08); color: var(--t-1); cursor: pointer;
+  }
+  .top__menu:hover { background: rgba(var(--t-rgb), .18); }
+  .top__menu:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+  .top__menu span { display: block; width: 15px; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .3s var(--ease); }
+  .top__menu[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+  .top__menu[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+  .top.is-menu { background: rgba(18, 18, 17, .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .top.is-menu .top__nav {
+    display: flex; flex-direction: column; gap: 0; position: absolute; left: 0; right: 0; top: 100%;
+    max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px var(--pad) 20px; background: rgba(18, 18, 17, .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--line); font-size: 1.08rem; color: var(--t-1);
+  }
+  .top.is-menu .top__nav a { padding: 14px 0; border-top: 1px solid var(--line); }
+  .top.is-menu .top__nav a:first-child { border-top: 0; }
+}
 /* Sprache DE/EN (i18n.js): Pille wie Suche und Konto daneben. Gleiches Aussehen in site-header.css.
    Bis 1000 px nur die andere Sprache als runder Knopf wie die Lupe, damit die Zeile nicht eng wird. */
 .top .lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 3px; box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
 .top .lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--t-3); font: 500 12px/1 var(--f-mono); cursor: pointer; transition: color .25s, background-color .25s; }
 .top .lang-switch button:hover { color: var(--t-1); }
 .top .lang-switch button[aria-pressed="true"] { background: rgba(var(--t-rgb), .12); color: var(--t-1); }
-.top .lang-switch button:focus-visible { outline: 2px solid #4C8DFF; outline-offset: 2px; }
+.top .lang-switch button:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
 @media (max-width: 1000px) {
   .top .lang-switch { padding: 0; box-shadow: none; }
   .top .lang-switch button[aria-pressed="true"] { display: none; }
@@ -273,10 +289,14 @@ a { color: inherit; text-decoration: none; }
 .hero__l { display: block; overflow: hidden; padding: .1em 0; margin: -.1em 0; }
 .hero__l > span { display: block; }
 .js .hero__l > span { transform: translate3d(0, 108%, 0); }
+/* „jemand,“: die Maske ist unten tiefer (Platz für die Unterlänge vom j), die Zeile startet deshalb weiter unten */
+.js .hero__l--c > span { transform: translate3d(0, 128%, 0); }
 .go .hero__l > span { transform: none; transition: transform .7s ease-out; transition-delay: var(--d, 0ms); }
 .hero__l--a { --d: 0ms; font-size: clamp(1.15rem, 2.5vw, 2.6rem); font-weight: 400; font-stretch: 112%; color: var(--t-2); letter-spacing: -.01em; margin: -.1em 0 .6em .15em; }
 .hero__l--b { --d: 80ms; font-size: min(16vw, 24svh); line-height: .8; letter-spacing: -.03em; word-spacing: .14em; font-stretch: 62%; font-weight: 800; margin: -.1em 0; }
-.hero__l--c { --d: 160ms; font-size: min(16vw, 24svh); line-height: .8; letter-spacing: -.055em; font-stretch: 125%; font-weight: 200; margin: -.1em 0 -.1em 7.5vw; }
+/* Unterlänge vom j in „jemand,“: Die Maske reicht unten .17em unter die Zeile, der Rand bleibt bei -.1em.
+   So hat das j Platz, und die nächste Zeile rückt nur .07em ab. In em, gilt also auch für Handy und Englisch. */
+.hero__l--c { --d: 160ms; font-size: min(16vw, 24svh); line-height: .8; letter-spacing: -.055em; font-stretch: 125%; font-weight: 200; padding-bottom: .17em; margin: -.1em 0 -.1em 7.5vw; }
 .hero__l--d { --d: 240ms; font-size: clamp(1.5rem, 4.4vw, 4.8rem); font-stretch: 62%; font-weight: 700; line-height: 1; letter-spacing: -.01em; margin: .15em 0 -.1em 7.9vw; }
 .hero__foot { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap); align-items: end; margin-top: clamp(20px, 3.5vh, 48px); padding-top: 20px; border-top: 1px solid var(--line); }
 .hero__p { max-width: 36ch; color: var(--t-2); }
@@ -302,39 +322,89 @@ a { color: inherit; text-decoration: none; }
 .problem__hi { color: var(--soft); }
 @media (max-width: 760px) { .problem__text { font-size: clamp(1.75rem, 8vw, 2.6rem); } }
 
-/* 5.2 Statt: sechs Spalten an Haarlinien, ohne Kartenfläche. Desktop 3×2, Handy horizontaler Scroll mit Einrastpunkten. */
-.cmp { padding: var(--scene) var(--pad) var(--s-6); }
-.cmp__lead { margin-top: 18px; color: var(--t-2); }
-.cmp__scroller { position: relative; margin-top: var(--s-5); }
-.cmp__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
-.cmp__card { display: grid; gap: 22px; align-content: start; padding: 24px 0 clamp(20px, 2.4vw, 36px); border-top: 1px solid var(--line-2); }
-.cmp__old { font: 700 clamp(1.5rem, 2.4vw, 2.2rem)/1.05 var(--f-display); font-stretch: 70%; letter-spacing: -.005em; color: var(--t-2); }
-.cmp__row { display: grid; gap: 6px; font-size: .97rem; line-height: 1.5; }
-.cmp__row .mono { font-size: .66rem; }
-.cmp__row--miss { color: var(--t-3); }
-.cmp__row--new { color: var(--t-1); padding-top: 18px; border-top: 1px solid var(--line); }
-.cmp__dots { display: none; }
-@media (max-width: 860px) {
-  .cmp__scroller { overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: none; overscroll-behavior-x: contain; }
-  .cmp__scroller::-webkit-scrollbar { display: none; }
-  .cmp__list { display: flex; gap: 12px; }
-  .cmp__card { flex: 0 0 82%; scroll-snap-align: start; }
-  .cmp__dots { display: flex; gap: 8px; margin-top: 18px; }
-  .cmp__dots i { width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--t-3); transition: background-color .3s; }
-  .cmp__dots i.is-on { background: var(--t-1); box-shadow: none; }
+/* 5.1 Linie unter dem Problem-Satz: steht frei auf dem Seitengrund, so breit wie der Inhalt.
+   Alle drei Striche sind derselbe Pfad mit Länge 1. __gap (breiter, in der Maske der Linie) und __over (die Linie noch
+   einmal) zeigen nur das Stück um die Kreuzung: so liegt der spätere Teil der Linie mit einer Lücke über dem früheren.
+   Eintritt (data-rv, js/neu.js): die Linie zeichnet sich gleichmäßig, Lücke und oberes Stück setzen genau dann ein,
+   wenn die Spitze dort ankommt (__over bleibt bis dahin unsichtbar, sonst stünde sein rundes Ende als Punkt da). Ohne JS und nach dem Einblenden gilt der fertige Zustand hier. */
+.loop { padding: 0 var(--pad); }
+.loop__svg { display: block; width: 100%; height: auto; max-height: 72vh; }
+.loop__line { stroke-dasharray: 1 1.5; stroke-dashoffset: 0; }
+.loop__gap { stroke-dasharray: .0783 3; stroke-dashoffset: -.5954; }
+.loop__over { stroke-dasharray: .0863 3; stroke-dashoffset: -.5914; }
+.js .loop[data-rv] { opacity: 1; transform: none; }
+.js .loop[data-rv] .loop__line { stroke-dashoffset: 1.02; }
+.js .loop[data-rv] .loop__gap, .js .loop[data-rv] .loop__over { stroke-dasharray: 0 3; }
+.js .loop[data-rv] .loop__over { opacity: 0; }
+.js .loop[data-rv].is-in .loop__line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s linear .1s; }
+.js .loop[data-rv].is-in .loop__gap { stroke-dasharray: .0783 3; transition: stroke-dasharray .123s linear 1.065s; }
+.js .loop[data-rv].is-in .loop__over { stroke-dasharray: .0863 3; opacity: 1; transition: stroke-dasharray .135s linear 1.059s, opacity 0s linear 1.059s; }
+
+/* 5.1 Funktionen: drei Teile der App (Finden, Bauen, Dranbleiben), Text neben App-Bild, abwechselnd links und rechts.
+   Handy: Text über dem Bild. */
+.feat { padding: var(--scene) var(--pad) var(--s-6); }
+.feat__lead { margin-top: 18px; max-width: 62ch; color: var(--t-2); }
+.feat__row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 96px); align-items: center; margin-top: var(--s-6); }
+.feat__row:first-of-type { margin-top: var(--s-5); }
+.feat__row--flip { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.feat__row--flip .feat__text { order: 2; }
+.feat__n { font-size: .72rem; color: var(--ac); }
+.feat__h { margin-top: 14px; font: 800 clamp(1.8rem, 3.6vw, 3.4rem)/1 var(--f-display); font-stretch: 70%; letter-spacing: -.015em; text-wrap: balance; }
+.feat__list { margin-top: 28px; border-top: 1px solid var(--line); }
+.feat__list > div { display: grid; grid-template-columns: minmax(8.5rem, 2fr) minmax(0, 5fr); gap: 4px 20px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.feat__list dt { font: 600 1.05rem/1.4 var(--f-display); font-stretch: 90%; color: var(--t-1); }
+.feat__list dd { margin: 0; color: var(--t-2); font-size: .97rem; line-height: 1.5; }
+.feat__fig { margin: 0; }
+.feat__more { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: var(--s-5); }
+@media (hover: hover) and (pointer: fine) {
+  .feat__fig .win { transition: transform .7s var(--ease-o); }
+  .feat__fig:hover .win { transform: translate3d(0, -6px, 0) scale(1.012); }
 }
-/* Desktop: jede Karte spannt drei Zeilen des Listen-Grids, damit die Trennlinien einer Reihe auf gleicher Höhe liegen.
-   Der Abstand zwischen Titel und „stark bei“ sitzt als padding-bottom in der Zeile, nicht als Lücke der Karte. */
-@media (min-width: 861px) {
-  @supports (grid-template-rows: subgrid) {
-    .cmp__list { grid-template-rows: repeat(3, auto); row-gap: 0; }
-    .cmp__card { grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; }
-    .cmp__row { align-content: start; }
-    .cmp__old, .cmp__row--miss { padding-bottom: 22px; }
-    .cmp__card:nth-child(n+4) { margin-top: var(--gap); }
-  }
+@media (max-width: 860px) {
+  .feat__row, .feat__row--flip { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: var(--s-5); }
+  .feat__row--flip .feat__text { order: 0; }
+}
+@media (max-width: 480px) {
+  .feat__list > div { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* 5.2 Statt: eine Liste statt Karten. Je Zeile: wofür, womit man es heute meist macht, wo es in Xyntal liegt.
+   Desktop drei Spalten unter einer Kopfzeile, Handy untereinander mit eigenen Etiketten. */
+.cmp { --cmp-cols: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 5fr); padding: var(--scene) var(--pad) var(--s-6); }
+.cmp__lead { margin-top: 18px; max-width: 62ch; color: var(--t-2); }
+.cmp__table { margin-top: var(--s-5); }
+.cmp__head { display: grid; grid-template-columns: var(--cmp-cols); gap: var(--gap); padding-bottom: 14px; border-bottom: 1px solid var(--line-2); font-size: .7rem; color: var(--t-3); }
+.cmp__head span:last-child { color: var(--ac); }
+.cmp__row { position: relative; display: grid; grid-template-columns: var(--cmp-cols); gap: var(--gap); align-items: baseline; padding: clamp(18px, 2vw, 28px) 0; border-bottom: 1px solid var(--line); }
+.cmp__task { font: 700 clamp(1.3rem, 2.2vw, 2rem)/1.08 var(--f-display); font-stretch: 72%; letter-spacing: -.01em; text-wrap: balance; }
+.cmp__old { color: var(--t-3); line-height: 1.5; }
+.cmp__new { color: var(--t-2); line-height: 1.5; }
+.cmp__new strong { display: block; margin-bottom: 4px; font: 600 1.1rem/1.3 var(--f-display); font-stretch: 90%; color: var(--t-1); transition: color .3s; }
+/* Etiketten je Zelle: am Desktop nur für Screenreader (die Kopfzeile zeigt sie), am Handy sichtbar */
+.cmp__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cmp__close { margin-top: var(--s-4); max-width: 46ch; font: 600 clamp(1.25rem, 2vw, 1.8rem)/1.25 var(--f-display); font-stretch: 90%; color: var(--t-1); text-wrap: balance; }
+@media (hover: hover) and (pointer: fine) {
+  .cmp__row:hover .cmp__new strong { color: var(--ac); }
+}
+@media (max-width: 760px) {
+  .cmp__head { display: none; }
+  .cmp__table { border-top: 1px solid var(--line-2); }
+  .cmp__row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .cmp__lbl { position: static; display: block; width: auto; height: auto; overflow: visible; clip: auto; margin-bottom: 4px; font-size: .64rem; color: var(--t-3); }
+  .cmp__new .cmp__lbl { color: var(--ac); }
+}
+/* Hinweis unter dem Vergleich: ohne Xyntal-Karte keine Vorschläge */
+.gate { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px clamp(24px, 4vw, 64px); align-items: end; margin-top: var(--s-5); padding: clamp(26px, 3.4vw, 52px); border: 1px solid rgba(var(--ac-rgb), .5); border-radius: 18px; background: radial-gradient(120% 140% at 100% 0%, rgba(var(--t-rgb), .22), transparent 55%), rgba(var(--t-rgb), .05); }
+.gate__tag { grid-column: 1 / -1; font-size: .7rem; color: var(--ac); }
+.gate__h { font: 800 clamp(1.8rem, 4vw, 3.6rem)/1 var(--f-display); font-stretch: 72%; letter-spacing: -.015em; max-width: 20ch; text-wrap: balance; }
+.gate__p { grid-column: 1; color: var(--t-2); max-width: 62ch; line-height: 1.55; }
+.gate__cta { grid-column: 2; grid-row: 2 / span 2; align-self: end; display: grid; gap: 10px; justify-items: start; }
+.gate__alt { font-size: .85rem; color: var(--t-3); }
+@media (max-width: 860px) {
+  .gate { grid-template-columns: minmax(0, 1fr); }
+  .gate__cta .pill { white-space: normal; text-align: left; }
+  .gate__cta { grid-column: 1; grid-row: auto; margin-top: 10px; }
+}
 /* 5.3 Für wen: drei gleich große Spalten ohne Rangfolge */
 .who { padding: var(--scene) var(--pad) var(--s-6); }
 .who__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--s-5); }
@@ -346,7 +416,7 @@ a { color: inherit; text-decoration: none; }
 
 /* 5.4 Ablauf: Desktop waagerecht mit Linie oben, Handy senkrecht mit Linie links */
 .how { padding: var(--scene) var(--pad) var(--s-6); }
-.how__steps { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--s-5); }
+.how__steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--s-5); }
 .how__steps::before { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 1px; background: var(--line-2); }
 .how__step { position: relative; padding-top: 60px; max-width: 34ch; }
 .how__node { position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--g-2); box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t-1); font-size: .8rem; }
@@ -362,6 +432,17 @@ a { color: inherit; text-decoration: none; }
 
 /* 5.5 Vertrauen: sechs Kacheln. Desktop 3×2, Handy 2×3 */
 .facts { padding: var(--scene) var(--pad) var(--s-6); }
+/* Farbblock: die einzige ganze Fläche in gedämpftem Sandcreme (#C9C1B1). Schrift, Linien und Akzente sind hier dunkel. */
+.facts {
+  --ink: #121211;
+  background: #C9C1B1; color: var(--ink);
+  --t-1: #121211; --t-2: rgba(18, 18, 17, .72); --t-3: rgba(18, 18, 17, .72); --t-rgb: 18, 18, 17;
+  --line: rgba(18, 18, 17, .22); --line-2: rgba(18, 18, 17, .38);
+  /* Auf der Akzentfläche nie Akzent und kein Papier: Akzent, Fokus und Hervorhebung sind hier dunkel */
+  --ac: #121211; --ac-2: #121211; --ac-rgb: 18, 18, 17; --ac-edge: #121211; --cy: #121211; --soft: #121211;
+  --grad: linear-gradient(#121211, #121211);
+}
+.facts ::selection { background: #121211; color: #C9C1B1; }
 .facts__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--s-5); border-top: 1px solid var(--line-2); }
 .fact { padding: clamp(22px, 2.6vw, 36px) clamp(12px, 2vw, 28px) clamp(22px, 2.6vw, 36px) 0; border-bottom: 1px solid var(--line); }
 .fact__v { font: 700 clamp(1.5rem, 3.2vw, 3rem)/1.02 var(--f-display); font-stretch: 70%; letter-spacing: -.01em; }
@@ -407,11 +488,11 @@ a { color: inherit; text-decoration: none; }
   .is-3d .app__shots { display: block; position: relative; overflow: visible; margin-inline: 0; padding-inline: 0; scroll-snap-type: none; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--ease-o); outline-offset: 12px; }
   .is-3d .app__shot { position: absolute; top: 0; left: 50%; width: min(58%, 1000px); opacity: 1; cursor: pointer;
     transform: translate3d(calc(-50% + var(--o, 0) * 64%), 0, calc(var(--a, 0) * -300px)) rotateY(calc(var(--s, 0) * -44deg));
-    transition: transform .9s var(--ease-o), opacity .5s var(--ease); }
+    transition: transform .28s var(--ease-o), opacity .18s var(--ease); }
   .is-3d .app__shot.is-on { cursor: grab; }
   .is-3d .app__shot.is-far { opacity: 0; pointer-events: none; }
-  .is-3d .app__shot .win { filter: brightness(calc(1 - var(--a, 0) * .3)); transition: filter .9s var(--ease-o), box-shadow .9s var(--ease-o); }
-  .is-3d .app__shot.is-on .win { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 0 120px -40px rgba(76, 141, 255, .35); }
+  .is-3d .app__shot .win { filter: brightness(calc(1 - var(--a, 0) * .3)); transition: transform .7s var(--ease-o), filter .28s var(--ease-o), box-shadow .28s var(--ease-o); }
+  .is-3d .app__shot.is-on .win { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 0 120px -40px rgba(140, 207, 198, .35); }
   .is-3d .app__fig figcaption { opacity: 0; transition: opacity .4s var(--ease); }
   .is-3d .app__shot.is-on figcaption { opacity: 1; transition-delay: .25s; }
   /* Auftritt: erst liegen alle Fenster klein in der Mitte, dann fächern sie sich auf */
@@ -421,6 +502,10 @@ a { color: inherit; text-decoration: none; }
   .is-3d .app__shots.is-drag .app__shot { transition: none; cursor: grabbing; }
   .is-3d .app__shots.is-drag .win { transition: none; }
   .is-3d .app__nav { justify-content: center; position: relative; z-index: 2; }
+}
+/* Auf der Bühne hebt sich nur das Bild vorne, die gedrehten Nachbarn bleiben liegen */
+@media (min-width: 861px) and (hover: hover) and (pointer: fine) {
+  .is-3d .app__shot:not(.is-on) .app__fig:hover .win { transform: none; }
 }
 
 /* 5.7 Fragen: Akkordeon mit Button. Antworten stehen im HTML; ohne JS sind alle offen. */
@@ -477,7 +562,7 @@ a { color: inherit; text-decoration: none; }
 .waitlist-row input:focus-visible { outline: none; }
 .waitlist-row input[aria-invalid="true"] { box-shadow: inset 0 -2px 0 #E0705F; }
 .waitlist-row .button { flex: none; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--t-1); color: var(--g-0); font: 500 .97rem var(--f-text); cursor: pointer; transition: background .25s; }
-.waitlist-row .button:hover { background: #fff; }
+.waitlist-row .button:hover { background: #EDE8DD; }
 .waitlist-row .button:disabled { opacity: .6; cursor: default; }
 .waitlist-check { display: grid; grid-template-columns: 18px 1fr; gap: 10px; max-width: 32rem; font-size: .84rem; line-height: 1.5; color: var(--t-3); cursor: pointer; }
 .waitlist-check a { color: var(--t-2); text-decoration: underline; text-underline-offset: 3px; }
@@ -551,9 +636,90 @@ a { color: inherit; text-decoration: none; }
   .js .hero__foot { opacity: 1; transition: none; }
   .js [data-rv] { opacity: 1; transform: none; transition: none; }
   [data-strike] { transition: none; }
+  /* Linie: fertig gezeichnet, auch bevor (oder ohne dass) js/neu.js is-in setzt */
+  .js .loop[data-rv] .loop__line, .js .loop[data-rv].is-in .loop__line { stroke-dashoffset: 0; transition: none; }
+  .js .loop[data-rv] .loop__gap, .js .loop[data-rv].is-in .loop__gap { stroke-dasharray: .0783 3; transition: none; }
+  .js .loop[data-rv] .loop__over, .js .loop[data-rv].is-in .loop__over { stroke-dasharray: .0863 3; opacity: 1; transition: none; }
   .tlink::after, .pill__arr, .pill::after { transition: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
 /* Sechs Hauptlinks (seit /xchange): nicht umbrechen, auf mittleren Breiten enger */
 .top__nav a { white-space: nowrap; }
 @media (max-width: 1100px) { .top__nav { gap: 14px; font-size: .86rem; } }
+/* Weihnachtszeitraum (html.xmas-hero aus js/neu-boot.js, Lichtbaum js/xmas-tree-gl.js): kein Ersatz-X.
+   Am Handy (< 860 px) eine 250 px hohe Bühne für den Lichtbaum über der ersten Textzeile – im Fluss
+   reserviert (::before), damit Baum und Geschenke nichts vom Hero-Text verdecken. */
+html.xmas-hero .hero__fallback { display: none !important; }
+html.xmas-tree-none .hero__gl { display: none; }
+@media (max-width: 859px) {
+  html.xmas-hero .hero { padding-top: 108px; }
+  html.xmas-hero .hero::before { content: ""; display: block; flex: none; height: 250px; }
+}
+
+/* Weihnachtszeitraum, Winternacht (nur Startseite, html.xmas-hero vor dem ersten Zeichnen): Himmel nachtblau,
+   unten Schnee, der Lichtbaum ist die einzige warme Lichtquelle. Fußpunkt des Baums (--xm-fx/--xm-fy) setzt xmas.js;
+   bis dahin gilt der Ersatz. Kein Blur, keine Filter auf Flächen. */
+html.xmas-hero {
+  --g-0: #060A12; --g-1: #09101B; --g-2: #0B1320; --g-3: #131E2D; --g-4: #1C293A; --g-5: #2A394C;
+}
+html.xmas-hero body { background: var(--g-2); }
+html.xmas-hero body::after { opacity: .03; }
+html.xmas-hero .top.is-solid { background: rgba(11, 19, 32, .86); }
+html.xmas-hero .hero {
+  --xm-fx: 80%; --xm-fy: calc(100% - 150px);
+  --xm-glow: 520px 440px at var(--xm-fx) calc(var(--xm-fy) - 200px);
+  --xm-haze: 70% 55% at 0% 100%;
+  /* Oberste Ebene (Ergänzung zur Vorgabe): Die letzten 120 px laufen genau in den Seitengrund #0B1320 aus –
+     sonst bliebe an der Unterkante eine Stufe zu .problem (Boden, Nachtdunst, Vignette enden dort hart). */
+  background:
+    linear-gradient(180deg, transparent calc(100% - 120px), #0B1320 100%),
+    radial-gradient(130% 100% at 55% 40%, transparent 60%, rgba(3, 6, 12, .5) 100%),
+    radial-gradient(var(--xm-glow), rgba(242, 200, 121, .13), rgba(242, 200, 121, .05) 45%, transparent 72%),
+    radial-gradient(var(--xm-haze), rgba(19, 30, 45, .45), transparent 70%),
+    linear-gradient(180deg, transparent calc(var(--xm-fy) - 24px), #16232F calc(var(--xm-fy) + 6px), #101A26 calc(var(--xm-fy) + 140px), #0B1320 100%),
+    linear-gradient(180deg, #0B1220 0%, #0D1726 40%, #111E2E var(--xm-fy));
+}
+@media (max-width: 859px) {
+  html.xmas-hero .hero {
+    --xm-fx: 50%; --xm-fy: 300px;
+    --xm-glow: 260px 220px at 50% calc(var(--xm-fy) - 95px);
+    --xm-haze: 90% 40% at 0% 100%;
+  }
+}
+/* Durchgehend nachtblau: main endet genau in der Startfarbe von .foot; der Goldschein von .end ist an der
+   Unterkante schon ganz ausgelaufen (Mitte 45 % über dem Rand > 70 % von 60 % Höhe), sonst Kante über .xmas-foot. */
+html.xmas-hero main { background: linear-gradient(180deg, #0B1320 0%, #0B1320 12%, #0B1624 55%, #09101B 100%); }
+html.xmas-hero .end { background: radial-gradient(70% 60% at 50% 55%, rgba(242, 200, 121, .07), transparent 70%); }
+html.xmas-hero .foot { background: linear-gradient(180deg, #09101B, #060A12); }
+
+/* Weihnachtsgeschenk-Hinweis (bis 24.12., 23:59 Uhr Berlin): flache Karte an Stelle von „Beta · App für Mac und Windows“
+   in p.hero__tag – kein eigenes Element davor im Hero, weil xmas.js / js/hero-gl.js den Baum am Handy an der Oberkante
+   des ersten Hero-Kinds ausrichten. html.xmas-gift-on (js/neu-boot.js, vor dem ersten Zeichnen): feste Mindesthöhe,
+   abgemeldet gleich die Karte aus index.html (.xg-hint--out). Angemeldet setzt xmas-gifts.js .is-xg und eine eigene
+   Karte (.xg-hint--in), sobald der Zustand vom Server da ist. Ohne JS: keine Klasse, nur der Beta-Text. */
+.xg-hint { display: none; }
+html.xmas-gift-on .hero__tag { min-height: 56px; }
+/* Schmale Handys: die Karte bricht auf zwei bis drei Zeilen um. Mindesthöhe so hoch wie die umgebrochene Karte,
+   damit die Überschrift beim späteren Wechsel (angemeldet) nicht nach unten springt. */
+@media (max-width: 480px) { html.xmas-gift-on .hero__tag { min-height: 74px; } }
+@media (max-width: 359px) { html.xmas-gift-on .hero__tag { min-height: 90px; } }
+html.xmas-gift-on:not(.beta-in) .hero__tag::before, .hero__tag.is-xg::before,
+html.xmas-gift-on:not(.beta-in) .hero__tag > .hero__beta, .hero__tag.is-xg > .hero__beta { display: none; }
+html.xmas-gift-on:not(.beta-in) .hero__tag > .xg-hint--out, .hero__tag.is-xg > .xg-hint--in { display: inline-flex; }
+.xg-hint {
+  align-items: center; gap: 10px; max-width: 100%; padding: 10px 16px 10px 12px;
+  border: 1px solid rgba(140, 207, 198, .4); border-radius: var(--r-win); background: rgba(140, 207, 198, .08);
+  color: var(--t-1); text-transform: none; letter-spacing: normal; text-align: left;
+  transition: background-color .25s var(--ease), border-color .25s var(--ease);
+}
+a.xg-hint:hover { border-color: var(--ac); background: rgba(140, 207, 198, .14); }
+.xg-hint__icon { flex: none; width: 18px; height: 18px; fill: none; stroke: #F2C879; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.xg-hint__txt { display: grid; min-width: 0; }
+.xg-hint__t { font: 600 15px/18px var(--f-text); color: var(--t-1); }
+.xg-hint__s { font: 400 13px/16px var(--f-text); color: var(--t-2); }
+.xg-hint__t, .xg-hint__s { overflow-wrap: break-word; }
+.xg-hint__arr { flex: none; color: var(--ac); font: 400 15px/1 var(--f-text); transition: transform .4s var(--ease); }
+a.xg-hint:hover .xg-hint__arr { transform: translateX(4px); }
+.xg-hint.is-fade { animation: xg-hint-in .2s ease-out both; }
+@keyframes xg-hint-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .xg-hint.is-fade { animation: none; } .xg-hint__arr { transition: none; } }

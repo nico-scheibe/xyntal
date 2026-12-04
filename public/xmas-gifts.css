@@ -1,0 +1,20 @@
+/* Xyntal – Weihnachtsgeschenke je Konto (public/xmas-gifts.js), ergänzt xmas.css (Keyframes xmas-wiggle, Farben).
+   is-mine: eigenes Geschenk, Deckel bleibt offen (is-open nimmt xmas.js beim Schließen der Karte wieder weg).
+   is-other: die anderen, sobald eines geöffnet ist. is-busy: wackelt, bis der Server antwortet; bei „Bewegung reduzieren“ nur blasser. */
+.xmas-gift.is-mine .xmas-gift__lid { transform: translate(6px, -16px) rotate(18deg); }
+.xmas-gift.is-other { opacity: .5; }
+.xmas-gift.is-busy svg { animation: xmas-wiggle .5s ease-in-out infinite; }
+.xmas-gift[aria-busy="true"] { cursor: progress; }
+
+/* Hinweis „Ein Geschenk pro Konto“ unter den Geschenken (nur solange nichts geöffnet ist und die Aktion läuft) */
+.xmas-gifts__hint {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; pointer-events: none;
+  text-align: center; font: 500 12px/1.3 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: .01em; color: rgba(245, 243, 238, .66); text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+}
+.xmas-gifts__hint[hidden] { display: none; }
+.xmas-gifts.is-row .xmas-gifts__hint { top: calc(100% + 2px); font-size: 11.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-gift.is-busy svg { animation: none; opacity: .7; }
+}

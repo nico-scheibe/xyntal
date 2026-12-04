@@ -20,7 +20,11 @@
   async function isAdmin(s) {
     if (!/^[0-9a-f-]{36}$/i.test(s.uid || "")) return false;
     try {
-      const res = await fetch(`${SUPA}/rest/v1/profiles?id=eq.${s.uid}&select=is_admin`, { headers: { apikey: KEY, Authorization: `Bearer ${s.jwt}` } });
+      // is_admin der eigenen Zeile liefert nur get_my_profile() (20261203120000_profiles_spalten_authenticated.sql).
+      // Fehlt die Funktion noch (404), wie bisher aus der Tabelle lesen.
+      const headers = { apikey: KEY, Authorization: `Bearer ${s.jwt}` };
+      let res = await fetch(`${SUPA}/rest/v1/rpc/get_my_profile`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: "{}" });
+      if (res.status === 404) res = await fetch(`${SUPA}/rest/v1/profiles?id=eq.${s.uid}&select=is_admin`, { headers });
       const rows = res.ok ? await res.json() : [];
       return rows[0]?.is_admin === true;
     } catch { return false; }

@@ -209,9 +209,116 @@ Einrichtung als root auf `xyntal-db` (Docker, 2 GB Swap und ufw vorher installie
 Seit der Umstellung (9.11.2026) nutzen Website, API und App nur noch `db.xyntal.de`; Supabase-Cloud ist abgekoppelt.
 Backup: `/usr/local/bin/xyntal-db-backup` (cron täglich 03:30, `/etc/cron.d/xyntal-db-backup`) schreibt
 `pg_dumpall` nach `/opt/xyntal/backups/supabase-JJJJ-MM-TT.sql.gz`, 14 Tage. Zusätzlich auf einen zweiten Ort kopieren.
+Aufräumen: `/etc/cron.d/xyntal-unbestaetigt` (täglich 04:10, legt `install.sh` an) löscht Konten, die ihre
+Adresse seit über 24 Stunden nicht bestätigt und sich nie angemeldet haben (`public.purge_unconfirmed_accounts()`,
+Migration `20261127120000_unbestaetigte_konten.sql`). Ergebnis: `journalctl -t xyntal-unbestaetigt`.
 
 Der Login-Mail-Hook geht über `https://db.xyntal.de/functions/v1/send-auth-email`, weil GoTrue für Hooks
 nur https annimmt; die Funktion prüft jede Anfrage per Signatur.
+
+### Bot-Schutz bei der Registrierung (Turnstile)
+
+Neue Konten per E-Mail prüft der Auth-Hook „before user created“ über die Edge Function
+`check-signup-captcha` gegen Cloudflare Turnstile. Login und Passwort-Reset sind nicht betroffen.
+Standard ist aus.
+
+**ACHTUNG – erst einschalten, wenn die Mac/iOS-App angepasst ist.** Die App (Repo
+`nico-scheibe/xyntal-mac`, `SupabaseBackend+Domain.swift:30`) ruft `signUp` ohne Token auf. Mit
+aktivem Hook kann sich dort niemand mehr per E-Mail registrieren.
+
+Einschalten in dieser Reihenfolge:
+
+1. Migration `supabase/migrations/20261130120000_signup_captcha_token.sql` ausführen.
+2. Auf `xyntal-db` `install.sh` erneut ausführen: kopiert die Function und erzeugt
+   `BEFORE_USER_CREATED_HOOK_SECRET` (Schlüssel bleiben).
+3. Der Site Key steht schon in `public/config.js` (`turnstileSiteKey`, Widget „Xyntal Registrierung“,
+   Hostnamen xyntal.com und xyntal.de). Prüfen, dass er live ist: Im Formular „Konto anlegen“ auf
+   xyntal.com lädt das Widget (Netzwerk-Tab: `challenges.cloudflare.com`), die Registrierung klappt weiter.
+4. `TURNSTILE_SECRET_KEY` in `/opt/xyntal/supabase/.env` setzen (optional
+   `TURNSTILE_HOSTNAMES=xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de`).
+5. `BEFORE_USER_CREATED_HOOK_ENABLED=true` in dieselbe `.env`.
+6. Stack neu starten: `cd /opt/xyntal/supabase && docker compose up -d`.
+7. Test: Registrierung im Browser klappt. Ein Aufruf ohne Token wird abgelehnt (Meldung enthält `captcha_failed`):
+   `curl -s https://db.xyntal.de/auth/v1/signup -H "apikey: <anon key>" -H "Content-Type: application/json" -d '{"email":"test@example.com","password":"Test12345!"}'`
+
+Solange der Hook aus ist, schickt die Website das Token mit, der Server ignoriert es (die Migration
+aus Schritt 1 entfernt es vor dem Speichern). Lädt das Widget bei jemandem nicht, schickt die Website
+die Registrierung ohne Token; bei aktivem Hook wird sie dann abgelehnt. Ausschalten:
+`BEFORE_USER_CREATED_HOOK_ENABLED=false` und Stack neu starten.
+
+Was bei aktivem Hook außerdem gilt:
+
+- **Admins** legen Konten im Studio über „Create new user“ an; dieser Weg ruft den Hook nicht auf.
+  **Einladungen („Invite user“) gehen bei aktivem Hook nicht:** GoTrue fragt den Hook, bevor die
+  Einladung vermerkt ist, und sie hat kein Token.
+- **Anmeldung über Google, Apple, LinkedIn oder Discord:** Neue Konten gehen ohne Token durch.
+  Fällt die Function aus (nicht erreichbar, Fehler, länger als 5 s), scheitern aber auch diese
+  Neukonten, weil GoTrue ohne Antwort des Hooks kein Konto anlegt. Bestehende Konten melden sich
+  weiter an. Jeder andere Anbieter wird abgelehnt, bis er in `decide.mjs` eingetragen ist.
+- **SMS-Registrierung** ist aus (`ENABLE_PHONE_SIGNUP=false`). Würde sie eingeschaltet, lehnt der
+  Hook sie ebenfalls ab, solange die Website dafür kein Token mitschickt.
+- **Neue Konten per E-Mail-Link/Code** (`signInWithOtp` für eine unbekannte Adresse) werden abgelehnt.
+
+### Bewerbungen fürs Xchange-Team (Edge Function `xchange-team-apply`)
+
+Das Formular auf `/xchange#bewerbung` schickt die Bewerbung an
+`https://db.xyntal.de/functions/v1/xchange-team-apply`. Die Function prüft das Turnstile-Token
+(Aktion `xchange_team`, derselbe Site Key und `TURNSTILE_SECRET_KEY` wie bei der Registrierung) und ruft
+dann `public.apply_for_xchange_team` mit dem Dienstschlüssel auf. Ohne `TURNSTILE_SECRET_KEY` lehnt sie
+jede Bewerbung ab (503 `captcha_not_configured`); anders als `check-signup-captcha` lässt sie dann
+nichts durch. Neue Ordner unter `volumes/functions/` routet der Functions-Container von selbst
+(`/functions/v1/<Ordnername>`), in `docker-compose.xyntal.yml` ist nichts einzutragen.
+
+Einrichten in dieser Reihenfolge:
+
+1. Auf `xyntal-db`: `TURNSTILE_SECRET_KEY` in `/opt/xyntal/supabase/.env` setzen (falls noch leer),
+   empfohlen auch `TURNSTILE_HOSTNAMES=xyntal.com,www.xyntal.com,xyntal.de,www.xyntal.de`.
+   Achtung: Der Schlüssel allein schaltet den Hook der Registrierung nicht ein
+   (`BEFORE_USER_CREATED_HOOK_ENABLED` bleibt, wie es ist).
+2. Function kopieren (macht auch `install.sh`):
+   `mkdir -p /opt/xyntal/supabase/volumes/functions/xchange-team-apply && cp /opt/xyntal/site/supabase/functions/xchange-team-apply/* /opt/xyntal/supabase/volumes/functions/xchange-team-apply/`
+3. Functions-Container neu starten: `cd /opt/xyntal/supabase && docker compose up -d && docker compose restart functions`
+   (`up -d` übernimmt eine geänderte `.env`, `restart` lädt den Code neu).
+4. Prüfen, dass der Container die Datenbank-Zugangsdaten hat:
+   `docker compose exec functions env | grep -E '^SUPABASE_(URL|SERVICE_ROLE_KEY)=' | cut -c1-40`
+   Fehlt eine der beiden, antwortet die Function mit 503 `not_configured`.
+5. Test ohne Token, erwartet wird HTTP 403 und `{"message":"XCHANGE_TEAM_CAPTCHA"}`:
+   `curl -s -i https://db.xyntal.de/functions/v1/xchange-team-apply -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>" -H "Content-Type: application/json" -d '{"p_role":"creator"}'`
+   Preflight: `curl -s -i -X OPTIONS https://db.xyntal.de/functions/v1/xchange-team-apply -H "Origin: https://xyntal.com" -H "Access-Control-Request-Method: POST"`
+   muss `access-control-allow-origin: https://xyntal.com` zeigen.
+6. Website veröffentlichen und auf xyntal.com eine echte Test-Bewerbung abschicken (erscheint im Admin-Bereich
+   unter „Xchange-Team“, danach dort löschen).
+7. Erst dann die Migration `supabase/migrations/20261202150000_xchange_team_nur_ueber_captcha.sql` ausführen.
+   Sie nimmt `anon` und `authenticated` das Recht, die Datenbankfunktion direkt aufzurufen. Gegenprobe
+   (erwartet: Fehler 42501 „permission denied“):
+   `curl -s https://db.xyntal.de/rest/v1/rpc/apply_for_xchange_team -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>" -H "Content-Type: application/json" -d '{}'`
+
+Läuft die Migration vor Schritt 6, schlägt das alte Formular fehl; läuft sie gar nicht, bleibt der direkte
+Aufruf an Turnstile vorbei möglich. Fehler der Function: `docker compose logs functions | grep "Xchange team"`
+(dort steht nur der Grund, nie Token oder Angaben aus der Bewerbung).
+
+#### Umstellung: Bewerbung nur mit Konto und Discord (Migration `20261206130000`)
+
+Seit `supabase/migrations/20261206130000_xchange_team_discord.sql` geht die Bewerbung nur noch angemeldet und mit
+verknüpftem Discord (Website-Anmeldung oder Desktop-App, `xchange_app_links`). Die Function prüft zusätzlich das
+Access-Token der Sitzung über `GET {SUPABASE_URL}/auth/v1/user` (ohne oder ungültig: 401 `XCHANGE_TEAM_LOGIN`) und
+übergibt die Konto-Kennung als `p_user_id`. Die Migration ersetzt die Signatur von `apply_for_xchange_team`
+(ohne `p_email`/`p_discord`) – alte Function und neue Datenbank passen nicht zusammen. Deshalb in dieser Reihenfolge,
+ohne Pause dazwischen:
+
+1. Migration `20261206130000` im SQL-Editor ausführen (setzt `20261202150000` voraus; danach ist die alte
+   Signatur weg, das Formular zeigt bis Schritt 3 „wird gerade eingerichtet“).
+2. Function neu kopieren und `docker compose restart functions` (Schritte 2 und 3 oben).
+3. Website veröffentlichen (`xchange.js` v8 schickt das Access-Token mit und fragt `my_xchange_discord()`).
+4. Test ohne Anmeldung, erwartet HTTP 401 und `{"message":"XCHANGE_TEAM_LOGIN"}`:
+   `curl -s -i https://db.xyntal.de/functions/v1/xchange-team-apply -H "apikey: <anon key>" -H "Authorization: Bearer <anon key>" -H "Content-Type: application/json" -d '{"p_role":"creator"}'`
+   Dann mit einem Testkonto mit verknüpftem Discord eine echte Bewerbung abschicken und im Admin-Bereich prüfen,
+   dass Discord-Name und -ID erscheinen.
+
+`20261202150000` lässt sich nach `20261206130000` nicht mehr ausführen (die alte Signatur fehlt). Wer
+`20261202130000` erneut ausführt, legt die alte Signatur wieder an und führt danach `20261202150000` und
+`20261206130000` noch einmal aus. Die Discord-Benachrichtigung macht der Bot über `xchange_team_notices` /
+`xchange_team_notice_done` mit seinem Bot-Schlüssel (`xchange_bot_keys`), dafür ist hier nichts einzurichten.
 
 ## Alltag
 

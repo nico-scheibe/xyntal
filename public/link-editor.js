@@ -13,10 +13,10 @@
     { name: "Free", max: 5, plans: ["Free", ""] },
     { name: "Plus", max: 25, plans: ["Plus", "Forge", "Pulse"] },
     { name: "Pro", max: 50, plans: ["Pro", "Crew", "Nexus"] },
-    { name: "Ultra", max: 100, plans: ["Ultra", "Foundry", "Ascend"] },
+    { name: "Ultra", max: 100, plans: ["Ultra", "Foundry", "Ascend", "Creator"] },
     { name: "Enterprise", max: 250, plans: ["Enterprise", "Enterprise+", "Works", "Works Custom"] },
   ];
-  let rows = [], paid = false, busy = false, dirty = false, tier = TIERS[0], admin = false, grandfathered = 0;
+  let rows = [], paid = false, busy = false, dirty = false, tier = TIERS[0], admin = false, grandfathered = 0, creator = false;
   const limit = () => Math.max(admin ? 1000 : tier.max, grandfathered);
   const nextTier = () => (admin ? null : TIERS[TIERS.indexOf(tier) + 1] || null);
   const say = (text, kind = "") => { out.textContent = text; out.className = "mk-status" + (kind ? ` is-${kind}` : ""); };
@@ -64,7 +64,8 @@
     empty.hidden = rows.length > 0;
     addBtn.disabled = busy || rows.length >= limit();
     const up = nextTier();
-    const plan = admin ? t("Admin") : tier.name;
+    // Creator (Xchange-Creator-Team, nicht käuflich) hat die Grenzen von Ultra, heißt aber Creator
+    const plan = admin ? t("Admin") : creator ? "Creator" : tier.name;
     const more = up ? ` · <a class="text-link" href="/preise">${esc(t("Bis zu {n} Links mit {plan}").replace("{n}", up.max).replace("{plan}", up.name))}</a>` : "";
     const stats = paid ? "" : ` · ${esc(t("Klickstatistik ab Plus"))}`;
     const full = rows.length >= limit() ? ` <b class="le-full">${esc(t("Limit erreicht"))}</b>` : "";
@@ -185,7 +186,7 @@
     try {
       const [{ data: links, error }, { data: prof }, card] = await Promise.all([
         sb.rpc("get_my_links"),
-        sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle(),
+        myProfile(session.user.id), // app.js: is_admin, is_premium und plan kommen aus get_my_profile()
         sb.rpc("get_my_card").then((r) => r.data).catch(() => null),
       ]);
       if (error) throw error;
@@ -194,6 +195,7 @@
       paid = !!(prof && (prof.is_premium || prof.is_admin));
       const planName = String((prof && prof.plan) || "");
       tier = TIERS.find((x) => x.plans.includes(planName)) || (paid ? TIERS[1] : TIERS[0]);
+      creator = planName === "Creator";
       // Wer schon mehr Links hat, als sein Tarif erlaubt, behält sie und kann sie bearbeiten
       grandfathered = rows.length;
       const handle = card && card.handle;

@@ -1,0 +1,320 @@
+/* Xyntal – Weihnachts-Look (1. Dezember bis 6. Januar), eingebunden von xmas.js.
+   Vorgabe ux-designer: warmes Gold ist die einzige Lichtquelle; Kette schaltet sich ein, ihr Schein fällt
+   auf die Seite, dann beginnt der Schnee; Schnee bleibt am Seitenende liegen.
+   Deko fängt keine Klicks ab (außer dem Schließen-Knopf; das Logo-Bild gehört zum Logo-Link),
+   kein Element ist breiter als der Bildschirm. Handy-Werte gelten unter 768 px. */
+html.xmas {
+  --xm-gold: #F2C879; --xm-gold-2: #D9A94F; --xm-red: #E0574A; --xm-sage: #8CCFC6; --xm-snow: #F5F3EE;
+  --xm-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ---------- Schnee: fest über dem Inhalt, unter der Kopfzeile; blendet ab 1,0 s ein ---------- */
+.xmas-snow {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40;
+  pointer-events: none; user-select: none;
+  opacity: 0; transition: opacity 1600ms ease-out;
+}
+.xmas-snow.is-on { opacity: 1; }
+
+/* ---------- Lichtschein unter der Kopfzeile (top setzt xmas.js auf die Höhe der Kopfzeile) ---------- */
+.xmas-wash {
+  position: fixed; left: 0; right: 0; top: 76px; z-index: 39; height: 180px;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 0%, rgba(242, 200, 121, .07), rgba(242, 200, 121, 0) 70%);
+  opacity: 0; transition: opacity 800ms ease-out;
+}
+.xmas-wash.is-on { opacity: 1; }
+.xmas-wash.is-on.is-away { opacity: 0; transition-duration: .5s; }
+
+/* ---------- Lichterkette an der Unterkante der Kopfzeile ---------- */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; top: 100%; height: 30px; margin-top: -1px;
+  pointer-events: none;
+}
+.xmas-lights svg { display: block; overflow: visible; }
+.xml-cable { fill: none; stroke: #5C5A52; stroke-width: 1.5; }
+.xml-cap { fill: #7A786F; }
+.xml-stop.xml-gold { stop-color: var(--xm-gold); }
+.xml-stop.xml-red { stop-color: var(--xm-red); }
+.xml-stop.xml-sage { stop-color: var(--xm-sage); }
+.xml-glass.xml-gold { fill: var(--xm-gold); }
+.xml-glass.xml-red { fill: var(--xm-red); }
+.xml-glass.xml-sage { fill: var(--xm-sage); }
+.xml-shine { fill: #fff; opacity: .55; }
+.xml-halo { mix-blend-mode: screen; }
+/* Einschalten: links nach rechts (--d je Birne), 260 ms */
+.xml-lamp { opacity: .15; animation: xml-on-lamp 260ms var(--xm-ease) var(--d, 400ms) forwards; }
+.xml-halo { opacity: 0; animation: xml-on-halo 260ms var(--xm-ease) var(--d, 400ms) forwards; }
+@keyframes xml-on-lamp { from { opacity: .15; } to { opacity: 1; } }
+@keyframes xml-on-halo { from { opacity: 0; } to { opacity: .6; } }
+/* Danach Funkeln: je Birne eigene Dauer (--tw) und Start (--ts) */
+.is-lit .xml-lamp { opacity: 1; animation: xml-tw-lamp var(--tw, 5s) ease-in-out var(--ts, 0s) infinite; }
+.is-lit .xml-halo { opacity: .6; animation: xml-tw-halo var(--tw, 5s) ease-in-out var(--ts, 0s) infinite; }
+@keyframes xml-tw-lamp { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
+@keyframes xml-tw-halo { 0%, 100% { opacity: .6; } 50% { opacity: .3; } }
+/* Startseite: Kopfzeile fährt beim Scrollen weg – die Kette mit */
+.top.is-away .xmas-lights { opacity: 0; }
+
+/* ---------- Weihnachts-Logo: Bild im Logo-Link, Link so breit wie das Bild ---------- */
+html.xmas .xmas-logo-on { gap: 0 !important; font-size: 0 !important; line-height: 0 !important; color: transparent !important; }
+html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { display: none !important; }
+.xmas-logo {
+  position: static; display: block; flex: none;
+  width: 116px; height: 44px; max-width: none; margin-left: -4px;
+  object-fit: cover; background: #111;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
+          mask-composite: intersect;
+  user-select: none; -webkit-user-drag: none;
+}
+/* Startseite mit Winternacht (html.xmas-hero): Die Kopfzeile ist eine eigene Ebene, lighten sieht dort nur ihren
+   (durchsichtigen) Grund – auf Blau bliebe das #111 des Bildes als Rechteck stehen. Der SVG-Filter von xmas.js
+   (#xmas-logo-key) macht dunkle Bildpunkte durchsichtig (Deckkraft aus der Helligkeit), Schrift und Mütze bleiben. */
+html.xmas-hero .xmas-logo { filter: url(#xmas-logo-key); }
+@media (max-width: 1100px) { .xmas-logo { width: 100px; height: 38px; } }
+/* Startseite: Logo und Menü stehen dort nur mit dem Flex-Abstand (--gap, 16–32 px) nebeneinander –
+   so viel dazu, dass zwischen Logo und erstem Menüpunkt immer mindestens 28 px bleiben */
+html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - var(--gap, 16px))); }
+/* Startseite 768–940 px: Die Kopfzeile ist dort schon ohne Weihnachts-Look zu voll (Konto-Knopf ragt
+   bis ~900 px rechts hinaus, Grundfehler in css/neu.css). Damit es nicht schlimmer wird, nimmt das Logo
+   hier höchstens so viel Platz wie das normale Logo (64,5 px) und keinen Extra-Abstand. */
+@media (min-width: 768px) and (max-width: 940px) {
+  html.xmas .top > .top__logo.xmas-logo-on { margin-right: 0; }
+  html.xmas .top > .top__logo.xmas-logo-on .xmas-logo { width: 68px; height: 26px; }
+}
+@media (max-width: 767px) { .xmas-logo { width: 95px; height: 36px; } }
+
+/* ---------- Schneedecke mit Szene oben in der Fußzeile ----------
+   Eigener Block am Anfang von footer.foot (Höhe reserviert, nichts ragt in den Inhalt darüber).
+   Boden: zwei flache Hügel-Ebenen über die volle Breite (Höhenunterschied ≤ 40 %). Darauf links und in der
+   Mitte das Dorf (wird rechts beschnitten, wenn der Platz bis zum Wald nicht reicht), rechts der Wald.
+   Wald (.xmas-foot__scene) steht HINTER der Schneekante: Sein Boden (y = 138 von 150) liegt am Desktop 10,6 px,
+   am Handy 7,4 px über der Unterkante; die Kante deckt überall mindestens 13 px (Handy 8,6 px) ab. So versinken
+   Stämme, Geschenke und Schneemann leicht im Schnee, ohne zweite Schneekante oder Lücke. */
+.xmas-foot {
+  position: relative; height: 180px; margin: 0 calc(-1 * var(--pad, 20px));
+  pointer-events: none; isolation: isolate;
+}
+.xmas-foot__ground {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26px; z-index: 1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 26' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F5F3EE'/%3E%3Cstop offset='1' stop-color='%23DCDDD8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 14C40 9 80 8 120 11S200 18 250 13S340 8 390 11S450 15 480 14V26H0Z' fill='url(%23a)'/%3E%3C/svg%3E") 0 100% / 480px 100% repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 26' preserveAspectRatio='none'%3E%3Cpath d='M0 9C50 5 90 5 140 8S230 13 280 7S340 6 360 9V26H0Z' fill='%23C9CFD2'/%3E%3C/svg%3E") 120px 100% / 360px 100% repeat-x;
+  filter: drop-shadow(0 -6px 18px rgba(245, 243, 238, .10));
+}
+.xmas-foot__scene { position: absolute; right: 6%; bottom: 0; display: block; width: auto; height: 132px; aspect-ratio: 360 / 150; overflow: visible; }
+.xmas-foot__village {
+  position: absolute; left: 2%; bottom: 4px; display: block; height: 170px;
+  /* endet 10 px vor dem Wald (Wald: 317 px breit, rechts 6 %) */
+  width: min(calc(92% - 327px), calc(170px * 760 / 180));
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+/* Fenster flackern selten und sanft (je eigene Dauer --fw), Rauch steigt und verblasst */
+.xv-win { animation: xv-flicker var(--fw, 12s) ease-in-out var(--fs, 0s) infinite; }
+@keyframes xv-flicker { 0%, 86%, 100% { opacity: 1; } 89% { opacity: .62; } 92% { opacity: .9; } 95% { opacity: .7; } }
+.xv-smoke { opacity: 0; transform-box: fill-box; transform-origin: center; animation: xv-smoke 7.5s ease-out infinite; }
+.xv-s1 { animation-delay: -2.5s; } .xv-s2 { animation-delay: -5s; }
+@keyframes xv-smoke { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: .3; } 100% { opacity: 0; transform: translate(6px, -34px) scale(1.8); } }
+/* Netzwerk: gepunktete Linie läuft langsam, Knoten pulsieren mit eigener Dauer */
+.xv-net { animation: xv-run 8s linear infinite; }
+@keyframes xv-run { to { stroke-dashoffset: -51; } }
+.xv-node { animation: xv-pulse var(--tw, 5s) ease-in-out var(--ts, 0s) infinite; }
+@keyframes xv-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.xfs-light { animation: xfs-tw var(--tw, 5s) ease-in-out var(--ts, 0s) infinite; }
+.xfs-glow { opacity: .8; animation: xfs-tw-glow var(--tw, 5s) ease-in-out var(--ts, 0s) infinite; }
+@keyframes xfs-tw { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
+@keyframes xfs-tw-glow { 0%, 100% { opacity: .8; } 50% { opacity: .35; } }
+@media (max-width: 767px) {
+  .xmas-foot { height: 110px; }
+  .xmas-foot__ground { height: 16px; }
+  /* Handy: Wald im Ausschnitt so breit wie bisher (172 px), außen werden die Randtannen beschnitten */
+  .xmas-foot__scene { height: 92px; bottom: 0; right: 5%; width: 172px; aspect-ratio: auto; overflow: hidden; }
+  /* Handy: nur der linke Ausschnitt des Dorfs (zwei Häuser, Kirche, zwei Gruppen mit vier Figuren) */
+  .xmas-foot__village { left: 1%; height: 100px; width: calc(94% - 182px); }
+}
+
+/* ---------- Grußkarte unten links ---------- */
+.xmas-band {
+  position: fixed; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 59;
+  display: flex; align-items: center; gap: 12px; box-sizing: border-box;
+  width: 320px; max-width: calc(100vw - 48px); padding: 14px 12px 14px 16px; overflow: hidden;
+  border: 1px solid rgba(242, 200, 121, .35); border-radius: 4px;
+  background: linear-gradient(135deg, #123328 0%, #18402F 60%, #10291F 100%);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .5);
+  color: var(--xm-snow);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  opacity: 0; transform: translateY(12px); visibility: hidden;
+  transition: opacity 600ms var(--xm-ease), transform 600ms var(--xm-ease), visibility 0s 600ms;
+}
+.xmas-band.is-in { opacity: 1; transform: none; visibility: visible; transition: opacity 600ms var(--xm-ease), transform 600ms var(--xm-ease), visibility 0s; }
+.xmas-band.is-in.is-out { opacity: 0; transform: translateY(12px); transition: opacity 400ms ease-in, transform 400ms ease-in; }
+.xmas-band::before {   /* Goldlinie oben */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--xm-gold), transparent);
+}
+.xmas-band__flake { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--xm-gold); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }
+.xmas-band__body { display: grid; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.xmas-band__title {
+  font: 700 18px/1.15 "Archivo", "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -.005em; color: var(--xm-gold);
+}
+.xmas-band__sub { font-size: 13px; line-height: 1.35; color: rgba(245, 243, 238, .8); }
+.xmas-band__close {
+  flex: none; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; margin: -6px 0 0; padding: 0; border: 0; border-radius: 2px;
+  background: none; color: rgba(245, 243, 238, .7); font: 400 22px/1 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer;
+  transition: color .2s;
+}
+.xmas-band__close:hover { color: #fff; }
+.xmas-band__close:focus-visible { outline: 2px solid var(--xm-gold); outline-offset: 1px; }
+
+/* ---------- Startseite: Lichtbaum (js/hero-gl.js + js/xmas-tree-gl.js) mit Geschenken ----------
+   Lage der Geschenke setzt xmas.js (Fuß des Baums aus dem Ereignis „xmas:tree“). Der SVG-Baum ist nur Ersatz ohne Canvas. */
+.hero > svg.xmas-tree { position: absolute; z-index: 0; display: block; pointer-events: none; overflow: visible; }
+.hero > .xmas-gifts { position: absolute; z-index: 2; pointer-events: none; }
+/* Schneehügel unter den Geschenken: weiß oben, läuft nach unten in den Boden aus, warmer Widerschein vom Baum */
+.xmas-gifts::before {
+  content: ""; position: absolute; left: -40px; right: -40px; bottom: 0; z-index: 0; height: 40px; pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 40' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='a' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23DCE2E9'/%3E%3Cstop offset='.35' stop-color='%239AA7B6'/%3E%3Cstop offset='.75' stop-color='%234A586A'/%3E%3Cstop offset='1' stop-color='%2316232F' stop-opacity='0'/%3E%3C/linearGradient%3E%3CradialGradient id='w' gradientUnits='userSpaceOnUse' cx='200' cy='0' r='180' gradientTransform='matrix(1 0 0 .178 0 0)'%3E%3Cstop offset='0' stop-color='%23F2C879' stop-opacity='.3'/%3E%3Cstop offset='1' stop-color='%23F2C879' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M0 40C24 31 52 24 88 21C120 18 138 11 172 10C206 9 222 15 252 14C290 13 330 20 362 28C380 33 392 37 400 40Z' fill='url(%23a)'/%3E%3Cpath d='M0 40C24 31 52 24 88 21C120 18 138 11 172 10C206 9 222 15 252 14C290 13 330 20 362 28C380 33 392 37 400 40Z' fill='url(%23w)'/%3E%3Cpath d='M0 40C24 31 52 24 88 21C120 18 138 11 172 10C206 9 222 15 252 14C290 13 330 20 362 28C380 33 392 37 400 40' fill='none' stroke='%23F5F3EE' stroke-opacity='.7' stroke-width='.8' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  opacity: 0; transition: opacity 600ms var(--xm-ease);
+}
+.xmas-gifts.is-in::before { opacity: .92; }
+/* Knopf bleibt stehen (Fokusrahmen wackelt nicht); bewegt werden Körper, Deckel und Schatten im SVG.
+   Ecken eckig, damit die ganze Trefferfläche klickt; runde Ecken nur am Fokusrahmen. */
+.xmas-gift {
+  position: absolute; bottom: 0; display: flex; align-items: flex-end; justify-content: center;
+  min-width: 48px; height: max(48px, var(--gh)); margin: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  transition: opacity 420ms var(--xm-ease);
+}
+.xmas-gift:hover, .xmas-gift:focus-visible { z-index: 3 !important; }
+.xmas-gift__box { position: relative; display: block; width: var(--gw); height: var(--gh); transition: filter 220ms ease; }
+.xmas-gift__box svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.xmas-gift__body, .xmas-gift__shadow, .xmas-gift__lid { transform-box: fill-box; }
+.xmas-gift__body { transform-origin: 50% 100%; transition: transform 220ms cubic-bezier(.34, 1.56, .64, 1); }
+.xmas-gift__shadow { transform-origin: 50% 50%; transition: transform 220ms cubic-bezier(.34, 1.56, .64, 1), opacity 220ms ease; }
+/* Einblenden: Körper sinkt 12 px herab und wird sichtbar, der Schatten wächst mit */
+.xmas-gift:not(.is-in) .xmas-gift__body, .xmas-gift:not(.is-in) .xmas-gift__shadow, .xmas-gift:not(.is-in) .xmas-gift__shine { opacity: 0; }
+.xmas-gift.is-in .xmas-gift__body { animation: xmas-gift-in 420ms var(--xm-ease) backwards; }
+.xmas-gift.is-in .xmas-gift__shadow { animation: xmas-gift-shadow 420ms var(--xm-ease) backwards; }
+@keyframes xmas-gift-in { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes xmas-gift-shadow { from { opacity: 0; transform: scale(.5); } }
+/* Einladung: Glanzstreifen schräg über Front, Seite und Deckelfront (xmas.js, alle 6 s das nächste) */
+.xmas-gift__shine { pointer-events: none; }
+.xmas-gift__shine rect { transform-box: fill-box; transform-origin: 0 50%; transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+.xmas-gift.is-shine .xmas-gift__shine rect { animation: xmas-shine 900ms ease-in-out; }
+@keyframes xmas-shine { 0% { opacity: 1; transform: translateX(-120%) skewX(-18deg); } 100% { opacity: 1; transform: translateX(460%) skewX(-18deg); } }
+/* Zeigen/Fokus: Geschenk hebt sich und kippt leicht, Schatten bleibt am Boden und wird kleiner, goldener Schein */
+.xmas-gift.is-in:hover .xmas-gift__body, .xmas-gift.is-in:focus-visible .xmas-gift__body { transform: translateY(-5px) rotate(-2deg); }
+.xmas-gift.is-in:hover .xmas-gift__shadow, .xmas-gift.is-in:focus-visible .xmas-gift__shadow { transform: scale(.88); opacity: .6; }
+.xmas-gift.is-in:not(.is-open):not(.is-opened):not(.is-mine):hover .xmas-gift__lid,
+.xmas-gift.is-in:not(.is-open):not(.is-opened):not(.is-mine):focus-visible .xmas-gift__lid { transform: translateY(-2px); }
+.xmas-gift:hover .xmas-gift__box, .xmas-gift:focus-visible .xmas-gift__box { filter: drop-shadow(0 8px 24px rgba(242, 200, 121, .35)); }
+.xmas-gift:focus { outline: none; }
+.xmas-gift:focus-visible { outline: 2px solid #F2C879; outline-offset: 4px; border-radius: 6px; }
+/* Deckel: Öffnen 24 px hoch + 12°, danach bleibt er 8° schräg; innen leuchtet es */
+.xmas-gift__lid { transform-origin: 90% 100%; transition: transform 260ms var(--xm-ease); }
+.xmas-gift.is-opened .xmas-gift__lid { transform: rotate(8deg); }
+.xmas-gift.is-open .xmas-gift__lid { transform: translateY(-24px) rotate(12deg); }
+.xmas-gift__glow { opacity: 0; transition: opacity 260ms ease-out; }
+.xmas-gift.is-open .xmas-gift__glow, .xmas-gift.is-opened .xmas-gift__glow, .xmas-gift.is-mine .xmas-gift__glow { opacity: 1; }
+@media (max-width: 859px) {
+  .xmas-gift { height: max(48px, var(--ghm)); }
+  .xmas-gift__box { width: var(--gwm); height: var(--ghm); }
+  .xmas-gifts::before { left: -24px; right: -24px; height: 26px; }
+}
+/* Wackeln (wird von xmas-gifts.css genutzt: .is-busy, solange der Server antwortet) */
+@keyframes xmas-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
+/* Funken (fest positioniert an der Stelle des Geschenks) */
+.xmas-sparks { position: fixed; z-index: 130; width: 0; height: 0; pointer-events: none; }
+.xmas-sparks i {
+  position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; border-radius: 50%;
+  background: #F2C879; box-shadow: 0 0 6px 1px rgba(242, 200, 121, .8);
+}
+.xmas-sparks.is-hover i { animation: xmas-spark 600ms ease-out forwards; }
+.xmas-sparks.is-burst i { width: 3px; height: 3px; animation: xmas-spark 700ms ease-out forwards; }
+@keyframes xmas-spark { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+
+/* Karte nach dem Öffnen (Stil der Grußkarte) */
+.xmas-gift-dlg { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px; }
+.xmas-gift-dlg__back { position: absolute; inset: 0; background: rgba(8, 10, 9, .6); animation: xmas-fade .3s ease-out; }
+.xmas-gift-card {
+  position: relative; box-sizing: border-box; width: min(420px, 100%); padding: 26px 24px 22px;
+  border: 1px solid rgba(242, 200, 121, .35); border-radius: 6px;
+  background: linear-gradient(135deg, #123328 0%, #18402F 60%, #10291F 100%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .55); color: var(--xm-snow); text-align: left;
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  animation: xmas-pop .45s var(--xm-ease);
+}
+.xmas-gift-card::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--xm-gold), transparent); }
+@keyframes xmas-fade { from { opacity: 0; } }
+@keyframes xmas-pop { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+.xmas-gift-card.is-grow { animation: xmas-grow 320ms var(--xm-ease); }
+@keyframes xmas-grow { from { opacity: 0; transform: scale(.9); } }
+.xmas-gift-card__title { margin: 0 32px 10px 0; font: 700 24px/1.15 "Archivo", "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--xm-gold); }
+.xmas-gift-card__text { margin: 0 0 16px; font-size: 16px; line-height: 1.45; color: rgba(245, 243, 238, .92); }
+.xmas-gift-card__row { display: flex; align-items: stretch; gap: 10px; margin: 0 0 12px; }
+.xmas-gift-card__code {
+  flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 12px;
+  border: 1px dashed rgba(242, 200, 121, .6); border-radius: 4px; background: rgba(0, 0, 0, .18);
+  font: 600 26px/1 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; color: #fff;
+  user-select: all; -webkit-user-select: all;
+}
+.xmas-gift-card__copy, .xmas-gift-card__cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font: 600 15px/1 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; text-decoration: none;
+}
+.xmas-gift-card__copy { flex: none; min-width: 108px; border: 0; background: var(--xm-gold); color: #10291F; }
+.xmas-gift-card__copy:hover { background: #F7D898; }
+.xmas-gift-card__fine { margin: 0 0 18px; font-size: 12.5px; line-height: 1.45; color: rgba(245, 243, 238, .72); }
+.xmas-gift-card__cta { border: 1px solid rgba(242, 200, 121, .6); background: none; color: var(--xm-gold); }
+.xmas-gift-card__cta:hover { background: rgba(242, 200, 121, .12); }
+.xmas-gift-card__close {
+  position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 4px;
+  background: none; color: rgba(245, 243, 238, .75); font: 400 26px/1 "IBM Plex Sans", sans-serif; cursor: pointer;
+}
+.xmas-gift-card__close:hover { color: #fff; }
+.xmas-gift-card :focus-visible { outline: 2px solid var(--xm-gold); outline-offset: 2px; }
+
+/* ---------- Handy (< 768 px) ---------- */
+@media (max-width: 767px) {
+  .xmas-lights { height: 24px; }
+  .xmas-wash { height: 120px; }
+  .xmas-band { left: 12px; right: 84px; width: auto; max-width: none; bottom: calc(16px + env(safe-area-inset-bottom)); padding: 10px 6px 10px 12px; gap: 10px; }
+  .xmas-band__flake { width: 20px; height: 20px; }
+  .xmas-band__title { font-size: 16px; }
+  .xmas-band__sub { font-size: 12px; }
+}
+
+/* ---------- Bewegung reduzieren: alles sofort an, nichts bewegt sich; Zeiten der Karte gelten ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .xml-lamp, .is-lit .xml-lamp { animation: none; opacity: 1; }
+  .xml-halo, .is-lit .xml-halo { animation: none; opacity: .6; }
+  .xfs-light { animation: none; opacity: 1; }
+  .xfs-glow { animation: none; opacity: .8; }
+  .xv-win, .xv-net, .xv-node { animation: none; opacity: 1; }
+  .xv-net { opacity: .35; }
+  .xv-smoke { display: none; }
+  .xmas-gift, .xmas-gift.is-in, .xmas-gift__lid, .xmas-gift__glow, .xmas-gifts::before { transition: none; }
+  .xmas-gift.is-in .xmas-gift__body, .xmas-gift.is-in .xmas-gift__shadow,
+  .xmas-gift.is-in:hover .xmas-gift__body, .xmas-gift.is-in:focus-visible .xmas-gift__body,
+  .xmas-gift.is-in:hover .xmas-gift__shadow, .xmas-gift.is-in:focus-visible .xmas-gift__shadow { animation: none; transition: none; transform: none; opacity: 1; }
+  .xmas-gift.is-in:not(.is-open):not(.is-opened):not(.is-mine):hover .xmas-gift__lid,
+  .xmas-gift.is-in:not(.is-open):not(.is-opened):not(.is-mine):focus-visible .xmas-gift__lid { transform: none; }
+  .xmas-gift-card, .xmas-gift-card.is-grow, .xmas-gift-dlg__back, .xmas-gift.is-shine .xmas-gift__shine rect { animation: none; }
+  .xmas-sparks { display: none; }
+  .xmas-wash { transition: none; }
+  .xmas-band, .xmas-band.is-in, .xmas-band.is-in.is-out { transition: none; transform: none; }
+}
+
+@media print {
+  .xmas-snow, .xmas-band, .xmas-foot, .xmas-lights, .xmas-wash, .xmas-logo, .xmas-tree, .xmas-gifts, .xmas-gift-dlg, .xmas-sparks { display: none !important; }
+  html.xmas .xmas-logo-on { font-size: inherit !important; line-height: inherit !important; color: inherit !important; gap: 9px !important; }
+  html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { display: revert !important; }
+}

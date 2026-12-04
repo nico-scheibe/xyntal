@@ -5,7 +5,9 @@
     // Mit Konto (nicht abgelehnt): alle Profile sehen und anschreiben
     const viewerIsMember = !!me && me.status !== "rejected";
     // Welche Profile sichtbar sind, regelt die Datenbank (Row Level Security)
-    let members = unwrap(await sb.from("profiles").select("*").neq("status", "rejected").order("created_at", { ascending: false }));
+    // Ausdrückliche Spaltenliste: Besucher ohne Konto (anon) dürfen nur die öffentlichen Profil-Spalten lesen,
+    // select("*") scheitert dort (supabase/migrations/20261202120000_profiles_spalten_anon.sql).
+    let members = unwrap(await sb.from("profiles").select("id, name, avatar_path").neq("status", "rejected").order("created_at", { ascending: false }));
     if (!viewerIsMember) {
       document.getElementById("notice").innerHTML = `
         <div class="notice">Du siehst hier die öffentlichen Profile. Mit Konto siehst du alle und kannst sie direkt anschreiben.
@@ -17,22 +19,37 @@
       const { data } = await sb.rpc("get_member_cards");
       if (Array.isArray(data)) cards = new Map(data.map((c) => [c.user_id, c]));
     } catch { /* ohne Funktion: keine Karten */ }
-    members = members.filter((m) => cards.has(m.id));
-    const tile = (m) => {
+    // Jede öffentliche Karte erscheint – auch wenn die Profilzeile für diesen Besucher nicht lesbar ist.
+    const known = new Set(members.map((m) => m.id));
+    members = [...members.filter((m) => cards.has(m.id)), ...[...cards.values()].filter((c) => !known.has(c.user_id))
+      .map((c) => ({ id: c.user_id, name: c.name, avatar_path: c.avatar_path }))];
+    // Badges (verifiziert, Admin, Paid) kommen aus der Karte von get_member_cards(), nicht aus der Profilzeile.
+    // Der Name ist Nutzerinhalt und wird nie übersetzt: Mit Profil-Link übersetzt i18n nur den festen Teil
+    // („… – Profil öffnen“, Muster in i18n-en.js). Ohne Link steht der Name in einem versteckten data-no-i18n-Element.
+    const tile = (m, i) => {
       const c = cards.get(m.id);
       // Animierte Profilbilder (GIF/WebP) nur, solange das Mitglied einen Paid-Tarif hat
       const okPhoto = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|gif|webp)$/.test(m.avatar_path || "") && (/\.jpg$/.test(m.avatar_path) || c.is_premium === true);
       const photo = okPhoto ? `data-avatar-path="${esc(m.avatar_path)}"` : "";
       const canMessage = viewerIsMember && m.id !== me.id;
-      return `<div class="member-xcard xcard-host"><div class="member-xcard-link" data-profile-url="/${esc(c.handle)}" role="group" tabindex="0" aria-label="${esc(c.name || m.name)} – Profil öffnen">${window.XyntalCardHtml({ ...c, is_verified: m.is_verified === true, is_admin: m.is_admin === true }, { avatarAttrs: photo, messageUrl: canMessage ? `/nachrichten?an=${encodeURIComponent(m.id)}` : "" })}</div></div>`;
+      const open = c.handle ? ` data-profile-url="/${esc(c.handle)}" tabindex="0" aria-label="${esc(c.name || m.name)} – Profil öffnen"` : ` aria-labelledby="member-name-${i}"`;
+      const label = c.handle ? "" : `<span id="member-name-${i}" hidden data-no-i18n>${esc(c.name || m.name)}</span>`;
+      return `<div class="member-xcard xcard-host"><div class="member-xcard-link"${open} role="group">${label}${window.XyntalCardHtml({ ...c, is_verified: c.is_verified === true, is_admin: c.is_admin === true }, { avatarAttrs: photo, messageUrl: canMessage ? `/nachrichten?an=${encodeURIComponent(m.id)}` : "" })}</div></div>`;
     };
     const ownCardHint = viewerIsMember && !cards.has(me.id)
       ? ` <a class="text-link" href="meine-karte">Richte deine Karte ein</a>, dann erscheinst du hier.`
       : "";
-    grid.innerHTML = members.length && window.XyntalCardHtml
-      ? members.map(tile).join("")
-      : `<p class="empty" style="grid-column: 1 / -1">Noch keine Karten.${ownCardHint || ' <a class="text-link" href="login#registrieren">Sei eines der ersten Mitglieder.</a>'}</p>`;
-    window.XyntalCardHtml?.hydrate?.(grid);
+    const render = () => {
+      grid.innerHTML = members.length && window.XyntalCardHtml
+        ? members.map(tile).join("")
+        : `<p class="empty" style="grid-column: 1 / -1">Noch keine Karten.${ownCardHint || ' <a class="text-link" href="login#registrieren">Sei eines der ersten Mitglieder.</a>'}</p>`;
+      window.XyntalCardHtml?.hydrate?.(grid);
+    };
+    render();
+    // Die Karte setzt ihre festen Texte beim Aufbau in der gewählten Sprache ein: nach einem Sprachwechsel neu aufbauen
+    document.addEventListener("xyntal:lang", render);
+    // i18n.js lädt mit defer: Steht die Liste schon vorher, wurde sie deutsch aufgebaut – auf Englisch einmal neu aufbauen
+    if (!window.XyntalI18n) document.addEventListener("DOMContentLoaded", () => { if (window.XyntalI18n?.get() === "en") render(); }, { once: true });
     if (members.length && ownCardHint) {
       document.getElementById("notice").insertAdjacentHTML("beforeend", `<div class="notice">Deine Karte fehlt noch.${ownCardHint}</div>`);
     }

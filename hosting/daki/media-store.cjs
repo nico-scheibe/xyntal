@@ -19,8 +19,8 @@
 //      vor der Host-Logik aufgerufen, deshalb prüft die Route den Host selbst.
 //   2) Größengrenze beim eigenen Upload (5 GB statt 3/15 MB): user.admin, also profiles.is_admin, ohne Datenbankabfrage.
 //      Eine Abfrage bei jedem Upload wäre der schlechtere Tausch. Folge, ehrlich benannt: Ein Konto, dessen Profil
-//      Admin ist, dessen Sitzung aber die Datenbank verneint (etwa ohne zweiten Faktor), darf eigene Dateien bis 5 GB
-//      hochladen. Die Admin-Routen lassen es dagegen nicht zu. Gesperrte Konten sind beim Upload ohnehin abgewiesen.
+//      Admin ist, dessen Sitzung aber die Datenbank verneint, darf eigene Dateien bis 5 GB hochladen. (Fehlt der
+//      Sitzung der zweite Faktor, liefert die Datenbank gar kein Profil: dann 403 "mfa required", siehe identify.) Die Admin-Routen lassen es dagegen nicht zu. Gesperrte Konten sind beim Upload ohnehin abgewiesen.
 //
 // Anmeldung: Supabase-Token (Authorization: Bearer …). Admins bis 5 GB (größer geht ein einzelner
 // S3-Upload nicht), alle anderen wie bei Supabase: Bilder 3 MB, Videos 15 MB.
@@ -100,6 +100,14 @@ function json(res, code, data) {
 const bearerOf = (req) => (/^Bearer\s+([A-Za-z0-9._-]{20,4096})$/.exec(req.headers.authorization || '') || [])[1] || null;
 
 // Wer fragt? Supabase prüft das Token; Profil (is_admin für die Upload-Grenze, Sperre) mit demselben Token lesen. 60 s gemerkt.
+// Das Profil kommt aus get_my_profile() (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql):
+// is_admin, banned und banned_until sind für ein Konto in der Tabelle nicht mehr lesbar, auch nicht in der eigenen Zeile.
+// Fehlt die Funktion (404, Migration noch nicht eingespielt), gilt der alte Weg über die Tabelle.
+// FAIL-CLOSED: Antwortet die Profilabfrage nicht mit 200 (Funktion ODER Tabelle, etwa 500 oder 403), ist die Sperre
+// nicht prüfbar. Dann wirft identify(), die Route antwortet 502 und nichts wird gemerkt. Früher galt das Konto in
+// diesem Fall als nicht gesperrt; ein gesperrtes Konto wäre durchgerutscht, sobald die Spalten gesperrt sind,
+// PostgREST die neue Funktion aber noch nicht kennt (Schema-Cache direkt nach dem Einspielen).
+// Bewusst NICHT "gilt als gesperrt": 403 "account banned" zeigt public/avatars.js dem Mitglied als Sperre an.
 const who = new Map();
 async function identify(req, supabase) {
   const token = bearerOf(req);
@@ -113,12 +121,22 @@ async function identify(req, supabase) {
   const u = await r.json();
   if (!u || !UUID.test(u.id || '')) return null;
   let admin = false, banned = false;
-  const p = await fetch(`${sb.url}/rest/v1/profiles?id=eq.${u.id}&select=is_admin,banned,banned_until`, { headers, signal: AbortSignal.timeout(8000) });
-  if (p.ok) {
-    const row = (await p.json())[0] || {};
-    admin = row.is_admin === true;
-    banned = row.banned === true && (!row.banned_until || new Date(row.banned_until) > new Date());
+  let p = await fetch(`${sb.url}/rest/v1/rpc/get_my_profile`, {
+    method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
+  if (p.status === 404) {
+    p = await fetch(`${sb.url}/rest/v1/profiles?id=eq.${u.id}&select=is_admin,banned,banned_until`, { headers, signal: AbortSignal.timeout(8000) });
   }
+  if (!p.ok) throw new Error('profile unavailable');
+  const rows = await p.json();
+  const row = Array.isArray(rows) ? rows[0] : rows;
+  // Keine Zeile: Die Datenbank zeigt dieser Sitzung das eigene Profil nicht. So antworten get_my_profile() und die
+  // Tabelle (Regel "2FA erzwingen") einem Konto mit eingerichteter 2FA, dessen Sitzung den Code noch nicht bestätigt
+  // hat. Die Sperre ist dann NICHT prüfbar: Ein gesperrtes Konto mit 2FA käme sonst mit einem Passwort-only-Token
+  // durch. Die Routen antworten 403 "mfa required" (bewusst nicht "account banned"); nichts wird gemerkt, damit die
+  // Anfrage nach der Bestätigung sofort durchgeht.
+  if (!row || typeof row !== 'object') return { id: u.id, admin: false, banned: false, mfaRequired: true };
+  admin = row.is_admin === true;
+  banned = row.banned === true && (!row.banned_until || new Date(row.banned_until) > new Date());
   const user = { id: u.id, admin, banned };
   if (who.size > 5000) who.clear();
   who.set(token, { user, until: Date.now() + 60000 });
@@ -289,6 +307,7 @@ function createMediaHandler({ supabase, env = process.env }) {
   async function apiRoute(req, res, pathname) {
     const user = await identify(req, supabase);
     if (!user) return json(res, 401, { error: 'not authenticated' });
+    if (user.mfaRequired) return json(res, 403, { error: 'mfa required' });
     if (user.banned) return json(res, 403, { error: 'account banned' });
     // Admin-Routen: GET /api/page-media/<konto>, DELETE /api/page-media/<konto>/<datei>. Die Routen der eigenen Dateien
     // unten bleiben unverändert (dort ist nur ein Pfadteil).

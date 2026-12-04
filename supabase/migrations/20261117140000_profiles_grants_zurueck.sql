@@ -1,5 +1,12 @@
 -- Rechte auf public.profiles auf die Absicht aus supabase/schema.sql:143-148 zurücksetzen.
 --
+-- ACHTUNG, NICHT MEHR ALLEIN EINSPIELEN: Seit 20261202120000_profiles_spalten_anon.sql hat anon
+-- auf profiles nur noch Spaltenrechte (id, name, headline, avatar_path, banner_path, status,
+-- created_at). Das "grant select on public.profiles to anon, authenticated" unten gibt anon
+-- wieder die ganze Tabelle, also auch is_admin, plan, banned usw. Wer diese Datei noch einmal
+-- ausführt (etwa beim Neuaufbau der Kette), muss danach 20261202120000_profiles_spalten_anon.sql
+-- erneut einspielen. An den Anweisungen dieser Datei ist nichts geändert, nur dieser Hinweis ist neu.
+--
 -- Warum das nötig ist: Auf der laufenden Datenbank haben anon und authenticated
 -- INSERT, UPDATE, DELETE und TRUNCATE auf ALLEN Spalten von public.profiles --
 -- einschließlich is_admin, status, is_verified, review_locked, banned und created_at.

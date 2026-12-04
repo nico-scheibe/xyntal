@@ -92,10 +92,10 @@
     if (editing) return;
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/page-canvas.css?v=22"), css2 = loadAsset("link", "href", "/page-editor.css?v=17");
+      const css = loadAsset("link", "href", "/page-canvas.css?v=22"), css2 = loadAsset("link", "href", "/page-editor.css?v=18");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
-      await loadAsset("script", "src", "/page-editor.js?v=25");
+      await loadAsset("script", "src", "/page-editor.js?v=26");
       document.body.classList.remove("admin-profile");
       window.XyntalPageEditor.open(root, { card: shown, blocks: blockMap(shown), after: (host) => afterBlocks(host, shown), cardInfo: shown });
     } catch { editing = false; location.assign(location.pathname); }
@@ -246,7 +246,7 @@
   }
 
   // Admin-Profil: Siegel (Xyntal-Zeichen mit langsam drehendem Schriftring) und Kennzeichen des Teams
-  const ADMIN_LOGO = `<svg class="pf-admin-logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pfa-a" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B36BFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient><linearGradient id="pfa-b" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient><mask id="pfa-g" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#pfa-b)" stroke-width="4.6" stroke-linecap="round" mask="url(#pfa-g)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#pfa-a)" stroke-width="4.6" stroke-linecap="round"/></svg>`;
+  const ADMIN_LOGO = `<svg class="pf-admin-logo" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="pfa-a" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient><linearGradient id="pfa-b" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient><mask id="pfa-g" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#pfa-b)" stroke-width="4.6" stroke-linecap="round" mask="url(#pfa-g)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#pfa-a)" stroke-width="4.6" stroke-linecap="round"/></svg>`;
   function adminHtml(c) {
     const first = String(c.name || "").trim().split(/\s+/)[0] || "";
     const ring = `${t("Team Xyntal")} · ${t("Offizielles Konto")} · ${t("Verifiziert")} · `.toUpperCase();
@@ -378,8 +378,8 @@
     if (!box) return;
     const X = window.XyntalApp;
     try {
-      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`);
-      const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`);
+      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`, undefined, { silent: true });
+      const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`, undefined, { silent: true });
       if (!box.isConnected) return;
       const btn = (attrs, label) => `<button class="btn btn-glass btn-sm" type="button" ${attrs}>${esc(t(label))}</button>`;
       box.innerHTML = `

@@ -95,7 +95,7 @@ function fillForm(form, data) {
 // Nur die Profilfelder, Links normalisiert
 function profileFrom(data) {
   const p = {};
-  for (const k of PROFILE_FIELDS) p[k] = data[k] ?? (k === "is_public" ? false : "");
+  for (const k of PROFILE_FIELDS) p[k] = k === "is_public" ? true : data[k] ?? "";
   for (const k of ["linkedin", "instagram", "website"]) p[k] = normalizeUrl(p[k]);
   if (!p.phase) p.phase = null;
   return p;
@@ -125,11 +125,70 @@ async function submitWith(form, statusEl, fn) {
 }
 
 // 2FA: Ist angemeldet, braucht aber noch den Code aus der Authenticator-App?
+// Ein gemerktes Gerät (7 Tage, supabase/migrations/20261205120000_geraet_merken.sql) ersetzt den Code für diese Sitzung.
 async function mfaPending() {
   try {
-    const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    return !!data && data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+    if (!await mfaCodeMissing()) return false;
+    return !await sessionTrusted();
   } catch { return false; }
+}
+// Hat die Sitzung den echten Code (aal2) noch nicht, obwohl das Konto 2FA hat? Passwort- und E-Mail-Änderungen
+// brauchen ihn immer, auch auf einem gemerkten Gerät.
+async function mfaCodeMissing() {
+  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  return !!data && data.nextLevel === "aal2" && data.currentLevel !== "aal2";
+}
+
+// Der Schlüssel des gemerkten Geräts liegt je Konto im Browser; die Datenbank kennt nur seinen Hash.
+const TRUSTED_DEVICE_KEY = (uid) => `xyntal-2fa-geraet:${uid}`;
+function storedDeviceToken(uid) {
+  try { return localStorage.getItem(TRUSTED_DEVICE_KEY(uid)); } catch { return null; }
+}
+function storeDeviceToken(uid, token) {
+  try {
+    if (token) localStorage.setItem(TRUSTED_DEVICE_KEY(uid), token);
+    else localStorage.removeItem(TRUSTED_DEVICE_KEY(uid));
+  } catch { /* privater Modus: dann eben ohne Merken */ }
+}
+// Die Antwort gilt je Sitzung; eine neue Anmeldung (neue Sitzung) fragt neu.
+let trustedFor = null;
+// Gilt die 2FA dieser Sitzung über ein gemerktes Gerät? Löst den gespeicherten Schlüssel einmal für die Sitzung ein.
+async function sessionTrusted() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return false;
+  const sid = sessionIdOf(session.access_token);
+  if (trustedFor && trustedFor.sid === sid) return trustedFor.ok;
+  let ok = false;
+  const asked = await sb.rpc("my_session_trusted");
+  if (!asked.error && asked.data === true) ok = true;
+  else if (!rpcMissing(asked)) {
+    const token = storedDeviceToken(session.user.id);
+    if (token) {
+      const used = await sb.rpc("use_trusted_device", { p_token: token });
+      ok = !used.error && used.data === true;
+      // Abgelaufen, vergessen oder nach einer Passwort-/E-Mail-Änderung ungültig: Schlüssel weg.
+      if (!used.error && used.data === false) storeDeviceToken(session.user.id, null);
+    }
+  }
+  trustedFor = { sid, ok };
+  return ok;
+}
+// Sitzungskennung aus dem Token (nur zum Zwischenspeichern der Antwort, nicht zur Prüfung).
+function sessionIdOf(accessToken) {
+  try {
+    const part = String(accessToken || "").split(".")[1] || "";
+    return JSON.parse(atob(part.replace(/-/g, "+").replace(/_/g, "/"))).session_id || null;
+  } catch { return null; }
+}
+// Direkt nach dem Code: dieses Gerät 7 Tage merken.
+async function rememberThisDevice() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return false;
+  const res = await sb.rpc("trust_this_device");
+  if (res.error || !res.data || !res.data.token) return false;
+  storeDeviceToken(session.user.id, res.data.token);
+  trustedFor = null;
+  return true;
 }
 // Name der aktuellen Seite, z. B. "profil"
 function pageName() {
@@ -143,12 +202,31 @@ function mfaRedirect() {
   return new Promise(() => {});
 }
 
+// Fehlt die aufgerufene Datenbank-Funktion (noch)? PostgREST antwortet dann mit 404 und dem Code PGRST202.
+// Nur dann fällt eine Abfrage auf ihren älteren Weg zurück; jeder andere Fehler bleibt ein Fehler.
+function rpcMissing(res) {
+  return !!(res && res.error) && (res.error.code === "PGRST202" || res.status === 404);
+}
+
+// Eigene Profilzeile mit allen Feldern, auch den internen (is_admin, is_premium, plan, is_beta_tester, banned,
+// banned_until, review_locked). Die liefert nur get_my_profile(): Direkt aus der Tabelle liest ein Konto nur noch
+// die Inhaltsspalten, select("*") scheitert dort mit 42501
+// (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql).
+// Antwort wie maybeSingle(): { data: Zeile oder null, error }. Solange die Funktion in der Datenbank fehlt
+// (Migration noch nicht eingespielt), liest die Seite wie bisher die ganze Zeile aus der Tabelle.
+async function myProfile(uid) {
+  const res = await sb.rpc("get_my_profile");
+  if (rpcMissing(res)) return sb.from("profiles").select("*").eq("id", uid).maybeSingle();
+  if (res.error) return { data: null, error: res.error };
+  return { data: (Array.isArray(res.data) ? res.data[0] : res.data) || null, error: null };
+}
+
 // Eingeloggter Nutzer + Profil (oder null). Konten sind ohne Bewerbung sofort aktiv.
 async function currentMember() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return null;
   if (await mfaPending()) return mfaRedirect();
-  const { data: profile } = await sb.from("profiles").select("*").eq("id", session.user.id).maybeSingle();
+  const { data: profile } = await myProfile(session.user.id);
   return profile ? { ...profile, email: session.user.email } : null;
 }
 
@@ -351,25 +429,72 @@ function avatar(name, cls = "", path = "", item = "") {
   return `<div class="avatar ${avatarTone(name)} ${esc(cls)}${symbol ? " avatar-symbol" : ""}" ${safePath ? `data-avatar-path="${esc(safePath)}"` : ""} aria-hidden="true">${symbol ? symbol.svg : `<span>${esc(initials(name))}</span>`}</div>`;
 }
 
-// Wer schaut gerade? { me, isMember (freigeschaltet), canAct (Konto, nicht abgelehnt), isAdmin }
+// Was dem eigenen Konto zum vollen Zugang fehlt (my_profile_review(), supabase/migrations/20261208120000_ohne_freischaltung.sql):
+// null = nichts, "email", "banned", "birthdate" (fehlt), "underage" (unter 16), "unknown" (Abfrage gescheitert oder
+// Funktion fehlt). Einmal je Seitenaufruf; nach dem Eintragen des Geburtsdatums lädt die Seite neu.
+let accessCheck = null;
+function myAccessProblem() {
+  if (!sb) return Promise.resolve("unknown");
+  if (!accessCheck) {
+    accessCheck = sb.rpc("my_profile_review").then((res) => {
+      if (res.error) return "unknown";
+      const r = Array.isArray(res.data) ? res.data[0] : res.data;
+      return r ? r.problem || null : "unknown";
+    }, () => "unknown");
+  }
+  return accessCheck;
+}
+
+// Wer schaut gerade? { me, isMember (aktives Mitglied), canAct (Konto, nicht abgelehnt), isAdmin, problem }
+// Aktives Mitglied: nicht abgelehnt, nicht gesperrt, bestätigt und ab 16 – dieselbe Regel wie is_active_member()
+// in der Datenbank. Der Profilstatus 'pending' sperrt nichts mehr. problem: siehe myAccessProblem(), dazu "rejected".
 // canAct reicht für Projekte anlegen und Nachrichten schreiben (siehe supabase/018_open_projects_messages.sql)
 async function viewer() {
   const me = await currentMember();
-  return { me, isMember: !!me && me.status === "approved", canAct: !!me && me.status !== "rejected", isAdmin: !!me && me.is_admin };
+  if (!me) return { me, isMember: false, canAct: false, isAdmin: false, problem: null };
+  const banned = me.banned === true && (!me.banned_until || new Date(me.banned_until) > new Date());
+  let problem = me.status === "rejected" ? "rejected" : banned ? "banned" : await myAccessProblem();
+  // Ohne Antwort der Datenbank: nicht abgelehnt und nicht gesperrt reicht für die Oberfläche (der Server prüft selbst)
+  if (problem === "unknown") problem = null;
+  const isMember = !problem;
+  return { me, isMember, canAct: me.status !== "rejected", isAdmin: !!me.is_admin, problem };
 }
 
-// Hinweisbox für Gäste und nicht freigeschaltete Mitglieder
-// open: true = die Funktion braucht nur ein Konto, keine Freischaltung
+// Hinweisbox für Gäste und Konten, denen noch etwas fehlt
+// open: true = die Funktion braucht nur ein Konto, kein aktives Mitglied
+// Fehlt nur das Geburtsdatum, steht der Hinweis schon oben auf der Seite (birthdateBanner) – hier dann nichts.
 function accessNotice(v, what, { open = false } = {}) {
   if (v.isMember || (open && v.canAct)) return "";
-  if (v.me && v.me.status === "rejected") {
-    return `<div class="notice">Dein Profil wurde nicht freigeschaltet. Bei Fragen melde dich gern per E-Mail.</div>`;
-  }
   if (v.me) {
-    return `<div class="notice">Dein Profil wartet noch auf Freigabe. Danach kannst du ${what} und siehst alle Inhalte.</div>`;
+    const problem = v.problem || (v.me.status === "rejected" ? "rejected" : "other");
+    if (problem === "birthdate") return "";
+    if (problem === "rejected") return `<div class="notice">Dein Konto kann die Community gerade nicht nutzen. Bei Fragen schreib uns gern eine E-Mail.</div>`;
+    if (problem === "banned") return `<div class="notice">Dein Konto ist gesperrt. Solange die Sperre läuft, kannst du hier nichts schreiben. Bei Fragen schreib uns gern eine E-Mail.</div>`;
+    if (problem === "underage") return `<div class="notice">Xyntal ist ab 16 Jahren. Sobald du 16 bist, kannst du hier ${what}.</div>`;
+    if (problem === "email") return `<div class="notice">Bestätige noch deine E-Mail-Adresse über den Link in unserer Mail. Danach kannst du ${what}.</div>`;
+    return `<div class="notice">Deinem Konto fehlt noch etwas. <a class="text-link" href="profil">In deinem Profil</a> siehst du, was.</div>`;
   }
   return `<div class="notice">Du siehst hier, was Mitglieder öffentlich geteilt haben. <a class="text-link" href="login#registrieren">Lege ein Konto an</a> oder <a class="text-link" href="login">logg dich ein</a>, um ${what}${open ? " zu können" : " und alles zu sehen"}.</div>`;
 }
+
+// Geburtsdatum fehlt (z. B. neues Konto über Google oder Apple): auf jeder Seite oben ein Hinweis mit dem Weg
+// dorthin. Ohne Datum ist das Konto nicht aktiv; mit Datum ab 16 sofort voll nutzbar. Nicht auf /profil (dort steht
+// das Formular selbst), nicht auf /login und nicht eingebettet (z. B. /meine-karte?embed=1 im Profil).
+(async () => {
+  if (!sb || /^(profil|login|passwort-neu|admin)$/.test(pageName())) return;
+  if (window.self !== window.top || new URLSearchParams(location.search).has("embed")
+      || document.documentElement.classList.contains("mk-embed")) return;
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session || (await myAccessProblem()) !== "birthdate") return;
+  const main = document.querySelector("main");
+  if (!main || document.querySelector("[data-birthdate-banner]")) return;
+  const box = document.createElement("div");
+  box.className = "wrap narrow";
+  box.dataset.birthdateBanner = "";
+  box.innerHTML = `<div class="notice" role="status"><strong>Noch ein Schritt:</strong> Trag dein Geburtsdatum ein, dann kannst du Xyntal voll nutzen. <a class="text-link" href="profil#birthdate-form">Jetzt eintragen</a></div>`;
+  const head = main.querySelector(":scope > .page-head");
+  if (head) head.after(box); else main.prepend(box);
+})();
 
 // Navigation: Link zu Nachrichten mit Zähler ungelesener Nachrichten
 (async () => {

@@ -11,30 +11,55 @@
    Animation auf einem normalen 2D-Canvas mit weniger Punkten. Erst wenn auch
    das nicht geht, bleibt das Logo als SVG stehen (Klasse „no-gl“).
    Schnittstelle: window.XyHero = { start(), spread(0..1), ok, mode }
+
+   Weihnachtszeitraum (Klasse „xmas-hero“ aus js/neu-boot.js): Diese Datei lädt js/xmas-tree-gl.js nach und
+   startet sich danach neu. Die Erweiterung (window.XyXmasTree) liefert Punktzahl, Baum-Ziele, Größe/Deckkraft
+   je Punkt (aLook) und eine zweite Ebene (Stern, Kugeln, Funken). Dann läuft auch unter 860 px und bei
+   reduzierter Bewegung ein 2D-Canvas (Standbild). Ohne die Klasse bleibt das X genau wie bisher.
    ========================================================================== */
-(function () {
+(function main() {
   'use strict';
 
   var canvas = document.querySelector('[data-hero-gl]');
   var hero = document.querySelector('[data-hero]');
+  var wanted = !!(window.XyHero && window.XyHero.wantStart);   // start() kam, bevor der Lichtbaum geladen war
   var api = (window.XyHero = { ok: false, mode: 'none', start: function () {}, spread: function () {}, settle: function () {} });
   if (!canvas || !hero) return;
+  var xmas = document.documentElement.classList.contains('xmas-hero');
+  if (xmas && !window.XyXmasTree) {
+    api.xmas = 'pending';
+    api.start = function () { api.wantStart = true; };
+    var tag = document.createElement('script');
+    tag.src = '/js/xmas-tree-gl.js?v=4';
+    tag.onload = function () { if (window.XyXmasTree) main(); else tag.onerror(); };
+    tag.onerror = function () {
+      api.xmas = 'none'; document.documentElement.classList.add('xmas-tree-none');
+      try { document.dispatchEvent(new CustomEvent('xmas:tree', { detail: { phase: 'none' } })); } catch (e) {}
+    };
+    document.head.appendChild(tag);
+    return;
+  }
+  var tree = xmas ? window.XyXmasTree : null;
 
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var small = window.matchMedia('(max-width: 760px)').matches;
   // WebGL nur ab 860 px und ohne reduzierte Bewegung. Sonst bleibt das Logo als SVG stehen (Klasse „no-gl“).
   var wide = window.matchMedia('(min-width: 860px)');
-  if (calm || !wide.matches) { document.documentElement.classList.add('no-gl'); return; }
-  // Wird das Fenster unter 860 px verkleinert, hört die Animation auf und das SVG erscheint.
+  var phone = !wide.matches;
+  if (!tree) {
+    if (calm || !wide.matches) { document.documentElement.classList.add('no-gl'); return; }
+    // Wird das Fenster unter 860 px verkleinert, hört die Animation auf und das SVG erscheint.
+    if (wide.addEventListener) wide.addEventListener('change', function (e) { if (!e.matches) narrowed(); });
+    else if (wide.addListener) wide.addListener(function (e) { if (!e.matches) narrowed(); });
+  }
   function narrowed() { stop(); document.documentElement.classList.add('no-gl'); }
-  if (wide.addEventListener) wide.addEventListener('change', function (e) { if (!e.matches) narrowed(); });
-  else if (wide.addListener) wide.addListener(function (e) { if (!e.matches) narrowed(); });
 
   // ---------- Zeichner 1: WebGL ----------
   var VS = [
     'attribute vec3 aPos;',      // x, y in CSS-Pixeln, z = Energie (0..1)
     'attribute vec3 aCol;',
     'attribute vec2 aMeta;',     // Größe, Zufallswert
+    'attribute vec2 aLook;',     // Deckkraft- und Größenfaktor (nur Lichtbaum, sonst fest 1, 1)
     'uniform vec2 uRes; uniform vec2 uCenter; uniform float uDpr; uniform float uSpread; uniform float uFade;',
     'varying vec3 vCol; varying float vA;',
     'void main(){',
@@ -43,9 +68,9 @@
     '  vec2 c = p / uRes * 2.0 - 1.0;',
     '  gl_Position = vec4(c.x, -c.y, 0.0, 1.0);',
     '  float e = aPos.z;',
-    '  gl_PointSize = aMeta.x * uDpr * (1.0 + e * 1.6);',
+    '  gl_PointSize = aMeta.x * uDpr * (1.0 + e * 1.6) * aLook.y;',
     '  vCol = mix(aCol, vec3(1.0), e * 0.65);',
-    '  vA = uFade * (0.5 + 0.6 * aMeta.y) * (1.0 + e) * (1.0 - uSpread * 0.85);',
+    '  vA = uFade * (0.5 + 0.6 * aMeta.y) * (1.0 + e) * (1.0 - uSpread * 0.85) * aLook.x;',
     '}'
   ].join('\n');
   var FS = [
@@ -68,11 +93,11 @@
       var vs = sh(g.VERTEX_SHADER, VS), fs = sh(g.FRAGMENT_SHADER, FS);
       if (!vs || !fs) return false;
       var prog = g.createProgram();
-      g.attachShader(prog, vs); g.attachShader(prog, fs); g.linkProgram(prog);
+      g.attachShader(prog, vs); g.attachShader(prog, fs); g.bindAttribLocation(prog, 0, 'aPos'); g.linkProgram(prog);   // aPos immer an Stelle 0 (aLook darf abgeschaltet sein)
       if (!g.getProgramParameter(prog, g.LINK_STATUS)) return false;
       g.useProgram(prog);
       loc = {
-        pos: g.getAttribLocation(prog, 'aPos'), col: g.getAttribLocation(prog, 'aCol'), meta: g.getAttribLocation(prog, 'aMeta'),
+        pos: g.getAttribLocation(prog, 'aPos'), col: g.getAttribLocation(prog, 'aCol'), meta: g.getAttribLocation(prog, 'aMeta'), look: g.getAttribLocation(prog, 'aLook'),
         res: g.getUniformLocation(prog, 'uRes'), center: g.getUniformLocation(prog, 'uCenter'), dpr: g.getUniformLocation(prog, 'uDpr'),
         spread: g.getUniformLocation(prog, 'uSpread'), fade: g.getUniformLocation(prog, 'uFade')
       };
@@ -96,14 +121,16 @@
   }
 
   var force2d = /[?&]hero=2d\b/.test(location.search);   // zum Prüfen des Ersatzes: /?hero=2d
+  if (tree && (calm || phone)) force2d = true;              // Lichtbaum am Handy und als Standbild: 2D
   var mode = (!force2d && initGL()) ? 'gl' : (init2D() ? '2d' : 'none');
-  if (mode === 'none') { document.documentElement.classList.add('no-gl'); return; }
+  if (mode === 'none') { if (tree) { api.xmas = 'none'; tree.none(); } else document.documentElement.classList.add('no-gl'); return; }
 
   // ---------- Logo-Geometrie (aus assets/brand/xyntal-mark.svg, viewBox 512) ----------
   // Linie B: lila → blau (liegt oben).  Linie A: blau → cyan (hat die Lücke, wo B kreuzt).
   var CURVE_B = [[140, 372], [212, 212], [372, 140]];
   var CURVE_A = [[140, 140], [300, 212], [372, 372]];
-  var PU = [0.70, 0.42, 1.0], BL = [0.23, 0.54, 1.0], CY = [0.25, 0.88, 0.94];
+  // Farben „Tinte & Signal“: Linie B Türkis (#5FB3A9 → #8CCFC6), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
+  var OR1 = [0.37, 0.70, 0.66], OR2 = [0.55, 0.81, 0.78], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
 
   function bez(c, t) {
     var u = 1 - t;
@@ -122,7 +149,9 @@
   // ---------- Punkte ----------
   // Der 2D-Ersatz bekommt weniger Punkte, dafür etwas größere: so bleibt er flüssig und das Logo gleich dicht.
   var N_MARK = mode === 'gl' ? (small ? 4200 : 11000) : (small ? 2600 : 5200);
-  var N_DUST = small ? 90 : 220, N = N_MARK + N_DUST;
+  var N_DUST = small ? 90 : 220;
+  if (tree) { var tc = tree.counts(mode, phone); N_MARK = tc.mark; N_DUST = tc.dust; }
+  var N = N_MARK + N_DUST;
   var unit = new Float32Array(N * 2);   // Platz im Logo-Raum (-0.5..0.5) bzw. Staub im Bild (0..1)
   var home = new Float32Array(N * 2), pos = new Float32Array(N * 3), vel = new Float32Array(N * 2);
   var col = new Float32Array(N * 3), meta = new Float32Array(N * 2), phase = new Float32Array(N);
@@ -143,7 +172,7 @@
       var x = p[0] + n[0] * off, y = p[1] + n[1] * off;
       if (!onB && !halo && distToB(x, y) < 48) continue;  // Lücke in Linie A
       unit[i * 2] = (x - 256) / 312; unit[i * 2 + 1] = (y - 256) / 312;
-      var cc = onB ? mix3(PU, BL, t) : mix3(BL, CY, t);
+      var cc = onB ? mix3(OR1, OR2, t) : mix3(PA, SB, t);
       col[i * 3] = cc[0]; col[i * 3 + 1] = cc[1]; col[i * 3 + 2] = cc[2];
       meta[i * 2] = halo ? 1.2 + Math.random() * 1.0 : 1.3 + Math.random() * 1.9;
       meta[i * 2 + 1] = halo ? Math.random() * 0.3 : 0.3 + Math.random() * 0.7;
@@ -160,11 +189,14 @@
     for (i = 0; i < N; i++) css[i] = 'rgb(' + Math.round(col[i * 3] * 255) + ',' + Math.round(col[i * 3 + 1] * 255) + ',' + Math.round(col[i * 3 + 2] * 255) + ')';
   })();
 
+  var look = tree ? new Float32Array(N * 2).fill(1) : null, bLook = null, bCol = null;
   function uploadGL() {
     var buf = function (data, usage, l, size) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, usage); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 0, 0); return b; };
-    buf(col, gl.STATIC_DRAW, loc.col, 3);
+    bCol = buf(col, tree ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW, loc.col, 3);
     buf(meta, gl.STATIC_DRAW, loc.meta, 2);
     bPos = buf(pos, gl.DYNAMIC_DRAW, loc.pos, 3);
+    if (tree) bLook = buf(look, gl.DYNAMIC_DRAW, loc.look, 2);
+    else if (loc.look >= 0) { gl.disableVertexAttribArray(loc.look); gl.vertexAttrib2f(loc.look, 1, 1); }   // X: Faktor fest 1
   }
   if (mode === 'gl') uploadGL();
 
@@ -174,6 +206,7 @@
     var r = hero.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
     dpr = Math.min(window.devicePixelRatio || 1, mode === 'gl' ? 2 : 1.5);
+    if (scene && scene.dprMax) dpr = Math.min(dpr, scene.dprMax);   // Lichtbaum gedrosselt: geringere Auflösung
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     small = W <= 760;
     if (small) { size = Math.min(W * 0.92, H * 0.46); cx = W * 0.56; cy = 84 + size * 0.52; }
@@ -190,7 +223,9 @@
         }
       }
     }
+    var initial = !placed;
     placed = true;
+    if (scene) scene.layout(W, H, dpr, initial);
     if (mode === 'gl') {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(loc.res, W, H); gl.uniform2f(loc.center, cx, cy); gl.uniform1f(loc.dpr, dpr);
@@ -205,15 +240,48 @@
   }
   hero.addEventListener('pointermove', onMove, { passive: true });
   hero.addEventListener('pointerdown', onMove, { passive: true });
-  hero.addEventListener('pointerleave', function () { ptr.on = false; });
+  // Zeiger weg (Hero oder Fenster verlassen, Fenster ohne Fokus): Punkte federn zurück
+  function ptrOff() { ptr.on = false; }
+  hero.addEventListener('pointerleave', ptrOff);
+  hero.addEventListener('pointercancel', ptrOff);
+  window.addEventListener('blur', ptrOff);
+  document.documentElement.addEventListener('mouseleave', ptrOff);
+
+  // ---------- Lichtbaum (nur im Weihnachtszeitraum) ----------
+  var scene = tree ? tree.create({ mode: mode, phone: phone, calm: calm, N: N, nMark: N_MARK, hero: hero, canvas: canvas,
+    home: home, pos: pos, vel: vel, col: col, meta: meta, look: look, css: css, ptr: ptr }) : null;
+  if (scene) api.xmas = 'tree';
 
   // ---------- Zeichnen ----------
-  var running = false, started = false, visible = true, fade = 0, spread = 0, raf = 0, t0 = 0;
+  var running = false, started = false, visible = true, fade = 0, spread = 0, raf = 0, t0 = 0, retry = 0;
   function drawGL() {
-    gl.uniform1f(loc.spread, spread); gl.uniform1f(loc.fade, fade);
+    gl.uniform1f(loc.spread, scene ? 0 : spread); gl.uniform1f(loc.fade, fade);
     gl.bindBuffer(gl.ARRAY_BUFFER, bPos); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pos);
+    if (scene) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, bLook); gl.bufferSubData(gl.ARRAY_BUFFER, 0, look);
+      if (scene.colDirty) { gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferSubData(gl.ARRAY_BUFFER, 0, col); scene.colDirty = false; }
+    }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.drawArrays(gl.POINTS, 0, N);
+    gl.drawArrays(gl.POINTS, 0, scene ? scene.nDraw : N);
+  }
+  // Lichtbaum auf 2D: Faktoren aus look, ab halbem Weg weiche Lichtpunkte (scene.sprites), kein spread (macht die Erweiterung)
+  function draw2DTree() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    if (fade <= 0.004) return;
+    var n = scene.nDraw, mp = scene.mp, si = scene.si, spr = scene.sprites;
+    for (var i = 0; i < n; i++) {
+      var j = i * 3, m = i * 2, rnd = meta[m + 1], e = pos[j + 2];
+      var a = fade * (0.5 + 0.6 * rnd) * (1 + e) * look[m];
+      if (a < 0.01) continue;
+      var s = meta[m] * (1 + e * 1.6) * 0.95 * look[m + 1];
+      ctx.globalAlpha = a > 1 ? 1 : a;
+      if (mp[i] >= 0.5 || e > 0.45) { var r = s * 1.25; ctx.drawImage(spr[e > 0.45 ? 2 : si[i]], pos[j] - r, pos[j + 1] - r, r * 2, r * 2); }   // weicher Lichtpunkt
+      else { ctx.fillStyle = css[i]; ctx.fillRect(pos[j] - s / 2, pos[j + 1] - s / 2, s, s); }                                            // noch X: wie das X
+    }
+    ctx.globalAlpha = 1;
   }
   function draw2D() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -227,29 +295,44 @@
       var k = 1 + spread * (0.25 + rnd * 2.2);
       var s = meta[m] * (1 + e * 1.6) * 0.95;
       ctx.globalAlpha = Math.min(1, dim * (0.5 + 0.6 * rnd) * (1 + e));
-      ctx.fillStyle = e > 0.45 ? '#fff' : css[i];
+      ctx.fillStyle = e > 0.45 ? '#EDE8DD' : css[i];
       ctx.fillRect(cx + (pos[j] - cx) * k - s / 2, cy + (pos[j + 1] - cy) * k - s / 2, s, s);
     }
     ctx.globalAlpha = 1;
   }
-  function draw() { if (mode === 'gl') drawGL(); else draw2D(); }
+  function draw() {
+    if (mode === 'gl') drawGL(); else if (scene) draw2DTree(); else draw2D();
+    if (scene) scene.drawFx();
+  }
 
   function frame(now) {
     raf = 0;
     if (!running) return;
-    sim(now); draw();
+    if (scene && scene.relayout) { scene.relayout = false; layout(); }   // Drosselstufe mit anderer Auflösung
+    sim(now);
+    // Lichtbaum auch auf der niedrigsten Stufe zu langsam: sauberes Ruhebild (nie mitten in der Bewegung einfrieren),
+    // nach scene.retryMs (verdoppelt sich) oder beim Zurückkommen auf Tab/Hero neuer Versuch
+    if (scene && scene.halt) {
+      scene.rest(); draw(); stop();
+      clearTimeout(retry); retry = setTimeout(play, scene.retryMs); scene.retryMs = Math.min(scene.retryMs * 2, 480000);
+      return;
+    }
+    draw();
     raf = requestAnimationFrame(frame);
   }
   function sim(now) {
     var t = (now - t0) / 1000;
-    fade += (1 - fade) * 0.04;
+    fade = scene ? scene.fadeAt(t) : fade + (1 - fade) * 0.04;
+    if (scene) scene.frame(t, now);   // Baum-Ziele, Faktoren, Farben
     // Ohne Zeiger wandert ein stiller Störer durchs Logo, damit das Bild lebt.
     var px = ptr.x, py = ptr.y, R = small ? 90 : 150, force = 7;
-    if (!ptr.on || now - ptr.last > 2600) {
+    if (scene) { R = scene.ptrR; force = scene.ptrF; if (!ptr.on || now - ptr.last > 2600) { px = -9999; py = -9999; } }
+    else if (!ptr.on || now - ptr.last > 2600) {
       px = cx + Math.cos(t * 0.45) * size * 0.34; py = cy + Math.sin(t * 0.62) * size * 0.34; R *= 0.75; force = 3;
     }
     var R2 = R * R, k = t < 2.4 ? 0.010 + t * 0.006 : 0.024;   // Feder zieht beim Zusammenfinden langsam an
-    for (var i = 0; i < N; i++) {
+    var nSim = scene ? scene.nDraw : N;
+    for (var i = 0; i < nSim; i++) {
       var j = i * 3, h = i * 2;
       var hx = home[h] + Math.cos(t * 0.7 + phase[i]) * 1.6, hy = home[h + 1] + Math.sin(t * 0.9 + phase[i]) * 1.6;
       var x = pos[j], y = pos[j + 1], vx = vel[h], vy = vel[h + 1];
@@ -265,24 +348,34 @@
       pos[j + 2] += (e - pos[j + 2]) * 0.2;
     }
   }
-  function play() { if (started && visible && !document.hidden && !calm && !raf) { running = true; raf = requestAnimationFrame(frame); } }
+  function play() {
+    if (started && visible && !document.hidden && !calm && !raf) {
+      clearTimeout(retry);
+      if (scene) scene.wake();   // Messung neu beginnen, aus dem Standbild eine Stufe hoch
+      running = true; raf = requestAnimationFrame(frame);
+    }
+  }
   function stop() { running = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
 
   layout();
-  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); if (calm) { fade = 1; draw(); } }, 120); });
+  function still() { fade = 1; if (scene) scene.frame(99, performance.now()); draw(); }
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { layout(); if (calm) still(); }, 120); });
+  if (scene && document.fonts && document.fonts.ready) document.fonts.ready.then(function () { layout(); if (calm) still(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; visible ? play() : stop(); }).observe(hero);
-  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { ptr.on = false; stop(); } else play(); });
 
   // Geht der WebGL-Kontext verloren (Treiber, Energiesparen), läuft die Animation auf 2D weiter.
   if (mode === 'gl') canvas.addEventListener('webglcontextlost', function (e) {
     e.preventDefault(); stop();
-    if (init2D()) { mode = api.mode = '2d'; layout(); if (calm) { fade = 1; draw(); } else play(); }
+    if (init2D()) { mode = api.mode = '2d'; if (scene) scene.setCanvas(canvas); layout(); if (calm) still(); else play(); }
     else { api.ok = false; document.documentElement.classList.add('no-gl'); }
   });
 
   api.ok = true; api.mode = mode;
-  api.start = function () { if (started) return; started = true; t0 = performance.now(); if (calm) { fade = 1; draw(); } else play(); };
-  api.spread = function (p) { spread = p; };
+  api.start = function () { if (started) return; started = true; t0 = performance.now(); if (calm) still(); else play(); };
+  api.spread = function (p) { spread = p; if (scene) scene.spread(p); };
+  if (scene) api.xmas = 'tree';
+  if (wanted) api.start();
   // Nur zum Prüfen: rechnet n Schritte am Stück (z. B. wenn der Tab im Hintergrund gedrosselt ist).
   api.settle = function (n) { var now = performance.now(); for (var i = 0; i < (n || 200); i++) sim(now + i * 16); draw(); };
 })();

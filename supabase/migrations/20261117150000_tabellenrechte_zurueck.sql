@@ -398,8 +398,17 @@ grant delete on public.waitlist_cards to authenticated;
 -- ist leer und hat eine Lese-Policy "Bewerbungsverlauf lesen (Admins)". Geschrieben wird
 -- sie von den Triggern auf beta_applications, die als Eigentümer laufen.
 -- Also: lesen ja (die Policy begrenzt es auf Admins), schreiben nein.
-revoke all on public.beta_application_events from anon, authenticated;
-grant select on public.beta_application_events to authenticated;
+-- Nachtrag: Angelegt wird die Tabelle erst in 20261205140000_live_objekte_nachtragen.sql. Bei einem Neuaufbau
+-- aus dem Repo fehlt sie hier noch; dann nur ein Hinweis, die Rechte setzt 20261205140000. Wo sie existiert
+-- (live), laufen dieselben zwei Anweisungen wie bisher.
+do $$ begin
+  if to_regclass('public.beta_application_events') is null then
+    raise notice 'public.beta_application_events fehlt noch: Rechte übersprungen, sie setzt 20261205140000_live_objekte_nachtragen.sql.';
+    return;
+  end if;
+  revoke all on public.beta_application_events from anon, authenticated;
+  grant select on public.beta_application_events to authenticated;
+end $$;
 
 -- ---------- Xyntal ----------
 -- Kommt im Repo nicht vor. Auf der Datenbank eine leere Tabelle mit genau zwei Spalten
@@ -407,6 +416,14 @@ grant select on public.beta_application_events to authenticated;
 -- gibt. Sie hat nur die einschränkende Regel "2FA erzwingen" und keine erlaubende Policy,
 -- es kommt also ohnehin niemand an sie heran. Hier nur die Rechte wegnehmen; ob die
 -- Tabelle weg kann, entscheidet der Mensch, nicht diese Migration.
-revoke all on public."Xyntal" from anon, authenticated;
+-- Nachtrag: Die Tabelle wurde am 2.12.2026 auf Wunsch des Nutzers auf der Live-Datenbank gelöscht. Die Rechte
+-- werden deshalb nur noch weggenommen, wo sie (noch) existiert; sonst nur ein Hinweis statt eines Abbruchs.
+do $$ begin
+  if to_regclass('public."Xyntal"') is null then
+    raise notice 'public."Xyntal" fehlt: am 2.12.2026 gelöscht, Rechte übersprungen.';
+    return;
+  end if;
+  revoke all on public."Xyntal" from anon, authenticated;
+end $$;
 
 commit;

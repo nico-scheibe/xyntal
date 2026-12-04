@@ -18,3 +18,4 @@ supabase/.temp/
 auto-app-backend.cjs
 .mail-preview/
 supabase/AUSFUEHREN_2026-11-13.sql
+.shots/

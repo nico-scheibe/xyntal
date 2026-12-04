@@ -1,45 +1,149 @@
-/* Xyntal-Karte: Hover-Effekt, wählbar im Karten-Builder (design.fx = "soft" | "strong").
-   Gesteuert von card-fx.js: Neigung zur Maus, Lichtschein, bei „Stark“ zusätzlich Glanz.
-   Nutzt die einzelnen Eigenschaften rotate/scale, damit transform (leichte Schräglage der Karte) bleibt. */
-:has(> .my-card[data-fx="soft"]), :has(> .my-card[data-fx="strong"]) { perspective: 1100px; }
+/* Xyntal-Karte: Effekte (design.effect + design.fx + design.still), gesteuert von card-fx.js.
+   card-fx.js setzt an jeder .my-card data-cfx (none|tilt|network|aurora|holo|edge) und data-cfx-lv (soft|strong)
+   aus data-effect/data-fx (Altdaten ohne data-effect: fx soft/strong ⇒ Neigung) und legt die Effekt-Ebenen an:
+   .cfx-holo/.cfx-edge auf der Karte, .cfx-aurora/.cfx-net im Titelbild (.mc-cover).
+   Neigung nutzt die einzelnen Eigenschaften rotate/scale, damit transform (leichte Schräglage der Karte) bleibt.
+   Bewegung aus (data-still="true") oder prefers-reduced-motion: Standbild, nichts läuft, keine Neigung. */
+@property --cfx-a { syntax: "<angle>"; inherits: true; initial-value: 296deg; }
+@property --cfx-hp { syntax: "<percentage>"; inherits: true; initial-value: 35%; }
+@property --cfx-ao { syntax: "<number>"; inherits: true; initial-value: .35; }
 
-.my-card[data-fx="soft"], .my-card[data-fx="strong"] {
+:has(> .my-card[data-cfx="tilt"]), :has(> .my-card[data-cfx="holo"]) { perspective: 1100px; }
+
+/* ---------- Neigung (auch Teil von Holo) ---------- */
+.my-card:is([data-cfx="tilt"], [data-cfx="holo"]) {
   --fx-x: 50%; --fx-y: 30%; --fx-sx: 50%;
   rotate: var(--fx-rot, none);
   transition: rotate .7s cubic-bezier(.22, .8, .2, 1), scale .5s cubic-bezier(.22, .8, .2, 1), box-shadow .4s ease;
 }
-.my-card[data-fx].fx-on { transition-duration: .14s, .35s, .4s; }
+.my-card:is([data-cfx="tilt"], [data-cfx="holo"]).fx-on { transition-duration: .14s, .35s, .4s; }
 
-/* Lichtschein, der der Maus folgt – in der Farbe der Karte */
-.my-card[data-fx="soft"]::after, .my-card[data-fx="strong"]::after {
+/* Lichtschein, der der Maus folgt – in der Farbe der Karte (nur Neigung) */
+.my-card[data-cfx="tilt"]::after {
   content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none;
   opacity: 0; transition: opacity .4s ease; mix-blend-mode: screen;
   background: radial-gradient(240px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 32%, transparent), transparent 72%);
 }
-.my-card[data-fx="strong"]::after {
+.my-card[data-cfx="tilt"][data-cfx-lv="strong"]::after {
   background:
-    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(255, 255, 255, .13) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
+    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(237, 232, 221, .13) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
     radial-gradient(300px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 46%, transparent), transparent 72%);
 }
-.my-card[data-fx].fx-on::after { opacity: 1; }
-.my-card[data-fx="strong"].fx-on {
+.my-card[data-cfx="tilt"].fx-on::after { opacity: 1; }
+.my-card[data-cfx="tilt"][data-cfx-lv="strong"].fx-on {
   scale: 1.025;
   box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .9), 0 0 96px -16px var(--t1);
 }
-
 /* Helle Karte: Licht normal überlagern, sonst verschwindet es im Weiß */
-.my-card[data-surface="light"][data-fx]::after { mix-blend-mode: normal; }
-.my-card[data-surface="light"][data-fx="soft"]::after {
+.my-card[data-surface="light"][data-cfx="tilt"]::after {
+  mix-blend-mode: normal;
   background: radial-gradient(240px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 16%, transparent), transparent 72%);
 }
-.my-card[data-surface="light"][data-fx="strong"]::after {
+.my-card[data-surface="light"][data-cfx="tilt"][data-cfx-lv="strong"]::after {
   background:
-    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(255, 255, 255, .45) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
+    linear-gradient(115deg, transparent calc(var(--fx-sx) - 24%), rgba(237, 232, 221, .45) var(--fx-sx), transparent calc(var(--fx-sx) + 24%)),
     radial-gradient(300px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 22%, transparent), transparent 72%);
 }
 
-/* Weniger Bewegung: keine Neigung, kein Vergrößern – nur das Licht bleibt */
+/* ---------- Gemeinsam ---------- */
+.cfx-fx { position: absolute; pointer-events: none; }
+.cfx-fx, .cfx-fx * { box-sizing: border-box; }
+.my-card[data-cfx="aurora"] .mc-cover, .my-card[data-cfx="network"] .mc-cover { position: relative; isolation: isolate; }
+/* Nur laufen, solange die Karte sichtbar ist (card-fx.js setzt .cfx-run per IntersectionObserver) */
+.my-card:not(.cfx-run) :is(.cfx-fx, .cfx-fx *) { animation-play-state: paused !important; }
+
+/* ---------- Lichtkante: Abschnitt (18 % = 64,8°) läuft im Uhrzeigersinn über den Rand ----------
+   Der feste Verlaufsrand der Karte tritt auf ~35 % zurück, damit das laufende Licht klar zu sehen ist.
+   Kern in der Abschnittsmitte voll deckend (dunkel: Cremeweiß, hell: --t1), Ausläufer --t1/c2.
+   Kein Außenschein möglich (Karte schneidet ab): Innenschein nur am Abschnitt. */
+.my-card[data-cfx="edge"] {
+  background: linear-gradient(180deg, var(--mc-bg1), var(--mc-bg2)) padding-box,
+    linear-gradient(color-mix(in srgb, var(--mc-bg1) 65%, transparent), color-mix(in srgb, var(--mc-bg1) 65%, transparent)) border-box,
+    var(--tg) border-box;
+}
+.cfx-edge {
+  inset: 0; z-index: 4; border-radius: var(--cfx-r, 28.5px); mix-blend-mode: screen;
+  --cfx-k: #EDE8DD; --cfx-s1: var(--t1); --cfx-s2: var(--cfx-c2, var(--t1));
+  --cfx-seg: conic-gradient(from var(--cfx-a), transparent 0deg, var(--cfx-s1) 13deg, var(--cfx-k) 29deg, var(--cfx-k) 36deg, var(--cfx-s2) 52deg, transparent 64.8deg);
+  animation: cfx-spin 9s linear infinite;
+}
+.my-card[data-cfx-lv="strong"] .cfx-edge {
+  --cfx-seg: conic-gradient(from var(--cfx-a), transparent 0deg, var(--cfx-s1) 13deg, var(--cfx-k) 29deg, var(--cfx-k) 36deg, var(--cfx-s2) 52deg, transparent 64.8deg,
+    transparent 180deg, var(--cfx-s1) 193deg, var(--cfx-k) 209deg, var(--cfx-k) 216deg, var(--cfx-s2) 232deg, transparent 244.8deg);
+  animation-duration: 5.5s;
+}
+.cfx-edge i, .cfx-edge b { position: absolute; inset: 0; border-radius: inherit; display: block; }
+.cfx-edge i {
+  padding: 2px; background: var(--cfx-seg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.my-card[data-cfx-lv="strong"] .cfx-edge > i { padding: 2.5px; }
+/* Innenschein: Ring weichgezeichnet; die äußere Hälfte schneidet die Karte ab, sichtbar bleiben ~10/16 px nach innen */
+.cfx-edge b { filter: blur(4px); opacity: .45; }
+.cfx-edge b i { padding: 6px; }
+.my-card[data-cfx-lv="strong"] .cfx-edge b { filter: blur(6px); opacity: .65; }
+.my-card[data-cfx-lv="strong"] .cfx-edge b i { padding: 10px; }
+.my-card[data-surface="light"] .cfx-edge { mix-blend-mode: normal; --cfx-k: var(--t1); --cfx-s1: var(--cfx-c2, var(--t1)); }
+@keyframes cfx-spin { from { --cfx-a: 0deg; } to { --cfx-a: 360deg; } }
+
+/* ---------- Holo-Schimmer: schräges Glanzband (115°, ~40 % breit) über der ganzen Karte ---------- */
+.cfx-holo {
+  inset: 0; z-index: 3; border-radius: inherit; mix-blend-mode: screen;
+  animation: cfx-wander 14s ease-in-out infinite alternate;
+}
+.cfx-holo::before, .cfx-holo::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.cfx-holo::before {
+  opacity: .10;
+  background: linear-gradient(115deg, transparent calc(var(--cfx-hp) - 20%), var(--t1) calc(var(--cfx-hp) - 12%), #EDE8DD calc(var(--cfx-hp) - 2%),
+    var(--cfx-c2, var(--t1)) calc(var(--cfx-hp) + 8%), var(--t1) calc(var(--cfx-hp) + 14%), transparent calc(var(--cfx-hp) + 20%));
+}
+.my-card[data-cfx-lv="strong"] .cfx-holo::before { opacity: .22; }
+.my-card[data-cfx-lv="strong"] .cfx-holo::after { opacity: .04; background: repeating-linear-gradient(115deg, #EDE8DD 0 1px, transparent 1px 3px); }
+.my-card[data-surface="light"] .cfx-holo { mix-blend-mode: normal; opacity: .6; }
+/* Maus/Stift: Band folgt dem Zeiger; Handy mit Lagesensor (ohne Erlaubnis-Abfrage): Band folgt der Neigung */
+.my-card.cfx-ori .cfx-holo { animation: none; --cfx-hp: var(--cfx-ori, 35%); }
+.my-card.fx-on .cfx-holo { animation: none; --cfx-hp: var(--fx-sx); transition: --cfx-hp .15s ease-out; }
+@keyframes cfx-wander { from { --cfx-hp: 0%; } to { --cfx-hp: 100%; } }
+
+/* ---------- Nordlicht: drei weiche Bänder im Titelbild, 24 px Auslauf in den Kartenkörper ---------- */
+.cfx-aurora {
+  left: 0; right: 0; top: 0; bottom: -24px; z-index: -1; overflow: hidden;
+  --cfx-am: 1; opacity: calc(var(--cfx-ao) * var(--cfx-am)); mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .35) 22%, #000 62%, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, .35) 22%, #000 62%, #000 calc(100% - 24px), transparent);
+  --cfx-ad: 18s;
+}
+.my-card[data-cfx-lv="strong"] .cfx-aurora { --cfx-ao: .55; --cfx-ad: 12s; animation: cfx-breathe 6s ease-in-out infinite alternate; }
+.my-card[data-banner="image"] .cfx-aurora { --cfx-am: .7; }
+.my-card[data-surface="light"] .cfx-aurora { mix-blend-mode: normal; --cfx-am: .6; }
+.my-card[data-surface="light"][data-banner="image"] .cfx-aurora { --cfx-am: .42; }
+.cfx-aurora i {
+  position: absolute; display: block; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), color-mix(in srgb, var(--c) 45%, transparent) 55%, transparent);
+  animation: cfx-sway var(--cfx-ad) ease-in-out infinite alternate;
+}
+.cfx-aurora i:nth-child(1) { --c: var(--t1); left: -25%; top: 38%; width: 95%; height: 80%; rotate: -8deg; animation-delay: calc(var(--cfx-ad) * -.3); }
+.cfx-aurora i:nth-child(2) { --c: var(--cfx-c2, var(--t1)); left: 30%; top: 26%; width: 100%; height: 78%; rotate: 7deg; animation-delay: calc(var(--cfx-ad) * -.75); animation-direction: alternate-reverse; }
+.cfx-aurora i:nth-child(3) { --c: var(--t1); left: 0; top: 56%; width: 120%; height: 64%; rotate: -3deg; animation-delay: calc(var(--cfx-ad) * -.5); }
+@keyframes cfx-sway { from { translate: -7% 6px; scale: 1 .9; } to { translate: 7% -6px; scale: 1 1.1; } }
+@keyframes cfx-breathe { from { --cfx-ao: .45; } to { --cfx-ao: .55; } }
+
+/* ---------- Netzwerk: Canvas im Titelbild (card-fx.js zeichnet) ---------- */
+.cfx-net { inset: 0; z-index: -1; width: 100%; height: 100%; display: block; mix-blend-mode: screen; }
+.my-card[data-surface="light"] .cfx-net { mix-blend-mode: normal; opacity: .6; }
+
+/* ---------- Standbild: Bewegung aus (Besitzer) oder weniger Bewegung (Betrachter) ---------- */
+.my-card[data-still="true"] { rotate: none !important; scale: none !important; }
+.my-card[data-still="true"] :is(.cfx-fx, .cfx-fx *) { animation: none !important; transition: none !important; }
+.my-card[data-still="true"] .cfx-holo { --cfx-hp: 35% !important; }
+/* Bewegung aus: der Lichtschein folgt der Maus nicht (card-fx.js setzt fx-on nicht); falls doch, bleibt er stehen */
+.my-card[data-still="true"][data-cfx="tilt"]::after { opacity: 0 !important; }
+/* Ohne @property (sehr alte Browser) ließe sich der Winkel nicht flüssig animieren: dann Standbild */
+.cfx-noprop :is(.cfx-edge, .cfx-holo, .cfx-aurora) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .my-card[data-fx] { rotate: none !important; scale: none !important; transition: none !important; }
-  .my-card[data-fx="strong"]::after { background: radial-gradient(300px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 40%, transparent), transparent 72%); }
+  .my-card[data-cfx] { rotate: none !important; scale: none !important; transition: none !important; }
+  .my-card[data-cfx] :is(.cfx-fx, .cfx-fx *) { animation: none !important; transition: none !important; }
+  .my-card[data-cfx] .cfx-holo { --cfx-hp: 35% !important; }
+  .my-card[data-cfx="tilt"][data-cfx-lv="strong"]::after { background: radial-gradient(300px circle at var(--fx-x) var(--fx-y), color-mix(in srgb, var(--t1) 40%, transparent), transparent 72%); }
 }

@@ -129,6 +129,33 @@
       if (i >= 0 && i !== active) setActive(i);
     });
 
+    // Von selbst weiter: alle paar Sekunden das nächste Bild, nach dem letzten wieder das erste.
+    // Pause, solange die Galerie nicht zu sehen ist, die Maus darüber steht oder sie den Fokus hat,
+    // und eine Weile nach jeder Bedienung. Bei reduzierter Bewegung gar nicht.
+    if (!calm) {
+      var seen = false, hover = false, focus = false, touched = 0, EVERY = 1300, AFTER_USE = 6000;
+      function advance() {
+        if (is3d) { setActive(active >= n - 1 ? 0 : active + 1); return; }
+        if (list.scrollLeft > list.scrollWidth - list.clientWidth - 4) list.scrollTo({ left: 0, behavior: 'smooth' });
+        else go(1);
+      }
+      function used() { touched = Date.now(); }
+      ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(function (t) { list.addEventListener(t, used, { passive: true }); });
+      prev.addEventListener('click', used);
+      next.addEventListener('click', used);
+      gal.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
+      gal.addEventListener('pointerleave', function () { hover = false; used(); });
+      gal.addEventListener('focusin', function () { focus = true; });
+      gal.addEventListener('focusout', function () { focus = false; });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }, { threshold: 0.4 }).observe(list);
+      } else seen = true;
+      setInterval(function () {
+        if (!seen || hover || focus || drag || document.hidden || Date.now() - touched < AFTER_USE) return;
+        advance();
+      }, EVERY);
+    }
+
     // Die Bühne neigt sich leicht zum Mauszeiger.
     if (!calm) {
       gal.addEventListener('pointermove', function (e) {
@@ -297,25 +324,7 @@
     targets.forEach(function (t) { io.observe(t); });
   })();
 
-  // ---------- 6 Vergleich (Handy): der Punkt zeigt die Karte, die gerade ganz sichtbar ist ----------
-  (function () {
-    var sc = $('[data-cmp]'), dots = $$('[data-cmp-dots] i');
-    if (!sc || !dots.length) return;
-    var list = $('.cmp__list', sc), cards = list ? $$('.cmp__card', list) : [];
-    if (!cards.length) return;
-    var cur = -1;
-    function update() {
-      var best = 0, bd = Infinity;
-      cards.forEach(function (c, i) { var d = Math.abs(c.offsetLeft - sc.scrollLeft); if (d < bd) { bd = d; best = i; } });
-      if (best === cur) return;
-      cur = best;
-      dots.forEach(function (d, i) { d.classList.toggle('is-on', i === best); });
-    }
-    sc.addEventListener('scroll', update, { passive: true });
-    update();
-  })();
-
-  // ---------- 7 Fragen: Akkordeon ----------
+  // ---------- 6 Fragen: Akkordeon ----------
   // Jede Frage ist ein Button mit aria-expanded. Die Antwort bleibt im HTML; zu ist sie erst, wenn JS läuft.
   // Auf und zu macht die Klasse is-open (css/neu.css): die Höhe gleitet, zu heißt visibility: hidden.
   $$('.qa__btn').forEach(function (b) {
@@ -329,7 +338,7 @@
     });
   });
 
-  // ---------- 8 Warteliste: der Textlink klappt das Formular auf und wieder zu ----------
+  // ---------- 7 Warteliste: der Textlink klappt das Formular auf und wieder zu ----------
   (function () {
     var btn = $('[data-wl-toggle]'), box = document.getElementById('warteliste');
     if (!btn || !box) return;
@@ -351,7 +360,7 @@
     });
   })();
 
-  // ---------- 9 Kopfzeile: bekommt Grund nach dem ersten Stück, verschwindet beim Runterscrollen ----------
+  // ---------- 8 Kopfzeile: bekommt Grund nach dem ersten Stück, verschwindet beim Runterscrollen ----------
   (function () {
     var top = $('[data-top]'); if (!top) return;
     var acc = 0;
@@ -359,12 +368,30 @@
       top.classList.toggle('is-solid', scrollY > 40);
       acc = velocity > 0 ? Math.max(0, acc) + velocity : Math.min(0, acc) + velocity;
       if (scrollY < 300 || acc < -40) top.classList.remove('is-away');
-      else if (acc > 60) top.classList.add('is-away');
+      else if (acc > 60 && !top.classList.contains('is-menu')) top.classList.add('is-away');
     });
     top.addEventListener('focusin', function () { top.classList.remove('is-away'); acc = 0; });
+
+    // Handy: Menü-Knopf klappt die Hauptnavigation auf (Aussehen in css/neu.css)
+    var btn = $('[data-top-menu]', top), nav = $('#top-nav', top);
+    if (!btn || !nav) return;
+    function setOpen(open) {
+      top.classList.toggle('is-menu', open);
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) { top.classList.remove('is-away'); acc = 0; }
+    }
+    btn.addEventListener('click', function () { setOpen(!top.classList.contains('is-menu')); });
+    nav.addEventListener('click', function (e) { if (e.target.closest('a')) setOpen(false); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && top.classList.contains('is-menu')) { setOpen(false); btn.focus(); }
+    });
+    document.addEventListener('click', function (e) {
+      if (top.classList.contains('is-menu') && !top.contains(e.target)) setOpen(false);
+    });
+    matchMedia('(min-width: 761px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   })();
 
-  // ---------- 10 Schleife: eine für alles ----------
+  // ---------- 9 Schleife: eine für alles ----------
   var rz;
   window.addEventListener('resize', function () {
     clearTimeout(rz);

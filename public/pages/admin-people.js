@@ -4,7 +4,7 @@
 //   • Website-Konten (Supabase, admin.js → lastData.members)
 //   • Beta-Bewerbungen (Supabase, admin.js → lastData.beta)
 // Ein Klick auf eine Zeile öffnet rechts die Person mit großen, klar benannten Knöpfen
-// (Freischalten, Beta freischalten, Verifizieren, Sperren …). Jede Aktion wirkt auf alle
+// (Beta freischalten, Verifizieren, Ablehnen, Sperren …). Jede Aktion wirkt auf alle
 // Konten der Person, für die man Rechte hat; die Rechte prüfen Server und Supabase.
 (() => {
   const SITE = window.XyntalAdminSite;
@@ -92,12 +92,21 @@
     const a = r.app, m = r.site, b = r.beta;
     const appMuted = !!a && a.mutedUntil !== null && a.mutedUntil !== undefined;
     const dates = [a && a.createdAt, m && m.created_at, b && b.created_at].filter((d) => time(d));
+    const unconfirmed = !!m && m.confirmed === false;
     return {
       name: (a && a.displayName) || (m && m.name) || (b && b.name) || "(noch kein Name)",
       email: (a && a.email) || (m && (m.email || m.phone)) || (b && b.email) || "",
       handle: (a && a.handle) || "",
       created: dates.sort((x, y) => time(x) - time(y))[0] || null,
-      pending: !!m && m.status === "pending",
+      // Adresse nie bestätigt (admin_members().confirmed). Ältere Datenbank ohne die Spalte: gilt als bestätigt.
+      unconfirmed,
+      // Nur ein unbestätigtes Website-Konto, sonst nichts: meist Tests oder Skripte. Zählt nirgends mit und steht
+      //   nur unter „Unbestätigt“; die Datenbank löscht es nach 24 Stunden (purge_unconfirmed_accounts).
+      ghost: unconfirmed && !a && !b,
+      // Bestätigt, Profil noch 'pending': Geburtsdatum fehlt oder unter 16 (eine Freischaltung gibt es nicht mehr;
+      //   supabase/migrations/20261208120000_ohne_freischaltung.sql). Nur Anzeige, keine Aufgabe. Wem nichts fehlt, den
+      //   setzt admin.js schon beim Laden auf approved (admin_profile_review_problems).
+      inactive: !!m && m.status === "pending" && !unconfirmed && !(m.banned === true),
       rejected: !!m && m.status === "rejected",
       betaOn: !!(m && m.is_beta_tester) || (!!b && b.status === "angenommen"),
       betaWaiting: !!b && (b.status === "neu" || b.status === "in_pruefung"),
@@ -111,14 +120,17 @@
   }
 
   const FILTERS = [
-    ["all", "Alle", () => true],
-    ["todo", "Warten auf dich", (r) => r.v.pending || r.v.betaWaiting],
+    ["all", "Alle", (r) => !r.v.ghost],
+    ["todo", "Warten auf dich", (r) => r.v.betaWaiting],
     ["beta", "Beta-Tester", (r) => r.v.betaOn],
     ["applied", "Beta-Bewerbungen", (r) => !!r.beta],
     ["banned", "Gesperrt", (r) => r.v.banned],
     ["team", "Team", (r) => !!r.v.team],
     ["alt", "Mögliche Zweitkonten", (r) => !!r.v.alt],
+    ["unconfirmed", "Unbestätigt", (r) => r.v.unconfirmed],
   ];
+  // Alle außer reinen unbestätigten Konten: Grundlage für jede Zahl auf „Start“
+  const realRows = () => P.rows.filter((r) => !r.v.ghost);
   const filterFn = (key) => (FILTERS.find((f) => f[0] === key) || FILTERS[0])[2];
   function matches(r, q) {
     if (!q) return true;
@@ -131,7 +143,7 @@
     const list = P.rows.filter((r) => f(r) && matches(r, q));
     if (P.sort === "name") list.sort((x, y) => x.v.name.localeCompare(y.v.name, "de"));
     else if (P.sort === "old") list.sort((x, y) => time(x.v.created) - time(y.v.created));
-    else list.sort((x, y) => (y.v.pending || y.v.betaWaiting) - (x.v.pending || x.v.betaWaiting) || time(y.v.created) - time(x.v.created));
+    else list.sort((x, y) => y.v.betaWaiting - x.v.betaWaiting || time(y.v.created) - time(x.v.created));
     return list;
   }
   const rowByKey = (key) => P.rows.find((r) => r.key === key);
@@ -176,7 +188,6 @@
     const refs = d.invites && Array.isArray(d.invites.referrals) ? d.invites.referrals : [];
     const unmailed = P.siteAdmin && Array.isArray(d.beta) ? autoUnmailed(d.beta).length : 0;
     return [
-      [P.rows.filter((r) => r.v.pending).length, "Personen warten auf Freischaltung", "Neue Website-Konten prüfen und freischalten.", { filter: "todo" }],
       [P.rows.filter((r) => r.v.betaWaiting).length, "Beta-Bewerbungen warten", "Lesen und mit einem Klick freischalten oder ablehnen.", { filter: "todo" }],
       [unmailed, "Status-Mails noch nicht verschickt", "Automatisch angenommene Beta-Tester wissen noch nichts davon.", { mail: true }],
       [can("tickets.handle") ? s.openTickets || 0 : 0, "Support-Tickets offen", "Fragen von Nutzern beantworten.", { tab: "support" }],
@@ -188,7 +199,7 @@
     const set = (id, n) => { const el = document.getElementById(id); if (el) { el.textContent = n ? String(n) : ""; el.hidden = !n; } };
     const t = todos();
     set("c-start", t.reduce((n, x) => n + x[0], 0));
-    set("c-people", P.rows.filter((r) => r.v.pending || r.v.betaWaiting).length);
+    set("c-people", P.rows.filter((r) => r.v.betaWaiting).length);
     const s = P.stats || {};
   }
 
@@ -197,8 +208,8 @@
     const since = P.lastVisit || Date.now() - 7 * 86400000;
     const week = Date.now() - 7 * 86400000;
     const isNew = (r, t) => time(r.v.created) > t;
-    const real = (t) => P.rows.filter((r) => isNew(r, t) && !r.v.alt);
-    const alts = P.rows.filter((r) => isNew(r, week) && r.v.alt);
+    const real = (t) => realRows().filter((r) => isNew(r, t) && !r.v.alt);
+    const alts = realRows().filter((r) => isNew(r, week) && r.v.alt);
     const sinceVisit = real(since), inWeek = real(week);
     const list = [...inWeek].sort((x, y) => time(y.v.created) - time(x.v.created)).slice(0, 12);
     const label = P.lastVisit ? `seit deinem letzten Besuch (${when(new Date(P.lastVisit).toISOString())})` : "in den letzten 7 Tagen";
@@ -215,7 +226,7 @@
   function renderStart() {
     const t = todos(), s = P.stats || {};
     const week = Date.now() - 7 * 86400000;
-    const recent = [...P.rows].sort((x, y) => time(y.v.created) - time(x.v.created)).slice(0, 8);
+    const recent = realRows().sort((x, y) => time(y.v.created) - time(x.v.created)).slice(0, 8);
     const confirmed = document.getElementById("overview-confirmed");
     startPanel.innerHTML = `
       <div class="xp-hello"><h1>Hallo! Das steht gerade an.</h1>
@@ -228,9 +239,9 @@
       ${newcomers()}
       <h2 class="xp-h2">Auf einen Blick</h2>
       <div class="xp-numbers">
-        ${num("Nutzer insgesamt", P.rows.length, "App und Website zusammen", "people", "all")}
+        ${num("Nutzer insgesamt", realRows().length, "App und Website zusammen", "people", "all")}
         ${num("Beta-Tester", P.rows.filter((r) => r.v.betaOn).length, "dürfen die Beta nutzen", "people", "beta")}
-        ${num("Neu in 7 Tagen", P.rows.filter((r) => time(r.v.created) > week && !r.v.alt).length, "ohne mögliche Zweitkonten", "people", "all")}
+        ${num("Neu in 7 Tagen", realRows().filter((r) => time(r.v.created) > week && !r.v.alt).length, "ohne mögliche Zweitkonten", "people", "all")}
         ${num("Gesperrt", P.rows.filter((r) => r.v.banned).length, "können sich nicht anmelden", "people", "banned")}
         ${P.siteAdmin ? `<article class="xp-num"><b id="overview-confirmed">${confirmed ? esc(confirmed.textContent) : "–"}</b><span>Bestätigte Warteliste</span><small>aus Brevo</small></article>` : ""}
         ${P.staff ? `<article class="xp-num"><b>${Number(s.activeSessions || 0).toLocaleString("de-DE")}</b><span>Gerade angemeldet</span><small>aktive Sitzungen in der App</small></article>` : ""}
@@ -252,7 +263,8 @@
   }
   function statusPills(r) {
     const v = r.v, out = [];
-    if (v.pending) out.push(pill("Wartet auf Freischaltung", "warn"));
+    if (v.unconfirmed) out.push(pill("E-Mail nicht bestätigt"));
+    if (v.inactive) out.push(pill("Geburtsdatum fehlt oder unter 16"));
     if (v.rejected) out.push(pill("Abgelehnt", "danger"));
     if (v.banned) out.push(pill(v.bannedUntil ? `Gesperrt bis ${day(v.bannedUntil)}` : "Gesperrt", "danger"));
     if (v.muted) out.push(pill(v.mutedUntil ? `Stumm bis ${day(v.mutedUntil)}` : "Stumm", "warn"));
@@ -271,7 +283,6 @@
     return [r.app ? pill("App") : "", r.site ? pill("Website") : ""].filter(Boolean).join(" ") || `<span class="xp-none">kein Konto</span>`;
   }
   function quickAction(r) {
-    if (r.v.pending && P.siteAdmin) return ["approve", "Freischalten"];
     if (r.v.betaWaiting && P.siteAdmin) return ["beta-on", "Beta freischalten"];
     return ["open", "Öffnen"];
   }
@@ -279,7 +290,7 @@
   function renderList() {
     if (!peoplePanel.querySelector("[data-xp-list]")) {
       peoplePanel.innerHTML = `
-        <div class="xp-head"><div><h1>Nutzer</h1><p class="hint">Alle Menschen an einem Ort – App-Konten, Website-Konten und Beta-Bewerbungen. Klick auf eine Person, um sie freizuschalten, für die Beta freizugeben, zu verifizieren oder zu sperren.</p></div>
+        <div class="xp-head"><div><h1>Nutzer</h1><p class="hint">Alle Menschen an einem Ort – App-Konten, Website-Konten und Beta-Bewerbungen. Klick auf eine Person, um sie für die Beta freizugeben, zu verifizieren, abzulehnen oder zu sperren.</p></div>
           <div class="row-actions"><button type="button" data-xp-refresh>Aktualisieren</button><button type="button" data-xp-csv>Liste als CSV</button></div></div>
         <div class="xp-toolbar">
           <label class="xp-search"><span class="sr-only">Suchen</span><input type="search" data-xp-search placeholder="Suchen: Name, E-Mail oder @handle" autocomplete="off"></label>
@@ -303,7 +314,10 @@
     if (!P.appOk && P.siteAdmin) notes.push("App-Konten fehlen in der Liste, weil dein Konto auf dem App-Server keine Staff-Rolle mit Nutzerrechten hat.");
     if (!P.siteAdmin && P.staff) notes.push("Website-Konten und Beta-Bewerbungen fehlen, weil dein Website-Konto keine Admin-Rechte hat.");
     if (P.appLimited && !P.q) notes.push("Es werden die neuesten 300 App-Konten gezeigt. Die Suche findet auch ältere.");
-    $("[data-xp-notes]", peoplePanel).innerHTML = notes.map((t) => `<p class="notice">${esc(t)}</p>`).join("");
+    const purge = P.filter === "unconfirmed" && P.siteAdmin
+      ? `<p class="notice">Diese Konten haben ihre E-Mail-Adresse nie bestätigt und können sich nicht anmelden – meist Tests oder Skripte. Sie zählen nirgends mit. Nach 24 Stunden löscht die Datenbank sie jede Nacht von selbst. <button type="button" data-xp-purge>Ältere als 24 Stunden jetzt löschen</button></p>`
+      : "";
+    $("[data-xp-notes]", peoplePanel).innerHTML = notes.map((t) => `<p class="notice">${esc(t)}</p>`).join("") + purge;
 
     const list = visibleRows(), shown = list.slice(0, P.shown);
     const box = $("[data-xp-list]", peoplePanel);
@@ -325,10 +339,8 @@
     const bar = $("[data-xp-bulk]", peoplePanel); if (!bar) return;
     const picked = P.rows.filter((r) => P.sel.has(r.key));
     bar.hidden = !picked.length;
-    const canApprove = P.siteAdmin && picked.some((r) => r.v.pending);
     const canBeta = P.siteAdmin && picked.some((r) => !r.v.betaOn && (r.beta || r.site));
     bar.innerHTML = picked.length ? `<span><b>${picked.length}</b> ausgewählt</span>
-      ${canApprove ? `<button type="button" class="xp-primary" data-xp-bulk="approve">Freischalten</button>` : ""}
       ${canBeta ? `<button type="button" class="xp-primary" data-xp-bulk="beta-on">Beta freischalten</button>` : ""}
       <button type="button" data-xp-bulk="mail">E-Mail an Auswahl</button>
       <button type="button" data-xp-bulk="csv">Auswahl als CSV</button>
@@ -356,8 +368,9 @@
     const v = r.v, a = r.app, m = r.site, b = r.beta, out = [];
     const me = PLAT && PLAT.me && a && PLAT.me() && PLAT.me().id === a.id;
     const add = (act, label, hint, tone = "") => out.push(`<button type="button" class="xp-action ${tone}" data-xp-act="${act}"><b>${esc(label)}</b><small>${esc(hint)}</small></button>`);
-    if (P.siteAdmin && m && v.pending) { add("approve", "Freischalten", "Darf die Website ab sofort voll nutzen.", "is-primary"); add("reject", "Ablehnen", "Konto bleibt, wird aber nicht freigeschaltet."); }
-    if (P.siteAdmin && m && v.rejected) add("approve", "Doch freischalten", "Die Ablehnung zurücknehmen.");
+    // Konten sind ohne Freischaltung aktiv. Ablehnen sperrt ein Konto dauerhaft aus der Community, bis ein Admin es zurücknimmt.
+    if (P.siteAdmin && m && !v.rejected && !v.protected) add("reject", "Ablehnen", "Konto bleibt, kann die Community aber nicht mehr nutzen.");
+    if (P.siteAdmin && m && v.rejected) add("approve", "Ablehnung zurücknehmen", "Das Konto kann Xyntal wieder voll nutzen.");
     if (P.siteAdmin && (b || m)) {
       if (!v.betaOn) add("beta-on", "Beta freischalten", b ? "Nimmt die Bewerbung an, schickt eine Mail und schaltet die Downloads frei." : "Gibt Zugang zur Beta und den Desktop-Downloads.", v.betaWaiting ? "is-primary" : "");
       else add("beta-off", "Beta entziehen", "Kein Zugang mehr zur Beta, ohne Mail.");
@@ -587,9 +600,10 @@
         } catch (err) { if (/duplicate|unique/i.test(err.message)) throw Error(`xyntal.com/${value} ist schon vergeben.`); throw err; }
         return value ? `Wunsch-Link xyntal.com/${value} gespeichert.` : "Wunsch-Link freigegeben.";
       }
-      case "approve": await rpc("admin_set_status", { p_id: m.id, p_status: "approved" }); return `${v.name} ist freigeschaltet.`;
+      // Zurück auf pending: Die Automatik setzt das Profil gleich wieder auf approved, wenn nichts fehlt.
+      case "approve": await rpc("admin_set_status", { p_id: m.id, p_status: "pending" }); return `${v.name}: Ablehnung zurückgenommen.`;
       case "reject": {
-        if (!(await ask({ title: `${v.name} ablehnen?`, text: "Das Konto bleibt bestehen, wird aber nicht freigeschaltet. Du kannst das später ändern.", confirm: "Ablehnen", danger: true }))) return null;
+        if (!(await ask({ title: `${v.name} ablehnen?`, text: "Das Konto bleibt bestehen, kann die Community aber nicht mehr nutzen. Du kannst das später zurücknehmen.", confirm: "Ablehnen", danger: true }))) return null;
         await rpc("admin_set_status", { p_id: m.id, p_status: "rejected" }); return `${v.name} ist abgelehnt.`;
       }
       case "beta-on":
@@ -828,17 +842,16 @@
       return listMsg(`Mail an ${plural(mails.length, "Person", "Personen")} vorbereitet (in BCC, niemand sieht die anderen Adressen).`);
     }
     if (kind === "csv") return csv(picked, "xyntal-nutzer-auswahl.csv");
-    const todo = kind === "approve" ? picked.filter((r) => r.v.pending) : picked.filter((r) => !r.v.betaOn && (r.beta || r.site));
+    if (kind !== "beta-on") return;
+    const todo = picked.filter((r) => !r.v.betaOn && (r.beta || r.site));
     if (!todo.length) return;
-    const label = kind === "approve" ? "freischalten" : "für die Beta freischalten";
-    if (!(await ask({ title: `${plural(todo.length, "Person", "Personen")} ${label}?`, text: kind === "beta-on" ? "Wer sich beworben hat, bekommt dazu eine Status-Mail." : "Alle Ausgewählten dürfen die Website danach voll nutzen.", confirm: "Ja, los" }))) return;
+    if (!(await ask({ title: `${plural(todo.length, "Person", "Personen")} für die Beta freischalten?`, text: "Wer sich beworben hat, bekommt dazu eine Status-Mail.", confirm: "Ja, los" }))) return;
     button.disabled = true;
     let ok = 0; const failed = [];
     for (const r of todo) {
       listMsg(`Wird erledigt … ${ok + failed.length + 1} von ${todo.length}`);
       try {
-        if (kind === "approve") await rpc("admin_set_status", { p_id: r.site.id, p_status: "approved" });
-        else if (r.beta) await setBetaStatus(r.beta.id, "angenommen");
+        if (r.beta) await setBetaStatus(r.beta.id, "angenommen");
         else await rpc("admin_set_beta_tester", { p_id: r.site.id, p_is_beta_tester: true });
         ok++;
       } catch (err) { failed.push(`${r.v.name}: ${failText(err)}`); }
@@ -849,7 +862,7 @@
   }
   function csv(rows, file) {
     downloadCsv(file, ["Name", "E-Mail", "Handle", "Status", "Beta", "App-Konto", "Website-Konto", "Dabei seit"],
-      rows.map((r) => [r.v.name, r.v.email, r.v.handle ? `@${r.v.handle}` : "", [r.v.pending && "wartet", r.v.rejected && "abgelehnt", r.v.banned && "gesperrt", r.v.muted && "stumm", r.v.verified && "verifiziert", r.v.team].filter(Boolean).join(", ") || "aktiv",
+      rows.map((r) => [r.v.name, r.v.email, r.v.handle ? `@${r.v.handle}` : "", [r.v.unconfirmed && "unbestätigt", r.v.inactive && "Geburtsdatum fehlt oder unter 16", r.v.rejected && "abgelehnt", r.v.banned && "gesperrt", r.v.muted && "stumm", r.v.verified && "verifiziert", r.v.team].filter(Boolean).join(", ") || "aktiv",
         r.v.betaOn ? "freigeschaltet" : r.beta ? `Bewerbung: ${BETA_STATUS[r.beta.status] || r.beta.status}` : "", r.app ? "ja" : "nein", r.site ? "ja" : "nein", day(r.v.created)]));
   }
 
@@ -865,6 +878,19 @@
     }
     renderAll();
     msg(`${plural(sent, "Status-Mail", "Status-Mails")} gesendet.${failed.length ? ` NICHT gesendet: ${failed.join(" · ")}` : ""}`, !failed.length);
+  }
+
+  // Unbestätigte Konten älter als 24 Stunden sofort löschen (dieselbe Regel wie der nächtliche Lauf)
+  async function purgeUnconfirmed(button) {
+    const ok = await ask({ title: "Unbestätigte Konten löschen?", text: "Gelöscht werden nur Konten, die ihre E-Mail-Adresse seit über 24 Stunden nicht bestätigt und sich nie angemeldet haben. Abgelehnte und Admin-Konten sowie Anmeldungen über Google oder Apple bleiben.", confirm: "Löschen", danger: true });
+    if (!ok) return;
+    button.disabled = true;
+    try {
+      const n = unwrap(await sb.rpc("admin_purge_unconfirmed"));
+      await refresh({ app: false });
+      listMsg(n ? `${plural(n, "unbestätigtes Konto", "unbestätigte Konten")} gelöscht.` : "Nichts zu löschen – die übrigen sind jünger als 24 Stunden.");
+    } catch (err) { listMsg(`Nicht gelöscht: ${failText(err)}`, false); }
+    finally { if (button.isConnected) button.disabled = false; }
   }
 
   // ---------- Ereignisse ----------
@@ -884,6 +910,7 @@
     if (e.target.closest("[data-xp-more]")) { P.shown += PAGE; renderList(); return; }
     if (e.target.closest("[data-xp-refresh]")) { const b = e.target.closest("button"); b.disabled = true; refresh().then(() => listMsg("Liste ist aktuell.")).finally(() => { b.disabled = false; }); return; }
     if (e.target.closest("[data-xp-csv]")) { csv(visibleRows(), "xyntal-nutzer.csv"); return; }
+    if (e.target.closest("[data-xp-purge]")) { purgeUnconfirmed(e.target.closest("button")); return; }
     const bk = e.target.closest("[data-xp-bulk]"); if (bk) { bulk(bk.dataset.xpBulk, bk); return; }
     const quick = e.target.closest("[data-xp-quick]");
     if (quick) {

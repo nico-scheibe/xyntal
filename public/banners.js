@@ -87,8 +87,8 @@
       case "dots": fill(tg()); fill(shade(0.05, 0.55)); k.fillStyle = "rgba(255,255,255,0.34)"; for (let y = 6 * sc; y < H; y += 12 * sc) for (let x = 6 * sc; x < CW; x += 12 * sc) { k.beginPath(); k.arc(x, y, 1.5 * sc, 0, Math.PI * 2); k.fill(); } break;
       case "waves": {
         fill(tg()); fill(lin(0, H, [[0, "rgba(10,10,16,0.02)"], [1, "rgba(26,26,35,0.35)"]]));
-        const w1 = new Path2D("M0 62c20-10 40-10 60 0s40 10 60 0 40-10 60 0V96H0z"), w2 = new Path2D("M0 76c20-8 40-8 60 0s40 8 60 0 40-8 60 0V96H0z"), ts = H / 96;
-        for (let x = 0; x < CW; x += 160 * ts) { k.save(); k.translate(x, 0); k.scale(ts, ts); k.beginPath(); k.rect(0, 0, 160, 96); k.clip(); k.fillStyle = "rgba(255,255,255,0.14)"; k.fill(w1); k.fillStyle = "rgba(0,0,0,0.18)"; k.fill(w2); k.restore(); }
+        const w1 = new Path2D("M0 62c20-10 40-10 60 0s40 10 60 0 40-10 60 0 40 10 60 0V96H0z"), w2 = new Path2D("M0 76c20-8 40-8 60 0s40 8 60 0 40-8 60 0 40 8 60 0V96H0z"), ts = H / 96;
+        for (let x = 0; x < CW; x += 240 * ts) { k.save(); k.translate(x, 0); k.scale(ts, ts); k.beginPath(); k.rect(0, 0, 240, 96); k.clip(); k.fillStyle = "rgba(255,255,255,0.14)"; k.fill(w1); k.fillStyle = "rgba(0,0,0,0.18)"; k.fill(w2); k.restore(); }
         break;
       }
       case "stripes": {
@@ -139,7 +139,7 @@
       const MB = 1024 * 1024;
       switch (String(me.plan || "")) {
         case "Pro": case "Crew": case "Nexus": return { bytes: 25 * MB, seconds: 30, animated: 8 * MB };
-        case "Ultra": case "Foundry": case "Ascend": return { bytes: 60 * MB, seconds: 60, animated: 16 * MB };
+        case "Ultra": case "Foundry": case "Ascend": case "Creator": return { bytes: 60 * MB, seconds: 60, animated: 16 * MB };
         case "Enterprise": case "Enterprise+": case "Works": case "Works Custom": return { bytes: 150 * MB, seconds: 120, animated: 32 * MB };
         default: return { bytes: 10 * MB, seconds: 15, animated: 4 * MB };
       }

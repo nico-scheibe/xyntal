@@ -18,7 +18,45 @@ const CFG = {
   f: { id: REDIR, is_admin: true, banned: false, rpc: 'redirect' }, // Weiterleitung auf eine Stelle, die true liefert
   g: { id: STR, is_admin: true, banned: false, rpc: 'string' },     // "true" als Zeichenkette
   h: { id: HTML, is_admin: true, banned: false, rpc: 'html' },      // HTML-Seite mit dem Wort true
+  // Profil lesen in beiden Datenbankständen (db, siehe profileAnswer unten). Ohne Angabe: 'nachher'.
+  i: { id: '00000000-0000-0000-0000-000000000021', is_admin: false, banned: true, rpc: false, db: 'vorher' },
+  j: { id: '00000000-0000-0000-0000-000000000022', is_admin: true, banned: false, rpc: true, db: 'vorher' },
+  k: { id: '00000000-0000-0000-0000-000000000023', is_admin: false, banned: false, rpc: false, db: 'vorher' },
+  l: { id: '00000000-0000-0000-0000-000000000024', is_admin: false, banned: true, rpc: false, db: 'cache' },
+  m: { id: '00000000-0000-0000-0000-000000000025', is_admin: false, banned: false, rpc: false, db: 'cache' },
+  n: { id: '00000000-0000-0000-0000-000000000026', is_admin: false, banned: true, banned_until: '2020-01-01T00:00:00Z', rpc: false },
+  o: { id: '00000000-0000-0000-0000-000000000027', is_admin: false, banned: true, banned_until: '2999-01-01T00:00:00Z', rpc: false },
+  p: { id: '00000000-0000-0000-0000-000000000028', is_admin: true, banned: true, rpc: false, db: 'leer' },
+  s: { id: '00000000-0000-0000-0000-00000000002b', is_admin: true, banned: true, rpc: false, db: 'vorherLeer' },
+  q: { id: '00000000-0000-0000-0000-000000000029', is_admin: false, banned: true, rpc: false, db: 'fehler' },
+  r: { id: '00000000-0000-0000-0000-00000000002a', is_admin: false, banned: true, rpc: false, db: 'vorherFehler' },
 };
+// Profil lesen, wie die Datenbank antwortet (supabase/migrations/20261203120000_profiles_spalten_authenticated.sql):
+//   'nachher' get_my_profile() liefert die eigene Zeile. is_admin, banned, banned_until direkt aus der Tabelle: 403 (42501).
+//   'vorher'  get_my_profile() fehlt (404, PGRST202). Die Tabelle ist mit allen Spalten lesbar.
+//   'cache'   Spalten schon gesperrt, PostgREST kennt die neue Funktion noch nicht: 404, dann 403.
+//   'leer'    get_my_profile() liefert keine Zeile (so antwortet sie einer Sitzung ohne zweiten Faktor).
+//   'vorherLeer'  get_my_profile() fehlt (404), die Tabelle liefert keine Zeile (Regel "2FA erzwingen").
+//   'fehler'  get_my_profile() antwortet 500.
+//   'vorherFehler'  get_my_profile() fehlt (404), die Tabelle antwortet 500.
+// profileCalls hält je Token fest, welche der beiden Stellen gefragt wurde.
+const profileCalls = new Map();
+function profileAnswer(req, res, tok, c) {
+  const db = c.db || 'nachher', rpc = req.url.startsWith('/rest/v1/rpc/get_my_profile');
+  profileCalls.set(tok, [...(profileCalls.get(tok) || []), rpc ? 'rpc' : 'tabelle']);
+  const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+  const row = { is_admin: c.is_admin, banned: c.banned, banned_until: c.banned_until || null };
+  if (rpc) {
+    if (req.method !== 'POST') return send(405, {});
+    if (db === 'fehler') return send(500, {});
+    if (db === 'vorher' || db === 'cache' || db === 'vorherFehler' || db === 'vorherLeer') return send(404, { code: 'PGRST202', message: 'Could not find the function public.get_my_profile without parameters in the schema cache' });
+    return send(200, db === 'leer' ? [] : [{ id: c.id, name: 'x', status: 'approved', ...row }]);
+  }
+  if (db === 'vorherFehler') return send(500, {});
+  if (db === 'vorherLeer') return send(200, []);
+  if (db !== 'vorher') return send(403, { code: '42501', message: 'permission denied for table profiles' });
+  send(200, [row]);
+}
 const tokens = Object.fromEntries(Object.entries(CFG).map(([k, v]) => [k.repeat(30), v]));
 const rpcCalls = new Map();
 // Das Prüfprotokoll (public.admin_media_log_write). logCalls hält jeden Aufruf mit Token und Inhalt, damit der Test
@@ -31,6 +69,7 @@ const logCalls = [];
 let logMode = 'ok';
 let s3Hits = 0; // zählt jede Anfrage, die den S3-Speicher erreicht
 const objects = new Map();
+const MBYTE = 1024 * 1024;
 const listen = (srv) => new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(srv.address().port)));
 
 (async () => {
@@ -91,9 +130,9 @@ const listen = (srv) => new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify(c.rpc));
     }
-    res.writeHead(200, { 'content-type': 'application/json' });
-    if (req.url.startsWith('/auth/v1/user')) return res.end(JSON.stringify({ id: c.id }));
-    res.end(JSON.stringify([{ is_admin: c.is_admin, banned: c.banned, banned_until: null }]));
+    if (req.url.startsWith('/rest/v1/rpc/get_my_profile') || req.url.startsWith('/rest/v1/profiles?')) return profileAnswer(req, res, tok, c);
+    if (req.url.startsWith('/auth/v1/user')) { res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify({ id: c.id })); }
+    res.writeHead(404); res.end('{}'); // alles andere kennt die nachgebaute Datenbank nicht
   });
   const supaPort = await listen(supa);
   const handle = createMediaHandler({ supabase: () => ({ url: `http://127.0.0.1:${supaPort}`, key: 'anon' }),
@@ -279,6 +318,61 @@ const listen = (srv) => new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(
   assert.equal(big.files.length, 20000, 'Grenze: 20.001 Dateien ergeben 20.000 zurückgegebene Dateien');
   assert.equal(big.truncated, true, 'Grenze: 20.001 Dateien sind abgeschnitten und das wird gemeldet');
   for (let i = 0; i <= 20000; i++) objects.delete(`page-media/${BIG}/${bigName(i)}`);
+  // ---- Profil lesen (Admin-Grenze, Sperre) vor und nach 20261203120000_profiles_spalten_authenticated.sql ----
+  const up = (who, type, size) => fetch(`${base}/api/page-media`, { method: 'POST', headers: { ...as(who), 'Content-Type': type }, body: Buffer.alloc(size) });
+  const calls = (who) => profileCalls.get(who.repeat(30)) || [];
+  // Nachher (Stand aller Fälle oben): nur get_my_profile(), die Tabelle wird nie nach internen Spalten gefragt
+  for (const k of ['a', 'b', 'c']) assert.deepEqual(calls(k), ['rpc'], `nachher: ${k} liest das Profil einmal und nur über get_my_profile()`);
+  assert.equal((await up('c', 'image/png', 100)).status, 403, 'nachher: gesperrtes Konto lädt nicht hoch (Sperre greift weiter)');
+  assert.equal((await up('o', 'image/png', 100)).status, 403, 'nachher: befristet gesperrt (Ende in der Zukunft) lädt nicht hoch');
+  assert.equal((await up('n', 'image/png', 100)).status, 200, 'Gegenprobe nachher: abgelaufene Sperre lädt hoch');
+  assert.equal((await up('b', 'video/mp4', 16 * MBYTE)).status, 413, 'nachher: Mitglied bleibt bei 15 MB');
+  assert.equal((await up('a', 'video/mp4', 16 * MBYTE)).status, 200, 'nachher: Admin-Grenze kommt aus get_my_profile()');
+  // Vorher: Funktion fehlt (404) -> ein Rückfall auf die Tabelle, Ergebnis wie bisher
+  assert.equal((await up('i', 'image/png', 100)).status, 403, 'vorher: gesperrtes Konto lädt nicht hoch');
+  assert.deepEqual(calls('i'), ['rpc', 'tabelle'], 'vorher: erst get_my_profile(), dann die Tabelle');
+  assert.equal((await up('k', 'image/png', 100)).status, 200, 'vorher: Mitglied lädt hoch');
+  assert.equal((await up('k', 'video/mp4', 16 * MBYTE)).status, 413, 'vorher: Mitglied bleibt bei 15 MB');
+  assert.equal((await up('j', 'video/mp4', 16 * MBYTE)).status, 200, 'vorher: Admin-Grenze kommt aus der Tabelle');
+  // Fail-closed: Ist das Profil nicht lesbar, ist die Sperre nicht prüfbar -> 502 statt Durchlass, der Speicher wird
+  // nicht erreicht und nichts wird gemerkt (die nächste Anfrage fragt wieder). Nicht 403 "account banned": Das zeigt
+  // die Website als Sperre an.
+  //   l, m: Zwischenstand (Spalten gesperrt, Funktion noch unbekannt)   q: Funktion antwortet 500
+  //   r: Funktion fehlt, Tabelle antwortet 500
+  const before = s3Hits;
+  for (const k of ['l', 'm', 'q', 'r']) {
+    const x = await up(k, 'image/png', 100);
+    assert.equal(x.status, 502, `fail-closed: ${k} kommt ohne lesbares Profil NICHT durch`);
+    assert.notEqual((await x.json()).error, 'account banned', 'fail-closed: nicht als Sperre gemeldet');
+  }
+  assert.equal(s3Hits, before, 'fail-closed: der Speicher wird nicht erreicht');
+  assert.equal((await up('l', 'image/png', 100)).status, 502);
+  assert.deepEqual(calls('l'), ['rpc', 'tabelle', 'rpc', 'tabelle'], 'fail-closed: nichts gemerkt, jede Anfrage fragt neu');
+  assert.deepEqual(calls('q'), ['rpc'], 'fail-closed: bei 500 kein Rückfall auf die Tabelle');
+  r = await fetch(`${base}/api/page-media`, { headers: as('q') });
+  assert.equal(r.status, 502, 'fail-closed: auch Auflisten geht ohne lesbares Profil nicht');
+  // Ohne Zeile: Die Datenbank zeigt der Sitzung das eigene Profil nicht (2FA eingerichtet, Code nicht bestätigt).
+  // p und s sind GESPERRTE Konten: Früher galten sie hier als "nicht gesperrt" und luden hoch. Jetzt 403 "mfa required"
+  // auf Upload, Liste und Löschen; der Speicher wird nicht erreicht; nichts gemerkt.
+  //   p: get_my_profile() liefert []      s: Funktion fehlt, die Tabelle liefert []
+  const beforeMfa = s3Hits;
+  for (const k of ['p', 's']) {
+    for (const x of [await up(k, 'image/png', 100),
+      await fetch(`${base}/api/page-media`, { headers: as(k) }),
+      await fetch(`${base}/api/page-media/${uname}`, { method: 'DELETE', headers: as(k) })]) {
+      assert.equal(x.status, 403, `ohne Zeile: ${k} wird abgewiesen`);
+      assert.deepEqual(await x.json(), { error: 'mfa required' }, 'ohne Zeile: als fehlende 2FA gemeldet, nicht als Sperre');
+    }
+  }
+  assert.equal(s3Hits, beforeMfa, 'ohne Zeile: der Speicher wird nicht erreicht');
+  assert.deepEqual(calls('p'), ['rpc', 'rpc', 'rpc'], 'ohne Zeile: kein Rückfall auf die Tabelle, nichts gemerkt');
+  assert.deepEqual(calls('s'), ['rpc', 'tabelle', 'rpc', 'tabelle', 'rpc', 'tabelle'], 'ohne Zeile (Rückfall): nichts gemerkt');
+  // Gegenprobe: Mit Zeile kommt dasselbe gesperrte Konto als Sperre an (Fall c oben), ein nicht gesperrtes lädt hoch (b).
+  // Gegenprobe: Der Stand vor dieser Änderung (Tabelle direkt) ließe ein gesperrtes Konto nach der Migration durch –
+  // die nachgebaute Datenbank verweigert die internen Spalten wirklich.
+  const direct = await fetch(`http://127.0.0.1:${supaPort}/rest/v1/profiles?id=eq.${BANNED}&select=is_admin,banned,banned_until`, { headers: as('c') });
+  assert.equal(direct.status, 403, 'Gegenprobe: interne Spalten sind nachher direkt nicht lesbar');
+
   const res503 = await new Promise((ok) => { const s = http.createServer((q, w) => off(q, w, '/api/page-media')); s.listen(0, async () => { const x = await fetch(`http://127.0.0.1:${s.address().port}/api/page-media`, { method: 'POST' }); s.close(); ok(x.status); }); });
   assert.equal(res503, 503);
   [s3, supa, web].forEach((s) => s.close());

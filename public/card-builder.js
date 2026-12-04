@@ -24,6 +24,8 @@
       "Marketing": ["TikTok", "Content", "SEO", "Ads"],
       "Daten & KI": ["Python", "LLMs", "SQL", "Machine Learning"],
     };
+    // Vorschläge der gewählten Rolle als [deutscher Ursprungswert, Anzeige in der Seitensprache]
+    const suggested = () => (SUGGEST[data.role] || []).map((de) => [de, t(de)]);
     const THEMES = {
       aurora: ["#B95CFF", "#FF5FD2", "#5B8CFF", "#3FD8FF"],
       sunset: ["#FFB547", "#FF6A5C", "#FF3D8B", "#B95CFF"],
@@ -35,6 +37,19 @@
     const LEVELS = ["Einsteiger", "Fortgeschritten", "Profi"];
     const DEFAULT_PITCH = "Ich baue eine KI-App für Musiker:innen.";
     const isHex = (s) => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
+    // Effekte (card-fx.js): genau einer je Karte. Stufen wie in 20261210120000_karten_effekte.sql:
+    // none/tilt immer frei, network/aurora mit vollständigem Profil, holo/edge mit einer eingeladenen Person, Paid alles.
+    const EFFECTS = ["none", "tilt", "network", "aurora", "holo", "edge"];
+    const FX_LABEL = { none: "Keiner", tilt: "Neigung", network: "Netzwerk", aurora: "Nordlicht", holo: "Holo-Schimmer", edge: "Lichtkante" };
+    const FX_TIER = { none: "free", tilt: "free", network: "profile", aurora: "profile", holo: "invite", edge: "invite" };
+    const FX_FREE = ["none", "tilt"];
+    // Altdaten ohne effect: fx soft/strong ⇒ Neigung mit dieser Stärke, fx off/fehlt ⇒ kein Effekt (Stärke dezent)
+    const effectOf = (d) => {
+      const o = d && typeof d === "object" ? d : {};
+      if (o.effect !== undefined) return { effect: EFFECTS.includes(o.effect) ? o.effect : "none", fx: o.fx === "strong" ? "strong" : "soft" };
+      if (o.fx === "soft" || o.fx === "strong") return { effect: "tilt", fx: o.fx };
+      return { effect: "none", fx: "soft" };
+    };
     const el = {
       name: $("#bf-name"), city: $("#bf-city"), skill: $("#bf-skill"), hours: $("#bf-hours"), pitch: $("#bf-pitch"), link: $("#bf-link"),
       handle: $("#bf-handle"), handleHint: $("[data-bf-handle-hint]"), mcSite: $("[data-mc-site]"),
@@ -48,15 +63,20 @@
       mcLooking: $("[data-mc-looking]"), mcLink: $("[data-mc-link]"),
       status: $("[data-card-status]"), save: $("[data-card-save]"), launch: $("[data-launch-card]"),
       banners: $("[data-bf-banner]"), bannerUpload: $("[data-bf-banner-upload]"), bannerRemove: $("[data-bf-banner-remove]"),
+      effects: $("[data-bf-effect]"), fxLevel: $("[data-bf-fx-level]"), fxHolo: $("[data-bf-fx-holo]"), unlock: $("[data-bf-unlock]"),
+      fxPlus: $("[data-bf-fx-plus]"), fxPill: $("[data-bf-fx-pill]"), fxNote: $("[data-mk-fx-note]"), fxMoment: $("[data-bf-fx-moment]"),
     };
     // Banner-Vorlagen (banners.js); animierte und das eigene Bild nur mit Paid-Tarif
     const BANNERS = window.XyntalBanners;
     let data = { name: "", city: "", role: "Entwicklung", level: "Fortgeschritten", skills: [], hours: 8, mode: "Hybrid",
       looking: "Mitgründer:in", pitch: "", link: "", handle: "", photo: "", touched: false,
-      theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", fx: "off", banner: "theme", order: DEFAULT_ORDER.slice(), off: [],
+      theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", effect: "none", fx: "soft", still: false, banner: "theme", order: DEFAULT_ORDER.slice(), off: [],
       // Nur mit Konto (/meine-karte): Paid-Tarif und Vorschau des eigenen Banner-Bilds, nie gespeichert
       premium: false, bannerUrl: "", bannerIsVideo: false };
-    if (!ACCOUNT) try { const saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved && typeof saved === "object") data = { ...data, ...saved }; } catch { /* egal */ }
+    if (!ACCOUNT) try {
+      const saved = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (saved && typeof saved === "object") data = { ...data, ...saved, ...effectOf(saved), still: saved.still === true };
+    } catch { /* egal */ }
     // Wunsch-Link: nur a–z, 0–9, - und _, 3–20 Zeichen, beginnt mit Buchstabe oder Zahl
     const cleanHandle = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").replace(/^[-_]+/, "").slice(0, 20);
     const validHandle = (s) => /^[a-z0-9][a-z0-9_-]{2,19}$/.test(s);
@@ -70,7 +90,9 @@
       if (!["dark", "light"].includes(data.surface)) data.surface = "dark";
       if (!["circle", "rounded"].includes(data.shape)) data.shape = "circle";
       if (!["left", "center"].includes(data.layout)) data.layout = "left";
-      if (!["off", "soft", "strong"].includes(data.fx)) data.fx = "off";
+      if (!EFFECTS.includes(data.effect)) data.effect = "none";
+      if (!["soft", "strong"].includes(data.fx)) data.fx = "soft";
+      data.still = data.still === true;
       if (!BANNERS || !BANNERS.valid(data.banner)) data.banner = "theme";
       data.premium = data.premium === true;
       if (typeof data.bannerUrl !== "string" || !/^(blob:|https:\/\/)/.test(data.bannerUrl)) data.bannerUrl = "";
@@ -87,6 +109,19 @@
       data.hours = Math.max(2, Math.min(40, Number(data.hours) || 8));
     }
     normalize();
+    // Freischalt-Stand (my_card_effects über meine-karte.js). Ohne Konto: nur none/tilt.
+    // saved = gespeicherter Effekt der Karte (bleibt immer wählbar), lastFree = zuletzt gewählter freier Effekt.
+    const fx = { status: ACCOUNT ? "loading" : "anon", info: null, saved: null, lastFree: data.effect, hooks: null,
+      inviteUrl: "", fresh: new Set(), dismissed: new Set(), marked: new Set(), copied: 0, boxKey: "", tilesKey: "" };
+    function unlockedList() { return fx.status === "ok" && fx.info ? fx.info.unlocked : FX_FREE; }
+    function owned(e) { return unlockedList().includes(e) || (!!fx.saved && e === fx.saved); }
+    function isPreview() { return !owned(data.effect); }
+    // Effekt, der gespeichert und exportiert wird: nie eine Vorschau
+    function keptEffect() {
+      if (!isPreview()) return data.effect;
+      if (owned(fx.lastFree)) return fx.lastFree;
+      return fx.saved && EFFECTS.includes(fx.saved) ? fx.saved : "none";
+    }
     const siteText = () => (validHandle(data.handle) ? `xyntal.com/${data.handle}` : "xyntal.com");
 
     const colors = () => (data.theme === "custom" ? [data.c1, data.c2] : THEMES[data.theme]);
@@ -111,8 +146,9 @@
       listeners.forEach((fn) => { try { fn({ ...data }); } catch { /* egal */ } });
       if (ACCOUNT) return;
       const box = $("[data-share-card]"); if (box) box.hidden = false;
-      try { localStorage.setItem(STORE, JSON.stringify(data)); }
-      catch { try { localStorage.setItem(STORE, JSON.stringify({ ...data, photo: "" })); } catch { /* egal */ } }
+      const draft = { ...data, effect: keptEffect() };
+      try { localStorage.setItem(STORE, JSON.stringify(draft)); }
+      catch { try { localStorage.setItem(STORE, JSON.stringify({ ...draft, photo: "" })); } catch { /* egal */ } }
     };
 
     function renderChips() {
@@ -120,12 +156,16 @@
       data.skills.forEach((s, k) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "bf-chip"; b.dataset.k = k;
-        b.innerHTML = `${esc(s)}<span aria-hidden="true">×</span><span class="sr-only"> entfernen</span>`;
+        // Skill-Name ist Nutzertext und wird nie übersetzt; „entfernen“ für Screenreader schon.
+        b.innerHTML = `<span data-no-i18n>${esc(s)}</span><span aria-hidden="true">×</span><span class="sr-only"> entfernen</span>`;
         el.skills.insertBefore(b, el.skill);
       });
       el.skill.hidden = data.skills.length >= 4;
-      const opts = (SUGGEST[data.role] || []).filter((s) => !data.skills.includes(s)).slice(0, 4);
-      el.suggest.innerHTML = data.skills.length >= 4 ? "" : opts.map((s) => `<button type="button" data-add="${esc(s)}">+ ${esc(s)}</button>`).join("");
+      // Vorschläge in der Seitensprache: Angezeigt wird der übersetzte Wert, und genau der wird gespeichert
+      // (wie ein selbst eingetippter Skill). Schon vorhanden = angezeigter oder deutscher Ursprungswert, ohne Groß-/Kleinschreibung.
+      const have = new Set(data.skills.map((s) => s.toLowerCase()));
+      const opts = suggested().filter(([de, shown]) => !have.has(shown.toLowerCase()) && !have.has(de.toLowerCase())).slice(0, 4);
+      el.suggest.innerHTML = data.skills.length >= 4 ? "" : opts.map(([, s]) => `<button type="button" data-no-i18n data-add="${esc(s)}">+ ${esc(s)}</button>`).join("");
     }
 
     function renderPhoto() {
@@ -238,12 +278,321 @@
       if (el.bannerRemove) el.bannerRemove.hidden = !data.bannerUrl;
     }
 
+    /* ---- Effekte: Kacheln, Freischalt-Box, Vorschau, Freischalt-Moment ----
+       Alle Texte per textContent (Daten aus my_card_effects nie als HTML). Die Container tragen data-no-i18n:
+       übersetzt wird hier mit t()/tk() und bei „xyntal:lang“ neu gezeichnet. */
+    const lang = () => (document.documentElement.lang === "en" ? "en" : "de");
+    // Eigener Schlüssel, wenn derselbe deutsche Text anderswo anders übersetzt wird (z. B. „Einladung“)
+    const tk = (key, de) => { const en = lang() === "en" && window.XYNTAL_EN ? window.XYNTAL_EN[key] : undefined; return typeof en === "string" ? en : t(de); };
+    const fxName = (e) => t(FX_LABEL[e] || FX_LABEL.none);
+    const fill = (tpl, map) => Object.keys(map).reduce((out, k) => out.split(`{${k}}`).join(map[k]), tpl);
+    const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+    const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const fxBlocked = () => fx.status === "ok" && fx.info && fx.info.blocked;
+    const fxPremium = () => fx.status === "ok" && fx.info && fx.info.premium && !fx.info.blocked;
+    const tierOf = (e) => FX_TIER[e] || "free";
+    function fxTooltip(e) {
+      if (owned(e)) return fxName(e);
+      if (fxBlocked()) return t("Für dein Konto gerade nicht verfügbar.");
+      const tpl = tierOf(e) === "invite"
+        ? t("{effekt} – frei, sobald eine Person dabei ist, die du eingeladen hast. Tippen zum Ausprobieren.")
+        : t("{effekt} – frei mit vollständigem Profil. Tippen zum Ausprobieren.");
+      return fill(tpl, { effekt: fxName(e) });
+    }
+
+    // Antwort von my_card_effects absichern (nur bekannte Werte, Zahlen begrenzt)
+    const KEYS = ["headline", "about", "offer_seek", "link"];
+    const num = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
+    function cleanInfo(raw) {
+      const r = raw && typeof raw === "object" ? raw : {};
+      const p = r.profile && typeof r.profile === "object" ? r.profile : {}, i = r.invite && typeof r.invite === "object" ? r.invite : {};
+      const unlocked = Array.isArray(r.unlocked) ? EFFECTS.filter((e) => r.unlocked.includes(e)) : [];
+      return {
+        unlocked: unlocked.concat(FX_FREE.filter((e) => !unlocked.includes(e))),
+        premium: r.premium === true, blocked: r.blocked === true,
+        profile: {
+          done: num(p.done, 4), reached: p.reached === true,
+          missing: (Array.isArray(p.missing) ? p.missing : []).filter((m) => m && KEYS.includes(m.key)).slice(0, 4).map((m) => ({
+            key: m.key, de: String(m.label_de || "").slice(0, 80), en: String(m.label_en || "").slice(0, 80), chars: num(m.chars_missing, 2000),
+          })),
+        },
+        invite: { invited: num(i.invited, 999), joined: num(i.joined, 999), reached: i.reached === true },
+        seen: Array.isArray(r.seen) ? r.seen.filter((x) => x === "profile" || x === "invite") : [],
+      };
+    }
+
+    // Kacheln: kleine .my-card mit Kartenfarben und Banner, im Ruhezustand Standbild (data-still)
+    function renderEffectChoices() {
+      if (!el.effects) return;
+      const blocked = fxBlocked(), premium = fxPremium();
+      el.effects.replaceChildren(...EFFECTS.map((e) => {
+        const locked = !owned(e), off = locked && blocked;
+        const label = node("label", `bf-fxt${locked ? " is-locked" : ""}${off ? " is-blocked" : ""}`);
+        label.title = fxTooltip(e);
+        const input = node("input"); input.type = "radio"; input.name = "effect"; input.value = e;
+        input.checked = e === data.effect; input.disabled = off;
+        const card = node("span", "my-card bf-bsw bf-fxsw");
+        card.setAttribute("aria-hidden", "true");
+        card.dataset.effect = e; card.dataset.still = "true";
+        card.append(node("span", "mc-cover"));
+        label.append(input, card);
+        const isNew = !locked && fx.fresh.has(tierOf(e));
+        if (isNew || (locked && !premium && tierOf(e) !== "free")) {
+          const chip = node("span", `bf-btag bf-fxtag${isNew ? " is-new" : ""}`);
+          chip.setAttribute("role", "img");
+          chip.setAttribute("aria-label", isNew ? t("Neu") : fxTooltip(e));
+          if (!isNew) chip.innerHTML = LOCK;
+          if (!off) chip.append(node("span", "", isNew ? t("Neu") : tierOf(e) === "invite" ? tk("Einladung (Effekt-Stufe)", "Einladung") : t("Profil")));
+          label.append(chip);
+        }
+        label.append(node("span", "bf-fxname", fxName(e)));
+        return label;
+      }));
+      fx.tilesKey = "";
+      updateEffectTiles();
+    }
+    function updateEffectTiles() {
+      if (!el.effects) return;
+      const shownBanner = BANNERS ? BANNERS.effective(data.banner, data.premium, !!data.bannerUrl) : "theme";
+      const key = [data.theme, data.c1, data.c2, data.surface, data.fx, shownBanner, data.bannerUrl, data.bannerIsVideo].join("|");
+      if (fx.tilesKey === key) return;
+      fx.tilesKey = key;
+      for (const sw of $$(".bf-fxsw", el.effects)) {
+        sw.style.setProperty("--tg", cssGrad()); sw.style.setProperty("--t1", colors()[0]);
+        sw.dataset.theme = data.theme; sw.dataset.surface = data.surface; sw.dataset.fx = data.fx;
+        // Ein Banner-Video läuft nicht sechsmal mit: die Kachel zeigt dann den Farbverlauf
+        const img = shownBanner === "image" && data.bannerUrl && !data.bannerIsVideo;
+        sw.dataset.banner = shownBanner === "image" && !img ? "theme" : shownBanner;
+        if (BANNERS) BANNERS.showFile(sw.querySelector(".mc-cover"), img ? data.bannerUrl : "", false);
+      }
+    }
+    // Bewegung nur bei Hover (Maus/Stift) oder Tastaturfokus; Touch bleibt Standbild
+    const tileCard = (target) => target && target.closest && target.closest(".bf-fxt")?.querySelector(".bf-fxsw");
+    const wake = (card, on) => { if (!card) return; if (on) delete card.dataset.still; else if (!card.dataset.demo) card.dataset.still = "true"; };
+    if (el.effects) {
+      el.effects.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") wake(tileCard(e.target), true); });
+      el.effects.addEventListener("pointerout", (e) => {
+        const card = tileCard(e.target);
+        if (card && !(e.relatedTarget && card.closest(".bf-fxt").contains(e.relatedTarget))) wake(card, false);
+      });
+      el.effects.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches(":focus-visible")) wake(tileCard(e.target), true); });
+      el.effects.addEventListener("focusout", (e) => wake(tileCard(e.target), false));
+    }
+
+    // Freischalt-Box: Weg zu den gesperrten Effekten
+    function renderUnlock() {
+      const box = el.unlock;
+      if (!box) return;
+      const preview = isPreview(), premium = fxPremium(), blocked = fxBlocked();
+      const info = fx.status === "ok" ? fx.info : null;
+      const anyLocked = EFFECTS.some((e) => !owned(e));
+      if (el.fxPlus) el.fxPlus.hidden = !premium;
+      const show = !premium && !blocked && (anyLocked || preview);
+      const key = [show, preview && data.effect, fx.status, lang(), JSON.stringify(info), fx.inviteUrl, fx.copied].join("|");
+      if (key === fx.boxKey) return;
+      fx.boxKey = key;
+      box.hidden = !show;
+      if (!show) { box.replaceChildren(); return; }
+      const tier = preview ? tierOf(data.effect) : "";
+      const parts = [];
+      const head = node("p", "bf-unlock-head", preview
+        ? fill(tier === "invite" ? t("{effekt} gehört dir, sobald eine Person dabei ist, die du eingeladen hast.") : t("{effekt} gehört dir, sobald dein Profil vollständig ist."), { effekt: fxName(data.effect) })
+        : t("Mehr Effekte freischalten"));
+      parts.push(head);
+      if (fx.status === "loading") {
+        const sk = node("div", "bf-unlock-skel"); sk.setAttribute("aria-hidden", "true");
+        sk.append(node("i"), node("i"), node("i"));
+        parts.push(sk);
+      } else if (fx.status === "error") {
+        const row = node("div", "bf-unlock-row is-error");
+        row.append(node("p", "bf-hint is-error", t("Wir konnten deinen Fortschritt gerade nicht laden.")));
+        const retry = node("button", "btn btn-glass btn-sm", t("Erneut laden")); retry.type = "button"; retry.dataset.fxRetry = "";
+        row.append(retry);
+        parts.push(row);
+      } else {
+        // Profil
+        const pr = node("div", `bf-unlock-row${tier === "profile" ? " is-hl" : ""}${info && info.profile.reached ? " is-done" : ""}`);
+        if (info) {
+          const title = node("p", "bf-unlock-title", fill(t("Profil: {d} von 4 erledigt"), { d: String(info.profile.done) }));
+          pr.append(title);
+          const bar = node("span", "bf-unlock-bar"); bar.setAttribute("aria-hidden", "true");
+          for (let k = 0; k < 4; k++) bar.append(node("i", k < info.profile.done ? "on" : ""));
+          pr.append(bar);
+          if (info.profile.reached) pr.append(doneBadge());
+          else {
+            const list = info.profile.missing.map((m) => {
+              const label = (lang() === "en" ? m.en : m.de) || m.de || m.en;
+              return m.chars > 0 ? `${label} ${fill(t("(noch {n} Zeichen)"), { n: String(m.chars) })}` : label;
+            }).filter(Boolean);
+            if (list.length) pr.append(node("p", "bf-hint", `${t("Noch offen:")} ${list.join(", ")}`));
+            const first = info.profile.missing[0];
+            const a = node("a", "btn btn-glass btn-sm", t("Profil ergänzen"));
+            a.href = `profil?feld=${first ? first.key : "headline"}#profile`;
+            pr.append(a);
+          }
+        } else {
+          // Ohne Konto: nur der Weg
+          pr.append(node("p", "bf-unlock-title", t("Profil")));
+          const a = node("a", "btn btn-glass btn-sm", t("Profil ergänzen")); a.href = "profil#profile"; pr.append(a);
+        }
+        parts.push(pr);
+        // Einladung
+        const ir = node("div", `bf-unlock-row${tier === "invite" ? " is-hl" : ""}${info && info.invite.reached ? " is-done" : ""}`);
+        if (info) {
+          ir.append(node("p", "bf-unlock-title", fill(t("Einladung: {j} von 1"), { j: String(Math.min(1, info.invite.joined)) })));
+        } else ir.append(node("p", "bf-unlock-title", tk("Einladung (Effekt-Stufe)", "Einladung")));
+        if (info && info.invite.reached) ir.append(doneBadge());
+        else {
+          const n = info ? info.invite.invited : 0;
+          ir.append(node("p", "bf-hint", n > 0
+            ? fill(t(n === 1 ? "{n} Person eingeladen · noch nicht dabei" : "{n} Personen eingeladen · noch niemand dabei"), { n: String(n) })
+            : t("Lade eine Person ein. Sobald sie dabei ist, gehören beide Effekte dir.")));
+          if (fx.inviteUrl) {
+            const b = node("button", "btn btn-glass btn-sm", fx.copied ? t("Kopiert") : t("Einladungslink kopieren"));
+            b.type = "button"; b.dataset.fxCopy = "";
+            ir.append(b);
+          } else {
+            const a = node("a", "text-link", t("Zu deinen Einladungen →")); a.href = "profil#invite-head"; ir.append(a);
+          }
+        }
+        parts.push(ir);
+        const plus = node("p", "bf-unlock-plus");
+        const pa = node("a", "text-link", t("Oder alle sofort mit Plus")); pa.href = "preise";
+        plus.append(pa);
+        parts.push(plus);
+      }
+      if (preview) {
+        const end = node("button", "btn btn-glass btn-sm bf-unlock-end", t("Vorschau beenden")); end.type = "button"; end.dataset.fxEnd = "";
+        parts.push(end);
+      }
+      box.classList.toggle("is-preview", preview);
+      box.replaceChildren(...parts);
+    }
+    function doneBadge() {
+      const b = node("span", "bf-unlock-done");
+      b.innerHTML = CHECK;
+      b.append(node("span", "", t("Erledigt")));
+      return b;
+    }
+    function setEffect(e) {
+      data.effect = e; data.touched = true;
+      if (owned(e)) fx.lastFree = e;
+      $$('input[name="effect"]', form).forEach((r) => { r.checked = r.value === e; });
+      persist(); render();
+    }
+    el.unlock?.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.hasAttribute("data-fx-end")) { setEffect(keptEffect()); $(`input[name="effect"][value="${data.effect}"]`, form)?.focus(); }
+      else if (btn.hasAttribute("data-fx-retry")) loadEffects();
+      else if (btn.hasAttribute("data-fx-copy") && fx.inviteUrl) {
+        try { await navigator.clipboard.writeText(fx.inviteUrl); }
+        catch { el.status.textContent = fx.inviteUrl; return; }
+        clearTimeout(fx.copied); fx.copied = setTimeout(() => { fx.copied = 0; renderUnlock(); }, 2000);
+        renderUnlock(); $("[data-fx-copy]", el.unlock)?.focus();
+      }
+    });
+
+    // Freischalt-Moment: einmal pro Konto und Stufe (serverseitig gemerkt)
+    function renderMoment() {
+      const box = el.fxMoment;
+      if (!box) return;
+      const info = fx.status === "ok" ? fx.info : null;
+      const tier = info && !info.premium && !info.blocked
+        ? ["profile", "invite"].find((k) => info[k].reached && !info.seen.includes(k) && !fx.dismissed.has(k)) : "";
+      if (!tier) { box.hidden = true; box.replaceChildren(); delete box.dataset.tier; return; }
+      if (box.dataset.tier === tier && box.dataset.lang === lang()) return;
+      box.dataset.tier = tier; box.dataset.lang = lang();
+      const title = node("p", "bf-fx-moment-title", tier === "profile" ? t("Neu freigeschaltet: Netzwerk und Nordlicht") : t("Neu freigeschaltet: Holo-Schimmer und Lichtkante"));
+      const text = node("p", "bf-hint", tier === "profile"
+        ? t("Dein Profil ist vollständig. Die beiden Effekte gehören jetzt dir.")
+        : t("Deine Einladung hat geklappt – jemand ist durch dich dabei. Danke dafür."));
+      const row = node("div", "bf-fx-moment-actions");
+      const tryIt = node("button", "btn btn-primary btn-sm", t("Ausprobieren")); tryIt.type = "button"; tryIt.dataset.fxTry = tier;
+      const later = node("button", "btn btn-glass btn-sm", t("Später")); later.type = "button"; later.dataset.fxLater = tier;
+      row.append(tryIt, later);
+      box.replaceChildren(title, text, row);
+      box.setAttribute("role", "status");
+      box.hidden = false;
+      if (!fx.marked.has(tier)) {
+        fx.marked.add(tier);
+        fx.fresh.add(tier);
+        renderEffectChoices();
+        if (fx.hooks && fx.hooks.markSeen) Promise.resolve().then(() => fx.hooks.markSeen(tier)).catch(() => { /* nächstes Mal erneut */ });
+        demo(tier);
+      }
+    }
+    // Kurze Vorführung der neuen Kacheln – nicht bei „weniger Bewegung“
+    function demo(tier) {
+      if (still || !el.effects) return;
+      const cards = $$(".bf-fxsw", el.effects).filter((c) => tierOf(c.dataset.effect) === tier);
+      cards.forEach((c) => { c.dataset.demo = "1"; delete c.dataset.still; });
+      setTimeout(() => cards.forEach((c) => { delete c.dataset.demo; if (c.isConnected) c.dataset.still = "true"; }), 4000);
+    }
+    el.fxMoment?.addEventListener("click", (e) => {
+      const tryBtn = e.target.closest("[data-fx-try]"), later = e.target.closest("[data-fx-later]");
+      if (!tryBtn && !later) return;
+      const tier = (tryBtn || later).dataset.fxTry || (tryBtn || later).dataset.fxLater;
+      fx.dismissed.add(tier);
+      renderMoment();
+      if (!tryBtn) return;
+      setEffect(tier === "profile" ? "aurora" : "holo");
+      $("#bf-tab-design")?.click();
+      const group = $("#bf-effects");
+      if (group) requestAnimationFrame(() => {
+        group.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+        $(`input[name="effect"][value="${data.effect}"]`, form)?.focus({ preventScroll: true });
+      });
+    });
+
+    // Vorschau-Hinweise, Stärke, Holo-Hinweis – nach jeder Änderung
+    function updateEffects() {
+      if (!el.effects) return;
+      updateEffectTiles();
+      const preview = isPreview();
+      if (el.fxPill) {
+        const text = preview ? t("Vorschau – nur für dich") : "";
+        if (el.fxPill.textContent !== text) el.fxPill.textContent = text;
+      }
+      if (el.fxNote) {
+        el.fxNote.hidden = !preview;
+        el.fxNote.textContent = preview ? fill(t("{effekt} ist nur eine Vorschau und wird nicht gespeichert."), { effekt: fxName(data.effect) }) : "";
+      }
+      if (el.fxHolo) el.fxHolo.hidden = data.effect !== "holo";
+      if (el.fxLevel) {
+        const none = data.effect === "none";
+        el.fxLevel.classList.toggle("is-off", none);
+        $$("input", el.fxLevel).forEach((r) => { r.disabled = none; });
+      }
+      renderUnlock();
+    }
+    function refreshEffects() { renderEffectChoices(); fx.boxKey = ""; renderUnlock(); renderMoment(); render(false); }
+
+    async function loadEffects() {
+      if (!fx.hooks || !fx.hooks.load) return;
+      fx.status = "loading"; refreshEffects();
+      try {
+        const [info, url] = await Promise.all([
+          fx.hooks.load(),
+          fx.inviteUrl || !fx.hooks.inviteUrl ? fx.inviteUrl : Promise.resolve().then(fx.hooks.inviteUrl).catch(() => ""),
+        ]);
+        fx.info = cleanInfo(info); fx.status = "ok";
+        fx.inviteUrl = typeof url === "string" && /^https:\/\/xyntal\.com\/[a-z0-9][a-z0-9_-]{2,19}\/invite$/.test(url) ? url : "";
+      } catch { fx.status = "error"; fx.info = null; }
+      if (owned(data.effect)) fx.lastFree = data.effect;
+      refreshEffects();
+    }
+
     function render(animatePulse = true) {
       const name = data.name.trim() || "Alex";
       const c = el.card;
-      c.dataset.theme = data.theme; c.dataset.surface = data.surface; c.dataset.shape = data.shape; c.dataset.layout = data.layout; c.dataset.fx = data.fx;
+      c.dataset.theme = data.theme; c.dataset.surface = data.surface; c.dataset.shape = data.shape; c.dataset.layout = data.layout;
+      c.dataset.effect = data.effect; c.dataset.fx = data.fx;
+      if (data.still) c.dataset.still = "true"; else delete c.dataset.still;
       c.style.setProperty("--tg", cssGrad()); c.style.setProperty("--t1", colors()[0]);
       renderBanner();
+      updateEffects();
       el.customSwatch.style.setProperty("--tg", `linear-gradient(120deg, ${data.c1}, ${data.c2})`);
       el.custom.hidden = data.theme !== "custom";
       el.mcName.textContent = name;
@@ -254,7 +603,8 @@
       el.mcLevel.textContent = el.mcLevel2.textContent = t(data.level);
       el.mcDots.forEach((d, k) => d.classList.toggle("on", k <= LEVELS.indexOf(data.level)));
       el.mcPlace.textContent = placeText();
-      const skills = data.skills.length ? data.skills : (SUGGEST[data.role] || []).slice(0, 3);
+      // Gespeicherte Skills bleiben, wie sie sind; nur die Platzhalter folgen der Seitensprache.
+      const skills = data.skills.length ? data.skills : suggested().slice(0, 3).map(([, s]) => s);
       el.mcSkills.innerHTML = skills.map((s) => `<li>${esc(s)}</li>`).join("");
       el.mcSkills.classList.toggle("is-ghost", !data.skills.length);
       el.mcHours.textContent = `${data.hours} Std./Woche`;
@@ -289,7 +639,9 @@
       if (el.handle.value !== h) el.handle.value = h;
       data.handle = h;
       data.hours = Number(el.hours.value);
-      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "fx"]) data[key] = radio(key) || data[key];
+      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx"]) data[key] = radio(key) || data[key];
+      if (radio("motion")) data.still = radio("motion") === "off";
+      if (owned(data.effect)) fx.lastFree = data.effect;
       const c1 = form.c1.value, c2 = form.c2.value;
       if (isHex(c1)) data.c1 = c1; if (isHex(c2)) data.c2 = c2;
       data.touched = true;
@@ -437,7 +789,8 @@
       el.name.value = data.name; el.city.value = data.city; el.pitch.value = data.pitch; el.link.value = data.link; el.hours.value = data.hours;
       el.handle.value = data.handle;
       form.c1.value = data.c1; form.c2.value = data.c2;
-      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "fx"]) $$(`input[name="${key}"]`, form).forEach((r) => { r.checked = r.value === data[key]; });
+      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx"]) $$(`input[name="${key}"]`, form).forEach((r) => { r.checked = r.value === data[key]; });
+      $$('input[name="motion"]', form).forEach((r) => { r.checked = r.value === (data.still ? "off" : "on"); });
     }
     fillForm();
 
@@ -532,7 +885,7 @@
           g.textAlign = align; g.textBaseline = "alphabetic"; cy += 60;
         },
         skills() {
-          const list = data.skills.length ? data.skills : (SUGGEST[data.role] || []).slice(0, 3);
+          const list = data.skills.length ? data.skills : suggested().slice(0, 3).map(([, s]) => s);
           g.font = `500 30px ${FONT}`;
           const rows = [[]]; let rw = 0;
           for (const s of list) { const sw = g.measureText(s).width + 50; if (rw + sw > CW - pad * 2 && rows.at(-1).length) { rows.push([]); rw = 0; } rows.at(-1).push([s, sw]); rw += sw + 12; }
@@ -589,6 +942,10 @@
       const shade = k.createLinearGradient(0, 0, 0, 230); shade.addColorStop(0, "rgba(10,10,16,0.02)"); shade.addColorStop(1, data.surface === "light" ? "rgba(255,255,255,0.35)" : "rgba(26,26,35,0.55)"); k.fillStyle = shade; k.fillRect(0, 0, CW, 230);
       k.restore();
       if (bannerId !== "theme") { k.save(); roundRect(k, 2, 2, CW - 4, CH - 4, 62); k.clip(); BANNERS.paint(k, bannerId, CW, 230, C, bannerMedia); k.restore(); }
+      // Effekt als Standbild (card-fx.js), nie die Vorschau: Netzwerk/Nordlicht im Titelbild, Holo/Lichtkante unten über allem
+      const effect = keptEffect(), FXP = window.XyntalCardFx;
+      const paintFx = () => { if (FXP && FXP.paint) { k.save(); k.translate(2, 2); FXP.paint(k, effect, data.fx, CW - 4, CH - 4, 228, C, 62, { surface: data.surface, image: bannerId === "image" }); k.restore(); } };
+      if (effect === "network" || effect === "aurora") paintFx();
       k.save(); roundRect(k, 2, 2, CW - 4, CH - 4, 62); k.lineWidth = 4; k.strokeStyle = grad(0, 0, CW, CH); k.stroke(); k.restore();
       // Logo und Badge im Titelbild
       const ink = data.theme === "mono" ? "#111" : "#fff";
@@ -599,6 +956,7 @@
       roundRect(k, CW - 64 - bw, 38, bw, 54, 27); k.fillStyle = "rgba(0,0,0,0.32)"; k.fill();
       k.fillStyle = "#fff"; k.fillText(badge, CW - 64 - bw + 24, 66);
       k.drawImage(tmp, 0, 0);
+      if (effect === "holo" || effect === "edge") paintFx();
       return card;
     }
 
@@ -654,18 +1012,36 @@
     // Für die Warteliste: nur die Angaben – Foto und Gestaltung bleiben auf dem Gerät
     window.XyntalCard = () => ({ name: data.name, city: data.city, role: data.role, level: data.level, skills: data.skills.slice(), hours: data.hours,
       mode: data.mode, looking: data.looking, pitch: data.pitch, link: linkUrl(data.link), handle: validHandle(data.handle) ? data.handle : "", touched: data.touched,
-      design: { theme: data.theme, c1: data.c1, c2: data.c2, surface: data.surface, shape: data.shape, layout: data.layout, fx: data.fx, banner: data.banner, order: data.order.slice(), off: data.off.slice() } });
+      design: { theme: data.theme, c1: data.c1, c2: data.c2, surface: data.surface, shape: data.shape, layout: data.layout, effect: keptEffect(), fx: data.fx,
+        ...(data.still ? { still: true } : {}), banner: data.banner, order: data.order.slice(), off: data.off.slice() } });
     window.XyntalCardDraw = drawCard;
     // Schnittstelle für /meine-karte: Karte vom Server laden, Änderungen beobachten
     window.XyntalBuilder = {
       get: () => ({ ...data, skills: data.skills.slice(), order: data.order.slice(), off: data.off.slice() }),
       set(values) {
         data = { ...data, ...values, touched: true };
-        normalize(); renderBannerChoices(); fillForm();
+        normalize(); if (owned(data.effect)) fx.lastFree = data.effect;
+        renderBannerChoices(); renderEffectChoices(); fillForm();
         renderChips(); renderPhoto(); renderOrder(); render(); showShare();
       },
       onChange: (fn) => listeners.push(fn),
       validHandle, cleanHandle, linkUrl,
+      // Effekte: Freischaltung vom Server (meine-karte.js), gespeicherter Effekt, Vorschau
+      fx: {
+        effectOf,
+        label: fxName,
+        // hooks: { load() → my_card_effects, markSeen(tier), inviteUrl() → "https://xyntal.com/<handle>/invite" oder "" }
+        connect(hooks) { fx.hooks = hooks || null; return loadEffects(); },
+        reload: () => loadEffects(),
+        setSaved(effect) {
+          fx.saved = EFFECTS.includes(effect) ? effect : "none";
+          if (data.effect === fx.saved || !owned(fx.lastFree)) fx.lastFree = fx.saved;
+          refreshEffects();
+        },
+        saved: () => fx.saved,
+        kept: () => keptEffect(),
+        isPreview: () => isPreview(),
+      },
     };
     const shareBox = $("[data-share-card]"), publicBox = $("[data-public-card]");
     const showShare = () => {
@@ -679,8 +1055,8 @@
     };
     form.addEventListener("input", showShare);
     form.addEventListener("change", showShare);
-    renderBannerChoices(); fillForm();
-    renderChips(); renderPhoto(); renderOrder(); render(); showShare();
-    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderPhoto(); renderOrder(); render(); });
+    renderBannerChoices(); renderEffectChoices(); fillForm();
+    renderChips(); renderPhoto(); renderOrder(); render(); showShare(); renderMoment();
+    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderEffectChoices(); renderChips(); renderPhoto(); renderOrder(); render(); renderMoment(); });
   })();
 })();
