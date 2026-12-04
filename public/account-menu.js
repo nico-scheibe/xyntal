@@ -416,19 +416,19 @@
 
 // Weihnachts-Look (xmas.js, xmas.css): nur vom 1. Dezember bis 6. Januar (Datum im Browser), danach
 // wird nichts geladen. Testen: ?xmas=1 erzwingt ihn, ?xmas=0 schaltet ihn ab. Nicht im Admin-Bereich,
-// nicht auf Profilseiten xyntal.com/name (u.html, erkannt an main[data-profile]; eigene Gestaltung,
-// Schnee ist dort ein exklusives Design)
-// und nicht in eingebetteten Ansichten (iframe, ?embed=1).
+// nicht in eingebetteten Ansichten (iframe, ?embed=1). Auf Profilseiten xyntal.com/name (u.html, erkannt an
+// main[data-profile]) nur die Kopfzeile (Logo, Lichterkette) – Schnee ist dort ein exklusives Design.
 (() => {
   const q = new URLSearchParams(location.search).get("xmas");
   const d = new Date();
   if (q === "0") return;
   if (q !== "1" && !(d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6))) return;
   if (/^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
-  if (document.querySelector('main[data-profile], script[src^="/u.js"]') || new URLSearchParams(location.search).has("embed")) return;
+  if (new URLSearchParams(location.search).has("embed")) return;
+  if (document.querySelector('main[data-profile], script[src^="/u.js"]')) window.__xyntalXmasHeaderOnly = true;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
-  s.src = "/xmas.js?v=16";
+  s.src = "/xmas.js?v=17";
   s.defer = true;
   document.head.append(s);
 })();
