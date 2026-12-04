@@ -3,6 +3,7 @@
 .profile-side { position: static; min-width: 0; }
 .profile-greeting { margin-bottom: 16px; }
 .profile-main, .profile-main .ptab-panel { align-content: start; align-items: start; min-width: 0; }
+.profile-main .ptab-panel { padding: 0; } /* globales section-Padding (104px) nicht auf die Reiter anwenden */
 /* Seitenleiste: Reiter in Gruppen. Die Gruppentitel (.ptabs-head) sind nur Beschriftung, keine Tabs. */
 .profile-side .ptabs.ptabs-side { position: static; top: auto; z-index: auto; display: grid; gap: 2px; padding: 8px; margin: 0 0 16px; overflow: visible; border: 1px solid var(--border); border-radius: 2px; }
 .profile-side .ptabs.ptabs-side button { justify-content: flex-start; width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 2px; }
