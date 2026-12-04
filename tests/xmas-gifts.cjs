@@ -15,21 +15,41 @@ class El {
   removeAttribute(k) { delete this.attrs[k]; }
   append(...n) { for (const c of n) { c.parentNode = this; this.children.push(c); } }
   insertBefore(n, ref) { n.parentNode = this; const i = this.children.indexOf(ref); this.children.splice(i < 0 ? this.children.length : i, 0, n); }
+  has(c) { return this._cls.has(c) || String(this.className).split(/\s+/).includes(c); }
+  // nur „.klasse“ bzw. „.a .b“ (letzte Klasse zählt, irgendwo darunter)
+  querySelector(sel) { const c = sel.trim().split(/\s+/).pop().replace(/^\./, ''); for (const k of this.children) { if (k.has && k.has(c)) return k; const f = k.querySelector && k.querySelector(sel); if (f) return f; } return null; }
+  remove() { if (this.parentNode) { const a = this.parentNode.children; a.splice(a.indexOf(this), 1); this.parentNode = null; } }
+  addEventListener(type, fn) { (this.on = this.on || {})[type] = fn; }
+  cloneNode() { const n = new El(this.tagName); n.className = this.className; return n; }
+  focus() { this.focused = true; }
+  scrollIntoView(o) { this.scrolled = o; }
 }
 
 // rpc: (fn, args) => Antwort { data, error, status } oder wirft; session: false = abgelaufen
-function setup({ rpc, session = true, token = true, lang = 'de' } = {}) {
+function setup({ rpc, session = true, token = true, lang = 'de', still = true } = {}) {
   const head = new El('head');
+  // p.hero__tag wie in index.html: Beta-Text und die Karte für Abgemeldete (mit Geschenk-Symbol)
+  const tag = new El('p'); tag.className = 'mono label hero__tag';
+  const beta = new El('span'); beta.className = 'hero__beta'; beta.textContent = 'Beta · App für Mac und Windows';
+  const out = new El('a'); out.className = 'xg-hint xg-hint--out'; out.setAttribute('href', '/login?next=index#registrieren');
+  const icon = new El('svg'); icon.className = 'xg-hint__icon'; out.append(icon);
+  tag.append(beta, out);
+  const html = { lang, _cls: new Set(['js', 'xmas-hero', 'xmas-gift-on']) };
+  html.classList = { add: (c) => html._cls.add(c), remove: (c) => html._cls.delete(c), contains: (c) => html._cls.has(c) };
+  const listeners = {};
   const box = new El('div'); box.className = 'xmas-gifts';
   const btns = [0, 1, 2, 3].map((i) => { const b = new El('button'); b.dataset.giftIndex = String(i); b.classList.add('xmas-gift'); box.append(b); return b; });
   const cards = [], calls = [];
   const document = {
-    documentElement: { lang }, head, readyState: 'complete',
+    documentElement: html, head, readyState: 'complete',
     createElement: (t) => new El(t),
-    querySelector: (s) => (s === '.xmas-gifts' ? box : null),
+    createTextNode: (t) => { const n = new El('#text'); n.textContent = t; return n; },
+    querySelector: (s) => (s === '.xmas-gifts' ? box : s === '.hero__tag' ? tag : null),
     querySelectorAll: (s) => (s === '.xmas-gift' ? btns : []),
-    addEventListener() {},
+    addEventListener: (type, fn) => { (listeners[type] = listeners[type] || []).push(fn); },
   };
+  // Sprachwechsel wie i18n.js: lang-Attribut setzen, dann Ereignis xyntal:lang
+  const setLang = (l) => { html.lang = l; (listeners['xyntal:lang'] || []).forEach((fn) => fn({ detail: { lang: l } })); };
   const store = token ? { 'sb-db-auth-token': JSON.stringify({ user: { id: 'u1' } }) } : {};
   const client = {
     auth: { getSession: async () => ({ data: { session: session ? { user: { id: 'u1' } } : null }, error: null }) },
@@ -38,14 +58,21 @@ function setup({ rpc, session = true, token = true, lang = 'de' } = {}) {
   const ctx = {
     document, JSON, Date, Math, Number, String, Promise, Error, setTimeout, clearTimeout,
     localStorage: { getItem: (k) => (k in store ? store[k] : null) },
-    matchMedia: () => ({ matches: true }),   // Bewegung reduzieren: keine Wartezeit vor der Karte
+    matchMedia: () => ({ matches: still }),   // Standard: Bewegung reduzieren (keine Wartezeit vor der Karte)
     XyntalAccountClient: async () => client,
     XyntalXmas: { openCard: (o) => { cards.push(o); return { close() {} }; } },
   };
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(SRC, ctx);
-  return { ctx, btns, box, cards, calls, document, hint: () => box.children.find((c) => c.className === 'xmas-gifts__hint') };
+  // Hinweis oben im Hero: null = Beta-Text (keine eigene Karte)
+  const hero = () => {
+    const el = tag.children.find((c) => c.has('xg-hint--in'));
+    if (!tag.has('is-xg')) { assert.equal(el, undefined, 'Karte ohne is-xg'); return null; }
+    return { el, tag: el.tagName, href: el.getAttribute('href'), t: el.querySelector('.xg-hint__t').textContent, s: el.querySelector('.xg-hint__s').textContent,
+      arrow: !!el.querySelector('.xg-hint__arr'), icon: !!el.querySelector('.xg-hint__icon'), fade: el.has('is-fade'), noI18n: el.getAttribute('data-no-i18n') === '' };
+  };
+  return { ctx, btns, box, cards, calls, document, html, tag, out, hero, setLang, hint: () => box.children.find((c) => c.className === 'xmas-gifts__hint') };
 }
 const tick = () => new Promise((r) => setTimeout(r, 5));
 const ok = (data) => ({ data, error: null, status: 200 });
@@ -306,6 +333,170 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     }
   } else {
     console.log('Hinweis-Test übersprungen: Aktion vorbei');
+  }
+
+  // 11) Hinweis oben im Hero (p.hero__tag): Zustände, Texte, Ziele, Sprachwechsel
+  {
+    // Abgemeldet: keine Abfrage, keine eigene Karte – die Karte steht in index.html (unten geprüft)
+    const t = setup({ token: false, rpc: () => { throw new Error('darf nicht'); } });
+    await tick();
+    assert.equal(t.hero(), null);
+    assert.equal(t.calls.length, 0);
+    assert(t.html.classList.contains('xmas-gift-on'), 'Mindesthöhe bleibt während der Aktion');
+  }
+  {
+    // open: zu den Geschenken, Fokus aufs erste, kein Öffnen; Einblenden nur ohne reduzierte Bewegung
+    let n = 0;
+    const t = setup({ still: false, rpc: (fn, a) => (fn === 'get_my_xmas_gift' ? ok(st('open')) : (n++, ok(claimed(a.p_gift, 20)))) });
+    assert.equal(t.hero(), null, 'erst Beta-Text, solange der Zustand lädt');
+    await tick();
+    const h = t.hero();
+    assert.equal(h.tag, 'A');
+    assert.equal(h.href, '#geschenke');
+    assert.equal(t.box.id, 'geschenke');
+    assert.equal(h.t, 'Öffne dein Weihnachtsgeschenk');
+    assert.equal(h.s, `10 bis 25${NB}% auf dein erstes Abo, bis 24.12.`);
+    assert(h.arrow && h.icon && h.noI18n && h.fade);
+    let prevented = false;
+    h.el.on.click({ preventDefault: () => { prevented = true; } });
+    assert(prevented, 'kein Sprung über den Anker');
+    assert(t.btns[0].focused, 'Fokus aufs erste Geschenk');
+    assert.equal(t.box.scrolled.behavior, 'smooth');
+    assert(t.btns.every((b) => b.classList.contains('is-shine')), 'Geschenke glänzen');
+    assert.equal(n, 0, 'Klick öffnet nichts');
+    assert.equal(t.cards.length, 0);
+    // Geschenk auf der Seite geöffnet → still auf claimed, derselbe Link (Fokus bleibt)
+    await t.ctx.XyntalXmasGifts.open(1, t.btns[1]);
+    const c = t.hero();
+    assert.equal(c.el, h.el, 'dasselbe Element');
+    assert.equal(c.href, '/tarif');
+    assert.equal(c.t, `Dein Geschenk: 20${NB}% Rabatt`);
+    assert.equal(c.s, 'Auf die ersten 3 Monate, gilt bis 24.12. Tarif wählen');
+    assert.equal(c.el.getAttribute('aria-live'), null);
+    let nav = true;
+    c.el.on.click({ preventDefault: () => { nav = false; } });
+    assert(nav, 'claimed: Link führt zu /tarif');
+    // Sprachwechsel: sofort englisch
+    t.setLang('en');
+    assert.equal(t.hero().t, `Your gift: 20${NB}% off`);
+    assert.equal(t.hero().s, 'On the first 3 months, valid until Dec 24. Choose a plan');
+    assert.equal(t.hero().href, '/tarif');
+  }
+  {
+    // Bewegung reduzieren: kein Einblenden, Sprung ohne Animation, kein Glanz
+    const t = setup({ rpc: () => ok(st('open')) });
+    await tick();
+    assert.equal(t.hero().fade, false);
+    t.hero().el.on.click({ preventDefault() {} });
+    assert.equal(t.box.scrolled.behavior, 'auto');
+    assert(t.btns[0].focused);
+    assert(!t.btns.some((b) => b.classList.contains('is-shine')));
+    t.setLang('en');
+    assert.equal(t.hero().t, 'Open your Christmas gift');
+    assert.equal(t.hero().s, `10 to 25${NB}% off your first subscription, until Dec 24`);
+    t.setLang('de');
+    assert.equal(t.hero().t, 'Öffne dein Weihnachtsgeschenk');
+  }
+  {
+    // unconfirmed: kein Link, kein Pfeil
+    const t = setup({ rpc: () => ok(st('unconfirmed')) });
+    await tick();
+    const h = t.hero();
+    assert.equal(h.tag, 'SPAN');
+    assert.equal(h.href, null);
+    assert.equal(h.arrow, false);
+    assert.equal(h.el.on, undefined, 'nicht interaktiv');
+    assert.equal(h.t, 'Bestätige deine E-Mail, dann öffne dein Geschenk');
+    assert.equal(h.s, 'Den Link haben wir dir per Mail geschickt.');
+    t.setLang('en');
+    assert.equal(t.hero().t, 'Confirm your email, then open your gift');
+    assert.equal(t.hero().s, "We've sent you the link by email.");
+  }
+  {
+    // claimed (beim Laden), Prozent und /tarif, auch englisch
+    for (const p of [10, 15, 20, 25]) {
+      const t = setup({ lang: 'en', rpc: () => ok(claimed(2, p)) });
+      await tick();
+      assert.equal(t.hero().t, `Your gift: ${p}${NB}% off`);
+      assert.equal(t.hero().href, '/tarif');
+    }
+  }
+  // Kein Hinweis: claimed + paid, paid, banned, over, nach Aktionsende, unsinnige Prozent, Ladefehler, abgelaufene Sitzung
+  for (const [name, opts] of [
+    ['claimed+paid', { rpc: () => ok(claimed(1, 15, { paid: true })) }],
+    ['paid', { rpc: () => ok(st('paid', { paid: true })) }],
+    ['banned', { rpc: () => ok(st('banned')) }],
+    ['over', { rpc: () => ok(st('over', { over: true, ends_at: PAST })) }],
+    ['open, ends_at vorbei', { rpc: () => ok(st('open', { ends_at: PAST })) }],
+    ['claimed, over', { rpc: () => ok(claimed(1, 15, { over: true, ends_at: PAST })) }],
+    ['claimed 99 %', { rpc: () => ok(claimed(1, 99)) }],
+    ['Fehler', { rpc: () => { throw new TypeError('Failed to fetch'); } }],
+    ['Serverfehler', { rpc: () => ({ data: null, error: { code: '500' }, status: 500 }) }],
+    ['Sitzung abgelaufen', { session: false, rpc: () => { throw new Error('darf nicht'); } }],
+    ['401', { rpc: () => ({ data: null, error: { code: 'PGRST301' }, status: 401 }) }],
+  ]) {
+    const t = setup(opts);
+    await tick();
+    assert.equal(t.hero(), null, name + ': Beta-Text');
+    assert.equal(t.tag.has('is-xg'), false, name);
+    if (/over|vorbei/.test(name)) assert.equal(t.html.classList.contains('xmas-gift-on'), false, name + ': keine Mindesthöhe nach Aktionsende');
+  }
+  {
+    // Server-Text nur über textContent: der Prozentwert ist geprüft, keine Markup-Reste
+    const t = setup({ rpc: () => ok(claimed(1, '25<b>')) });
+    await tick();
+    assert.equal(t.hero(), null);
+  }
+
+  // 12) Abgemeldete Karte in index.html, Klassen aus js/neu-boot.js, Aussehen in css/neu.css, Englisch im Wörterbuch
+  {
+    const html = fs.readFileSync('public/index.html', 'utf8');
+    const tagHtml = /<p class="mono label hero__tag">([\s\S]*?)<\/p>/.exec(html)[1];
+    assert.match(tagHtml, /^<span class="hero__beta">Beta · App für Mac und Windows<\/span><a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
+    assert.match(tagHtml, /<span class="xg-hint__t">Dein Weihnachtsgeschenk wartet<\/span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo\. Konto anlegen und öffnen<\/span>/);
+    assert.match(tagHtml, /<span class="xg-hint__arr" aria-hidden="true">→<\/span><\/a>$/);
+    // erstes Kind des Hero nach Canvas/SVG bleibt p.hero__tag (Baum am Handy richtet sich daran aus)
+    const hero = /<section class="hero"[^>]*>([\s\S]*?)<\/section>/.exec(html)[1].replace(/<!--[\s\S]*?-->/g, '');
+    assert.match(hero.trim(), /^<canvas[^>]*><\/canvas>\s*<svg class="hero__fallback"[\s\S]*?<\/svg>\s*<p class="mono label hero__tag">/);
+
+    const css = fs.readFileSync('public/css/neu.css', 'utf8');
+    assert.match(css, /\.xg-hint \{ display: none; \}/);
+    assert.match(css, /html\.xmas-gift-on \.hero__tag \{ min-height: 56px; \}/);
+    assert.match(css, /html\.xmas-gift-on:not\(\.beta-in\) \.hero__tag > \.xg-hint--out, \.hero__tag\.is-xg > \.xg-hint--in \{ display: inline-flex; \}/);
+
+    const dict = {};
+    vm.runInNewContext(fs.readFileSync('public/i18n-en.js', 'utf8'), { window: dict });
+    const tr = (de) => dict.XYNTAL_EN[de.replace(/\s+/g, ' ').trim()];   // wie i18n.js
+    assert.equal(tr('Dein Weihnachtsgeschenk wartet'), 'A Christmas gift is waiting');
+    assert.equal(tr(`10 bis 25${NB}% auf dein erstes Abo. Konto anlegen und öffnen`), `10 to 25${NB}% off your first subscription. Create an account to open it`);
+
+    const BOOT = fs.readFileSync('public/js/neu-boot.js', 'utf8');
+    const boot = ({ now, path = '/', search = '', session = false, top = true }) => {
+      const cls = new Set(['no-js']);
+      const RealDate = Date;
+      class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+      const ctx = {
+        document: { documentElement: { classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c) } } },
+        location: { search, pathname: path }, URLSearchParams, JSON, Date: FakeDate,
+        matchMedia: () => ({ matches: false }),
+        localStorage: { getItem: () => (session ? JSON.stringify({ user: { id: 'u' } }) : null) },
+      };
+      ctx.window = ctx; ctx.top = top ? ctx : {};
+      vm.runInNewContext(BOOT, ctx);
+      return cls;
+    };
+    const DEC4 = Date.UTC(2026, 11, 4, 12), LAST = Date.UTC(2026, 11, 24, 22, 59), AFTER = Date.UTC(2026, 11, 24, 23, 0), NOV = Date.UTC(2026, 10, 20, 12);
+    assert(boot({ now: DEC4 }).has('xmas-gift-on'), 'abgemeldet im Dezember');
+    assert(!boot({ now: DEC4 }).has('beta-in'));
+    assert(boot({ now: DEC4, path: '/en' }).has('xmas-gift-on'), '/en');
+    assert(boot({ now: LAST }).has('xmas-gift-on'), '24.12., 23:59 Uhr Berlin');
+    const s = boot({ now: DEC4, session: true });
+    assert(s.has('xmas-gift-on') && s.has('beta-in'), 'angemeldet: Klasse für die Mindesthöhe, Karte über xmas-gifts.js');
+    for (const [name, o] of [['nach Aktionsende', { now: AFTER }], ['November', { now: NOV }], ['?xmas=0', { now: DEC4, search: '?xmas=0' }],
+      ['eingebettet', { now: DEC4, search: '?embed=1' }], ['iframe', { now: DEC4, top: false }], ['andere Seite', { now: DEC4, path: '/preise' }]]) {
+      assert(!boot(o).has('xmas-gift-on'), name + ': kein Hinweis');
+    }
+    assert(boot({ now: NOV, search: '?xmas=1' }).has('xmas-gift-on'), '?xmas=1 vor dem Dezember');
   }
 
   console.log('xmas-gifts ok');

@@ -26,11 +26,11 @@
   <!-- Schriften liegen lokal. Die zwei, die der erste Bildschirm braucht, werden vorgeladen. -->
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plexsans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/neu.css?v=40">
+  <link rel="stylesheet" href="css/neu.css?v=41">
   <link rel="stylesheet" href="/site-search.css?v=4">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
-  <script src="js/neu-boot.js?v=5"></script>
+  <script src="js/neu-boot.js?v=6"></script>
   <link rel="canonical" href="https://xyntal.com/">
   <link rel="alternate" hreflang="de" href="https://xyntal.com/">
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
@@ -98,7 +98,9 @@
     <!-- Ersatz ohne WebGL (Handy, schmale Fenster, reduzierte Bewegung): das Logo als SVG -->
     <svg class="hero__fallback" aria-hidden="true"><use href="#mark-hero"/></svg>
 
-    <p class="mono label hero__tag">Beta · App für Mac und Windows</p>
+    <!-- Weihnachtsgeschenke: Hinweis-Karte an Stelle des Beta-Texts (css/neu.css „Weihnachtsgeschenk-Hinweis“).
+         Abgemeldet steht diese hier (html.xmas-gift-on aus js/neu-boot.js), angemeldet setzt xmas-gifts.js eine eigene. -->
+    <p class="mono label hero__tag"><span class="hero__beta">Beta · App für Mac und Windows</span><a class="xg-hint xg-hint--out" href="/login?next=index#registrieren"><svg class="xg-hint__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8v13M12 8c-.8-2.6-2.4-4.5-4.4-4.5a2.25 2.25 0 0 0 0 4.5M12 8c.8-2.6 2.4-4.5 4.4-4.5a2.25 2.25 0 0 1 0 4.5"/></svg><span class="xg-hint__txt"><span class="xg-hint__t">Dein Weihnachtsgeschenk wartet</span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo. Konto anlegen und öffnen</span></span><span class="xg-hint__arr" aria-hidden="true">→</span></a></p>
     <h1 class="hero__h" id="hero-title">
       <span class="hero__l hero__l--a"><span>Du hast die Idee.</span></span>
       <span class="hero__l hero__l--b"><span>Dir fehlt</span></span>
@@ -582,7 +584,7 @@
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
 <script src="invite.js?v=5" defer></script>
-<script src="/account-menu.js?v=48" defer></script>
+<script src="/account-menu.js?v=49" defer></script>
 <script src="/site-search.js?v=4" defer></script>
 </body>
 </html>

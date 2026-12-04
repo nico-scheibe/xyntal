@@ -138,6 +138,7 @@
       b.setAttribute("aria-label", label);
     });
     const box = document.querySelector(".xmas-gifts");
+    if (box && !box.id) box.id = "geschenke";   // Ziel des Hero-Hinweises „Öffne dein Weihnachtsgeschenk“
     if (box && !hint) {
       hint = document.createElement("p");
       hint.className = "xmas-gifts__hint";
@@ -149,7 +150,88 @@
       const s = info && info.state;
       hint.hidden = over || own !== null || s === "paid" || s === "banned";
     }
+    heroTag();
   };
+
+  // ---------- Hinweis oben im Hero (p.hero__tag, Aussehen css/neu.css „Weihnachtsgeschenk-Hinweis“) ----------
+  // Abgemeldet steht die Karte schon in index.html (.xg-hint--out, sichtbar über html.xmas-gift-on aus js/neu-boot.js).
+  // Angemeldet erst der Beta-Text; sobald der Zustand vom Server da ist, diese Karte (.xg-hint--in, 200 ms Einblenden):
+  // open → zu den Geschenken, unconfirmed → ohne Link, claimed und nicht bezahlt → /tarif. Alles andere (paid, banned,
+  // over, nach Aktionsende, Ladefehler, abgelaufene Sitzung): Beta-Text. Wechsel danach (Geschenk geöffnet, Sprache)
+  // still und ohne Live-Bereich; derselbe Link bleibt stehen, damit ein Fokus darauf nicht verloren geht.
+  let tagEl = null, tagKind = "";
+  const tagWant = (E) => {
+    if (!info || isOver() || !hasSession()) return null;
+    if (info.state === "open") return { kind: "open", tag: "a", href: "#geschenke",
+      t: E ? "Open your Christmas gift" : "Öffne dein Weihnachtsgeschenk",
+      s: E ? `10 to 25${NB}% off your first subscription, until Dec 24` : `10 bis 25${NB}% auf dein erstes Abo, bis 24.12.` };
+    if (info.state === "unconfirmed") return { kind: "unconfirmed", tag: "span",
+      t: E ? "Confirm your email, then open your gift" : "Bestätige deine E-Mail, dann öffne dein Geschenk",
+      s: E ? "We've sent you the link by email." : "Den Link haben wir dir per Mail geschickt." };
+    if (info.state === "claimed" && !info.paid && info.percent !== null) return { kind: "claimed", tag: "a", href: "/tarif",
+      t: E ? `Your gift: ${pct(info.percent)} off` : `Dein Geschenk: ${pct(info.percent)} Rabatt`,
+      s: E ? "On the first 3 months, valid until Dec 24. Choose a plan" : "Auf die ersten 3 Monate, gilt bis 24.12. Tarif wählen" };
+    return null;
+  };
+  // „Öffne dein Weihnachtsgeschenk“: zu den Geschenken, Fokus aufs erste, alle glänzen einmal. Öffnet selbst nichts.
+  const toGifts = (e) => {
+    if (tagKind !== "open") return;
+    e.preventDefault();
+    const box = document.querySelector(".xmas-gifts");
+    const all = Array.from(document.querySelectorAll(".xmas-gift"));
+    const calm = still();
+    if (box && typeof box.scrollIntoView === "function") box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "nearest" });
+    if (all[0] && typeof all[0].focus === "function") all[0].focus({ preventScroll: true });
+    if (calm) return;
+    all.forEach((b) => {
+      b.classList.remove("is-shine"); void b.offsetWidth; b.classList.add("is-shine");
+      setTimeout(() => b.classList.remove("is-shine"), 950);
+    });
+  };
+  function heroTag() {
+    const p = document.querySelector(".hero__tag");
+    if (!p) return;
+    // Aktion vorbei (auch laut Server früher als gedacht): keine Mindesthöhe mehr, abgemeldete Karte weg
+    if (isOver() && root.classList) root.classList.remove("xmas-gift-on");
+    const want = tagWant(en());
+    if (!want) {
+      if (tagEl) { tagEl.remove(); tagEl = null; }
+      tagKind = "";
+      p.classList.remove("is-xg");
+      return;
+    }
+    const fresh = !tagEl;
+    if (tagEl && tagEl.tagName.toLowerCase() !== want.tag) { tagEl.remove(); tagEl = null; }
+    if (!tagEl) {
+      tagEl = document.createElement(want.tag);
+      tagEl.className = "xg-hint xg-hint--in";
+      tagEl.setAttribute("data-no-i18n", "");
+      // Geschenk-Symbol aus der Karte in index.html (feste Zeichnung, keine Daten von außen)
+      const tpl = p.querySelector(".xg-hint--out .xg-hint__icon");
+      if (tpl) tagEl.append(tpl.cloneNode(true));
+      const txt = document.createElement("span");
+      txt.className = "xg-hint__txt";
+      const t = document.createElement("span"), s = document.createElement("span");
+      t.className = "xg-hint__t"; s.className = "xg-hint__s";
+      txt.append(t, document.createTextNode(" "), s);
+      tagEl.append(txt);
+      if (want.tag === "a") {
+        const arr = document.createElement("span");
+        arr.className = "xg-hint__arr";
+        arr.setAttribute("aria-hidden", "true");
+        arr.textContent = "→";
+        tagEl.append(arr);
+        tagEl.addEventListener("click", toGifts);
+      }
+      if (fresh && !still()) tagEl.classList.add("is-fade");
+      p.append(tagEl);
+    }
+    tagKind = want.kind;
+    if (want.href) tagEl.setAttribute("href", want.href);
+    tagEl.querySelector(".xg-hint__t").textContent = want.t;
+    tagEl.querySelector(".xg-hint__s").textContent = want.s;
+    p.classList.add("is-xg");
+  }
 
   // ---------- Zustand laden: "ok" | "expired" | "error" ----------
   const load = async () => {
@@ -217,6 +299,7 @@
 
   apply();
   if (typeof MutationObserver === "function") new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["lang"] });
+  document.addEventListener("xyntal:lang", apply);
   // Beim Laden einmal fragen (nur angemeldet); Fehler und abgelaufene Sitzung bleiben still
   if (hasSession()) loading = load().finally(() => { loading = null; });
 })();
