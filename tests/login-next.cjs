@@ -52,4 +52,39 @@ for (const [pathname, want] of [
   if (next) assert.equal(nextTarget(next), pathname.startsWith('/en') ? (next === 'en' ? '/en' : '/' + next) : '/' + next, 'Rundweg ' + pathname);
 }
 
-console.log('PASS: Rücksprung nach der Anmeldung (login.js next, Konto-Menü, englische Seiten)');
+// Englische Seiten: einfache Anmelde-Links (/login, /login#registrieren) bekommen ?next=en bzw. en/<seite>
+const enPart = /const EN_NEXT_PAGES = [^\n]*\n\s*function enNext\(pathname\) \{[\s\S]*?\n  \}\n[\s\S]*?function addEnNext\(scope, next\) \{[\s\S]*?\n  \}\n/.exec(MENU);
+assert(enPart, 'enNext/addEnNext in account-menu.js');
+const enBox = { String, Set };
+vm.createContext(enBox);
+vm.runInContext(enPart[0] + 'this.enNext = enNext; this.addEnNext = addEnNext; this.pages = EN_NEXT_PAGES;', enBox);
+assert.deepEqual([...enBox.pages].sort(), JSON.parse(server[1].replace(/'/g, '"')).sort(), 'EN-Seitenliste im Konto-Menü wie EN_PAGES');
+const fakeA = (href) => ({ href, matches: (sel) => sel === 'a[href]', getAttribute() { return this.href; }, setAttribute(k, v) { assert.equal(k, 'href'); this.href = v; } });
+const rewrite = (pathname, hrefs) => {
+  const links = hrefs.map(fakeA);
+  const next = enBox.enNext(pathname);
+  if (next) enBox.addEnNext({ querySelectorAll: () => links }, next);
+  return links.map((a) => a.href);
+};
+const PLAIN = ['/login', '/login#registrieren', '/login?next=preise', '/login?next=en#registrieren', '/en/preise', '/login/x', 'https://evil.com/login', '/login#x"y'];
+for (const [pathname, want] of [
+  ['/en', ['/login?next=en', '/login?next=en#registrieren']], ['/en/', ['/login?next=en', '/login?next=en#registrieren']],
+  ['/en/index.html', ['/login?next=en', '/login?next=en#registrieren']],
+  ['/en/preise', ['/login?next=en/preise', '/login?next=en/preise#registrieren']],
+  ['/en/xchange', ['/login?next=en/xchange', '/login?next=en/xchange#registrieren']],
+  // ohne englische Fassung oder deutsch: unverändert
+  ['/en/profil', null], ['/en/agb', null], ['/en/login', null], ['/en/a/b', null], ['/', null], ['/preise', null], ['/login', null],
+  ['/entdecken', null], ['/english', null],
+]) {
+  const got = rewrite(pathname, PLAIN);
+  assert.deepEqual(got, want ? [...want, ...PLAIN.slice(2)] : PLAIN, pathname);
+  if (want) for (const h of want) assert.equal(nextTarget(new URL(h, 'https://xyntal.com').searchParams.get('next')), pathname.replace(/\/$|\/index\.html$/, '') || '/en', 'Rundweg ' + pathname);
+}
+// einzelner neu eingefügter Link (Konto-Menü, MutationObserver): auch das Element selbst
+const single = fakeA('/login#registrieren');
+enBox.addEnNext(Object.assign(single, { querySelectorAll: () => [] }), 'en');
+assert.equal(single.href, '/login?next=en#registrieren');
+// läuft nach dem Konto-Menü an, auch beim späteren Laden der Seite
+assert.match(MENU, /init\(\); initPartner\(\); initEnLogin\(\); \}\);/);
+
+console.log('PASS: Rücksprung nach der Anmeldung (login.js next, Konto-Menü, englische Seiten, einfache Login-Links auf /en)');
