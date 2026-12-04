@@ -143,8 +143,7 @@
     box.innerHTML = `
       ${fresh ? `<p class="xm-status ok">${esc(t("Gespeichert. Dein Arbeitsstil fließt ab sofort in deine Passung ein – auf der Website und in der App."))}</p>` : ""}
       <h2>${esc(t("Dein Arbeitsstil:"))} ${esc(typeName(st.primaryType))} · ${esc(typeName(st.secondaryType))}</h2>
-      <div class="xm-style-bars">${X.WORK_DIMS.map(([k, label]) => `
-        <div class="xm-style-bar"><span>${esc(t(label))}</span><span class="xm-bar"><i style="width:${Math.max(3, st.scores[k])}%"></i></span><b data-no-i18n>${esc(st.scores[k])}</b></div>`).join("")}</div>
+      ${X.workStyleHtml(st)}
       <p class="hint">${esc(t("Gemacht am"))} <span data-no-i18n>${esc(fmtDate(st.completedAt))}</span>. ${retake ? "" : `${esc(t("Wiederholen möglich ab"))} <span data-no-i18n>${esc(fmtDate(st.nextAvailableAt))}</span>.`}</p>
       <div class="xm-row">
         <a class="btn btn-small" href="fuer-dich">${esc(t("Meine Vorschläge ansehen"))}</a>

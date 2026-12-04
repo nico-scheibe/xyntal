@@ -239,8 +239,7 @@
     const typeName = (k) => t(X.WORK_TYPES[k] || k);
     box.innerHTML = `
       <h3>${esc(t("Dein Arbeitsstil:"))} <span>${esc(typeName(st.primaryType))}</span> · <span>${esc(typeName(st.secondaryType))}</span></h3>
-      <div class="xm-style-bars">${X.WORK_DIMS.map(([k, label]) => `
-        <div class="xm-style-bar"><span>${esc(t(label))}</span><span class="xm-bar"><i style="width:${Math.max(3, st.scores[k])}%"></i></span><b data-no-i18n>${esc(st.scores[k])}</b></div>`).join("")}</div>
+      ${X.workStyleHtml(st)}
       <p><span>${esc(t("Gemacht am"))}</span> <span data-no-i18n>${esc(fmtDate(st.completedAt))}</span> · ${again
         ? `<a class="text-link" href="arbeitsstil">${esc(t("Test wiederholen"))}</a>`
         : `<span>${esc(t("Wiederholen möglich ab"))}</span> <span data-no-i18n>${esc(fmtDate(st.nextAvailableAt))}</span>`}</p>`;
