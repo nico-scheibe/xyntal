@@ -19,9 +19,26 @@ function birthdateProblem(value) {
   return "";
 }
 
+// Begrüßung nach der Tageszeit des Nutzers (lokale Uhrzeit), bei jedem Besuch eine andere
+const GREETINGS = {
+  night: ["Noch wach,", "Späte Schicht,", "Gute Nacht,", "Nachteule,"],
+  morning: ["Guten Morgen,", "Moin,", "Schön, dass du da bist,", "Frisch in den Tag,"],
+  day: ["Hallo,", "Schönen Tag,", "Hey,", "Willkommen zurück,"],
+  evening: ["Guten Abend,", "Schönen Abend,", "Feierabend,", "Hey,"],
+};
+function greeting() {
+  const h = new Date().getHours();
+  const list = GREETINGS[h < 5 ? "night" : h < 11 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night"];
+  let i = Math.floor(Math.random() * list.length);
+  const last = sessionStorage.getItem("xy-greet");
+  if (list.length > 1 && list[i] === last) i = (i + 1) % list.length;
+  sessionStorage.setItem("xy-greet", list[i]);
+  return list[i];
+}
+
 function render(m) {
   birthdateForm.hidden = true; // wird in explainAccess wieder eingeblendet, wenn das Datum fehlt
-  document.getElementById("hello").innerHTML = `Hallo, <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}.</em>`;
+  document.getElementById("hello").innerHTML = `${greeting()} <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}</em>`;
   const fresh = new URLSearchParams(location.search).has("neu");
   let notice = "";
   // Gesperrt (Bann aus dem App-Admin): Profil und Karte sind eingefroren und für andere unsichtbar
