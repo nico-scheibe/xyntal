@@ -160,6 +160,7 @@ setTimeout(async () => {
   renderXcard();
   loadOverview();
   fromHash();
+  focusField();
   discordReturn();
   connectFromDiscord();
 }, 300);
@@ -211,6 +212,33 @@ window.addEventListener("message", (e) => {
   if (e.origin === location.origin && e.data && e.data.type === "xyntal-card-saved") renderXcard();
 });
 
+// Aus dem Karten-Editor („Profil ergänzen“): profil?feld=headline#profile springt zum ersten fehlenden Feld
+// (Schlüssel wie my_card_effects().profile.missing, 20261210120000_karten_effekte.sql)
+function focusField() {
+  const params = new URLSearchParams(location.search);
+  const name = { headline: "headline", about: "about", offer_seek: "offer", link: "linkedin" }[params.get("feld")];
+  if (!params.has("feld")) return;
+  params.delete("feld");
+  history.replaceState(null, "", location.pathname + (params.toString() ? `?${params}` : "") + location.hash);
+  const input = name && form.elements[name];
+  if (!input) return;
+  selectTab("profil", { push: false });
+  requestAnimationFrame(() => { input.scrollIntoView({ block: "center" }); input.focus({ preventScroll: true }); });
+}
+
+// Profil gerade vollständig und der Freischalt-Moment im Karten-Editor noch nicht gezeigt: Hinweis in der Statuszeile.
+// Gemerkt wird der Moment erst im Editor (mark_card_effects_seen), nicht hier.
+async function cardEffectsHint() {
+  try {
+    const fx = unwrap(await sb.rpc("my_card_effects"));
+    if (!fx || fx.premium === true || fx.blocked === true || !fx.profile || fx.profile.reached !== true) return;
+    if (Array.isArray(fx.seen) && fx.seen.includes("profile")) return;
+    const link = document.createElement("a");
+    link.className = "text-link"; link.href = "#karte"; link.textContent = "Zur Karte →";
+    status.append(" ", document.createTextNode("Profil vollständig – auf deiner Karte warten 2 neue Effekte."), " ", link);
+  } catch { /* ohne Hinweis geht es auch */ }
+}
+
 // ---------- Profil speichern ----------
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -225,6 +253,7 @@ form.addEventListener("submit", (e) => {
     fillForm(form, me);
     render(me);
     setStatus(status, "Gespeichert.", "ok");
+    cardEffectsHint();
   });
 });
 
