@@ -13,6 +13,9 @@ window.XYNTAL_EN = {
   "Mac + Windows": "Mac + Windows",
   "0 €": "€0",
   "Beta · App für Mac und Windows": "Beta · App for Mac and Windows",
+  // Weihnachtsgeschenk-Hinweis im Hero (index.html, abgemeldet). Schlüssel mit normalem Leerzeichen (i18n.js fasst auch das geschützte zusammen)
+  "Dein Weihnachtsgeschenk wartet": "A Christmas gift is waiting",
+  "10 bis 25 % auf dein erstes Abo. Konto anlegen und öffnen": "10 to 25\u00a0% off your first subscription. Create an account to open it",
   "Gute Ideen scheitern selten an der Idee, sondern an den": "Good ideas rarely fail because of the idea, but for lack of",
   "fehlenden Menschen": "the people they need",
   "Der Unterschied": "The difference",
