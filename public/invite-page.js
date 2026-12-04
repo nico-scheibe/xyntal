@@ -33,8 +33,9 @@
       document.title = `${card.name} ${t("lädt dich zu Xyntal ein")} – Xyntal`;
       if (member) {
         set(title, "Du hast schon ein Konto.");
-        set(text, "Einladungen gelten nur für neue Konten. Du kannst aber selbst Freunde einladen: Deinen Link findest du unter Profil → Tarif & Rechnungen.");
-        $("[data-inv-signup]").hidden = true;
+        set(text, "Einladungen gelten nur für neue Konten. Du kannst aber selbst Freunde einladen: Deinen eigenen Link findest du unter Empfehlen.");
+        $("[data-inv-signup]").href = "/empfehlen";
+        set($("[data-inv-signup]"), "Zu Empfehlen");
         return;
       }
       try { localStorage.setItem("xyntal-ref-handle", JSON.stringify({ handle, at: Date.now() })); } catch { /* geht auch ohne */ }

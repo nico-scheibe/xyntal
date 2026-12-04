@@ -1,4 +1,4 @@
--- Regressionstest für supabase/migrations/20261107220000_member_invites.sql
+-- Regressionstest für supabase/migrations/20261107220000_member_invites.sql und 20261204120000_invite_limit_monthly.sql
 -- Nur in einer LEEREN, SEPARATEN lokalen PostgreSQL-Datenbank ausführen, aus dem Repository-Ordner:
 --   psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/member_invites.sql
 -- Simuliert auth.uid(), auth.users, mfa_ok(), ban_active() und vereinfachte profiles / waitlist_cards. Niemals produktiv ausführen.
@@ -37,6 +37,7 @@ insert into public.waitlist_cards (handle, user_id) values ('anna', '00000000-00
 
 \i supabase/migrations/20261107220000_member_invites.sql
 \i supabase/migrations/20261107240000_invite_name.sql
+\i supabase/migrations/20261204120000_invite_limit_monthly.sql
 
 create function pg_temp.expect(p_label text, p_got text, p_want text) returns void language plpgsql as $$
 begin if p_got is distinct from p_want then raise exception '% : erwartet %, bekommen %', p_label, p_want, p_got; end if; end $$;
@@ -82,19 +83,38 @@ insert into auth.users (id, email, email_confirmed_at) values ('00000000-0000-00
 set role authenticated; set test.uid = '00000000-0000-0000-0000-00000000000f';
 select pg_temp.expect('gesperrt', public.claim_referral('anna'), 'unknown');
 reset role;
--- Grenze: 4 Einladungen in 3 Monaten
-insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-0000000001' || lpad(g::text, 2, '0'))::uuid, 'n' || g || '@x.de', now() from generate_series(1, 4) g;
-insert into public.profiles (id) select ('00000000-0000-0000-0000-0000000001' || lpad(g::text, 2, '0'))::uuid from generate_series(1, 4) g;
+-- Grenze: 10 Einladungen pro Kalendermonat (UTC)
+insert into auth.users (id, email, email_confirmed_at) select ('00000000-0000-0000-0000-0000000001' || lpad(g::text, 2, '0'))::uuid, 'n' || g || '@x.de', now() from generate_series(1, 11) g;
+insert into public.profiles (id) select ('00000000-0000-0000-0000-0000000001' || lpad(g::text, 2, '0'))::uuid from generate_series(1, 11) g;
 update public.profiles set banned = false;
 set role authenticated;
 set test.uid = '00000000-0000-0000-0000-000000000101'; select pg_temp.expect('Ben 2', public.claim_referral('ben'), 'ok');
 set test.uid = '00000000-0000-0000-0000-000000000102'; select pg_temp.expect('Ben 3', public.claim_referral('ben'), 'ok');
 set test.uid = '00000000-0000-0000-0000-000000000103'; select pg_temp.expect('Ben 4', public.claim_referral('ben'), 'ok');
-set test.uid = '00000000-0000-0000-0000-000000000104'; select pg_temp.expect('Ben 5 = Grenze', public.claim_referral('ben'), 'limit');
+set test.uid = '00000000-0000-0000-0000-000000000104'; select pg_temp.expect('Ben 5', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000105'; select pg_temp.expect('Ben 6', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000106'; select pg_temp.expect('Ben 7', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000107'; select pg_temp.expect('Ben 8', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000108'; select pg_temp.expect('Ben 9', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000109'; select pg_temp.expect('Ben 10', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000110'; select pg_temp.expect('Ben 11 = Grenze', public.claim_referral('ben'), 'limit');
 reset role;
 set role authenticated; set test.uid = '00000000-0000-0000-0000-00000000000b';
-select pg_temp.expect('Ben: 4 in Liste', jsonb_array_length(public.get_my_invites() -> 'list')::text, '4');
-select pg_temp.expect('Ben: Grenze erreicht, nächster Termin gesetzt', ((public.get_my_invites() ->> 'next_free') is not null)::text, 'true');
+select pg_temp.expect('Ben: 10 in Liste', jsonb_array_length(public.get_my_invites() -> 'list')::text, '10');
+select pg_temp.expect('Ben: 10 im Monat', public.get_my_invites() ->> 'recent', '10');
+select pg_temp.expect('Ben: max 10', public.get_my_invites() ->> 'max', '10');
+select pg_temp.expect('Ben: nächste Einladung am Monatsersten (UTC)', ((public.get_my_invites() ->> 'next_free')::timestamptz = (date_trunc('month', now() at time zone 'utc') + interval '1 month') at time zone 'utc')::text, 'true');
+reset role;
+-- Einladungen aus dem Vormonat zählen nicht: eine Einladung zurückdatieren, dann ist wieder Platz
+update public.member_referrals set created_at = (date_trunc('month', now() at time zone 'utc') at time zone 'utc') - interval '1 second'
+ where referred_id = '00000000-0000-0000-0000-000000000101';
+set role authenticated; set test.uid = '00000000-0000-0000-0000-00000000000b';
+select pg_temp.expect('Ben: 9 im Monat nach Monatswechsel', public.get_my_invites() ->> 'recent', '9');
+select pg_temp.expect('Ben: keine Wartezeit unter der Grenze', ((public.get_my_invites() ->> 'next_free') is null)::text, 'true');
+set test.uid = '00000000-0000-0000-0000-000000000110'; select pg_temp.expect('Ben 11 nach Monatswechsel', public.claim_referral('ben'), 'ok');
+set test.uid = '00000000-0000-0000-0000-000000000111'; select pg_temp.expect('Ben 12 = Grenze', public.claim_referral('ben'), 'limit');
+reset role;
+set role authenticated; set test.uid = '00000000-0000-0000-0000-00000000000b';
 select pg_temp.expect('Ben: noch keine Tage', public.get_my_invites() ->> 'days', '0');
 reset role;
 -- Service Role schreibt die Gutschrift
@@ -104,6 +124,6 @@ reset role;
 update public.member_referrals set referrer_credited_at = now() where referrer_id = '00000000-0000-0000-0000-00000000000b';
 update public.member_referrals set referred_credited_at = now() where referred_id = '00000000-0000-0000-0000-00000000000b';
 set role authenticated; set test.uid = '00000000-0000-0000-0000-00000000000b';
-select pg_temp.expect('Ben: 4 + 1 Wochen', public.get_my_invites() ->> 'days', '35');
+select pg_temp.expect('Ben: 11 + 1 Wochen', public.get_my_invites() ->> 'days', '84');
 reset role;
 \echo OK: member_invites
