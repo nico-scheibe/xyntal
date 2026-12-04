@@ -18,6 +18,8 @@ function nextTarget(raw) {
 const NEXT_TARGET = nextTarget(new URLSearchParams(location.search).get("next"));
 const HAS_NEXT = NEXT_TARGET !== null;
 const NEXT = HAS_NEXT ? NEXT_TARGET : "profil";
+// Admin-Bereich gibt es nur auf admin.xyntal.de (auf xyntal.com/.de ist /admin ein 404); lokal weiter unter /admin.
+const ADMIN_TARGET = /^(xyntal\.com|www\.xyntal\.com|xyntal\.de|www\.xyntal\.de)$/.test(location.hostname) ? "https://admin.xyntal.de/" : "admin";
 // Wohin nach der Anmeldung? Ein ausdrückliches ?next= gewinnt; sonst landen Admins im Adminbereich.
 // needProfile: nur mit gelesener Profilzeile ein Ziel, sonst null. Beim bloßen Aufruf von /login nötig, denn
 // ohne Profil schicken die Zielseiten (z. B. profil.js) zurück auf login – das wäre eine Endlosschleife.
@@ -28,7 +30,7 @@ async function landingPage({ needProfile = false } = {}) {
     if (!session) return needProfile ? null : NEXT;
     const { data } = await myProfile(session.user.id);
     if (!data) return needProfile ? null : NEXT;
-    return !HAS_NEXT && data.is_admin === true ? "admin" : NEXT;
+    return !HAS_NEXT && data.is_admin === true ? ADMIN_TARGET : NEXT;
   } catch { return needProfile ? null : NEXT; }
 }
 const mfaForm = document.getElementById("mfa"), mfaStatus = document.getElementById("mfa-status");
