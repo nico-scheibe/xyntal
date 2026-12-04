@@ -322,24 +322,6 @@ a { color: inherit; text-decoration: none; }
 .problem__hi { color: var(--soft); }
 @media (max-width: 760px) { .problem__text { font-size: clamp(1.75rem, 8vw, 2.6rem); } }
 
-/* 5.1 Linie unter dem Problem-Satz: steht frei auf dem Seitengrund, so breit wie der Inhalt.
-   Alle drei Striche sind derselbe Pfad mit Länge 1. __gap (breiter, in der Maske der Linie) und __over (die Linie noch
-   einmal) zeigen nur das Stück um die Kreuzung: so liegt der spätere Teil der Linie mit einer Lücke über dem früheren.
-   Eintritt (data-rv, js/neu.js): die Linie zeichnet sich gleichmäßig, Lücke und oberes Stück setzen genau dann ein,
-   wenn die Spitze dort ankommt (__over bleibt bis dahin unsichtbar, sonst stünde sein rundes Ende als Punkt da). Ohne JS und nach dem Einblenden gilt der fertige Zustand hier. */
-.loop { padding: 0 var(--pad); }
-.loop__svg { display: block; width: 100%; height: auto; max-height: 72vh; }
-.loop__line { stroke-dasharray: 1 1.5; stroke-dashoffset: 0; }
-.loop__gap { stroke-dasharray: .0783 3; stroke-dashoffset: -.5954; }
-.loop__over { stroke-dasharray: .0863 3; stroke-dashoffset: -.5914; }
-.js .loop[data-rv] { opacity: 1; transform: none; }
-.js .loop[data-rv] .loop__line { stroke-dashoffset: 1.02; }
-.js .loop[data-rv] .loop__gap, .js .loop[data-rv] .loop__over { stroke-dasharray: 0 3; }
-.js .loop[data-rv] .loop__over { opacity: 0; }
-.js .loop[data-rv].is-in .loop__line { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s linear .1s; }
-.js .loop[data-rv].is-in .loop__gap { stroke-dasharray: .0783 3; transition: stroke-dasharray .123s linear 1.065s; }
-.js .loop[data-rv].is-in .loop__over { stroke-dasharray: .0863 3; opacity: 1; transition: stroke-dasharray .135s linear 1.059s, opacity 0s linear 1.059s; }
-
 /* 5.1 Funktionen: drei Teile der App (Finden, Bauen, Dranbleiben), Text neben App-Bild, abwechselnd links und rechts.
    Handy: Text über dem Bild. */
 .feat { padding: var(--scene) var(--pad) var(--s-6); }
@@ -636,10 +618,6 @@ a { color: inherit; text-decoration: none; }
   .js .hero__foot { opacity: 1; transition: none; }
   .js [data-rv] { opacity: 1; transform: none; transition: none; }
   [data-strike] { transition: none; }
-  /* Linie: fertig gezeichnet, auch bevor (oder ohne dass) js/neu.js is-in setzt */
-  .js .loop[data-rv] .loop__line, .js .loop[data-rv].is-in .loop__line { stroke-dashoffset: 0; transition: none; }
-  .js .loop[data-rv] .loop__gap, .js .loop[data-rv].is-in .loop__gap { stroke-dasharray: .0783 3; transition: none; }
-  .js .loop[data-rv] .loop__over, .js .loop[data-rv].is-in .loop__over { stroke-dasharray: .0863 3; opacity: 1; transition: none; }
   .tlink::after, .pill__arr, .pill::after { transition: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

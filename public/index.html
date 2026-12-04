@@ -124,24 +124,6 @@
     <p class="problem__text" data-scrub>Gute Ideen scheitern selten an der Idee, sondern an den <span class="problem__hi">fehlenden Menschen</span>.</p>
   </section>
 
-  <!-- Schmuck zum Problem-Satz: eine Linie mit Schleife, gezeichnet wie das X (runde Enden, Creme zu Türkis, Lücke an der Kreuzung).
-       Dreimal derselbe Pfad: die Linie, in der Maske das Stück um die Kreuzung (Lücke) und darüber dort noch einmal die Linie.
-       Zeichnet sich beim Eintritt einmal (data-rv, css/neu.css). -->
-  <div class="loop" data-rv aria-hidden="true">
-    <svg class="loop__svg" viewBox="0 0 1200 560" fill="none" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="loop-grad" x1="40" y1="510" x2="1160" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset=".32" stop-color="#D9D2C2"/><stop offset=".68" stop-color="#8CCFC6"/><stop offset="1" stop-color="#5FB3A9"/></linearGradient>
-        <path id="loop-path" pathLength="1" d="M40 510 C200 400 380 400 520 372 C645 347 745 295 745 210 C745 139 688 82 617 82 C546 82 489 139 489 210 C489 310 555 436 700 436 C860 436 1040 260 1160 50"/>
-        <mask id="loop-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="560">
-          <rect width="1200" height="560" fill="#fff"/>
-          <use class="loop__gap" href="#loop-path" stroke="#000" stroke-width="96"/>
-        </mask>
-      </defs>
-      <use class="loop__line" href="#loop-path" stroke="url(#loop-grad)" stroke-width="60" stroke-linecap="round" mask="url(#loop-gap)"/>
-      <use class="loop__over" href="#loop-path" stroke="url(#loop-grad)" stroke-width="60" stroke-linecap="round"/>
-    </svg>
-  </div>
-
   <!-- ============ FUNKTIONEN ============ -->
   <!-- Was die App neben dem Matching kann: drei Teile, je mit einem App-Bild (immer englisch, wie die Galerie). -->
   <section class="feat" id="funktionen" aria-labelledby="feat-title">
