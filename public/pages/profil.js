@@ -28,15 +28,17 @@ const GREETINGS = {
 };
 let greetText = "";
 let greetAsked = false;
+let greetFixed = "";
 function greeting() {
   if (greetText) return greetText;
+  if (greetFixed) return greetFixed;
   const h = new Date().getHours();
   const list = GREETINGS[h < 5 ? "night" : h < 11 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night"];
   let i = Math.floor(Math.random() * list.length);
   const last = sessionStorage.getItem("xy-greet");
   if (list.length > 1 && list[i] === last) i = (i + 1) % list.length;
   sessionStorage.setItem("xy-greet", list[i]);
-  return (greetText = list[i]);
+  return (greetFixed = list[i]);
 }
 // Danach einmal pro Seitenaufruf eine KI-Begrüßung vom App-Server holen (nur Uhrzeit und
 // Wochentag gehen mit, kein Name). Klappt das nicht, bleibt die feste Begrüßung stehen.
@@ -50,10 +52,21 @@ function askAiGreeting() {
       const text = document.querySelector("#hello [data-greet]");
       if (!g || g.length > 40 || !text) return;
       greetText = g;
+      text.setAttribute("data-no-i18n", "");  // kommt schon in der gewählten Sprache
       text.textContent = g;
     })
     .catch(() => {});
 }
+// Sprache gewechselt: erst die feste Begrüßung (übersetzt i18n), dann die KI-Begrüßung neu in der neuen Sprache
+document.addEventListener("xyntal:lang", () => {
+  const text = document.querySelector("#hello [data-greet]");
+  if (!text) return;
+  greetText = "";
+  greetAsked = false;
+  text.removeAttribute("data-no-i18n");
+  text.textContent = window.XyntalApp ? window.XyntalApp.t(greeting()) : greeting();
+  askAiGreeting();
+});
 
 function render(m) {
   birthdateForm.hidden = true; // wird in explainAccess wieder eingeblendet, wenn das Datum fehlt

@@ -67,7 +67,8 @@
 
 /* ---------- Übersicht (pages/profil.js: renderOverview) ---------- */
 .pov-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.profile-head { display: grid; gap: 24px; margin-bottom: 24px; min-width: 0; }
+/* Überschrift sitzt tief, direkt über dem Inhalt: oben Luft, darunter nur der Grid-Abstand von .profile-main */
+.profile-head { display: grid; gap: 24px; padding-top: 24px; margin-bottom: 0; min-width: 0; }
 .pov-head h1, .profile-title { margin: 0; font-size: clamp(2rem, 3vw, 3.2rem); letter-spacing: -.04em; line-height: 1.1; }
 .profile-head #notice { display: grid; gap: 12px; }
 .profile-head #notice:empty { display: none; }
