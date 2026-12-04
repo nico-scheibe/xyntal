@@ -79,7 +79,8 @@
   const body = (E, p) => (E
     ? `You save ${pct(p)} on the first 3 months of a new monthly subscription. It's taken off automatically at checkout, no code needed. After that, the regular price applies. Valid until Dec 24, 11:59 pm (CET). Valid for your first Xyntal subscription.`
     : `Du sparst ${pct(p)} in den ersten 3 Monaten eines neuen Monatsabos. Der Rabatt wird an der Kasse automatisch abgezogen, du brauchst keinen Code. Danach gilt der normale Preis. Gültig bis 24.12., 23:59 Uhr. Gilt für dein erstes Xyntal-Abo.`);
-  const login = (E) => ({ ctaHref: "/login?next=index", ctaLabel: E ? "Log in" : "Anmelden" });
+  // Englisch zurück auf /en (pages/login.js löst „en“ auf), wie plans() auf /en/preise
+  const login = (E) => ({ ctaHref: E ? "/login?next=en" : "/login?next=index", ctaLabel: E ? "Log in" : "Anmelden" });
   const CARDS = {
     login: (E) => ({ ...login(E), title: E ? "Log in to open your gift" : "Melde dich an, um dein Geschenk zu öffnen",
       text: E ? "With your Xyntal account you can open one gift. Inside is a discount on your new subscription." : "Mit deinem Xyntal-Konto kannst du ein Geschenk öffnen. Dahinter steckt ein Rabatt auf dein neues Abo." }),

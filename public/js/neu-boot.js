@@ -19,6 +19,16 @@
     // da, angemeldet setzt sie xmas-gifts.js; die Zeile hat bis Aktionsende eine feste Mindesthöhe.
     if (xmas && /^\/(en\/?)?(index\.html)?$/.test(location.pathname) && Date.now() <= Date.UTC(2026, 11, 24, 22, 59, 59)) d.classList.add('xmas-gift-on');
   } catch (e) {}
+  // Englische Startseite (/en): „Konto anlegen“ in der Geschenk-Karte führt nach der Registrierung zurück auf /en
+  // (pages/login.js löst next=en auf). Der Server schreibt das inzwischen selbst um; hier für den Fall, dass er
+  // noch den alten Stand hat.
+  try {
+    if (/^\/en\/?$/.test(location.pathname)) document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('a.xg-hint--out[href^="/login?next=index"]').forEach(function (a) {
+        a.setAttribute('href', a.getAttribute('href').replace(/^\/login\?next=index(?=#|$)/, '/login?next=en'));
+      });
+    });
+  } catch (e) {}
   // Logo-Animation (WebGL) nur ab 860 px und ohne reduzierte Bewegung. Sonst steht das SVG (js/hero-gl.js).
   if (!xmas && (calm || !window.matchMedia('(min-width: 860px)').matches)) d.classList.add('no-gl');
   // Angemeldet? Dann verschwinden „Konto anlegen“-Knöpfe sofort ([data-apply]) und der Ersatz für Mitglieder

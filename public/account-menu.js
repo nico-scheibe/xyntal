@@ -216,8 +216,9 @@
           <button class="acct-item acct-out" type="button" role="menuitem" data-acct-logout>${ICONS.logout}${t("Abmelden")}</button>`;
       } else {
         btn.innerHTML = ICON_USER;
-        const next = location.pathname.replace(/^\/|\.html$/g, "");
-        const loginHref = /^[a-z-]{2,30}$/.test(next) && next !== "login" ? `/login?next=${next}` : "/login";
+        // Auf englischen Seiten (/en, /en/preise) mit „en/“: Die Anmeldung führt dann zurück auf die englische Adresse (pages/login.js)
+        const next = location.pathname.replace(/^\/|\.html$|\/$/g, "");
+        const loginHref = /^(en\/)?[a-z-]{2,30}$/.test(next) && next !== "login" ? `/login?next=${next}` : "/login";
         menu.innerHTML = `
           <a href="${loginHref}" role="menuitem">${ICONS.login}${t("Einloggen")}</a>
           <div class="acct-hint">${t("Noch kein Konto?")}</div>
@@ -385,7 +386,7 @@
   if (document.querySelector('main[data-profile], script[src^="/u.js"]') || new URLSearchParams(location.search).has("embed")) return;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
-  s.src = "/xmas.js?v=15";
+  s.src = "/xmas.js?v=16";
   s.defer = true;
   document.head.append(s);
 })();

@@ -549,6 +549,8 @@ function englishPage(currentRoot, name) {
     .replace(/(\ssrcset=")([^"]*)/gi, (all, a, list) => a + list.split(',').map((part) => part.replace(/^(\s*)(?![a-z][a-z0-9+.-]*:|\/)(?:\.\/)?/i, '$1/')).join(','))
     // Links auf Seiten, die es englisch gibt, bleiben im Englischen
     .replace(/(<a(?:\s(?:[^>"']|"[^"]*"|'[^']*')*?)?\shref=")\/([a-z0-9-]*)(?=["#?])/gi, (all, a, page) => (EN_PAGES.has(page || 'index') ? a + enPath(page || 'index') : all))
+    // Anmelden mit Rücksprung (/login?next=index): zurück auf die englische Fassung (en, en/preise; pages/login.js)
+    .replace(/(\shref="\/login\?next=)([a-z-]{2,30})(?=["#&])/g, (all, a, page) => (EN_PAGES.has(page) ? a + enPath(page).slice(1) : all))
     // App-Screenshots: liegt unter assets/img/en/ dieselbe Datei auf Englisch, zeigt die englische Seite diese
     .replace(/\/assets\/img\/([a-z0-9-]+\.(?:webp|png|jpg))/gi, (all, file) => (fs.existsSync(path.join(currentRoot, 'assets/img/en', file)) ? '/assets/img/en/' + file : all));
   if (enCache.size > 64) enCache.clear();
