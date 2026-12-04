@@ -16,6 +16,38 @@
     return;
   }
 
+  // Englische Seiten (/en, /en/preise): Rücksprungziel „en“ bzw. „en/<seite>“ für /login?next= (pages/login.js
+  // nextTarget). Nur Seiten mit englischer Fassung (wie EN_PAGES in hosting/daki/server.cjs), sonst null.
+  // Das Ziel kommt allein aus dem geprüften Pfad der Seite, nie aus Eingaben.
+  const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange"]);
+  function enNext(pathname) {
+    const m = /^en(?:\/([a-z-]{2,30}))?$/.exec(String(pathname || "").replace(/^\/|\.html$|\/$/g, ""));
+    if (!m || !EN_NEXT_PAGES.has(m[1] || "index")) return null;
+    return !m[1] || m[1] === "index" ? "en" : "en/" + m[1];
+  }
+  // Einfache Anmelde-Links ohne Ziel (/login, /login#registrieren) auf englischen Seiten: ?next= ergänzen, Anker
+  // bleibt. Links mit eigenem ?… (schon ein next) bleiben, deutsche Seiten bleiben unverändert.
+  function addEnNext(scope, next) {
+    const list = scope.matches && scope.matches("a[href]") ? [scope] : [];
+    if (scope.querySelectorAll) list.push(...scope.querySelectorAll("a[href]"));
+    for (const a of list) {
+      const m = /^\/login(#[A-Za-z0-9_-]*)?$/.exec(a.getAttribute("href"));
+      if (m) a.setAttribute("href", "/login?next=" + next + (m[1] || ""));
+    }
+  }
+  function initEnLogin() {
+    const next = enNext(location.pathname);
+    if (!next || !document.body) return;
+    addEnNext(document.body, next);
+    // auch Links, die später entstehen (Konto-Menü, nachgeladene Karten)
+    new MutationObserver((list) => {
+      for (const r of list) {
+        if (r.type === "attributes") addEnNext(r.target, next);
+        else r.addedNodes.forEach((n) => { if (n.nodeType === 1) addEnNext(n, next); });
+      }
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+  }
+
   const EN = {
     "Konto": "Account", "Einloggen": "Log in", "Konto anlegen": "Create account",
     "Noch kein Konto?": "No account yet?", "Mein Profil": "My profile", "Meine Karte": "My card", "Für dich": "For you",
@@ -368,8 +400,8 @@
     document.head.append(s);
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { init(); initPartner(); });
-  else { init(); initPartner(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { init(); initPartner(); initEnLogin(); });
+  else { init(); initPartner(); initEnLogin(); }
 })();
 
 // Weihnachts-Look (xmas.js, xmas.css): nur vom 1. Dezember bis 6. Januar (Datum im Browser), danach
