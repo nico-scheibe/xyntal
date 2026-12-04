@@ -26,38 +26,51 @@ const GREETINGS = {
   day: ["Hallo,", "Schönen Tag,", "Hey,", "Willkommen zurück,"],
   evening: ["Guten Abend,", "Schönen Abend,", "Feierabend,", "Hey,"],
 };
-let greetText = "";
+// Die Begrüßung wechselt nie, während sie schon zu sehen ist: Die KI-Begrüßung wird im Hintergrund
+// für den nächsten Aufruf geholt und erst dann gezeigt (passend zu Sprache, Wochentag und Tageszeit).
+const dayPart = (h) => (h < 5 ? "night" : h < 11 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night");
+const greetLang = () => (window.XyntalI18n ? window.XyntalI18n.get() : document.documentElement.lang === "en" ? "en" : "de");
+const greetSlot = () => { const d = new Date(); return `${greetLang()}|${d.getDay()}|${dayPart(d.getHours())}`; };
+const greetStore = (key, val) => {
+  try { return val === undefined ? localStorage.getItem(key) : localStorage.setItem(key, val); } catch { return null; }
+};
+let greetText = "";   // gezeigte KI-Begrüßung (schon in der richtigen Sprache)
 let greetAsked = false;
 let greetFixed = "";
 function greeting() {
   if (greetText) return greetText;
   if (greetFixed) return greetFixed;
-  const h = new Date().getHours();
-  const list = GREETINGS[h < 5 ? "night" : h < 11 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night"];
+  // Vorgeholte KI-Begrüßung für genau diesen Moment? Dann die nehmen, einmalig.
+  try {
+    const saved = JSON.parse(greetStore("xy-greet-ai") || "null");
+    if (saved && saved.slot === greetSlot() && saved.text) {
+      greetStore("xy-greet-ai", "");
+      return (greetText = saved.text);
+    }
+  } catch {}
+  const list = GREETINGS[dayPart(new Date().getHours())];
   let i = Math.floor(Math.random() * list.length);
   const last = sessionStorage.getItem("xy-greet");
   if (list.length > 1 && list[i] === last) i = (i + 1) % list.length;
   sessionStorage.setItem("xy-greet", list[i]);
   return (greetFixed = list[i]);
 }
-// Danach einmal pro Seitenaufruf eine KI-Begrüßung vom App-Server holen (nur Uhrzeit und
-// Wochentag gehen mit, kein Name). Klappt das nicht, bleibt die feste Begrüßung stehen.
+// Einmal pro Seitenaufruf eine KI-Begrüßung für den NÄCHSTEN Aufruf vorholen (nur Uhrzeit und
+// Wochentag gehen mit, kein Name). Die sichtbare Begrüßung bleibt unverändert.
 function askAiGreeting() {
   if (greetAsked || !window.XyntalApp) return;
   greetAsked = true;
   const now = new Date();
+  const slot = greetSlot();
   window.XyntalApp.api("POST", "/ai/greeting", { hour: now.getHours(), weekday: now.getDay() }, { silent: true })
     .then((d) => {
       const g = d && typeof d.greeting === "string" ? d.greeting.trim() : "";
-      const text = document.querySelector("#hello [data-greet]");
-      if (!g || g.length > 40 || !text) return;
-      greetText = g;
-      text.setAttribute("data-no-i18n", "");  // kommt schon in der gewählten Sprache
-      text.textContent = g;
+      if (!g || g.length > 40 || g === greetText) return;
+      greetStore("xy-greet-ai", JSON.stringify({ slot, text: g }));
     })
     .catch(() => {});
 }
-// Sprache gewechselt: erst die feste Begrüßung (übersetzt i18n), dann die KI-Begrüßung neu in der neuen Sprache
+// Sprache gewechselt: feste Begrüßung übersetzt zeigen, KI-Begrüßung in der neuen Sprache vorholen
 document.addEventListener("xyntal:lang", () => {
   const text = document.querySelector("#hello [data-greet]");
   if (!text) return;
@@ -70,7 +83,8 @@ document.addEventListener("xyntal:lang", () => {
 
 function render(m) {
   birthdateForm.hidden = true; // wird in explainAccess wieder eingeblendet, wenn das Datum fehlt
-  document.getElementById("hello").innerHTML = `<span data-greet>${esc(greeting())}</span> <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}</em>`;
+  const g = greeting();
+  document.getElementById("hello").innerHTML = `<span data-greet${greetText ? " data-no-i18n" : ""}>${esc(g)}</span> <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}</em>`;
   askAiGreeting();
   const fresh = new URLSearchParams(location.search).has("neu");
   let notice = "";
