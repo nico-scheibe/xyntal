@@ -1086,7 +1086,41 @@
     ["risks", ["Risiken finden", "Find risks"]],
     ["update", ["Update entwerfen", "Draft an update"]],
   ];
-  function aiAnswer(s, kind, q) {
+  // „ich arbeite an (dem Projekt) XY“ → „XY“
+  const topicOf = (text) => {
+    const m = String(text || "").match(/(?:arbeite|arbeiten|bastle|sitze|working|work)\s+(?:gerade\s+|heute\s+|noch\s+|currently\s+|today\s+)?(?:an|on)\s+(?:dem|meinem|unserem|einem|the|my|our|a)?\s*(?:projekt|project)?\s*["„“]?([^.,!?"“”\n]{1,40})/i);
+    return m ? m[1].trim().replace(/\s+(weiter|heute|today|gerade)$/i, "") : "";
+  };
+  const CHAT_PLANS = {
+    JW: ["den Upload-Endpunkt auf Staging testen", "testing the upload endpoint on staging"],
+    AK: ["die neuen Onboarding-Screens fertig machen", "finishing the new onboarding screens"],
+    MS: ["die Warteliste-Mail planen", "planning the waitlist email"],
+    TB: ["das Inserat-Formular fertig bauen", "finishing the listing form"],
+    SR: ["mit den Abholpunkten im Kiez telefonieren", "calling the pick-up points in the neighbourhood"],
+    NB: ["an meiner Audio-App weiterbauen", "working on my audio app"],
+  };
+  // Antwort im Chat passend zur Nachricht des Nutzers (Stichwörter statt echter KI)
+  function chatReply(c, text) {
+    const t = String(text).toLowerCase().trim();
+    const plan = CHAT_PLANS[c.reply.from] || ["ein paar Aufgaben abarbeiten", "working through a few tasks"];
+    const topic = topicOf(text);
+    if (topic) {
+      c.topic = topic;
+      return [`Oh cool, „${topic}“ klingt spannend! Woran genau sitzt du da gerade?`, `Oh nice, “${topic}” sounds exciting! What exactly are you working on there?`];
+    }
+    if (/^(hi|hey|hallo|moin|servus|hello|yo)\b[\s!.,]*$/.test(t)) return ["Hey Lena! Was gibt's? 😊", "Hey Lena! What's up? 😊"];
+    if (/(was|etwas|irgendwas|what).{0,20}\bvor\b|(was|what).{0,25}(heute|today|plans?|machst|doing)/.test(t)) return [`Ich will heute noch ${plan[0]}. Und du, hast du heute was vor?`, `I'm ${plan[1]} today. What about you, any plans today?`];
+    if (/wie geht|wie läuft|how are|how's it going/.test(t)) return [`Gut, danke! Viel zu tun – ich will heute noch ${plan[0]}. Und bei dir?`, `Good, thanks! Busy – I'm ${plan[1]} today. And you?`];
+    if (/danke|thx|thanks|thank you/.test(t)) return ["Gerne! 🙌", "Any time! 🙌"];
+    if (/^(nein|nee|no|nope)\b/.test(t)) return ["Okay, kein Stress. Sag einfach Bescheid, wenn sich was ändert.", "Okay, no stress. Just let me know if anything changes."];
+    if (/termin|zeit|call|meeting|treffen|morgen|tomorrow|time/.test(t)) return ["Passt mir. Wie wäre es mit 14 Uhr? Ich schicke dir eine Einladung.", "Works for me. How about 2 pm? I'll send you an invite."];
+    if (!c.replied) return c.reply.text;
+    if (c.topic && /^(ja|jo|yes|yep|genau|klar)\b/.test(t)) return [`Nice! Wenn du bei „${c.topic}“ Hilfe brauchst, sag Bescheid.`, `Nice! If you need a hand with “${c.topic}”, let me know.`];
+    if (t.endsWith("?")) return ["Gute Frage – ich schaue kurz nach und melde mich gleich.", "Good question – let me check and get back to you."];
+    if (c.topic) return [`Verstehe. Halt mich bei „${c.topic}“ auf dem Laufenden!`, `Got it. Keep me posted on “${c.topic}”!`];
+    return ["Alles klar, verstehe. 👍", "Got it, makes sense. 👍"];
+  }
+  function aiAnswer(s, kind, q, topic) {
     const open = allTasks(s).filter((x) => x.t.status !== "done");
     const high = open.filter((x) => x.t.prio === "high");
     const done = allTasks(s).filter((x) => x.t.status === "done");
@@ -1128,7 +1162,13 @@
       return `<p><b>${esc(f.name)}</b></p><p>${what} ${body}</p>`;
     }
     // Freie Fragen: einfache Stichwörter statt echter KI
-    const ql = String(q || "").toLowerCase();
+    const ql = String(q || "").toLowerCase().trim();
+    const own = topicOf(q);
+    if (own) return `<p>${T(`Verstanden – du arbeitest an <b>„${esc(own)}“</b>. Ich merke mir das für unser Gespräch.`, `Got it – you're working on <b>“${esc(own)}”</b>. I'll keep that in mind for this chat.`)}</p><p>${T("Soll ich dir dafür einen Plan für heute machen, Aufgaben anlegen oder passende Leute finden?", "Shall I make a plan for today, create tasks or find the right people for it?")}</p>`;
+    if (/^(hi|hey|hallo|moin|servus|hello)\b[\s!.,]*$/.test(ql)) return `<p>${T("Hallo Lena! Womit kann ich dir helfen?", "Hi Lena! How can I help?")}</p>`;
+    if (/danke|thanks|thank you|thx/.test(ql)) return `<p>${T("Gern geschehen! Sag Bescheid, wenn du noch etwas brauchst.", "You're welcome! Let me know if you need anything else.")}</p>`;
+    if (topic && /^(ja|jo|yes|yep|gern|klar|ok|okay)\b|plan|aufgab|task/.test(ql)) return `<p>${T(`Gut, hier ein Vorschlag für „${esc(topic)}“:`, `Great, here's a suggestion for “${esc(topic)}”:`)}</p>${li([T(`<span class="xa-mono">09:30</span> Ziel für heute bei „${esc(topic)}“ festlegen`, `<span class="xa-mono">09:30</span> Set today's goal for “${esc(topic)}”`), T(`<span class="xa-mono">10:00</span> 2 Std. Fokusblock`, `<span class="xa-mono">10:00</span> 2 h focus block`), T(`<span class="xa-mono">14:00</span> Zwischenstand ans Team schicken`, `<span class="xa-mono">14:00</span> Send progress to the team`)])}<p class="xa-muted">${T("In der App lege ich das direkt als Aufgaben und Kalenderblöcke an.", "In the app I create these right away as tasks and calendar blocks.")}</p>`;
+    if (/(was|what).{0,25}\bvor\b|steht.{0,15}an|what.{0,20}(planned|today|on my plate)|my day|mein tag/.test(ql)) return aiAnswer(s, "plan");
     const want = [[/ios|swift|mobil|iphone/, "noah"], [/\bml\b|machine|modell|model|ki-ent|ai eng/, "emre"], [/design|ux|figma/, "lea"], [/musik|music|sound|produz|produc/, "mia"], [/marketing|community|growth|wachstum|reichweite|reach/, "clara"], [/backend|api|server|datenbank|database/, "paul"]].find(([re]) => re.test(ql));
     if (want || /\bwer\b|\bwho\b|mitgründ|co-?founder|entwickler|developer|team/.test(ql)) {
       const b = s.builders.find((x) => x.id === (want ? want[1] : "noah"));
@@ -1155,7 +1195,7 @@
         : s.aiTab === "templates" ? `<ul class="xa-alist xa-ai-pane">${[["plan", T("Tagesplan aus Kalender und Aufgaben", "Day plan from calendar and tasks")], ["risks", T("Risiken vor einem Meilenstein finden", "Find risks before a milestone")], ["update", T("Team-Update aus der Woche", "Team update from the week")], ["summary", T("Stand aller Projekte", "Status of all projects")]].map(([id, d]) => `<li class="xa-card xa-auto"><span class="xa-icon-tile">${icon("copy")}</span><div class="xa-grow"><b>${L(AI_ACTIONS.find((x) => x[0] === id)[1])}</b><small class="xa-muted">${d}</small></div><button type="button" class="xa-btn xa-primary" data-act="ai-tpl" data-v="${id}" data-k="ait-${id}">${T("Verwenden", "Use")}</button></li>`).join("")}</ul>`
         : s.aiTab === "memory" ? `<ul class="xa-alist xa-ai-pane xa-log">${[T("Lena arbeitet am liebsten vormittags in Fokusblöcken.", "Lena prefers focus blocks in the morning."), T("Loopr Studio plant die Closed Beta für den 7. November.", "Loopr Studio plans the closed beta for 7 November."), T("Team-Updates gehen freitags an #team-loopr.", "Team updates go to #team-loopr on Fridays.")].map((m) => `<li><span class="xa-dot" style="--h:#8B6CFF"></span><span class="xa-grow">${m}</span></li>`).join("")}</ul><p class="xa-hint xa-ai-pane">${T("Du entscheidest, was die KI sich merkt – jeder Eintrag lässt sich in der App löschen.", "You decide what the AI remembers – every entry can be deleted in the app.")}</p>`
         : `<ol class="xa-ai-thread" data-scroll="ai">
-          ${s.ai.length ? s.ai.map((m) => m.role === "user" ? `<li class="xa-q"><p data-own>${esc(m.text)}</p></li>` : `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><div>${aiAnswer(s, m.kind, m.q)}</div></li>`).join("") : `<li class="xa-ai-empty"><span class="xa-icon-tile xa-lg">${icon("hexagon")}</span><p>${T("Frag alles zu deinen Arbeitsbereichen, Projekten und Dateien.", "Ask anything about your workspaces, projects and files.")}</p><div class="xa-chips">${sugg}</div></li>`}
+          ${s.ai.length ? s.ai.map((m) => m.role === "user" ? `<li class="xa-q"><p data-own>${esc(m.text)}</p></li>` : `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><div>${aiAnswer(s, m.kind, m.q, m.topic)}</div></li>`).join("") : `<li class="xa-ai-empty"><span class="xa-icon-tile xa-lg">${icon("hexagon")}</span><p>${T("Frag alles zu deinen Arbeitsbereichen, Projekten und Dateien.", "Ask anything about your workspaces, projects and files.")}</p><div class="xa-chips">${sugg}</div></li>`}
           ${s.aiBusy ? `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><span class="xa-dots" aria-label="${T("Xyntal KI denkt nach …", "Xyntal AI is thinking …")}"><i></i><i></i><i></i></span></li>` : ""}
         </ol>
         ${s.ai.length ? `<div class="xa-chips xa-ai-sugg">${sugg}</div>` : ""}`}
@@ -1447,7 +1487,9 @@
       s.ai.push({ role: "user", text: shown || q || (label ? L(label) : "") });
       s.aiBusy = true;
       if (s.route.area !== "ai-center") go({ area: "ai-center" }); else render({ toBottom: true });
-      later(() => { s.aiBusy = false; s.ai.push({ role: "ai", kind, q }); if (s.route.area === "ai-center") render({ toBottom: true, focus: "[data-k=ai-input]" }); announce(T("Xyntal KI hat geantwortet.", "Xyntal AI has replied.")); }, 1100);
+      if (kind === "free" && topicOf(q)) s.aiTopic = topicOf(q);
+      const topic = s.aiTopic;
+      later(() => { s.aiBusy = false; s.ai.push({ role: "ai", kind, q, topic }); if (s.route.area === "ai-center") render({ toBottom: true, focus: "[data-k=ai-input]" }); announce(T("Xyntal KI hat geantwortet.", "Xyntal AI has replied.")); }, 1100);
     };
 
     const actions = {
@@ -1759,7 +1801,7 @@
         const c = s.convos.find((x) => x.id === s.convo);
         c.msgs.push({ from: "LV", at: nowTime(), text: [text, text], mine: true });
         render({ toBottom: true, focus: "[data-k=chat-input]" });
-        const reply = c.replied ? { from: c.reply.from, text: ["👍", "👍"] } : c.reply;
+        const reply = { from: c.reply.from, text: chatReply(c, text) };
         c.replied = true;
         later(() => { s.typing = c.id; if (s.route.area === "messages" && s.convo === c.id) render({ toBottom: true }); }, 600);
         later(() => {
