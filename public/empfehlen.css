@@ -69,7 +69,7 @@
 .xe-tier__v { font: 700 1.25rem/1.2 var(--f-display); font-stretch: 84%; color: var(--t-1); }
 
 /* Dein Bereich */
-.xe-area { max-width: none; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.xe-area { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .xe-area > .xe-state, .xe-area > .xe-details { grid-column: 1 / -1; }
 .xe-block { display: grid; gap: 16px; min-width: 0; }
 .xe-area > .xe-block { padding: clamp(22px, 2.4vw, 30px); border-radius: 18px; background: rgba(var(--t-rgb), .03); box-shadow: inset 0 0 0 1px var(--line); }
@@ -123,6 +123,9 @@
 .xe .xu-form__status.is-error { color: var(--err); }
 .xe .xu-form__status:empty { display: none; }
 .xe-form .xu-form__act { margin-top: 0; }
+/* Fokus-Linie liegt in derselben Rasterzelle wie das Feld, nicht über der Fehlerzeile */
+.xe-form .xu-field > :is(input, textarea) { grid-area: 2 / 1; }
+.xe-form .xu-field::after { position: static; grid-area: 2 / 1; align-self: end; }
 
 /* Video als aufklappbarer Teil */
 .xe-details summary { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 16px; align-items: center; padding: 6px 0 14px; list-style: none; cursor: pointer; border-bottom: 1px solid var(--line-2); }
@@ -131,13 +134,15 @@
 .xe-details summary i::before, .xe-details summary i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 1px; background: var(--t-1); }
 .xe-details summary i::after { transform: rotate(90deg); transition: transform .4s var(--ease); }
 .xe-details[open] summary i::after { transform: rotate(0deg); }
-.xe-details__body { display: grid; gap: 16px; padding-top: 22px; }
+.xe-details__body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px clamp(24px, 4vw, 64px); align-items: start; padding-top: 22px; }
+.xe-videos { display: grid; gap: 16px; min-width: 0; }
+.xe-videos > .xe-h4 { margin-top: 0; }
 
 /* Fußnote */
 .xe-foot { display: grid; gap: 8px; max-width: 760px; padding: clamp(48px, 8vh, 96px) var(--pad) var(--scene); color: var(--t-3); font-size: .84rem; line-height: 1.55; }
 
 @media (max-width: 860px) {
-  .xe-flow, .xe-creator { grid-template-columns: minmax(0, 1fr); }
+  .xe-flow, .xe-creator, .xe-area, .xe-details__body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .xe-link { grid-template-columns: minmax(0, 1fr); }

@@ -36,7 +36,7 @@
   <link rel="stylesheet" href="/tarife.css?v=12">
   <link rel="stylesheet" href="/preise.css?v=16">
   <link rel="stylesheet" href="/unternehmen.css?v=13">
-  <link rel="stylesheet" href="/empfehlen.css?v=5">
+  <link rel="stylesheet" href="/empfehlen.css?v=6">
   <link rel="stylesheet" href="/footer-home.css?v=11">
 </head>
 <body>
@@ -237,7 +237,7 @@
         <div class="xe-details__body">
           <form class="xu-form xe-form" data-form="video" method="post" action="#" novalidate>
             <div class="xu-field xu-field--wide"><label for="xe-v-url">Link zum Video</label><input id="xe-v-url" name="url" type="url" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://" required aria-describedby="xe-e-url"><p class="xu-field__err" id="xe-e-url" data-err="url" data-no-i18n></p></div>
-            <div class="xu-field--wide xe-platform">
+            <div class="xe-platform">
               <p class="xe-platform__l" id="xe-v-platform-l">Plattform</p>
               <div class="xs-seg xe-seg" role="group" aria-labelledby="xe-v-platform-l" aria-describedby="xe-e-platform" data-platform>
                 <button type="button" data-value="tiktok" aria-pressed="false">TikTok</button>
@@ -247,7 +247,7 @@
               </div>
               <p class="xu-field__err" id="xe-e-platform" data-err="platform" data-no-i18n></p>
             </div>
-            <div class="xu-field xu-field--wide"><label for="xe-v-handle">Dein Name dort</label><input id="xe-v-handle" name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="@name" required aria-describedby="xe-e-handle"><p class="xu-field__err" id="xe-e-handle" data-err="handle" data-no-i18n></p></div>
+            <div class="xu-field"><label for="xe-v-handle">Dein Name dort</label><input id="xe-v-handle" name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="@name" required aria-describedby="xe-e-handle"><p class="xu-field__err" id="xe-e-handle" data-err="handle" data-no-i18n></p></div>
             <div class="xu-field--wide">
               <label class="xu-check"><input type="checkbox" name="adLabeled" aria-describedby="xe-e-adLabeled xe-ad-hint"><i aria-hidden="true"></i><span>Das Video ist als Werbung gekennzeichnet (#Anzeige).</span></label>
               <p class="xu-field__err" id="xe-e-adLabeled" data-err="adLabeled" data-no-i18n></p>
@@ -258,9 +258,11 @@
               <p class="xu-form__status" data-form-status role="status" data-no-i18n></p>
             </div>
           </form>
-          <h4 class="xe-h4">Deine Videos</h4>
-          <p class="xu-form__status" data-video-msg role="status" data-no-i18n></p>
-          <ul class="xe-list" data-list="videos" data-no-i18n></ul>
+          <div class="xe-videos">
+            <h4 class="xe-h4">Deine Videos</h4>
+            <p class="xu-form__status" data-video-msg role="status" data-no-i18n></p>
+            <ul class="xe-list" data-list="videos" data-no-i18n></ul>
+          </div>
         </div>
       </details>
     </div>
