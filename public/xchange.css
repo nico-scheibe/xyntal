@@ -127,8 +127,9 @@ a:hover { text-decoration-color: var(--t-1); }
 
 /* Aufzählungen ohne Kartenfläche: jede Zelle hängt an einer Haarlinie */
 .xc-grid { display: grid; gap: 0 var(--gap); counter-reset: xc; }
+/* Mehrwert: 8 Punkte, also 2 oder 4 Spalten, damit keine Reihe halb leer bleibt */
 @media (min-width: 720px) { .xc-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1040px) { .xc-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .xc-grid--3 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .xc-card { counter-increment: xc; display: grid; align-content: start; gap: 10px; padding: 22px 0 clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--line-2); }
 .xc-grid--3 .xc-card::before { content: counter(xc, decimal-leading-zero); margin-bottom: 6px; font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .06em; color: var(--t-3); }
 .xc-card h3 { font: 700 clamp(1.25rem, 1.7vw, 1.6rem)/1.08 var(--f-display); font-stretch: 78%; letter-spacing: -.005em; }
@@ -297,14 +298,27 @@ html:not(.xmas) .xc-xm { display: none; }
 .xc-xm-twinkle { animation: xc-xm-twinkle 3.6s ease-in-out infinite; }
 @keyframes xc-xm-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(.78); } }
 @media (max-width: 640px) { .xc-xm-pill { position: absolute; left: 0; top: calc(100% + 10px); margin: 0; } html.xmas .xc-hero .xc-kicker { margin-bottom: 35px; } }
-/* 3. Trennlinie zwischen Einstieg und Mehrwert: liegt im Mehrwert-Abschnitt, aber absolut mittig im Abstand darüber,
-   damit sie keinen Platz im Seitenraster braucht (Abstand mit und ohne Winter gleich) */
-.xc-sec:has(> .xc-xm-divider) { position: relative; }
-.xc-xm-divider { position: absolute; left: 0; right: 0; top: calc(var(--scene) * -.5); transform: translateY(-50%); display: flex; align-items: center; gap: 12px; min-width: 0; pointer-events: none; }
-.xc-xm-divider span { flex: 1 1 0; min-width: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line-2)); }
-.xc-xm-divider span:last-child { background: linear-gradient(90deg, var(--line-2), transparent); }
-.xc-xm-divider .xc-xm-star { width: 14px; height: 14px; }
-.xc-xm-divider .xc-xm-star--sm { width: 8px; height: 8px; opacity: .8; }
+/* 2. Leiser Schein hinter dem Einstieg: Türkis oben rechts, Gold unten links */
+html.xmas .xc-hero { position: relative; }
+html.xmas .xc-hero::before {
+  content: ""; position: absolute; inset: -12% -6%; z-index: -1; pointer-events: none;
+  background: radial-gradient(48% 46% at 82% 8%, rgba(140, 207, 198, .09), transparent 70%), radial-gradient(40% 40% at 6% 96%, rgba(242, 200, 121, .07), transparent 70%);
+}
+/* 3. Winter-Band zwischen Einstieg und Mehrwert: Tannengrün, Schneeflocke, zwei Kanäle */
+.xc-xm-band {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 20px clamp(24px, 4vw, 56px);
+  padding: clamp(24px, 3vw, 36px) clamp(20px, 3vw, 40px); border-radius: 18px;
+  background: #17211E; box-shadow: inset 0 0 0 1px rgba(242, 200, 121, .22);
+}
+html.xmas .xc-xm-band { display: flex; }
+.xc-xm-flake { flex: none; width: 40px; height: 40px; stroke: var(--xm-gold, #F2C879); }
+.xc-xm-band__text { flex: 1 1 380px; display: grid; gap: 6px; min-width: 0; }
+.xc-xm-band h2 { font: 700 clamp(1.4rem, 2.2vw, 2rem)/1.05 var(--f-display); font-stretch: 78%; letter-spacing: -.005em; }
+.xc-xm-band p { color: #C9D3CF; font-size: .97rem; line-height: 1.5; max-width: 64ch; }
+.xc-xm-band__chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.xc-xm-band__chips li { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(242, 200, 121, .4); font: 400 .78rem/1.2 var(--f-mono); color: var(--xm-gold, #F2C879); }
+/* Mehrwert-Nummern mit goldenem Stern */
+html.xmas .xc-grid--3 .xc-card::before { content: "\2726  " counter(xc, decimal-leading-zero); white-space: pre; color: var(--xm-gold, #F2C879); }
 /* 4. Dünne zweite Zeile unter „Mehr ist geplant.“ */
 .xc-sec__head h2 .xc-xm-sub { font-size: .5em; line-height: 1.04; margin-top: .26em; }
 /* 5. Gruß unter dem Schluss (Stern darüber) */
@@ -312,6 +326,14 @@ html:not(.xmas) .xc-xm { display: none; }
   display: grid; justify-items: start; gap: 12px; width: auto; max-width: 62ch; margin-top: clamp(28px, 4vw, 48px); padding-top: 0; border-top: 0;
   font: 400 .72rem/1.5 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--xm-gold, #F2C879);
 }
+/* 6. Schluss als tannengrüne Fläche mit goldenem Rand und Schein */
+html.xmas .xc-final {
+  padding: clamp(36px, 6vw, 88px) clamp(22px, 5vw, 72px); border-radius: 24px;
+  background: radial-gradient(60% 70% at 85% 0%, rgba(242, 200, 121, .13), transparent 70%), #17211E;
+  box-shadow: inset 0 0 0 1px rgba(242, 200, 121, .25);
+}
+html.xmas .xc-final h2 .xc-thin { color: #C9D3CF; }
+html.xmas .xc-final p:not(.xc-xm-wish) { border-top-color: rgba(242, 200, 121, .25); color: #C9D3CF; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
