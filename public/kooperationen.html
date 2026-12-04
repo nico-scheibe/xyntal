@@ -25,57 +25,123 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="landing.css?v=19">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=177" defer></script>
+  <script src="i18n-en.js?v=178" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <style>
-    .koop { padding-top: 72px; padding-bottom: 104px; }
-    .koop-hero { padding-top: 32px; }
-    .koop-hero::before { content: ""; display: block; width: 56px; height: 2px; margin-bottom: 32px; background: var(--ice); }
-    .koop-label { margin-bottom: 20px; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; color: var(--text-2); opacity: 0.8; }
-    .koop-hero h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(2.2rem, 7vw, 3.6rem); letter-spacing: -0.04em; line-height: 1.02; max-width: 16ch; color: var(--text); }
-    .koop-hero > p.koop-lead { margin-top: 24px; color: var(--text-2); max-width: 36rem; font-size: 1rem; line-height: 1.6; opacity: 0.9; }
-    .koop-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 40px; }
-    .koop-actions .btn { --h: 52px; white-space: normal; text-align: center; max-width: 100%; }
+    .koop { padding-bottom: 72px; }
+    .koop-mono { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .koop-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding: 88px 0 96px; }
+    .koop-hero-text { flex: 999 1 520px; min-width: 0; }
+    .koop-pill { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 28px; padding: 7px 14px; border: 1px solid rgba(140, 207, 198, 0.3); border-radius: 999px; color: var(--ice); }
+    .koop-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ice); }
+    .koop-hero h1 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(2.6rem, 6.4vw, 5.25rem); line-height: 0.98; letter-spacing: -0.045em; max-width: 13ch; color: var(--text); }
+    .koop-hero h1 span { color: var(--ice); }
+    .koop-lead { margin-top: 28px; max-width: 34rem; font-size: 18px; line-height: 1.6; color: #B8B5AE; }
+    .koop-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
+    .koop-actions .btn { --h: 54px; gap: 10px; white-space: normal; text-align: center; max-width: 100%; border-radius: 999px; }
     .koop-actions .btn-primary { padding: 0 28px; font-size: 16px; background: var(--text) !important; border-color: var(--text) !important; color: var(--ice-ink) !important; }
-    .koop-actions .btn-primary:hover { background: #EDE8DD !important; border-color: #EDE8DD !important; color: var(--ice-ink) !important; }
-    .koop-actions .btn-quiet { padding: 0 24px; font-size: 15px; font-weight: 500; color: var(--text-2); border-color: var(--line-2); background: transparent; }
-    .koop-actions .btn-quiet:hover { color: var(--text); border-color: var(--text-3); background: transparent; }
-    .koop-section { margin-top: 64px; padding-top: 36px; border-top: 1px solid rgba(236, 234, 228, 0.08); max-width: 46rem; }
-    .koop-section h2 { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -0.03em; line-height: 1.1; color: var(--text); }
-    .koop-section p { margin-top: 16px; color: var(--text-2); line-height: 1.65; }
-    .koop-list { margin-top: 28px; display: grid; gap: 16px; list-style: none; padding: 0; counter-reset: koop; }
-    .koop-list li { position: relative; display: flex; flex-direction: column; padding: 22px 0 8px; border-top: 1px solid var(--line-2); color: var(--text-2); line-height: 1.6; counter-increment: koop; }
-    .koop-list li::after { content: counter(koop, decimal-leading-zero); order: -1; margin-bottom: 10px; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; color: var(--text-2); }
-    .koop-list strong { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); }
-    .koop-cta .koop-actions { margin-top: 28px; }
-    .koop-fine { margin-top: 64px; padding-top: 16px; max-width: 36rem; border-top: 1px solid rgba(236, 234, 228, 0.08); font-size: 12.5px; color: var(--text-2); opacity: 0.7; line-height: 1.55; }
+    .koop-actions .btn-primary:hover { background: #FFFFFF !important; border-color: #FFFFFF !important; }
+    .koop-actions .btn-quiet { padding: 0 24px; font-size: 15px; font-weight: 500; color: var(--text); border-color: var(--line-2); background: transparent; }
+    .koop-actions .btn-quiet:hover { border-color: var(--text-2); background: transparent; }
+    .koop-arrow { width: 16px; height: 16px; flex: none; }
+    .koop-checks { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 44px 0 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 12.5px; color: var(--text-2); }
+    .koop-checks li { display: inline-flex; align-items: center; gap: 8px; }
+    .koop-checks svg { width: 14px; height: 14px; color: var(--ice); }
+    .koop-preview { flex: 1 1 340px; min-width: 0; max-width: 440px; position: relative; }
+    .koop-preview::before { content: ""; position: absolute; inset: 28px -14px -14px 28px; border: 1px solid rgba(140, 207, 198, 0.22); border-radius: 22px; }
+    .koop-card { position: relative; padding: 28px; background: #1A1A18; border: 1px solid #2E2E2A; border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45); }
+    .koop-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .koop-card-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .koop-logo { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #24302E; border: 1px dashed rgba(140, 207, 198, 0.5); display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 11px; color: var(--ice); }
+    .koop-card-name { font-weight: 600; font-size: 17px; color: var(--text); }
+    .koop-card-cat { font-size: 13px; color: var(--text-2); }
+    .koop-badge { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--ice); color: var(--ice-ink); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .koop-card-text { margin-top: 22px; font-size: 15px; color: #B8B5AE; }
+    .koop-deal { margin-top: 22px; padding: 18px 20px; border-radius: 14px; background: var(--bg); border: 1px solid #2E2E2A; }
+    .koop-deal .koop-mono { font-size: 11px; color: var(--text-2); }
+    .koop-deal-value { margin-top: 6px; font-family: var(--f-display); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; color: var(--text); }
+    .koop-card-foot { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+    .koop-card-foot span:first-child { font-family: var(--f-mono); font-size: 12px; color: var(--text-2); }
+    .koop-card-foot span:last-child { color: var(--ice); font-weight: 600; white-space: nowrap; }
+    .koop-preview-note { position: relative; margin: 22px 0 0 4px; font-family: var(--f-mono); font-size: 12px; color: var(--text-2); }
+    .koop-section { padding: 88px 0; border-top: 1px solid rgba(236, 234, 228, 0.08); }
+    .koop-split { display: flex; flex-wrap: wrap; gap: 40px 64px; }
+    .koop-split > :first-child { flex: 1 1 280px; }
+    .koop-split > :last-child { flex: 2 1 480px; min-width: 0; }
+    .koop-eyebrow { margin: 0 0 14px; color: var(--ice); }
+    .koop-section h2 { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.75rem); letter-spacing: -0.035em; line-height: 1.05; color: var(--text); }
+    .koop-big { font-size: 19px; line-height: 1.6; color: #D6D3CC; }
+    .koop-tiles { margin-top: 36px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .koop-tile { padding: 20px; border-radius: 16px; background: #1A1A18; border: 1px solid #2E2E2A; }
+    .koop-tile .koop-mono { font-size: 11px; color: var(--text-2); }
+    .koop-tile p:last-child { margin-top: 8px; font-weight: 600; color: var(--text); }
+    .koop-tile.is-accent { border-color: rgba(140, 207, 198, 0.35); }
+    .koop-tile.is-accent .koop-mono { color: var(--ice); }
+    .koop-note { margin-top: 20px; font-size: 15px; color: var(--text-2); }
+    .koop-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 24px; }
+    .koop-box { padding: 40px; border-radius: 24px; border: 1px solid #2E2E2A; }
+    .koop-box.is-filled { background: #1A1A18; }
+    .koop-box h2 { font-size: 32px; letter-spacing: -0.03em; line-height: 1.1; }
+    .koop-eyebrow.is-quiet { color: var(--text-2); }
+    .koop-list { list-style: none; margin: 28px 0 0; padding: 0; }
+    .koop-list li { display: flex; gap: 18px; padding: 20px 0; border-top: 1px solid #2E2E2A; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+    .koop-list li:last-child { padding-bottom: 0; }
+    .koop-list strong { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; color: var(--text); }
+    .koop-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: rgba(140, 207, 198, 0.12); display: flex; align-items: center; justify-content: center; color: var(--ice); }
+    .koop-ico svg { width: 18px; height: 18px; }
+    .koop-letter { flex: none; width: 40px; padding-top: 2px; font-family: var(--f-mono); font-size: 13px; color: var(--ice); }
+    .koop-steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 24px; counter-reset: koop; }
+    .koop-steps li { position: relative; padding-top: 28px; border-top: 2px solid var(--line-2); color: var(--text-2); font-size: 15px; line-height: 1.6; counter-increment: koop; }
+    .koop-steps li:first-child { border-top-color: var(--ice); }
+    .koop-steps li::before { content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid var(--ice); }
+    .koop-steps li:first-child::before { background: var(--ice); }
+    .koop-steps li::after { content: counter(koop, decimal-leading-zero); position: absolute; top: 28px; left: 0; font-family: var(--f-display); font-weight: 800; font-size: 44px; line-height: 1; letter-spacing: -0.04em; color: #3A3A35; }
+    .koop-steps strong { display: block; margin: 58px 0 6px; font-size: 18px; font-weight: 600; color: var(--text); }
+    .koop-tags { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .koop-tags li { padding: 10px 18px; border-radius: 999px; background: #1A1A18; border: 1px solid #2E2E2A; font-size: 15px; color: var(--text); }
+    .koop-facts { margin-top: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .koop-facts > div { padding: 22px; border-radius: 16px; border: 1px solid #2E2E2A; }
+    .koop-facts .koop-mono { font-size: 11px; color: var(--text-2); }
+    .koop-facts p:last-child { margin-top: 8px; color: #D6D3CC; }
+    .koop-intro { margin-top: 20px; color: #B8B5AE; }
+    .koop-cta { position: relative; overflow: hidden; margin: 16px 0 0; padding: clamp(36px, 6vw, 72px); border-radius: 28px; background: var(--ice); color: var(--ice-ink); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px; }
+    .koop-cta-mark { position: absolute; right: -60px; top: -80px; width: 360px; height: 360px; opacity: 0.12; pointer-events: none; filter: grayscale(1) brightness(0); }
+    .koop-cta > div { position: relative; }
+    .koop-cta > div:first-of-type { flex: 1 1 400px; }
+    .koop-cta h2 { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: clamp(2rem, 4.2vw, 3.25rem); letter-spacing: -0.04em; line-height: 1.02; max-width: 18ch; color: var(--ice-ink); }
+    .koop-cta p { margin-top: 18px; font-size: 17px; color: #1F3A36; max-width: 32rem; }
+    .koop-cta .koop-actions { margin-top: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .koop-cta .btn-primary { background: var(--ice-ink) !important; border-color: var(--ice-ink) !important; color: var(--text) !important; }
+    .koop-cta .btn-primary:hover { background: #000 !important; border-color: #000 !important; }
+    .koop-mail { font-family: var(--f-mono); font-size: 13px; color: #1F3A36 !important; }
+    .koop-fine { margin-top: 40px; font-size: 13px; color: var(--text-2); }
     @media (min-width: 560px) {
-      .koop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      .koop-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .koop-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 900px) {
-      .koop-hero h1 { font-size: 4rem; }
-      .koop-section { max-width: none; }
-      .koop-section > p, .koop-section > h2 { max-width: 46rem; }
-      .koop-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
       .koop-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 719px) {
-      .koop { padding-top: 48px; }
-      .koop-section { margin-top: 52px; padding-top: 32px; }
-      .koop-actions { gap: 12px; }
+      .koop-hero { padding: 48px 0 64px; gap: 48px; }
+      .koop-section { padding: 64px 0; }
+      .koop-box { padding: 28px 22px; }
       .koop-actions .btn { width: 100%; }
+      .koop-preview::before { inset: 20px -8px -10px 20px; }
+      .koop-cta .koop-actions { width: 100%; }
     }
     /* Dezentes Einblenden beim Scrollen (kooperationen.js setzt .is-visible; ohne JS und bei reduced-motion sofort sichtbar) */
     @media (prefers-reduced-motion: no-preference) {
       .koop-anim .koop-reveal:not(.is-visible) { opacity: 0; }
       .koop-anim .koop-reveal.is-visible { animation: koop-rise 650ms var(--ease) var(--d, 0ms) backwards; }
-      .koop-hero > h1.koop-reveal { --d: 60ms; }
-      .koop-hero > p.koop-lead.koop-reveal { --d: 120ms; }
-      .koop-hero > .koop-actions.koop-reveal { --d: 200ms; }
-      .koop-list li:nth-child(2) { --d: 90ms; }
-      .koop-list li:nth-child(3) { --d: 180ms; }
-      .koop-list li:nth-child(4) { --d: 270ms; }
+      .koop-hero h1.koop-reveal { --d: 60ms; }
+      .koop-lead.koop-reveal { --d: 120ms; }
+      .koop-hero .koop-actions.koop-reveal { --d: 200ms; }
+      .koop-preview.koop-reveal { --d: 260ms; }
+      .koop-reveal:nth-child(2) { --d: 90ms; }
+      .koop-reveal:nth-child(3) { --d: 180ms; }
+      .koop-reveal:nth-child(4) { --d: 270ms; }
       @keyframes koop-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
     }
   </style>
@@ -106,41 +172,81 @@
 </header>
 <main class="shell koop" id="inhalt">
   <section class="koop-hero" aria-labelledby="koop-title">
-    <p class="koop-label koop-reveal">xyntal / kooperationen</p>
-    <h1 id="koop-title" class="koop-reveal">Euer Angebot. Unser Netzwerk.</h1>
-    <p class="koop-lead koop-reveal">Ihr macht Xyntal-Mitgliedern ein besseres Angebot. Wir verlinken euch auf unserer Website und stellen euch in unserem Netzwerk vor: ambitionierte Menschen ab 16, Gründer, Selbstständige und Unternehmer.</p>
-    <div class="koop-actions koop-reveal">
-      <a class="btn btn-primary" href="mailto:admin@xyntal.com?subject=Kooperation">Kooperation anfragen</a>
-      <a class="btn btn-quiet" href="#so-funktionierts">So funktioniert's</a>
+    <div class="koop-hero-text">
+      <p class="koop-pill koop-mono koop-reveal">Partnerprogramm</p>
+      <h1 id="koop-title" class="koop-reveal">Euer Angebot. <span>Unser Netzwerk.</span></h1>
+      <p class="koop-lead koop-reveal">Ihr macht Xyntal-Mitgliedern ein besseres Angebot. Wir verlinken euch auf unserer Website und stellen euch in unserem Netzwerk vor: ambitionierte Menschen ab 16, Gründer, Selbstständige und Unternehmer.</p>
+      <div class="koop-actions koop-reveal">
+        <a class="btn btn-primary" href="mailto:admin@xyntal.com?subject=Kooperation">Kooperation anfragen<svg class="koop-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-quiet" href="#so-funktionierts">So funktioniert's</a>
+      </div>
+      <ul class="koop-checks koop-reveal">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kein Werbebudget</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Provision nur bei Kauf</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Vom Ein-Personen-Business bis zur Firma</li>
+      </ul>
+    </div>
+    <div class="koop-preview koop-reveal">
+      <div class="koop-card" role="img" aria-label="Beispiel: So erscheint euer Angebot bei Xyntal">
+        <div class="koop-card-head">
+          <div class="koop-card-id">
+            <span class="koop-logo">Logo</span>
+            <div><p class="koop-card-name">Euer Name</p><p class="koop-card-cat">Software, Kurs oder Dienstleistung</p></div>
+          </div>
+          <span class="koop-badge">Partner</span>
+        </div>
+        <p class="koop-card-text">Zwei, drei Sätze zu eurem Angebot: kurz, konkret, für Menschen, die etwas aufbauen.</p>
+        <div class="koop-deal">
+          <p class="koop-mono">Für Mitglieder</p>
+          <p class="koop-deal-value">Eure Sonderkondition</p>
+        </div>
+        <div class="koop-card-foot"><span>xyntal.com/kooperationen</span><span>Zum Angebot →</span></div>
+      </div>
+      <p class="koop-preview-note">↑ So stellen wir euch vor</p>
     </div>
   </section>
 
-  <section class="koop-section" id="so-funktionierts" aria-labelledby="koop-so">
-    <h2 id="koop-so" class="koop-reveal">So funktioniert's</h2>
-    <p>Ihr bietet Xyntal-Mitgliedern euer Produkt oder eure Dienstleistung zu einer Sonderkondition an. Dafür verlinken wir euch auf unserer Website und machen euer Angebot in unserem Netzwerk bekannt. Über einen Affiliate-Link sehen wir, wie viele Käufe über uns kommen. Auf diese Käufe bekommen wir eine Provision, sonst nichts.</p>
+  <section class="koop-section koop-split" id="so-funktionierts" aria-labelledby="koop-so">
+    <div>
+      <p class="koop-eyebrow koop-mono">01 / Prinzip</p>
+      <h2 id="koop-so" class="koop-reveal">So funktioniert's</h2>
+    </div>
+    <div>
+      <p class="koop-big">Ihr bietet Xyntal-Mitgliedern euer Produkt oder eure Dienstleistung zu einer Sonderkondition an. Dafür verlinken wir euch auf unserer Website und machen euer Angebot in unserem Netzwerk bekannt.</p>
+      <div class="koop-tiles">
+        <div class="koop-tile koop-reveal"><p class="koop-mono">Ihr gebt</p><p>Eine Sonderkondition</p></div>
+        <div class="koop-tile koop-reveal"><p class="koop-mono">Wir geben</p><p>Link und Sichtbarkeit</p></div>
+        <div class="koop-tile is-accent koop-reveal"><p class="koop-mono">Abrechnung</p><p>Provision pro Kauf, sonst nichts</p></div>
+      </div>
+      <p class="koop-note">Über einen Affiliate-Link sehen wir, wie viele Käufe über uns kommen. Auf diese Käufe bekommen wir eine Provision.</p>
+    </div>
   </section>
 
-  <section class="koop-section" id="was-ihr-bekommt" aria-labelledby="koop-bekommt">
-    <h2 id="koop-bekommt" class="koop-reveal">Was ihr bekommt</h2>
-    <ul class="koop-list">
-      <li class="koop-reveal"><strong>Ein Link auf unserer Website.</strong> Wir verlinken euch auf unserer Website, mit kurzer Beschreibung und eurer Sonderkondition.</li>
-      <li class="koop-reveal"><strong>Sichtbarkeit im Netzwerk.</strong> Wir stellen euch Menschen vor, die etwas aufbauen und nach passenden Werkzeugen, Wissen und Partnern suchen.</li>
-      <li class="koop-reveal"><strong>Kein Werbebudget.</strong> Die Sichtbarkeit kostet euch nichts. Provision fällt nur an, wenn jemand über uns bei euch kauft.</li>
-    </ul>
-  </section>
-
-  <section class="koop-section" id="was-wir-brauchen" aria-labelledby="koop-brauchen">
-    <h2 id="koop-brauchen" class="koop-reveal">Was wir brauchen</h2>
-    <ul class="koop-list">
-      <li class="koop-reveal"><strong>Eine Sonderkondition für Mitglieder.</strong> Zum Beispiel einen Rabatt oder ein Extra, das nicht jeder bekommt.</li>
-      <li class="koop-reveal"><strong>Einen Affiliate-Link oder Code.</strong> Darüber sehen wir, wie viele Käufe von uns kommen, und darauf bekommen wir eine Provision. Die Höhe legen wir gemeinsam fest. Habt ihr schon ein Partnerprogramm, reicht meist ein Link daraus.</li>
-      <li class="koop-reveal"><strong>Ein paar Infos über euch.</strong> Logo, zwei, drei Sätze zu eurem Angebot und die Bedingungen der Sonderkondition, damit wir euch richtig vorstellen.</li>
-    </ul>
+  <section class="koop-section koop-pair" aria-label="Was ihr bekommt und was wir brauchen">
+    <div class="koop-box is-filled koop-reveal" id="was-ihr-bekommt">
+      <p class="koop-eyebrow koop-mono">02 / Für euch</p>
+      <h2 id="koop-bekommt">Was ihr bekommt</h2>
+      <ul class="koop-list">
+        <li><span class="koop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><p><strong>Ein Link auf unserer Website.</strong> Wir verlinken euch auf unserer Website, mit kurzer Beschreibung und eurer Sonderkondition.</p></li>
+        <li><span class="koop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5.5 6.5-5.5s5.7 2.1 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.6c2.4.3 4 2 4.5 4.9"/></svg></span><p><strong>Sichtbarkeit im Netzwerk.</strong> Wir stellen euch Menschen vor, die etwas aufbauen und nach passenden Werkzeugen, Wissen und Partnern suchen.</p></li>
+        <li><span class="koop-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><p><strong>Kein Werbebudget.</strong> Die Sichtbarkeit kostet euch nichts. Provision fällt nur an, wenn jemand über uns bei euch kauft.</p></li>
+      </ul>
+    </div>
+    <div class="koop-box koop-reveal" id="was-wir-brauchen">
+      <p class="koop-eyebrow is-quiet koop-mono">03 / Von euch</p>
+      <h2 id="koop-brauchen">Was wir brauchen</h2>
+      <ul class="koop-list">
+        <li><span class="koop-letter" aria-hidden="true">A</span><p><strong>Eine Sonderkondition für Mitglieder.</strong> Zum Beispiel einen Rabatt oder ein Extra, das nicht jeder bekommt.</p></li>
+        <li><span class="koop-letter" aria-hidden="true">B</span><p><strong>Einen Affiliate-Link oder Code.</strong> Darüber sehen wir, wie viele Käufe von uns kommen, und darauf bekommen wir eine Provision. Die Höhe legen wir gemeinsam fest. Habt ihr schon ein Partnerprogramm, reicht meist ein Link daraus.</p></li>
+        <li><span class="koop-letter" aria-hidden="true">C</span><p><strong>Ein paar Infos über euch.</strong> Logo, zwei, drei Sätze zu eurem Angebot und die Bedingungen der Sonderkondition, damit wir euch richtig vorstellen.</p></li>
+      </ul>
+    </div>
   </section>
 
   <section class="koop-section" id="ablauf" aria-labelledby="koop-ablauf">
+    <p class="koop-eyebrow koop-mono">04 / In vier Schritten</p>
     <h2 id="koop-ablauf" class="koop-reveal" data-i18n-key="kooperationen.ablauf">Ablauf</h2>
-    <ol class="koop-list koop-steps">
+    <ol class="koop-steps">
       <li class="koop-reveal"><strong>Anfrage.</strong> Ihr schreibt an admin@xyntal.com, wer ihr seid und was ihr Mitgliedern anbieten wollt.</li>
       <li class="koop-reveal"><strong>Konditionen abstimmen.</strong> Wir sprechen über die Sonderkondition und die Provision und klären die Details.</li>
       <li class="koop-reveal"><strong>Link einrichten.</strong> Ihr richtet einen Affiliate-Link oder Code für Xyntal ein und schickt uns Logo und Beschreibung.</li>
@@ -148,16 +254,32 @@
     </ol>
   </section>
 
-  <section class="koop-section" id="passt-das" aria-labelledby="koop-passt">
-    <h2 id="koop-passt" class="koop-reveal">Passt das zu euch?</h2>
-    <p>Gut passen Angebote, die beim Lernen, Gründen und Arbeiten helfen: Software und Tools, Weiterbildung und Kurse, Dienstleistungen für Gründer und Selbstständige wie Buchhaltung, Recht, Design oder Marketing. Unsere Mitglieder sind ab 16, vom Schüler mit eigenem Projekt bis zur Unternehmerin mit Team. Wir nehmen nur Angebote auf, die ihnen wirklich etwas bringen. Ob Ein-Personen-Business oder etablierte Firma: Es zählt das Angebot, nicht eure Größe.</p>
+  <section class="koop-section koop-split" id="passt-das" aria-labelledby="koop-passt">
+    <div>
+      <p class="koop-eyebrow koop-mono">05 / Passung</p>
+      <h2 id="koop-passt" class="koop-reveal">Passt das zu euch?</h2>
+      <p class="koop-intro">Gut passen Angebote, die beim Lernen, Gründen und Arbeiten helfen. Wir nehmen nur Angebote auf, die unseren Mitgliedern wirklich etwas bringen.</p>
+    </div>
+    <div>
+      <ul class="koop-tags koop-reveal" aria-label="Passende Bereiche">
+        <li>Software und Tools</li><li>Weiterbildung und Kurse</li><li>Buchhaltung</li><li>Recht</li><li>Design</li><li>Marketing</li>
+      </ul>
+      <div class="koop-facts">
+        <div class="koop-reveal"><p class="koop-mono">Unsere Mitglieder</p><p>Ab 16, vom Schüler mit eigenem Projekt bis zur Unternehmerin mit Team.</p></div>
+        <div class="koop-reveal"><p class="koop-mono">Eure Größe</p><p>Ob Ein-Personen-Business oder etablierte Firma: Es zählt das Angebot, nicht eure Größe.</p></div>
+      </div>
+    </div>
   </section>
 
-  <section class="koop-section koop-cta" id="anfragen" aria-labelledby="koop-anfragen">
-    <h2 id="koop-anfragen" class="koop-reveal">Habt ihr etwas, das unseren Mitgliedern hilft?</h2>
-    <p>Schreibt uns kurz, wer ihr seid und was ihr anbieten wollt. Wir antworten per E-Mail.</p>
-    <div class="koop-actions koop-reveal">
-      <a class="btn btn-primary" href="mailto:admin@xyntal.com?subject=Kooperation">Kooperation anfragen</a>
+  <section class="koop-cta koop-reveal" id="anfragen" aria-labelledby="koop-anfragen">
+    <svg class="koop-cta-mark" aria-hidden="true"><use href="#mark"/></svg>
+    <div>
+      <h2 id="koop-anfragen">Habt ihr etwas, das unseren Mitgliedern hilft?</h2>
+      <p>Schreibt uns kurz, wer ihr seid und was ihr anbieten wollt. Wir antworten per E-Mail.</p>
+    </div>
+    <div class="koop-actions">
+      <a class="btn btn-primary" href="mailto:admin@xyntal.com?subject=Kooperation">Kooperation anfragen<svg class="koop-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="koop-mail" href="mailto:admin@xyntal.com?subject=Kooperation">admin@xyntal.com</a>
     </div>
   </section>
 
