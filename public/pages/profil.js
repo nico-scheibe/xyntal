@@ -135,7 +135,7 @@ const tabs = [...document.querySelectorAll("[data-tab]")];
 const TABS = tabs.map((b) => b.dataset.tab);
 // Überschrift über den Reitern: in der Übersicht die Begrüßung (#hello), sonst der Name des Reiters.
 // So gibt es in jeder Ansicht genau eine sichtbare h1.
-const TAB_TITLES = { profil: "Profil & Links", karte: "Xyntal-Karte", matching: "Matching", rechnungen: "Tarif & Rechnungen", sicherheit: "Sicherheit" };
+const TAB_TITLES = { profil: "Profil & Links", karte: "Xyntal-Karte", matching: "Matching", persoenlich: "Persönliche Angaben", rechnungen: "Tarif & Rechnungen", sicherheit: "Sicherheit" };
 function selectTab(name, { focus = false, push = true } = {}) {
   if (!TABS.includes(name)) name = "uebersicht";
   for (const b of tabs) {
@@ -154,6 +154,7 @@ function selectTab(name, { focus = false, push = true } = {}) {
   if (name === "matching" && window.openMatchingTab) window.openMatchingTab();
   if (name === "sicherheit") renderSecurity();
   if (name === "rechnungen" && window.openBillingTab) window.openBillingTab();
+  if (name === "persoenlich" && window.openPersonalTab) window.openPersonalTab();
 }
 // weiter unten gewechselt: zum Anfang der neuen Registerkarte springen
 function toTabsTop() {
