@@ -5,37 +5,45 @@
   <script src="/session-share.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Empfehlen – Xyntal</title>
-  <meta name="robots" content="noindex">
+  <meta name="description" content="Lade Leute ein, die du schätzt, empfiehl Firmen, die zu Xyntal passen, oder reich dein Video ein – mit klaren Grenzen und Prämien.">
   <meta property="og:title" content="Empfehlen – Xyntal">
+  <meta property="og:description" content="Lade Leute ein, die du schätzt, empfiehl Firmen, die zu Xyntal passen, oder reich dein Video ein – mit klaren Grenzen und Prämien.">
+  <link rel="canonical" href="https://xyntal.com/empfehlen">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xyntal">
+  <meta property="og:url" content="https://xyntal.com/empfehlen">
+  <meta property="og:locale" content="de_DE">
   <meta property="og:image" content="https://xyntal.com/og-image.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Xyntal: Große Ideen beginnen mit den richtigen Menschen.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/invite.css?v=3">
-  <link rel="stylesheet" href="/empfehlen.css?v=1">
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plexsans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=177" defer></script>
+  <script src="i18n-en.js?v=178" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
   <link rel="stylesheet" href="/site-footer.css?v=6">
   <link rel="stylesheet" href="/site-header.css?v=20">
   <link rel="stylesheet" href="/site-search.css?v=4">
-<link rel="stylesheet" href="/matching.css?v=108">
+  <link rel="stylesheet" href="/matching.css?v=108">
+  <link rel="stylesheet" href="/tarife.css?v=12">
+  <link rel="stylesheet" href="/preise.css?v=16">
+  <link rel="stylesheet" href="/unternehmen.css?v=13">
+  <link rel="stylesheet" href="/empfehlen.css?v=3">
   <link rel="stylesheet" href="/footer-home.css?v=11">
 </head>
 <body>
+<a class="xs-skip" href="#inhalt">Zum Inhalt springen</a>
 <div class="xy-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="xy-grid"></span><span class="xy-stars"></span><span class="xy-stars"></span></div>
-
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="/" aria-label="Xyntal – Startseite"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="xm-a1" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B36BFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient><linearGradient id="xm-b1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient><mask id="xm-g1" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#xm-b1)" stroke-width="4.6" stroke-linecap="round" mask="url(#xm-g1)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#xm-a1)" stroke-width="4.6" stroke-linecap="round"/></svg>xyntal</a>
+    <a class="logo" href="/" aria-label="Xyntal – Startseite"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="xm-a1" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient><linearGradient id="xm-b1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient><mask id="xm-g1" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#xm-b1)" stroke-width="4.6" stroke-linecap="round" mask="url(#xm-g1)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#xm-a1)" stroke-width="4.6" stroke-linecap="round"/></svg>xyntal</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menü</button>
     <nav class="nav-links" id="main-nav" aria-label="Hauptnavigation">
       <a class="nav-main" href="/demo">App-Demo</a>
@@ -51,127 +59,197 @@
   </div>
 </header>
 
-<main>
-  <section class="page-head" id="top">
-    <div class="wrap">
-      <div class="eyebrow"><b>xyntal</b> / empfehlen</div>
-      <h1>Empfehlen.</h1>
-      <p>Bring Leute und Firmen zu Xyntal, die hierher passen. Du bekommst etwas zurück.</p>
-    </div>
-  </section>
+<main class="xs xu xe" id="inhalt">
 
-  <section class="page-body">
-    <div class="wrap xm xm-page aff">
-      <div class="aff-loading" data-aff-loading><p class="xm-status" role="status">…</p></div>
-
-      <!-- Nicht angemeldet: das Programm in drei Bausteinen -->
-      <div class="aff-guest" data-aff-guest hidden>
-        <section class="xm-detail xm-billing" aria-labelledby="aff-g1">
-          <h2 id="aff-g1">Freunde einladen</h2>
-          <p class="xm-billing-text">Mit einem Konto bekommst du deinen persönlichen Link. Für jede Person, die sich darüber ein Konto anlegt und die E-Mail bestätigt, bekommt ihr beide 7 Tage Plus gratis.</p>
-          <p class="xm-billing-hint">Höchstens 10 Einladungen pro Monat.</p>
-        </section>
-        <section class="xm-detail xm-billing" aria-labelledby="aff-g2">
-          <h2 id="aff-g2">Firma empfehlen</h2>
-          <p class="xm-billing-text">Kennst du eine Firma, die Xyntal nutzen sollte? Kommt ein Vertrag zustande, bekommst du 25 € KI-Guthaben und 3 Monate Pro (bis zu 4-mal im Jahr).</p>
-          <p class="xm-billing-hint">Wir schreiben niemanden automatisch an. Jemand aus dem Xyntal-Team meldet sich persönlich und sagt, dass die Empfehlung von dir kommt.</p>
-          <details class="aff-more">
-            <summary>Bei großen Firmenverträgen</summary>
-            <p class="xm-billing-hint">Bei einem Enterprise-Vertrag gibt es zusätzlich 10 % des ersten Vertragsjahres, höchstens 5.000 €. Dafür musst du 18 sein und einen Tippgebervertrag unterschreiben. Wir melden uns dann persönlich.</p>
-          </details>
-        </section>
-        <section class="xm-detail xm-billing" aria-labelledby="aff-g3">
-          <h2 id="aff-g3">Video über Xyntal</h2>
-          <p class="xm-billing-text">Du hast ein Video über Xyntal gemacht? Ab 50.000 Aufrufen gibt es 1 Monat Pro, ab 250.000 Aufrufen 3 Monate Ultra und 50 € KI-Guthaben.</p>
-          <p class="xm-billing-hint">Weil du dafür etwas von uns bekommst, gilt das Video als Werbung. Schreib #Anzeige in die Beschreibung oder nutze die Werbe-Kennzeichnung der Plattform. So ist es für alle fair und für dich rechtlich sicher.</p>
-        </section>
-        <div class="xm-actions aff-cta">
-          <a class="btn btn-primary" href="/login#registrieren">Konto anlegen</a>
-          <a class="btn btn-ghost" href="/login?next=empfehlen">Einloggen</a>
+  <!-- ============ EINSTIEG ============ -->
+  <section class="xp-hero" id="top" aria-labelledby="hero-title">
+    <div class="xp-hero__banner">
+      <div class="xp-hero__say">
+        <p class="xs-mono xs-label"><span><b>xyntal</b> / empfehlen</span></p>
+        <h1 class="xp-hero__h" id="hero-title"><span class="xp-hero__a">Bring Leute rein, die du schätzt.</span> <span class="xp-hero__b thin">Und Firmen, die hierher passen.</span></h1>
+        <p class="xp-hero__p">Xyntal lebt davon, wer hier ist. Darum gibt es klare Grenzen, wie viele Leute und Firmen du empfehlen kannst – und du bekommst etwas zurück.</p>
+        <div class="xe-cta" data-when="guest">
+          <a class="xs-pill" href="/login?next=empfehlen">Einloggen und Link holen <i aria-hidden="true">→</i></a>
+          <p class="xe-cta__alt"><span>Noch kein Konto?</span> <a class="xs-tlink" href="/login#registrieren">Konto anlegen</a></p>
         </div>
-      </div>
-
-      <!-- Angemeldet -->
-      <div class="aff-member" data-aff-member hidden>
-        <p class="xm-status" data-aff-offline role="status" hidden>Keine Verbindung. Deine Empfehlungen sind sicher, wir zeigen sie, sobald du wieder online bist.</p>
-
-        <section class="xm-detail xm-billing" aria-labelledby="aff-p1">
-          <h2 id="aff-p1">Dein Link</h2>
-          <div class="invite" data-invite="always" hidden></div>
-          <p class="xm-billing-text" data-aff-summary data-no-i18n hidden></p>
-          <p class="xm-billing-hint">Plus bringt unbegrenzte Arbeitsbereiche, 5 GB Speicher und eingebaute KI (Claude) mit 2 € KI-Budget im Monat.</p>
-          <ul class="aff-vouchers" data-aff-vouchers data-no-i18n hidden></ul>
-        </section>
-
-        <section class="xm-detail xm-billing" aria-labelledby="aff-p2">
-          <h2 id="aff-p2">Firma empfehlen</h2>
-          <p class="xm-billing-text">Kennst du eine Firma, die Xyntal nutzen sollte? Kommt ein Vertrag zustande, bekommst du 25 € KI-Guthaben und 3 Monate Pro (bis zu 4-mal im Jahr).</p>
-          <p class="xm-billing-hint">Wir schreiben niemanden automatisch an. Jemand aus dem Xyntal-Team meldet sich persönlich und sagt, dass die Empfehlung von dir kommt.</p>
-          <div class="aff-gate" data-aff-gate hidden></div>
-          <div class="xm-actions" data-aff-ready hidden><button class="btn btn-primary" type="button" data-open="company">Firma empfehlen</button></div>
-          <p class="xm-billing-hint" data-aff-company-limit hidden>Du hast dieses Jahr 4 Prämien erhalten. Empfehlungen sind trotzdem willkommen.</p>
-          <ul class="aff-list" data-aff-companies data-no-i18n hidden></ul>
-          <details class="aff-more">
-            <summary>Bei großen Firmenverträgen</summary>
-            <p class="xm-billing-hint">Bei einem Enterprise-Vertrag gibt es zusätzlich 10 % des ersten Vertragsjahres, höchstens 5.000 €. Dafür musst du 18 sein und einen Tippgebervertrag unterschreiben. Wir melden uns dann persönlich.</p>
-            <p class="xm-billing-hint" data-aff-minor hidden>Die anderen Prämien bekommst du schon jetzt.</p>
-          </details>
-        </section>
-
-        <section class="xm-detail xm-billing" aria-labelledby="aff-p3">
-          <h2 id="aff-p3">Video über Xyntal</h2>
-          <p class="xm-billing-text">Du hast ein Video über Xyntal gemacht? Ab 50.000 Aufrufen gibt es 1 Monat Pro, ab 250.000 Aufrufen 3 Monate Ultra und 50 € KI-Guthaben.</p>
-          <p class="xm-billing-hint">Zeig ehrlich, wie du Xyntal nutzt: was dir hilft und was nicht. Keine übertriebenen Versprechen, kein „schnell reich werden“.</p>
-          <div class="aff-gate" data-aff-gate hidden></div>
-          <div class="xm-actions" data-aff-ready hidden><button class="btn btn-primary" type="button" data-open="video">Video einreichen</button></div>
-          <ul class="aff-list" data-aff-videos data-no-i18n hidden></ul>
-          <p class="xm-status" data-aff-video-msg role="status" data-no-i18n></p>
-        </section>
+        <div class="xe-cta" data-when="member" hidden>
+          <a class="xs-pill" href="#dein-bereich">Zu deinem Link <i aria-hidden="true">→</i></a>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Dialog: Firma empfehlen -->
-  <dialog class="xm-dialog aff-dialog" data-dialog="company" aria-labelledby="aff-dc">
-    <form class="xm-dialog-body" data-form="company" novalidate>
-      <h2 id="aff-dc">Firma empfehlen</h2>
-      <label>Firma<input name="company" maxlength="120" autocomplete="organization" required></label>
-      <label>Ansprechperson<input name="contactName" maxlength="120" autocomplete="off" required></label>
-      <label>E-Mail<input name="contactEmail" type="email" maxlength="254" autocomplete="off" inputmode="email" required></label>
-      <label>Notiz (optional)<textarea name="note" maxlength="1000" rows="3" placeholder="Woher kennst du sie, was brauchen sie?"></textarea></label>
-      <label class="aff-check"><input type="checkbox" name="knowsContact" required><span>Ich kenne die Ansprechperson persönlich und sie weiß, dass Xyntal sich meldet.</span></label>
-      <p class="xm-status error" data-form-error role="alert" data-no-i18n></p>
-      <div class="xm-row"><button class="btn btn-primary" type="submit" data-submit disabled>Empfehlung senden</button><button class="btn btn-ghost" type="button" data-close>Abbrechen</button></div>
-    </form>
-  </dialog>
+  <!-- ============ 01 · EINLADEN ============ -->
+  <section class="xs-scene" id="einladen" aria-labelledby="einladen-title" data-in>
+    <header class="xs-head">
+      <p class="xs-mono xs-label">01 / Einladen</p>
+      <h2 class="xs-h2" id="einladen-title">Leute einladen</h2>
+      <p class="xs-lead">Ihr bekommt beide 7 Tage Plus (mit KI in der App und Platz für mehr als fünf Leute pro Arbeitsbereich), sobald die neue Person ihre E-Mail bestätigt hat.</p>
+    </header>
+    <div class="xe-body">
+      <p class="xs-note"><span class="xs-mono">Grenze</span><span>Bis zu 10 Einladungen pro Monat. Lieber wenige, die passen, als viele, die nur klicken.</span></p>
+    </div>
+  </section>
 
-  <!-- Dialog: Video einreichen -->
-  <dialog class="xm-dialog aff-dialog" data-dialog="video" aria-labelledby="aff-dv">
-    <form class="xm-dialog-body" data-form="video" novalidate>
-      <h2 id="aff-dv">Video einreichen</h2>
-      <label>Link zum Video<input name="url" type="url" maxlength="500" inputmode="url" autocomplete="off" placeholder="https://" required></label>
-      <fieldset class="aff-platform">
-        <legend>Plattform</legend>
-        <div class="xm-chips">
-          <label class="aff-radio"><input type="radio" name="platform" value="tiktok" required><span>TikTok</span></label>
-          <label class="aff-radio"><input type="radio" name="platform" value="instagram"><span>Instagram</span></label>
-          <label class="aff-radio"><input type="radio" name="platform" value="youtube"><span>YouTube</span></label>
-          <label class="aff-radio"><input type="radio" name="platform" value="other"><span>Andere</span></label>
+  <!-- ============ 02 · FIRMA EMPFEHLEN ============ -->
+  <section class="xs-scene" id="firma" aria-labelledby="firma-title" data-in>
+    <header class="xs-head">
+      <p class="xs-mono xs-label">02 / Firma empfehlen</p>
+      <h2 class="xs-h2" id="firma-title">Firma empfehlen</h2>
+      <p class="xs-lead">Kennst du eine Firma, die Xyntal nutzen sollte? Kommt ein Vertrag zustande, bekommst du 25 € KI-Guthaben (also Anfragen an die KI in der App, die nicht verfallen) und 3 Monate Pro (für Teams bis 25 Leute und mit eigenen Rollen und Rechten).</p>
+    </header>
+    <div class="xe-body">
+      <ol class="xe-steps">
+        <li>Du trägst die Firma und deine Ansprechperson ein.</li>
+        <li>Jemand aus dem Xyntal-Team meldet sich persönlich – meist innerhalb einer Woche – und sagt, dass die Empfehlung von dir kommt (mit deinem Namen aus deinem Xyntal-Profil).</li>
+        <li>Den Stand siehst du hier: eingereicht, im Gespräch, Vertrag oder nicht.</li>
+      </ol>
+      <p class="xe-text">Es geht keine automatische Mail raus, und der Kontakt landet in keinem Newsletter. Sagt die Firma nein, melden wir uns dort nicht wieder.</p>
+      <p class="xs-note"><span class="xs-mono">Grenze</span><span>Bis zu 4 Prämien im Jahr. Empfehlungen sind auch darüber hinaus willkommen.</span></p>
+
+      <!-- Kleiner Video-Block -->
+      <aside class="xe-video" aria-labelledby="video-title">
+        <h3 class="xe-video__h" id="video-title">Du machst Videos?</h3>
+        <p>Ab 50.000 Aufrufen gibt es 1 Monat Pro, ab 250.000 Aufrufen 3 Monate Ultra (für Teams bis 100 Leute) und 50 € KI-Guthaben. Zeig ehrlich, wie du Xyntal nutzt.</p>
+        <a class="xs-tlink" href="#dein-bereich" data-video-jump>So reichst du ein</a>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ 03 · DEIN BEREICH ============ -->
+  <section class="xs-scene" id="dein-bereich" aria-labelledby="bereich-title" data-in>
+    <header class="xs-head">
+      <p class="xs-mono xs-label">03 / Dein Bereich</p>
+      <h2 class="xs-h2" id="bereich-title" data-i18n-key="Empfehlen: Dein Bereich">Dein Bereich</h2>
+    </header>
+
+    <!-- Ausgeloggt -->
+    <div class="xe-body" data-when="guest">
+      <p class="xe-text">Deinen Link und die Formulare siehst du, sobald du eingeloggt bist.</p>
+      <div><a class="xs-pill xs-pill--line" href="/login?next=empfehlen">Einloggen</a></div>
+    </div>
+
+    <!-- Eingeloggt -->
+    <div class="xe-body xe-area" data-when="member" hidden>
+      <div class="xe-state" data-state role="status" data-no-i18n hidden></div>
+
+      <!-- Dein Link -->
+      <div class="xe-block" aria-labelledby="link-title">
+        <h3 class="xe-h3" id="link-title">Dein Link</h3>
+        <div class="xe-link" data-link-row hidden>
+          <input class="xe-link__in" type="text" readonly aria-label="Dein Einladungslink" data-link-input data-no-i18n>
+          <div class="xe-link__act">
+            <button type="button" class="xs-pill xs-pill--sm" data-copy-link>Link kopieren</button>
+            <button type="button" class="xs-pill xs-pill--line xs-pill--sm" data-share-link hidden>Teilen</button>
+          </div>
         </div>
-      </fieldset>
-      <label>Dein Name dort<input name="handle" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@name"></label>
-      <label class="aff-check"><input type="checkbox" name="adLabeled" required><span>Das Video ist als Werbung gekennzeichnet (#Anzeige).</span></label>
-      <p>Weil du dafür etwas von uns bekommst, gilt das Video als Werbung. Schreib #Anzeige in die Beschreibung oder nutze die Werbe-Kennzeichnung der Plattform. So ist es für alle fair und für dich rechtlich sicher.</p>
-      <p class="xm-status error" data-form-error role="alert" data-no-i18n></p>
-      <div class="xm-row"><button class="btn btn-primary" type="submit" data-submit disabled>Einreichen</button><button class="btn btn-ghost" type="button" data-close>Abbrechen</button></div>
-    </form>
-  </dialog>
+        <p class="xe-small" data-no-link hidden><span>Dein Link entsteht, sobald du dir in deiner Karte einen Wunsch-Link aussuchst.</span> <a class="xs-tlink" href="/meine-karte">Meine Karte bearbeiten</a></p>
+        <dl class="xe-stats">
+          <div><dt>Eingeladen</dt><dd class="xs-num" data-stat="invited" data-no-i18n>…</dd></div>
+          <div><dt>Gutgeschrieben</dt><dd class="xs-num" data-stat="credited" data-no-i18n>…</dd></div>
+          <div><dt>Wartend</dt><dd class="xs-num" data-stat="pending" data-no-i18n>…</dd></div>
+        </dl>
+        <p class="xe-small" data-earned data-no-i18n hidden></p>
+        <p class="xe-small" data-waiting hidden>Manche Gutschriften kommen erst, wenn die Person Xyntal an ein paar Tagen genutzt hat.</p>
+        <p class="xe-small xe-small--hint" data-month-limit data-no-i18n hidden></p>
+        <div class="xe-vouchers" data-vouchers hidden>
+          <p class="xe-small"><span>Deine Gutscheine. Einlösen unter</span> <a class="xs-tlink" href="/tarif">Profil → Tarif</a></p>
+          <ul class="xe-list" data-voucher-list data-no-i18n></ul>
+        </div>
+      </div>
+
+      <!-- Firma empfehlen -->
+      <div class="xe-block" id="firma-empfehlen" aria-labelledby="company-title">
+        <h3 class="xe-h3" id="company-title">Firma empfehlen</h3>
+        <p class="xe-small xe-small--hint" data-company-limit data-no-i18n hidden></p>
+        <form class="xu-form xe-form" data-form="company" method="post" action="#" novalidate>
+          <div class="xu-field"><label for="xe-c-company">Firma</label><input id="xe-c-company" name="company" autocomplete="organization" maxlength="120" required aria-describedby="xe-e-company"><p class="xu-field__err" id="xe-e-company" data-err="company" data-no-i18n></p></div>
+          <div class="xu-field"><label for="xe-c-contact">Ansprechperson</label><input id="xe-c-contact" name="contactName" autocomplete="off" maxlength="120" required aria-describedby="xe-e-contactName"><p class="xu-field__err" id="xe-e-contactName" data-err="contactName" data-no-i18n></p></div>
+          <div class="xu-field xu-field--wide"><label for="xe-c-email">E-Mail</label><input id="xe-c-email" name="contactEmail" type="email" inputmode="email" autocomplete="off" maxlength="254" required aria-describedby="xe-e-contactEmail"><p class="xu-field__err" id="xe-e-contactEmail" data-err="contactEmail" data-no-i18n></p></div>
+          <div class="xu-field xu-field--wide"><label for="xe-c-note">Notiz (optional)</label><textarea id="xe-c-note" name="note" rows="3" maxlength="1000" placeholder="Woher kennst du sie, was brauchen sie?" aria-describedby="xe-count-note"></textarea><p class="xe-count" id="xe-count-note" data-count="note" data-no-i18n aria-live="polite"></p></div>
+          <div class="xu-field--wide">
+            <label class="xu-check"><input type="checkbox" name="knowsContact" aria-describedby="xe-e-knowsContact"><i aria-hidden="true"></i><span>Ich kenne die Ansprechperson persönlich und sie weiß, dass Xyntal sich meldet.</span></label>
+            <p class="xu-field__err" id="xe-e-knowsContact" data-err="knowsContact" data-no-i18n></p>
+          </div>
+          <div class="xu-form__act xu-field--wide">
+            <button class="xs-pill" type="submit">Empfehlung senden <i aria-hidden="true">→</i></button>
+            <p class="xu-form__status" data-form-status role="status" data-no-i18n></p>
+          </div>
+        </form>
+        <div class="xu-done" data-done="company" tabindex="-1" hidden>
+          <p class="xs-mono xs-label">Angekommen</p>
+          <p class="xu-done__h">Danke. Deine Empfehlung ist angekommen.</p>
+          <p>Wir melden uns persönlich bei der Firma, meist innerhalb einer Woche, und nennen dabei deinen Namen.</p>
+          <button type="button" class="xs-tlink" data-again="company">Noch eine Firma empfehlen</button>
+        </div>
+        <h4 class="xe-h4">Deine Empfehlungen</h4>
+        <ul class="xe-list" data-list="companies" data-no-i18n></ul>
+      </div>
+
+      <!-- Video einreichen -->
+      <details class="xe-block xe-details" id="video-einreichen" data-video-details>
+        <summary><span class="xe-h3">Video einreichen</span><i aria-hidden="true"></i></summary>
+        <div class="xe-details__body">
+          <form class="xu-form xe-form" data-form="video" method="post" action="#" novalidate>
+            <div class="xu-field xu-field--wide"><label for="xe-v-url">Link zum Video</label><input id="xe-v-url" name="url" type="url" inputmode="url" autocomplete="off" maxlength="500" placeholder="https://" required aria-describedby="xe-e-url"><p class="xu-field__err" id="xe-e-url" data-err="url" data-no-i18n></p></div>
+            <div class="xu-field--wide xe-platform">
+              <p class="xe-platform__l" id="xe-v-platform-l">Plattform</p>
+              <div class="xs-seg xe-seg" role="group" aria-labelledby="xe-v-platform-l" aria-describedby="xe-e-platform" data-platform>
+                <button type="button" data-value="tiktok" aria-pressed="false">TikTok</button>
+                <button type="button" data-value="instagram" aria-pressed="false">Instagram</button>
+                <button type="button" data-value="youtube" aria-pressed="false">YouTube</button>
+                <button type="button" data-value="other" aria-pressed="false">Andere</button>
+              </div>
+              <p class="xu-field__err" id="xe-e-platform" data-err="platform" data-no-i18n></p>
+            </div>
+            <div class="xu-field xu-field--wide"><label for="xe-v-handle">Dein Name dort</label><input id="xe-v-handle" name="handle" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="@name" required aria-describedby="xe-e-handle"><p class="xu-field__err" id="xe-e-handle" data-err="handle" data-no-i18n></p></div>
+            <div class="xu-field--wide">
+              <label class="xu-check"><input type="checkbox" name="adLabeled" aria-describedby="xe-e-adLabeled xe-ad-hint"><i aria-hidden="true"></i><span>Das Video ist als Werbung gekennzeichnet (#Anzeige).</span></label>
+              <p class="xu-field__err" id="xe-e-adLabeled" data-err="adLabeled" data-no-i18n></p>
+              <p class="xe-small" id="xe-ad-hint">Weil du dafür etwas von uns bekommst, ist das Video Werbung: Schreib #Anzeige in die Beschreibung oder nutz die Werbe-Kennzeichnung der Plattform.</p>
+            </div>
+            <div class="xu-form__act xu-field--wide">
+              <button class="xs-pill" type="submit">Video einreichen <i aria-hidden="true">→</i></button>
+              <p class="xu-form__status" data-form-status role="status" data-no-i18n></p>
+            </div>
+          </form>
+          <h4 class="xe-h4">Deine Videos</h4>
+          <p class="xu-form__status" data-video-msg role="status" data-no-i18n></p>
+          <ul class="xe-list" data-list="videos" data-no-i18n></ul>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ 04 · FRAGEN ============ -->
+  <section class="xs-faq" id="fragen" aria-labelledby="fragen-title" data-faq>
+    <div class="xs-faq__head">
+      <p class="xs-mono xs-label">04 / Fragen</p>
+      <h2 class="xs-faq__title" id="fragen-title">Häufige Fragen</h2>
+    </div>
+    <div class="xs-faq__list">
+      <details class="xs-q" id="frage-daten"><summary>Was passiert mit den Daten der Firma?<i aria-hidden="true"></i></summary>
+        <div class="xs-q__a"><p>Wir nutzen sie nur, um uns einmal persönlich zu melden. Es geht keine automatische Mail raus, und niemand landet in einem Newsletter. Sagt die Firma nein, melden wir uns nicht wieder.</p><a class="xs-q__link" href="#frage-daten">Link zu dieser Frage</a></div></details>
+      <details class="xs-q" id="frage-videos"><summary>Wer prüft die Videos?<i aria-hidden="true"></i></summary>
+        <div class="xs-q__a"><p>Jemand aus dem Xyntal-Team, von Hand. Wir schauen auf Aufrufe, Kennzeichnung und ob das Video ehrlich ist. Das Ergebnis steht in deiner Liste.</p><a class="xs-q__link" href="#frage-videos">Link zu dieser Frage</a></div></details>
+      <details class="xs-q" id="frage-grenzen"><summary>Warum gibt es Grenzen?<i aria-hidden="true"></i></summary>
+        <div class="xs-q__a"><p>Weil Xyntal von Qualität lebt. 10 Einladungen im Monat reichen für alle, die du wirklich dabeihaben willst.</p><a class="xs-q__link" href="#frage-grenzen">Link zu dieser Frage</a></div></details>
+      <details class="xs-q" id="frage-alter"><summary>Ab welchem Alter kann ich mitmachen?<i aria-hidden="true"></i></summary>
+        <div class="xs-q__a"><p>Einladen, Firmen empfehlen und Videos einreichen kannst du mit jedem Xyntal-Konto.</p><a class="xs-q__link" href="#frage-alter">Link zu dieser Frage</a></div></details>
+    </div>
+  </section>
+
+  <!-- ============ FUSSNOTE ============ -->
+  <section class="xe-foot" aria-label="Fußnote">
+    <p>Bei Enterprise+-Verträgen ist zusätzlich eine Provision möglich: 10 % des ersten Vertragsjahres, höchstens 5.000 €. Dafür schließen wir ab 18 einen kurzen Tippgebervertrag mit dir – sprich uns an, wenn es so weit ist.</p>
+    <p data-minor hidden>Guthaben und Pro bekommst du in jedem Alter – die Provision kommt dazu, sobald du 18 bist.</p>
+  </section>
 </main>
 
 <svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
   <defs>
-    <linearGradient id="xa" x1="140" y1="372" x2="372" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#B36BFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient>
-    <linearGradient id="xb" x1="140" y1="140" x2="372" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4C8DFF"/><stop offset="1" stop-color="#4C8DFF"/></linearGradient>
+    <linearGradient id="xa" x1="140" y1="372" x2="372" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient>
+    <linearGradient id="xb" x1="140" y1="140" x2="372" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient>
     <mask id="xgap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
       <rect width="512" height="512" fill="#fff"/>
       <path d="M140 372 Q 212 212 372 140" fill="none" stroke="#000" stroke-width="96" stroke-linecap="round"/>
@@ -192,6 +270,7 @@
       <ul class="foot__social" aria-label="Xyntal im Netz">
         <li><a class="soc" href="https://www.tiktok.com/@xyntal22" target="_blank" rel="noopener" aria-label="TikTok (öffnet in neuem Tab)" title="TikTok"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
         <li><a class="soc" href="https://www.instagram.com/xyntal.de/" target="_blank" rel="noopener" aria-label="Instagram (öffnet in neuem Tab)" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg></a></li>
+        <li><a class="soc" href="https://discord.gg/ehTYCDjJyk" target="_blank" rel="noopener" aria-label="Discord (öffnet in neuem Tab)" title="Discord"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></li>
       </ul>
     </div>
     <div class="foot__cols">
@@ -201,7 +280,7 @@
       </nav>
       <nav aria-labelledby="foot-h-2">
         <p class="foot__h mono" id="foot-h-2">Angebot</p>
-        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/kooperationen">Kooperationen</a><a href="/login">Login</a>
+        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
       </nav>
       <nav class="foot__legal" aria-labelledby="foot-h-3">
         <p class="foot__h mono" id="foot-h-3">Rechtliches</p>
@@ -223,8 +302,8 @@
 <script src="notifications.js?v=45"></script>
 <script src="effects.js?v=40"></script>
 <script src="/app-api.js?v=8"></script>
-<script src="/invite.js?v=5" defer></script>
-<script src="/empfehlen.js?v=1" defer></script>
+<script src="/pages/tarife-kit.js?v=3" defer></script>
+<script src="/empfehlen.js?v=3" defer></script>
 <script src="/account-menu.js?v=54" defer></script>
 <script src="/site-search.js?v=5" defer></script>
 <script src="/site-chat.js?v=23" defer></script>

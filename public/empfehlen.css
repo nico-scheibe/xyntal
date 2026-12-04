@@ -1,45 +1,104 @@
-/* /empfehlen – Empfehlungsprogramm. Baut auf matching.css (xm-detail, xm-billing, xm-dialog) und invite.css auf. */
-.aff [hidden] { display: none !important; }
-.aff-guest, .aff-member { display: grid; gap: 20px; min-width: 0; }
-.aff-cta { display: flex; flex-wrap: wrap; gap: 10px; }
-.aff-more summary { cursor: pointer; color: var(--xm-accent, var(--accent)); font-size: 14px; font-weight: 600; }
-.aff-more[open] > p { margin-top: 10px; }
-.aff-more p + p { margin-top: 6px; }
-.aff-gate { display: grid; gap: 10px; padding: 14px 16px; border: 1px dashed var(--xm-line-2, var(--line-2)); border-radius: 2px; }
-.aff-gate p { margin: 0; font-size: 14px; color: var(--xm-text-2, var(--text-2)); }
-.aff-gate .xm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+/* /empfehlen – Empfehlungsprogramm (empfehlen.js). Bausteine und Farben aus tarife.css (xs-*),
+   Einstieg aus preise.css (xp-hero), Formular aus unternehmen.css (xu-*). Hier nur, was die Seite selbst braucht. */
+.xe [hidden] { display: none !important; }
+.xe { padding-bottom: 0; }
+.xe .xs-faq { padding-bottom: 0; }
 
-/* Listen: Name links (kürzt), Status rechts, immer gedämpft */
-.aff-list, .aff-vouchers { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; border-top: 1px solid var(--xm-line, var(--line)); }
-.aff-list li, .aff-vouchers li { display: grid; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--xm-line, var(--line)); min-width: 0; }
-.aff-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
-.aff-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--text); }
-.aff-name a { color: inherit; }
-.aff-state { flex: 0 1 auto; text-align: right; font-size: 12px; color: var(--xm-text-3, var(--text-3)); }
-.aff-sub { font-size: 12px; color: var(--xm-text-3, var(--text-3)); }
-.aff-note { margin: 0; font-size: 13px; color: var(--xm-text-2, var(--text-2)); white-space: pre-line; overflow-wrap: anywhere; }
-.aff-vouchers li { grid-template-columns: 1fr auto; align-items: center; font-size: 13px; color: var(--xm-text-2, var(--text-2)); }
-.aff-vouchers code { font: 600 13px/1.3 var(--mono, ui-monospace, monospace); color: var(--text); overflow-wrap: anywhere; }
-.aff-list .btn, .aff-vouchers .btn { justify-self: start; }
+/* Einstieg: ohne Kasten rechts */
+.xe .xp-hero__banner { grid-template-columns: minmax(0, 1fr); }
+.xe .xp-hero__a { font-size: clamp(2.4rem, 6.4vw, 6.4rem); }
+.xe-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.xe-cta__alt { color: var(--t-2); font-size: .94rem; }
 
-/* Dialoge */
-.aff-dialog { max-height: calc(100dvh - 32px); overflow: auto; }
-.aff-dialog textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel-2); color: inherit; font: inherit; resize: vertical; }
-.aff-dialog input, .aff-dialog textarea { font-size: 16px; } /* iOS zoomt sonst beim Tippen */
-.aff-dialog .aff-check { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; font-weight: 500; font-size: 14px; }
-.aff-dialog .aff-check input, .aff-dialog .aff-radio input { width: 20px; height: 20px; margin: 1px 0 0; padding: 0; accent-color: var(--xm-accent, var(--accent)); }
-.aff-platform { margin: 0; padding: 0; border: 0; display: grid; gap: 6px; min-width: 0; }
-.aff-platform legend { padding: 0; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
-.aff-dialog .aff-radio { display: inline-flex; grid-template-columns: none; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--xm-line-2); border-radius: 2px; font-weight: 500; font-size: 14px; cursor: pointer; }
-.aff-dialog .aff-radio:has(input:checked) { border-color: var(--xm-accent, var(--accent)); background: var(--xm-soft, transparent); }
-.aff-dialog .xm-status:empty { display: none; }
-.aff-dialog .btn[disabled] { opacity: .5; cursor: not-allowed; }
-.aff-dialog .xm-row .btn { min-height: 44px; }
+/* Inhalt einer Szene: eine ruhige Spalte */
+.xe-body { display: grid; gap: 22px; max-width: 760px; min-width: 0; }
+.xe-text { color: var(--t-2); max-width: 62ch; }
+.xe-steps { display: grid; gap: 14px; counter-reset: xe; }
+.xe-steps li { position: relative; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: 12px; color: var(--t-1); counter-increment: xe; }
+.xe-steps li::before { content: counter(xe, decimal-leading-zero); font: 400 .78rem/1.9 var(--f-mono); letter-spacing: .06em; color: var(--cy); }
 
-@media (max-width: 480px) {
-  .aff-dialog .xm-dialog-body { padding: 18px; }
-  .aff-dialog .xm-row { flex-direction: column-reverse; align-items: stretch; }
-  .aff-cta .btn, .aff-member .xm-actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
-  .aff-row { flex-wrap: wrap; }
-  .aff-state { text-align: left; flex-basis: 100%; }
+/* Video-Hinweis: klein, gerahmt wie eine Randnotiz */
+.xe-video { display: grid; gap: 10px; justify-items: start; padding: 20px 22px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t-2); font-size: .94rem; }
+.xe-video__h { --fw: 700; font-size: 1.15rem; line-height: 1.2; font-stretch: 84%; color: var(--t-1); }
+
+/* Dein Bereich */
+.xe-area { gap: clamp(40px, 6vw, 64px); }
+.xe-block { display: grid; gap: 16px; min-width: 0; }
+.xe-h3 { --fw: 700; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.05; font-stretch: 78%; color: var(--t-1); }
+.xe-h4 { margin-top: 8px; font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.xe-small { color: var(--t-2); font-size: .9rem; line-height: 1.5; }
+.xe-small--hint { color: var(--t-1); }
+.xe-state { display: grid; gap: 8px; justify-items: start; padding: 14px 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t-1); font-size: .94rem; }
+
+/* Link: Feld scrollt waagerecht, Knöpfe daneben bzw. darunter */
+.xe-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.xe-link__in { width: 100%; min-width: 0; min-height: 46px; padding: 9px 0 10px; font: 500 max(16px, 1rem)/1.4 var(--f-mono); color: var(--t-1); background: linear-gradient(var(--line-2), var(--line-2)) 0 100% / 100% 1px no-repeat; overflow-x: auto; text-overflow: clip; }
+.xe-link__act { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Drei Zahlen */
+.xe-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid var(--line); }
+.xe-stats > div { display: grid; gap: 4px; padding: 14px 12px 14px 0; min-width: 0; }
+.xe-stats > div + div { padding-left: 14px; border-left: 1px solid var(--line); }
+.xe-stats dt { font: 400 .7rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); overflow-wrap: anywhere; }
+.xe-stats dd { font: 800 clamp(1.8rem, 3.4vw, 2.6rem)/1 var(--f-display); font-stretch: 62%; color: var(--t-1); }
+
+/* Listen: Name kürzt, Status rechts, Notizen brechen um */
+.xe-list { display: grid; border-top: 1px solid var(--line); }
+.xe-list li { display: grid; gap: 4px; padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.xe-row { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.xe-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--t-1); }
+.xe-name a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.xe-status { flex: 0 1 auto; text-align: right; font-size: .84rem; color: var(--t-2); }
+.xe-sub { font-size: .82rem; color: var(--t-3); }
+.xe-note { font-size: .88rem; color: var(--t-2); white-space: pre-line; overflow-wrap: anywhere; }
+.xe-list .xs-pill { justify-self: start; margin-top: 4px; }
+.xe-empty { color: var(--t-3); font-size: .9rem; }
+.xe-list li.xe-ph { border-bottom-color: transparent; padding: 8px 0; }
+.xe-list li.xe-ph::before { content: ""; display: block; height: 18px; border-radius: 6px; background: rgba(var(--t-rgb), .08); }
+.xe-list li.xe-ph + li.xe-ph::before { width: 70%; }
+.xe-voucher { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.xe-voucher code { font: 600 .95rem/1.3 var(--f-mono); color: var(--t-1); overflow-wrap: anywhere; }
+.xe-vouchers { display: grid; gap: 10px; }
+
+/* Formulare */
+.xe-form { gap: 20px var(--gap); }
+.xe-count { min-height: 1.2em; font-size: .8rem; color: var(--t-3); text-align: right; }
+.xe-count.is-near { color: var(--t-1); }
+.xe-form .xu-check + .xu-field__err:empty { min-height: 0; }
+.xe-form .xu-field__err:empty { min-height: .5em; }
+.xu-check:has(input[aria-invalid="true"]) i { box-shadow: inset 0 0 0 1px var(--err); }
+.xe-platform { display: grid; gap: 8px; min-width: 0; }
+.xe-platform__l { font-size: .84rem; color: var(--t-2); }
+.xe-seg { max-width: 100%; justify-self: start; }
+.xe-seg.is-bad { box-shadow: inset 0 0 0 1px var(--err); }
+.xe .xu-form__status.is-error { color: var(--err); }
+.xe .xu-form__status:empty { display: none; }
+.xe-form .xu-form__act { margin-top: 0; }
+
+/* Video als aufklappbarer Teil */
+.xe-details summary { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: 16px; align-items: center; padding: 6px 0 14px; list-style: none; cursor: pointer; border-bottom: 1px solid var(--line-2); }
+.xe-details summary::-webkit-details-marker { display: none; }
+.xe-details summary i { position: relative; width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-2); }
+.xe-details summary i::before, .xe-details summary i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 50%; height: 1px; background: var(--t-1); }
+.xe-details summary i::after { transform: rotate(90deg); transition: transform .4s var(--ease); }
+.xe-details[open] summary i::after { transform: rotate(0deg); }
+.xe-details__body { display: grid; gap: 16px; padding-top: 22px; }
+
+/* Fußnote */
+.xe-foot { display: grid; gap: 8px; max-width: 760px; padding: clamp(48px, 8vh, 96px) var(--pad) var(--scene); color: var(--t-3); font-size: .84rem; line-height: 1.55; }
+
+@media (max-width: 600px) {
+  .xe-link { grid-template-columns: minmax(0, 1fr); }
+  .xe-link__act .xs-pill { flex: 1 1 auto; }
+  .xe-row { flex-wrap: wrap; }
+  .xe-status { flex-basis: 100%; text-align: left; }
+  .xe-stats dd { font-size: 1.8rem; }
+}
+@media (max-width: 420px) {
+  .xe-seg button { padding: 0 9px; font-size: .86rem; }
+  .xe-stats > div + div { padding-left: 10px; }
+  .xe-stats dt { font-size: .6rem; letter-spacing: .02em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xe-details summary i::after { transition: none; }
 }
