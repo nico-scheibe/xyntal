@@ -136,6 +136,18 @@
     { id: "ai-center", icon: "hexagon", label: ["KI-Center", "AI Center"] },
     { id: "automation", icon: "zap", label: ["Automationen", "Automations"] },
     { id: "calendar", icon: "calendar", label: ["Kalender", "Calendar"] },
+    { id: "notes", icon: "file", label: ["Meine Notizen", "My notes"] },
+  ];
+  // Seitenleiste wie in der App ab 0.2.29: sechs globale Bereiche; Start bündelt Übersicht, Für mich und Fokus
+  const RAIL = ["home", "discover", "messages", "communities", "calendar", "notes"];
+  const START = [["home", ["Übersicht", "Overview"]], ["forme", ["Für mich", "For me"]], ["focus", ["Fokus", "Focus"]]];
+  const railOf = (a) => (a === "forme" || a === "focus" ? "home" : a);
+  // Arbeitsbereich-Block der Seitenleiste (WorkspaceNav.js der App): Eintrag → Seite im aktuellen Arbeitsbereich
+  const WS_RAIL = [["overview", "gauge", ["Übersicht", "Overview"]], ["projects", "kanban", ["Projekte", "Projects"]], ["team", "users", ["Team", "Team"]], ["files", "folder", ["Dateien", "Files"]], ["notes", "book", ["Wissen", "Knowledge"]], ["insights", "pulse", ["Insights", "Insights"]]];
+  const MY_NOTES = [
+    { id: "m1", em: "💡", title: ["Ideen für die Beta-Landingpage", "Ideas for the beta landing page"], at: ["Heute, 08:12", "Today, 08:12"], text: [["Oben ein 20-Sekunden-Video: Summen rein, Song raus.", "A 20-second video at the top: hum in, song out."], ["Darunter drei Stimmen aus den Interviews statt Feature-Liste.", "Below it three quotes from the interviews instead of a feature list."], ["Warteliste mit nur einem Feld: E-Mail.", "Waitlist with just one field: email."]] },
+    { id: "m2", em: "🧭", title: ["Was ich aus den Interviews mitnehme", "What I take from the interviews"], at: ["Gestern", "Yesterday"], text: [["Niemand will Noten lesen – alle wollen sofort hören, wie es klingt.", "Nobody wants to read sheet music – everyone wants to hear right away how it sounds."], ["Teilen ist wichtiger als Exportieren.", "Sharing matters more than exporting."]] },
+    { id: "m3", em: "📌", title: ["Fragen an Noah fürs Kennenlernen", "Questions for Noah's intro call"], at: ["30.10.26", "30/10/26"], text: [["Wie viel Zeit pro Woche ist realistisch?", "How much time per week is realistic?"], ["Erfahrung mit Core Audio und AVAudioEngine?", "Experience with Core Audio and AVAudioEngine?"], ["Lieber Anteile oder Honorar?", "Equity or a fee?"]] },
   ];
   const DAYS = [["Mo", "Mon"], ["Di", "Tue"], ["Mi", "Wed"], ["Do", "Thu"], ["Fr", "Fri"], ["Sa", "Sat"], ["So", "Sun"]];
   const PRIO = { high: ["Hoch", "High"], mid: ["Mittel", "Medium"], low: ["Niedrig", "Low"] };
@@ -254,7 +266,7 @@
       { id: "logo", ver: 4, status: "approved", name: "Logo-Varianten.png", type: "image", ws: "Loopr Studio", owner: "AK", size: "860 KB", at: ["27.10.26", "27/10/26"] },
       { id: "interviews", ver: 1, status: "", name: "Nutzerinterviews.docx", type: "doc", ws: "Kiezkiste", owner: "SR", size: "210 KB", at: ["29.10.26", "29/10/26"], shared: true },
     ],
-    ai: [], aiBusy: false, aiTab: "chat", aiQuery: "",
+    ai: [], aiBusy: false, aiTab: "chat", aiQuery: "", trash: [], aiMem: [], myNote: "m1",
     agents: [
       { id: "ag1", name: ["Projekt-Wächter", "Project watcher"], desc: ["Meldet Risiken bei Fristen und Abhängigkeiten.", "Flags risks in deadlines and dependencies."], on: true },
       { id: "ag2", name: ["Wochen-Reporter", "Weekly reporter"], desc: ["Schreibt freitags das Team-Update.", "Writes the team update on Fridays."], on: true },
@@ -514,7 +526,7 @@
   let uid = 0;
   const sw = (act, id, on, labelledby) => `<button type="button" class="xa-switch" role="switch" aria-checked="${!!on}" aria-labelledby="${labelledby}" data-act="${act}" data-id="${id}" data-k="sw-${act}-${id}"><i></i></button>`;
 
-  /* ---------- Arbeitsbereiche (Stand App 0.2.19): Liste, Arbeitsbereich mit eigener Seitenleiste, Projekte darin ---------- */
+  /* ---------- Arbeitsbereiche (Stand App 0.2.35): Liste, Arbeitsbereich mit eigener Seitenleiste, Projekte darin ---------- */
   const WS_NAV = [
     { items: [{ id: "overview", icon: "gauge", label: ["Übersicht", "Overview"] }] },
     { label: ["Plan", "Plan"], items: [{ id: "projects", icon: "kanban", label: ["Projekte", "Projects"] }, { id: "milestones", icon: "flag", label: ["Meilensteine", "Milestones"] }, { id: "roadmap", icon: "map", label: ["Roadmap", "Roadmap"] }, { id: "calendar", icon: "calendar", label: ["Kalender", "Calendar"] }] },
@@ -1087,7 +1099,21 @@
     ["risks", ["Risiken finden", "Find risks"]],
     ["update", ["Update entwerfen", "Draft an update"]],
     ["missed", ["Was habe ich verpasst?", "What did I miss?"]],
+    ["cleanup", ["Erledigtes aufräumen", "Clean up done tasks"]],
   ];
+  // KI-Aktion wie in App 0.2.35: Karte mit vorher/nachher und Risikostufe, erst nach „Bestätigen“, 7 Tage rückgängig
+  const actionCard = (s, m, i) => {
+    const st = (m && m.prop) || "pending";
+    const items = (m.ids || []).map((id) => allTasks(s).find((x) => x.t.id === id) || s.trash.find((x) => x.t.id === id)).filter(Boolean);
+    if (!items.length) return `<p>${T("Gerade gibt es keine erledigten Aufgaben zum Aufräumen.", "There are no done tasks to clean up right now.")}</p>`;
+    const stTxt = { done: T("Ausgeführt · 7 Tage rückgängig machbar", "Done · can be undone for 7 days"), cancelled: T("Abgebrochen", "Cancelled"), undone: T("Rückgängig gemacht", "Undone") }[st] || T("Wartet auf Bestätigung", "Waiting for confirmation");
+    return `<p>${T(`Ich kann ${items.length} erledigte Aufgaben in den Papierkorb legen. Das passiert erst, wenn du bestätigst:`, `I can move ${items.length} done tasks to the trash. Nothing happens until you confirm:`)}</p>
+      <section class="xa-prop is-${st}"><header><b>${T(`${items.length} Aufgaben in den Papierkorb`, `Move ${items.length} tasks to the trash`)}</b><span class="xa-prop-st">${stTxt}</span></header>
+      <div class="xa-act-diff"><div><small class="xa-kicker">${T("Vorher", "Before")}</small><ul>${items.map((x) => `<li>${icon("check")}${esc(L(x.t.title))}<small>${esc(L(x.p.name))}</small></li>`).join("")}</ul></div><div><small class="xa-kicker">${T("Nachher", "After")}</small><p>${icon("trash")}${T("Im Papierkorb, 7 Tage wiederherstellbar", "In the trash, restorable for 7 days")}</p></div></div>
+      <p class="xa-act-meta"><span class="xa-risk">${T("Risiko: niedrig", "Risk: low")}</span><span>${icon("shield")}${T("Rechte geprüft: Inhaberin von Loopr Studio", "Permissions checked: owner of Loopr Studio")}</span></p>
+      ${i == null ? "" : st === "pending" ? `<div class="xa-row"><button type="button" class="xa-hbtn is-primary is-sm" data-act="prop" data-v="${i}" data-id="done" data-k="pok-${i}">${icon("check")}${T("Bestätigen", "Confirm")}</button><button type="button" class="xa-hbtn is-sm" data-act="prop" data-v="${i}" data-id="cancelled" data-k="pno-${i}">${T("Abbrechen", "Cancel")}</button></div>`
+        : st === "done" ? `<div class="xa-row"><button type="button" class="xa-hbtn is-sm" data-act="act-undo" data-v="${i}" data-k="pundo-${i}">${icon("reset")}${T("Rückgängig machen", "Undo")}</button><button type="button" class="xa-hbtn is-sm" data-act="aitab" data-v="trash" data-k="ptrash-${i}">${icon("trash")}${T("Papierkorb öffnen", "Open trash")}</button></div>` : ""}</section>`;
+  };
   // „ich arbeite an (dem Projekt) XY“ → „XY“
   const topicOf = (text) => {
     const m = String(text || "").match(/(?:arbeite|arbeiten|bastle|sitze|working|work)\s+(?:gerade\s+|heute\s+|noch\s+|currently\s+|today\s+)?(?:an|on)\s+(?:dem|meinem|unserem|einem|the|my|our|a)?\s*(?:projekt|project)?\s*["„“]?([^.,!?"“”\n]{1,40})/i);
@@ -1156,6 +1182,9 @@
     const high = open.filter((x) => x.t.prio === "high");
     const done = allTasks(s).filter((x) => x.t.status === "done");
     const li = (arr) => `<ul>${arr.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+    if (kind === "cleanup") return actionCard(s, m, i);
+    if (kind === "remember") return `<p>${T(`Gemerkt: <b>„${esc(m.mem)}“</b>. Ich nutze das ab jetzt in allen Gesprächen.`, `Remembered: <b>“${esc(m.mem)}”</b>. I'll use it in every conversation from now on.`)}</p><p><button type="button" class="xa-link" data-act="aitab" data-v="memory" data-k="ai-mem-${i}">${T("Speicher ansehen", "View memory")} ${icon("arrowR")}</button></p>`;
+    if (kind === "undo") return m.undid ? `<p>${T(`Erledigt – ich habe „${esc(m.undid)}“ rückgängig gemacht.`, `Done – I undid “${esc(m.undid)}”.`)}</p>` : `<p>${T("Es gibt gerade keine KI-Aktion, die ich rückgängig machen kann.", "There is no AI action I can undo right now.")}</p>`;
     const name = (x) => `<b>${esc(L(x.t.title))}</b>`;
     if (kind === "missed") {
       const un = s.convos.filter((c) => c.unread);
@@ -1225,16 +1254,17 @@
           return `<h4 class="xa-kicker xa-mt">${T("Zuletzt", "Recent")}</h4><ul class="xa-recent">${[...recent, ...pinned, T("Meinen Mittwoch entzerren", "Untangle my Wednesday"), T("Erkläre mein 94-%-Match mit Noah", "Explain my 94% match with Noah")].filter(m).map((t, i) => `<li class="${i || !s.ai.length ? "xa-muted" : ""}">${icon("message")}${esc(t)}</li>`).join("") || `<li class="xa-muted">${T("Nichts gefunden.", "Nothing found.")}</li>`}</ul>`; })()}</aside>
       <div class="xa-ai-main" role="region" aria-label="Xyntal KI">
         <header class="xa-ai-head"><h3 class="xa-title" tabindex="-1" data-k="title">Xyntal KI</h3><span class="xa-grow"></span>${hbtn(T("Neuer Chat", "New chat"), 'data-act="ai-new" data-k="ai-new2"')}</header>
-        <div class="xa-seg xa-ai-tabs" role="group" aria-label="${T("Bereiche des KI-Centers", "AI Center sections")}">${[["chat", "Chat"], ["agents", T("Agenten", "Agents")], ["templates", T("Vorlagen", "Templates")], ["automation", T("Automationen", "Automations")], ["memory", T("Speicher", "Memory")], ["settings", T("Einstellungen", "Settings")]].map(([id, label]) => `<button type="button" data-act="aitab" data-v="${id}" data-k="aitab-${id}" aria-pressed="${s.aiTab === id}">${label}</button>`).join("")}</div>
+        <div class="xa-seg xa-ai-tabs" role="group" aria-label="${T("Bereiche des KI-Centers", "AI Center sections")}">${[["chat", "Chat"], ["agents", T("Agenten", "Agents")], ["templates", T("Vorlagen", "Templates")], ["automation", T("Automationen", "Automations")], ["memory", T("Speicher", "Memory")], ["trash", T("Papierkorb", "Trash")], ["settings", T("Einstellungen", "Settings")]].map(([id, label]) => `<button type="button" data-act="aitab" data-v="${id}" data-k="aitab-${id}" aria-pressed="${s.aiTab === id}">${label}</button>`).join("")}</div>
         ${s.aiTab === "agents" ? `<ul class="xa-alist xa-ai-pane">${s.agents.map((a) => `<li class="xa-card xa-auto${a.on ? "" : " is-off"}"><span class="xa-icon-tile">${icon("bot")}</span><div class="xa-grow"><b id="xa-ag-${a.id}-${uid}">${esc(L(a.name))}</b><small class="xa-muted">${esc(L(a.desc))}</small></div>${sw("agent", a.id, a.on, `xa-ag-${a.id}-${uid}`)}</li>`).join("")}</ul>`
         : s.aiTab === "templates" ? `<ul class="xa-alist xa-ai-pane">${[["plan", T("Tagesplan aus Kalender und Aufgaben", "Day plan from calendar and tasks")], ["risks", T("Risiken vor einem Meilenstein finden", "Find risks before a milestone")], ["update", T("Team-Update aus der Woche", "Team update from the week")], ["summary", T("Stand aller Projekte", "Status of all projects")]].map(([id, d]) => `<li class="xa-card xa-auto"><span class="xa-icon-tile">${icon("copy")}</span><div class="xa-grow"><b>${L(AI_ACTIONS.find((x) => x[0] === id)[1])}</b><small class="xa-muted">${d}</small></div><button type="button" class="xa-btn xa-primary" data-act="ai-tpl" data-v="${id}" data-k="ait-${id}">${T("Verwenden", "Use")}</button></li>`).join("")}</ul>`
-        : s.aiTab === "memory" ? `<ul class="xa-alist xa-ai-pane xa-log">${[T("Lena arbeitet am liebsten vormittags in Fokusblöcken.", "Lena prefers focus blocks in the morning."), T("Loopr Studio plant die Closed Beta für den 7. November.", "Loopr Studio plans the closed beta for 7 November."), T("Team-Updates gehen freitags an #team-loopr.", "Team updates go to #team-loopr on Fridays.")].map((m) => `<li><span class="xa-dot" style="--h:#8B6CFF"></span><span class="xa-grow">${m}</span></li>`).join("")}</ul><p class="xa-hint xa-ai-pane">${T("Du entscheidest, was die KI sich merkt – jeder Eintrag lässt sich in der App löschen.", "You decide what the AI remembers – every entry can be deleted in the app.")}</p>`
+        : s.aiTab === "trash" ? (s.trash.length ? `<ul class="xa-alist xa-ai-pane">${s.trash.map((x) => `<li class="xa-card xa-auto"><span class="xa-icon-tile">${icon("trash")}</span><div class="xa-grow"><b>${esc(L(x.t.title))}</b><small class="xa-muted">${esc(L(x.p.name))} · ${T("von Xyntal KI · noch 7 Tage", "by Xyntal AI · 7 days left")}</small></div><button type="button" class="xa-btn" data-act="restore" data-id="${x.t.id}" data-k="rs-${x.t.id}">${icon("reset")}${T("Wiederherstellen", "Restore")}</button></li>`).join("")}</ul>` : `<p class="xa-hint xa-ai-pane">${T("Der Papierkorb ist leer. Was Xyntal KI hineinlegt, kannst du hier 7 Tage lang wiederherstellen – probier „Erledigtes aufräumen“.", "The trash is empty. Whatever Xyntal AI puts here you can restore for 7 days – try “Clean up done tasks”.")}</p>`)
+        : s.aiTab === "memory" ? `<ul class="xa-alist xa-ai-pane xa-log">${[...s.aiMem.map(L), T("Lena arbeitet am liebsten vormittags in Fokusblöcken.", "Lena prefers focus blocks in the morning."), T("Loopr Studio plant die Closed Beta für den 7. November.", "Loopr Studio plans the closed beta for 7 November."), T("Team-Updates gehen freitags an #team-loopr.", "Team updates go to #team-loopr on Fridays.")].map((m) => `<li><span class="xa-dot" style="--h:#8B6CFF"></span><span class="xa-grow">${m}</span></li>`).join("")}</ul><p class="xa-hint xa-ai-pane">${T("Du entscheidest, was die KI sich merkt – jeder Eintrag lässt sich in der App löschen.", "You decide what the AI remembers – every entry can be deleted in the app.")}</p>`
         : `<ol class="xa-ai-thread" data-scroll="ai">
           ${s.ai.length ? s.ai.map((m, i) => m.role === "user" ? `<li class="xa-q"><p data-own>${esc(m.text)}</p></li>` : `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><div class="xa-grow">${aiAnswer(s, m.kind, m.q, m.topic, m, i)}<div class="xa-ai-tools" role="group" aria-label="${T("Antwort-Aktionen", "Answer actions")}"><button type="button" data-act="ai-copy" data-v="${i}" data-k="aic-${i}">${T("Kopieren", "Copy")}</button><button type="button" data-act="ai-regen" data-v="${i}" data-k="air-${i}">${T("Neu generieren", "Regenerate")}</button><button type="button" data-act="ai-fb" data-v="${i}" data-id="up" aria-pressed="${m.fb === "up"}" aria-label="${T("Hilfreich", "Helpful")}" data-k="aiu-${i}">👍</button><button type="button" data-act="ai-fb" data-v="${i}" data-id="down" aria-pressed="${m.fb === "down"}" aria-label="${T("Nicht hilfreich", "Not helpful")}" data-k="aid-${i}">👎</button></div></div></li>`).join("") : `<li class="xa-ai-empty"><span class="xa-icon-tile xa-lg">${icon("hexagon")}</span><p>${T("Frag alles zu deinen Arbeitsbereichen, Projekten und Dateien.", "Ask anything about your workspaces, projects and files.")}</p><div class="xa-chips">${sugg}</div></li>`}
           ${s.aiBusy ? `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><span class="xa-dots" aria-label="${T("Xyntal KI denkt nach …", "Xyntal AI is thinking …")}"><i></i><i></i><i></i></span></li>` : ""}
         </ol>
         ${s.ai.length ? `<div class="xa-chips xa-ai-sugg">${sugg}</div>` : ""}`}
-        <form class="xa-composer" data-form="ai"><label class="xa-sr" for="xa-ai-${uid}">${T("Frage an Xyntal KI", "Question for Xyntal AI")}</label><input id="xa-ai-${uid}" name="q" maxlength="300" autocomplete="off" placeholder="${T("Xyntal AI schreiben …", "Message Xyntal AI …")}" data-k="ai-input"${s.aiBusy ? " disabled" : ""}><button type="submit" class="xa-btn xa-primary"${s.aiBusy ? " disabled" : ""}>${T("Senden", "Send")}</button></form>
+        <form class="xa-composer" data-form="ai"><label class="xa-sr" for="xa-ai-${uid}">${T("Frage an Xyntal KI", "Question for Xyntal AI")}</label><input id="xa-ai-${uid}" name="q" maxlength="300" autocomplete="off" placeholder="${T("Xyntal AI schreiben …", "Message Xyntal AI …")}" data-k="ai-input"${s.aiBusy ? " disabled" : ""}><button type="button" class="xa-iconbtn" data-act="mic" data-k="ai-mic" aria-label="${T("Spracheingabe", "Voice input")}">${icon("mic")}</button><button type="submit" class="xa-btn xa-primary"${s.aiBusy ? " disabled" : ""}>${T("Senden", "Send")}</button></form>
       </div>
       <aside class="xa-ai-side">
         <h4 class="xa-kicker">${T("Arbeitsbereich-Kontext", "Workspace context")}</h4><button type="button" class="xa-select xa-select-full" data-act="app-only" data-v="context" data-k="ai-ctx">Loopr Studio<i aria-hidden="true"></i></button>
@@ -1347,7 +1377,15 @@
     </div>`;
   }
 
-  const VIEWS = { forme: viewForMe, home: viewHome, focus: viewFocus, workspaces: viewWorkspaces, messages: viewMessages, discover: viewDiscover, communities: viewCommunities, files: viewFiles, "ai-center": viewAi, automation: viewAutomations, calendar: viewCalendar };
+  // Meine Notizen: privat, nur Lena sieht sie (eigener Bereich in der Seitenleiste seit 0.2.33)
+  function viewMyNotes(s) {
+    const n = MY_NOTES.find((x) => x.id === s.myNote) || MY_NOTES[0];
+    return `${pageHead(T("Meine Notizen", "My notes"), T("Ideen, Pläne, Gelerntes. Nur du siehst, was du hier schreibst.", "Ideas, plans, learnings. Only you can see what you write here."), `<button type="button" class="xa-btn xa-primary" data-act="app-only" data-v="note" data-k="mn-new">${icon("plus")}${T("Neue Notiz", "New note")}</button>`)}
+    <div class="xa-mynotes"><ul class="xa-mn-list">${MY_NOTES.map((x) => `<li><button type="button" class="xa-plain" data-act="mynote" data-id="${x.id}" data-k="mn-${x.id}" aria-current="${x.id === n.id}"><span aria-hidden="true">${x.em}</span><span class="xa-grow"><b>${esc(L(x.title))}</b><small>${esc(L(x.at))}</small></span></button></li>`).join("")}</ul>
+      <article class="xa-card xa-mn-page"><h4>${n.em} ${esc(L(n.title))}</h4><small class="xa-muted">${icon("eye")} ${T("Privat", "Private")} · ${esc(L(n.at))}</small><ul>${n.text.map((t) => `<li>${esc(L(t))}</li>`).join("")}</ul>
+        <div class="xa-row"><button type="button" class="xa-hbtn" data-act="mynote-ai" data-id="${n.id}" data-k="mn-ai">${AI_MARK}${T("Mit KI weiterdenken", "Think further with AI")}</button><button type="button" class="xa-hbtn" data-act="copylink" data-k="mn-link">${icon("copy")}${T("Link kopieren", "Copy link")}</button></div></article></div>`;
+  }
+  const VIEWS = { notes: viewMyNotes, forme: viewForMe, home: viewHome, focus: viewFocus, workspaces: viewWorkspaces, messages: viewMessages, discover: viewDiscover, communities: viewCommunities, files: viewFiles, "ai-center": viewAi, automation: viewAutomations, calendar: viewCalendar };
   // Download nur für angemeldete Beta-Tester; alle anderen sehen den Weg ins Beta-Programm.
   const ctaLinks = (primary, secondary) => betaTester
     ? `<a class="${primary}" href="/profil">${icon("download")}${T("App herunterladen", "Download the app")}</a><a class="${secondary}" href="/#download">${T("App laden", "Get the app")}</a>`
@@ -1388,7 +1426,7 @@
         <span class="xa-grow"></span>
         <div class="xa-search"><label class="xa-sr" for="xa-q-${uid}">${T("Suchen oder springen", "Search or jump to")}</label>${icon("search")}<input id="xa-q-${uid}" type="search" autocomplete="off" data-input="search" data-k="search" placeholder="${T("Suchen oder springen …", "Search or jump to …")}" aria-controls="xa-res-${uid}" aria-expanded="false"><span class="xa-keys" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span><div class="xa-results" id="xa-res-${uid}" hidden></div></div>
         <span class="xa-grow"></span>
-        ${s.focus.running ? `<button type="button" class="xa-focus-pill" data-act="go" data-area="focus" data-k="tb-focus">${icon("target")}<span data-tb-timer>${Math.floor(s.focus.left / 60)}:${String(s.focus.left % 60).padStart(2, "0")}</span></button>` : ""}
+        ${s.focus.running ? `<button type="button" class="xa-focus-pill" data-act="go" data-area="focus" data-k="tb-focus">${icon("target")}<span data-tb-timer>${Math.floor(s.focus.left / 60)}:${String(s.focus.left % 60).padStart(2, "0")}</span></button>` : `<button type="button" class="xa-iconbtn" data-act="go" data-area="focus" data-k="tb-focus" aria-label="${T("Fokus", "Focus")}" title="${T("Fokus", "Focus")}">${icon("target")}</button>`}
         <button type="button" class="xa-ask-btn" data-act="go" data-area="ai-center" data-k="tb-ask" aria-label="${T("Xyntal fragen", "Ask Xyntal")}">${AI_MARK}<span>${T("Xyntal fragen", "Ask Xyntal")}</span></button>
         <span class="xa-demo-pill" title="${T("Alle Inhalte sind Beispieldaten", "All content is sample data")}"><i></i>DEMO</span>
         <div class="xa-bell-wrap"><button type="button" class="xa-iconbtn xa-bell" data-act="notif" data-k="tb-bell" aria-expanded="${s.notifOpen}" aria-label="${T("Benachrichtigungen", "Notifications")}">${icon("bell")}<i></i></button>
@@ -1402,7 +1440,9 @@
       <div class="xa-body${s.collapsed ? " is-collapsed" : ""}">
         <nav class="xa-side" aria-label="${T("Bereiche der App", "App areas")}">
           <div class="xa-side-top"><span class="xa-brand">${LOGO()}<b>Xyntal</b></span>
-          <ul>${AREAS.map((a) => `<li><button type="button" class="xa-nav" data-act="go" data-area="${a.id}" data-k="nav-${a.id}"${s.route.area === a.id ? ' aria-current="page"' : ""}>${icon(a.icon)}<span>${L(a.label)}</span>${a.id === "forme" && !s.formeSeen ? `<span class="xa-badge" aria-label="${T(`${inboxItems(s).length} neu`, `${inboxItems(s).length} new`)}">${inboxItems(s).length}</span>` : ""}${a.id === "messages" && u ? `<span class="xa-badge" aria-label="${T(`${u} ungelesen`, `${u} unread`)}">${u}</span>` : ""}</button></li>`).join("")}</ul></div>
+          <ul>${RAIL.map((id) => AREAS.find((a) => a.id === id)).map((a) => `<li><button type="button" class="xa-nav" data-act="go" data-area="${a.id}" data-k="nav-${a.id}"${railOf(s.route.area) === a.id ? ' aria-current="page"' : ""}>${icon(a.icon)}<span>${L(a.label)}</span>${a.id === "home" && !s.formeSeen ? `<span class="xa-badge" aria-label="${T(`${inboxItems(s).length} neu für dich`, `${inboxItems(s).length} new for you`)}">${inboxItems(s).length}</span>` : ""}${a.id === "messages" && u ? `<span class="xa-badge" aria-label="${T(`${u} ungelesen`, `${u} unread`)}">${u}</span>` : ""}</button></li>`).join("")}</ul>
+          ${(() => { const w = s.workspaces.find((x) => x.id === (s.route.area === "workspaces" && s.route.id)) || s.workspaces[0]; const inWs = s.route.area === "workspaces" && s.route.id === w.id; return `<p class="xa-side-h"><button type="button" class="xa-plain" data-act="go" data-area="workspaces" data-k="nav-wslist" title="${T("Alle Arbeitsbereiche", "All workspaces")}"><span>${T("Arbeitsbereich", "Workspace")}</span><span class="xa-code xa-code-sm" style="--h:${w.hue}">${w.code}</span>${icon("swap")}</button></p>
+          <ul class="xa-side-ws">${WS_RAIL.map(([id, ic, label]) => `<li><button type="button" class="xa-nav" data-act="ws-sub" data-id="${w.id}" data-v="${id}" data-k="nav-ws-${id}"${inWs && (s.route.sub || "overview") === id ? ' aria-current="page"' : ""}>${icon(ic)}<span>${L(label)}</span></button></li>`).join("")}</ul>`; })()}</div>
           <div class="xa-side-foot"><button type="button" class="xa-nav xa-upgrade" data-act="upgrade" data-k="nav-upgrade">${icon("upgrade")}<span>${T("Upgrade", "Upgrade")}</span></button>
             <div class="xa-user"><button type="button" class="xa-user-main" data-act="app-only" data-v="profile" data-k="nav-profile" aria-label="${T("Profil von Lena Vogt", "Lena Vogt's profile")}"><span class="xa-av xa-user-av" aria-hidden="true">LV<i style="--h:${STATUS.find((x) => x[0] === s.status)[2]}"></i></span><span class="xa-user-t"><b>Lena</b><small>${L(STATUS.find((x) => x[0] === s.status)[1])}</small></span></button><button type="button" class="xa-iconbtn xa-user-gear" data-act="app-only" data-v="settings" data-k="nav-settings" aria-label="${T("Einstellungen", "Settings")}">${icon("settings")}</button></div>
             <button type="button" class="xa-nav xa-collapse" data-act="collapse" data-k="collapse" aria-expanded="${!s.collapsed}">${icon(s.collapsed ? "chevR" : "chevL")}<span>${s.collapsed ? T("Seitenleiste ausklappen", "Expand sidebar") : T("Seitenleiste einklappen", "Collapse sidebar")}</span></button></div>
@@ -1413,6 +1453,7 @@
   const area = (s) => {
     const r = s.route;
     if (r.area === "workspaces" && r.id) return viewWorkspace(s, r);
+    if (railOf(r.area) === "home") return `<div class="xa-starttabs" role="tablist" aria-label="${T("Start", "Home")}">${START.map(([id, label]) => `<button type="button" role="tab" data-act="go" data-area="${id}" data-k="st-tab-${id}" aria-selected="${r.area === id}">${L(label)}${id === "forme" && !s.formeSeen ? ` <span>${inboxItems(s).length}</span>` : ""}</button>`).join("")}</div>${VIEWS[r.area](s)}`;
     return VIEWS[r.area](s);
   };
   let logoN = 0;
@@ -1515,6 +1556,10 @@
       if (on) timer = setInterval(tick, 1000);
     };
 
+    // KI-Aktion ausführen bzw. zurücknehmen: Aufgaben wandern in den Papierkorb und wieder an ihren Platz
+    const doAct = (m) => { m.ids.forEach((id) => { const x = findTask(id); if (!x) return; x.p.tasks = x.p.tasks.filter((t) => t !== x.t); s.trash.unshift({ t: x.t, p: x.p, by: "ai" }); }); };
+    const undoAct = (m) => { m.ids.forEach((id) => restore(id)); m.prop = "undone"; };
+    const restore = (id) => { const k = s.trash.findIndex((x) => x.t.id === id); if (k < 0) return; const [x] = s.trash.splice(k, 1); x.p.tasks.push(x.t); };
     const askAi = (kind, q, shown) => {
       if (s.aiBusy) return;
       s.aiTab = "chat";
@@ -1522,9 +1567,19 @@
       s.ai.push({ role: "user", text: shown || q || (label ? L(label) : "") });
       s.aiBusy = true;
       if (s.route.area !== "ai-center") go({ area: "ai-center" }); else render({ toBottom: true });
+      const extra = {};
+      const ql = String(q || "").trim();
+      if (kind === "free") {
+        const mem = ql.match(/^(?:merke? dir|merk dir|remember)\s*:?\s*(.+)$/i);
+        if (mem) { kind = "remember"; extra.mem = mem[1]; s.aiMem.unshift([mem[1], mem[1]]); }
+        else if (/rückgängig|undo/i.test(ql)) kind = "undo";
+        else if (/papierkorb|aufräum|lösch|clean ?up|delete|trash/i.test(ql)) kind = "cleanup";
+      }
+      if (kind === "cleanup") extra.ids = allTasks(s).filter((x) => x.t.status === "done").map((x) => x.t.id);
+      if (kind === "undo") { const last = [...s.ai].reverse().find((x) => x.kind === "cleanup" && x.prop === "done"); if (last) { undoAct(last); extra.undid = T(`${last.ids.length} Aufgaben in den Papierkorb`, `${last.ids.length} tasks to the trash`); } }
       if (kind === "free" && topicOf(q)) s.aiTopic = topicOf(q);
       const topic = s.aiTopic;
-      later(() => { s.aiBusy = false; s.ai.push({ role: "ai", kind, q, topic }); if (s.route.area === "ai-center") render({ toBottom: true, focus: "[data-k=ai-input]" }); announce(T("Xyntal KI hat geantwortet.", "Xyntal AI has replied.")); }, 1100);
+      later(() => { s.aiBusy = false; s.ai.push({ role: "ai", kind, q, topic, ...extra }); if (s.route.area === "ai-center") render({ toBottom: true, focus: "[data-k=ai-input]" }); announce(T("Xyntal KI hat geantwortet.", "Xyntal AI has replied.")); }, 1100);
     };
 
     const actions = {
@@ -1680,7 +1735,13 @@
       "ai-copy"(el) { const box = el.closest(".xa-a")?.querySelector(".xa-grow"); const txt = [...(box?.children || [])].filter((c) => !c.classList.contains("xa-ai-tools")).map((c) => c.innerText).join("\n"); try { navigator.clipboard?.writeText(txt); } catch (e) { /* Demo */ } toast(T("Antwort kopiert.", "Answer copied.")); },
       "ai-regen"(el) { if (s.aiBusy) return; const i = +el.dataset.v; const m = s.ai[i]; s.ai.splice(i, 1); s.aiBusy = true; render({ toBottom: true }); later(() => { s.aiBusy = false; s.ai.splice(i, 0, { ...m, fb: null, prop: null }); render({ toBottom: true }); toast(T("Neue Version erstellt.", "New version created.")); }, 900); },
       "ai-fb"(el) { const m = s.ai[+el.dataset.v]; m.fb = m.fb === el.dataset.id ? null : el.dataset.id; render(); if (m.fb) toast(T("Danke für dein Feedback!", "Thanks for your feedback!")); },
-      prop(el) { const m = s.ai[+el.dataset.v]; if (!m || m.prop) return; m.prop = el.dataset.id; if (m.prop === "done") { const p = s.projects[0]; [["Ziel für heute festlegen", "Set today's goal"], ["2 Std. Fokusblock", "2 h focus block"], ["Zwischenstand ans Team", "Progress to the team"]].forEach(([de, eng], n) => p.tasks.unshift(task("ai" + Date.now() + n, [de + " · " + m.topic, eng + " · " + m.topic], "mid", "todo", "LV", ["Heute", "Today"]))); } render(); toast(m.prop === "done" ? T("3 Aufgaben angelegt.", "3 tasks created.") : T("Vorschlag verworfen.", "Suggestion discarded.")); },
+      "act-undo"(el) { const m = s.ai[+el.dataset.v]; if (!m || m.prop !== "done") return; undoAct(m); render(); toast(T("Rückgängig gemacht – die Aufgaben sind zurück.", "Undone – the tasks are back.")); },
+      restore(el) { restore(el.dataset.id); s.ai.forEach((m) => { if (m.kind === "cleanup" && m.prop === "done" && m.ids.every((id) => !s.trash.some((x) => x.t.id === id))) m.prop = "undone"; }); render(); toast(T("Wiederhergestellt.", "Restored.")); },
+      mynote(el) { s.myNote = el.dataset.id; render({ focus: `[data-k="mn-${el.dataset.id}"]` }); },
+      "mynote-ai"(el) { const n = MY_NOTES.find((x) => x.id === el.dataset.id); askAi("summary", null, T(`Denk mit mir an „${L(n.title)}“ weiter.`, `Help me think further about “${L(n.title)}”.`)); },
+      copylink() { toast(T("Link kopiert – ein Klick öffnet Xyntal genau hier.", "Link copied – one click opens Xyntal right here.")); },
+      mic() { toast(T("Spracheingabe: In der App wandelt das Mikrofon Gesprochenes in Text um.", "Voice input: in the app the microphone turns speech into text.")); },
+      prop(el) { const m = s.ai[+el.dataset.v]; if (!m || m.prop) return; m.prop = el.dataset.id; if (m.kind === "cleanup") { if (m.prop === "done") doAct(m); render(); toast(m.prop === "done" ? T("Im Papierkorb – 7 Tage rückgängig machbar.", "In the trash – can be undone for 7 days.") : T("Abgebrochen, nichts geändert.", "Cancelled, nothing changed.")); return; } if (m.prop === "done") { const p = s.projects[0]; [["Ziel für heute festlegen", "Set today's goal"], ["2 Std. Fokusblock", "2 h focus block"], ["Zwischenstand ans Team", "Progress to the team"]].forEach(([de, eng], n) => p.tasks.unshift(task("ai" + Date.now() + n, [de + " · " + m.topic, eng + " · " + m.topic], "mid", "todo", "LV", ["Heute", "Today"]))); } render(); toast(m.prop === "done" ? T("3 Aufgaben angelegt.", "3 tasks created.") : T("Vorschlag verworfen.", "Suggestion discarded.")); },
       "chip-fill"(el) { const i = el.closest(".xa-chat")?.querySelector("[data-k=chat-input]"); if (i) { i.value = el.dataset.v; i.focus(); } },
       "ai-new"() { if (s.aiBusy) return; s.ai = []; render({ focus: "[data-k=ai-input]" }); },
       autotab(el) { s.autoTab = el.dataset.v; render(); },
