@@ -35,8 +35,8 @@
       ${P.can("billing.manage") ? `<form class="xa-card xa-inline" data-xp-form>
         <h3>Partner anlegen</h3>
         <div class="xa-row">
-          <label>Name<input name="name" maxlength="80" required placeholder="z. B. Closing Hub"></label>
-          <label>Code im Link<input name="code" maxlength="32" required pattern="[a-z0-9]{3,32}" spellcheck="false" placeholder="z. B. closinghub"></label>
+          <label>Name<input name="name" maxlength="80" required placeholder="z. B. Muster GmbH"></label>
+          <label>Code im Link<input name="code" maxlength="32" required pattern="[a-z0-9]{3,32}" spellcheck="false" placeholder="z. B. muster"></label>
           <label>Tage Plus<input name="days" inputmode="numeric" value="30"></label>
         </div>
         <div class="row-actions"><button>Partner anlegen</button><span class="hint">Der Link gilt sofort.</span></div>

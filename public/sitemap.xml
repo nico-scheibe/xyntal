@@ -10,7 +10,7 @@
   <url><loc>https://xyntal.com/download</loc><lastmod>2026-11-20</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://xyntal.com/preise</loc><lastmod>2026-11-10</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://xyntal.com/unternehmen</loc><lastmod>2026-11-10</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://xyntal.com/partner</loc><lastmod>2026-11-12</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://xyntal.com/kooperationen</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://xyntal.com/kuendigen</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://xyntal.com/agb</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://xyntal.com/widerruf</loc><lastmod>2026-11-10</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
@@ -24,4 +24,5 @@
   <url><loc>https://xyntal.com/en/community</loc><lastmod>2026-11-10</lastmod></url>
   <url><loc>https://xyntal.com/en/community-richtlinien</loc><lastmod>2026-11-10</lastmod></url>
   <url><loc>https://xyntal.com/en/kuendigen</loc><lastmod>2026-11-10</lastmod></url>
+  <url><loc>https://xyntal.com/en/kooperationen</loc><lastmod>2026-12-04</lastmod></url>
 </urlset>

@@ -22,7 +22,7 @@ const root = path.resolve(__dirname, '../public');
   });
   try {
     // beta fehlt bewusst: seit „Beta-Bewerbung von der Website entfernen“ ist beta.html nur noch eine Weiterleitung (noindex, unten geprüft)
-    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange'];
+    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen'];
     const en = (p) => (p === 'index' ? '/en' : '/en/' + p), de = (p) => (p === 'index' ? '/' : '/' + p);
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     for (const p of pages) {
@@ -62,6 +62,12 @@ const root = path.resolve(__dirname, '../public');
     // Stichproben für den Text
     assert.match((await get('xyntal.com', '/en')).body, /You have the idea\./);
     assert.match((await get('xyntal.com', '/en/preise')).body, /Start for free\./);
+    // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
+    const enKoop = (await get('xyntal.com', '/en/kooperationen')).body;
+    assert.match(enKoop, /<strong>A link on our website\.<\/strong> We link to you on our website, with a short description and your member deal\./);
+    assert.match(enKoop, /<h2 id="koop-ablauf"[^>]*>How we get started<\/h2>/);
+    assert.match(enKoop, /<a href="\/en\/kooperationen">Partnerships<\/a>/);
+    assert.doesNotMatch(enKoop.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''), /Kooperation anfragen|Was ihr bekommt|Sonderkondition|Ablauf</);
     assert.match((await get('xyntal.com', '/en/mitglieder')).body, /<meta name="robots" content="noindex, follow">/);
     // App-Screenshots: jedes Bild der deutschen Startseite kommt auf /en in der englischen Fassung aus assets/img/en/,
     // sofern es die gibt (die App-Galerie zeigt seit „Bilder immer englisch“ auch auf Deutsch die englischen Bilder)
@@ -91,6 +97,8 @@ const root = path.resolve(__dirname, '../public');
       // deutsche Seiten ohne englische Fassung (AGB, Login …): weiter zur deutschen Adresse
       // umgezogene Seite: der frühere Brief ist heute „Über uns“
       ['xyntal.com', '/brief', 301, 'https://xyntal.com/ueber-uns'], ['xyntal.com', '/en/brief', 301, 'https://xyntal.com/en/ueber-uns'], ['xyntal.com', '/brief.html?x=1', 301, 'https://xyntal.com/ueber-uns?x=1'],
+      // frühere Partnerseite: heute „Kooperationen“
+      ['xyntal.com', '/partner', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/partner.html', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/en/partner', 301, 'https://xyntal.com/en/kooperationen'],
       ['xyntal.com', '/en/agb', 302, '/agb'], ['xyntal.com', '/en/login?next=beta', 302, '/login?next=beta'],
     ]) {
       const r = await get(host, url);
