@@ -1729,3 +1729,50 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-a .xa-prop ul { display: grid; gap: 4px; margin: 0; padding: 0 !important; list-style: none; }
 .xa-prop li { display: flex; gap: 10px; color: var(--xa-muted); }
 .xa-prop .xa-row { display: flex; gap: 6px; }
+
+/* Stand App 0.2.35: Seitenleiste mit sechs Bereichen und Arbeitsbereich-Block, Start-Reiter, Meine Notizen, KI-Aktionen */
+.xa-side-h { margin: 14px 0 4px; padding: 0 12px; }
+.xa-side-h .xa-plain { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--xa-faint); font: 600 10.5px/1 var(--xa-fm); letter-spacing: 0.08em; text-transform: uppercase; }
+.xa-side-h .xa-plain > span:first-child { flex: 1; text-align: left; }
+.xa-side-h .xa-plain:hover { color: var(--xa-text); }
+.xa-side-h .xa-i { width: 14px; height: 14px; }
+.xa-code.xa-code-sm { width: 22px; height: 22px; border-radius: 6px; font-size: 9px; }
+.xa-side-ws .xa-nav { height: 34px; font-size: 13px; }
+.is-collapsed .xa-side-h { display: none; }
+.xa-starttabs { display: flex; gap: 4px; margin: 0 0 14px; padding: 3px; width: max-content; max-width: 100%; border: 1px solid var(--xa-line); border-radius: var(--xa-r-sm); background: var(--xa-panel); }
+.xa-starttabs button { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 14px; border-radius: 8px; color: var(--xa-muted); font: 500 13px/1 var(--xa-f); }
+.xa-starttabs button:hover { color: var(--xa-text); background: var(--xa-hover); }
+.xa-starttabs button[aria-selected="true"] { background: var(--xa-navact); color: var(--xa-text); font-weight: 600; }
+.xa-starttabs button span { min-width: 16px; padding: 0 5px; border-radius: 999px; background: var(--xa-acc); color: var(--xa-on-acc); font: 600 10px/16px var(--xa-f); }
+.xa-mynotes { display: grid; grid-template-columns: minmax(200px, 260px) 1fr; gap: 14px; align-items: start; }
+.xa-mn-list { display: grid; gap: 4px; }
+.xa-mn-list .xa-plain { display: flex; gap: 10px; width: 100%; padding: 10px 12px; border-radius: var(--xa-r-sm); text-align: left; }
+.xa-mn-list .xa-plain:hover { background: var(--xa-hover); }
+.xa-mn-list .xa-plain[aria-current="true"] { background: var(--xa-navact); }
+.xa-mn-list b { display: block; font-size: 13px; color: var(--xa-text); }
+.xa-mn-list small { color: var(--xa-faint); font-size: 11.5px; }
+.xa-mn-page { display: grid; gap: 10px; }
+.xa-mn-page h4 { font: 600 17px/1.3 var(--xa-f); color: var(--xa-text); }
+.xa-mn-page small { display: inline-flex; align-items: center; gap: 6px; }
+.xa-mn-page small .xa-i { width: 13px; height: 13px; }
+.xa-mn-page ul { display: grid; gap: 6px; padding-left: 18px; color: var(--xa-muted); list-style: disc; }
+.xa-mn-page .xa-row { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 760px) { .xa-mynotes { grid-template-columns: 1fr; } }
+.xa-act-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.xa-act-diff > div { display: grid; gap: 6px; align-content: start; padding: 10px; border-radius: var(--xa-r-sm); background: var(--xa-panel2); }
+.xa-act-diff li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; text-decoration: line-through; text-decoration-color: var(--xa-dim); }
+.xa-act-diff li small { width: 100%; padding-left: 20px; color: var(--xa-faint); text-decoration: none; }
+.xa-act-diff p { display: flex; align-items: center; gap: 6px; color: var(--xa-muted); }
+.xa-act-diff .xa-i { width: 14px; height: 14px; flex: none; }
+.xa-act-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--xa-faint); font-size: 12px; }
+.xa-act-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.xa-act-meta .xa-i { width: 13px; height: 13px; }
+.xa-risk { padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--xa-ok) 16%, transparent); color: var(--xa-ok); font-weight: 600; }
+.xa-prop.is-undone { border-color: var(--xa-line); } .xa-prop.is-undone .xa-prop-st { color: var(--xa-faint); }
+@media (max-width: 560px) { .xa-act-diff { grid-template-columns: 1fr; } }
+@container xa (max-width: 1000px) {
+  .xa-side-h { padding: 10px 0 0; margin-top: 8px; border-top: 1px solid var(--xa-line2); }
+  .xa-side-h .xa-plain { justify-content: center; }
+  .xa-side-h .xa-plain > span:first-child, .xa-side-h .xa-i { display: none; }
+}
+@container xa (max-width: 640px) { .xa-side .xa-side-h, .xa-side .xa-side-ws { display: none; } }
