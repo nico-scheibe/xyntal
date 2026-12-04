@@ -378,8 +378,8 @@
     if (!box) return;
     const X = window.XyntalApp;
     try {
-      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`);
-      const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`);
+      const { profile } = await X.api("GET", `/users/by-website/${encodeURIComponent(websiteId)}`, undefined, { silent: true });
+      const { match } = await X.api("GET", `/matches/people/${encodeURIComponent(profile.id)}`, undefined, { silent: true });
       if (!box.isConnected) return;
       const btn = (attrs, label) => `<button class="btn btn-glass btn-sm" type="button" ${attrs}>${esc(t(label))}</button>`;
       box.innerHTML = `
