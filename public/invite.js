@@ -38,7 +38,7 @@
   }
 
   const head = () => `<div class="invite-head">${ICON}<b>${esc(t("Lade Freunde ein"))}</b></div>`;
-  const REWARD = "Für jede Person, die sich über deinen Link ein Konto anlegt und die E-Mail bestätigt, bekommt ihr beide 7 Tage Plus gratis (höchstens 4 Einladungen in 3 Monaten).";
+  const REWARD = "Für jede Person, die sich über deinen Link ein Konto anlegt und die E-Mail bestätigt, bekommt ihr beide 7 Tage Plus gratis (höchstens 10 Einladungen pro Monat). Deine 7 Tage kommen, sobald die neue Person die App nutzt.";
 
   function teaser(box) {
     box.innerHTML = `${head()}
@@ -61,8 +61,8 @@
       : `${t("Erhalten:")} ${days} ${t("Tage Plus gratis")}`;
     const next = d.next_free ? `${t("Nächste Einladung möglich ab")} ${date(d.next_free)}` : "";
     const rows = list.map((r) => `<li><span data-no-i18n>${esc(date(r.at))}</span> · ${esc(t(r.credited ? "7 Tage Plus gutgeschrieben" : "wird gutgeschrieben"))}</li>`).join("");
-    const max = Number(d.max) || 4, recent = Number(d.recent) || 0;
-    const grenze = `${t("Höchstens")} ${max} ${t("Einladungen in 3 Monaten – schon genutzt:")} ${recent}`;
+    const max = Number(d.max) || 10, recent = Number(d.recent) || 0;
+    const grenze = `${t("Höchstens")} ${max} ${t("Einladungen pro Monat – schon genutzt:")} ${recent}`;
     box.innerHTML = `${head()}
       <p>${esc(t(REWARD))}</p>
       <div class="invite-row"><input type="text" readonly value="${esc(url)}" aria-label="${esc(t("Dein Einladungslink"))}" data-no-i18n><button type="button" class="btn btn-primary" data-invite-share>${esc(t("Link teilen"))}</button></div>
