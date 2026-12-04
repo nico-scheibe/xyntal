@@ -26,19 +26,39 @@ const GREETINGS = {
   day: ["Hallo,", "Schönen Tag,", "Hey,", "Willkommen zurück,"],
   evening: ["Guten Abend,", "Schönen Abend,", "Feierabend,", "Hey,"],
 };
+let greetText = "";
+let greetAsked = false;
 function greeting() {
+  if (greetText) return greetText;
   const h = new Date().getHours();
   const list = GREETINGS[h < 5 ? "night" : h < 11 ? "morning" : h < 18 ? "day" : h < 23 ? "evening" : "night"];
   let i = Math.floor(Math.random() * list.length);
   const last = sessionStorage.getItem("xy-greet");
   if (list.length > 1 && list[i] === last) i = (i + 1) % list.length;
   sessionStorage.setItem("xy-greet", list[i]);
-  return list[i];
+  return (greetText = list[i]);
+}
+// Danach einmal pro Seitenaufruf eine KI-Begrüßung vom App-Server holen (nur Uhrzeit und
+// Wochentag gehen mit, kein Name). Klappt das nicht, bleibt die feste Begrüßung stehen.
+function askAiGreeting() {
+  if (greetAsked || !window.XyntalApp) return;
+  greetAsked = true;
+  const now = new Date();
+  window.XyntalApp.api("POST", "/ai/greeting", { hour: now.getHours(), weekday: now.getDay() }, { silent: true })
+    .then((d) => {
+      const g = d && typeof d.greeting === "string" ? d.greeting.trim() : "";
+      const text = document.querySelector("#hello [data-greet]");
+      if (!g || g.length > 40 || !text) return;
+      greetText = g;
+      text.textContent = g;
+    })
+    .catch(() => {});
 }
 
 function render(m) {
   birthdateForm.hidden = true; // wird in explainAccess wieder eingeblendet, wenn das Datum fehlt
-  document.getElementById("hello").innerHTML = `${greeting()} <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}</em>`;
+  document.getElementById("hello").innerHTML = `<span data-greet>${esc(greeting())}</span> <em>${esc((m.name || "").trim().split(/\s+/)[0] || "du")}</em>`;
+  askAiGreeting();
   const fresh = new URLSearchParams(location.search).has("neu");
   let notice = "";
   // Gesperrt (Bann aus dem App-Admin): Profil und Karte sind eingefroren und für andere unsichtbar
