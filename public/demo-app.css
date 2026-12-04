@@ -1708,3 +1708,24 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-day-load { flex: 0 0 100%; justify-content: center; margin: 0; }
 @container xa (max-width: 1180px) { .xa-cal-head > .xa-muted, .xa-cal-arrows { display: none; } }
 @container xa (max-width: 860px) { .xa-cal-head { flex-wrap: wrap; } }
+
+/* App 0.2.10: Antwort-Chips, Warnhinweis, Antwort-Aktionen und Vorschaukarten der KI */
+.xa-replychips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px 0; }
+.xa-replychips .xa-chip { height: 26px; border-color: rgba(140, 207, 198, 0.35); }
+.xa-replychips .xa-chip:hover, .xa-replychips .xa-chip:focus-visible { border-color: var(--xa-acc); color: var(--xa-text); }
+.xa-ai-mini { display: inline-grid; place-items: center; color: var(--xa-acc); }
+.xa-ai-mini .xa-i { width: 14px; height: 14px; }
+.xa-replywarn { margin: 8px 16px 0; padding: 6px 10px; border-radius: var(--xa-r-sm); background: rgba(224, 184, 74, 0.14); border: 1px solid rgba(224, 184, 74, 0.4); color: var(--xa-text); font-size: 12px; }
+.xa-ai-tools { display: flex; gap: 4px; margin-top: 6px; opacity: 0.75; }
+.xa-a:hover .xa-ai-tools, .xa-ai-tools:focus-within { opacity: 1; }
+.xa-ai-tools button { height: 24px; padding: 0 8px; border-radius: 6px; color: var(--xa-faint); font-size: 11.5px; }
+.xa-ai-tools button:hover, .xa-ai-tools button:focus-visible { background: var(--xa-hover); color: var(--xa-text); }
+.xa-ai-tools button[aria-pressed="true"] { background: rgba(140, 207, 198, 0.16); color: var(--xa-acc); }
+.xa-prop { display: grid; gap: 8px; margin: 8px 0 2px; padding: 12px 14px; border-radius: var(--xa-r); border: 1px solid rgba(140, 207, 198, 0.5); background: var(--xa-panel); }
+.xa-prop.is-done, .xa-prop.is-cancelled { border-color: var(--xa-line); }
+.xa-prop header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.xa-prop-st { font-size: 11.5px; font-weight: 600; color: var(--xa-acc2); }
+.xa-prop.is-done .xa-prop-st { color: var(--xa-ok); } .xa-prop.is-cancelled .xa-prop-st { color: var(--xa-faint); }
+.xa-a .xa-prop ul { display: grid; gap: 4px; margin: 0; padding: 0 !important; list-style: none; }
+.xa-prop li { display: flex; gap: 10px; color: var(--xa-muted); }
+.xa-prop .xa-row { display: flex; gap: 6px; }

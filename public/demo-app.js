@@ -898,6 +898,7 @@
         ${fit && !s.fitHidden ? `<div class="xa-fitbar">${ring(fit[0], 40, 4)}<span class="xa-grow"><b>${T("Einblick zur Zusammenarbeit", "Collaboration insight")}</b><small>${esc(L(fit[1]))}</small></span><button type="button" class="xa-acc-link" data-act="app-only" data-v="profile-other" data-k="fit-profile">${T("Profil ansehen", "View profile")} →</button><button type="button" class="xa-iconbtn" data-act="fit-hide" data-k="fit-x" aria-label="${T("Einblick ausblenden", "Hide insight")}">${icon("x")}</button></div>` : ""}
         <ol class="xa-thread" data-scroll="thread">${c.msgs.map(msg).join("")}
           ${s.typing === c.id ? `<li class="xa-m xa-typing">${avatar(c.reply.from, "xa-av-sm")}<div class="xa-bubble"><span class="xa-dots" aria-label="${T("schreibt …", "typing …")}"><i></i><i></i><i></i></span></div></li>` : ""}</ol>
+        ${!c.request && s.typing !== c.id ? (() => { const ra = replyAssist(c); return (ra.warn ? `<p class="xa-replywarn" role="alert">⚠ ${esc(ra.warn)}</p>` : "") + (ra.chips.length ? `<div class="xa-replychips" role="group" aria-label="${T("Antwortvorschläge", "Reply suggestions")}"><span class="xa-ai-mini" aria-hidden="true">${icon("sparkle")}</span>${ra.chips.map((t, n) => `<button type="button" class="xa-chip" data-act="chip-fill" data-v="${esc(t)}" data-k="rc-${n}" aria-label="${T("Antwortvorschlag", "Reply suggestion")}: ${esc(t)}">${esc(t)}</button>`).join("")}</div>` : ""); })() : ""}
         ${c.request ? `<div class="xa-request"><p>${T(`${esc(c.name)} möchte dir schreiben. Wenn du annimmst, landet das Gespräch bei deinen Nachrichten.`, `${esc(c.name)} wants to message you. Accept to move the conversation to your messages.`)}</p><div class="xa-row"><button type="button" class="xa-btn xa-primary" data-act="req-accept" data-k="req-ok">${icon("check")}${T("Annehmen", "Accept")}</button><button type="button" class="xa-btn" data-act="req-decline" data-k="req-no">${T("Ablehnen", "Decline")}</button></div></div>` : `<form class="xa-composer" data-form="chat"><span class="xa-comp-ic" aria-hidden="true">${icon("plus")}${icon("smile")}<b>GIF</b></span><label class="xa-sr" for="xa-chat-${uid}">${T(`Nachricht an ${c.name}`, `Message to ${c.name}`)}</label><input id="xa-chat-${uid}" name="text" maxlength="400" autocomplete="off" placeholder="${T("Nachricht …", "Message …")}" data-k="chat-input"><span class="xa-comp-ic" aria-hidden="true">${icon("mic")}</span><button type="submit" class="xa-iconbtn xa-send" aria-label="${T("Senden", "Send")}">${icon("arrowR", "xa-up")}</button></form>`}
       </div>
       <aside class="xa-msg-info" aria-label="${T("Details zum Gespräch", "Conversation details")}">
@@ -1085,11 +1086,13 @@
     ["summary", ["Arbeit zusammenfassen", "Summarise my work"]],
     ["risks", ["Risiken finden", "Find risks"]],
     ["update", ["Update entwerfen", "Draft an update"]],
+    ["missed", ["Was habe ich verpasst?", "What did I miss?"]],
   ];
   // „ich arbeite an (dem Projekt) XY“ → „XY“
   const topicOf = (text) => {
     const m = String(text || "").match(/(?:arbeite|arbeiten|bastle|sitze|working|work)\s+(?:gerade\s+|heute\s+|noch\s+|currently\s+|today\s+)?(?:an|on)\s+(?:dem|meinem|unserem|einem|the|my|our|a)?\s*(?:projekt|project)?\s*["„“]?([^.,!?"“”\n]{1,40})/i);
-    return m ? m[1].trim().replace(/\s+(weiter|heute|today|gerade)$/i, "") : "";
+    const t = m ? m[1].trim().replace(/\s+(weiter|heute|today|gerade)$/i, "") : "";
+    return /^(projekt|project|etwas|something|was)$/i.test(t) ? "" : t;
   };
   const CHAT_PLANS = {
     JW: ["den Upload-Endpunkt auf Staging testen", "testing the upload endpoint on staging"],
@@ -1099,6 +1102,22 @@
     SR: ["mit den Abholpunkten im Kiez telefonieren", "calling the pick-up points in the neighbourhood"],
     NB: ["an meiner Audio-App weiterbauen", "working on my audio app"],
   };
+  // Wie in der App: drei Antwort-Chips zur letzten eingehenden Nachricht plus Warnhinweis
+  // bei Geld, Zugangsdaten oder unbekannten Links. Ein Chip füllt nur das Feld.
+  function replyAssist(c) {
+    const last = c.msgs[c.msgs.length - 1];
+    if (!last || last.from === "LV" || last.kind) return { chips: [], warn: "" };
+    const t = L(last.text).toLowerCase();
+    const host = (t.match(/https?:\/\/([^/\s]+)/) || [])[1] || "";
+    const warn = /passwort|password|zugangsdaten|login-daten|\bpin\b|\btan\b|code/.test(t) ? T("Die Nachricht fragt nach Zugangsdaten. Gib Passwörter oder Codes nie weiter.", "The message asks for login details. Never share passwords or codes.")
+      : /überweis|iban|paypal|gutschein|bitcoin|krypto|payment|transfer/.test(t) ? T("Die Nachricht fordert Geld oder Zahlungsdaten an. Prüf den Absender, bevor du reagierst.", "The message asks for money or payment details. Check the sender before you react.")
+      : host && !/xyntal|google|github|figma|notion/.test(host) ? T(`Unbekannter Link (${host}). Öffne ihn nur, wenn du dem Absender vertraust.`, `Unknown link (${host}). Only open it if you trust the sender.`) : "";
+    const set = /(was|what).{0,20}\bvor\b|plans?\b|heute/.test(t) ? [["Ja, ich arbeite an einem Projekt", "Yes, I'm working on a project"], ["Noch nichts Festes, und du?", "Nothing fixed yet, you?"], ["Lass uns später telefonieren", "Let's call later"]]
+      : /zeit|review|kurz|minuten|time|call|sprechen|chat\?/.test(t) ? [["Klar, passt mir!", "Sure, works for me!"], ["Geht es in 30 Minuten?", "Can we do it in 30 minutes?"], ["Heute leider nicht", "Not today, sorry"]]
+      : /\?/.test(t) ? [["Ja, das klappt", "Yes, that works"], ["Ich schaue nach und melde mich", "I'll check and get back to you"], ["Lass uns kurz sprechen", "Let's talk quickly"]]
+      : [["Super, danke!", "Great, thanks!"], ["Klingt gut 👍", "Sounds good 👍"], ["Erzähl mehr", "Tell me more"]];
+    return { chips: set.map(L), warn };
+  }
   // Antwort im Chat passend zur Nachricht des Nutzers (Stichwörter statt echter KI)
   function chatReply(c, text) {
     const t = String(text).toLowerCase().trim();
@@ -1108,6 +1127,7 @@
       c.topic = topic;
       return [`Oh cool, „${topic}“ klingt spannend! Woran genau sitzt du da gerade?`, `Oh nice, “${topic}” sounds exciting! What exactly are you working on there?`];
     }
+    if (/arbeite an|working on/.test(t)) return ["Cool! Was für ein Projekt ist das? Erzähl mal.", "Cool! What kind of project is it? Tell me."];
     if (/^(hi|hey|hallo|moin|servus|hello|yo)\b[\s!.,]*$/.test(t)) return ["Hey Lena! Was gibt's? 😊", "Hey Lena! What's up? 😊"];
     if (/(was|etwas|irgendwas|what).{0,20}\bvor\b|(was|what).{0,25}(heute|today|plans?|machst|doing)/.test(t)) return [`Ich will heute noch ${plan[0]}. Und du, hast du heute was vor?`, `I'm ${plan[1]} today. What about you, any plans today?`];
     if (/wie geht|wie läuft|how are|how's it going/.test(t)) return [`Gut, danke! Viel zu tun – ich will heute noch ${plan[0]}. Und bei dir?`, `Good, thanks! Busy – I'm ${plan[1]} today. And you?`];
@@ -1120,12 +1140,27 @@
     if (c.topic) return [`Verstehe. Halt mich bei „${c.topic}“ auf dem Laufenden!`, `Got it. Keep me posted on “${c.topic}”!`];
     return ["Alles klar, verstehe. 👍", "Got it, makes sense. 👍"];
   }
-  function aiAnswer(s, kind, q, topic) {
+  // Vorschaukarte wie in der App: Änderungen laufen erst nach „Bestätigen“
+  const proposalCard = (topic, m, i) => {
+    const st = (m && m.prop) || "pending";
+    const rows = [T(`Ziel für heute bei „${esc(topic)}“ festlegen`, `Set today's goal for “${esc(topic)}”`), T("2 Std. Fokusblock einplanen", "Plan a 2 h focus block"), T("Zwischenstand ans Team schicken", "Send progress to the team")];
+    const stTxt = st === "done" ? T("Angelegt", "Created") : st === "cancelled" ? T("Abgebrochen", "Cancelled") : T("Wartet auf Bestätigung", "Waiting for confirmation");
+    return `<p>${T(`Gut, ich habe dir einen Vorschlag für „${esc(topic)}“ vorbereitet:`, `Great, I've prepared a suggestion for “${esc(topic)}”:`)}</p>
+      <section class="xa-prop is-${st}"><header><b>${T("3 Aufgaben anlegen", "Create 3 tasks")}</b><span class="xa-prop-st">${stTxt}</span></header>
+      <ul>${rows.map((r, n) => `<li><span class="xa-mono">${["09:30", "10:00", "14:00"][n]}</span>${r}</li>`).join("")}</ul>
+      <small class="xa-faint">${T("Von KI geschrieben · Ziel: Meine Aufgaben", "Written by AI · Target: My tasks")}</small>
+      ${st === "pending" && i != null ? `<div class="xa-row"><button type="button" class="xa-hbtn is-primary is-sm" data-act="prop" data-v="${i}" data-id="done" data-k="pok-${i}">${icon("check")}${T("Bestätigen", "Confirm")}</button><button type="button" class="xa-hbtn is-sm" data-act="prop" data-v="${i}" data-id="cancelled" data-k="pno-${i}">${T("Abbrechen", "Cancel")}</button></div>` : ""}</section>`;
+  };
+  function aiAnswer(s, kind, q, topic, m, i) {
     const open = allTasks(s).filter((x) => x.t.status !== "done");
     const high = open.filter((x) => x.t.prio === "high");
     const done = allTasks(s).filter((x) => x.t.status === "done");
     const li = (arr) => `<ul>${arr.map((x) => `<li>${x}</li>`).join("")}</ul>`;
     const name = (x) => `<b>${esc(L(x.t.title))}</b>`;
+    if (kind === "missed") {
+      const un = s.convos.filter((c) => c.unread);
+      return `<p>${T("Das hast du verpasst:", "Here's what you missed:")}</p>${li(un.map((c) => { const last = c.msgs.filter((x) => !x.kind && x.from !== "LV").slice(-1)[0]; return `<b>${esc(c.name)}</b>: ${last ? esc(L(last.text)) : ""}`; }))}<p class="xa-muted">${T("Quellen: Nachrichten", "Sources: Messages")}</p>`;
+    }
     if (kind === "plan") {
       const today = s.cal.events.filter((e) => e.day === 0).sort((a, b) => a.s - b.s);
       const plan = [
@@ -1167,7 +1202,7 @@
     if (own) return `<p>${T(`Verstanden – du arbeitest an <b>„${esc(own)}“</b>. Ich merke mir das für unser Gespräch.`, `Got it – you're working on <b>“${esc(own)}”</b>. I'll keep that in mind for this chat.`)}</p><p>${T("Soll ich dir dafür einen Plan für heute machen, Aufgaben anlegen oder passende Leute finden?", "Shall I make a plan for today, create tasks or find the right people for it?")}</p>`;
     if (/^(hi|hey|hallo|moin|servus|hello)\b[\s!.,]*$/.test(ql)) return `<p>${T("Hallo Lena! Womit kann ich dir helfen?", "Hi Lena! How can I help?")}</p>`;
     if (/danke|thanks|thank you|thx/.test(ql)) return `<p>${T("Gern geschehen! Sag Bescheid, wenn du noch etwas brauchst.", "You're welcome! Let me know if you need anything else.")}</p>`;
-    if (topic && /^(ja|jo|yes|yep|gern|klar|ok|okay)\b|plan|aufgab|task/.test(ql)) return `<p>${T(`Gut, hier ein Vorschlag für „${esc(topic)}“:`, `Great, here's a suggestion for “${esc(topic)}”:`)}</p>${li([T(`<span class="xa-mono">09:30</span> Ziel für heute bei „${esc(topic)}“ festlegen`, `<span class="xa-mono">09:30</span> Set today's goal for “${esc(topic)}”`), T(`<span class="xa-mono">10:00</span> 2 Std. Fokusblock`, `<span class="xa-mono">10:00</span> 2 h focus block`), T(`<span class="xa-mono">14:00</span> Zwischenstand ans Team schicken`, `<span class="xa-mono">14:00</span> Send progress to the team`)])}<p class="xa-muted">${T("In der App lege ich das direkt als Aufgaben und Kalenderblöcke an.", "In the app I create these right away as tasks and calendar blocks.")}</p>`;
+    if (topic && /^(ja|jo|yes|yep|gern|klar|ok|okay)\b|plan|aufgab|task/.test(ql)) return proposalCard(topic, m, i);
     if (/(was|what).{0,25}\bvor\b|steht.{0,15}an|what.{0,20}(planned|today|on my plate)|my day|mein tag/.test(ql)) return aiAnswer(s, "plan");
     const want = [[/ios|swift|mobil|iphone/, "noah"], [/\bml\b|machine|modell|model|ki-ent|ai eng/, "emre"], [/design|ux|figma/, "lea"], [/musik|music|sound|produz|produc/, "mia"], [/marketing|community|growth|wachstum|reichweite|reach/, "clara"], [/backend|api|server|datenbank|database/, "paul"]].find(([re]) => re.test(ql));
     if (want || /\bwer\b|\bwho\b|mitgründ|co-?founder|entwickler|developer|team/.test(ql)) {
@@ -1195,7 +1230,7 @@
         : s.aiTab === "templates" ? `<ul class="xa-alist xa-ai-pane">${[["plan", T("Tagesplan aus Kalender und Aufgaben", "Day plan from calendar and tasks")], ["risks", T("Risiken vor einem Meilenstein finden", "Find risks before a milestone")], ["update", T("Team-Update aus der Woche", "Team update from the week")], ["summary", T("Stand aller Projekte", "Status of all projects")]].map(([id, d]) => `<li class="xa-card xa-auto"><span class="xa-icon-tile">${icon("copy")}</span><div class="xa-grow"><b>${L(AI_ACTIONS.find((x) => x[0] === id)[1])}</b><small class="xa-muted">${d}</small></div><button type="button" class="xa-btn xa-primary" data-act="ai-tpl" data-v="${id}" data-k="ait-${id}">${T("Verwenden", "Use")}</button></li>`).join("")}</ul>`
         : s.aiTab === "memory" ? `<ul class="xa-alist xa-ai-pane xa-log">${[T("Lena arbeitet am liebsten vormittags in Fokusblöcken.", "Lena prefers focus blocks in the morning."), T("Loopr Studio plant die Closed Beta für den 7. November.", "Loopr Studio plans the closed beta for 7 November."), T("Team-Updates gehen freitags an #team-loopr.", "Team updates go to #team-loopr on Fridays.")].map((m) => `<li><span class="xa-dot" style="--h:#8B6CFF"></span><span class="xa-grow">${m}</span></li>`).join("")}</ul><p class="xa-hint xa-ai-pane">${T("Du entscheidest, was die KI sich merkt – jeder Eintrag lässt sich in der App löschen.", "You decide what the AI remembers – every entry can be deleted in the app.")}</p>`
         : `<ol class="xa-ai-thread" data-scroll="ai">
-          ${s.ai.length ? s.ai.map((m) => m.role === "user" ? `<li class="xa-q"><p data-own>${esc(m.text)}</p></li>` : `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><div>${aiAnswer(s, m.kind, m.q, m.topic)}</div></li>`).join("") : `<li class="xa-ai-empty"><span class="xa-icon-tile xa-lg">${icon("hexagon")}</span><p>${T("Frag alles zu deinen Arbeitsbereichen, Projekten und Dateien.", "Ask anything about your workspaces, projects and files.")}</p><div class="xa-chips">${sugg}</div></li>`}
+          ${s.ai.length ? s.ai.map((m, i) => m.role === "user" ? `<li class="xa-q"><p data-own>${esc(m.text)}</p></li>` : `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><div class="xa-grow">${aiAnswer(s, m.kind, m.q, m.topic, m, i)}<div class="xa-ai-tools" role="group" aria-label="${T("Antwort-Aktionen", "Answer actions")}"><button type="button" data-act="ai-copy" data-v="${i}" data-k="aic-${i}">${T("Kopieren", "Copy")}</button><button type="button" data-act="ai-regen" data-v="${i}" data-k="air-${i}">${T("Neu generieren", "Regenerate")}</button><button type="button" data-act="ai-fb" data-v="${i}" data-id="up" aria-pressed="${m.fb === "up"}" aria-label="${T("Hilfreich", "Helpful")}" data-k="aiu-${i}">👍</button><button type="button" data-act="ai-fb" data-v="${i}" data-id="down" aria-pressed="${m.fb === "down"}" aria-label="${T("Nicht hilfreich", "Not helpful")}" data-k="aid-${i}">👎</button></div></div></li>`).join("") : `<li class="xa-ai-empty"><span class="xa-icon-tile xa-lg">${icon("hexagon")}</span><p>${T("Frag alles zu deinen Arbeitsbereichen, Projekten und Dateien.", "Ask anything about your workspaces, projects and files.")}</p><div class="xa-chips">${sugg}</div></li>`}
           ${s.aiBusy ? `<li class="xa-a"><span class="xa-ai-badge" aria-hidden="true">${icon("sparkle")}</span><span class="xa-dots" aria-label="${T("Xyntal KI denkt nach …", "Xyntal AI is thinking …")}"><i></i><i></i><i></i></span></li>` : ""}
         </ol>
         ${s.ai.length ? `<div class="xa-chips xa-ai-sugg">${sugg}</div>` : ""}`}
@@ -1642,6 +1677,11 @@
       },
       agent(el) { const a = s.agents.find((x) => x.id === el.dataset.id); a.on = !a.on; render(); toast(a.on ? T(`${L(a.name)} ist aktiv.`, `${L(a.name)} is active.`) : T(`${L(a.name)} pausiert.`, `${L(a.name)} paused.`)); },
       "ai-tpl"(el) { s.aiTab = "chat"; askAi(el.dataset.v); },
+      "ai-copy"(el) { const box = el.closest(".xa-a")?.querySelector(".xa-grow"); const txt = [...(box?.children || [])].filter((c) => !c.classList.contains("xa-ai-tools")).map((c) => c.innerText).join("\n"); try { navigator.clipboard?.writeText(txt); } catch (e) { /* Demo */ } toast(T("Antwort kopiert.", "Answer copied.")); },
+      "ai-regen"(el) { if (s.aiBusy) return; const i = +el.dataset.v; const m = s.ai[i]; s.ai.splice(i, 1); s.aiBusy = true; render({ toBottom: true }); later(() => { s.aiBusy = false; s.ai.splice(i, 0, { ...m, fb: null, prop: null }); render({ toBottom: true }); toast(T("Neue Version erstellt.", "New version created.")); }, 900); },
+      "ai-fb"(el) { const m = s.ai[+el.dataset.v]; m.fb = m.fb === el.dataset.id ? null : el.dataset.id; render(); if (m.fb) toast(T("Danke für dein Feedback!", "Thanks for your feedback!")); },
+      prop(el) { const m = s.ai[+el.dataset.v]; if (!m || m.prop) return; m.prop = el.dataset.id; if (m.prop === "done") { const p = s.projects[0]; [["Ziel für heute festlegen", "Set today's goal"], ["2 Std. Fokusblock", "2 h focus block"], ["Zwischenstand ans Team", "Progress to the team"]].forEach(([de, eng], n) => p.tasks.unshift(task("ai" + Date.now() + n, [de + " · " + m.topic, eng + " · " + m.topic], "mid", "todo", "LV", ["Heute", "Today"]))); } render(); toast(m.prop === "done" ? T("3 Aufgaben angelegt.", "3 tasks created.") : T("Vorschlag verworfen.", "Suggestion discarded.")); },
+      "chip-fill"(el) { const i = el.closest(".xa-chat")?.querySelector("[data-k=chat-input]"); if (i) { i.value = el.dataset.v; i.focus(); } },
       "ai-new"() { if (s.aiBusy) return; s.ai = []; render({ focus: "[data-k=ai-input]" }); },
       autotab(el) { s.autoTab = el.dataset.v; render(); },
       approve(el) {
