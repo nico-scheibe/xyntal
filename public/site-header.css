@@ -49,8 +49,9 @@
 /* :first-of-type statt :first-child: bei Angemeldeten steht die Glocke (notifications.js) davor */
 .nav .nav-links a.nav-main:first-of-type { margin-left: auto; }
 .nav .nav-links .nav-end { margin-right: auto; }
-/* Pillen-Knopf wie auf der Startseite: helle Fläche, das Farblicht liegt als Linie darunter */
 /* Pillen-Knopf wie auf der Startseite: Fläche in Türkis (#8CCFC6), dunkle Schrift */
+.nav .nav-links .nav-cta {
+  position: relative;
   display: inline-flex; align-items: center; margin: 0; padding: .7em 1.15em; border: 0; border-radius: 999px;
   font: 500 14.4px/1 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap;
   color: #121211 !important; background: #8CCFC6 !important; box-shadow: none; font-weight: 600;

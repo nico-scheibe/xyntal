@@ -157,6 +157,10 @@
       }
     }
 
+    // Profilseiten (xyntal.com/name): nur die Kopfzeile wie auf allen Seiten (Lichterkette, Logo);
+    // kein Schnee, keine Szene, kein Gruß – Schnee ist dort ein exklusives Kartendesign.
+    if (window.__xyntalXmasHeaderOnly) return;
+
     // ---------- Karte (Dialog) – auch für public/xmas-gifts.js: window.XyntalXmas.openCard(opts) ----------
     // opts: title, text, code?, fine?, ctaHref? (nur Adressen dieser Website, z. B. „/preise“; geprüft per URL-Parser), ctaLabel?,
     // returnFocus? (Element, das nach dem Schließen den Fokus bekommt). Alle Texte nur über textContent.
