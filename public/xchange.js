@@ -205,8 +205,13 @@
     return row && typeof row.linked === "boolean" ? { linked: row.linked, discord_name: typeof row.discord_name === "string" ? row.discord_name : "" } : null;
   }
 
+  // Anmelden mit Rücksprung zur Seite: auf /en/xchange zurück auf die englische Adresse (pages/login.js löst „en/xchange“ auf)
+  function loginHref(pathname, hash) {
+    return "/login?next=" + (/^\/en(\/|$)/.test(pathname || "") ? "en/xchange" : "xchange") + (hash || "");
+  }
+
   // Für tests/xchange-team.cjs
-  window.XyntalXchangeTeam = { validate: validate, normalizeLink: normalizeLink, classify: classify, countText: countText, endpoint: endpoint, headers: headers, payload: payload, access: access, linkFrom: linkFrom, ROLES: ROLES, MSG: MSG };
+  window.XyntalXchangeTeam = { loginHref: loginHref, validate: validate, normalizeLink: normalizeLink, classify: classify, countText: countText, endpoint: endpoint, headers: headers, payload: payload, access: access, linkFrom: linkFrom, ROLES: ROLES, MSG: MSG };
 
   var form = document.getElementById("xc-team-form");
   if (!form || !form.elements) return;
@@ -319,7 +324,7 @@
     };
     var row = document.createElement("div");
     row.className = "xc-cta";
-    if (state === "login") row.append(btn(MSG.gateLoginBtn, "/login?next=xchange", true), btn(MSG.gateSignupBtn, "/login?next=xchange#registrieren", false));
+    if (state === "login") row.append(btn(MSG.gateLoginBtn, loginHref(location.pathname), true), btn(MSG.gateSignupBtn, loginHref(location.pathname, "#registrieren"), false));
     else if (state === "discord") row.append(btn(MSG.gateDiscordBtn, "/profil#sicherheit", true));
     else if (state === "error") {
       var again = document.createElement("button");
@@ -578,7 +583,7 @@
     done.replaceChildren(h, p);
     done.focus();
   }
-  var reLoginAction = { label: MSG.reLogin, href: "/login?next=xchange", onClick: leaving };
+  var reLoginAction = { label: MSG.reLogin, href: loginHref(location.pathname), onClick: leaving };
   var busy = false;
   function setBusy(on) {
     busy = on; button.disabled = on;

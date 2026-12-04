@@ -291,6 +291,16 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert(t.cards[1].text.startsWith('Each account can open one gift. You save 10'));
   }
 
+  // 8b) Englisch und abgemeldet: Anmelden führt zurück auf /en (pages/login.js löst next=en auf)
+  {
+    const t = setup({ lang: 'en', token: false, rpc: () => { throw new Error('darf nicht'); } });
+    await tick();
+    await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
+    assert.equal(t.cards[0].title, 'Log in to open your gift');
+    assert.equal(t.cards[0].ctaHref, '/login?next=en');
+    assert.equal(t.cards[0].ctaLabel, 'Log in');
+  }
+
   // 9) Unsinnige Serverantwort wird nicht angezeigt
   {
     const t = setup({ rpc: (fn) => (fn === 'get_my_xmas_gift' ? ok(st('open')) : ok(claimed(1, '<img src=x onerror=alert(1)>'))) });
@@ -471,18 +481,21 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(tr(`10 bis 25${NB}% auf dein erstes Abo. Konto anlegen und öffnen`), `10 to 25${NB}% off your first subscription. Create an account to open it`);
 
     const BOOT = fs.readFileSync('public/js/neu-boot.js', 'utf8');
-    const boot = ({ now, path = '/', search = '', session = false, top = true }) => {
-      const cls = new Set(['no-js']);
+    const boot = ({ now, path = '/', search = '', session = false, top = true, links = [] }) => {
+      const cls = new Set(['no-js']), ready = [];
       const RealDate = Date;
       class FakeDate extends RealDate { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
       const ctx = {
-        document: { documentElement: { classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c) } } },
+        document: { documentElement: { classList: { add: (c) => cls.add(c), remove: (c) => cls.delete(c) } },
+          addEventListener: (type, fn) => { if (type === 'DOMContentLoaded') ready.push(fn); },
+          querySelectorAll: (sel) => (sel === 'a.xg-hint--out[href^="/login?next=index"]' ? links.filter((a) => a.getAttribute('href').startsWith('/login?next=index')) : []) },
         location: { search, pathname: path }, URLSearchParams, JSON, Date: FakeDate,
         matchMedia: () => ({ matches: false }),
         localStorage: { getItem: () => (session ? JSON.stringify({ user: { id: 'u' } }) : null) },
       };
       ctx.window = ctx; ctx.top = top ? ctx : {};
       vm.runInNewContext(BOOT, ctx);
+      ready.forEach((fn) => fn());
       return cls;
     };
     const DEC4 = Date.UTC(2026, 11, 4, 12), LAST = Date.UTC(2026, 11, 24, 22, 59), AFTER = Date.UTC(2026, 11, 24, 23, 0), NOV = Date.UTC(2026, 10, 20, 12);
@@ -497,6 +510,18 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
       assert(!boot(o).has('xmas-gift-on'), name + ': kein Hinweis');
     }
     assert(boot({ now: NOV, search: '?xmas=1' }).has('xmas-gift-on'), '?xmas=1 vor dem Dezember');
+    // Geschenk-Karte auf /en: Registrierung führt zurück auf /en (auch wenn der Server den Link noch nicht umschreibt)
+    const card = (href) => { const a = new El('a'); a.setAttribute('href', href); return a; };
+    for (const [path, from, want] of [
+      ['/en', '/login?next=index#registrieren', '/login?next=en#registrieren'], ['/en/', '/login?next=index', '/login?next=en'],
+      ['/en', '/login?next=en#registrieren', '/login?next=en#registrieren'],   // neuer Server: schon umgeschrieben
+      ['/', '/login?next=index#registrieren', '/login?next=index#registrieren'], ['/en/preise', '/login?next=index#registrieren', '/login?next=index#registrieren'],
+      ['/en', '/login?next=indexx', '/login?next=indexx'],
+    ]) {
+      const a = card(from);
+      boot({ now: DEC4, path, links: [a] });
+      assert.equal(a.getAttribute('href'), want, path + ' ' + from);
+    }
   }
 
   console.log('xmas-gifts ok');

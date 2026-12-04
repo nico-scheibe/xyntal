@@ -1,10 +1,23 @@
 const panel = document.getElementById("auth-panel");
 const form = document.getElementById("login");
 const status = document.getElementById("status");
-// Nach dem Login zurück zur gewünschten Seite – nur bekannte Ziele
-const nextParam = new URLSearchParams(location.search).get("next") || "";
-const HAS_NEXT = /^[a-z-]{2,30}$/.test(nextParam) && nextParam !== "login";
-const NEXT = HAS_NEXT ? nextParam : "profil";
+// Nach dem Login zurück zur gewünschten Seite – nur Pfade der eigenen Seite. ?next= ist ein Seitenname
+// („preise“) oder mit „en/“ davor bzw. „en“ allein die englische Fassung (/en/preise, /en). Nur Kleinbuchstaben
+// und Bindestrich: kein Punkt, kein zweiter Schrägstrich, kein Schema, kein fremder Host. Englisch nur für Seiten,
+// die es unter /en gibt (wie EN_PAGES in hosting/daki/server.cjs), sonst die deutsche Adresse. null = kein Ziel.
+const NEXT_EN_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange"]);
+function nextTarget(raw) {
+  const m = /^(en\/)?([a-z-]{2,30})$/.exec(String(raw || ""));
+  if (!m) return null;
+  const english = !!m[1] || m[2] === "en";
+  const page = m[2] === "en" ? "index" : m[2];
+  if (page === "login") return null;
+  if (english && NEXT_EN_PAGES.has(page)) return page === "index" ? "/en" : "/en/" + page;
+  return "/" + page;
+}
+const NEXT_TARGET = nextTarget(new URLSearchParams(location.search).get("next"));
+const HAS_NEXT = NEXT_TARGET !== null;
+const NEXT = HAS_NEXT ? NEXT_TARGET : "profil";
 // Wohin nach der Anmeldung? Ein ausdrückliches ?next= gewinnt; sonst landen Admins im Adminbereich.
 // needProfile: nur mit gelesener Profilzeile ein Ziel, sonst null. Beim bloßen Aufruf von /login nötig, denn
 // ohne Profil schicken die Zielseiten (z. B. profil.js) zurück auf login – das wäre eine Endlosschleife.
