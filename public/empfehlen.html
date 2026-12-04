@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=49">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=178" defer></script>
+  <script src="i18n-en.js?v=179" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="/tarife.css?v=12">
   <link rel="stylesheet" href="/preise.css?v=16">
   <link rel="stylesheet" href="/unternehmen.css?v=13">
-  <link rel="stylesheet" href="/empfehlen.css?v=3">
+  <link rel="stylesheet" href="/empfehlen.css?v=4">
   <link rel="stylesheet" href="/footer-home.css?v=11">
 </head>
 <body>
@@ -70,56 +70,97 @@
         <p class="xp-hero__p">Xyntal lebt davon, wer hier ist. Darum gibt es klare Grenzen, wie viele Leute und Firmen du empfehlen kannst – und du bekommst etwas zurück.</p>
         <div class="xe-cta" data-when="guest">
           <a class="xs-pill" href="/login?next=empfehlen">Einloggen und Link holen <i aria-hidden="true">→</i></a>
-          <p class="xe-cta__alt"><span>Noch kein Konto?</span> <a class="xs-tlink" href="/login#registrieren">Konto anlegen</a></p>
+          <a class="xs-pill xs-pill--line" href="#wege">So funktioniert's</a>
         </div>
         <div class="xe-cta" data-when="member" hidden>
           <a class="xs-pill" href="#dein-bereich">Zu deinem Link <i aria-hidden="true">→</i></a>
+          <a class="xs-pill xs-pill--line" href="#wege">So funktioniert's</a>
         </div>
+        <p class="xe-cta__alt" data-when="guest"><span>Noch kein Konto?</span> <a class="xs-tlink" href="/login#registrieren">Konto anlegen</a></p>
       </div>
+      <dl class="xe-facts">
+        <div><dt class="xs-mono">Pro Einladung</dt><dd>7 Tage Plus <span>für euch beide</span></dd></div>
+        <div><dt class="xs-mono">Pro Firmen-Vertrag</dt><dd>25 € + 3 Monate Pro</dd></div>
+        <div><dt class="xs-mono">Ab 250.000 Aufrufen</dt><dd>3 Monate Ultra + 50 €</dd></div>
+      </dl>
     </div>
   </section>
 
-  <!-- ============ 01 · EINLADEN ============ -->
-  <section class="xs-scene" id="einladen" aria-labelledby="einladen-title" data-in>
+  <!-- ============ 01 · DREI WEGE ============ -->
+  <section class="xs-scene" id="wege" aria-labelledby="wege-title" data-in>
     <header class="xs-head">
-      <p class="xs-mono xs-label">01 / Einladen</p>
-      <h2 class="xs-h2" id="einladen-title">Leute einladen</h2>
-      <p class="xs-lead">Ihr bekommt beide 7 Tage Plus (mit KI in der App und Platz für mehr als fünf Leute pro Arbeitsbereich), sobald die neue Person ihre E-Mail bestätigt hat.</p>
+      <p class="xs-mono xs-label">01 / Drei Wege</p>
+      <h2 class="xs-h2" id="wege-title">Wähl, wie du Xyntal weitergibst.</h2>
+      <p class="xs-lead">Jeder Weg hat eine eigene Prämie und eine klare Grenze. Lieber wenige, die passen, als viele, die nur klicken.</p>
     </header>
-    <div class="xe-body">
-      <p class="xs-note"><span class="xs-mono">Grenze</span><span>Bis zu 10 Einladungen pro Monat. Lieber wenige, die passen, als viele, die nur klicken.</span></p>
+    <div class="xe-ways">
+      <article class="xe-way" id="einladen" aria-labelledby="einladen-title">
+        <p class="xe-way__top"><span class="xs-mono">01</span><span class="xe-tag">Für alle</span></p>
+        <h3 class="xe-way__h" id="einladen-title">Leute einladen</h3>
+        <p class="xe-way__p">Teil deinen persönlichen Link mit Menschen, mit denen du gern zusammenarbeitest.</p>
+        <div class="xe-way__get"><p class="xs-mono">Du bekommst</p><p>7 Tage Plus – für dich und die neue Person, sobald sie ihre E-Mail bestätigt hat.</p></div>
+        <p class="xe-way__lim"><span class="xs-mono">Grenze</span> Bis zu 10 Einladungen pro Monat</p>
+      </article>
+      <article class="xe-way" id="firma" aria-labelledby="firma-title">
+        <p class="xe-way__top"><span class="xs-mono">02</span><span class="xe-tag">Größte Prämie</span></p>
+        <h3 class="xe-way__h" id="firma-title">Firma empfehlen</h3>
+        <p class="xe-way__p">Du kennst eine Firma, die Xyntal nutzen sollte? Trag sie ein, wir melden uns persönlich.</p>
+        <div class="xe-way__get"><p class="xs-mono">Du bekommst</p><p>25 € KI-Guthaben und 3 Monate Pro, sobald ein Vertrag zustande kommt.</p></div>
+        <p class="xe-way__lim"><span class="xs-mono">Grenze</span> Bis zu 4 Prämien im Jahr</p>
+      </article>
+      <article class="xe-way" aria-labelledby="video-title">
+        <p class="xe-way__top"><span class="xs-mono">03</span><span class="xe-tag">Für Creator</span></p>
+        <h3 class="xe-way__h" id="video-title">Video einreichen</h3>
+        <p class="xe-way__p">Zeig ehrlich, wie du Xyntal nutzt, und reich dein Video ein.</p>
+        <div class="xe-way__get"><p class="xs-mono">Du bekommst</p><p>1 Monat Pro ab 50.000 Aufrufen, 3 Monate Ultra + 50 € ab 250.000.</p></div>
+        <p class="xe-way__lim"><span class="xs-mono">Grenze</span> Als Werbung gekennzeichnet (#Anzeige)</p>
+      </article>
     </div>
   </section>
 
-  <!-- ============ 02 · FIRMA EMPFEHLEN ============ -->
-  <section class="xs-scene" id="firma" aria-labelledby="firma-title" data-in>
+  <!-- ============ 02 · ABLAUF FIRMA ============ -->
+  <section class="xs-scene" id="ablauf" aria-labelledby="ablauf-title" data-in>
     <header class="xs-head">
       <p class="xs-mono xs-label">02 / Firma empfehlen</p>
-      <h2 class="xs-h2" id="firma-title">Firma empfehlen</h2>
-      <p class="xs-lead">Kennst du eine Firma, die Xyntal nutzen sollte? Kommt ein Vertrag zustande, bekommst du 25 € KI-Guthaben (also Anfragen an die KI in der App, die nicht verfallen) und 3 Monate Pro (für Teams bis 25 Leute und mit eigenen Rollen und Rechten).</p>
+      <h2 class="xs-h2" id="ablauf-title">So läuft eine Firmen-Empfehlung.</h2>
+      <p class="xs-lead">Kein Automatismus, kein Newsletter. Ein Mensch aus dem Xyntal-Team meldet sich – einmal, persönlich, mit deinem Namen.</p>
     </header>
-    <div class="xe-body">
+    <div class="xe-flow">
       <ol class="xe-steps">
-        <li>Du trägst die Firma und deine Ansprechperson ein.</li>
-        <li>Jemand aus dem Xyntal-Team meldet sich persönlich – meist innerhalb einer Woche – und sagt, dass die Empfehlung von dir kommt (mit deinem Namen aus deinem Xyntal-Profil).</li>
-        <li>Den Stand siehst du hier: eingereicht, im Gespräch, Vertrag oder nicht.</li>
+        <li><b>Du trägst die Firma ein</b><span>Firma, Ansprechperson, E-Mail und optional eine Notiz, woher du sie kennst.</span></li>
+        <li><b>Wir melden uns persönlich</b><span>Jemand aus dem Xyntal-Team, meist innerhalb einer Woche – und sagt, dass die Empfehlung von dir kommt (mit deinem Namen aus deinem Xyntal-Profil).</span></li>
+        <li><b>Du siehst den Stand</b><span>Eingereicht, im Gespräch, Vertrag oder nicht – direkt in deinem Bereich.</span></li>
+        <li><b>Vertrag = Prämie</b><span>25 € KI-Guthaben und 3 Monate Pro kommen als Gutschein. Einlösen unter Profil → Tarif.</span></li>
       </ol>
-      <p class="xe-text">Es geht keine automatische Mail raus, und der Kontakt landet in keinem Newsletter. Sagt die Firma nein, melden wir uns dort nicht wieder.</p>
-      <p class="xs-note"><span class="xs-mono">Grenze</span><span>Bis zu 4 Prämien im Jahr. Empfehlungen sind auch darüber hinaus willkommen.</span></p>
-
-      <!-- Kleiner Video-Block -->
-      <aside class="xe-video" aria-labelledby="video-title">
-        <h3 class="xe-video__h" id="video-title">Du machst Videos?</h3>
-        <p>Ab 50.000 Aufrufen gibt es 1 Monat Pro, ab 250.000 Aufrufen 3 Monate Ultra (für Teams bis 100 Leute) und 50 € KI-Guthaben. Zeig ehrlich, wie du Xyntal nutzt.</p>
-        <a class="xs-tlink" href="#dein-bereich" data-video-jump>So reichst du ein</a>
-      </aside>
+      <p class="xe-promise"><span class="xs-mono">Versprochen</span><span>Es geht keine automatische Mail raus, und der Kontakt landet in keinem Newsletter. Sagt die Firma nein, melden wir uns dort nicht wieder.</span></p>
     </div>
   </section>
 
-  <!-- ============ 03 · DEIN BEREICH ============ -->
+  <!-- ============ 03 · AUF EINEN BLICK ============ -->
+  <section class="xs-scene" id="praemien" aria-labelledby="praemien-title" data-in>
+    <header class="xs-head">
+      <p class="xs-mono xs-label">03 / Auf einen Blick</p>
+      <h2 class="xs-h2" id="praemien-title">Prämien und Grenzen</h2>
+    </header>
+    <div class="xe-table" role="region" aria-labelledby="praemien-title" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Was</th><th scope="col">Wann</th><th scope="col">Prämie</th><th scope="col">Grenze</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Einladung</th><td>Neue Person bestätigt ihre E-Mail</td><td>7 Tage Plus für euch beide</td><td>10 pro Monat</td></tr>
+          <tr><th scope="row">Firmen-Empfehlung</th><td>Vertrag kommt zustande</td><td>25 € KI-Guthaben + 3 Monate Pro</td><td>4 Prämien pro Jahr</td></tr>
+          <tr><th scope="row">Video</th><td>Ab 50.000 Aufrufen</td><td>1 Monat Pro</td><td>Als Werbung gekennzeichnet</td></tr>
+          <tr><th scope="row">Video</th><td>Ab 250.000 Aufrufen</td><td>3 Monate Ultra + 50 € KI-Guthaben</td><td>Als Werbung gekennzeichnet</td></tr>
+          <tr><th scope="row">Enterprise+</th><td>Vertrag, ab 18</td><td>10 % des ersten Vertragsjahres</td><td>Höchstens 5.000 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="xe-legend"><span><b>Plus</b> KI in der App, mehr als fünf Leute pro Arbeitsbereich</span> <span><b>Pro</b> Teams bis 25 Leute, eigene Rollen und Rechte</span> <span><b>Ultra</b> Teams bis 100 Leute</span> <span><b>KI-Guthaben</b> Anfragen an die KI in der App, die nicht verfallen</span></p>
+  </section>
+
+  <!-- ============ 04 · DEIN BEREICH ============ -->
   <section class="xs-scene" id="dein-bereich" aria-labelledby="bereich-title" data-in>
     <header class="xs-head">
-      <p class="xs-mono xs-label">03 / Dein Bereich</p>
+      <p class="xs-mono xs-label">04 / Dein Bereich</p>
       <h2 class="xs-h2" id="bereich-title" data-i18n-key="Empfehlen: Dein Bereich">Dein Bereich</h2>
     </header>
 
@@ -221,10 +262,27 @@
     </div>
   </section>
 
-  <!-- ============ 04 · FRAGEN ============ -->
+  <!-- ============ 05 · FÜR CREATOR ============ -->
+  <section class="xs-scene" id="creator" aria-labelledby="creator-title" data-in>
+    <div class="xe-creator">
+      <div class="xe-creator__say">
+        <p class="xs-mono xs-label">05 / Für Creator</p>
+        <h2 class="xe-creator__h" id="creator-title">Du machst Videos?</h2>
+        <p class="xe-text">Zeig ehrlich, wie du Xyntal nutzt – auf TikTok, Instagram, YouTube oder woanders. Jemand aus dem Xyntal-Team prüft jedes Video von Hand: Aufrufe, Kennzeichnung und ob es ehrlich ist.</p>
+        <p class="xe-promise xe-promise--warn"><span class="xs-mono">#Anzeige</span><span>Weil du dafür etwas von uns bekommst, ist das Video Werbung: Schreib #Anzeige in die Beschreibung oder nutz die Werbe-Kennzeichnung der Plattform.</span></p>
+      </div>
+      <div class="xe-tiers">
+        <div class="xe-tier"><p class="xs-mono">Ab 50.000 Aufrufen</p><p class="xe-tier__v">1 Monat Pro</p></div>
+        <div class="xe-tier xe-tier--top"><p class="xs-mono">Ab 250.000 Aufrufen</p><p class="xe-tier__v">3 Monate Ultra + 50 € KI-Guthaben</p></div>
+        <a class="xs-tlink" href="#dein-bereich" data-video-jump>So reichst du ein</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 · FRAGEN ============ -->
   <section class="xs-faq" id="fragen" aria-labelledby="fragen-title" data-faq>
     <div class="xs-faq__head">
-      <p class="xs-mono xs-label">04 / Fragen</p>
+      <p class="xs-mono xs-label">06 / Fragen</p>
       <h2 class="xs-faq__title" id="fragen-title">Häufige Fragen</h2>
     </div>
     <div class="xs-faq__list">
@@ -234,6 +292,8 @@
         <div class="xs-q__a"><p>Jemand aus dem Xyntal-Team, von Hand. Wir schauen auf Aufrufe, Kennzeichnung und ob das Video ehrlich ist. Das Ergebnis steht in deiner Liste.</p><a class="xs-q__link" href="#frage-videos">Link zu dieser Frage</a></div></details>
       <details class="xs-q" id="frage-grenzen"><summary>Warum gibt es Grenzen?<i aria-hidden="true"></i></summary>
         <div class="xs-q__a"><p>Weil Xyntal von Qualität lebt. 10 Einladungen im Monat reichen für alle, die du wirklich dabeihaben willst.</p><a class="xs-q__link" href="#frage-grenzen">Link zu dieser Frage</a></div></details>
+      <details class="xs-q" id="frage-gutscheine"><summary>Wo löse ich meine Gutscheine ein?<i aria-hidden="true"></i></summary>
+        <div class="xs-q__a"><p>In deinem Profil unter Tarif. Dort findest du alle Gutscheine aus Einladungen, Empfehlungen und Videos.</p><a class="xs-q__link" href="#frage-gutscheine">Link zu dieser Frage</a></div></details>
       <details class="xs-q" id="frage-alter"><summary>Ab welchem Alter kann ich mitmachen?<i aria-hidden="true"></i></summary>
         <div class="xs-q__a"><p>Einladen, Firmen empfehlen und Videos einreichen kannst du mit jedem Xyntal-Konto.</p><a class="xs-q__link" href="#frage-alter">Link zu dieser Frage</a></div></details>
     </div>
