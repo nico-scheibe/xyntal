@@ -293,6 +293,39 @@
   const label = (de) => (lang() === "en" && EN_LABELS[de]) || t(de);
   const WORK_TYPES = { D: "Treiber", I: "Connector", S: "Anker", G: "Architekt" };
   const WORK_DIMS = [["d", "Antrieb"], ["i", "Einfluss"], ["s", "Beständigkeit"], ["g", "Struktur"]];
+  // Kurzbeschreibungen für die Ergebnisanzeige: was ein hoher und was ein niedriger Wert bedeutet
+  const WORK_ABOUT = {
+    d: ["Du gehst Dinge direkt an, entscheidest schnell und willst Ergebnisse sehen.", "Du gehst überlegt vor und musst nicht immer vorne stehen."],
+    i: ["Du bringst Leute zusammen, überzeugst gern und blühst im Austausch auf.", "Du arbeitest lieber konzentriert und sachlich als im Mittelpunkt."],
+    s: ["Du bist verlässlich, geduldig und hältst das Team zusammen.", "Du magst Abwechslung und kommst mit schnellen Wechseln gut klar."],
+    g: ["Du planst gründlich, achtest auf Details und Qualität.", "Du arbeitest flexibel und improvisierst lieber, als alles vorher zu planen."],
+  };
+  const WORK_TYPE_ABOUT = {
+    D: "Treiber: treibt Dinge voran und will Ergebnisse.", I: "Connector: verbindet Menschen und begeistert andere.",
+    S: "Anker: sorgt für Ruhe, Verlässlichkeit und Zusammenhalt.", G: "Architekt: denkt Dinge durch und baut saubere Strukturen.",
+  };
+  const workLevel = (n) => (n >= 65 ? "sehr ausgeprägt" : n >= 55 ? "ausgeprägt" : n >= 45 ? "ausgeglichen" : n >= 35 ? "wenig ausgeprägt" : "kaum ausgeprägt");
+  // Balken, Einordnung in Worten und aufklappbare Erklärung – auf /arbeitsstil und im Profil
+  function workStyleHtml(st) {
+    const dims = WORK_DIMS.map(([k, l]) => ({ k, l, v: Math.round(Number(st.scores?.[k]) || 0) }));
+    const top = dims.reduce((a, b) => (b.v > a.v ? b : a)), low = dims.reduce((a, b) => (b.v < a.v ? b : a));
+    const types = [st.primaryType, st.secondaryType].filter((k) => WORK_TYPE_ABOUT[k]);
+    return `
+      <div class="xm-style-bars">${dims.map((d) => `
+        <div class="xm-style-bar${d === top ? " xm-top" : ""}"><span>${esc(t(d.l))}</span>
+          <span class="xm-bar xm-bar-mid"><i style="width:${Math.max(3, Math.min(100, d.v))}%"></i></span>
+          <b data-no-i18n>${d.v}</b><em>${esc(t(workLevel(d.v)))}</em></div>`).join("")}</div>
+      <p class="xm-style-sum"><span>${esc(t("Am stärksten:"))}</span> <b>${esc(t(top.l))}</b> · <span>${esc(t("am schwächsten:"))}</span> <b>${esc(t(low.l))}</b>.
+        <span>${esc(t("Der Strich in der Mitte steht für 50. Werte nah daran heißen: Beide Seiten passen zu dir, je nach Lage."))}</span></p>
+      <details class="xm-style-more">
+        <summary>${esc(t("Was bedeuten die Werte?"))}</summary>
+        ${types.length ? `<p>${types.map((k) => `<span>${esc(t(WORK_TYPE_ABOUT[k]))}</span>`).join(" ")}</p>` : ""}
+        <dl>${dims.map((d) => `<div><dt>${esc(t(d.l))} <span data-no-i18n>${d.v}</span></dt>
+          <dd class="${d.v >= 50 ? "xm-on" : ""}"><span>${esc(t("Hoch:"))}</span> ${esc(t(WORK_ABOUT[d.k][0]))}</dd>
+          <dd class="${d.v < 50 ? "xm-on" : ""}"><span>${esc(t("Niedrig:"))}</span> ${esc(t(WORK_ABOUT[d.k][1]))}</dd></div>`).join("")}</dl>
+        <p>${esc(t("Kein Wert ist besser oder schlechter. Die Werte zeigen, wie du am liebsten arbeitest, und helfen, Leute zu finden, die dich ergänzen."))}</p>
+      </details>`;
+  }
   const DISMISS = [["NOT_RELEVANT", "Nicht relevant"], ["WRONG_SKILLS", "Falsche Skills"], ["WRONG_GOAL", "Anderes Ziel"],
     ["NOT_INTERESTED", "Kein Interesse"], ["ALREADY_KNOWN", "Kenne ich schon"], ["LOW_TRUST", "Wenig Vertrauen"], ["OTHER", "Anderes …"]];
 
@@ -364,6 +397,6 @@
   window.XyntalApp = {
     API, ApiError, api, upload, me, session, forget, esc, t,
     TAGS, tagLabel, canonicalTag, label, AVAILABILITY, INTENT, HOURS, VISIBILITY, WORK_TYPES, WORK_DIMS,
-    scoreRing, explanationHtml, askDismissReason, record,
+    workStyleHtml, scoreRing, explanationHtml, askDismissReason, record,
   };
 })();
