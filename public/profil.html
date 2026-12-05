@@ -376,10 +376,13 @@
                   <label>Nachname <input type="text" name="last_name" autocomplete="family-name" maxlength="80"></label>
                 </div>
                 <div class="pp-row">
-                  <div class="pp-birth">
+                  <div class="pp-birth" data-pp-birth-show>
                     <span class="pp-label">Geburtsdatum</span>
                     <p class="pp-birth-value" data-pp-birth>Wird geladen …</p>
                   </div>
+                  <label data-pp-birth-edit hidden>Geburtsdatum <span class="hint">lässt sich danach nicht mehr ändern</span>
+                    <input type="date" name="birthdate" autocomplete="bday" min="1900-01-01">
+                  </label>
                   <label>Telefon <span class="hint">optional</span>
                     <input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="+49 …">
                   </label>
@@ -661,12 +664,12 @@
 <script src="/pages/tarif.js?v=17"></script>
 <script src="/pages/profil-billing.js?v=9"></script>
 <script src="/invite.js?v=5" defer></script>
-<script src="/pages/profil.js?v=26"></script>
+<script src="/pages/profil.js?v=27"></script>
 <script src="/link-icons.js?v=1"></script>
 <script src="/link-editor.js?v=9"></script>
 <script src="/pages/profil-matching.js?v=7"></script>
 <script src="/pages/profil-blocks.js?v=1"></script>
-<script src="/pages/profil-personal.js?v=2"></script>
+<script src="/pages/profil-personal.js?v=3"></script>
 <script src="/account-menu.js?v=56" defer></script>
 <script src="/site-search.js?v=5" defer></script>
 <script src="/site-chat.js?v=23" defer></script>

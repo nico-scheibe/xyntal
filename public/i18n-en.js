@@ -4318,7 +4318,7 @@ window.XYNTAL_EN = {
   "nur dein Name aus „Profil & Links“.": "only your name from “Profile & links”.",
   "Vor- und Nachname, Geburtsdatum, Telefon und Adresse hier.": "first and last name, date of birth, phone and address here.",
   "Deine E-Mail-Adresse änderst du unter": "You change your email address under",
-  "Noch nicht eingetragen.": "Not added yet.",
+  "lässt sich danach nicht mehr ändern": "can't be changed afterwards",
   "Name fehlt": "Name missing",
   "Adresse fehlt": "Address missing",
   "Vollständig": "Complete",
