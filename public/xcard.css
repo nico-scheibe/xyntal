@@ -164,6 +164,15 @@
 /* Mitglieder: alle Karten gleich groß – jede so hoch wie die vollste Karte im Raster
    (grid-auto-rows: 1fr), nichts wird abgeschnitten; die Fußzeile sitzt immer unten. */
 .members-grid.xcard-grid { grid-auto-rows: 1fr; }
+/* Breite Bildschirme: Raster bricht aus der Textspalte aus – 4, ab 1600px 5 Karten nebeneinander. */
+@media (min-width: 1280px) {
+  .members-grid.xcard-grid {
+    --mg-w: min(1800px, calc(100vw - 64px));
+    position: relative; left: 50%; width: var(--mg-w); margin-left: calc(var(--mg-w) / -2);
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (min-width: 1600px) { .members-grid.xcard-grid { grid-template-columns: repeat(5, 1fr); } }
 .member-xcard { align-self: stretch; grid-template-rows: 1fr auto; justify-items: stretch; }
 .member-xcard-link { justify-self: center; height: 100%; }
 .member-xcard .my-card {
