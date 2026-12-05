@@ -39,13 +39,34 @@
     const ownCardHint = viewerIsMember && !cards.has(me.id)
       ? ` <a class="text-link" href="meine-karte">Richte deine Karte ein</a>, dann erscheinst du hier.`
       : "";
+    // Suche nach Name, @handle, Skill, Rolle oder Ort – läuft im Browser über die bereits geladenen Karten.
+    const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    const haystack = new Map(members.map((m) => {
+      const c = cards.get(m.id) || {};
+      return [m.id, norm([c.name, m.name, c.handle, c.role, c.city, ...(c.skills || [])].join(" "))];
+    }));
+    const searchBox = document.getElementById("members-search");
+    const q = document.getElementById("members-q");
+    const count = document.getElementById("members-count");
     const render = () => {
+      const words = norm(q.value).split(/\s+/).filter(Boolean);
+      const shown = words.length ? members.filter((m) => words.every((w) => haystack.get(m.id).includes(w))) : members;
+      const en = window.XyntalI18n?.get() === "en";
+      count.textContent = words.length ? (en ? `${shown.length} of ${members.length}` : `${shown.length} von ${members.length}`) : "";
+      if (members.length && window.XyntalCardHtml && !shown.length) {
+        grid.innerHTML = `<p class="empty" style="grid-column: 1 / -1">Keine Treffer.</p>`;
+        return;
+      }
       grid.innerHTML = members.length && window.XyntalCardHtml
-        ? members.map(tile).join("")
+        ? shown.map(tile).join("")
         : `<p class="empty" style="grid-column: 1 / -1">Noch keine Karten.${ownCardHint || ' <a class="text-link" href="login#registrieren">Sei eines der ersten Mitglieder.</a>'}</p>`;
       window.XyntalCardHtml?.hydrate?.(grid);
     };
     render();
+    if (members.length && window.XyntalCardHtml) {
+      searchBox.hidden = false;
+      q.addEventListener("input", render);
+    }
     // Die Karte setzt ihre festen Texte beim Aufbau in der gewählten Sprache ein: nach einem Sprachwechsel neu aufbauen
     document.addEventListener("xyntal:lang", render);
     // i18n.js lädt mit defer: Steht die Liste schon vorher, wurde sie deutsch aufgebaut – auf Englisch einmal neu aufbauen
