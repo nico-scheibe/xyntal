@@ -101,6 +101,26 @@ function actionMessage(action: EmailAction): Omit<OutgoingEmail, "to" | "tokenHa
   }
 }
 
+// Sichere E-Mail-Änderung: ein Link an die bisherige, einer an die neue Adresse. Supabase übernimmt die
+// neue Adresse erst, wenn beide geklickt sind – deshalb sagt jede der beiden Mails das dazu.
+function emailChangeMessage(to: "current" | "new", both: boolean, newEmail?: string) {
+  const rest = both
+    ? " Wir haben dir zwei Links geschickt, einen an deine bisherige und einen an die neue Adresse. Die neue Adresse gilt erst, wenn du beide bestätigt hast."
+    : "";
+  if (to === "current") {
+    return {
+      subject: "Bestätige die Änderung deiner E-Mail-Adresse",
+      heading: "E-Mail-Adresse ändern",
+      message: `Für dein Xyntal-Konto wurde eine neue E-Mail-Adresse angegeben${newEmail ? `: ${newEmail}` : ""}. Bestätige die Änderung hier an deiner bisherigen Adresse.${rest}`,
+      button: "Änderung bestätigen",
+    };
+  }
+  return {
+    ...actionMessage("email_change"),
+    message: `Bestätige, dass diese Adresse ab jetzt zu deinem Xyntal-Konto gehört.${rest}`,
+  };
+}
+
 function brandedHtml(message: OutgoingEmail, link: string) {
   const safeHeading = escapeHtml(message.heading);
   const safeMessage = escapeHtml(message.message);
@@ -159,12 +179,14 @@ Deno.serve(async (request) => {
   const sharedMessage = actionMessage(action);
   const messages: OutgoingEmail[] = [];
 
-  // Supabase uses reversed token/hash field names for secure email-change flows.
-  if (action === "email_change" && payload.email_data.token_hash_new && payload.user.email) {
-    messages.push({ to: payload.user.email, tokenHash: payload.email_data.token_hash_new, ...sharedMessage });
-  }
-  if (action === "email_change" && payload.email_data.token_hash && payload.user.new_email) {
-    messages.push({ to: payload.user.new_email, tokenHash: payload.email_data.token_hash, ...sharedMessage });
+  // Supabase uses reversed token/hash field names for secure email-change flows:
+  // token_hash_new belongs to the current address, token_hash to the new one.
+  if (action === "email_change") {
+    const { token_hash: hashNew, token_hash_new: hashCurrent } = payload.email_data;
+    const newEmail = payload.user.new_email;
+    const both = !!(hashCurrent && hashNew && newEmail);
+    if (hashCurrent) messages.push({ to: email, tokenHash: hashCurrent, ...emailChangeMessage("current", both, newEmail) });
+    if (hashNew && newEmail) messages.push({ to: newEmail, tokenHash: hashNew, ...emailChangeMessage("new", both) });
   }
   if (messages.length === 0 && payload.email_data.token_hash) {
     messages.push({
