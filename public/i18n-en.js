@@ -2261,6 +2261,7 @@ window.XYNTAL_EN = {
   "Du hast eine neue Nachricht.": "You have a new message.",
   "Neue Nachricht von": "New message from",
   "Jemand hat deinen Beitrag kommentiert.": "Someone commented on your post.",
+  "Noch keine Benachrichtigungen. Neue Nachrichten, Kommentare zu deinen Beiträgen und Geschenke findest du hier.": "No notifications yet. New messages, comments on your posts and gifts will show up here.",
   "Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.": "No notifications yet. New messages and comments on your posts will show up here.",
   "Benachrichtigungen konnten nicht geladen werden.": "Notifications couldn't be loaded.",
   "Das hat nicht geklappt. Versuch es erneut.": "That didn't work. Try again.",
@@ -4565,6 +4566,8 @@ window.XYNTAL_EN = {
     [/^(.+) – Profil öffnen$/, (_, a) => `${a} – Open profile`],
     // Glocke in der Kopfzeile (notifications.js)
     [/^Benachrichtigungen, (\d+) ungelesen$/, (_, n) => `Notifications, ${n} unread`],
+    // Geschenktes Abo; der Tarifname bleibt, das Datum kommt als TT.MM.JJJJ und wird TT/MM/JJJJ
+    [/^Xyntal hat dir (\d+) Tage? (.+?) geschenkt(?: – aktiv bis (\d{2})\.(\d{2})\.(\d{4}))?\.$/, (_, n, plan, d, m, y) => `Xyntal gave you ${plural(n, "day", "days")} of ${plan}${d ? ` – active until ${d}/${m}/${y}` : ""}.`],
     [/^(\d+) Stimmen$/, (_, a) => `${a} votes`],
     [/^(\d+) Anhänge in der App$/, (_, a) => `${a} attachments in the app`],
     [/^Zuletzt aktualisiert: (.+)$/, (_, a) => `Last updated: ${a}`],

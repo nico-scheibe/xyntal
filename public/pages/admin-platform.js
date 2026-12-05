@@ -456,7 +456,7 @@
     ["mute", "users.ban", "mute <Konto> [Dauer] [Grund]", "Konto stummschalten: lesen ja, Nachrichten, Reaktionen und Beiträge nein."],
     ["unmute", "users.ban", "unmute <Konto>", "Stummschaltung aufheben."],
     ["kick", "content.moderate", "kick <Konto> <Arbeitsbereich> [Grund]", "Konto aus einem seiner Arbeitsbereiche entfernen. Fragt vorher nach."],
-    ["plan", "billing.manage", "plan <Konto> <Tage> [Tarif] <Grund>", "Mitgliedschaftstage gutschreiben (30, 30d, 4w). Sie zählen ab dem Ende der laufenden Mitgliedschaft. Ein kostenloses Konto braucht den Tarif (Plus, Pro, Ultra oder Creator – Creator ist nicht käuflich, nur fürs Xchange-Creator-Team); ein bezahltes behält seinen, außer du nennst einen anderen. Die Tage laufen von selbst ab. Wer nur ein Website-Konto hat, wird über die E-Mail-Adresse gefunden und bekommt ein App-Konto, das er beim ersten Login in der App übernimmt."],
+    ["plan", "billing.manage", "plan <Konto> <Tage> [Tarif] <Grund>", "Mitgliedschaftstage gutschreiben (30, 30d, 4w). Sie zählen ab dem Ende der laufenden Mitgliedschaft. Ein kostenloses Konto braucht den Tarif (Plus, Pro, Ultra oder Creator – Creator ist nicht käuflich, nur fürs Xchange-Creator-Team); ein bezahltes behält seinen, außer du nennst einen anderen. Die Tage laufen von selbst ab. Wer nur ein Website-Konto hat, wird über die E-Mail-Adresse oder den @handle der Karte gefunden und bekommt ein App-Konto, das er beim ersten Login in der App übernimmt. Auf der Website erscheint das Geschenk sofort als Benachrichtigung."],
     ["unplan", "billing.manage", "unplan <Konto> <Grund>", "Einen von Hand vergebenen Tarif zurücknehmen: Das Konto ist sofort wieder im kostenlosen Tarif. Per Abo bezahlte Tarife werden nie entfernt. Fragt vorher nach."],
     ["credit", "billing.manage", "credit <Konto> <Euro> <Grund>", "KI-Guthaben gutschreiben (5, 2,50; negativ korrigiert). Das Konto bezahlt seine KI-Aufrufe daraus, sobald das Inklusivbudget des Tarifs aufgebraucht ist."],
     ["uncredit", "billing.manage", "uncredit <Konto> [Euro] <Grund>", "Von Hand gutgeschriebenes KI-Guthaben zurücknehmen: den Betrag, ohne Betrag alles, was davon übrig ist. Bezahltes Guthaben wird nie entfernt."],
@@ -609,28 +609,30 @@
     return Number(m[1]) * { m: 1, h: 60, d: 1440, w: 10080 }[m[2].toLowerCase()];
   }
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const HANDLE_RE = /^@[a-z0-9][a-z0-9._-]{0,39}$/i;
   function printCandidates(err) {
     if (!(err.status === 409 && err.details && Array.isArray(err.details.candidates))) return false;
     print("error", "Mehrere Konten passen – nutze @handle, E-Mail oder ID:");
     for (const c of err.details.candidates) print("info", `  ${c.displayName} · ${c.email}${c.handle ? ` · @${c.handle}` : ""} · ${c.id}`);
     return true;
   }
-  // website: { reason } – nur bei plan. Hat der App-Server zu einer E-Mail-Adresse kein Konto, sucht er sie unter
-  // den Website-Konten und legt das App-Konto an, das die Person beim ersten Login in der App übernimmt
-  // (POST /admin/users/website-account; der Grund landet im Audit-Log).
+  // website: { reason } – nur bei plan. Hat der App-Server zu einer E-Mail-Adresse oder einem @handle kein Konto,
+  // sucht er unter den Website-Konten (Adresse bzw. Wunsch-Link der Karte) und legt das App-Konto an, das die
+  // Person beim ersten Login in der App übernimmt (POST /admin/users/website-account; der Grund landet im Audit-Log).
   async function resolveUser(term, website) {
     try { return (await api("GET", `/admin/users/resolve${q({ q: term })}`)).user; }
     catch (err) {
       if (printCandidates(err)) return null;
-      if (err.status === 404 && website && EMAIL_RE.test(term)) return websiteAccount(term, website.reason);
+      if (err.status === 404 && website && EMAIL_RE.test(term)) return websiteAccount({ email: term }, website.reason);
+      if (err.status === 404 && website && HANDLE_RE.test(term)) return websiteAccount({ handle: term.slice(1).toLowerCase() }, website.reason);
       print("error", err.status === 404 ? "Kein Konto passt dazu." : reason(err));
       return null;
     }
   }
-  async function websiteAccount(email, why) {
-    print("info", "Kein App-Konto mit dieser Adresse – suche unter den Website-Konten …");
+  async function websiteAccount(who, why) {
+    print("info", `Kein App-Konto mit ${who.email ? "dieser Adresse" : "diesem Handle"} – suche unter den Website-Konten …`);
     try {
-      const r = await api("POST", "/admin/users/website-account", { email, reason: why });
+      const r = await api("POST", "/admin/users/website-account", { ...who, reason: why });
       if (r.source === "created") print("info", `Website-Konto gefunden: App-Konto für ${r.user.displayName} angelegt. Die Person übernimmt es beim ersten Login in der App mit ${r.user.email}.`);
       else if (r.source === "linked") print("info", `Website-Konto gefunden und mit dem App-Konto von ${r.user.displayName} verknüpft.`);
       return r.user;
@@ -759,6 +761,9 @@
           const u = await resolveUser(args[0], { reason: why }); if (!u) return;
           const r = await api("POST", `/admin/users/${encodeURIComponent(u.id)}/plan/extend`, { days, plan, reason: why });
           print("ok", `${u.displayName} ist bis ${fmt(r.renewsAt)} auf ${r.plan} (${r.days} Tage gutgeschrieben).`);
+          // notified schickt ein neuerer App-Server: Hinweis in der Glocke der Website (live), in der App sofort aktiv.
+          if (r.notified === true) print("info", "Die Person sieht das Geschenk sofort als Benachrichtigung auf der Website.");
+          else if (r.notified === false) print("info", "Kein Hinweis auf der Website: Das Konto ist mit keinem Website-Konto verknüpft oder die Website war nicht erreichbar.");
           return;
         }
         case "unplan": {

@@ -452,6 +452,8 @@
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   window.addEventListener("focus", refresh);
+  // Abo vom Team geschenkt bekommen: die Glocke (notifications.js) meldet es live.
+  document.addEventListener("xyntal:plan-changed", refresh);
   setInterval(refresh, 60_000);
 
   // Beschreibung und Feature-Zeilen kommen vom Server in der Seitensprache: neu holen.

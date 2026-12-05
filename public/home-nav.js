@@ -52,7 +52,7 @@
     }));
       await load("config.js?v=31");
       await load("app.js?v=46");
-      await load("notifications.js?v=39");
+      await load("notifications.js?v=46");
     } catch { /* ohne Netz bleibt die normale Startseite */ }
   })();
 })();
