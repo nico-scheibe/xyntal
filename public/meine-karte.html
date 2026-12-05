@@ -14,8 +14,9 @@
   <link rel="stylesheet" href="banners.css?v=3">
   <link rel="stylesheet" href="home-app.css?v=6">
   <link rel="stylesheet" href="card-fx.css?v=3">
+  <link rel="stylesheet" href="card-extras.css?v=1">
   <script src="/pages/meine-karte.js?v=7"></script>
-  <script src="i18n-en.js?v=184" defer></script>
+  <script src="i18n-en.js?v=185" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
   <link rel="stylesheet" href="/site-footer.css?v=6">
@@ -94,6 +95,10 @@
                 <label><input type="radio" name="role" value="Daten & KI"><span>Daten &amp; KI</span></label>
               </div>
             </fieldset>
+            <div class="bf-field">
+              <label for="bf-role-text">Eigene Bezeichnung <span class="bf-opt">optional · steht statt des Bereichs auf der Karte</span></label>
+              <input id="bf-role-text" name="role_text" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Indie Hacker oder iOS-Entwicklerin">
+            </div>
             <fieldset class="bf-field">
               <legend>Erfahrung</legend>
               <div class="bf-chips bf-seg" data-bf-level>
@@ -134,6 +139,11 @@
                 <label><input type="radio" name="looking" value="ein Projekt zum Mitbauen"><span>Projekt zum Mitbauen</span></label>
               </div>
             </fieldset>
+            <div class="bf-field">
+              <label for="bf-looking-text">In eigenen Worten <span class="bf-opt">optional · steht statt der Auswahl auf der Karte</span></label>
+              <input id="bf-looking-text" name="looking_text" type="text" maxlength="60" autocomplete="off" placeholder="z. B. eine:n iOS-Entwickler:in für meine Musik-App">
+              <p class="bf-hint">Die Auswahl oben bleibt fürs Matching, auf der Karte steht dein Text.</p>
+            </div>
           </div>
 
           <!-- Dein Auftritt -->
@@ -151,6 +161,24 @@
               <label for="bf-handle">Dein Wunsch-Link <span class="bf-opt">führt zu deinem öffentlichen Profil</span></label>
               <div class="bf-prefix"><span aria-hidden="true">xyntal.com/</span><input id="bf-handle" name="handle" type="text" maxlength="20" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="deinname" aria-describedby="bf-handle-hint"></div>
               <p class="bf-hint" id="bf-handle-hint" data-bf-handle-hint>3–20 Zeichen: Kleinbuchstaben, Zahlen, - und _</p>
+            </div>
+          </div>
+
+          <!-- Eigene Angaben (card-extras.js, card-builder.js; gespeichert über save_my_card_extras) -->
+          <div class="bf-group">
+            <p class="bf-step" id="bf-fields-head">Eigene Felder</p>
+            <div class="bf-field">
+              <p class="bf-hint">Was sonst nirgends hinpasst – Sprachen, Tools, Verfügbarkeit oder ein Satz über dich. Bis zu 6 Felder, Titel optional, zum Sortieren ziehen.</p>
+              <ol class="bf-xlist" data-bf-fields aria-labelledby="bf-fields-head"></ol>
+              <button type="button" class="bf-add" data-bf-field-add>+ Feld hinzufügen</button>
+            </div>
+          </div>
+          <div class="bf-group">
+            <p class="bf-step" id="bf-socials-head">Socials auf der Karte</p>
+            <div class="bf-field">
+              <p class="bf-hint">Links zu deinen Profilen erscheinen als Symbole auf der Karte. Bis zu 8, zum Sortieren ziehen – am Computer auch direkt auf der Karte.</p>
+              <ol class="bf-xlist" data-bf-socials aria-labelledby="bf-socials-head"></ol>
+              <button type="button" class="bf-add" data-bf-social-add>+ Social hinzufügen</button>
             </div>
           </div>
           </div>
@@ -284,6 +312,7 @@
               <div class="mc-foot"><a class="mc-link mc-link-button" data-mc-link data-no-i18n target="_blank" rel="noopener noreferrer" hidden></a><span class="mc-site" data-mc-site data-no-i18n>xyntal.com</span></div>
             </article>
           </div>
+          <p class="bp-drag-hint" data-bp-drag-hint>Tipp: Blöcke und Socials lassen sich direkt auf der Karte verschieben.</p>
           <div class="bp-actions">
             <button type="button" class="btn btn-glass" data-card-save><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-card-save-label>Als Bild speichern</span></button>
             <button type="button" class="btn btn-glass" data-story-share><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18h3"/></svg><span data-story-label>Für Instagram-Story</span></button>
@@ -361,10 +390,12 @@
 <script src="config.js?v=34"></script>
 <script src="app.js?v=48"></script>
 <script src="banners.js?v=8"></script>
-<script src="card-builder.js?v=19"></script>
+<script src="link-icons.js?v=1"></script>
+<script src="card-extras.js?v=1"></script>
+<script src="card-builder.js?v=20"></script>
 <script src="card-fx.js?v=2"></script>
-<script src="card-story.js?v=4"></script>
-<script src="meine-karte.js?v=17"></script>
+<script src="card-story.js?v=5"></script>
+<script src="meine-karte.js?v=18"></script>
 <script src="effects.js?v=40"></script>
 <script src="/account-menu.js?v=56" defer></script>
 <script src="/site-search.js?v=5" defer></script>

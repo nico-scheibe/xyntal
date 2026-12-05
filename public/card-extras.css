@@ -1,0 +1,48 @@
+/* Eigene Angaben auf der Xyntal-Karte (card-extras.js, xcard.js, card-builder.js):
+   freie Felder und Socials. Farben aus den Karten-Variablen (--mc-*, --tg) wie in xcard.css / home.css. */
+.mc-field { display: grid; gap: 3px; padding: 10px 12px 11px; border-radius: 16px; background: var(--mc-panel); min-width: 0; }
+.mc-field-label { font-size: 12px; color: var(--mc-text3); overflow-wrap: anywhere; }
+.mc-field-text { font: 500 14.5px/1.4 var(--f-text); color: var(--mc-text); overflow-wrap: anywhere; }
+.mc-field-solo { font-size: 15px; color: var(--mc-text2); }
+.mc-field-text.is-ghost, .mc-field .is-ghost { color: var(--mc-text3); }
+.mc-socials { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mc-socials li { list-style: none; }
+.mc-socials li::before, .mc-socials li::after { content: none !important; display: none !important; }
+.mc-social { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--mc-chip); color: var(--mc-text2); text-decoration: none; transition: color 160ms ease, background-color 160ms ease, transform 160ms ease; }
+.mc-social svg { width: 19px; height: 19px; }
+@media (hover: hover) { a.mc-social:hover { color: var(--mc-text); background: var(--mc-track); transform: translateY(-1px); } }
+.mc-social:focus-visible { outline: 2px solid var(--mc-text); outline-offset: 2px; }
+.my-card[data-layout="center"] .mc-socials { justify-content: center; }
+.my-card[data-layout="center"] .mc-field { justify-self: stretch; text-align: left; }
+/* Mitgliederliste: Links über der klickbaren Karte */
+.member-xcard-link .mc-social { position: relative; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .mc-social { transition: none; } }
+
+/* Editor (/meine-karte): Felder und Socials als sortierbare Listen, Ziehen direkt auf der Vorschau */
+.bf-xlist { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.bf-xlist:empty { display: none; }
+.bf-xrow { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 14px; background: rgba(237, 232, 221, 0.04); border: 1px solid var(--line); transition: border-color 260ms ease, background-color 260ms ease, box-shadow 260ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }
+.bf-xrow.is-dragging { position: relative; z-index: 1; transform: scale(1.015); border-color: rgba(140, 207, 198, .62); background: rgba(237, 232, 221, .07); box-shadow: 0 12px 30px rgba(0, 0, 0, .32); }
+.bf-xlist.is-dragging { user-select: none; }
+.bf-xinputs { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.bf-field .bf-xrow input[type="text"] { height: 42px; padding: 0 12px; border-radius: 11px; font-size: 15px; }
+.bf-field .bf-xrow input[data-x-label] { height: 36px; font-size: 13.5px; color: var(--text-2); }
+.bf-xicon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: rgba(237, 232, 221, 0.06); color: var(--text-2); }
+.bf-xicon svg { width: 18px; height: 18px; }
+.bf-xdel { display: grid; place-items: center; flex: none; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line-2); border-radius: 11px; background: transparent; color: var(--text-3); font: 400 20px/1 var(--f-text); cursor: pointer; transition: color 160ms ease, background-color 160ms ease; }
+@media (hover: hover) { .bf-xdel:hover { color: #FCA5A5; background: rgba(252, 165, 165, 0.08); } }
+.bf-xdel:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.bf-add { justify-self: start; height: 38px; padding: 0 14px; border-radius: 999px; border: 1px dashed rgba(237, 232, 221, 0.26); background: transparent; color: var(--text-2); font: 500 13.5px/1 var(--f-text); cursor: pointer; }
+@media (hover: hover) { .bf-add:hover:not(:disabled) { color: var(--text); border-style: solid; } }
+.bf-add:disabled { opacity: .45; cursor: default; }
+.bf-add:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.bf-order li .bf-order-empty { font-size: 12.5px; color: var(--text-3); }
+/* Vorschau: Blöcke und Socials mit der Maus verschieben */
+.bp-stage [data-mc-blocks].is-sortable > [data-block] { cursor: grab; border-radius: 12px; transition: box-shadow 200ms ease, transform 260ms cubic-bezier(.22, 1, .36, 1); }
+.bp-stage [data-mc-blocks].is-sortable > [data-block]:hover { box-shadow: 0 0 0 1.5px var(--mc-line), 0 0 0 5px rgba(128, 128, 128, .06); }
+.bp-stage [data-mc-blocks] > [data-block].is-dragging, .bp-stage .mc-social.is-dragging { cursor: grabbing; box-shadow: 0 0 0 1.5px var(--t1), 0 10px 24px rgba(0, 0, 0, .35); transform: scale(1.02); }
+.bp-stage [data-mc-blocks].is-dragging, .bp-stage .mc-socials.is-dragging { user-select: none; }
+.bp-stage .mc-socials.is-sortable .mc-social { cursor: grab; }
+.bp-drag-hint { margin: 0; text-align: center; font-size: 12.5px; color: var(--text-3); }
+@media (hover: none), (pointer: coarse) { .bp-drag-hint { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bf-xrow, .bp-stage [data-mc-blocks] > [data-block] { transition: none; } }

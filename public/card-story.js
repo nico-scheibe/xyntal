@@ -42,8 +42,11 @@
     const d = c.design && typeof c.design === "object" ? c.design : {};
     const theme = d.theme === "custom" && isHex(d.c1) && isHex(d.c2) ? "custom" : THEMES[d.theme] ? d.theme : "aurora";
     const B = window.XyntalBanners;
-    const order = (Array.isArray(d.order) ? d.order.filter((b) => BLOCKS.includes(b)) : []).concat(BLOCKS).filter((b, i, a) => a.indexOf(b) === i);
-    const off = Array.isArray(d.off) ? d.off.filter((b) => BLOCKS.includes(b)) : [];
+    // Eigene Angaben (card-extras.js): Felder, Socials, eigene Bezeichnung und „Sucht“-Text
+    const X = window.XyntalCardExtras, ex = X ? X.clean(c.extras) : { fields: [], socials: [], role_text: "", looking_text: "" };
+    const lay = X ? X.layout(d, ex) : null;
+    const order = lay ? lay.order : (Array.isArray(d.order) ? d.order.filter((b) => BLOCKS.includes(b)) : []).concat(BLOCKS).filter((b, i, a) => a.indexOf(b) === i);
+    const off = lay ? lay.off : Array.isArray(d.off) ? d.off.filter((b) => BLOCKS.includes(b)) : [];
     const firstUser = window.XyntalCardHtml?.isFirstUser ? window.XyntalCardHtml.isFirstUser(c) : false;
     const handle = String(c.handle || "").toLowerCase();
     // Gespeicherter Effekt wie xcard.js; Altdaten ohne effect: fx soft/strong ⇒ Neigung (zeichnet nichts)
@@ -63,6 +66,7 @@
       // banner_path (öffentliche Karte) oder hasBannerImage (Editor): „Eigenes Bild“ nur mit Datei
       banner: B ? B.effective(d.banner, c.is_premium === true, !!(c.banner_path || c.hasBannerImage)) : "theme",
       blocks: order.filter((b) => !off.includes(b)),
+      fields: ex.fields, socials: ex.socials, roleText: ex.role_text, lookingText: ex.looking_text,
       effect, fx: d.fx === "strong" ? "strong" : "soft",
       admin: c.is_admin === true, verified: c.is_verified === true, beta: c.is_beta_tester === true, creator: c.is_creator === true, firstUser,
     };
@@ -205,7 +209,7 @@
       y += 28.6;
     });
     y += 4;
-    const role = [t(m.role || ""), m.level ? t(m.level) : ""].filter(Boolean).join(" · ");
+    const role = [m.roleText || t(m.role || ""), m.level ? t(m.level) : ""].filter(Boolean).join(" · ");
     if (role) { g.font = font(400, 14.5); g.fillStyle = P.text2; g.fillText(fit(g, role, inner), tx, y + 11); y += 22; }
 
     // Bausteine in der gewählten Reihenfolge
@@ -230,8 +234,8 @@
         return true;
       },
       looking() {
-        if (!m.looking) return false;
-        const sl = t("Sucht"), val = t(m.looking);
+        if (!m.looking && !m.lookingText) return false;
+        const sl = t("Sucht"), val = m.lookingText || t(m.looking);
         g.font = font(400, 13); const slw = g.measureText(sl).width;
         g.font = font(700, 13); const lk = fit(g, val, inner - 26 - slw - 6), lkw = g.measureText(lk).width;
         const w = Math.min(inner, slw + 6 + lkw + 26), x0 = m.center ? (CARD_W - w) / 2 : PAD;
@@ -287,7 +291,45 @@
         g.textAlign = align; y += bh; return true;
       },
     };
-    for (const b of m.blocks) { const top = y; y += 14; if (!blocks[b]()) y = top; }
+    // Socials als Namen-Chips, eigene Felder als Kasten mit Titel (wie .mc-field) oder als Textzeile
+    blocks.socials = () => {
+      if (!m.socials.length) return false;
+      g.font = font(500, 12.5);
+      const rows = [[]];
+      let rw = 0;
+      for (const u of m.socials) {
+        const label = fit(g, window.XyntalCardExtras.label(u), inner - 26), sw = g.measureText(label).width + 26;
+        if (rw + sw > inner && rows[rows.length - 1].length) { rows.push([]); rw = 0; }
+        rows[rows.length - 1].push([label, sw]); rw += sw + 8;
+      }
+      g.textAlign = "left";
+      rows.forEach((row) => {
+        const total = row.reduce((a, [, sw]) => a + sw, 0) + 8 * (row.length - 1);
+        let x = m.center ? (CARD_W - total) / 2 : PAD;
+        for (const [label, sw] of row) {
+          roundRect(g, x, y, sw, 30, 15); g.fillStyle = P.chip; g.fill();
+          g.fillStyle = P.text2; g.fillText(label, x + 13, y + 15.5); x += sw + 8;
+        }
+        y += 30 + 8;
+      });
+      y -= 8; g.textAlign = align; return true;
+    };
+    for (const f of m.fields) blocks[f.id] = () => {
+      if (!f.label) {
+        g.font = font(400, 15); g.fillStyle = P.text2;
+        for (const line of wrap(g, f.text, inner, 4)) { g.fillText(line, tx, y + 10.5); y += 21; }
+        return true;
+      }
+      g.font = font(500, 14.5);
+      const lines = wrap(g, f.text, inner - 24, 4), h = 10 + 17 + 3 + lines.length * 20.3 + 11;
+      roundRect(g, PAD, y, inner, h, 16); g.fillStyle = P.panel; g.fill();
+      g.textAlign = "left";
+      g.font = font(400, 12); g.fillStyle = P.text3; g.fillText(fit(g, f.label, inner - 24), PAD + 12, y + 10 + 8.5);
+      g.font = font(500, 14.5); g.fillStyle = P.text;
+      lines.forEach((l, k) => g.fillText(l, PAD + 12, y + 10 + 17 + 3 + 10.15 + k * 20.3));
+      g.textAlign = align; y += h; return true;
+    };
+    for (const b of m.blocks) { const top = y; y += 14; if (!blocks[b] || !blocks[b]()) y = top; }
 
     // Fuß: Link als Knopf, rechts die Adresse
     y += 14;

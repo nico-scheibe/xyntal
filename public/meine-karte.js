@@ -26,8 +26,10 @@
   function markDirty() { dirty = true; saveBtn.textContent = t("Änderungen speichern"); updateLink(); }
 
   // Server-Karte → Builder
-  const fromServer = (c) => {
+  // extras: eigene Angaben (get_my_card_extras, card-extras.js) – Felder, Socials, eigene Texte
+  const fromServer = (c, extras) => {
     const d = c.design && typeof c.design === "object" ? c.design : {};
+    const x = window.XyntalCardExtras ? window.XyntalCardExtras.clean(extras) : null;
     // Effekt mit Altdaten-Regel (card-builder.js effectOf): ohne effect ⇒ fx soft/strong = Neigung, sonst keiner
     const fx = B.fx.effectOf(d);
     return {
@@ -35,8 +37,12 @@
       mode: c.mode || "Hybrid", city: c.city || "", looking: c.looking || "Mitgründer:in", pitch: c.pitch || "", link: c.link || "",
       handle: c.handle || "", theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: fx.effect, fx: fx.fx, still: d.still === true,
       banner: d.banner, order: d.order, off: d.off,
+      ...(x ? { fields: x.fields, socials: x.socials, roleText: x.role_text, lookingText: x.looking_text } : {}),
     };
   };
+  // Ohne Migration 20261214120000 (Funktion fehlt) lädt die Karte ohne eigene Angaben
+  const loadExtras = () => sb.rpc("get_my_card_extras").then(({ data, error }) => (error ? null : data)).catch(() => null);
+  const missingFn = (err) => !!err && (err.code === "PGRST202" || err.code === "42883" || /could not find the function|does not exist/i.test(err.message || ""));
 
   // Ein Video als Profilbild kommt über eine signierte URL (streamt), ein Bild als Blob.
   async function loadAvatar(path) {
@@ -176,9 +182,9 @@
     if (!session.user.email || !session.user.email_confirmed_at) {
       return showGate(`<h2>${t("Bitte bestätige zuerst deine E-Mail-Adresse.")}</h2><p>${t("Deine Karte ist mit deiner E-Mail-Adresse verknüpft. Schau in dein Postfach und klick auf den Bestätigungslink.")}</p>`);
     }
-    let card, me;
+    let card, me, extras;
     try {
-      [card, me] = await Promise.all([sb.rpc("get_my_card").then(unwrap), currentMember()]);
+      [card, me, extras] = await Promise.all([sb.rpc("get_my_card").then(unwrap), currentMember(), loadExtras()]);
     } catch (err) {
       return showGate(`<h2>${t("Deine Karte konnte nicht geladen werden.")}</h2><p>${esc(friendlyError(err))}</p><div class="mk-actions"><button class="btn btn-primary" type="button" data-reload>${t("Neu laden")}</button></div>`);
     }
@@ -191,7 +197,7 @@
     // Gespeicherter Effekt bleibt immer wählbar; Neues freischalten über my_card_effects
     B.fx.setSaved(card ? B.fx.effectOf(card.design).effect : "none");
     if (card) {
-      B.set(fromServer(card));
+      B.set(fromServer(card, extras));
       savedHandle = card.handle || "";
       try {
         const saved = JSON.parse(localStorage.getItem("xyntal-waitlist-card") || "null");
@@ -246,6 +252,7 @@
         skills: d.skills, hours: d.hours, link: B.linkUrl(d.link), handle: B.validHandle(d.handle) ? d.handle : "",
         // Effekt: nie die Vorschau (B.fx.kept)
         design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: B.fx.kept(), fx: d.fx, banner: d.banner, order: d.order, off: d.off },
+        extras: B.extras(),
         is_premium: d.premium, hasBannerImage: !!d.bannerUrl,
         is_admin: flag("is_admin"), is_verified: flag("is_verified"), is_beta_tester: flag("is_beta_tester"), is_creator: flag("is_creator"),
         user_id: member?.id || "",
@@ -280,6 +287,16 @@
         p_design: { theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: sentEffect, fx: d.fx,
           ...(d.still ? { still: true } : {}), banner: d.banner, order: d.order, off: d.off },
       }));
+      // Eigene Angaben getrennt speichern (save_my_card_extras); fehlt die Funktion noch, bleibt die Karte trotzdem gespeichert
+      let extrasNote = "";
+      if (window.XyntalCardExtras) {
+        const { data: kept, error } = await sb.rpc("save_my_card_extras", { p_extras: B.extras() });
+        if (error) extrasNote = missingFn(error) ? t("Eigene Felder und Socials kommen in Kürze – sie wurden noch nicht gespeichert.") : friendlyError(error);
+        else if (kept && typeof kept === "object") {
+          const x = window.XyntalCardExtras.clean(kept);
+          B.set({ fields: x.fields, socials: x.socials, roleText: x.role_text, lookingText: x.looking_text });
+        }
+      }
       const fresh = unwrap(await sb.rpc("get_my_card"));
       // Der Server setzt einen nicht freigeschalteten Effekt still zurück (ohne Meldung): gespeicherten Effekt vergleichen
       let fxNote = "";
@@ -299,7 +316,8 @@
       }
       if (importedWaitlistCard && !fresh) throw new Error(t("Die Übernahme konnte nicht bestätigt werden. Deine Karte bleibt auf diesem Gerät gespeichert."));
       dirty = false; saveBtn.textContent = t("Karte speichern"); updateLink();
-      if (res === "taken") say(t("Gespeichert – aber dieser Wunsch-Link ist schon vergeben. Dein bisheriger Link bleibt."), "error");
+      if (extrasNote) say(`${t("Karte gespeichert.")} ${extrasNote}`, "error");
+      else if (res === "taken") say(t("Gespeichert – aber dieser Wunsch-Link ist schon vergeben. Dein bisheriger Link bleibt."), "error");
       else if (res === "invalid") say(t("Gespeichert – dieser Wunsch-Link ist nicht verfügbar. Dein bisheriger Link bleibt."), "error");
       else if (fxNote) say(fxNote, "ok");
       else if (fresh && fresh.is_public) say(t(`Gespeichert. Dein Profil ist unter xyntal.com/${fresh.handle} zu sehen.`), "ok");
@@ -312,7 +330,7 @@
       if (window.parent !== window) window.parent.postMessage({ type: "xyntal-card-saved" }, location.origin);
       // Link gespeichert und Karte öffentlich: direkt zur eigenen Profilseite xyntal.com/name
       // (nicht, wenn der Hinweis zur Effekt-Vorschau gelesen werden soll)
-      if (fresh && fresh.is_public && fresh.handle && res !== "taken" && res !== "invalid" && !fxNote) {
+      if (fresh && fresh.is_public && fresh.handle && res !== "taken" && res !== "invalid" && !fxNote && !extrasNote) {
         const target = `/${encodeURIComponent(fresh.handle)}`;
         setTimeout(() => { try { window.top.location.href = target; } catch { location.href = target; } }, 900);
       }
