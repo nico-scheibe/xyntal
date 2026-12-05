@@ -23,6 +23,9 @@
     const known = new Set(members.map((m) => m.id));
     members = [...members.filter((m) => cards.has(m.id)), ...[...cards.values()].filter((c) => !known.has(c.user_id))
       .map((c) => ({ id: c.user_id, name: c.name, avatar_path: c.avatar_path }))];
+    // Admins und verifizierte Mitglieder stehen ganz oben; innerhalb der Gruppen bleibt die Reihenfolge (neueste zuerst).
+    const rank = (m) => { const c = cards.get(m.id); return c.is_admin === true ? 0 : c.is_verified === true ? 1 : 2; };
+    members.sort((a, b) => rank(a) - rank(b));
     // Badges (verifiziert, Admin, Paid) kommen aus der Karte von get_member_cards(), nicht aus der Profilzeile.
     // Der Name ist Nutzerinhalt und wird nie übersetzt: Mit Profil-Link übersetzt i18n nur den festen Teil
     // („… – Profil öffnen“, Muster in i18n-en.js). Ohne Link steht der Name in einem versteckten data-no-i18n-Element.
