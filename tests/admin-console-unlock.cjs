@@ -243,12 +243,35 @@ const last = () => rpcCalls[rpcCalls.length - 1];
     };
     await run('plan niemand@example.com 30 Plus Test');
     assert(logText().includes('Kein Konto passt dazu – weder in der App noch auf der Website.'), logText());
-    // Ein @handle sucht nicht auf der Website, andere Befehle auch nicht
+    // Andere Befehle suchen nicht auf der Website
     calls.length = 0;
-    await run('plan @niemand 30 Plus Test');
     await run('credit niemand@example.com 5 Test');
+    await run('credit @niemand 5 Test');
     X.api = old;
     assert(!calls.includes('/admin/users/website-account'), calls.join(', '));
+  });
+
+  // plan mit @handle: Kennt die App den Handle nicht, sucht der App-Server die Karte mit diesem Wunsch-Link.
+  // Danach meldet die Konsole, ob die Person den Hinweis auf der Website bekommen hat (notified).
+  await test('plan findet ein reines Website-Konto über den @handle und meldet den Hinweis', async () => {
+    const calls = [];
+    const old = X.api;
+    let notified = true;
+    X.api = async (m, p, b) => {
+      if (p.startsWith('/admin/users/resolve')) throw Object.assign(new Error('No account matches that.'), { status: 404 });
+      if (p === '/admin/users/website-account') { calls.push(['website', b]); return { user: { id: 'u7', displayName: 'Hörnef', email: 'h@example.com' }, source: 'created' }; }
+      if (p.endsWith('/plan/extend')) { calls.push(['plan', p, b]); return { plan: 'Pro', renewsAt: '2027-01-04T18:45:00.000Z', days: 30, notified }; }
+      return old(m, p, b);
+    };
+    await run('plan @Hoernef 30 Pro thx');
+    assert.deepEqual(calls[0], ['website', { handle: 'hoernef', reason: 'thx' }]);
+    assert.deepEqual(calls[1], ['plan', '/admin/users/u7/plan/extend', { days: 30, plan: 'Pro', reason: 'thx' }]);
+    assert(logText().includes('Kein App-Konto mit diesem Handle'), logText());
+    assert(logText().includes('sofort als Benachrichtigung auf der Website'), logText());
+    notified = false;
+    await run('plan @hoernef 30 Pro thx');
+    X.api = old;
+    assert(logText().includes('Kein Hinweis auf der Website'), logText());
   });
 
   console.log(`PASS: ${T.length} Fälle für unlock, lock, unlocks (${T.join(' · ')})`);

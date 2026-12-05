@@ -121,6 +121,8 @@
     b.textContent = t("Abo verwalten");
   });
   listBox.addEventListener("click", (e) => { if (e.target.closest("[data-pb-retry]")) load(); });
+  // Abo vom Team geschenkt bekommen: die Glocke (notifications.js) meldet es live.
+  document.addEventListener("xyntal:plan-changed", () => { if (loaded && !busy) load(); });
 
   // Geladen wird erst, wenn die Registerkarte aufgeht (profil.js ruft das auf).
   window.openBillingTab = () => { if (!loaded) load(); };

@@ -63,36 +63,56 @@
   const status = root.querySelector('[role="status"]');
   const all = root.querySelector('[data-read-all]');
   let busy = false;
+  let again = false;
+  let giftCols = true;
   let active = true;
   // aria-label der Glocke in der Seitensprache (Wörterbuch und Muster in i18n-en.js); die Zahl bleibt eine Zahl.
   // i18n.js setzt das Attribut bei einem Sprachwechsel auf den Text ohne Zahl zurück: danach neu setzen.
   let unread = 0;
+  let lastGift; // undefined bis zum ersten Laden: Hinweise von früher lösen kein Neuladen aus
   const t = de => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
   const label = () => root.querySelector('summary').setAttribute('aria-label', t(unread ? `Benachrichtigungen, ${unread} ungelesen` : 'Benachrichtigungen'));
   // Liste aus den zuletzt geladenen Zeilen. Die Texte stehen deutsch im Dokument, i18n.js übersetzt sie
   // (Wörterbuch und Muster in i18n-en.js). Namen sind Nutzerdaten: data-no-i18n, damit sie nie übersetzt werden.
   let shown = null;
+  // Geschenktes Abo (Admin-Konsole, Befehl plan): Tarif und Tage sind Daten, der Satz wird als Ganzes übersetzt
+  // (Muster in i18n-en.js), deshalb ohne Markup.
+  const giftText = n => {
+    const days = Number(n.days) || 0;
+    const until = n.ends_at ? new Date(n.ends_at).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+    return esc(`Xyntal hat dir ${days} ${days === 1 ? 'Tag' : 'Tage'} ${n.plan || 'Abo'} geschenkt${until ? ` – aktiv bis ${until}` : ''}.`);
+  };
   const paint = () => {
     const { rows, names } = shown;
     list.innerHTML = rows.length ? rows.map(n => {
-      const href = n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
+      const href = n.kind === 'plan_gift' ? '/tarif'
+        : n.kind === 'message' && n.sender_id ? `nachrichten?an=${encodeURIComponent(n.sender_id)}`
         : n.kind === 'comment' ? `community?beitrag=${encodeURIComponent(n.post_id)}` : 'nachrichten';
-      const text = n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b data-no-i18n>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
+      const text = n.kind === 'plan_gift' ? giftText(n)
+        : n.kind === 'message' ? (names[n.sender_id] ? `Neue Nachricht von <b data-no-i18n>${esc(names[n.sender_id])}</b>.` : 'Du hast eine neue Nachricht.')
         : 'Jemand hat deinen Beitrag kommentiert.';
       return `<a class="notification-item${n.read_at ? '' : ' unread'}" href="${esc(href)}" data-notification="${esc(n.id)}"><span>${text}</span><small>${esc(timeAgo(n.created_at))}${n.read_at ? '' : ' · ungelesen'}</small></a>`;
-    }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten und Kommentare zu deinen Beiträgen findest du hier.</p>';
+    }).join('') : '<p class="empty-small">Noch keine Benachrichtigungen. Neue Nachrichten, Kommentare zu deinen Beiträgen und Geschenke findest du hier.</p>';
   };
   // Sprachwechsel: Die Texte stellt i18n.js selbst um. Neu aufbauen, weil das Datum älterer Hinweise
   // (timeAgo) in der Sprache des Aufbaus formatiert wird.
   document.addEventListener('xyntal:lang', () => { label(); if (shown) paint(); });
   async function refresh() {
-    if (busy || !active) return;
+    if (!active) return;
+    // Kommt ein Hinweis, während gerade geladen wird, danach noch einmal laden
+    if (busy) { again = true; return; }
     busy = true;
     try {
       // Ältere Hinweise der Art 'approved' („freigeschaltet“) gibt es noch in der Tabelle; seit
       // 20261208120000_ohne_freischaltung.sql entstehen keine mehr, angezeigt und gezählt werden sie nicht.
-      const result = await db.from('notifications').select('id, kind, sender_id, post_id, created_at, read_at')
+      // plan, days, ends_at kommen mit 20261212120000_abo_geschenk_hinweis.sql; ohne die Migration (42703) ohne sie.
+      const query = cols => db.from('notifications').select(cols)
         .neq('kind', 'approved').order('created_at', { ascending: false }).limit(30);
+      let result = giftCols ? await query('id, kind, sender_id, post_id, created_at, read_at, plan, days, ends_at') : null;
+      if (!result || (result.error && ['42703', 'PGRST204'].includes(result.error.code))) {
+        giftCols = false;
+        result = await query('id, kind, sender_id, post_id, created_at, read_at');
+      }
       // Sicheres Vorab-Deployment: ohne Migration bleibt die Glocke unsichtbar.
       if (result.error && ['PGRST205', '42P01'].includes(result.error.code)) { root.hidden = true; return; }
       const rows = unwrap(result);
@@ -116,13 +136,20 @@
       all.disabled = !count;
       shown = { rows, names };
       paint();
+      // Neues Abo-Geschenk: Seiten, die den Tarif zeigen (/tarif, Profil > Rechnungen), laden ihn neu
+      const gift = rows.find(n => n.kind === 'plan_gift');
+      if (gift && lastGift !== undefined && gift.id !== lastGift) document.dispatchEvent(new CustomEvent('xyntal:plan-changed'));
+      lastGift = gift ? gift.id : null;
       setStatus(status, '');
     } catch {
       root.hidden = false;
       shown = null;
       list.innerHTML = '<p class="empty-small">Benachrichtigungen konnten nicht geladen werden.</p>';
       all.disabled = true;
-    } finally { busy = false; }
+    } finally {
+      busy = false;
+      if (again) { again = false; refresh(); }
+    }
   }
   all.addEventListener('click', async () => {
     all.disabled = true;
@@ -146,8 +173,16 @@
   const onVisible = () => { if (!document.hidden) refresh(); };
   document.addEventListener('visibilitychange', onVisible);
   const timer = setInterval(onVisible, 30000);
+  // Live: neue eigene Hinweise kommen über Supabase Realtime (RLS lässt nur die eigenen durch). Fällt die
+  // Verbindung aus oder fehlt die Veröffentlichung, bleibt der Abruf alle 30 Sekunden.
+  let live = null;
+  try {
+    live = db.channel(`notifications-${me.id}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `recipient_id=eq.${me.id}` }, () => refresh())
+      .subscribe();
+  } catch { /* ohne Realtime: Abruf per Timer */ }
   db.auth.onAuthStateChange(event => {
-    if (event === 'SIGNED_OUT') { active = false; root.remove(); clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); }
+    if (event === 'SIGNED_OUT') { active = false; root.remove(); clearInterval(timer); if (live) { try { db.removeChannel(live); } catch { /* schon weg */ } } document.removeEventListener('visibilitychange', onVisible); }
   });
   await refresh();
 })();
