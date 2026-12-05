@@ -50,11 +50,10 @@ function showMfa() {
   // Fehlertext aus der URL wird bewusst nicht angezeigt (manipulierbar); fester Text genügt
   if (back.has("error_description")) setStatus(status, "Die Anmeldung hat nicht geklappt. Bitte versuche es noch einmal.", "error");
   // Schon angemeldet (auch nach der Rückkehr vom Anbieter): gleich weiter, statt das Formular zu zeigen
-  if (session && await mfaPending()) showMfa();
-  else if (session) {
-    const target = await landingPage({ needProfile: true });
-    if (target) location.replace(target);
-  }
+  if (!session) return;
+  const [pending, target] = await Promise.all([mfaPending(), landingPage({ needProfile: true })]);
+  if (pending) showMfa();
+  else if (target) location.replace(target);
 })();
 mfaForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -139,8 +138,10 @@ form.addEventListener("submit", (e) => {
       form.elements.email.focus();
       throw err;
     }
-    if (await mfaPending()) { setStatus(status, ""); showMfa(); return; }
-    location.href = await landingPage();
+    // 2FA-Prüfung und Ziel (Profilzeile für Admins) gleichzeitig statt nacheinander: spart eine Runde zum Server
+    const [pending, target] = await Promise.all([mfaPending(), landingPage()]);
+    if (pending) { setStatus(status, ""); showMfa(); return; }
+    location.href = target;
   });
 });
 
