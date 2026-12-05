@@ -93,7 +93,7 @@
     if (editing) return;
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/page-canvas.css?v=23"), css2 = loadAsset("link", "href", "/page-editor.css?v=18");
+      const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
       await loadAsset("script", "src", "/page-editor.js?v=26");
