@@ -422,3 +422,15 @@ body.xp-locked { overflow:hidden; }
 .xv-table td:nth-child(2) { white-space:nowrap; }
 .xv-table .row-actions { flex-wrap:nowrap; }
 @media(max-width:900px) { .xv-table .row-actions { flex-wrap:wrap; } }
+/* Rechnungen (admin-invoices.js) */
+.xi-filter .xa-row label { min-width:0; }
+.xi-limits { display:grid; gap:12px; margin:0 0 22px; }
+.xi-limits .xa-h3 { margin:0; }
+.xi-limit { display:grid; gap:6px; }
+.xi-limit-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; font-size:13px; color:#ECEAE4; }
+.xi-limit-head small { color:#ABAAA0; font-variant-numeric:tabular-nums; }
+.xi-bar { height:6px; border-radius:2px; background:rgba(237,232,221,.08); overflow:hidden; }
+.xi-bar i { display:block; height:100%; }
+.xi-bar-ok { background:#7DE6BF; } .xi-bar-warn { background:#D9B25F; } .xi-bar-danger { background:#E0705F; }
+.xi-amount { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.xi-table .xv-link { text-align:left; }
