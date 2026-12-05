@@ -32,6 +32,7 @@ a.pc-l:focus-visible, button.pc-l:focus-visible { outline: 2px solid currentColo
 .profile:has(> .pf--custom) { min-height: 0; align-content: start; padding-top: 16px; padding-bottom: 16px; }
 body:has(.pf--custom) .site-footer { margin-top: 0; }
 .pf.pf--custom .pf-actions .btn { --h: 34px; width: auto; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 600; gap: 6px; }
+.pf.pf--custom .pf-actions .pf-views { height: 34px; padding: 0 12px; }
 .pf.pf--custom .pf-actions .btn svg { width: 14px; height: 14px; }
 .pf.pf--custom .pf-actions .btn-glass { background: rgba(255, 255, 255, .05); border-color: var(--line, #333); }
 .pf.pf--custom .pf-actions .btn-glass:hover { background: rgba(255, 255, 255, .1); }
