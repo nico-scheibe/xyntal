@@ -329,15 +329,20 @@ birthdateForm.addEventListener("submit", (e) => {
     const problem = birthdateProblem(data.birthdate);
     if (problem) { birthdateForm.elements.birthdate.focus(); throw new Error(problem); }
     unwrap(await sb.rpc("set_my_birthdate", { p_birthdate: data.birthdate }));
-    // Dasselbe Datum gilt fürs App-Konto (Matching) – sonst fragt der Matching-Reiter noch einmal
-    if (window.XyntalApp) window.XyntalApp.session({ birthdate: data.birthdate }).then(() => {}, () => {});
-    const fresh = unwrap(await myProfile(me.id));
-    if (!fresh) throw new Error("Dein Profil ließ sich nicht neu laden. Bitte lade die Seite neu.");
-    me = { ...me, ...fresh };
-    render(me);
+    await birthdateSaved(data.birthdate);
     setStatus(status, "Geburtsdatum gespeichert.", "ok");
   });
 });
+// Nach set_my_birthdate (hier oder im Reiter „Persönliche Angaben“): App-Konto, Anzeige und Zugang nachziehen
+async function birthdateSaved(day) {
+  // Dasselbe Datum gilt fürs App-Konto (Matching) – sonst fragt der Matching-Reiter noch einmal
+  if (window.XyntalApp) window.XyntalApp.session({ birthdate: day }).then(() => {}, () => {});
+  if (typeof window.showPersonalBirth === "function") window.showPersonalBirth(day);
+  const fresh = unwrap(await myProfile(me.id));
+  if (!fresh) throw new Error("Dein Profil ließ sich nicht neu laden. Bitte lade die Seite neu.");
+  me = { ...me, ...fresh };
+  render(me);
+}
 
 document.getElementById("logout").addEventListener("click", async () => {
   await sb.auth.signOut();

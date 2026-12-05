@@ -18,14 +18,14 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=52">
   <link rel="stylesheet" href="cosmos.css?v=52">
-  <script src="i18n-en.js?v=187" defer></script>
+  <script src="i18n-en.js?v=188" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
   <link rel="stylesheet" href="/site-footer.css?v=6">
   <link rel="stylesheet" href="/site-header.css?v=21">
   <link rel="stylesheet" href="/site-search.css?v=4">
-<link rel="stylesheet" href="/profile-layout.css?v=109">
+<link rel="stylesheet" href="/profile-layout.css?v=110">
 <link rel="stylesheet" href="/matching.css?v=109">
 <link rel="stylesheet" href="/invite.css?v=3">
 <link rel="stylesheet" href="/tarife.css?v=12">
@@ -158,7 +158,12 @@
 <form id="avatar-form" class="profile-avatar-controls" novalidate>
 <input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" hidden aria-label="Profilbild oder -Video auswählen">
 <div data-avatar-preview hidden></div>
-<p class="hint" id="avatar-hint">Profilbild ändern: Bild auf den Avatar ziehen oder doppelklicken. JPG, PNG oder WebP · bis 8 MB. Ab Plus auch animiert als GIF oder WebP oder als MP4-/WebM-Video, stumm in Schleife · Größe je Tarif, für Admins ohne Grenze.</p>
+<div class="avatar-dropzone" data-avatar-drop>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+<b>Profilbild hierher ziehen</b>
+<button class="btn btn-small" type="button" data-avatar-pick aria-describedby="avatar-hint">Datei auswählen</button>
+<p class="hint" id="avatar-hint">JPG, PNG oder WebP · bis 8 MB. Ab Plus auch animiert als GIF oder WebP oder als MP4-/WebM-Video, stumm in Schleife · Größe je Tarif, für Admins ohne Grenze.</p>
+</div>
 <button type="submit" data-avatar-save hidden disabled>Bild speichern</button>
 <button type="button" data-avatar-cancel hidden>Auswahl verwerfen</button>
 <button class="btn btn-small btn-ghost" type="button" data-avatar-remove disabled>Bild entfernen</button>
@@ -371,10 +376,13 @@
                   <label>Nachname <input type="text" name="last_name" autocomplete="family-name" maxlength="80"></label>
                 </div>
                 <div class="pp-row">
-                  <div class="pp-birth">
+                  <div class="pp-birth" data-pp-birth-show>
                     <span class="pp-label">Geburtsdatum</span>
                     <p class="pp-birth-value" data-pp-birth>Wird geladen …</p>
                   </div>
+                  <label data-pp-birth-edit hidden>Geburtsdatum <span class="hint">lässt sich danach nicht mehr ändern</span>
+                    <input type="date" name="birthdate" autocomplete="bday" min="1900-01-01">
+                  </label>
                   <label>Telefon <span class="hint">optional</span>
                     <input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="+49 …">
                   </label>
@@ -647,7 +655,7 @@
 <script src="config.js?v=34"></script>
 <script src="avatar-items.js?v=2"></script>
 <script src="app.js?v=48"></script>
-<script src="avatars.js?v=43"></script>
+<script src="avatars.js?v=44"></script>
 <script src="notifications.js?v=46"></script>
 <script src="effects.js?v=40"></script>
 <script src="/app-api.js?v=10"></script>
@@ -656,12 +664,12 @@
 <script src="/pages/tarif.js?v=17"></script>
 <script src="/pages/profil-billing.js?v=9"></script>
 <script src="/invite.js?v=5" defer></script>
-<script src="/pages/profil.js?v=26"></script>
+<script src="/pages/profil.js?v=27"></script>
 <script src="/link-icons.js?v=1"></script>
 <script src="/link-editor.js?v=9"></script>
 <script src="/pages/profil-matching.js?v=7"></script>
 <script src="/pages/profil-blocks.js?v=1"></script>
-<script src="/pages/profil-personal.js?v=2"></script>
+<script src="/pages/profil-personal.js?v=3"></script>
 <script src="/account-menu.js?v=56" defer></script>
 <script src="/site-search.js?v=5" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
