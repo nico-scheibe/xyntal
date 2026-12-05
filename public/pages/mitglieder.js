@@ -16,8 +16,12 @@
     // Nur Mitglieder mit eingerichteter, öffentlich freigegebener Xyntal-Karte erscheinen hier.
     let cards = new Map();
     try {
-      const { data } = await sb.rpc("get_member_cards");
-      if (Array.isArray(data)) cards = new Map(data.map((c) => [c.user_id, c]));
+      // Eigene Angaben (card-extras.js) je Konto; ohne die Funktion zeigen die Karten nur die festen Bausteine
+      const [{ data }, extras] = await Promise.all([
+        sb.rpc("get_member_cards"),
+        sb.rpc("get_member_cards_extras").then(({ data: x }) => (x && typeof x === "object" ? x : {})).catch(() => ({})),
+      ]);
+      if (Array.isArray(data)) cards = new Map(data.map((c) => [c.user_id, { ...c, extras: extras[c.user_id] || null }]));
     } catch { /* ohne Funktion: keine Karten */ }
     // Jede öffentliche Karte erscheint – auch wenn die Profilzeile für diesen Besucher nicht lesbar ist.
     const known = new Set(members.map((m) => m.id));
@@ -46,7 +50,8 @@
     const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     const haystack = new Map(members.map((m) => {
       const c = cards.get(m.id) || {};
-      return [m.id, norm([c.name, m.name, c.handle, c.role, c.city, ...(c.skills || [])].join(" "))];
+      const x = window.XyntalCardExtras ? window.XyntalCardExtras.clean(c.extras) : { fields: [], role_text: "", looking_text: "" };
+      return [m.id, norm([c.name, m.name, c.handle, c.role, c.city, ...(c.skills || []), x.role_text, x.looking_text, ...x.fields.map((f) => `${f.label} ${f.text}`)].join(" "))];
     }));
     const searchBox = document.getElementById("members-search");
     const q = document.getElementById("members-q");

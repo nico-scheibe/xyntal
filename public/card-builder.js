@@ -34,6 +34,9 @@
     };
     const BLOCKS = { place: "Ort & Arbeitsweise", pitch: "Dein Satz", looking: "Was du suchst", skills: "Skills", stats: "Zeit & Erfahrung" };
     const DEFAULT_ORDER = ["place", "pitch", "skills", "stats", "looking"];
+    // Eigene Angaben (card-extras.js): Felder (f_…) und „socials“ sind zusätzliche Bausteine der Anordnung
+    const XE = window.XyntalCardExtras;
+    const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg>';
     const LEVELS = ["Einsteiger", "Fortgeschritten", "Profi"];
     const DEFAULT_PITCH = "Ich baue eine KI-App für Musiker:innen.";
     const isHex = (s) => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
@@ -65,12 +68,16 @@
       banners: $("[data-bf-banner]"), bannerUpload: $("[data-bf-banner-upload]"), bannerRemove: $("[data-bf-banner-remove]"),
       effects: $("[data-bf-effect]"), fxLevel: $("[data-bf-fx-level]"), fxHolo: $("[data-bf-fx-holo]"), unlock: $("[data-bf-unlock]"),
       fxPlus: $("[data-bf-fx-plus]"), fxPill: $("[data-bf-fx-pill]"), fxNote: $("[data-mk-fx-note]"), fxMoment: $("[data-bf-fx-moment]"),
+      roleText: $("#bf-role-text"), lookingText: $("#bf-looking-text"), fieldsList: $("[data-bf-fields]"), fieldAdd: $("[data-bf-field-add]"),
+      socialsList: $("[data-bf-socials]"), socialAdd: $("[data-bf-social-add]"), dragHint: $("[data-bp-drag-hint]"),
     };
     // Banner-Vorlagen (banners.js); animierte und das eigene Bild nur mit Paid-Tarif
     const BANNERS = window.XyntalBanners;
     let data = { name: "", city: "", role: "Entwicklung", level: "Fortgeschritten", skills: [], hours: 8, mode: "Hybrid",
       looking: "Mitgründer:in", pitch: "", link: "", handle: "", photo: "", touched: false,
       theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", effect: "none", fx: "soft", still: false, banner: "theme", order: DEFAULT_ORDER.slice(), off: [],
+      // Eigene Angaben: Rohwerte des Editors (geprüft wird beim Zeigen und Speichern über card-extras.js)
+      fields: [], socials: [], roleText: "", lookingText: "",
       // Nur mit Konto (/meine-karte): Paid-Tarif und Vorschau des eigenen Banner-Bilds, nie gespeichert
       premium: false, bannerUrl: "", bannerIsVideo: false };
     if (!ACCOUNT) try {
@@ -80,6 +87,7 @@
     // Wunsch-Link: nur a–z, 0–9, - und _, 3–20 Zeichen, beginnt mit Buchstabe oder Zahl
     const cleanHandle = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").replace(/^[-_]+/, "").slice(0, 20);
     const validHandle = (s) => /^[a-z0-9][a-z0-9_-]{2,19}$/.test(s);
+    const extraBlocks = () => (XE ? ["socials", ...(Array.isArray(data.fields) ? data.fields : []).map((f) => f.id)] : []);
     // Werte absichern (aus dem Browser-Speicher oder vom Server)
     function normalize() {
       if (!THEMES[data.theme] && data.theme !== "custom") data.theme = "aurora";
@@ -97,9 +105,16 @@
       data.premium = data.premium === true;
       if (typeof data.bannerUrl !== "string" || !/^(blob:|https:\/\/)/.test(data.bannerUrl)) data.bannerUrl = "";
       data.bannerIsVideo = data.bannerIsVideo === true && data.bannerUrl !== "";
+      const ids = new Set();
+      data.fields = XE && Array.isArray(data.fields) ? data.fields.filter((f) => f && XE.FIELD_ID.test(f.id) && !ids.has(f.id) && ids.add(f.id)).slice(0, XE.MAX.fields)
+        .map((f) => ({ id: f.id, label: String(f.label ?? "").slice(0, XE.MAX.label), text: String(f.text ?? "").slice(0, XE.MAX.text) })) : [];
+      data.socials = XE && Array.isArray(data.socials) ? data.socials.filter((s) => typeof s === "string").slice(0, XE.MAX.socials).map((s) => s.slice(0, XE.MAX.url)) : [];
+      data.roleText = XE && typeof data.roleText === "string" ? data.roleText.slice(0, XE.MAX.role) : "";
+      data.lookingText = XE && typeof data.lookingText === "string" ? data.lookingText.slice(0, XE.MAX.looking) : "";
+      const extra = extraBlocks(), valid = (b) => !!BLOCKS[b] || extra.includes(b);
       if (!Array.isArray(data.order)) data.order = [];
-      data.order = data.order.filter((b) => BLOCKS[b]).concat(DEFAULT_ORDER).filter((b, i, a) => a.indexOf(b) === i);
-      data.off = Array.isArray(data.off) ? data.off.filter((b) => BLOCKS[b]) : [];
+      data.order = data.order.filter(valid).concat(DEFAULT_ORDER, extra).filter((b, i, a) => a.indexOf(b) === i);
+      data.off = Array.isArray(data.off) ? data.off.filter(valid) : [];
       if (typeof data.photo !== "string" || !/^(data:image\/|blob:|https:\/\/)/.test(data.photo)) data.photo = "";
       data.photoIsVideo = data.photoIsVideo === true && data.photo !== "";
       for (const k of ["name", "city", "pitch", "link", "handle"]) if (typeof data[k] !== "string") data[k] = "";
@@ -139,6 +154,22 @@
     const linkLabel = (href) => href.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "").slice(0, 40);
     const placeText = () => [data.city.trim(), t(data.mode)].filter(Boolean).join(" · ");
     const shown = (b) => !data.off.includes(b);
+    const oneLine = (s) => String(s || "").replace(/\s+/g, " ").trim();
+    // Gültige Socials in Editor-Reihenfolge; k = Position in data.socials
+    const validSocials = () => {
+      if (!XE) return [];
+      const seen = new Set();
+      return data.socials.map((s, k) => ({ url: XE.url(s), k })).filter((v) => v.url && !seen.has(v.url) && seen.add(v.url)).slice(0, XE.MAX.socials);
+    };
+    const extrasNow = () => (XE ? XE.clean({ fields: data.fields, socials: data.socials, role_text: data.roleText, looking_text: data.lookingText })
+      : { fields: [], socials: [], role_text: "", looking_text: "" });
+    // Name eines Bausteins in der Anordnung (eigene Felder: Titel oder Textanfang)
+    const blockLabel = (b) => {
+      if (BLOCKS[b]) return t(BLOCKS[b]);
+      if (b === "socials") return validSocials().length ? t("Socials") : `${t("Socials")} (${t("noch leer")})`;
+      const f = data.fields.find((x) => x.id === b);
+      return (f && (oneLine(f.label) || oneLine(f.text).slice(0, 28))) || t("Eigenes Feld");
+    };
 
     const radio = (name) => $(`input[name="${name}"]:checked`, form)?.value;
     const persist = () => {
@@ -217,10 +248,74 @@
       );
     }
 
+    // Ziehen zum Sortieren: Listen im Editor (Griff, auch Touch) und die Vorschau (mouseOnly: nur Maus/Stift,
+    // damit Wischen auf dem Handy die Seite scrollt). axis "y" für Listen, "xy" für umbrechende Reihen.
+    // onEnd(items, moved) bekommt die neue Reihenfolge und darf einen Selektor zum Fokussieren zurückgeben.
+    function sortable(root, { item, handle, onEnd, axis = "y", mouseOnly = false, keys = false, start, stop }) {
+      if (!root) return;
+      if (getComputedStyle(root).position === "static") root.style.position = "relative";
+      const items = () => [...root.children].filter((n) => n.matches(item));
+      let drag = null;
+      const focusAfter = (sel) => { if (sel) $(sel, root)?.focus(); };
+      function move(e) {
+        const d = drag;
+        if (!d || d.id !== e.pointerId) return;
+        if (!d.moved) {
+          if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+          d.moved = true; root.classList.add("is-dragging"); d.it.classList.add("is-dragging"); start?.();
+        }
+        e.preventDefault();
+        const r = root.getBoundingClientRect(), x = e.clientX - r.left - root.clientLeft, y = e.clientY - r.top - root.clientTop;
+        const list = items(), others = list.filter((n) => n !== d.it && !n.hidden);
+        const target = others.find((o) => (axis === "y" ? y < o.offsetTop + o.offsetHeight / 2
+          : y < o.offsetTop || (y < o.offsetTop + o.offsetHeight && x < o.offsetLeft + o.offsetWidth / 2))) || null;
+        const i = list.indexOf(d.it);
+        if (target ? list.slice(i + 1).find((n) => !n.hidden) === target : !list.slice(i + 1).some((n) => !n.hidden)) return;
+        const previous = captureLayout(root, item);
+        if (target) root.insertBefore(d.it, target); else list[list.length - 1].after(d.it);
+        animateLayout(root, previous, { skip: d.it, duration: 320 });
+      }
+      function end(e, cancelled) {
+        const d = drag;
+        if (!d || d.id !== e.pointerId) return;
+        drag = null;
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel);
+        root.classList.remove("is-dragging"); d.it.classList.remove("is-dragging");
+        if (d.moved && cancelled) d.before.forEach((n) => root.append(n));
+        else if (d.moved) { focusAfter(onEnd(items(), d.it)); settleDraggedItem(d.it); }
+        stop?.();
+      }
+      const up = (e) => end(e, false), cancel = (e) => end(e, true);
+      root.addEventListener("pointerdown", (e) => {
+        if (e.xySorted || drag || (mouseOnly && e.pointerType === "touch") || (e.pointerType === "mouse" && e.button !== 0)) return;
+        if (e.target.closest("input, textarea, [data-x-del]")) return;
+        const h = e.target.closest(handle), it = h && h.closest(item);
+        if (!it || it.parentNode !== root) return;
+        e.xySorted = true;
+        if (mouseOnly) e.preventDefault();
+        drag = { id: e.pointerId, it, x: e.clientX, y: e.clientY, moved: false, before: items() };
+        addEventListener("pointermove", move, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", cancel);
+      });
+      if (keys) root.addEventListener("keydown", (e) => {
+        const h = e.target.closest(handle), it = h && h.closest(item);
+        const dir = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : 0;
+        if (!it || !dir || it.parentNode !== root) return;
+        e.preventDefault();
+        const list = items(), j = list.indexOf(it) + dir;
+        if (j < 0 || j >= list.length) return;
+        const previous = captureLayout(root, item);
+        if (dir < 0) list[j].before(it); else list[j].after(it);
+        animateLayout(root, previous, { duration: 280 });
+        h.focus();
+        focusAfter(onEnd(items(), it));
+      });
+    }
+
     function renderOrder(focusSel) {
+      el.order.setAttribute("data-no-i18n", "");
       el.order.innerHTML = data.order.map((b) => `<li data-order-item="${b}" class="${shown(b) ? "" : "is-off"}${keyboardGrabbed === b ? " is-grabbed" : ""}">
-          <label><input type="checkbox" data-show="${b}"${shown(b) ? " checked" : ""}><span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>${esc(t(BLOCKS[b]))}</span></label>
-          <button type="button" class="bf-drag-handle" data-drag-handle="${b}" aria-pressed="${keyboardGrabbed === b}" aria-keyshortcuts="Space ArrowUp ArrowDown Escape" aria-label="${esc(t(BLOCKS[b]))}: ${esc(t("Mit Leertaste greifen und mit den Pfeiltasten verschieben"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></button>
+          <label><input type="checkbox" data-show="${b}"${shown(b) ? " checked" : ""}><span class="check-box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>${esc(blockLabel(b))}</span></label>
+          <button type="button" class="bf-drag-handle" data-drag-handle="${b}" aria-pressed="${keyboardGrabbed === b}" aria-keyshortcuts="Space ArrowUp ArrowDown Escape" aria-label="${esc(blockLabel(b))}: ${esc(t("Mit Leertaste greifen und mit den Pfeiltasten verschieben"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/></svg></button>
         </li>`).join("");
       if (focusSel) {
         $(focusSel, el.order)?.focus();
@@ -584,6 +679,74 @@
       refreshEffects();
     }
 
+    // Eigene Bausteine in der Vorschau: Socials-Reihe und ein Block je Feld (leerer Text als Platzhalter)
+    function renderExtraBlocks() {
+      if (!XE || !el.blocks) return;
+      let soc = $(':scope > [data-block="socials"]', el.blocks);
+      if (!soc) {
+        soc = document.createElement("ul");
+        soc.className = "mc-socials is-sortable"; soc.dataset.block = "socials"; soc.setAttribute("data-no-i18n", "");
+        el.blocks.append(soc);
+        sortable(soc, { item: "li", handle: "li", axis: "xy", mouseOnly: true, start: holdStill, stop: releaseStill,
+          onEnd(items) {
+            const ks = items.map((n) => Number(n.dataset.socialK)), rest = data.socials.map((_, k) => k).filter((k) => !ks.includes(k));
+            data.socials = ks.concat(rest).map((k) => data.socials[k]);
+            soc.dataset.key = "";
+            data.touched = true; persist(); renderSocialsEditor(); render(false);
+            el.status.textContent = t("Reihenfolge aktualisiert.");
+          } });
+      }
+      const list = validSocials(), key = list.map((v) => `${v.k}:${v.url}`).join("|");
+      if (soc.dataset.key !== key) {
+        soc.dataset.key = key;
+        soc.innerHTML = list.map((v) => `<li data-social-k="${v.k}"><span class="mc-social" role="img" aria-label="${esc(XE.label(v.url))}" title="${esc(XE.label(v.url))}">${XE.icon(v.url)}</span></li>`).join("");
+      }
+      const ids = new Set(data.fields.map((f) => f.id));
+      for (const n of $$(':scope > [data-block^="f_"]', el.blocks)) if (!ids.has(n.dataset.block)) el.blocks.removeChild(n);
+      for (const f of data.fields) {
+        let n = $(`:scope > [data-block="${f.id}"]`, el.blocks);
+        if (!n) { n = document.createElement("div"); n.dataset.block = f.id; n.setAttribute("data-no-i18n", ""); el.blocks.append(n); }
+        const label = oneLine(f.label), text = oneLine(f.text);
+        n.className = label ? "mc-field" : "";
+        n.innerHTML = `${label ? `<span class="mc-field-label">${esc(label)}</span>` : ""}<p class="mc-field-text${label ? "" : " mc-field-solo"}${text ? "" : " is-ghost"}">${esc(text || t("Dein Text"))}</p>`;
+      }
+    }
+    // Während des Ziehens auf der Vorschau keine Neigung (card-fx.js reagiert auf data-still)
+    function holdStill() { el.card.dataset.still = "true"; }
+    function releaseStill() { if (data.still) el.card.dataset.still = "true"; else delete el.card.dataset.still; }
+
+    /* ---- Eigene Felder und Socials: Listen im Reiter „Inhalt“ ---- */
+    function renderFieldsEditor(focusSel) {
+      if (!el.fieldsList || !XE) return;
+      el.fieldsList.setAttribute("data-no-i18n", "");
+      el.fieldsList.innerHTML = data.fields.map((f) => `<li class="bf-xrow" data-x-item="${f.id}">
+          <button type="button" class="bf-drag-handle" data-x-handle aria-label="${esc(t("Feld verschieben (Pfeiltasten)"))}">${GRIP}</button>
+          <div class="bf-xinputs">
+            <input type="text" data-x-label maxlength="${XE.MAX.label}" value="${esc(f.label)}" autocomplete="off" placeholder="${esc(t("Titel (optional), z. B. Sprachen"))}" aria-label="${esc(t("Titel des Felds"))}">
+            <input type="text" data-x-text maxlength="${XE.MAX.text}" value="${esc(f.text)}" autocomplete="off" placeholder="${esc(t("Text, z. B. Deutsch, Englisch, Spanisch"))}" aria-label="${esc(t("Text des Felds"))}">
+          </div>
+          <button type="button" class="bf-xdel" data-x-del aria-label="${esc(t("Feld entfernen"))}"><span aria-hidden="true">×</span></button>
+        </li>`).join("");
+      if (el.fieldAdd) el.fieldAdd.disabled = data.fields.length >= XE.MAX.fields;
+      if (focusSel) $(focusSel, el.fieldsList)?.focus();
+    }
+    function renderSocialsEditor(focusSel) {
+      if (!el.socialsList || !XE) return;
+      el.socialsList.setAttribute("data-no-i18n", "");
+      el.socialsList.innerHTML = data.socials.map((s, k) => {
+        const u = XE.url(s);
+        return `<li class="bf-xrow" data-x-item="${k}">
+          <button type="button" class="bf-drag-handle" data-x-handle aria-label="${esc(t("Social verschieben (Pfeiltasten)"))}">${GRIP}</button>
+          <span class="bf-xicon" data-x-icon aria-hidden="true">${XE.icon(u)}</span>
+          <div class="bf-xinputs"><input type="text" inputmode="url" data-x-url maxlength="${XE.MAX.url}" value="${esc(s)}" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="${esc(t("z. B. instagram.com/deinname"))}" aria-label="${esc(t("Link zu deinem Profil"))}"${s.trim() && !u ? " aria-invalid" : ""}></div>
+          <button type="button" class="bf-xdel" data-x-del aria-label="${esc(t("Social entfernen"))}"><span aria-hidden="true">×</span></button>
+        </li>`;
+      }).join("");
+      if (el.socialAdd) el.socialAdd.disabled = data.socials.length >= XE.MAX.socials;
+      if (focusSel) $(focusSel, el.socialsList)?.focus();
+    }
+    const extrasChanged = () => { data.touched = true; normalize(); persist(); renderOrder(); render(false); };
+
     function render(animatePulse = true) {
       const name = data.name.trim() || "Alex";
       const c = el.card;
@@ -599,7 +762,8 @@
       el.mcAvatar.innerHTML = data.photo
         ? (data.photoIsVideo ? `<video src="${data.photo}" muted loop autoplay playsinline aria-hidden="true"></video>` : `<img src="${data.photo}" alt="">`)
         : `<span>${esc(name[0].toUpperCase())}</span>`;
-      el.mcRole.textContent = t(data.role);
+      const roleOwn = XE ? oneLine(data.roleText) : "";
+      el.mcRole.textContent = roleOwn || t(data.role); el.mcRole.toggleAttribute("data-no-i18n", !!roleOwn);
       el.mcLevel.textContent = el.mcLevel2.textContent = t(data.level);
       el.mcDots.forEach((d, k) => d.classList.toggle("on", k <= LEVELS.indexOf(data.level)));
       el.mcPlace.textContent = placeText();
@@ -612,9 +776,17 @@
       el.hoursOut.textContent = `${data.hours} Std.`;
       el.mcPitch.textContent = data.pitch.trim() || t(DEFAULT_PITCH);
       el.mcPitch.classList.toggle("is-ghost", !data.pitch.trim());
-      el.mcLooking.textContent = t(data.looking);
-      // Blöcke in der gewählten Reihenfolge, ausgeblendete verstecken
-      for (const b of data.order) { const node = $(`[data-block="${b}"]`, el.blocks); node.hidden = !shown(b); el.blocks.append(node); }
+      const lookOwn = XE ? oneLine(data.lookingText) : "";
+      el.mcLooking.textContent = lookOwn || t(data.looking); el.mcLooking.toggleAttribute("data-no-i18n", !!lookOwn);
+      // Blöcke in der gewählten Reihenfolge, ausgeblendete (und leere Socials) verstecken
+      renderExtraBlocks();
+      const noSocials = !validSocials().length;
+      for (const b of data.order) {
+        const node = $(`:scope > [data-block="${b}"]`, el.blocks);
+        if (!node) continue;
+        node.hidden = !shown(b) || (b === "socials" && noSocials);
+        el.blocks.append(node);
+      }
       const href = linkUrl(data.link);
       el.mcLink.hidden = !href;
       el.mcLink.textContent = href ? ((/(^|\.)linkedin\.com$/i.test(new URL(href).hostname) ? "LinkedIn" : "Website") + " ↗") : "";
@@ -635,6 +807,8 @@
 
     function sync() {
       data.name = el.name.value; data.city = el.city.value; data.pitch = el.pitch.value; data.link = el.link.value;
+      if (el.roleText) data.roleText = el.roleText.value;
+      if (el.lookingText) data.lookingText = el.lookingText.value;
       const h = cleanHandle(el.handle.value);
       if (el.handle.value !== h) el.handle.value = h;
       data.handle = h;
@@ -744,6 +918,97 @@
       }
     });
 
+    // Eigene Felder: tippen, entfernen, hinzufügen, ziehen
+    el.fieldsList?.addEventListener("input", (e) => {
+      const li = e.target.closest("[data-x-item]"), f = li && data.fields.find((x) => x.id === li.dataset.xItem);
+      if (!f) return;
+      if (e.target.matches("[data-x-label]")) f.label = e.target.value;
+      else if (e.target.matches("[data-x-text]")) f.text = e.target.value;
+      else return;
+      extrasChanged();
+    });
+    el.fieldsList?.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-x-del]");
+      if (!del) return;
+      const id = del.closest("[data-x-item]").dataset.xItem, i = data.fields.findIndex((x) => x.id === id);
+      data.fields = data.fields.filter((x) => x.id !== id);
+      data.order = data.order.filter((b) => b !== id); data.off = data.off.filter((b) => b !== id);
+      renderFieldsEditor(); extrasChanged();
+      const rows = $$("[data-x-item]", el.fieldsList);
+      (rows[Math.min(i, rows.length - 1)]?.querySelector("[data-x-del]") || el.fieldAdd)?.focus();
+      el.status.textContent = t("Feld entfernt.");
+    });
+    el.fieldAdd?.addEventListener("click", () => {
+      if (!XE || data.fields.length >= XE.MAX.fields) return;
+      const id = XE.newId();
+      data.fields.push({ id, label: "", text: "" });
+      extrasChanged(); renderFieldsEditor(`[data-x-item="${id}"] [data-x-label]`);
+    });
+    sortable(el.fieldsList, { item: "[data-x-item]", handle: "[data-x-handle]", keys: true,
+      onEnd(items, moved) {
+        const ids = items.map((n) => n.dataset.xItem);
+        data.fields.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+        // Auf der Karte tauschen die Felder ihre Plätze untereinander, die übrigen Bausteine bleiben stehen
+        const slots = data.order.map((b, k) => (ids.includes(b) ? k : -1)).filter((k) => k >= 0);
+        slots.forEach((slot, j) => { data.order[slot] = ids[j]; });
+        data.touched = true; persist(); renderOrder(); animateCardOrder();
+        el.status.textContent = t("Reihenfolge aktualisiert.");
+        return `[data-x-item="${moved.dataset.xItem}"] [data-x-handle]`;
+      } });
+
+    // Socials: Adresse tippen (Symbol folgt live), entfernen, hinzufügen, ziehen
+    el.socialsList?.addEventListener("input", (e) => {
+      const li = e.target.closest("[data-x-item]");
+      if (!li || !e.target.matches("[data-x-url]")) return;
+      data.socials[Number(li.dataset.xItem)] = e.target.value;
+      const u = XE.url(e.target.value);
+      $("[data-x-icon]", li).innerHTML = XE.icon(u);
+      if (u || !e.target.value.trim()) e.target.removeAttribute("aria-invalid");
+      extrasChanged();
+    });
+    el.socialsList?.addEventListener("change", (e) => {
+      if (!e.target.matches("[data-x-url]")) return;
+      const u = XE.url(e.target.value), bad = !!e.target.value.trim() && !u;
+      // Gespeichert wird die volle Adresse mit https://
+      if (u && u !== e.target.value) { e.target.value = u; data.socials[Number(e.target.closest("[data-x-item]").dataset.xItem)] = u; extrasChanged(); }
+      e.target.toggleAttribute("aria-invalid", bad);
+      if (bad) el.status.textContent = t("Dieser Link sieht nicht richtig aus – z. B. instagram.com/deinname.");
+    });
+    el.socialsList?.addEventListener("click", (e) => {
+      const del = e.target.closest("[data-x-del]");
+      if (!del) return;
+      const k = Number(del.closest("[data-x-item]").dataset.xItem);
+      data.socials.splice(k, 1);
+      renderSocialsEditor(); extrasChanged();
+      const rows = $$("[data-x-item]", el.socialsList);
+      (rows[Math.min(k, rows.length - 1)]?.querySelector("[data-x-del]") || el.socialAdd)?.focus();
+      el.status.textContent = t("Social entfernt.");
+    });
+    el.socialAdd?.addEventListener("click", () => {
+      if (!XE || data.socials.length >= XE.MAX.socials) return;
+      data.socials.push("");
+      extrasChanged(); renderSocialsEditor(`[data-x-item="${data.socials.length - 1}"] [data-x-url]`);
+    });
+    sortable(el.socialsList, { item: "[data-x-item]", handle: "[data-x-handle]", keys: true,
+      onEnd(items, moved) {
+        const ks = items.map((n) => Number(n.dataset.xItem));
+        data.socials = ks.map((k) => data.socials[k]);
+        data.touched = true; persist(); renderSocialsEditor(); render(false);
+        el.status.textContent = t("Reihenfolge aktualisiert.");
+        return `[data-x-item="${ks.indexOf(Number(moved.dataset.xItem))}"] [data-x-handle]`;
+      } });
+
+    // Vorschau: Bausteine mit der Maus direkt auf der Karte verschieben (Touch nutzt die Listen)
+    if (XE && el.blocks) {
+      el.blocks.classList.add("is-sortable");
+      sortable(el.blocks, { item: "[data-block]", handle: "[data-block]", mouseOnly: true, start: holdStill, stop: releaseStill,
+        onEnd(items) {
+          data.order = items.map((n) => n.dataset.block);
+          data.touched = true; normalize(); persist(); renderOrder(); render(false);
+          el.status.textContent = t("Reihenfolge aktualisiert.");
+        } });
+    } else if (el.dragHint) el.dragHint.hidden = true;
+
     // Foto: quadratisch zuschneiden und verkleinern – bleibt im Browser
     async function readPhoto(file) {
       if (!file || !/^image\//.test(file.type)) throw new Error("type");
@@ -788,13 +1053,15 @@
     function fillForm() {
       el.name.value = data.name; el.city.value = data.city; el.pitch.value = data.pitch; el.link.value = data.link; el.hours.value = data.hours;
       el.handle.value = data.handle;
+      if (el.roleText) el.roleText.value = data.roleText;
+      if (el.lookingText) el.lookingText.value = data.lookingText;
       form.c1.value = data.c1; form.c2.value = data.c2;
       for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx"]) $$(`input[name="${key}"]`, form).forEach((r) => { r.checked = r.value === data[key]; });
       $$('input[name="motion"]', form).forEach((r) => { r.checked = r.value === (data.still ? "off" : "on"); });
     }
     fillForm();
 
-    form.addEventListener("input", (e) => { if (e.target !== el.skill && e.target !== el.photo && !e.target.dataset.show) sync(); });
+    form.addEventListener("input", (e) => { if (e.target !== el.skill && e.target !== el.photo && !e.target.dataset.show && !e.target.closest("[data-bf-fields], [data-bf-socials]")) sync(); });
     form.addEventListener("change", (e) => { if (e.target.type === "radio") { sync(); renderChips(); } });
     form.addEventListener("submit", (e) => e.preventDefault());
     el.skill.addEventListener("keydown", (e) => {
@@ -841,7 +1108,7 @@
 
     // Inhalt der Karte (ohne Hintergrund) auf g zeichnen; liefert die nötige Höhe
     function paintContent(g, CW, photo) {
-      const P = PALETTE[data.surface], C = colors(), pad = 64, center = data.layout === "center";
+      const P = PALETTE[data.surface], C = colors(), pad = 64, center = data.layout === "center", ex = extrasNow();
       const grad = (x0, x1) => { const gr = g.createLinearGradient(x0, 0, x1, 0); C.forEach((col, k) => gr.addColorStop(k / (C.length - 1), col)); return gr; };
       const name = data.name.trim() || "Alex";
       const tx = center ? CW / 2 : pad, align = center ? "center" : "left";
@@ -857,7 +1124,7 @@
       // Name, Rolle
       let cy = ay + ar + 96; g.textBaseline = "alphabetic"; g.textAlign = align;
       g.font = `700 76px ${FONT}`; g.fillStyle = P.text; g.fillText(name, tx, cy);
-      cy += 54; g.font = `500 36px ${FONT}`; g.fillStyle = P.text2; g.fillText(`${t(data.role)} · ${t(data.level)}`, tx, cy);
+      cy += 54; g.font = `500 36px ${FONT}`; g.fillStyle = P.text2; g.fillText(`${ex.role_text || t(data.role)} · ${t(data.level)}`, tx, cy);
       cy += 22;
       const blocks = {
         place() {
@@ -875,7 +1142,7 @@
           cy += 12;
         },
         looking() {
-          const sl = t("Sucht"), lk = t(data.looking);
+          const sl = t("Sucht"), lk = ex.looking_text || t(data.looking);
           g.font = `500 28px ${FONT}`; const slw = g.measureText(sl).width; g.font = `700 30px ${FONT}`; const lkw = g.measureText(lk).width;
           const pw = Math.min(CW - pad * 2, slw + lkw + 66), px = center ? CW / 2 - pw / 2 : pad;
           roundRect(g, px, cy, pw, 60, 30); g.fillStyle = P.chip; g.fill();
@@ -913,7 +1180,39 @@
           g.textAlign = align; cy += 140;
         },
       };
-      for (const b of data.order) if (shown(b)) { cy += 36; blocks[b](); }
+      // Eigene Angaben (card-extras.js): Socials als Namen-Chips, Felder als Kasten mit Titel oder als Textzeile
+      blocks.socials = () => {
+        if (!ex.socials.length) return false;
+        g.font = `600 28px ${FONT}`;
+        const rows = [[]]; let rw = 0;
+        for (const u of ex.socials) {
+          const s = XE.label(u), sw = g.measureText(s).width + 48;
+          if (rw + sw > CW - pad * 2 && rows.at(-1).length) { rows.push([]); rw = 0; }
+          rows.at(-1).push([s, sw]); rw += sw + 12;
+        }
+        g.textAlign = "left"; g.textBaseline = "middle";
+        rows.forEach((row, ri) => {
+          const total = row.reduce((a, [, sw]) => a + sw, 0) + 12 * (row.length - 1);
+          let sx = center ? CW / 2 - total / 2 : pad; const ry = cy + ri * 68;
+          for (const [s, sw] of row) { roundRect(g, sx, ry, sw, 56, 28); g.fillStyle = P.chip; g.fill(); g.fillStyle = P.text2; g.fillText(s, sx + 24, ry + 29); sx += sw + 12; }
+        });
+        g.textAlign = align; g.textBaseline = "alphabetic"; cy += rows.length * 68 - 12;
+      };
+      for (const f of ex.fields) blocks[f.id] = () => {
+        const w = CW - pad * 2;
+        if (!f.label) {
+          g.font = `500 36px ${FONT}`; g.fillStyle = P.text2;
+          for (const line of wrap(g, f.text, w, 3)) { cy += 46; g.fillText(line, tx, cy); }
+          cy += 10; return;
+        }
+        g.font = `500 34px ${FONT}`;
+        const lines = wrap(g, f.text, w - 56, 3), h = 130 + (lines.length - 1) * 44;
+        roundRect(g, pad, cy, w, h, 26); g.fillStyle = P.panel; g.fill();
+        g.textAlign = "left"; g.font = `500 26px ${FONT}`; g.fillStyle = P.text3; g.fillText(f.label, pad + 28, cy + 48);
+        g.font = `500 34px ${FONT}`; g.fillStyle = P.text; lines.forEach((l, k) => g.fillText(l, pad + 28, cy + 96 + k * 44));
+        g.textAlign = align; cy += h;
+      };
+      for (const b of data.order) if (shown(b) && blocks[b]) { const top = cy; cy += 36; if (blocks[b]() === false) cy = top; }
       // Fuß
       cy += 48; g.fillStyle = P.line; g.fillRect(pad, cy, CW - pad * 2, 2);
       cy += 52; g.textBaseline = "middle"; g.font = `500 30px ${FONT}`; g.textAlign = "left";
@@ -1017,12 +1316,14 @@
     window.XyntalCardDraw = drawCard;
     // Schnittstelle für /meine-karte: Karte vom Server laden, Änderungen beobachten
     window.XyntalBuilder = {
-      get: () => ({ ...data, skills: data.skills.slice(), order: data.order.slice(), off: data.off.slice() }),
+      get: () => ({ ...data, skills: data.skills.slice(), order: data.order.slice(), off: data.off.slice(), fields: data.fields.map((f) => ({ ...f })), socials: data.socials.slice() }),
+      // Eigene Angaben für save_my_card_extras und das Story-Bild (geprüft, nur Gefülltes)
+      extras: () => (XE ? XE.compact({ fields: data.fields, socials: data.socials, role_text: data.roleText, looking_text: data.lookingText }) : {}),
       set(values) {
         data = { ...data, ...values, touched: true };
         normalize(); if (owned(data.effect)) fx.lastFree = data.effect;
         renderBannerChoices(); renderEffectChoices(); fillForm();
-        renderChips(); renderPhoto(); renderOrder(); render(); showShare();
+        renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); showShare();
       },
       onChange: (fn) => listeners.push(fn),
       validHandle, cleanHandle, linkUrl,
@@ -1056,7 +1357,7 @@
     form.addEventListener("input", showShare);
     form.addEventListener("change", showShare);
     renderBannerChoices(); renderEffectChoices(); fillForm();
-    renderChips(); renderPhoto(); renderOrder(); render(); showShare(); renderMoment();
-    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderEffectChoices(); renderChips(); renderPhoto(); renderOrder(); render(); renderMoment(); });
+    renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); showShare(); renderMoment();
+    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderEffectChoices(); renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); renderMoment(); });
   })();
 })();

@@ -451,13 +451,17 @@
       return;
     }
     try {
-      const res = await fetch(`${SUPA}/rest/v1/rpc/get_public_card`, {
+      const rpc = (fn) => fetch(`${SUPA}/rest/v1/rpc/${fn}`, {
         method: "POST",
         headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ p_handle: handle }),
       });
+      // Eigene Angaben (Felder, Socials, eigene Texte; card-extras.js) kommen getrennt – fehlt die Funktion, ohne sie
+      const extras = rpc("get_card_extras").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const res = await rpc("get_public_card");
       if (!res.ok) throw new Error(String(res.status));
       const card = await res.json();
+      if (card && card.name) card.extras = await extras;
       if (card && card.name && !editing) { renderCard(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (location.hash === "#gestalten" && me && card.user_id === me.id) startEditor();
         return; }

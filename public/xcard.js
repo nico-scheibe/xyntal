@@ -33,8 +33,10 @@
     else if (d.fx === "soft" || d.fx === "strong") { effect = "tilt"; fx = d.fx; }
     else { effect = "none"; fx = "soft"; }
     const still = d.still === true;
-    const order = (Array.isArray(d.order) ? d.order.filter((b) => BLOCKS.includes(b)) : []).concat(BLOCKS).filter((b, i, a) => a.indexOf(b) === i);
-    const off = Array.isArray(d.off) ? d.off.filter((b) => BLOCKS.includes(b)) : [];
+    // Eigene Angaben (card-extras.js, Spalte extras): Felder, Socials, eigene Bezeichnung und „Sucht“-Text
+    const X = window.XyntalCardExtras, ex = X ? X.clean(c.extras) : null, lay = X ? X.layout(d, ex) : null;
+    const order = lay ? lay.order : (Array.isArray(d.order) ? d.order.filter((b) => BLOCKS.includes(b)) : []).concat(BLOCKS).filter((b, i, a) => a.indexOf(b) === i);
+    const off = lay ? lay.off : Array.isArray(d.off) ? d.off.filter((b) => BLOCKS.includes(b)) : [];
     const name = c.name || "?";
     // Banner: Vorlagen aus banners.js; animierte und das eigene Bild nur mit Paid-Tarif
     const B = window.XyntalBanners;
@@ -52,10 +54,18 @@
     const blocks = {
       place: place ? `<p class="mc-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-no-i18n>${esc(place)}</span></p>` : "",
       pitch: c.pitch ? `<p class="mc-pitch" data-no-i18n>${esc(c.pitch)}</p>` : "",
-      looking: c.looking ? `<p class="mc-looking"><span>${esc(t("Sucht"))}</span> <b>${esc(t(c.looking))}</b></p>` : "",
+      looking: ex && ex.looking_text ? `<p class="mc-looking"><span>${esc(t("Sucht"))}</span> <b data-no-i18n>${esc(ex.looking_text)}</b></p>`
+        : c.looking ? `<p class="mc-looking"><span>${esc(t("Sucht"))}</span> <b>${esc(t(c.looking))}</b></p>` : "",
       skills: (c.skills || []).length ? `<ul class="mc-skills" data-no-i18n>${c.skills.map((s) => `<li>${esc(s)}</li>`).join("")}</ul>` : "",
       stats: `<div class="mc-stats"><div><span>${esc(t("Zeit"))}</span><b>${esc(t(`${Number(c.hours) || 0} Std./Woche`))}</b><i class="mc-bar"><i style="width:${Math.min(100, ((Number(c.hours) || 0) / 20) * 100)}%"></i></i></div>${level ? `<div><span>${esc(t("Erfahrung"))}</span><b>${esc(t(level))}</b><i class="mc-dots">${[0, 1, 2].map((k) => `<i class="${k <= lv ? "on" : ""}"></i>`).join("")}</i></div>` : ""}</div>`,
     };
+    if (ex) {
+      blocks.socials = ex.socials.length ? `<ul class="mc-socials" data-no-i18n>${ex.socials.map((u) => `<li><a class="mc-social" href="${esc(u)}" target="_blank" rel="noopener noreferrer nofollow ugc" aria-label="${esc(X.label(u))}" title="${esc(X.label(u))}">${X.icon(u)}</a></li>`).join("")}</ul>` : "";
+      for (const f of ex.fields) blocks[f.id] = f.label
+        ? `<div class="mc-field"><span class="mc-field-label" data-no-i18n>${esc(f.label)}</span><p class="mc-field-text" data-no-i18n>${esc(f.text)}</p></div>`
+        : `<p class="mc-field-text mc-field-solo" data-no-i18n>${esc(f.text)}</p>`;
+    }
+    const roleText = ex && ex.role_text ? `<span data-no-i18n>${esc(ex.role_text)}</span>` : esc(t(c.role || ""));
     const message = typeof opts.messageUrl === "string" && opts.messageUrl ? `<a class="mc-message mc-link-button" href="${esc(opts.messageUrl)}">Nachricht schreiben</a>` : "";
     // Fuß: Website-Link, Adresse der Karte (nur mit Wunsch-Link) und Anschreiben-Knopf; ohne Inhalt entfällt er samt Trennlinie
     const foot = `${link ? `<a class="mc-link mc-link-button" href="${esc(link)}" target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>${esc(linkText)} ↗</a>` : ""}${c.handle ? `<span class="mc-site" data-no-i18n>xyntal.com/${esc(c.handle)}</span>` : ""}${message}`;
@@ -73,9 +83,9 @@
           <div class="mc-head"><span class="mc-avatar"${opts.avatarAttrs ? " " + opts.avatarAttrs : ""}><span>${esc(name[0].toUpperCase())}</span></span></div>
           <div class="mc-id">
             <${heading} class="mc-name${firstUser ? " mc-name-first-user" : ""}" data-no-i18n>${esc(name)}${c.is_verified === true ? ` <span class="verified-mark" role="img" aria-label="${esc(t("Verifiziertes Mitglied"))}" title="${esc(t("Verifiziertes Mitglied"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.2 10.3 3.1 3.1 6.7-7"/></svg></span>` : ""}</${heading}>
-            <p class="mc-role">${esc(t(c.role || ""))}${level ? ` · ${esc(t(level))}` : ""}</p>
+            <p class="mc-role">${roleText}${level ? ` · ${esc(t(level))}` : ""}</p>
           </div>
-          <div class="mc-blocks">${order.filter((b) => !off.includes(b)).map((b) => blocks[b]).join("")}</div>
+          <div class="mc-blocks">${order.filter((b) => !off.includes(b)).map((b) => blocks[b] || "").join("")}</div>
           ${foot ? `<div class="mc-foot">${foot}</div>` : ""}
         </article>`;
   }
