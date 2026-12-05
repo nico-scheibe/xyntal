@@ -89,15 +89,15 @@
     // Geschenk und Freischaltung haben (noch) kein Abo: kein Portal, kein Kündigen
     const noSub = free || g || byXyntal || creator(d);
     return `
-      <section class="xm-detail xm-billing">
+      <section class="xm-detail xm-billing tf-tile tf-tile--plan">
         <div class="xm-billing-head">
-          <h2>${esc(t("Dein Tarif"))}</h2>
-          <span class="xm-pill xm-on" data-no-i18n>${esc(planName(d.plan))}</span>
+          <h2 class="tf-label">${esc(t("Dein Tarif"))}</h2>
           ${d.locked ? `<span class="xm-pill xm-warn">${esc(t("Zahlung überfällig"))}</span>` : ""}
         </div>
+        <p class="tf-big tf-big--acc" data-no-i18n>${esc(planName(d.plan))}</p>
         <p class="xm-billing-text ${d.locked ? "xm-bad" : ""}">${esc(status)}</p>
         ${g && !d.locked ? giftActions(d, g) : ""}
-        ${noSub ? "" : `<div class="xm-actions"><button class="btn btn-small btn-ghost" type="button" data-portal>${esc(t("Abo verwalten"))}</button></div>`}
+        ${noSub ? "" : `<div class="xm-actions"><button class="btn btn-small" type="button" data-portal>${esc(t("Abo verwalten"))}</button></div>`}
         ${noSub || !ai ? "" : `<p class="xm-billing-hint">${esc(t("Tarif wechseln, Zahlungsmethode, Rechnungen und Kündigung findest du im Abo-Portal von Stripe."))}</p>`}
         ${noSub ? "" : `<p class="xm-billing-hint"><a class="text-link" href="/kuendigen">${esc(t("Verträge hier kündigen"))}</a></p>`}
       </section>`;
@@ -108,8 +108,8 @@
     // deshalb auch kein Guthaben kaufen – statt Paketen nur der Hinweis.
     if (d.entitlements && d.entitlements.ai === false) {
       return `
-      <section class="xm-detail xm-billing">
-        <div class="xm-billing-head"><h2>${esc(t("Xyntal AI"))}</h2></div>
+      <section class="xm-detail xm-billing tf-tile">
+        <div class="xm-billing-head"><h2 class="tf-label">${esc(t("Xyntal AI"))}</h2></div>
         <p class="xm-billing-text">${esc(t("Xyntal AI ist Teil der bezahlten Tarife. In Free kannst du dein Profil einmal per KI ausfüllen lassen; ab Plus ist Claude eingebaut, ab Pro mit den stärkeren Claude-Modellen."))}</p>
       </section>`;
     }
@@ -148,34 +148,36 @@
       const tag = bonus > 0 ? ` <span class="xm-pack-bonus">${esc(t("+{p} % Bonus").replace("{p}", count(bonus)))}</span>` : "";
       return `<button class="btn btn-small" type="button" data-pack="${esc(c)}" ${d.configured ? "" : "disabled"}>${esc(label)}${tag}</button>`;
     }).join("");
-    return `
-      <section class="xm-detail xm-billing">
-        <div class="xm-billing-head"><h2>${esc(t(asRequests ? "KI-Anfragen" : "KI-Guthaben"))}</h2></div>
-        <p class="xm-billing-text">${esc(intro)}</p>
-        <dl class="xm-billing-figures">
-          ${included > 0 ? `
-          <div><dt>${esc(t("Diesen Monat inklusive"))}</dt>
-            <dd class="${nearly ? "xm-warn-text" : ""}">${esc(asRequests
-              ? t("noch etwa {left} von {total}").replace("{left}", count(leftN)).replace("{total}", count(totalN))
-              : t("{used} von {total} verbraucht").replace("{used}", euro(usedCents)).replace("{total}", euro(included)))}</dd>
-            <div class="xm-billing-bar${nearly ? " xm-nearly" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}" aria-label="${esc(t("Inklusive Anfragen verbraucht"))}"><i style="width:${share}%"></i></div>
-            <small>${esc(t("Setzt sich am {date} zurück.").replace("{date}", day(ai.resetsAt)))}</small>
-          </div>` : ""}
-          <div><dt>${esc(t("Aus deinem Guthaben"))}</dt>
-            <dd class="${credit > 0 ? "" : "xm-warn-text"}">${esc(asRequests ? t("etwa {n} Anfragen").replace("{n}", count(creditN)) : euro(Math.max(0, credit)))}</dd>
-            ${asRequests ? `<small>${esc(t("Guthaben: {amount}").replace("{amount}", euro(Math.max(0, credit))))}</small>` : ""}
-          </div>
-        </dl>
+    // Zwei Kacheln neben „Dein Tarif“: das Inklusiv-Budget des Monats (nur wenn der Tarif eins hat)
+    // und das Guthaben mit den Aufladepaketen. Die große Zahl ist, was noch übrig ist.
+    const introLine = `<p class="xm-billing-text">${esc(intro)}</p>`;
+    const includedTile = included > 0 ? `
+      <section class="xm-detail xm-billing tf-tile">
+        <div class="xm-billing-head"><h2 class="tf-label">${esc(t("Diesen Monat inklusive"))}</h2></div>
+        <p class="tf-big${nearly ? " xm-warn-text" : ""}">${esc(asRequests ? count(leftN) : euro(included - usedCents))}</p>
+        <p class="xm-billing-text">${esc(asRequests
+          ? t("übrig von etwa {total} Anfragen").replace("{total}", count(totalN))
+          : t("übrig von {total}").replace("{total}", euro(included)))}</p>
+        <div class="xm-billing-bar${nearly ? " xm-nearly" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}" aria-label="${esc(t("Inklusive Anfragen verbraucht"))}"><i style="width:${share}%"></i></div>
+        <p class="xm-billing-hint">${esc(t("Setzt sich am {date} zurück.").replace("{date}", day(ai.resetsAt)))}</p>
         ${nearly && ai.available ? `<p class="xm-billing-text xm-warn-text">${esc(credit > 0
           ? t("Die inklusiven Anfragen dieses Monats sind fast aufgebraucht – danach zahlt dein Guthaben.")
           : t("Die inklusiven Anfragen dieses Monats sind fast aufgebraucht – lade Guthaben auf, damit Xyntal AI danach weiterläuft."))}</p>` : ""}
+        ${introLine}
+      </section>` : "";
+    return `${includedTile}
+      <section class="xm-detail xm-billing tf-tile">
+        <div class="xm-billing-head"><h2 class="tf-label">${esc(t("Aus deinem Guthaben"))}</h2></div>
+        <p class="tf-big${credit > 0 ? "" : " xm-warn-text"}">${esc(euro(Math.max(0, credit)))}</p>
+        ${asRequests ? `<p class="xm-billing-text">${esc(t("etwa {n} Anfragen").replace("{n}", count(creditN)))}</p>` : ""}
+        ${included > 0 ? "" : introLine}
         ${!ai.available && ai.reason ? `<p class="xm-billing-text xm-warn-text" data-no-i18n>${esc(ai.reason)}</p>` : ""}
         <div class="xm-actions">${packs}</div>
         ${d.configured ? "" : `<p class="xm-billing-hint">${esc(t("Zahlungen sind auf diesem Server noch nicht eingerichtet."))}</p>`}
-        <p class="xm-billing-hint">${esc(t(ai.callEstimateMeasured
+      </section>
+      <p class="xm-billing-hint tf-note">${esc(t(ai.callEstimateMeasured
           ? "Eine Anfrage ist ein durchschnittlicher KI-Aufruf der letzten 30 Tage – eine Frage an den Assistenten, ein Agenten-Lauf oder eine Zusammenfassung. Aufgaben mit vielen Schritten zählen mehr, kurze Fragen weniger. Guthaben verfällt nie und wird nie automatisch abgebucht."
-          : "Eine Anfrage ist ein geschätzter durchschnittlicher KI-Aufruf – eine Frage an den Assistenten, ein Agenten-Lauf oder eine Zusammenfassung. Aufgaben mit vielen Schritten zählen mehr, kurze Fragen weniger. Guthaben verfällt nie und wird nie automatisch abgebucht."))}</p>
-      </section>`;
+          : "Eine Anfrage ist ein geschätzter durchschnittlicher KI-Aufruf – eine Frage an den Assistenten, ein Agenten-Lauf oder eine Zusammenfassung. Aufgaben mit vielen Schritten zählen mehr, kurze Fragen weniger. Guthaben verfällt nie und wird nie automatisch abgebucht."))}</p>`;
   }
 
   // Die Grenzen des Tarifs und was davon belegt ist – dieselben Zahlen, an denen der
@@ -192,24 +194,37 @@
       : t("{used} von {total}").replace("{used}", count(used)).replace("{total}", count(n)));
     const days = (n) => (none(n) ? t("Unbegrenzt") : n === 1 ? t("1 Tag") : t("{n} Tage").replace("{n}", count(n)));
     const feature = (on, from) => (on ? t("Inklusive") : t(from));
-    const rows = [
-      [t("Aktive Automationen"), ofLimit(a.active, e.activeAutomations), a.active >= e.activeAutomations],
-      [t("Automations-Läufe diesen Monat"), ofLimit(a.runsThisMonth, e.automationRunsPerMonth), !none(e.automationRunsPerMonth) && a.runsThisMonth >= e.automationRunsPerMonth],
-      [t("Automationen mit Zeitplan"), feature(e.scheduledAutomations, "Ab Plus")],
-      [t("Freigaben und Rückgängig für Automationen"), feature(e.criticalAutomationActions, "Ab Pro")],
+    // Belegung in Prozent für den Balken; ohne Grenze (oder Grenze 0) gibt es keinen.
+    const pct = (used, n) => (none(n) || !(n > 0) ? null : Math.min(100, Math.round((used / n) * 100)));
+    // Zeile: [Name, Wert, voll?, Prozent für den Balken | null, erst in einem größeren Tarif?]
+    const all = [
+      [t("Aktive Automationen"), ofLimit(a.active, e.activeAutomations), a.active >= e.activeAutomations, pct(a.active, e.activeAutomations)],
+      [t("Automations-Läufe diesen Monat"), ofLimit(a.runsThisMonth, e.automationRunsPerMonth), !none(e.automationRunsPerMonth) && a.runsThisMonth >= e.automationRunsPerMonth, pct(a.runsThisMonth, e.automationRunsPerMonth)],
+      [t("Automationen mit Zeitplan"), feature(e.scheduledAutomations, "Ab Plus"), false, null, !e.scheduledAutomations],
+      [t("Freigaben und Rückgängig für Automationen"), feature(e.criticalAutomationActions, "Ab Pro"), false, null, !e.criticalAutomationActions],
       [t("KI-Agenten"), limit(e.agents) + (e.hourlyAgents || e.agents === 0 ? "" : " " + t("· höchstens täglich"))],
-      [t("Eigene Rollen und Ausnahmen"), feature(e.customRoles, "Ab Pro")],
+      [t("Eigene Rollen und Ausnahmen"), feature(e.customRoles, "Ab Pro"), false, null, !e.customRoles],
       [t("Versionen je Datei"), limit(e.versionsPerFile)],
       [t("Lauf-Verlauf und Audit-Log"), days(e.historyDays)],
       [t("Aus dem Papierkorb wiederherstellen"), days(e.trashRestoreDays)],
       [t("Gemerkte Personen"), limit(e.savedMatches)],
     ];
+    // Zählbare Grenzen mit Balken oben, alles andere als Liste darunter.
+    const meters = all.filter((r) => typeof r[3] === "number");
+    const rows = all.filter((r) => typeof r[3] !== "number");
     return `
-      <section class="xm-detail xm-billing xm-billing-limits-wrap">
-        <div class="xm-billing-head"><h2>${esc(t("Grenzen deines Tarifs"))}</h2></div>
-        <p class="xm-billing-text">${esc(t("Grenzen halten nur Neues auf. Gelöscht wird nichts: Überzählige Automationen pausieren, ältere Versionen und Verlauf bleiben erhalten, und ein größerer Tarif bringt alles zurück."))}</p>
-        <dl class="xm-billing-limits">${rows.map(([label, value, full]) =>
-          `<div><dt>${esc(label)}</dt><dd class="${full ? "xm-warn-text" : ""}">${esc(value)}</dd></div>`).join("")}</dl>
+      <section class="xm-billing tf-limits">
+        <div class="tf-head">
+          <h2>${esc(t("Grenzen deines Tarifs"))}</h2>
+          <p class="xm-billing-text">${esc(t("Grenzen halten nur Neues auf. Gelöscht wird nichts: Überzählige Automationen pausieren, ältere Versionen und Verlauf bleiben erhalten, und ein größerer Tarif bringt alles zurück."))}</p>
+        </div>
+        ${meters.length ? `<div class="tf-meters">${meters.map(([label, value, full, p]) => `
+          <div class="tf-meter">
+            <p><span>${esc(label)}</span><b class="${full ? "xm-warn-text" : ""}">${esc(value)}</b></p>
+            <div class="xm-billing-bar${full ? " xm-nearly" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}" aria-label="${esc(label)}"><i style="width:${p}%"></i></div>
+          </div>`).join("")}</div>` : ""}
+        <dl class="xm-billing-limits">${rows.map(([label, value, full, , up]) =>
+          `<div><dt>${esc(label)}</dt><dd class="${full ? "xm-warn-text" : up ? "tf-up" : ""}">${esc(value)}</dd></div>`).join("")}</dl>
       </section>`;
   }
 
@@ -284,7 +299,7 @@
     // Beim Neuzeichnen bleiben aufgeklappte Karten offen, und das Zählwerk rollt nicht neu von 0.
     const again = !!(K && box.querySelector(".xt-card[data-plan-id]"));
     const open = K ? K.openIds(box) : [];
-    box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${tiersPanel(data)}${voucherPanel()}${limitsPanel(data)}`;
+    box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${limitsPanel(data)}${tiersPanel(data)}${voucherPanel()}`;
     if (typed) box.querySelector("[data-voucher] input").value = typed;
     if (K) { K.paintCards(box, forSale(data.plans), cycle, false, again); K.reopen(box, open); }
   }
