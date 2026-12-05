@@ -392,6 +392,8 @@ function setupAvatarEditor(member, onChange) {
   const remove = form.querySelector('[data-avatar-remove]');
   const cancel = form.querySelector('[data-avatar-cancel]');
   const status = form.querySelector('[data-avatar-status]'); // Foto-Status; Symbol-Auswahl hat ihr eigenes Element
+  const dropZone = form.querySelector('[data-avatar-drop]');
+  const pick = form.querySelector('[data-avatar-pick]');
   function renderPreview() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = null;
@@ -404,6 +406,8 @@ function setupAvatarEditor(member, onChange) {
     }
     save.disabled = !selected || busy;
     input.disabled = busy;
+    pick.disabled = busy;
+    dropZone.classList.toggle('is-busy', busy);
     remove.disabled = !current.avatar_path || busy;
     cancel.hidden = true;
     cancel.disabled = busy;
@@ -447,6 +451,22 @@ function setupAvatarEditor(member, onChange) {
   });
   if (profilePreview) new MutationObserver(decorateAvatar).observe(profilePreview, { childList: true, subtree: true });
   decorateAvatar();
+  // Sichtbare Ablagefläche: anklicken oder Datei hineinziehen. Zieht man eine Datei über die Seite, hebt sie sich hervor.
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  pick.addEventListener('click', () => { if (!busy) input.click(); });
+  dropZone.addEventListener('click', e => { if (!pick.contains(e.target) && !busy) input.click(); });
+  dropZone.addEventListener('dragover', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); e.dataTransfer.dropEffect = busy ? 'none' : 'copy'; dropZone.classList.add('is-over');
+  });
+  dropZone.addEventListener('dragleave', e => { if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove('is-over'); });
+  dropZone.addEventListener('drop', e => { e.preventDefault(); selectFile(e.dataTransfer.files[0]); });
+  let dragDepth = 0;
+  const dragDone = () => { dragDepth = 0; dropZone.classList.remove('is-dragging', 'is-over'); };
+  document.addEventListener('dragenter', e => { if (hasFiles(e) && ++dragDepth === 1) dropZone.classList.add('is-dragging'); });
+  document.addEventListener('dragleave', e => { if (hasFiles(e) && --dragDepth <= 0) dragDone(); });
+  document.addEventListener('drop', dragDone);
+  document.addEventListener('dragend', dragDone);
   cancel.addEventListener('click', () => { ++preparing; selected = null; input.value = ''; setStatus(status, ''); renderPreview(); });
   async function changePicture(path, successText) {
     const old = current.avatar_path;
