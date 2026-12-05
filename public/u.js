@@ -68,6 +68,7 @@
             ${own ? `<div class="pf-share"><button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>${storyButton()}</div>`
               : `<button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Profil teilen" : "Link kopieren"))}</button>`}
             ${own ? "" : reportLink(c)}
+            ${own ? viewsHtml(c) : ""}
             <p class="pf-copied" role="status" data-copy-status></p>
           </div>
           ${linksHtml(c)}
@@ -92,7 +93,7 @@
     if (editing) return;
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/page-canvas.css?v=22"), css2 = loadAsset("link", "href", "/page-editor.css?v=18");
+      const css = loadAsset("link", "href", "/page-canvas.css?v=23"), css2 = loadAsset("link", "href", "/page-editor.css?v=18");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
       await loadAsset("script", "src", "/page-editor.js?v=26");
@@ -118,7 +119,7 @@
           ${own ? `<a class="btn btn-glass" href="#gestalten" data-edit-page><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>${esc(t("Gestalten"))}</a>` : ""}
           <button class="btn btn-glass" type="button" data-copy-link><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>
           ${own ? storyButton() : ""}
-          ${own ? "" : reportLink(c, true)}
+          ${own ? viewsHtml(c) : reportLink(c, true)}
           <p class="pf-copied" role="status" data-copy-status></p>
         </div>
         ${!member && !own ? `<p class="pf-invited">${esc(t("Du wurdest eingeladen: Mit einem Konto bekommst du 7 Tage Plus gratis – und die Person, die dich eingeladen hat, auch."))} <a class="text-link" href="/login#registrieren">${esc(t("Konto anlegen"))}</a></p>` : ""}
@@ -169,6 +170,8 @@
     if (!icon) return `<a class="pf-report-link" href="${href}" rel="nofollow">${esc(t("Profil melden"))}</a>`;
     return `<a class="btn btn-glass pf-report" href="${href}" rel="nofollow" title="${esc(t("Seite melden"))}">${icon ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/></svg>' : ""}${esc(t("Melden"))}</a>`;
   }
+  // Aufrufe der eigenen Seite: sieht nur, wem die Seite gehört (gezählt wird für alle öffentlichen Karten, track_page_view)
+  const viewsHtml = (c) => `<p class="pf-views" title="${esc(t("Nur du siehst diese Zahl. Deine eigenen Aufrufe zählen nicht."))}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><b data-no-i18n>${esc((Number(c.views) || 0).toLocaleString("de-DE"))}</b> ${esc(t("Aufrufe"))}</p>`;
   // Aufruf zählen: einmal je Sitzung und Seite, nie die eigene (prüft auch die Datenbank)
   function countView(c) {
     try {

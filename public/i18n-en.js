@@ -3485,6 +3485,7 @@ window.XYNTAL_EN = {
   "Link-Symbole": "Link icons",
   "Countdown": "Countdown",
   "Aufrufe": "Views",
+  "Nur du siehst diese Zahl. Deine eigenen Aufrufe zählen nicht.": "Only you see this number. Your own views don't count.",
   "Verlaufstext": "Gradient text",
   "Glas-Fenster": "Glass box",
   "Klassisch": "Classic",
