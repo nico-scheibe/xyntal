@@ -1118,6 +1118,8 @@ main > section, .card, .feature, .plan { animation: none; }
 .page-head::before { display: none; }
 .page-head p { margin: 0; }
 .page-head h1 { letter-spacing: -0.04em; }
+.page-head.is-centered { text-align: center; }
+.page-head.is-centered p { margin: 0 auto; }
 main section[id] { scroll-margin-top: 64px; }
 .split > * { min-width: 0; }
 @media (hover: none) { .hero-meta .kbd-hint { display: none; } }
