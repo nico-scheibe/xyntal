@@ -1,0 +1,100 @@
+/* ==========================================================================
+   Xyntal · /tarif (pages/tarif.js)
+   Flache Fassung der Kontoseite: drei Kacheln oben, Grenzen mit Balken, Tarifkarten
+   mit farbiger Oberkante statt getöntem Kopf. Alles hängt an .tf (auf dem Seitenrahmen),
+   damit /preise, /profil und /matching ihre Karten und Bereiche unverändert behalten.
+   Überschriften und Knöpfe brauchen !important, weil cosmos.css sie so festlegt.
+   ========================================================================== */
+.tf {
+  --tf-panel: #171716; --tf-line: rgba(236, 234, 228, .12); --tf-line-2: rgba(236, 234, 228, .32);
+  --tf-t1: #ECEAE4; --tf-t2: #D3CFC5; --tf-t3: #A9A7A0; --tf-acc: #8CCFC6; --tf-up: #D9B25F;
+  --tf-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --tf-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  gap: clamp(40px, 6vw, 72px);
+}
+.tf #notice:empty { display: none; }
+
+/* Voucher und Einladung stehen nebeneinander; #billing gibt seine Kinder ans Raster weiter */
+.tf #billing { display: contents; }
+@media (min-width: 860px) {
+  .tf { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+  .tf > *, .tf #billing > * { grid-column: 1 / -1; }
+  .tf #billing > .xm-voucher, .tf:has(.xm-voucher) > .tf-invite { grid-column: auto; }
+}
+
+/* Große Zeilen: Archivo, schmal gesetzt */
+.tf h2 { font-family: var(--tf-display) !important; font-weight: 800 !important; letter-spacing: -.01em !important; font-stretch: 62%; font-size: clamp(2rem, 4vw, 3.5rem); line-height: .95; margin: 0; color: var(--tf-t1); }
+.tf h2.tf-label, .tf-label { font: 400 .75rem/1.4 var(--tf-mono) !important; letter-spacing: .06em !important; font-stretch: 100%; text-transform: uppercase; color: var(--tf-t3); }
+.tf-big { margin: 0; font: 800 clamp(2.6rem, 5vw, 4.5rem)/.95 var(--tf-display); font-stretch: 62%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tf-big--acc { color: var(--tf-acc); }
+.tf .xm-billing-text { font-size: 1rem; color: var(--tf-t2); }
+.tf .xm-billing-hint { font-size: .875rem; color: var(--tf-t3); opacity: 1; }
+
+/* Kacheln */
+.tf .xm-billing-grid { gap: 20px; align-items: stretch; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.tf .tf-tile, .tf .xm-voucher, .tf > .tf-invite {
+  display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 28px;
+  border: 1px solid var(--tf-line); border-radius: 16px; background: var(--tf-panel);
+}
+.tf .tf-tile--plan { border-color: rgba(140, 207, 198, .55); }
+.tf .tf-tile .xm-actions { margin-top: auto; padding-top: 8px; gap: 10px; }
+.tf .tf-note { grid-column: 1 / -1; max-width: 90ch; }
+.tf .xm-billing-bar { height: 8px; border-radius: 999px; background: #262624; }
+.tf .xm-billing-bar i { background: var(--tf-acc); }
+.tf .xm-billing-bar.xm-nearly i { background: var(--xm-low, #E8907F); }
+.tf :is(.xm-voucher, .tf-invite) h2 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
+
+/* Knöpfe: Pille, Creme auf Dunkel; zweitrangige und Aufladepakete als Linie */
+.tf #billing .btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px !important;
+  border: 0 !important; border-radius: 999px !important; background: var(--tf-t1) !important; color: #121211 !important;
+  font: 500 .95rem/1.2 var(--f-text, "IBM Plex Sans", sans-serif) !important; box-shadow: none; transform: none;
+}
+.tf #billing .btn:hover { background: #fff !important; color: #121211 !important; }
+.tf #billing :is(.btn-ghost, [data-pack]) { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-line-2); }
+.tf #billing :is(.btn-ghost, [data-pack]):hover { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-t1); }
+.tf #billing .btn:disabled { opacity: .55; cursor: not-allowed; }
+.tf #billing [data-pack] { flex: 1 1 100%; justify-content: space-between; gap: 12px; text-align: left; }
+.tf .xm-pack-bonus { flex: none; margin: 0; border-radius: 999px; padding: 1px 8px; color: var(--tf-acc); opacity: 1; }
+
+/* Grenzen: Kopf mit Satz daneben, Balken-Kacheln, darunter die Liste */
+.tf-limits { display: grid; gap: 28px; }
+.tf-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 64px; }
+.tf-head h2 { flex: 1 1 320px; }
+.tf-head .xm-billing-text { flex: 1 1 320px; max-width: 56ch; }
+.tf-meters { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.tf-meter { display: grid; gap: 14px; padding: 24px 28px; border: 1px solid var(--tf-line); border-radius: 16px; background: var(--tf-panel); }
+.tf-meter p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0; color: var(--tf-t2); }
+.tf-meter b { font: 400 .95rem/1.2 var(--tf-mono); font-variant-numeric: tabular-nums; color: var(--tf-t1); }
+.tf-meter b.xm-warn-text { color: var(--xm-low, #E8907F); }
+.tf .xm-billing-limits { gap: 0 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); border-top: 1px solid var(--tf-line-2); }
+.tf .xm-billing-limits > div { align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--tf-line); font-size: 1rem; }
+.tf .xm-billing-limits dt { color: var(--tf-t2); }
+.tf .xm-billing-limits dd { font-weight: 400; color: var(--tf-t1); }
+.tf .xm-billing-limits dd.tf-up { color: var(--tf-up); }
+
+/* Alle Tarife: flache Karten, die Farbe sitzt als Oberkante und im Namen */
+.tf .xt-section { margin-top: 0; }
+.tf .xt-head { margin-bottom: 28px; }
+.tf .xt-card { border-radius: 16px; border-top: 3px solid var(--acc); background: var(--tf-panel); }
+.tf .xt-card__head { background: none; color: var(--tf-t1); }
+.tf .xt-card__name { color: var(--acc); }
+.tf .xt-card__tag { color: var(--acc); }
+.tf .xt-card__blurb { color: var(--tf-t2); }
+.tf .xt-card__per, .tf .xt-card__note { color: var(--tf-t3); }
+.tf .xt-card__body { border-top: 1px solid var(--tf-line); }
+.tf .xt-card__foot { border-top: 0; padding-top: 0; }
+.tf .xt-card.is-hot { margin-top: 0; box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .55); }
+.tf .xt-card.is-hot .xt-card__head { padding-top: 24px; }
+.tf .xt-card.is-current { box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .55); }
+.tf .xt-cta--current { color: var(--tf-acc); }
+/* Firmen-Karten haben sonst helle Köpfe mit dunkler Schrift – hier wie alle anderen */
+.tf .xt-card.is-light .xt-cta.xs-pill { background: var(--tf-t1); color: #121211 !important; }
+.tf .xt-card.is-light .xt-cta.xs-pill:hover { background: #fff; }
+.tf .xt-card.is-light .xt-cta--text { box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .45); }
+.tf .xt-card.is-light .xt-card__head :focus-visible { outline-color: var(--tf-t1); }
+
+/* Gutschein */
+.tf .xm-voucher-row input { flex: 1 1 200px; max-width: none; min-height: 48px; padding: 0 18px; border: 1px solid var(--tf-line-2); border-radius: 999px; background: #121211; font-family: var(--tf-mono); }
+.tf .xm-voucher-row input::placeholder { font-family: var(--tf-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tf-t3); }
+.tf .xm-voucher-row input:focus-visible { outline: 2px solid var(--tf-acc); outline-offset: 3px; }

@@ -3290,6 +3290,8 @@ window.XYNTAL_EN = {
   "+{p} % Bonus": "+{p} % bonus",
   "KI-Anfragen": "AI requests",
   "Diesen Monat inklusive": "Included this month",
+  "übrig von {total}": "left of {total}",
+  "übrig von etwa {total} Anfragen": "left of about {total} requests",
   "noch etwa {left} von {total}": "about {left} of {total} left",
   "Inklusive Anfragen verbraucht": "Included requests used",
   "Aus deinem Guthaben": "From your credit",
