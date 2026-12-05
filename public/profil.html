@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/site-footer.css?v=6">
   <link rel="stylesheet" href="/site-header.css?v=21">
   <link rel="stylesheet" href="/site-search.css?v=4">
-<link rel="stylesheet" href="/profile-layout.css?v=107">
+<link rel="stylesheet" href="/profile-layout.css?v=108">
 <link rel="stylesheet" href="/matching.css?v=109">
 <link rel="stylesheet" href="/invite.css?v=3">
 <link rel="stylesheet" href="/linkpage.css?v=16">
@@ -357,52 +357,67 @@
 
         <section class="ptab-panel" role="tabpanel" id="panel-persoenlich" aria-labelledby="tab-persoenlich" data-panel="persoenlich" hidden>
           <form id="personal" class="card-form pp-form" novalidate>
-            <fieldset>
-              <legend>Zur Person</legend>
-              <div class="form-grid two">
-                <label>Vorname <input type="text" name="first_name" autocomplete="given-name" maxlength="80"></label>
-                <label>Nachname <input type="text" name="last_name" autocomplete="family-name" maxlength="80"></label>
+            <p class="hint pp-intro">Nur für dich sichtbar – nicht auf deinem Profil, deiner Karte oder im Matching.</p>
+            <div class="pp-sec" role="group" aria-labelledby="pp-person-head">
+              <div class="pp-sec-head">
+                <h2 id="pp-person-head">Zur Person</h2>
+                <p class="hint">Dein echter Name bleibt privat. Öffentlich erscheint nur der Name aus „Profil &amp; Links“.</p>
               </div>
-              <div class="pp-birth">
-                <span class="pp-label">Geburtsdatum</span>
-                <p class="pp-birth-value" data-pp-birth>Wird geladen …</p>
+              <div class="pp-fields">
+                <div class="pp-row">
+                  <label>Vorname <input type="text" name="first_name" autocomplete="given-name" maxlength="80"></label>
+                  <label>Nachname <input type="text" name="last_name" autocomplete="family-name" maxlength="80"></label>
+                </div>
+                <div class="pp-row">
+                  <div class="pp-birth">
+                    <span class="pp-label">Geburtsdatum</span>
+                    <p class="pp-birth-value" data-pp-birth>Wird geladen …</p>
+                  </div>
+                  <label>Telefon <span class="hint">optional</span>
+                    <input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="+49 …">
+                  </label>
+                </div>
               </div>
-              <label>Telefon <span class="hint">optional</span>
-                <input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="+49 …">
-              </label>
-            </fieldset>
-            <fieldset>
-              <legend>Adresse</legend>
-              <div class="pp-row pp-street">
-                <label>Straße <input type="text" name="street" autocomplete="address-line1" maxlength="120"></label>
-                <label>Nr. <input type="text" name="house_number" maxlength="20"></label>
+            </div>
+            <div class="pp-sec" role="group" aria-labelledby="pp-address-head">
+              <div class="pp-sec-head">
+                <h2 id="pp-address-head">Adresse</h2>
+                <p class="hint">Bleibt privat und wird niemandem angezeigt.</p>
               </div>
-              <label>Adresszusatz <span class="hint">optional</span>
-                <input type="text" name="address_extra" autocomplete="address-line2" maxlength="120">
-              </label>
-              <div class="pp-row pp-city">
-                <label>PLZ <input type="text" name="postal_code" inputmode="numeric" autocomplete="postal-code" maxlength="12"></label>
-                <label>Ort <input type="text" name="city" autocomplete="address-level2" maxlength="80"></label>
+              <div class="pp-fields">
+                <div class="pp-row pp-street">
+                  <label>Straße <input type="text" name="street" autocomplete="address-line1" maxlength="120"></label>
+                  <label>Nr. <input type="text" name="house_number" maxlength="20"></label>
+                </div>
+                <label>Adresszusatz <span class="hint">optional</span>
+                  <input type="text" name="address_extra" autocomplete="address-line2" maxlength="120">
+                </label>
+                <div class="pp-row pp-city">
+                  <label>PLZ <input type="text" name="postal_code" inputmode="numeric" autocomplete="postal-code" maxlength="12"></label>
+                  <label>Ort <input type="text" name="city" autocomplete="address-level2" maxlength="80"></label>
+                </div>
+                <label>Land
+                  <input type="text" name="country" autocomplete="country-name" maxlength="60" list="pp-countries" placeholder="Deutschland">
+                </label>
+                <datalist id="pp-countries"><option value="Deutschland"></option><option value="Österreich"></option><option value="Schweiz"></option><option value="Liechtenstein"></option><option value="Luxemburg"></option></datalist>
               </div>
-              <label>Land
-                <input type="text" name="country" autocomplete="country-name" maxlength="60" list="pp-countries" placeholder="Deutschland">
-              </label>
-              <datalist id="pp-countries"><option value="Deutschland"></option><option value="Österreich"></option><option value="Schweiz"></option><option value="Liechtenstein"></option><option value="Luxemburg"></option></datalist>
-            </fieldset>
+            </div>
+            <div class="pp-sec pp-info" role="group" aria-labelledby="pp-info-head">
+              <div class="pp-sec-head">
+                <h2 id="pp-info-head">Wer sieht was?</h2>
+              </div>
+              <ul>
+                <li><b>Öffentlich:</b> nur dein Name aus „Profil &amp; Links“.</li>
+                <li><b>Privat:</b> Vor- und Nachname, Geburtsdatum, Telefon und Adresse hier.</li>
+                <li>Deine E-Mail-Adresse änderst du unter <a class="text-link" href="#sicherheit">Sicherheit</a>.</li>
+              </ul>
+            </div>
             <div class="pp-save">
-              <p class="hint">Nur für dich sichtbar – nicht auf deinem Profil, deiner Karte oder im Matching.</p>
+              <p class="hint">Änderungen werden erst mit dem Speichern übernommen.</p>
               <button class="btn" type="submit">Angaben speichern</button>
               <p class="form-status" role="status" aria-live="polite"></p>
             </div>
           </form>
-          <aside class="card-form pp-info" aria-labelledby="pp-info-head">
-            <h2 id="pp-info-head">Wer sieht was?</h2>
-            <ul>
-              <li><b>Öffentlich:</b> nur dein Name aus „Profil &amp; Links“.</li>
-              <li><b>Privat:</b> Vor- und Nachname, Geburtsdatum, Telefon und Adresse hier.</li>
-              <li>Deine E-Mail-Adresse änderst du unter <a class="text-link" href="#sicherheit">Sicherheit</a>.</li>
-            </ul>
-          </aside>
         </section>
 
         <section class="ptab-panel xm" role="tabpanel" id="panel-rechnungen" aria-labelledby="tab-rechnungen" data-panel="rechnungen" hidden>

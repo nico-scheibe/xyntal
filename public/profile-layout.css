@@ -50,30 +50,38 @@
  #profile > .form-divider:nth-of-type(3) { display: none; }
  /* Übersicht: Profilstärke links, Bereiche als Raster rechts */
  #panel-uebersicht:has(.pov-strength:not([hidden])) { grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); }
- /* Persönliche Angaben: Formular links (zwei Spalten), Hinweis rechts */
- #panel-persoenlich { grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); }
- .pp-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
- .pp-form .pp-save { grid-column: 1 / -1; }
 }
 /* Speichern bleibt beim Scrollen durch lange Formulare unten sichtbar */
 @media (min-width: 900px) { #profile > button[type="submit"], .pp-save { position: sticky; bottom: 16px; z-index: 2; } }
 #profile > button[type="submit"] { justify-self: start; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
 
 /* ---------- Persönliche Angaben (pages/profil-personal.js) ---------- */
-.pp-form fieldset { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.pp-row { display: grid; gap: 16px; }
-.pp-street { grid-template-columns: minmax(0, 3fr) minmax(72px, 1fr); }
-.pp-city { grid-template-columns: minmax(88px, 1fr) minmax(0, 2fr); }
+/* Abschnitte untereinander: links Titel und Hinweis, rechts die Felder; schmal stapelt beides */
+.pp-form { max-width: 1040px; gap: 0; }
+.pp-intro { margin: 0 0 28px; color: var(--text-2); }
+.pp-sec { display: flex; flex-wrap: wrap; gap: 20px 48px; padding: 28px 0; border-top: 1px solid var(--border); }
+.pp-sec-head { flex: 1 1 220px; display: grid; gap: 8px; align-content: start; }
+.pp-sec-head h2 { margin: 0; font-size: 20px; }
+.pp-sec-head .hint { margin: 0; font-size: 14px; color: var(--text-2); }
+.pp-fields, .pp-info ul { flex: 999 1 420px; min-width: 0; }
+.pp-fields { display: grid; gap: 20px; }
+.pp-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 20px 16px; }
+.pp-row > * { flex: 1 1 200px; min-width: 0; }
+.pp-street > :first-child { flex: 4 1 220px; }
+.pp-street > :last-child, .pp-city > :first-child { flex: 1 1 96px; }
+.pp-city > :last-child { flex: 3 1 220px; }
 .pp-birth { display: grid; gap: 6px; }
 .pp-label { font-size: 14px; font-weight: 600; }
-.pp-birth-value { margin: 0; padding: 11px 0; color: var(--text); }
+.pp-birth-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 48px; box-sizing: border-box; margin: 0; padding: 10px 14px; border: 1px dashed var(--border-2); border-radius: var(--r-ctl); color: var(--text-2); }
+.pp-birth-value b { color: var(--text); }
+.pp-birth-value a { margin-left: auto; }
 .pp-age { color: var(--text-2); }
+/* Browser-Autofill färbt Felder sonst blau */
+.pp-form input:-webkit-autofill { -webkit-text-fill-color: var(--text); box-shadow: 0 0 0 100px var(--panel-2) inset; caret-color: var(--text); }
 .pp-save { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 18px; border: 1px solid var(--border-2); border-radius: var(--r-ctl); background: var(--panel-2); }
 .pp-save .hint { flex: 1 1 260px; margin: 0; color: var(--text-2); font-size: 13px; }
 .pp-save .form-status { flex-basis: 100%; margin: 0; }
 .pp-save .form-status:empty { display: none; }
-.pp-info { gap: 12px; }
-.pp-info h2 { margin: 0; font-size: 18px; }
 .pp-info ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: var(--text-2); font-size: 14px; }
 .pp-info b { color: var(--text); font-weight: 600; }
 
@@ -177,7 +185,6 @@
  .profile-layout.wrap { width: calc(100% - 32px); grid-template-columns: 1fr; gap: 24px; }
  .profile-side .ptabs.ptabs-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 6px; overflow: visible; }
  .profile-side .ptabs.ptabs-side button { width: 100%; justify-content: flex-start; padding: 8px 10px; line-height: 1.25; white-space: normal; text-align: left; }
- .pp-street, .pp-city { grid-template-columns: minmax(0, 1fr); }
  .pov-tiles { grid-template-columns: 1fr; }
  .profile-layout .btn, .profile-layout .xm-chip, .profile-layout .xm-tags .xm-suggest .xm-chip, .profile-layout .le-add { min-height: 44px; }
  #panel-karte .xcard-frame { min-height: 640px; }
