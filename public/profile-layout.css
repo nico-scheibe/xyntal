@@ -88,7 +88,6 @@
 .join-body:has(.profile-layout) { padding-top: 32px; }
 
 /* Profil → Tarif & Rechnungen (pages/profil-billing.js) */
-.pb-plan-line { margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
 .pb-invoices { list-style: none; margin: 0; padding: 0; display: grid; }
 .pb-invoice { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--border); }
 .pb-invoice:first-child { border-top: 0; }
@@ -160,10 +159,6 @@
 .xm-step > legend::before { content: counter(xm-step); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 50%; color: var(--accent); font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: 0; }
 
 /* ---------- Tarif: hervorgehobener Block über Rechnungen und Einladung ---------- */
-.pb-plan-card { border-color: color-mix(in srgb, var(--accent) 38%, var(--border)) !important; }
-.pb-plan-card #pb-plan { display: grid; gap: 12px; }
-.pb-plan-card #pb-plan .hint { margin: 0; }
-.pb-plan-card .pb-plan-line .xm-pill { padding: 6px 14px; font-size: 16px; font-weight: 600; }
 
 /* ---------- Sicherheit: Zeilen (Titel + Stand, rechts die Aktion), Formulare klappen auf ---------- */
 .sec-group { gap: 0; }
