@@ -38,7 +38,7 @@ const cards = [
 async function run({ strict, me }) {
   const calls = [];
   const grid = { innerHTML: '', addEventListener() {} };
-  const notice = { innerHTML: '', insertAdjacentHTML(_, h) { this.innerHTML += h; } };
+  const notice = { innerHTML: '', addEventListener() {}, insertAdjacentHTML(_, h) { this.innerHTML += h; } };
   const tiles = [];
   const query = (table) => {
     const q = { cols: null, filters: [], order: null };
@@ -87,10 +87,10 @@ async function run({ strict, me }) {
     const cols = calls[0].cols.split(',').map((s) => s.trim());
     assert.ok(!cols.includes('*'), 'kein select *');
     for (const c of [...cols, ...calls[0].filters, calls[0].order]) assert.ok(allowed.has(c), `Spalte ${c} ist für anon frei`);
-    // Reihenfolge: Profile mit Karte nach created_at, danach Karten ohne lesbare Profilzeile; "Ohne Karte" fehlt
-    assert.deepEqual(tiles.map((t) => t.c.user_id), [A, B, C], label);
+    // Reihenfolge: Admins, dann Verifizierte, dann der Rest (je nach created_at, Karten ohne lesbare Profilzeile danach); "Ohne Karte" fehlt
+    assert.deepEqual(tiles.map((t) => t.c.user_id), [A, C, B], label);
     // Badges kommen aus der Karte
-    assert.deepEqual(tiles.map((t) => [t.c.is_verified, t.c.is_admin]), [[true, true], [false, false], [true, false]], label);
+    assert.deepEqual(tiles.map((t) => [t.c.is_verified, t.c.is_admin]), [[true, true], [true, false], [false, false]], label);
     // Bild: JPG immer, GIF nur mit Paid, ohne Pfad keins
     assert.deepEqual(tiles.map((t) => !!t.opts.avatarAttrs), [true, false, false], label);
     assert.ok(tiles.every((t) => t.opts.messageUrl === ''), 'ohne Konto kein Anschreiben');
