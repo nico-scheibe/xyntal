@@ -81,6 +81,10 @@ const root = path.resolve(__dirname, '../public');
       assert.equal(again.status, 304);
       assert.equal(again.body, '');
       assert.equal((await get('xyntal.com', '/fonts/archivo-latin.woff2')).headers['cache-control'], 'public, max-age=2592000');
+      // Mit Versionsnummer und Bilder: eine Stunde ohne Nachfrage; Seiten bleiben no-cache, auch mit ?v=
+      assert.equal((await get('xyntal.com', '/css/neu.css?v=3')).headers['cache-control'], 'public, max-age=3600, stale-while-revalidate=86400');
+      assert.equal((await get('xyntal.com', '/favicon.svg')).headers['cache-control'], 'public, max-age=3600, stale-while-revalidate=86400');
+      assert.equal((await get('xyntal.com', '/preise?v=1')).headers['cache-control'], 'no-cache');
     }
 
     // Ohne Cloudflare Access: admin.xyntal.de lädt direkt, die Anmeldung samt 2FA schützt den Inhalt
