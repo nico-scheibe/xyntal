@@ -9,8 +9,13 @@
   // Tarifkarten, Preisformat und Schalter teilt sich /tarif mit /preise (pages/tarife-kit.js, tarife.css)
   const K = window.XyTarife && window.XyTarife.tiers;
   const box = document.getElementById("billing");
-  const notice = document.getElementById("notice");
-  const returnTo = location.origin + location.pathname;
+  // Dieselbe Ansicht läuft eingebettet im Profil (Reiter „Tarif & Rechnungen“, profil.html): dort mit
+  // eigenem Hinweisplatz, dem Gutschein hinter den Rechnungen (#tarif-voucher) und erst geladen,
+  // wenn der Reiter aufgeht (pages/profil-billing.js ruft openTarifTab).
+  const panel = document.getElementById("panel-rechnungen");
+  const notice = document.getElementById("tarif-notice") || document.getElementById("notice");
+  const vBox = document.getElementById("tarif-voucher") || box;
+  const returnTo = location.origin + location.pathname + (panel ? "#rechnungen" : "");
   // Zeitraum der Karten; von /preise kommt „Jährlich“ als ?zeitraum=jahr mit
   let data = null, cycle = new URLSearchParams(location.search).get("zeitraum") === "jahr" ? "year" : "month", busy = false;
 
@@ -84,10 +89,13 @@
           : byXyntal
             ? (d.renewsAt ? t("Von Xyntal freigeschaltet bis {date}.").replace("{date}", day(d.renewsAt)) : t("Von Xyntal freigeschaltet."))
             : d.renewsAt
-              ? t("Aktiv bis {date} – dann verlängert er sich, oder er endet, wenn er für eine feste Zeit gutgeschrieben wurde.").replace("{date}", day(d.renewsAt))
+              // subscribed fehlt bei einem älteren App-Server: dann der allgemeine Satz.
+              ? (d.subscribed === false
+                ? t("Gutgeschrieben bis {date}. Der Tarif endet dann und verlängert sich nicht.")
+                : t("Aktiv bis {date} – dann verlängert er sich, oder er endet, wenn er für eine feste Zeit gutgeschrieben wurde.")).replace("{date}", day(d.renewsAt))
               : t("Aktiv ohne Enddatum.");
-    // Geschenk und Freischaltung haben (noch) kein Abo: kein Portal, kein Kündigen
-    const noSub = free || g || byXyntal || creator(d);
+    // Geschenk, Freischaltung und gutgeschriebene Zeit haben (noch) kein Abo: kein Portal, kein Kündigen
+    const noSub = free || g || byXyntal || creator(d) || d.subscribed === false;
     return `
       <section class="xm-detail xm-billing tf-tile tf-tile--plan">
         <div class="xm-billing-head">
@@ -213,7 +221,7 @@
     const meters = all.filter((r) => typeof r[3] === "number");
     const rows = all.filter((r) => typeof r[3] !== "number");
     return `
-      <section class="xm-billing tf-limits">
+      <section class="xm-billing tf-limits" id="tf-grenzen">
         <div class="tf-head">
           <h2>${esc(t("Grenzen deines Tarifs"))}</h2>
           <p class="xm-billing-text">${esc(t("Grenzen halten nur Neues auf. Gelöscht wird nichts: Überzählige Automationen pausieren, ältere Versionen und Verlauf bleiben erhalten, und ein größerer Tarif bringt alles zurück."))}</p>
@@ -262,7 +270,7 @@
     const hot = K.hotOf(plans);
     const cur = currentId(d);
     return `
-      <section class="xt xt-section" aria-labelledby="tiers-head">
+      <section class="xt xt-section" id="tf-tarife" aria-labelledby="tiers-head">
         <div class="xm-billing-head xt-head">
           <h2 id="tiers-head">${esc(t("Alle Tarife"))}</h2>
           ${K.cycleSwitch(plans, cycle)}
@@ -282,7 +290,7 @@
   // Die Codes legt das Team im Admin-Bereich an (pages/admin-vouchers.js).
   function voucherPanel() {
     return `
-      <form class="xm-person xm-voucher" data-voucher>
+      <form class="xm-person xm-voucher" id="tf-gutschein" data-voucher>
         <div class="xm-billing-head"><h2>${esc(t("Gutschein einlösen"))}</h2></div>
         <p class="xm-billing-text">${esc(t("Du hast einen Code für Tarif-Tage oder KI-Guthaben? Gib ihn hier ein."))}</p>
         <div class="xm-voucher-row">
@@ -295,12 +303,13 @@
   function render() {
     if (!data) return;
     // Ein angefangener Code übersteht das Neuzeichnen (die Seite lädt sich jede Minute neu).
-    const typed = (box.querySelector("[data-voucher] input") || {}).value || "";
+    const typed = (vBox.querySelector("[data-voucher] input") || {}).value || "";
     // Beim Neuzeichnen bleiben aufgeklappte Karten offen, und das Zählwerk rollt nicht neu von 0.
     const again = !!(K && box.querySelector(".xt-card[data-plan-id]"));
     const open = K ? K.openIds(box) : [];
-    box.innerHTML = `<div class="xm-billing-grid">${planPanel(data)}${aiPanel(data)}</div>${limitsPanel(data)}${tiersPanel(data)}${voucherPanel()}`;
-    if (typed) box.querySelector("[data-voucher] input").value = typed;
+    box.innerHTML = `<div class="xm-billing-grid" id="tf-tarif">${planPanel(data)}${aiPanel(data)}</div>${limitsPanel(data)}${tiersPanel(data)}${vBox === box ? voucherPanel() : ""}`;
+    if (vBox !== box) vBox.innerHTML = voucherPanel();
+    if (typed) vBox.querySelector("[data-voucher] input").value = typed;
     if (K) { K.paintCards(box, forSale(data.plans), cycle, false, again); K.reopen(box, open); }
   }
 
@@ -325,7 +334,7 @@
     busy = false;
     button.disabled = false; button.textContent = t("Einlösen");
   }
-  box.addEventListener("submit", (e) => {
+  vBox.addEventListener("submit", (e) => {
     const form = e.target.closest("[data-voucher]");
     if (!form) return;
     e.preventDefault();
@@ -394,6 +403,7 @@
       render();
     } catch (err) {
       data = null;
+      if (vBox !== box) vBox.innerHTML = "";
       if (err && err.code === "BIRTHDATE_REQUIRED") { askBirthdate(); return; }
       box.innerHTML = err && err.status === 401
         ? `<div class="xm-empty"><p>${esc(t("Logg dich ein, um deinen Tarif und dein KI-Guthaben zu sehen."))}</p><a class="btn btn-small" href="/login?next=tarif">${esc(t("Einloggen"))}</a></div>`
@@ -445,7 +455,7 @@
   // Zurück von Stripe: Hinweis zeigen, den Parameter aus der Adresse nehmen.
   const outcome = new URLSearchParams(location.search).get("checkout");
   if (outcome) {
-    history.replaceState(null, "", location.pathname + location.hash);
+    history.replaceState(null, "", location.pathname + (location.hash || (panel ? "#rechnungen" : "")));
     if (outcome === "success") say(t("Zahlung eingegangen. Dein Tarif bzw. Guthaben ist gebucht."), "ok");
     else if (outcome === "cancelled") say(t("Bezahlung abgebrochen – es wurde nichts berechnet."));
   }
@@ -455,7 +465,7 @@
   // still (ein kurzer Ausfall lässt den letzten Stand stehen) und nie mitten in einem
   // Checkout. Gerendert wird nur, wenn sich etwas geändert hat.
   async function refresh() {
-    if (busy || !data || document.hidden) return;
+    if (busy || !data || document.hidden || (panel && panel.hidden)) return;
     try {
       const next = await X.api("GET", "/billing", undefined, { silent: true });
       if (busy || JSON.stringify(next) === JSON.stringify(data)) return;
@@ -472,10 +482,13 @@
   setInterval(refresh, 60_000);
 
   // Beschreibung und Feature-Zeilen kommen vom Server in der Seitensprache: neu holen.
-  document.addEventListener("xyntal:lang", () => { if (!savingBirth) load(); });
+  document.addEventListener("xyntal:lang", () => { if (started && !savingBirth) load(); });
   // Erst nach den verzögert geladenen Skripten rendern: sonst steht der Text vor
   // der Übersetzung (i18n.js) auf der Seite, und eingefüllte Sätze wie
   // „Aktiv bis …“ blieben auf Englisch deutsch.
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", load, { once: true });
-  else load();
+  let started = false;
+  const start = () => { if (!started) { started = true; load(); } };
+  if (panel) window.openTarifTab = start;
+  else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
 })();

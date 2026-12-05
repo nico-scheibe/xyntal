@@ -1,15 +1,14 @@
-// Profil → Tarif & Rechnungen: der Tarif des App-Kontos und seine Rechnungen
-// (GET /billing und GET /billing/invoices des App-Servers). Rechnungen gibt es nur
-// für das eigene Konto: Der Server fragt bei Stripe ausschließlich den Kunden ab,
-// der zu diesem Konto gehört. Kaufen und Aufladen bleiben auf /tarif.
+// Profil → Tarif & Rechnungen: die Rechnungen des App-Kontos (GET /billing/invoices des
+// App-Servers). Rechnungen gibt es nur für das eigene Konto: Der Server fragt bei Stripe
+// ausschließlich den Kunden ab, der zu diesem Konto gehört. Tarif, KI-Guthaben, Grenzen,
+// Tarifkarten und Gutschein im selben Reiter zeichnet pages/tarif.js (dieselbe Ansicht wie /tarif).
 (() => {
   const X = window.XyntalApp;
   if (!X) return;
   const { esc, t } = X;
-  const planBox = document.getElementById("pb-plan");
   const listBox = document.getElementById("pb-invoices");
-  if (!planBox || !listBox) return;
-  let loaded = false, busy = false;
+  if (!listBox) return;
+  let loaded = false;
   // Zurück aus dem Abo-Portal (…/profil?checkout=portal): wieder auf dieser Registerkarte landen.
   if (new URLSearchParams(location.search).get("checkout") === "portal" && !location.hash) {
     history.replaceState(null, "", location.pathname + "#rechnungen");
@@ -22,42 +21,9 @@
     const d = new Date(iso || "");
     return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" });
   };
-  const planName = (id) => (id === "Start" ? "Free" : id);
   const STATUS = { paid: "Bezahlt", open: "Offen", void: "Storniert", uncollectible: "Uneinbringlich" };
   const fail = (err) => (err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal.");
   const signedOut = (err) => err && (err.status === 401 || err.code === "SIGNED_OUT");
-
-  function renderPlan(d) {
-    const free = d.plan === "Free" || d.plan === "Start";
-    // source/gift schickt ein neuerer App-Server; fehlen sie, bleibt alles wie bisher.
-    const g = d.source === "gift" && d.gift && typeof d.gift === "object" ? d.gift : null;
-    const byXyntal = d.source === "granted";
-    // Creator: Xchange-Creator-Team, Umfang wie Ultra, nicht käuflich – kein Abo zu verwalten.
-    const creator = d.plan === "Creator";
-    const text = d.locked
-      ? t("Die letzte Zahlung ist nicht durchgegangen. Begleiche die Rechnung im Abo-Portal, dann ist Xyntal wieder frei.")
-      : free
-        ? t("Du nutzt Free. Tarife und KI-Guthaben findest du unter Tarif & KI-Guthaben.")
-        : g
-          ? t("Geschenkt bis {date}.").replace("{date}", day(g.endsAt || d.renewsAt))
-        : creator
-          ? t("Für das Xchange-Creator-Team · nicht käuflich")
-        : byXyntal
-          ? (d.renewsAt ? t("Von Xyntal freigeschaltet bis {date}.").replace("{date}", day(d.renewsAt)) : t("Von Xyntal freigeschaltet."))
-        : d.renewsAt
-          // subscribed fehlt bei einem älteren App-Server: dann der allgemeine Satz.
-          ? (d.subscribed === false
-            ? t("Gutgeschrieben bis {date}. Der Tarif endet dann und verlängert sich nicht.")
-            : t("Aktiv bis {date} – dann verlängert er sich, oder er endet, wenn er für eine feste Zeit gutgeschrieben wurde.")).replace("{date}", day(d.renewsAt))
-          : t("Aktiv ohne Enddatum.");
-    planBox.innerHTML = `
-      <p class="pb-plan-line"><span class="xm-pill xm-on" data-no-i18n>${esc(planName(d.plan))}</span>${d.locked ? ` <span class="xm-pill xm-warn">${esc(t("Zahlung überfällig"))}</span>` : ""}</p>
-      <p class="hint ${d.locked ? "xm-bad" : ""}">${esc(text)}</p>
-      <div class="btn-row sec-row">
-        <a class="btn btn-small" href="/tarif">${esc(t(free ? "Tarif upgraden" : "Tarif & KI-Guthaben"))}</a>
-        ${free || g || byXyntal || creator || d.subscribed === false ? "" : `<button class="btn btn-small btn-ghost" type="button" data-pb-portal>${esc(t("Abo verwalten"))}</button>`}
-      </div>`;
-  }
 
   function renderInvoices(list) {
     if (!list.length) {
@@ -83,53 +49,37 @@
   }
 
   async function load() {
-    // Tarif und Rechnungen getrennt: Kann Stripe die Rechnungen gerade nicht
-    // liefern, bleibt die Tarif-Karte trotzdem sichtbar.
-    const invoices = X.api("GET", "/billing/invoices").then((inv) => ({ inv }), (err) => ({ err }));
     try {
-      renderPlan(await X.api("GET", "/billing"));
-      const r = await invoices;
-      if (r.err) {
-        // Was Stripe gemeldet hat (ohne Schlüssel), für die Fehlersuche in der Konsole.
-        if (r.err.details && r.err.details.provider) console.warn("Rechnungen:", r.err.details.provider);
-        listBox.innerHTML = `<p class="hint">${esc(fail(r.err))}</p><div class="btn-row sec-row"><button class="btn btn-small btn-ghost" type="button" data-pb-retry>${esc(t("Noch einmal versuchen"))}</button></div>`;
-        return;
-      }
-      renderInvoices((r.inv && r.inv.invoices) || []);
+      const inv = await X.api("GET", "/billing/invoices");
+      renderInvoices((inv && inv.invoices) || []);
       loaded = true;
     } catch (err) {
-      const msg = signedOut(err) ? t("Logg dich ein, um deinen Tarif und deine Rechnungen zu sehen.") : fail(err);
-      planBox.innerHTML = `<p class="hint">${esc(msg)}</p>`;
-      listBox.innerHTML = signedOut(err) ? "" : `<div class="btn-row sec-row"><button class="btn btn-small btn-ghost" type="button" data-pb-retry>${esc(t("Noch einmal versuchen"))}</button></div>`;
+      // Ausgeloggt: den Hinweis samt Login-Knopf zeigt schon die Tarif-Ansicht darüber.
+      if (signedOut(err)) { listBox.innerHTML = ""; return; }
+      // Was Stripe gemeldet hat (ohne Schlüssel), für die Fehlersuche in der Konsole.
+      if (err && err.details && err.details.provider) console.warn("Rechnungen:", err.details.provider);
+      listBox.innerHTML = `<p class="hint">${esc(fail(err))}</p><div class="btn-row sec-row"><button class="btn btn-small btn-ghost" type="button" data-pb-retry>${esc(t("Noch einmal versuchen"))}</button></div>`;
     }
   }
 
-  planBox.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-pb-portal]");
-    if (!b || busy) return;
-    busy = true;
-    b.disabled = true;
-    b.textContent = t("Weiter zu Stripe …");
-    try {
-      const r = await X.api("POST", "/billing/portal", { returnTo: location.origin + "/profil#rechnungen" });
-      if (r && r.url) { location.href = r.url; return; }
-    } catch (err) {
-      planBox.insertAdjacentHTML("beforeend", `<p class="form-status xm-bad">${esc(fail(err))}</p>`);
-    }
-    busy = false;
-    b.disabled = false;
-    b.textContent = t("Abo verwalten");
-  });
   listBox.addEventListener("click", (e) => { if (e.target.closest("[data-pb-retry]")) load(); });
   // Abo vom Team geschenkt bekommen: die Glocke (notifications.js) meldet es live.
-  document.addEventListener("xyntal:plan-changed", () => { if (loaded && !busy) load(); });
+  document.addEventListener("xyntal:plan-changed", () => { if (loaded) load(); });
 
   // Geladen wird erst, wenn die Registerkarte aufgeht (profil.js ruft das auf).
-  window.openBillingTab = () => { if (!loaded) load(); };
+  window.openBillingTab = () => { if (window.openTarifTab) window.openTarifTab(); if (!loaded) load(); };
   // Zurück auf der offenen Registerkarte (etwa nach einem Kauf in einem anderen Tab):
   // Tarif und Rechnungen neu holen.
   const panel = document.getElementById("panel-rechnungen");
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && loaded && !busy && panel && !panel.hidden) load();
+    if (!document.hidden && loaded && panel && !panel.hidden) load();
+  });
+  // Sprungleiste: zum Abschnitt rollen, ohne den Hash zu ändern (#rechnungen bleibt der Reiter).
+  if (panel) panel.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-tf-jump]");
+    const el = a && document.getElementById(a.dataset.tfJump);
+    if (!a) return;
+    e.preventDefault();
+    if (el) el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 })();
