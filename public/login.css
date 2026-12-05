@@ -172,14 +172,14 @@
 .auth-legal a:hover { text-decoration: underline; }
 
 .auth-ghost {
-  min-height: 48px; padding: 0 26px; border: 0; border-radius: 999px;
-  background: transparent; color: #ECEAE4; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(236, 234, 228, 0.22);
-  font: 500 15px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  transition: box-shadow 0.2s, transform 0.15s;
+  min-height: 46px; padding: 0 34px; border: 1.5px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
+  background: transparent; color: #fff; cursor: pointer;
+  font: 700 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  transition: background 0.2s, color 0.2s, transform 0.15s;
 }
-.auth-ghost:hover { box-shadow: inset 0 0 0 1px #ECEAE4; }
+.auth-ghost:hover { background: #fff; color: #101820; }
 .auth-ghost:active { transform: scale(0.97); }
-.auth-ghost:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.auth-ghost:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Ab Tablet-Breite: zwei Formulare nebeneinander, dazwischen rutscht das Overlay */
 @media (min-width: 860px) {
@@ -220,7 +220,9 @@
   .auth-overlay {
     display: block; position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 40%;
     overflow: hidden; border-radius: 11px 0 0 11px;
-    background: #0B0B0A;
+    background:
+      radial-gradient(120% 80% at 20% 0%, rgba(76, 141, 255, 0.26), transparent 60%),
+      linear-gradient(160deg, #10213F 0%, #0C131F 55%, #101010 100%);
     box-shadow: inset -1px 0 0 var(--nm-line-strong);
     transition: transform 0.8s var(--nm-ease), border-radius 0.8s var(--nm-ease), box-shadow 0.8s var(--nm-ease);
   }
@@ -229,19 +231,28 @@
   .auth-panel[data-mode="done"] .auth-pane, .auth-panel[data-mode="mfa"] .auth-pane { display: none; }
   .auth-panel[data-mode="done"], .auth-panel[data-mode="mfa"] { padding: 40px 36px; border-radius: 12px; }
 
-  /* Lichtkante oben in Logo-Farben, wie an den App-Fenstern der Startseite */
-  .auth-overlay::before { content: ""; position: absolute; left: 12%; right: 12%; top: 0; height: 1px; background: linear-gradient(90deg, #5FB3A9, #8CCFC6 50%); opacity: .85; }
+  /* weiche, runde Formen im Overlay – wandern beim Wechsel mit */
+  .auth-overlay::before, .auth-overlay::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.05), transparent 65%);
+    transition: transform 1s var(--nm-ease);
+  }
+  .auth-overlay::before { width: 320px; height: 320px; left: -120px; bottom: -110px; }
+  .auth-overlay::after { width: 200px; height: 200px; right: -70px; top: -60px; }
+  .auth-panel[data-mode="signup"] .auth-overlay::before { transform: translate(60px, -30px) scale(1.12); }
+  .auth-panel[data-mode="signup"] .auth-overlay::after { transform: translate(-40px, 40px) scale(0.9); }
 
   .auth-overlay-copy {
     position: absolute; inset: 0; z-index: 1; display: grid; align-content: center; justify-items: center; gap: 16px;
-    padding: 40px clamp(24px, 3.4vw, 44px); text-align: center; color: #ECEAE4;
+    padding: 40px clamp(24px, 3.4vw, 44px); text-align: center; color: #fff;
     opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s;
   }
   .auth-panel[data-mode="login"] .auth-overlay-copy[data-for="login"],
   .auth-panel[data-mode="signup"] .auth-overlay-copy[data-for="signup"] { opacity: 1; visibility: visible; transition: opacity 0.4s ease 0.4s, visibility 0s; }
   .auth-overlay-copy h2 { margin: 0; font-size: clamp(1.7rem, 2.6vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; }
-  .auth-overlay-copy h2 em { font-style: normal; color: #A6DDD5; }
-  .auth-overlay-copy p { margin: 0 0 8px; color: #B9B7B0; font-size: 15px; line-height: 1.55; }
+  .auth-overlay-copy h2 em { font-style: italic; color: #8FB8FF; }
+  .auth-overlay-copy p { margin: 0 0 8px; color: rgba(255, 255, 255, 0.72); font-size: 15px; line-height: 1.55; }
 }
 
 @media (max-width: 480px) {
@@ -249,7 +260,7 @@
   .field-box { grid-template-columns: 40px 1fr auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .auth-switch button, .auth-panel .oauth-btn, .field-box, .pw-bars i, .auth-pane, .auth-overlay, .auth-overlay-copy { transition: none !important; }
+  .auth-switch button, .auth-panel .oauth-btn, .field-box, .pw-bars i, .auth-pane, .auth-overlay, .auth-overlay::before, .auth-overlay::after, .auth-overlay-copy { transition: none !important; }
 }
 @media (forced-colors: active) {
   .auth-switch button[aria-selected="true"] { outline: 2px solid Highlight; }
