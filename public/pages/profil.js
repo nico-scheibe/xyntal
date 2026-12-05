@@ -228,6 +228,8 @@ setTimeout(async () => {
   focusField();
   discordReturn();
   connectFromDiscord();
+  // Vom Bestätigungslink der E-Mail-Änderung: Sicherheit zeigt, ob noch ein Link fehlt (renderSecurity)
+  if (emailBack) { history.replaceState(null, "", "profil#sicherheit"); selectTab("sicherheit", { push: false }); }
 }, 300);
 
 // ---------- Xyntal-Karte ----------
@@ -457,6 +459,12 @@ for (const b of document.querySelectorAll("[data-sec-toggle]")) {
 const statusOf = (root) => root.querySelector(".form-status");
 const PROVIDERS = { email: "E-Mail und Passwort", google: "Google", apple: "Apple", linkedin_oidc: "LinkedIn", linkedin: "LinkedIn", discord: "Discord", phone: "Handynummer (SMS)" };
 let secUser = null;
+// Zurück vom Bestätigungslink einer E-Mail-Änderung (profil?email=1). Supabase will zwei Klicks (bisherige und
+// neue Adresse); nach dem ersten hängt es nur „message=…“ an, bei einem kaputten Link „error_description=…“.
+// Gleich beim Laden lesen, bevor supabase-js den Hash leert.
+let emailBack = new URLSearchParams(location.search).has("email")
+  ? { failed: !!(new URLSearchParams(location.search).get("error_description") || new URLSearchParams(location.hash.slice(1)).get("error_description")) }
+  : null;
 
 async function renderSecurity() {
   const { data: { user } } = await sb.auth.getUser();
@@ -464,8 +472,13 @@ async function renderSecurity() {
   secUser = user;
   document.querySelector("[data-sec-email]").textContent = user.email || "keine";
   const pending = document.querySelector("[data-sec-email-pending]");
-  pending.hidden = !user.new_email;
-  if (user.new_email) pending.innerHTML = `Änderung zu <b data-no-i18n>${esc(user.new_email)}</b> wartet auf Bestätigung – schau in dein Postfach.`;
+  const to = user.new_email ? `<b data-no-i18n>${esc(user.new_email)}</b>` : "";
+  const note = emailBack && emailBack.failed ? "Dieser Bestätigungslink ist abgelaufen oder wurde schon benutzt. Gib die neue Adresse bitte noch einmal ein, dann schicken wir dir neue Links."
+    : emailBack && to ? `Ein Link ist bestätigt. Klick jetzt noch den Link in deinem anderen Postfach, dann wechselt deine Adresse zu ${to}.`
+    : emailBack ? `Geschafft: Deine E-Mail-Adresse ist jetzt <b data-no-i18n>${esc(user.email || "")}</b>.`
+    : to ? `Änderung zu ${to} wartet auf Bestätigung. Klick dazu die Links in beiden Postfächern, an deiner bisherigen und an der neuen Adresse.` : "";
+  pending.hidden = !note;
+  pending.innerHTML = note;
   // Passwort: ändern oder (bei Google/SMS) neu festlegen
   const providers = [...new Set((user.identities || []).map((i) => i.provider))];
   const hasPw = providers.includes("email");
@@ -576,10 +589,11 @@ emailForm.addEventListener("submit", (e) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Bitte gib eine gültige E-Mail-Adresse an.");
     if (secUser && email === (secUser.email || "").toLowerCase()) throw new Error("Das ist schon deine aktuelle E-Mail-Adresse.");
     if (!await freshCode(emailForm.querySelector("[data-fresh-code]"), statusOf(emailForm))) return;
-    unwrap(await sb.auth.updateUser({ email }, { emailRedirectTo: new URL("profil#sicherheit", location.href).href }));
+    unwrap(await sb.auth.updateUser({ email }, { emailRedirectTo: new URL("profil?email=1#sicherheit", location.href).href }));
     emailForm.reset();
+    emailBack = null;
     await renderSecurity();
-    setStatus(statusOf(emailForm), "Fast geschafft: Bestätige die Änderung über den Link, den wir dir geschickt haben. Je nach Einstellung kommt auch an deine bisherige Adresse ein Link.", "ok");
+    setStatus(statusOf(emailForm), "Fast geschafft: Wir haben dir zwei Links geschickt, einen an deine bisherige und einen an die neue Adresse. Erst wenn du beide bestätigt hast, gilt die neue Adresse.", "ok");
   });
 });
 
