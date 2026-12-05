@@ -564,10 +564,15 @@
     });
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const step = () => {
+      let live = 0;
       for (let i = fields.length - 1; i >= 0; i--) {
         const f = fields[i];
         if (!f.ov.isConnected) { fields.splice(i, 1); continue; }
-        const w = f.ov.clientWidth, h = f.ov.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+        // Sparmodus (watchPerf): das zuletzt gezeichnete Bild bleibt stehen
+        if (f.ov.closest(".pc.is-lite")) continue;
+        live++;
+        // Große Flächen in einfacher Auflösung: weiche Punkte brauchen keine 2-fache Pixeldichte, das Löschen pro Frame kostet sonst zu viel
+        const w = f.ov.clientWidth, h = f.ov.clientHeight, dpr = w * h > 1.2e6 ? 1 : Math.min(2, devicePixelRatio || 1);
         if (f.cv.width !== Math.round(w * dpr) || f.cv.height !== Math.round(h * dpr)) {
           f.cv.width = Math.round(w * dpr); f.cv.height = Math.round(h * dpr);
           const count = Math.min(140, Math.round((w * h) / (f.net ? 14000 : 9000)));
@@ -589,7 +594,7 @@
           }
         }
       }
-      fieldRaf = fields.length && !calm ? requestAnimationFrame(step) : 0;
+      fieldRaf = live && !calm ? requestAnimationFrame(step) : 0;
     };
     if (fields.length && !fieldRaf) step();
   }
@@ -716,11 +721,40 @@
     }
   }
 
+  // ---- Leistungs-Wächter: Seiten mit bewegtem Hintergrund (Verlauf, Aurora, Sterne, Partikel, Netz) messen nach dem
+  // Laden ihre Bildrate. Zwei Messfenster (je 2 s) unter 30 Bildern/s schalten den Sparmodus ein (.is-lite): die
+  // Hintergründe bleiben sichtbar, bewegen sich aber nicht mehr. Läuft die Seite 10 s flüssig, endet die Messung.
+  function watchPerf(host) {
+    host.querySelectorAll(".pc:not(.is-edit)").forEach((pc) => {
+      if (pc._perf || !(pc.classList.contains("is-flow") || pc.querySelector(".pc-ov-aurora, .pc-ov-stars, .pc-ov-particles, .pc-ov-network"))) return;
+      pc._perf = true;
+      let t0 = 0, n = 0, bad = 0, wins = 0, done = false;
+      // Tab im Hintergrund: Messfenster verwerfen, sonst zählt die Pause als Ruckeln
+      const onVis = () => { t0 = 0; };
+      const stop = () => { done = true; document.removeEventListener("visibilitychange", onVis); };
+      const frame = (now) => {
+        if (done) return;
+        if (!pc.isConnected) return stop();
+        if (!t0) { t0 = now; n = 0; } else n++;
+        if (now - t0 >= 2000) {
+          bad = (n * 1000) / (now - t0) < 30 ? bad + 1 : 0;
+          t0 = 0; wins++;
+          if (bad >= 2) { pc.classList.add("is-lite"); return stop(); }
+          if (wins >= 5) return stop();
+        }
+        requestAnimationFrame(frame);
+      };
+      document.addEventListener("visibilitychange", onVis);
+      setTimeout(() => requestAnimationFrame(frame), 1500);
+    });
+  }
+
   function mount(host) {
     host.querySelectorAll(".pc").forEach((el) => {
       el.style.setProperty("--k", String(el.getBoundingClientRect().width / widthOf(el)));
       if (ro) ro.observe(el);
     });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) watchPerf(host);
     host.querySelectorAll('.pc-item[data-trig="view"], .pc-item[data-tfx="letters"]').forEach((el) => { if (io) io.observe(el); else el.classList.add("is-in"); });
     startCountdowns();
     startParticles(host);

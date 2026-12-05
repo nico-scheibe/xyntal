@@ -254,6 +254,8 @@ a.pc-ib:hover, button.pc-ib:hover { transform: translateY(-2px); filter: brightn
 /* ---- Hintergrund: bewegter Verlauf, Video ---- */
 .pc.is-flow { background: linear-gradient(120deg, var(--bg1), var(--bg2), var(--bg1), var(--bg2)) 0 0 / 300% 300% !important; animation: pc-bgflow 16s ease-in-out infinite alternate; }
 @keyframes pc-bgflow { to { background-position: 100% 100%; } }
+/* Sparmodus (page-canvas.js watchPerf): Seite ruckelt – Hintergründe bleiben stehen, statt den Browser auszubremsen */
+.pc.is-lite, .pc.is-lite .pc-ov-stars::after, .pc.is-lite .pc-ov-aurora::before, .pc.is-lite .pc-ov-aurora::after { animation: none !important; }
 .pc-bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
 /* ---- Partikel / Netz ---- */
