@@ -35,7 +35,7 @@
     .card-note { width: 100%; min-width: 160px; margin-top: 8px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.04); color: var(--text); font: 13px/1.4 var(--f-text); resize: vertical; }
     .card-note.is-saved { border-color: #34D399; }
   </style>
-  <link rel="stylesheet" href="admin.css?v=18">
+  <link rel="stylesheet" href="admin.css?v=19">
   <link rel="stylesheet" href="admin-support.css?v=3">
   <link rel="stylesheet" href="admin-contracts.css?v=3">
   <link rel="stylesheet" href="admin-medienprotokoll.css?v=1">
@@ -90,6 +90,7 @@
         <button role="tab" data-tab="announcements" data-group="content" data-platform data-perm="announcements.manage" aria-selected="false"><i class="xa-ico" data-ico="megaphone"></i><span>Ankündigungen</span> <em id="c-announcements"></em></button>
         <button role="tab" data-tab="contracts" data-group="content" data-site aria-selected="false"><i class="xa-ico" data-ico="file"></i><span>Firmenverträge</span></button>
         <button role="tab" data-tab="vouchers" data-group="content" data-platform data-perm="billing.manage" aria-selected="false"><i class="xa-ico" data-ico="ticket"></i><span>Gutscheine</span> <em id="c-vouchers"></em></button>
+        <button role="tab" data-tab="invoices" data-group="content" data-platform data-perm="billing.manage" aria-selected="false"><i class="xa-ico" data-ico="file"></i><span>Rechnungen</span></button>
         <button role="tab" data-tab="partners" data-group="content" data-platform data-perm="users.view" aria-selected="false"><i class="xa-ico" data-ico="activity"></i><span>Partner</span></button>
         <p class="xa-group" data-group-title="insights">Auswertung</p>
         <button role="tab" data-tab="platform" data-group="insights" data-platform aria-selected="false"><i class="xa-ico" data-ico="gauge"></i><span>Plattform-Zahlen</span></button>
@@ -129,6 +130,7 @@
       <div data-panel="health" data-no-i18n hidden></div>
       <div data-panel="announcements" data-no-i18n hidden></div>
       <div data-panel="vouchers" data-no-i18n hidden></div>
+      <div data-panel="invoices" data-no-i18n hidden></div>
       <div data-panel="partners" data-no-i18n hidden></div>
       <div data-panel="feedback" data-no-i18n hidden></div>
       <div data-panel="audit" data-no-i18n hidden></div>
@@ -155,13 +157,14 @@
 <script src="avatars.js?v=43"></script>
 <script src="notifications.js?v=45"></script>
 <script src="effects.js?v=40"></script>
-<script src="/app-api.js?v=9"></script>
+<script src="/app-api.js?v=10"></script>
 <script src="/world-geo.js?v=1"></script>
 <script src="/pages/admin-platform.js?v=16"></script>
 <script src="/pages/admin-support.js?v=1"></script>
 <script src="/pages/admin-contracts.js?v=1"></script>
 <script src="/pages/admin-medienprotokoll.js?v=1"></script>
 <script src="/pages/admin-vouchers.js?v=1"></script>
+<script src="/pages/admin-invoices.js?v=1"></script>
 <script src="/pages/admin-partners.js?v=2"></script>
 <script src="/pages/admin-card-list.js?v=1"></script>
 <script src="/pages/admin.js?v=19"></script>

@@ -189,6 +189,24 @@
     }
   }
 
+  // Eine Datei (PDF, ZIP) mit App-Sitzung holen und speichern; Fehler kommen als ApiError.
+  async function download(path, fallbackName = "download") {
+    let s = await session();
+    const get = (token) => fetch(API + path, { headers: { authorization: `Bearer ${token}`, "accept-language": lang() } })
+      .catch(() => { throw new ApiError(0, "NETWORK", t("Der Matching-Server ist gerade nicht erreichbar. Versuch es gleich noch einmal.")); });
+    let res = await get(s.token);
+    if (res.status === 401) { try { localStorage.removeItem(STORE); } catch { /* egal */ } s = await session({ fresh: true }); res = await get(s.token); }
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new ApiError(res.status, json.error?.code, json.error?.message || t("Das hat nicht geklappt. Versuch es gleich noch einmal."));
+    }
+    const m = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") || "");
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: m ? m[1] : fallbackName });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
   // Das eigene App-Konto (id, Name, Handle, Rolle, Staff-Rolle, Tarif) – z. B. für den Admin-Bereich.
   async function me(options) {
     return (await api("GET", "/auth/me", undefined, options)).user;
@@ -395,7 +413,7 @@
   }
 
   window.XyntalApp = {
-    API, ApiError, api, upload, me, session, forget, esc, t,
+    API, ApiError, api, upload, download, me, session, forget, esc, t,
     TAGS, tagLabel, canonicalTag, label, AVAILABILITY, INTENT, HOURS, VISIBILITY, WORK_TYPES, WORK_DIMS,
     workStyleHtml, scoreRing, explanationHtml, askDismissReason, record,
   };
