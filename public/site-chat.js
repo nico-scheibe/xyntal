@@ -141,8 +141,10 @@
   // Die Xyntal-Marke: Sechseck mit Auge (atmet, blinzelt; läuft ein Bogen, während der Assistent antwortet).
   const ORB = '<span class="sc-orb" aria-hidden="true"><svg viewBox="0 0 48 48"><polygon class="sc-orb-hex" points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75"/><polygon class="sc-orb-sweep" points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75" pathLength="100"/><ellipse class="sc-orb-eye" cx="24" cy="24" rx="6.5" ry="6.5"/></svg></span>';
 
-  // 3D-Kern im Button und im Chat-Kopf: three.js und der Kern laden erst im Leerlauf. Ohne WebGL, bei reduzierter
-  // Bewegung oder wenn das Laden scheitert, bleibt die flache SVG-Marke stehen.
+  // 3D-Kern im Chat-Kopf: three.js (600 KB) und der Kern laden erst, wenn jemand den Chat öffnet. Der Button
+  // zeigt die flache SVG-Marke (atmet und blinzelt per CSS): Ein dauerhaft zeichnender WebGL-Kern im Button lief
+  // auf jeder Seite mit voller Bildrate und machte Scrollen und Seitenwechsel auf schwächeren Geräten zäh.
+  // Ohne WebGL, bei reduzierter Bewegung oder wenn das Laden scheitert, bleibt auch im Kopf die SVG-Marke.
   const cores = { btn: null, head: null };
   let speakTimer = 0, libs = null;
   const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -170,7 +172,6 @@
     } catch { /* bleibt bei der SVG-Marke */ }
   }
   const destroyCores = () => { for (const k of Object.keys(cores)) { if (cores[k]) cores[k].destroy(); cores[k] = null; } };
-  const whenIdle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1500));
 
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const TTS = "speechSynthesis" in window;
@@ -764,10 +765,8 @@
   window.visualViewport?.addEventListener("scroll", fitViewport);
 
   // A9: UI-Sprache wechselt ohne Neuladen; Fehlermeldungen werden beim Zeichnen in der UI-Sprache erzeugt
-  document.addEventListener("xyntal:lang", () => { const open = isOpen(); destroyCores(); renderShell(); mountCore("btn"); mountCore("head"); if (open) setOpen(true); });
+  document.addEventListener("xyntal:lang", () => { const open = isOpen(); destroyCores(); renderShell(); if (open) setOpen(true); });
 
   renderShell();
   if (rateLeft() > 0) startCountdown();
-  if (document.readyState === "complete") whenIdle(() => mountCore("btn"));
-  else window.addEventListener("load", () => whenIdle(() => mountCore("btn")), { once: true });
 })();

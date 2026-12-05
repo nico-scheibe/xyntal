@@ -776,9 +776,19 @@ function serve(req, res) {
   }
   // ETag: der Browser fragt weiter jedes Mal nach (no-cache), lädt eine unveränderte Datei aber nicht
   // noch einmal (304). Schriften ändern sich praktisch nie und dürfen 30 Tage ohne Nachfrage bleiben.
+  // Dateien mit Versionsnummer (style.css?v=52) und Bilder: eine Stunde ohne Nachfrage, danach noch einen Tag
+  // sofort aus dem Speicher, während der Browser im Hintergrund nachfragt. Mit no-cache fragte jede Seite
+  // ihre rund 30 Skripte und Stylesheets neu an und führte erst nach den Antworten etwas aus – das machte
+  // jeden Seitenwechsel (auch den nach dem Login) spürbar langsamer. Wer eine Datei ändert, erhöht wie bisher
+  // die Nummer in den Seiten; fehlt das, kommt die Änderung spätestens nach einer Stunde (plus einem Aufruf) an.
+  // Seiten (.html) bleiben no-cache, damit neue Nummern sofort gelten.
   const stat = fs.statSync(file);
   const etag = 'W/"' + stat.size.toString(16) + '-' + Math.floor(stat.mtimeMs).toString(16) + '"';
-  const headers = {'Content-Type':types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': /\.woff2?$/.test(file) ? 'public, max-age=2592000' : 'no-cache', 'ETag': etag, 'X-Content-Type-Options':'nosniff'};
+  const versioned = /[?&]v=[^&]/.test(new URL(req.url, 'http://localhost').search);
+  const cacheControl = /\.woff2?$/.test(file) ? 'public, max-age=2592000'
+    : !/\.html$/.test(file) && (versioned || /\.(webp|avif|png|jpe?g|gif|svg|ico)$/i.test(file)) ? 'public, max-age=3600, stale-while-revalidate=86400'
+    : 'no-cache';
+  const headers = {'Content-Type':types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': cacheControl, 'ETag': etag, 'X-Content-Type-Options':'nosniff'};
   // Auf admin.xyntal.de bleibt der ausgerollte Commit aus jeder Antwort. Das verengt, schließt aber
   // nicht: Der ETag unten trägt Größe und Änderungszeit, und weil dieser Host den ganzen Quelltext
   // ausliefert, ist der Stand ohnehin durch Vergleich bestimmbar. Weg ist nur die bequeme Abkürzung –
