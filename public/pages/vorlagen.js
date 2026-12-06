@@ -15,6 +15,8 @@
   const num = (n) => new Intl.NumberFormat(en() ? "en" : "de").format(Number(n) || 0);
 
   const PAGE = 30;
+  // Nutzungen = Konten, die den Look gerade auf ihrer Karte haben (20261222120000); 0 wird nicht gezeigt
+  const usesText = (tpl) => (Number(tpl.uses) > 0 ? fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }) : "");
   const PARTS = ["colors", "banner", "bg", "effect", "shape"];
   const PART_LABEL = { colors: "Farben", banner: "Banner", bg: "Hintergrund", effect: "Effekt", shape: "Form & Layout" };
   // Was ein gesperrter Teil braucht: kurz auf der Kachel, als Satzteil auf der Seite der Vorlage („Braucht …“)
@@ -104,7 +106,7 @@
           <h3 class="tpl-name"><a href="/vorlagen/${esc(tpl.slug)}" data-no-i18n>${esc(tName(tpl))}</a></h3>
           ${likeButton(tpl)}
         </div>
-        <p class="tpl-line">${creatorHtml(tpl)}<span class="tpl-dot" aria-hidden="true">·</span><span class="mono">${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))}</span></p>
+        <p class="tpl-line">${creatorHtml(tpl)}${usesText(tpl) ? `<span class="tpl-dot" aria-hidden="true">·</span><span class="mono">${esc(usesText(tpl))}</span>` : ""}</p>
         <p class="tpl-tagline">${isAnimated(tpl) && !(tpl.tags || []).includes("animated") ? `<span class="is-anim">${esc(t("Animiert"))}</span>` : ""}${tags}</p>
         ${locks.length ? `<p class="tpl-lock">${LOCK}<span>${esc(fill(t("Zum Freischalten: {stufe}"), { stufe: locks.map((x) => t(TIER_SHORT[x])).join(" · ") }))}</span></p>` : ""}
       </div>
@@ -396,7 +398,7 @@
       ? `<button class="btn" type="submit" data-tpl-apply>${esc(t("Vorlage übernehmen"))}</button>`
       : `<a class="btn" href="/login?next=vorlagen">${esc(t("Anmelden und übernehmen"))}</a>`;
     const tryBtn = own && state.card.design ? `<button class="btn btn-ghost" type="button" data-tpl-try aria-pressed="false">${esc(t("Meine Karte jetzt"))}</button>` : "";
-    const stats = `${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))} · ${esc(fill(t(tpl.likes === 1 ? "{n} Like" : "{n} Likes"), { n: num(tpl.likes) }))}`;
+    const stats = [usesText(tpl), fill(t(tpl.likes === 1 ? "{n} Like" : "{n} Likes"), { n: num(tpl.likes) })].filter(Boolean).map(esc).join(" · ");
     const links = [
       inModal ? `<a class="tpl-text-btn" href="/vorlagen/${esc(tpl.slug)}">${esc(t("Eigene Seite"))}</a>` : "",
       `<button class="tpl-text-btn" type="button" data-tpl-copy>${esc(t("Link kopieren"))}</button>`,
@@ -655,7 +657,7 @@
     box.hidden = false;
     box.innerHTML = `<h2 class="tpl-h2">${esc(t("Deine Vorlagen"))}</h2><ul class="tpl-mine-list">${list.map((x) => `<li>
       <a href="/vorlagen/${esc(x.slug)}" data-no-i18n>${esc(x.name)}</a>
-      <span class="mono">${esc(fill(t(x.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(x.uses) }))} · ${HEART}${num(x.likes)}</span>
+      <span class="mono">${usesText(x) ? `${esc(usesText(x))} · ` : ""}${HEART}${num(x.likes)}</span>
       ${x.status === "hidden" ? `<span class="tpl-flag">${esc(t("Ausgeblendet, wird geprüft"))}</span>` : ""}</li>`).join("")}</ul>`;
   }
   async function renderAdmin() {
