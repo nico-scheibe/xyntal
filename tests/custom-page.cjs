@@ -29,9 +29,12 @@ const stub = `window.supabase = { createClient: () => ({
     remove: async (paths) => { await fetch('/__rpc/__remove', { method: 'POST', body: JSON.stringify(paths) }); return { error: null }; } }) },
 }) };`;
 
+// Die Website startet auf Englisch; der Test prüft die deutschen Texte
+const german = async (c) => { await c.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* Sandbox */ } }); return c; };
+
 (async () => {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx = await german(await browser.newContext({ viewport: { width: 1280, height: 900 } }));
   let pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', (e) => errors.push(e.message));
@@ -309,7 +312,7 @@ const stub = `window.supabase = { createClient: () => ({
   assert.equal(await pub.locator('.pc img[src=x]').count(), 0);
   assert.equal(await pub.evaluate(() => window.XyntalPageCanvas.html({ w: 480, h: 400, ov: ['gibtsnicht', 'snow'], items: [] }, {}).includes('gibtsnicht')), false, 'unbekanntes Overlay: kein Absturz, wird weggelassen');
   // Fremde Besucher ohne Konto: Kontakt führt zur Anmeldung, Melden ist da, Aufruf wird gezählt
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const ctx2 = await german(await browser.newContext({ viewport: { width: 1280, height: 900 } }));
   const guest = await ctx2.newPage();
   guest.on('pageerror', (e) => errors.push(e.message));
   await guest.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, user_id: undefined, page: saved, design: {}, views: 42 }) }));
@@ -333,7 +336,7 @@ const stub = `window.supabase = { createClient: () => ({
   // 6. Exklusives Design Schnee (nur freigeschaltete Konten). Jedes Szenario mit frischer Seite: im selben Kontext
   // stellt session-share.js die Sitzung nach dem zweiten Laden nicht mehr her.
   const ownerPage = async () => {
-    const c = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const c = await german(await browser.newContext({ viewport: { width: 1280, height: 900 } }));
     await c.addInitScript(([uid]) => localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', expires_at: 9999999999, user: { id: uid } })), [UID]);
     await c.route('**/vendor/supabase.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: stub }));
     await c.route('**/__rpc/*', rpcRoute);
@@ -477,7 +480,7 @@ const stub = `window.supabase = { createClient: () => ({
   // 6d. Public: gespeicherter Schnee wird gezeigt (ohne Abfrage), mit reduzierter Bewegung statisch, unbekannte Namen stören nicht
   // Mindestens ein Element, sonst zeigt u.js das Standardprofil statt der freien Seite
   const pubPage = { w: 480, h: 400, bg: { color: '#0b1a2b' }, ov: ['snow'], items: [{ id: 'w1', type: 'text', text: 'Winter', x: 40, y: 40, w: 300, h: 60, size: 40, color: '#f2f7fc' }] };
-  const still = await browser.newContext({ viewport: { width: 800, height: 700 }, reducedMotion: 'reduce' });
+  const still = await german(await browser.newContext({ viewport: { width: 800, height: 700 }, reducedMotion: 'reduce' }));
   const sp = await still.newPage();
   sp.on('pageerror', (e) => errors.push(e.message));
   await sp.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, page: pubPage, design: {} }) }));
@@ -487,7 +490,7 @@ const stub = `window.supabase = { createClient: () => ({
   assert.ok(s1 > 0, 'statisches Bild ist gezeichnet');
   assert.equal(s1, s2, 'reduzierte Bewegung: statisches Bild');
   await still.close();
-  const mv = await browser.newContext({ viewport: { width: 800, height: 700 } });
+  const mv = await german(await browser.newContext({ viewport: { width: 800, height: 700 } }));
   const mp = await mv.newPage();
   mp.on('pageerror', (e) => errors.push(e.message));
   await mp.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, page: pubPage, design: {} }) }));
