@@ -82,3 +82,15 @@
 }
 .grant-compare h3 { margin: 0 0 4px; }
 .grant-compare p { margin: 0; font-size: 14px; }
+/* Volle Seitenbreite: Anleitung und Vergleich nebeneinander, Freigabe bleibt mittig lesbar. */
+.grant-setup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 8px 28px;
+}
+.grant-setup > div { min-width: 0; }
+#grant [data-step="consent"], #grant [data-step="code"], #grant [data-step="done"], #grant [data-step="gone"] {
+  max-width: 34em;
+  margin-left: auto;
+  margin-right: auto;
+}
