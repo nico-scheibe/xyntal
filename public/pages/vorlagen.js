@@ -311,8 +311,8 @@
     more.disabled = true;
     try {
       const f = state.filters;
-      const r = await rpc("list_card_templates", { p_query: f.q || null, p_source: f.source, p_access: f.access, p_tag: f.tag || null, p_topic: f.topic || null,
-        p_sort: f.sort, p_limit: PAGE, p_offset: state.offset });
+      const r = await rpc("list_card_templates", { p_query: f.q || null, p_source: f.source, p_access: f.access, p_tag: f.tag || null,
+        p_sort: f.sort, p_limit: PAGE, p_offset: state.offset, ...(f.topic ? { p_topic: f.topic } : {}) });
       if (seq !== state.seq) return;
       const items = Array.isArray(r && r.items) ? r.items : [];
       state.items = reset ? items : state.items.concat(items);
