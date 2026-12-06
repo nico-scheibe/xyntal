@@ -15,9 +15,11 @@
   // Name aus /name, /u#name oder /u?name=…
   // Umlaute kommen kodiert an (/m%C3%BCller) und manchmal zerlegt (u + Trema): dekodieren, NFC, klein
   const plain = (s) => { try { return decodeURIComponent(s).normalize("NFC").toLowerCase(); } catch { return ""; } };
-  let handle = plain(location.pathname.replace(/^\/+|\/+$/g, ""));
+  // Eigene Domain (server.cjs setzt <meta name="xyntal-handle">): die Seite liegt unter /, der Name kommt vom Server
+  const domainHandle = (document.querySelector('meta[name="xyntal-handle"]') || {}).content || "";
+  let handle = domainHandle ? plain(domainHandle) : plain(location.pathname.replace(/^\/+|\/+$/g, ""));
   if (!HANDLE.test(handle) || handle === "u") handle = plain(location.hash.slice(1) || new URLSearchParams(location.search).get("name") || "");
-  if (HANDLE.test(handle) && location.pathname !== `/${encodeURIComponent(handle)}`) history.replaceState(null, "", `/${encodeURIComponent(handle)}`);
+  if (!domainHandle && HANDLE.test(handle) && location.pathname !== `/${encodeURIComponent(handle)}`) history.replaceState(null, "", `/${encodeURIComponent(handle)}`);
 
   const page = (html) => { document.body.classList.remove("admin-profile"); root.innerHTML = html; };
   root.addEventListener("click", (e) => { if (e.target.closest("[data-reload]")) location.reload(); });
@@ -92,7 +94,14 @@
   // Editor: öffnet sich direkt auf der eigenen Seite (xyntal.com/name#gestalten) und ersetzt sie, bis „Fertig“ gedrückt wird
   const loadAsset = (tag, attr, url) => new Promise((ok, fail) => { const el = document.createElement(tag); if (tag === "link") el.rel = "stylesheet"; el[attr] = url; el.onload = ok; el.onerror = fail; document.head.append(el); });
   let editing = false;
+  // Aussehen der Seite und Warteliste anwenden (nicht im Editor)
+  function applyLook(c) {
+    const own = !!(me && c.user_id && c.user_id === me.id);
+    if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {});
+    if (window.XyntalCardWaitlist) window.XyntalCardWaitlist.render(root, c, c.look || {}, { own });
+  }
   async function startEditor() {
+    if (window.XyntalLook) window.XyntalLook.stopCursor();
     if (editing) return;
     editing = true;
     try {
@@ -491,11 +500,13 @@
       });
       // Eigene Angaben (Felder, Socials, eigene Texte; card-extras.js) kommen getrennt – fehlt die Funktion, ohne sie
       const extras = rpc("get_card_extras").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      // Aussehen und Warteliste (card-look.js, card-waitlist.js) – fehlt die Funktion, ohne sie
+      const look = rpc("get_card_look").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       const res = await rpc("get_public_card");
       if (!res.ok) throw new Error(String(res.status));
       const card = await res.json();
-      if (card && card.name) card.extras = await extras;
-      if (card && card.name && !editing) { renderCard(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
+      if (card && card.name) { card.extras = await extras; card.look = await look; }
+      if (card && card.name && !editing) { renderCard(card); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (location.hash === "#gestalten" && me && card.user_id === me.id) startEditor();
         return; }
       if (card && card.name && editing) return;

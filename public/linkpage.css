@@ -192,3 +192,29 @@ body:not(.admin-profile) .pf-side .lp-link:hover .lp-arrow { color: var(--lp-acc
 .cs-list li i { position: absolute; inset: 0 auto 0 0; background: rgba(237, 232, 221, .07); }
 .cs-lock { padding: 14px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--text-2); font-size: 14px; }
 .cs-lock a { color: var(--text); }
+
+/* Aussehen, Musik, Warteliste und eigene Domain im Profil (look-editor.js, domain-editor.js) */
+.lk-ed [data-look-form], .lk-ed [data-domain-body] { display: grid; gap: 14px; margin-top: 12px; }
+.lk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; }
+.lk-field { display: grid; gap: 5px; font: 500 12.5px/1.3 var(--f-text); color: var(--text-2); }
+.lk-field select, .lk-field input[type="text"], .lk-field input[type="file"] { min-width: 0; padding: 9px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent; color: var(--text); font: 400 14px/1.3 var(--f-text); color-scheme: dark; }
+.lk-field select option:disabled { color: var(--text-3); }
+.lk-set { display: grid; gap: 10px; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.lk-set legend { padding: 0 6px; font: 600 14px/1.3 var(--f-text); color: var(--text); }
+.lk-own { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.lk-own input { margin: 3px 0 0; }
+.lk-now { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lk-now .is-ok { color: #3CCF8E; }
+.lk-pack { display: grid; gap: 10px; padding: 14px; border: 1px solid rgba(140, 207, 198, .35); border-radius: 14px; background: rgba(140, 207, 198, .06); }
+.lk-pack p { margin: 0; color: var(--text-2); line-height: 1.5; }
+.lk-pack .btn { justify-self: start; }
+.lk-wl-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; max-height: 280px; overflow: auto; }
+.lk-wl-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+.lk-wl-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-wl-list small { color: var(--text-3); }
+.lk-set .btn-ghost { justify-self: start; }
+.lk-dns { overflow-x: auto; }
+.lk-dns table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.lk-dns th, .lk-dns td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.lk-dns th { font-weight: 600; color: var(--text-2); }
+.lk-dns code { word-break: break-all; font-size: 12.5px; }
