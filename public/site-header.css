@@ -96,7 +96,7 @@
 /* Menü-Knopf (bis 1000 px) */
 .nav .nav-toggle {
   display: none; flex: none; order: 9;
-  font: 500 13.5px/1 inherit; color: var(--nh-1); cursor: pointer;
+  font: 500 13.5px/1 "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--nh-1); cursor: pointer;
   background: transparent; border: 0; box-shadow: inset 0 0 0 1px var(--nh-line-2);
   border-radius: 999px; padding: 10px 16px; margin: 0 0 0 12px; transition: box-shadow .25s;
 }

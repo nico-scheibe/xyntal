@@ -394,6 +394,7 @@
           </div>
           ${match.explanation && match.explanation.summary ? `<p class="xm-summary" data-no-i18n>${esc(match.explanation.summary)}</p>` : ""}
           <details><summary>${esc(t("Wie sich die Passung zusammensetzt"))}</summary><div class="xm-explain">${X.explanationHtml({ ...match, explanation: null })}</div></details>
+          ${X.proofsHtml ? X.proofsHtml(profile.skillEvidence) : ""}
           <div class="profile-actions" style="justify-content:flex-start">
             ${btn(`data-match-save aria-pressed="${match.saved}"`, match.saved ? "Gespeichert ✓" : "Speichern")}
             ${match.dismissed ? "" : btn("data-match-dismiss", "Passt nicht")}
