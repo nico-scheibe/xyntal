@@ -679,8 +679,10 @@
     const BLUR = sprite(64, "255,246,230", [[0, 1], [0.35, 0.8], [0.7, 0.3], [1, 0]]);    // vorn, unscharf: #FFF6E6
 
     // Anzahl je Ebene (hinten, Mitte, vorn), Desktop / Handy; auf der Startseite ohne hintere Ebene
+    // Handy oder nicht: nur bei fit() (Größenänderung) lesen – innerWidth je Bild erzwingt sonst ein Layout
+    let mob = mobile();
     const plan = () => {
-      const p = mobile() ? [22, 14, 2] : [60, 36, 6];
+      const p = mob ? [22, 14, 2] : [60, 36, 6];
       if (home) p[0] = 0;
       return p;
     };
@@ -692,7 +694,7 @@
       const f = { L, x: Math.random() * w, y: y == null ? Math.random() * h : y, P: rnd(5, 10), ph: Math.random() * 6.283 };
       if (L === 0) Object.assign(f, { s: rnd(1.5, 2.5), v: rnd(14, 26), a: rnd(0.3, 0.5), z: 0.35, sw: rnd(4, 9) });
       else if (L === 1) Object.assign(f, { s: rnd(3, 4.5), v: rnd(30, 48), a: rnd(0.6, 0.8), z: 0.7, sw: rnd(8, 16) });
-      else Object.assign(f, { s: mobile() ? rnd(12, 16) : rnd(18, 28), v: rnd(55, 80), a: rnd(0.18, 0.28), z: 1, sw: rnd(14, 26) });
+      else Object.assign(f, { s: mob ? rnd(12, 16) : rnd(18, 28), v: rnd(55, 80), a: rnd(0.18, 0.28), z: 1, sw: rnd(14, 26) });
       return f;
     };
     const fill = () => {
@@ -703,7 +705,7 @@
       flakes = keep;
     };
     const fit = () => {
-      w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(mobile() ? 1.5 : 2, devicePixelRatio || 1);
+      mob = mobile(); w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(mob ? 1.5 : 2, devicePixelRatio || 1);
       const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
       if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
       fill();
@@ -717,7 +719,7 @@
       return 1 - 0.55 * k * k * (3 - 2 * k);
     };
     const draw = () => {
-      const m = mobile();
+      const m = mob;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
       for (const f of flakes) {
