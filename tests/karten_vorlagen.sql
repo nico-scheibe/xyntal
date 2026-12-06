@@ -430,4 +430,32 @@ do $$ begin
   assert exists (select 1 from public.card_backgrounds() where bg = 'm-nebelwald'), 'alte Motive bleiben';
   assert (select count(*) from public.card_templates where slug like 'xyntal-motiv-%' and owner_id is null) = 100, '100 Motiv-Vorlagen';
 end $$;
+-- Themen (20261225120000_vorlagen_themen.sql)
+\i supabase/migrations/20261225120000_vorlagen_themen.sql
+\i supabase/migrations/20261225120000_vorlagen_themen.sql
+do $$ begin
+  assert not exists (select 1 from public.card_templates where topic is null), 'jede Vorlage hat ein Thema';
+  assert (select topic from public.card_templates where slug = 'xyntal-motiv-k-mond') = 'krypto', 'Krypto';
+  assert (select topic from public.card_templates where slug = 'xyntal-foto-nordlicht') = 'natur', 'Natur';
+  assert (select count(distinct topic) from public.card_templates where owner_id is null) = 10, 'zehn Themen';
+end $$;
+select pg_temp.als(null);
+do $$ declare r jsonb; begin
+  r := public.list_card_templates(p_source => 'official', p_topic => 'business', p_limit => 3);
+  assert (r ->> 'total')::int = 14, 'Business ' || (r ->> 'total');
+  assert r -> 'items' -> 0 ->> 'topic' = 'business';
+  r := public.list_card_templates(p_limit => 3);
+  assert (r ->> 'total')::int >= 240;
+end $$;
+reset role;
+select pg_temp.als('00000000-0000-0000-0000-000000000009');
+do $$ declare r jsonb; ok boolean := false; begin
+  r := public.share_card_template('Themenlook', '', '{}', null, 'krypto');
+  assert r ->> 'topic' = 'krypto', 'Thema beim Teilen';
+  begin perform public.share_card_template('Falsch', '', '{}', null, 'quatsch'); exception when others then ok := true; end;
+  assert ok, 'unbekanntes Thema abgelehnt';
+  r := public.share_card_template('Ohne Thema', '', '{tech}');
+  assert r ->> 'topic' = 'tech', 'Thema aus Kategorie';
+end $$;
+reset role;
 \echo 'karten_vorlagen: alle Prüfungen bestanden'

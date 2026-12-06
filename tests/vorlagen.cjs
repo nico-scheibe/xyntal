@@ -20,7 +20,8 @@ const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/2026121
 const official = [...sql.matchAll(/\('(xyntal-[a-z-]+)', null, '([^']+)', '([^']+)', array\[([^\]]*)\],\s*'(\{[^']+\})'\)/g)]
   .map((m, i) => ({ id: `00000000-0000-0000-0000-0000000000${String(i + 10)}`, slug: m[1], name: m[2], description: m[3],
     tags: m[4].split(',').map((x) => x.trim().replace(/'/g, '')), design: JSON.parse(m[5]), official: true, creator: null,
-    uses: 20 - i, likes: 0, liked: false, mine: false }));
+    uses: 20 - i, likes: 0, liked: false, mine: false,
+    topic: m[4].includes('tech') ? 'tech' : 'abstrakt' }));
 // Reihenfolge wie in der Datenbank (pin, höher zuerst)
 const PIN = Object.fromEntries([...sql.matchAll(/\('(xyntal-[a-z-]+)', (\d+)\)/g)].map((m) => [m[1], Number(m[2])]));
 official.sort((a, b) => (PIN[b.slug] || 0) - (PIN[a.slug] || 0));
@@ -58,6 +59,7 @@ async function mockSupabase(ctx, state) {
       if (body.p_source === 'community') items = items.filter((t) => !t.official);
       if (body.p_access === 'free') items = items.filter((t) => !t.requires.length);
       if (body.p_access === 'unlock') items = items.filter((t) => t.requires.length);
+      if (body.p_topic) items = items.filter((t) => t.topic === body.p_topic);
       if (body.p_tag) items = items.filter((t) => t.tags.includes(body.p_tag));
       if (body.p_query) items = items.filter((t) => t.name.toLowerCase().includes(body.p_query.toLowerCase()));
       return json({ total: items.length, items: items.slice(body.p_offset, body.p_offset + body.p_limit) });
@@ -148,10 +150,10 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await shot(pg, '7-fenster-gast.png');
     await pg.keyboard.press('Escape');
     await pg.waitForFunction(() => !document.querySelector('[data-tpl-modal]').open);
-    await pg.click('.tpl-tags label:has-text("Tech")');
+    await pg.click('.tpl-topics label:has-text("Tech")');
     await pg.waitForFunction(() => document.querySelectorAll('[data-tpl-grid] .tpl-tile').length === 14);
     const last = state.calls.filter(([p]) => p.endsWith('list_card_templates')).pop()[1];
-    assert.equal(last.p_tag, 'tech', 'Kategorie geht an den Server');
+    assert.equal(last.p_topic, 'tech', 'Thema geht an den Server');
     await pg.click('.tpl-seg label:has-text("Frei")');
     await pg.waitForFunction(() => [...document.querySelectorAll('[data-tpl-grid] .tpl-tile')].every((t) => !t.querySelector('.tpl-lock')));
     // Seite einer Vorlage
@@ -214,12 +216,13 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await pg.click('[data-tpl-share-open]');
     await pg.fill('[data-tpl-share-form] input[name="name"]', 'Mein Look');
     for (const tag of ['Minimal', 'Dunkel', 'Hell']) await pg.click(`[data-tpl-share-tags] label:has-text("${tag}")`);
-    assert.equal(await pg.locator('[data-tpl-share-tags] input[value="tech"]').isDisabled(), true, 'höchstens drei Kategorien');
+    assert.equal(await pg.locator('[data-tpl-share-tags] input[value="colorful"]').isDisabled(), true, 'höchstens drei Kategorien');
+    await pg.selectOption('[data-tpl-share-topic]', 'krypto');
     await shot(pg, '4-teilen.png');
     await Promise.all([pg.waitForURL(/\/vorlagen\/mein-look-abc123$/), pg.click('[data-tpl-share-submit]')]);
     await pg.waitForSelector('[data-tpl-delete]');
     const shared = state.calls.filter(([p]) => p.endsWith('share_card_template')).pop()[1];
-    assert.deepEqual(shared, { p_name: 'Mein Look', p_description: '', p_tags: ['minimal', 'dark', 'light'] });
+    assert.deepEqual(shared, { p_name: 'Mein Look', p_description: '', p_tags: ['minimal', 'dark', 'light'], p_topic: 'krypto' });
     await ctx.close();
   }
 

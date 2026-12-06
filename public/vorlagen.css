@@ -269,3 +269,9 @@
   .tpl-share-body .tpl-share-preview { position: static; justify-content: center; }
   .tpl-share-body .tpl-share-preview .member-xcard { width: min(280px, 100%); }
 }
+
+/* Themen: zweite Filterreihe, Thema als erster Chip auf jeder Kachel */
+.tpl-topics { margin-top: -4px; }
+.tpl-topics span { font-size: 12.5px; }
+.tpl-tagline .is-topic, .chip.is-topic { border-color: rgba(140, 207, 198, .35); color: var(--text); }
+.tpl-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, rgba(255,255,255,.04)); color: var(--text); font: inherit; }
