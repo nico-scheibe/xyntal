@@ -107,7 +107,7 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await pg.waitForTimeout(800);
     if (OUT) await pg.locator('.tpl-head').screenshot({ path: path.join(OUT, '0-karussell.png') });
     assert.equal(await pg.locator('.tpl-ring-item .my-card:not([data-still])').count(), 1, 'Karussell: nur vorne live');
-    assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'all' && b.p_limit === 100), 'Karussell lädt einen Vorrat');
+    assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_limit === 48 && b.p_offset === 96), 'Karussell lädt alle offiziellen Vorlagen');
     const front1 = await pg.locator('[data-ring-name]').textContent();
     await pg.locator('.tpl-ring-view').focus();
     await pg.keyboard.press('ArrowRight');
@@ -118,7 +118,7 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await pg.waitForTimeout(1200);
     assert.match(await pg.locator('[data-ring-count]').textContent(), /^\d{3} \/ 100$/, 'Zähler');
     // Weiterdrehen bringt neue Karten: nach mehr als einer halben Runde steht eine Vorlage jenseits der ersten 14 vorn
-    for (let k = 0; k < 11; k++) { await pg.locator('[data-ring-next]').click(); await pg.waitForTimeout(260); }
+    for (let k = 0; k < 20; k++) { await pg.locator('[data-ring-next]').click(); await pg.waitForTimeout(260); }
     await pg.waitForTimeout(900);
     const seen = Number((await pg.locator('[data-ring-count]').textContent()).slice(0, 3));
     assert.ok(seen > 14, 'neue Karte vorn, Nr. ' + seen);

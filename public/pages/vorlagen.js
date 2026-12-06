@@ -130,7 +130,7 @@
   // so kommen bei jeder Runde neue Looks nach vorn. Antippen der vorderen Karte öffnet sie, eine andere Karte wird nach vorn gedreht.
   // Ohne Ziehen dreht er sich langsam weiter (nicht bei prefers-reduced-motion), außerhalb des Bildschirms ruht er.
   const ring = $("[data-tpl-ring]"), track = $("[data-tpl-ring-track]"), view = ring && $(".tpl-ring-view", ring);
-  const RING_N = 14, RING_POOL = 100, CARD_W = 340, CARD_RATIO = 1.86;
+  const RING_N = 14, RING_PAGE = 48, CARD_W = 340, CARD_RATIO = 1.86;
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   // items: was gerade auf den 14 Plätzen liegt; pool: alle geladenen Vorlagen; Plätze auf der Rückseite bekommen beim Drehen die nächste aus dem Pool.
   const R = { items: [], idx: [], pool: [], cursor: 0, flipped: [], total: 0, angle: 0, vel: 0, target: null, drag: null, idleAt: 0, front: -1, raf: 0, visible: true };
@@ -167,17 +167,19 @@
       // Karten weit hinten im Ring werden nicht gezeichnet: das spart den größten Teil der Arbeit pro Bild
       const far = Math.abs(rel) > 100;
       if (R.far[i] !== far) { R.far[i] = far; track.children[i]?.classList.toggle("is-far", far); }
+      // Hinten (unsichtbar) bekommt der Platz die Vorlage, die zu seiner Stelle im ganzen Durchlauf gehört:
+      // vorwärts geht es durch alle offiziellen Vorlagen der Reihe nach, rückwärts zurück.
       if (Math.abs(rel) > 150) {
-        if (R.flipped[i] || R.pool.length <= n) continue;
-        R.flipped[i] = true;
-        const k = R.cursor % R.pool.length;
-        R.cursor = k + 1;
+        if (R.pool.length <= n) continue;
+        const k = poolIndex(Math.round(-R.angle / ringStep()) + Math.round(rel / ringStep()));
+        if (R.idx[i] === k) continue;
         R.items[i] = R.pool[k]; R.idx[i] = k;
         const face = track.children[i]?.querySelector(".tpl-ring-face");
         if (face) { face.innerHTML = cardHtml(R.pool[k], { still: true }); window.XyntalCardHtml?.hydrate?.(face); }
-      } else if (Math.abs(rel) < 90) R.flipped[i] = false;
+      }
     }
   }
+  const poolIndex = (a) => ((a % R.pool.length) + R.pool.length) % R.pool.length;
   function ringIndexAt(angle) { const n = R.items.length; return ((Math.round(-angle / ringStep()) % n) + n) % n; }
   function ringPaint() {
     // Jede Karte bekommt ihre eigene Perspektive statt eines gemeinsamen 3D-Raums: der Browser muss die Karten
@@ -278,11 +280,18 @@
   async function loadRing() {
     if (!ring) return;
     try {
-      const r = await rpc("list_card_templates", { p_query: null, p_source: "all", p_access: "all", p_tag: null, p_sort: "popular", p_limit: RING_POOL, p_offset: 0 });
-      R.pool = Array.isArray(r && r.items) ? r.items : [];
-      R.items = R.pool.slice(0, RING_N); R.idx = R.items.map((_, i) => i); R.cursor = R.items.length;
-      R.flipped = R.items.map(() => false);
-      R.total = Number(r && r.total) || 0;
+      // Alle offiziellen Vorlagen von Xyntal, in Seiten zu 48 (mehr gibt der Server nicht auf einmal)
+      const page = (off) => rpc("list_card_templates", { p_query: null, p_source: "official", p_access: "all", p_tag: null, p_sort: "popular", p_limit: RING_PAGE, p_offset: off });
+      const first = await page(0);
+      R.total = Number(first && first.total) || 0;
+      const rest = [];
+      for (let off = RING_PAGE; off < Math.min(R.total, 1000); off += RING_PAGE) rest.push(page(off).catch(() => null));
+      R.pool = [first, ...(await Promise.all(rest))].flatMap((r) => (Array.isArray(r && r.items) ? r.items : []));
+      R.pool = R.pool.filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i);
+      const n = Math.min(RING_N, R.pool.length);
+      // Platz i steht i Schritte rechts von vorn; die hintere Hälfte zeigt das Ende der Liste (rückwärts blättern)
+      R.idx = Array.from({ length: n }, (_, i) => (i <= n / 2 ? i : poolIndex(i - n)));
+      R.items = R.idx.map((k) => R.pool[k]);
       if (R.items.length < 5) { ring.hidden = true; return; }
       renderRing();
     } catch { ring.hidden = true; }
