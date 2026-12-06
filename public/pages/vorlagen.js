@@ -249,7 +249,7 @@
       const item = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tpl-ring-item");
       if (!item) return;
       const i = Number(item.dataset.i);
-      if (i === R.front) location.href = `/vorlagen/${R.items[i].slug}`;
+      if (i === R.front) { if (!openModal(R.items[i])) location.href = `/vorlagen/${R.items[i].slug}`; }
       else ringGoTo(i);
     };
     view.addEventListener("pointerup", end);
@@ -258,7 +258,7 @@
       if (!R.items.length) return;
       if (e.key === "ArrowRight") { e.preventDefault(); ringGoTo((R.front + 1) % R.items.length); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); ringGoTo((R.front - 1 + R.items.length) % R.items.length); }
-      else if (e.key === "Enter") { e.preventDefault(); location.href = `/vorlagen/${R.items[R.front].slug}`; }
+      else if (e.key === "Enter") { e.preventDefault(); if (!openModal(R.items[R.front])) location.href = `/vorlagen/${R.items[R.front].slug}`; }
     });
     $("[data-ring-prev]", ring)?.addEventListener("click", () => ringGoTo((R.front - 1 + R.items.length) % R.items.length));
     $("[data-ring-next]", ring)?.addEventListener("click", () => ringGoTo((R.front + 1) % R.items.length));
@@ -371,41 +371,88 @@
         <span>${esc(t(PART_LABEL[p]))}</span>${note}</label>`;
     }).join("");
   }
-  function renderDetail(tpl) {
-    state.detail = tpl;
+  // Was zum Freischalten fehlt, mit Weg dorthin. Ohne Anmeldung kennt die Seite deinen Stand nicht.
+  const UNLOCK_LINK = { paid: ["/preise", "Plus ansehen"], profile: ["/profil", "Profil vervollständigen"], invite: ["/empfehlen", "Freunde einladen"],
+    trust4: ["/abzeichen", "So wirst du Vorbild"], mythic: ["/abzeichen", "Zu den Abzeichen"] };
+  function unlockBox(tpl) {
+    const need = [...new Set(PARTS.map((p) => tierOfPart(tpl, p)).filter((x) => x !== "free"))];
+    if (!need.length) return `<div class="tpl-unlock is-free"><b>${esc(t("Nutzt nur freie Funktionen."))}</b> ${esc(t("Jede und jeder kann sie übernehmen."))}</div>`;
+    const locked = new Set(lockedTiers(tpl));
+    const rows = need.map((tier) => {
+      const parts = PARTS.filter((p) => tierOfPart(tpl, p) === tier).map((p) => t(PART_LABEL[p])).join(", ");
+      const open = state.me && !locked.has(tier), [href, label] = UNLOCK_LINK[tier] || UNLOCK_LINK.paid;
+      return `<li class="${open ? "is-open" : ""}">${open ? "" : LOCK}<span><b>${esc(parts)}</b> · ${esc(t(TIER_NEED[tier] || TIER_NEED.paid))}</span>
+        ${open ? `<span class="tpl-part-ok">${esc(t("Freigeschaltet"))}</span>` : `<a class="text-link" href="${href}">${esc(t(label))}</a>`}</li>`;
+    }).join("");
+    return `<div class="tpl-unlock"><b>${esc(t(locked.size || !state.me ? "So schaltest du alles frei" : "Bei dir ist alles freigeschaltet"))}</b>
+      <ul>${rows}</ul>${state.me ? "" : `<p class="tpl-muted">${esc(t("Melde dich an, dann siehst du, was bei dir schon frei ist. Freie Teile kannst du immer übernehmen."))}</p>`}</div>`;
+  }
+  function viewHtml(tpl, inModal) {
     const tags = (tpl.tags || []).map((g) => `<a class="chip" href="/vorlagen?stil=${esc(g)}#galerie">${esc(t(TAG_LABEL[g] || g))}</a>`).join("");
     const own = state.card && state.card.name;
-    const actions = state.me
-      ? `<button class="btn" type="submit" data-tpl-apply>${esc(t("Auf meine Karte übernehmen"))}</button>`
+    const apply = state.me
+      ? `<button class="btn" type="submit" data-tpl-apply>${esc(t("Vorlage übernehmen"))}</button>`
       : `<a class="btn" href="/login?next=vorlagen">${esc(t("Anmelden und übernehmen"))}</a>`;
-    detail.innerHTML = `<div class="wrap tpl-detail-grid">
+    const tryBtn = own && state.card.design ? `<button class="btn btn-ghost" type="button" data-tpl-try aria-pressed="false">${esc(t("Meine Karte jetzt"))}</button>` : "";
+    const stats = `${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))} · ${esc(fill(t(tpl.likes === 1 ? "{n} Like" : "{n} Likes"), { n: num(tpl.likes) }))}`;
+    const links = [
+      inModal ? `<a class="tpl-text-btn" href="/vorlagen/${esc(tpl.slug)}">${esc(t("Eigene Seite"))}</a>` : "",
+      `<button class="tpl-text-btn" type="button" data-tpl-copy>${esc(t("Link kopieren"))}</button>`,
+      !tpl.official && tpl.creator && tpl.creator.handle ? `<a class="tpl-text-btn" href="/${esc(tpl.creator.handle)}" data-no-i18n>${esc(fill(t("@{name} besuchen"), { name: tpl.creator.handle }))}</a>` : "",
+      !tpl.official && !tpl.mine && state.me ? `<button class="tpl-text-btn" type="button" data-tpl-report-open>${esc(t("Melden"))}</button>` : "",
+      tpl.mine ? `<button class="tpl-text-btn is-danger" type="button" data-tpl-delete>${esc(t("Vorlage löschen"))}</button>` : "",
+    ].filter(Boolean).join("");
+    return `<div class="${inModal ? "tpl-modal-grid" : "wrap tpl-detail-grid"}">
       <div class="tpl-stage">
         <div class="tpl-stage-card member-xcard xcard-host" data-tpl-stage>${cardHtml(tpl, { heading: "h2" })}</div>
-        <p class="tpl-muted tpl-stage-note">${esc(t(own ? "Vorschau mit deiner Karte" : state.me ? "Vorschau mit einer Beispielperson. Mit eigener Karte siehst du dich selbst." : "Vorschau mit einer Beispielperson"))}</p>
+        <p class="tpl-muted tpl-stage-note" data-tpl-stage-note>${esc(t(own ? "Vorschau mit deiner Karte" : state.me ? "Vorschau mit einer Beispielperson. Mit eigener Karte siehst du dich selbst." : "Vorschau mit einer Beispielperson"))}</p>
       </div>
-      <div class="tpl-panel">
-        <p class="tpl-crumb"><a href="/vorlagen#galerie">${esc(t("Alle Vorlagen"))}</a></p>
+      <form class="tpl-panel" data-tpl-apply-form>
+        ${inModal ? "" : `<p class="tpl-crumb"><a href="/vorlagen#galerie">${esc(t("Alle Vorlagen"))}</a></p>`}
         <p class="tpl-line">${creatorHtml(tpl)}${tpl.status === "hidden" ? `<span class="tpl-dot">·</span><span class="tpl-flag">${esc(t("Ausgeblendet, wird geprüft"))}</span>` : ""}</p>
-        <h1 class="tpl-title" data-no-i18n>${esc(tName(tpl))}</h1>
+        <h1 class="tpl-title" data-no-i18n${inModal ? ' id="tpl-modal-h"' : ""}>${esc(tName(tpl))}</h1>
+        <p class="tpl-stats mono">${stats}</p>
         ${tpl.description ? `<p class="tpl-desc" data-no-i18n>${esc(tDesc(tpl))}</p>` : ""}
         <p class="tpl-tagline">${isAnimated(tpl) && !(tpl.tags || []).includes("animated") ? `<span class="is-anim">${esc(t("Animiert"))}</span>` : ""}${tags}</p>
-        <p class="tpl-stats mono">${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))}</p>
-        <form class="tpl-apply" data-tpl-apply-form>
-          <fieldset><legend>${esc(t("Was du übernimmst"))}</legend>${partRows(tpl)}</fieldset>
-          <div class="tpl-apply-row">${actions}${likeButton(tpl)}</div>
-          <p class="tpl-status" data-tpl-apply-status role="status"></p>
-          <p class="tpl-muted">${esc(t("Name, Bild, Texte und Links bleiben deine. Auf „Meine Karte“ kannst du alles jederzeit ändern."))}</p>
-        </form>
-        <div class="tpl-small-actions">
-          <button class="tpl-text-btn" type="button" data-tpl-copy>${esc(t("Link kopieren"))}</button>
-          ${!tpl.official && !tpl.mine && state.me ? `<button class="tpl-text-btn" type="button" data-tpl-report-open>${esc(t("Melden"))}</button>` : ""}
-          ${tpl.mine ? `<button class="tpl-text-btn is-danger" type="button" data-tpl-delete>${esc(t("Vorlage löschen"))}</button>` : ""}
-        </div>
-      </div>
+        ${unlockBox(tpl)}
+        <details class="tpl-parts"${inModal ? "" : " open"}>
+          <summary>${esc(t("Übernommen werden Farben, Banner, Hintergrund, Effekt und Form."))} <span class="text-link">${esc(t("Teile wählen"))}</span></summary>
+          <fieldset><legend class="sr-only">${esc(t("Was du übernimmst"))}</legend>${partRows(tpl)}</fieldset>
+        </details>
+        <p class="tpl-muted">${esc(t("Name, Bild, Texte und Links bleiben deine. Auf „Meine Karte“ kannst du alles jederzeit ändern."))}</p>
+        <div class="tpl-small-actions">${links}</div>
+        <div class="tpl-apply-row">${likeButton(tpl)}<span class="tpl-grow"></span>${tryBtn}${apply}</div>
+        <p class="tpl-status" data-tpl-apply-status role="status"></p>
+      </form>
     </div>`;
+  }
+  function renderDetail(tpl) {
+    state.detail = tpl;
+    detail.innerHTML = viewHtml(tpl, false);
     window.XyntalCardHtml?.hydrate?.(detail);
     document.title = `${tName(tpl)} – ${t("Vorlage für Xyntal-Karten")}`;
   }
+  // ---------- Fenster beim Klick auf ein Design (Galerie, Karussell) ----------
+  const modal = $("[data-tpl-modal]"), modalBody = modal && $("[data-tpl-modal-body]", modal);
+  function openModal(tpl) {
+    if (!modal || !tpl) return false;
+    state.detail = tpl;
+    modalBody.innerHTML = viewHtml(tpl, true);
+    window.XyntalCardHtml?.hydrate?.(modalBody);
+    if (!modal.open) modal.showModal();
+    modalBody.scrollTop = 0;
+    return true;
+  }
+  $("[data-ring-open]")?.addEventListener("click", (e) => { if (plainClick(e) && R.front >= 0 && openModal(R.items[R.front])) e.preventDefault(); });
+  modal?.addEventListener("close", () => { modalBody.innerHTML = ""; if (!location.pathname.startsWith("/vorlagen/")) state.detail = null; });
+  // Normaler Klick öffnet das Fenster; Strg/Cmd-Klick oder mittlere Taste öffnen wie gewohnt die eigene Seite
+  const plainClick = (e) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+  grid?.addEventListener("click", (e) => {
+    const a = e.target.closest(".tpl-card, .tpl-name a");
+    if (!a || !plainClick(e)) return;
+    const tpl = state.items.find((x) => x.id === a.closest(".tpl-tile")?.dataset.id);
+    if (openModal(tpl)) e.preventDefault();
+  });
   async function openDetail(slug) {
     $("#galerie").hidden = true; $(".tpl-head").hidden = true; detail.hidden = false;
     detail.innerHTML = `<div class="wrap"><p class="empty">${esc(t("Vorlage wird geladen …"))}</p></div>`;
@@ -417,7 +464,8 @@
       detail.innerHTML = `<div class="wrap"><p class="empty">${esc(errorText(err))}</p></div>`;
     }
   }
-  detail?.addEventListener("submit", async (e) => {
+  for (const root of [detail, modalBody].filter(Boolean)) {
+  root.addEventListener("submit", async (e) => {
     const form = e.target.closest("[data-tpl-apply-form]");
     if (!form) return;
     e.preventDefault();
@@ -434,7 +482,18 @@
     } catch (err) { status.textContent = errorText(err); }
     finally { btn.disabled = false; }
   });
-  detail?.addEventListener("click", async (e) => {
+  root.addEventListener("click", async (e) => {
+    const tryBtn = e.target.closest("[data-tpl-try]");
+    if (tryBtn) {
+      // Vorher/Nachher: deine Karte, wie sie jetzt ist, gegen die Karte mit der Vorlage
+      const before = tryBtn.getAttribute("aria-pressed") !== "true";
+      tryBtn.setAttribute("aria-pressed", before ? "true" : "false");
+      tryBtn.textContent = t(before ? "Mit Vorlage" : "Meine Karte jetzt");
+      $("[data-tpl-stage-note]", root).textContent = t(before ? "So sieht deine Karte gerade aus" : "Vorschau mit deiner Karte");
+      if (before) { const stage = $("[data-tpl-stage]", root); stage.innerHTML = cardHtml({ design: state.card.design || {} }, { heading: "h2" }); window.XyntalCardHtml?.hydrate?.(stage); }
+      else preview(root);
+      return;
+    }
     if (e.target.closest("[data-tpl-copy]")) {
       const url = `${location.origin}/vorlagen/${state.detail.slug}`;
       try { await navigator.clipboard.writeText(url); e.target.textContent = t("Link kopiert"); }
@@ -445,22 +504,27 @@
       $("[data-tpl-report]").showModal();
     } else if (e.target.closest("[data-tpl-delete]")) {
       if (!confirm(t("Vorlage wirklich löschen? Das lässt sich nicht rückgängig machen."))) return;
-      try { await rpc("delete_my_card_template", { p_id: state.detail.id }); location.href = "/vorlagen"; }
+      try { await rpc("delete_my_card_template", { p_id: state.detail.id }); location.href = "/vorlagen#galerie"; }
       catch (err) { alertLine(errorText(err)); }
     }
   });
   // Live-Vorschau: Teile abwählen zeigt die Karte ohne sie (mit deinen bisherigen Werten)
-  detail?.addEventListener("change", (e) => {
-    if (e.target.name !== "part") return;
-    const stage = $("[data-tpl-stage]");
-    const on = new Set($$('input[name="part"]:checked', detail).map((i) => i.value));
+  root.addEventListener("change", (e) => { if (e.target.name === "part") preview(root); });
+  }
+  function preview(root) {
+    const stage = $("[data-tpl-stage]", root);
+    const tb = $("[data-tpl-try]", root);
+    if (tb && tb.getAttribute("aria-pressed") === "true") { tb.setAttribute("aria-pressed", "false"); tb.textContent = t("Meine Karte jetzt"); }
+    const note = $("[data-tpl-stage-note]", root);
+    if (note && state.card && state.card.name) note.textContent = t("Vorschau mit deiner Karte");
+    const on = new Set($$('input[name="part"]:checked', root).map((i) => i.value));
     const mine = (state.card && state.card.design) || {};
     const d = state.detail.design, out = { ...mine };
     const keys = { colors: ["theme", "c1", "c2", "surface"], banner: ["banner"], bg: ["bg"], effect: ["effect", "fx", "still"], shape: ["shape", "layout"] };
     for (const p of PARTS) if (on.has(p)) { for (const k of keys[p]) { if (k in d) out[k] = d[k]; else delete out[k]; } }
     stage.innerHTML = cardHtml({ design: out }, { heading: "h2" });
     window.XyntalCardHtml?.hydrate?.(stage);
-  });
+  }
 
   // ---------- Melden ----------
   $("[data-tpl-report-form]")?.addEventListener("submit", async (e) => {
@@ -474,7 +538,7 @@
       setTimeout(() => $("[data-tpl-report]").close(), 1200);
     } catch (err) { status.textContent = errorText(err); }
   });
-  for (const d of $$(".tpl-dialog")) d.addEventListener("click", (e) => { if (e.target.closest("[data-tpl-close]") || e.target === d) d.close(); });
+  for (const d of $$(".tpl-dialog, .tpl-modal")) d.addEventListener("click", (e) => { if (e.target.closest("[data-tpl-close]") || e.target === d) d.close(); });
 
   // ---------- Teilen ----------
   const shareDlg = $("[data-tpl-share]"), shareForm = $("[data-tpl-share-form]");
