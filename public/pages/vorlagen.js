@@ -24,6 +24,10 @@
   const TIER_NEED = { profile: "Braucht ein vollständiges Profil", invite: "Braucht eine Einladung", paid: "Braucht Plus",
     trust4: "Braucht die Vertrauensstufe Vorbild", mythic: "Braucht ein mythisches Abzeichen" };
   const TAG_LABEL = { minimal: "Minimal", dark: "Dunkel", light: "Hell", colorful: "Bunt", animated: "Animiert", tech: "Tech", creative: "Kreativ" };
+  // Ein Thema je Vorlage (Spalte topic); tech und creative als Stil gibt es nur noch bei älteren Vorlagen
+  const TOPIC_LABEL = { builder: "Builder", business: "Business", krypto: "Krypto", ecommerce: "E-Commerce", tech: "Tech", kreativ: "Kreativ",
+    natur: "Natur", weltraum: "Weltraum", alltag: "Alltag", abstrakt: "Abstrakt" };
+  const STYLE_TAGS = (tpl) => (tpl.tags || []).filter((g) => g !== "tech" && g !== "creative");
   const FX_TIER = { network: "profile", aurora: "profile", holo: "invite", edge: "invite" };
   const REPORT_TEXT = "Danke. Wir sehen uns die Vorlage an.";
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
@@ -34,7 +38,7 @@
   const SAMPLE = { name: "Alex Beispiel", role: "Design", level: "Fortgeschritten", city: "Hamburg", mode: "Hybrid",
     pitch: "Ich gestalte Apps, die man gern benutzt.", looking: "Mitgründer:in", skills: ["Figma", "UX", "Branding"], hours: 12, handle: "alex" };
 
-  const state = { me: null, card: null, filters: { q: "", source: "all", access: "all", tag: "", sort: "popular" }, offset: 0, items: [], total: 0, seq: 0 };
+  const state = { me: null, card: null, filters: { q: "", source: "all", access: "all", tag: "", topic: "", sort: "popular" }, offset: 0, items: [], total: 0, seq: 0 };
 
   // Fehler als Satz für Menschen. Codes aus der Migration: 54000 Grenzen, P0002 fehlt, 42501 Rechte.
   function errorText(err) {
@@ -98,7 +102,8 @@
 
   function tile(tpl, opts = {}) {
     const locks = lockedTiers(tpl);
-    const tags = (tpl.tags || []).map((g) => `<span>${esc(t(TAG_LABEL[g] || g))}</span>`).join("");
+    const tags = (tpl.topic && TOPIC_LABEL[tpl.topic] ? `<span class="is-topic">${esc(t(TOPIC_LABEL[tpl.topic]))}</span>` : "")
+      + STYLE_TAGS(tpl).map((g) => `<span>${esc(t(TAG_LABEL[g] || g))}</span>`).join("");
     return `<article class="tpl-tile" data-id="${esc(tpl.id)}">
       <a class="tpl-card member-xcard xcard-host" href="/vorlagen/${esc(tpl.slug)}" aria-label="${esc(fill(t("Vorlage „{name}“ ansehen"), { name: tName(tpl) }))}" tabindex="-1">${cardHtml(tpl, { still: !opts.live })}</a>
       <div class="tpl-meta">
@@ -286,7 +291,7 @@
   function renderGrid() {
     if (!grid) return;
     if (!state.items.length) {
-      grid.innerHTML = `<p class="empty tpl-empty">${esc(t(state.filters.q || state.filters.tag || state.filters.source !== "all" || state.filters.access !== "all"
+      grid.innerHTML = `<p class="empty tpl-empty">${esc(t(state.filters.q || state.filters.tag || state.filters.topic || state.filters.source !== "all" || state.filters.access !== "all"
         ? "Keine Vorlage passt zu deiner Auswahl." : "Noch keine Vorlagen."))}</p>`;
     } else grid.innerHTML = state.items.map(tile).join("");
     count.textContent = state.total ? fill(t("{a} von {b}"), { a: num(state.items.length), b: num(state.total) }) : "";
@@ -306,7 +311,7 @@
     more.disabled = true;
     try {
       const f = state.filters;
-      const r = await rpc("list_card_templates", { p_query: f.q || null, p_source: f.source, p_access: f.access, p_tag: f.tag || null,
+      const r = await rpc("list_card_templates", { p_query: f.q || null, p_source: f.source, p_access: f.access, p_tag: f.tag || null, p_topic: f.topic || null,
         p_sort: f.sort, p_limit: PAGE, p_offset: state.offset });
       if (seq !== state.seq) return;
       const items = Array.isArray(r && r.items) ? r.items : [];
@@ -325,7 +330,7 @@
   let typing = 0;
   tools?.addEventListener("input", (e) => {
     const fd = new FormData(tools);
-    state.filters = { q: String(fd.get("q") || "").trim(), source: fd.get("source") || "all", access: fd.get("access") || "all", tag: fd.get("tag") || "", sort: fd.get("sort") || "popular" };
+    state.filters = { q: String(fd.get("q") || "").trim(), source: fd.get("source") || "all", access: fd.get("access") || "all", tag: fd.get("tag") || "", topic: fd.get("topic") || "", sort: fd.get("sort") || "popular" };
     clearTimeout(typing);
     typing = setTimeout(() => load(true), e.target.name === "q" ? 250 : 0);
   });
@@ -392,7 +397,8 @@
       <ul>${rows}</ul>${state.me ? "" : `<p class="tpl-muted">${esc(t("Melde dich an, dann siehst du, was bei dir schon frei ist. Freie Teile kannst du immer übernehmen."))}</p>`}</div>`;
   }
   function viewHtml(tpl, inModal) {
-    const tags = (tpl.tags || []).map((g) => `<a class="chip" href="/vorlagen?stil=${esc(g)}#galerie">${esc(t(TAG_LABEL[g] || g))}</a>`).join("");
+    const tags = (tpl.topic && TOPIC_LABEL[tpl.topic] ? `<a class="chip is-topic" href="/vorlagen?thema=${esc(tpl.topic)}#galerie">${esc(t(TOPIC_LABEL[tpl.topic]))}</a>` : "")
+      + STYLE_TAGS(tpl).map((g) => `<a class="chip" href="/vorlagen?stil=${esc(g)}#galerie">${esc(t(TAG_LABEL[g] || g))}</a>`).join("");
     const own = state.card && state.card.name;
     const apply = state.me
       ? `<button class="btn" type="submit" data-tpl-apply>${esc(t("Vorlage übernehmen"))}</button>`
@@ -640,7 +646,7 @@
     const fd = new FormData(shareForm), status = $("[data-tpl-share-status]"), btn = $("[data-tpl-share-submit]");
     btn.disabled = true; status.textContent = t("Wird geteilt …");
     try {
-      const args = { p_name: String(fd.get("name") || "").trim(), p_description: String(fd.get("description") || "").trim(), p_tags: fd.getAll("tags") };
+      const args = { p_name: String(fd.get("name") || "").trim(), p_description: String(fd.get("description") || "").trim(), p_tags: fd.getAll("tags"), p_topic: fd.get("topic") || "abstrakt" };
       if (share.blob) { status.textContent = t("Bild wird hochgeladen …"); args.p_image = await uploadShareImage(); status.textContent = t("Wird geteilt …"); }
       const r = await rpc("share_card_template", args);
       location.href = `/vorlagen/${r.slug}`;
@@ -700,6 +706,14 @@
     if (stil && TAG_LABEL[stil]) {
       const r = $(`input[name="tag"][value="${stil}"]`, tools);
       if (r) { r.checked = true; state.filters.tag = stil; }
+    }
+    // Alte Links ?stil=tech / ?stil=creative zeigen jetzt das Thema
+    const thema = new URLSearchParams(location.search).get("thema") || ({ tech: "tech", creative: "kreativ" })[stil];
+    if (thema && TOPIC_LABEL[thema]) {
+      const r = $(`input[name="topic"][value="${thema}"]`, tools);
+      if (r) { r.checked = true; state.filters.topic = thema; }
+      const s = $(`input[name="tag"][value="${stil}"]`, tools);
+      if (s && (stil === "tech" || stil === "creative")) { s.checked = false; $('input[name="tag"][value=""]', tools).checked = true; state.filters.tag = ""; }
     }
     load(true);
     loadRing();
