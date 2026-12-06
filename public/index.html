@@ -5,7 +5,7 @@
   <script src="/session-share.js?v=1"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mitgründer und Projektpartner finden – Xyntal</title>
-  <meta name="description" content="Xyntal findet Mitgründer und Projektpartner, die zu deinem Vorhaben passen. Danach baut ihr es in derselben App: Projekte, Aufgaben, Chat, Dateien und Kalender. Kostenlos starten.">
+  <meta name="description" content="Xyntal ist eine kostenlose App für Windows und Mac: Finde Mitgründer und Projektpartner, die zu deinem Vorhaben passen, und baut es zusammen mit Projekten, Aufgaben, Chat, Dateien und Kalender. Claude per MCP verbindbar.">
   <meta name="theme-color" content="#121211">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
@@ -29,6 +29,7 @@
   <link rel="stylesheet" href="css/neu.css?v=43">
   <link rel="stylesheet" href="/site-search.css?v=4">
   <link rel="stylesheet" href="/site-header.css?v=23">
+  <link rel="stylesheet" href="css/start.css?v=1">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=7"></script>
@@ -36,7 +37,7 @@
   <link rel="alternate" hreflang="de" href="https://xyntal.com/">
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
   <link rel="alternate" hreflang="x-default" href="https://xyntal.com/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal zeigt dir Mitgründer und Projektpartner, die zu deinem Vorhaben passen, und begründet jeden Vorschlag. Danach arbeitet ihr in derselben App: Arbeitsbereiche mit Projekten und Aufgaben, Nachrichten, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Wie komme ich rein?","acceptedAnswer":{"@type":"Answer","text":"Lade die App für Mac oder Windows direkt herunter. Ohne Bewerbung."}},{"@type":"Question","name":"Worauf läuft es?","acceptedAnswer":{"@type":"Answer","text":"Auf Mac und Windows. Linux und Handy gibt es noch nicht."}},{"@type":"Question","name":"Was kann die App außer Matching?","acceptedAnswer":{"@type":"Answer","text":"Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Nichts für den Einstieg: Free ist dauerhaft kostenlos. Für mehr Funktionen gibt es bezahlte Tarife, siehe Preise."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal zeigt dir Mitgründer und Projektpartner, die zu deinem Vorhaben passen, und begründet jeden Vorschlag. Danach arbeitet ihr in derselben App: Arbeitsbereiche mit Projekten und Aufgaben, Nachrichten, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Wie komme ich rein?","acceptedAnswer":{"@type":"Answer","text":"Lade die App für Windows oder Mac direkt herunter. Ohne Bewerbung."}},{"@type":"Question","name":"Worauf läuft es?","acceptedAnswer":{"@type":"Answer","text":"Auf Mac und Windows. Linux und Handy gibt es noch nicht."}},{"@type":"Question","name":"Was kann die App außer Matching?","acceptedAnswer":{"@type":"Answer","text":"Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen."}},{"@type":"Question","name":"Kann ich Claude mit Xyntal verbinden?","acceptedAnswer":{"@type":"Answer","text":"Ja. Xyntal hat einen MCP-Server für Claude Code, Claude Desktop und claude.ai. Die Anleitung steht unter xyntal.com/claude-verbinden."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Nichts für den Einstieg: Free ist dauerhaft kostenlos. Für mehr Funktionen gibt es bezahlte Tarife, siehe Preise."}}]}]}</script>
 </head>
 <body>
 
@@ -99,98 +100,140 @@
     <!-- Weihnachtsgeschenke: Hinweis-Karte an Stelle des Beta-Texts (css/neu.css „Weihnachtsgeschenk-Hinweis“).
          Abgemeldet steht diese hier (html.xmas-gift-on aus js/neu-boot.js), angemeldet setzt xmas-gifts.js eine eigene. -->
     <p class="mono label hero__tag"><span class="hero__beta">Beta · App für Mac und Windows</span><a class="xg-hint xg-hint--out" href="/login?next=index#registrieren"><svg class="xg-hint__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8v13M12 8c-.8-2.6-2.4-4.5-4.4-4.5a2.25 2.25 0 0 0 0 4.5M12 8c.8-2.6 2.4-4.5 4.4-4.5a2.25 2.25 0 0 1 0 4.5"/></svg><span class="xg-hint__txt"><span class="xg-hint__t">Dein Weihnachtsgeschenk wartet</span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo. Konto anlegen und öffnen</span></span><span class="xg-hint__arr" aria-hidden="true">→</span></a></p>
-    <h1 class="hero__h" id="hero-title">
-      <span class="hero__l hero__l--a"><span>Du hast die Idee.</span></span>
-      <span class="hero__l hero__l--b"><span>Dir fehlt</span></span>
-      <span class="hero__l hero__l--c"><span>jemand,</span></span>
-      <span class="hero__l hero__l--d"><span>der sie mit dir baut.</span></span>
+    <h1 class="hero__h st-h1" id="hero-title">
+      <span class="hero__l st-h1__a"><span>Finde die Leute für dein Projekt.</span></span>
+      <span class="hero__l st-h1__b"><span>Und baut es zusammen in einer App.</span></span>
     </h1>
 
-    <div class="hero__foot">
-      <p class="hero__p">Xyntal zeigt dir, wer zu deinem Vorhaben passt – und ihr baut es in derselben App.</p>
-      <div class="hero__cta">
-        <a class="pill" href="#download">App herunterladen <span class="pill__arr" aria-hidden="true">↓</span></a>
-        <a class="pill" href="/login#registrieren" data-apply>Konto anlegen <span class="pill__arr" aria-hidden="true">→</span></a>
-        <a class="pill" href="/mitglieder" data-if="in">Mitglieder ansehen <span class="pill__arr" aria-hidden="true">→</span></a>
-        <a class="tlink" href="/ueber-uns">Mehr über Xyntal</a>
+    <div class="hero__foot st-hero">
+      <p class="st-hero__p">Xyntal ist eine kostenlose App für Windows und Mac. Sie zeigt dir Leute, die zu deinem Vorhaben passen. Danach plant ihr alles gemeinsam: Aufgaben, Chat, Dateien und Kalender.</p>
+      <div class="st-hero__cta">
+        <a class="st-dl" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="st-dl__t"><span class="st-dl__main">Kostenlos für Windows laden</span><span class="st-dl__sub">Windows 10 und 11 · Beta</span></span></a>
+        <a class="st-dl st-dl--ghost" href="/download"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="st-dl__t"><span class="st-dl__main">Für Mac laden</span><span class="st-dl__sub">ab macOS 13</span></span></a>
+        <ul class="st-checks" aria-label="Das Wichtigste">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Kostenlos starten</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><a href="#claude">Claude per MCP verbindbar</a></li>
+          <li class="st-checks__demo"><a href="/demo">Demo im Browser ansehen</a><span aria-hidden="true">→</span></li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- ============ PROBLEM ============ -->
-  <section class="problem" id="problem">
-    <p class="problem__text" data-scrub>Gute Ideen scheitern selten an der Idee, sondern an den <span class="problem__hi">fehlenden Menschen</span>.</p>
+  <!-- ============ AUF EINEN BLICK ============ -->
+  <!-- Für Besucher, die Xyntal nicht kennen: was es ist, was man damit macht, für wen es ist (css/start.css). -->
+  <section class="st-over" id="was-ist-xyntal" aria-labelledby="over-title">
+    <header class="sec-head">
+      <p class="mono label" data-rv>Xyntal in 30 Sekunden</p>
+      <h2 class="sec-title" data-rv data-words id="over-title">Was ist Xyntal?</h2>
+      <p class="st-lead" data-rv>Eine App, die zwei Dinge verbindet: die richtigen Leute für dein Vorhaben finden und es danach gemeinsam umsetzen. Ohne zwischen sechs Tools zu springen.</p>
+    </header>
+    <div class="st-over__grid" data-rv-group>
+      <article class="st-card" data-rv>
+        <p class="mono st-card__n">01 · Was du machen kannst</p>
+        <h3 class="st-card__h">Leute finden und zusammen bauen.</h3>
+        <ul class="st-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Mitgründer und Projektpartner finden, mit Begründung, warum sie passen</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Projekte, Aufgaben und Meilensteine im Team planen</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Chatten, Dateien teilen und Termine planen</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Mit der Xyntal-KI oder deinem eigenen Claude arbeiten</span></li>
+        </ul>
+      </article>
+      <article class="st-card" data-rv>
+        <p class="mono st-card__n">02 · Für wen</p>
+        <h3 class="st-card__h">Für alle, die etwas aufbauen.</h3>
+        <ul class="st-list">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Gründer:innen mit einer Idee, denen das Team fehlt</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Entwickler, Designer und Kreative, die mitbauen wollen</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Freelancer, Studierende und kleine Teams</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Firmen, die Talente für ein Vorhaben suchen</span></li>
+        </ul>
+      </article>
+      <article class="st-card" data-rv>
+        <p class="mono st-card__n">03 · So startest du</p>
+        <h3 class="st-card__h">In wenigen Minuten dabei.</h3>
+        <ol class="st-steps">
+          <li><span class="st-steps__n mono">1</span><span>App für Windows oder Mac laden</span></li>
+          <li><span class="st-steps__n mono">2</span><span>Konto anlegen und Xyntal-Karte ausfüllen</span></li>
+          <li><span class="st-steps__n mono">3</span><span>Vorschläge ansehen und direkt schreiben</span></li>
+          <li><span class="st-steps__n mono">4</span><span>Arbeitsbereich anlegen und loslegen</span></li>
+        </ol>
+      </article>
+    </div>
   </section>
 
-  <!-- ============ FUNKTIONEN ============ -->
-  <!-- Was die App neben dem Matching kann: drei Teile, je mit einem App-Bild (immer englisch, wie die Galerie). -->
-  <section class="feat" id="funktionen" aria-labelledby="feat-title">
-    <header class="sec-head">
+  <!-- ============ DIE APP ============ -->
+  <!-- Bereiche der App als Reiter: links die Liste, rechts das Bild (immer englisch, wie bisher). Umschalten in js/start.js. -->
+  <section class="st-app" id="funktionen" aria-labelledby="feat-title">
+    <div class="st-app__side">
       <p class="mono label" data-rv>Die App</p>
-      <h2 class="sec-title" data-rv data-words id="feat-title">Finden. Bauen. Dranbleiben.</h2>
-      <p class="feat__lead" data-rv>Xyntal ist mehr als Matching. Wer zu dir passt, mit wem du schreibst und woran ihr arbeitet, liegt in einer App für Mac und Windows.</p>
-    </header>
-
-    <article class="feat__row" aria-labelledby="feat-1">
-      <div class="feat__text" data-rv>
-        <p class="mono feat__n">01 · Finden</p>
-        <h3 class="feat__h" id="feat-1">Die richtigen Leute, mit Begründung.</h3>
-        <dl class="feat__list">
-          <div><dt>Entdecken</dt><dd>Vorschläge ab 65 Punkten Passung, gewichtet über zehn Bereiche. Bei jedem steht, warum er passt.</dd></div>
-          <div><dt>Xyntal-Karte</dt><dd>Dein Vorhaben, deine Skills, deine Zeit und deine Art zu arbeiten. Daraus entstehen die Vorschläge.</dd></div>
-          <div><dt>Communities</dt><dd>Leute mit demselben Thema, auch bevor es ein Projekt gibt.</dd></div>
-        </dl>
+      <h2 class="sec-title" data-rv data-words id="feat-title">Alles an einem Ort.</h2>
+      <p class="st-lead" data-rv>Wer zu dir passt, mit wem du schreibst und woran ihr arbeitet, liegt in einer App für Windows und Mac.</p>
+      <div class="st-tabs" role="tablist" aria-label="Bereiche der App" data-tabs>
+          <button class="st-tab" type="button" role="tab" id="tab-discover" aria-controls="pane-discover" aria-selected="true"><span class="st-tab__n mono" data-no-i18n>01</span><span class="st-tab__t">Entdecken</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-workspaces" aria-controls="pane-workspaces" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>02</span><span class="st-tab__t">Arbeitsbereiche</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-messages" aria-controls="pane-messages" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>03</span><span class="st-tab__t">Nachrichten</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-files" aria-controls="pane-files" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>04</span><span class="st-tab__t">Dateien</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-calendar" aria-controls="pane-calendar" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>05</span><span class="st-tab__t">Kalender</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-ai-center" aria-controls="pane-ai-center" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>06</span><span class="st-tab__t">KI-Center</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-automation" aria-controls="pane-automation" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>07</span><span class="st-tab__t">Automationen</span></button>
+          <button class="st-tab" type="button" role="tab" id="tab-focus" aria-controls="pane-focus" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>08</span><span class="st-tab__t">Fokus</span></button>
       </div>
-      <figure class="feat__fig" data-rv="fade">
-        <div class="win">
-          <img src="assets/img/en/app-discover-960.webp" srcset="assets/img/en/app-discover-960.webp 960w, assets/img/en/app-discover-1920.webp 1920w" sizes="(min-width: 861px) 56vw, 92vw" width="960" height="614" loading="lazy" decoding="async"
-               alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung.">
-        </div>
-      </figure>
-    </article>
+      <a class="pill st-app__demo" href="/demo">App-Demo im Browser ausprobieren <span class="pill__arr" aria-hidden="true">→</span></a>
+    </div>
+    <div class="st-app__stage" data-rv="fade">
+        <figure class="st-pane" role="tabpanel" id="pane-discover" aria-labelledby="tab-discover">
+          <div class="win"><img src="assets/img/en/app-discover-960.webp" srcset="assets/img/en/app-discover-960.webp 960w, assets/img/en/app-discover-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Entdecken</strong><span class="st-pane__d">Vorschläge ab 65 Punkten Passung, gewichtet über zehn Bereiche. Bei jedem steht, warum er passt.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-workspaces" aria-labelledby="tab-workspaces" hidden>
+          <div class="win"><img src="assets/img/en/app-workspaces-960.webp" srcset="assets/img/en/app-workspaces-960.webp 960w, assets/img/en/app-workspaces-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Arbeitsbereiche: Arbeitsbereiche mit ihren Projekten und dem Fortschritt."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Arbeitsbereiche</strong><span class="st-pane__d">Projekte, Aufgaben und Meilensteine. Ändert jemand etwas, sehen es alle im Team sofort.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-messages" aria-labelledby="tab-messages" hidden>
+          <div class="win"><img src="assets/img/en/app-messages-960.webp" srcset="assets/img/en/app-messages-960.webp 960w, assets/img/en/app-messages-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Nachrichten: Liste der Gespräche links, daneben ein Chat."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Nachrichten</strong><span class="st-pane__d">Privat und im Team, mit Threads, Reaktionen und Dateianhängen.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-files" aria-labelledby="tab-files" hidden>
+          <div class="win"><img src="assets/img/en/app-files-960.webp" srcset="assets/img/en/app-files-960.webp 960w, assets/img/en/app-files-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Dateien: Dateiliste mit Typ, Status und Projekt."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Dateien</strong><span class="st-pane__d">Alles zum Projekt an einem Ort, mit Typ und Status.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-calendar" aria-labelledby="tab-calendar" hidden>
+          <div class="win"><img src="assets/img/en/app-calendar-960.webp" srcset="assets/img/en/app-calendar-960.webp 960w, assets/img/en/app-calendar-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Kalender: Wochenansicht mit Terminen und Fokusblöcken, rechts das Tagesbriefing."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Kalender</strong><span class="st-pane__d">Termine und Fokusblöcke in einer Wochenansicht, dazu ein Briefing für den Tag.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-ai-center" aria-labelledby="tab-ai-center" hidden>
+          <div class="win"><img src="assets/img/en/app-ai-center-960.webp" srcset="assets/img/en/app-ai-center-960.webp 960w, assets/img/en/app-ai-center-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich KI-Center: Übersicht der KI-Funktionen und was Xyntal sich gemerkt hat."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">KI-Center</strong><span class="st-pane__d">Frag Xyntal zu deinen Projekten. Du siehst, was die KI vorschlägt und was sie sich gemerkt hat.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-automation" aria-labelledby="tab-automation" hidden>
+          <div class="win"><img src="assets/img/en/app-automation-960.webp" srcset="assets/img/en/app-automation-960.webp 960w, assets/img/en/app-automation-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Automationen: Vier Automationen mit Schaltern, darunter Vorlagen für den Schnellstart."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Automationen</strong><span class="st-pane__d">Routine läuft von allein. Vorlagen helfen beim Start.</span></figcaption>
+        </figure>
+        <figure class="st-pane" role="tabpanel" id="pane-focus" aria-labelledby="tab-focus" hidden>
+          <div class="win"><img src="assets/img/en/app-focus-960.webp" srcset="assets/img/en/app-focus-960.webp 960w, assets/img/en/app-focus-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt."></div>
+          <figcaption class="st-pane__cap"><strong class="st-pane__h">Fokus</strong><span class="st-pane__d">Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</span></figcaption>
+        </figure>
+    </div>
+  </section>
 
-    <article class="feat__row feat__row--flip" aria-labelledby="feat-2">
-      <div class="feat__text" data-rv>
-        <p class="mono feat__n">02 · Zusammen bauen</p>
-        <h3 class="feat__h" id="feat-2">Vom ersten Hallo zum fertigen Projekt.</h3>
-        <dl class="feat__list">
-          <div><dt>Arbeitsbereiche</dt><dd>Projekte, Aufgaben und Meilensteine. Ändert jemand etwas, sehen es alle im Team sofort.</dd></div>
-          <div><dt>Nachrichten</dt><dd>Privat und im Team, mit Threads, Reaktionen und Dateianhängen.</dd></div>
-          <div><dt>Dateien</dt><dd>Alles zum Projekt an einem Ort, mit Typ und Status.</dd></div>
-          <div><dt>Kalender</dt><dd>Termine und Fokusblöcke in einer Wochenansicht, dazu ein Briefing für den Tag.</dd></div>
-        </dl>
-      </div>
-      <figure class="feat__fig" data-rv="fade">
-        <div class="win">
-          <img src="assets/img/en/app-workspaces-960.webp" srcset="assets/img/en/app-workspaces-960.webp 960w, assets/img/en/app-workspaces-1920.webp 1920w" sizes="(min-width: 861px) 56vw, 92vw" width="960" height="614" loading="lazy" decoding="async"
-               alt="Xyntal-App, Bereich Arbeitsbereiche: Arbeitsbereiche mit ihren Projekten und dem Fortschritt.">
-        </div>
-      </figure>
-    </article>
-
-    <article class="feat__row" aria-labelledby="feat-3">
-      <div class="feat__text" data-rv>
-        <p class="mono feat__n">03 · Dranbleiben</p>
-        <h3 class="feat__h" id="feat-3">Weniger Chaos, mehr erledigt.</h3>
-        <dl class="feat__list">
-          <div><dt>Für mich und Start</dt><dd>Erwähnungen, Aufgaben, Freigaben und Anfragen in einer Liste. Dein Tag auf einen Blick.</dd></div>
-          <div><dt>Fokus</dt><dd>Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</dd></div>
-          <div><dt>KI-Center</dt><dd>Frag Xyntal zu deinen Projekten. Du siehst, was die KI vorschlägt und was sie sich gemerkt hat.</dd></div>
-          <div><dt>Automationen</dt><dd>Routine läuft von allein. Vorlagen helfen beim Start.</dd></div>
-        </dl>
-      </div>
-      <figure class="feat__fig" data-rv="fade">
-        <div class="win">
-          <img src="assets/img/en/app-home-960.webp" srcset="assets/img/en/app-home-960.webp 960w, assets/img/en/app-home-1920.webp 1920w" sizes="(min-width: 861px) 56vw, 92vw" width="960" height="614" loading="lazy" decoding="async"
-               alt="Xyntal-App, Bereich Start: Begrüßung, Fokus für heute, offene Aufgaben und Projektstand.">
-        </div>
-      </figure>
-    </article>
-
-    <p class="feat__more" data-rv>
-      <a class="tlink" href="#app">Alle Bereiche der App ansehen</a>
-      <a class="tlink" href="/demo">App-Demo im Browser ausprobieren</a>
-    </p>
+  <!-- ============ CLAUDE ============ -->
+  <!-- MCP-Server von Xyntal: Befehl wie auf /claude-verbinden. Kopieren über js/start.js. -->
+  <section class="st-claude" id="claude" aria-labelledby="claude-title">
+    <div class="st-claude__text">
+      <p class="mono label" data-rv>Für Profis · MCP</p>
+      <h2 class="sec-title" data-rv data-words id="claude-title">Claude Code direkt verbinden.</h2>
+      <p class="st-lead" data-rv>Xyntal hat einen eigenen MCP-Server. Damit arbeitet dein Claude mit deinen Dateien, Projekten, Aufgaben und deinem Kalender in Xyntal. Das geht mit Claude Code, Claude Desktop und claude.ai.</p>
+      <p class="st-claude__note" data-rv>Kein eigenes Claude? Die Xyntal-KI ist direkt in der App eingebaut, für dein ganzes Team.</p>
+    </div>
+    <div class="st-claude__box" data-rv="fade">
+      <p class="mono st-claude__k">Claude Code · im Terminal</p>
+      <div class="st-code"><code data-no-i18n id="mcp-cmd">claude mcp add --transport http xyntal https://api.xyntal.de/mcp</code><button class="st-copy" type="button" data-copy="#mcp-cmd" data-done="Kopiert">Kopieren</button></div>
+      <p class="st-claude__s">Danach in Claude Code <code data-no-i18n>/mcp</code> öffnen, „xyntal“ wählen und mit deinem Xyntal-Konto anmelden.</p>
+      <p class="mono st-claude__k">Claude Web und Desktop</p>
+      <p class="st-claude__s">Einstellungen → Konnektoren → „Eigenen Konnektor hinzufügen“ und diese Adresse eintragen:</p>
+      <div class="st-code"><code data-no-i18n id="mcp-url">https://api.xyntal.de/mcp</code><button class="st-copy" type="button" data-copy="#mcp-url" data-done="Kopiert">Kopieren</button></div>
+      <a class="tlink st-claude__more" href="/claude-verbinden">Ganze Anleitung ansehen</a>
+    </div>
   </section>
 
   <!-- ============ STATT ============ -->
@@ -275,36 +318,6 @@
     </ul>
   </section>
 
-  <!-- ============ ABLAUF ============ -->
-  <section class="how" id="ablauf" aria-labelledby="how-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>So funktioniert es</p>
-      <h2 class="sec-title" data-rv data-words id="how-title">In vier Schritten zum Projekt.</h2>
-    </header>
-    <ol class="how__steps" data-rv-group>
-      <li class="how__step" data-rv>
-        <span class="how__node mono">1</span>
-        <h3 class="how__title">Konto anlegen</h3>
-        <p class="how__text">Konto anlegen, E-Mail bestätigen. Dann bist du drin.</p>
-      </li>
-      <li class="how__step" data-rv>
-        <span class="how__node mono">2</span>
-        <h3 class="how__title">Xyntal-Karte erstellen</h3>
-        <p class="how__text">Dein Vorhaben, deine Zeit, deine Art zu arbeiten. Ohne Karte keine Vorschläge.</p>
-      </li>
-      <li class="how__step" data-rv>
-        <span class="how__node mono">3</span>
-        <h3 class="how__title">Vorschläge und Nachricht</h3>
-        <p class="how__text">Du siehst, wer passt und warum, und schreibst direkt.</p>
-      </li>
-      <li class="how__step" data-rv>
-        <span class="how__node mono">4</span>
-        <h3 class="how__title">Zusammen bauen</h3>
-        <p class="how__text">Arbeitsbereich anlegen, Aufgaben verteilen. Chat, Dateien und Termine bleiben beim Projekt.</p>
-      </li>
-    </ol>
-  </section>
-
   <!-- ============ VERTRAUEN ============ -->
   <section class="facts" id="fakten" aria-labelledby="facts-title">
     <header class="sec-head">
@@ -317,7 +330,7 @@
         <p class="fact__t">Ohne Bewerbung. Einfach herunterladen.</p>
       </li>
       <li class="fact" data-rv>
-        <p class="fact__v">Mac + Windows</p>
+        <p class="fact__v">Windows + Mac</p>
         <p class="fact__t">Kein Linux, kein Handy.</p>
       </li>
       <li class="fact" data-rv>
@@ -329,8 +342,8 @@
         <p class="fact__t">Gewichtet. Vorschlag ab 65 Punkten.</p>
       </li>
       <li class="fact" data-rv>
-        <p class="fact__v">28 Blöcke</p>
-        <p class="fact__t">Dein Arbeitsstil.</p>
+        <p class="fact__v">MCP</p>
+        <p class="fact__t">Claude Code und Claude Desktop verbinden.</p>
       </li>
       <li class="fact" data-rv>
         <p class="fact__v">3 pro Stunde</p>
@@ -339,151 +352,13 @@
     </ul>
   </section>
 
-  <!-- ============ DIE APP ============ -->
-  <section class="app" id="app" aria-labelledby="app-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>Die App</p>
-      <h2 class="sec-title" data-rv data-words id="app-title">So sieht es aus.</h2>
-      <p class="app__lead" data-rv>Alle Bereiche der App, mit Beispieldaten.</p>
-    </header>
-    <div class="app__gal" data-gal>
-      <ul class="app__shots" data-rv-group tabindex="0" aria-label="Bilder aus der App">
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-forme-960.webp" srcset="assets/img/en/app-forme-960.webp 960w, assets/img/en/app-forme-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Für mich: Erwähnungen, Aufgaben, Freigaben und Anfragen in einer Liste.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>01 / 11</span>Für mich: was auf dich wartet</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-home-960.webp" srcset="assets/img/en/app-home-960.webp 960w, assets/img/en/app-home-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Start: Begrüßung, Fokus für heute, offene Aufgaben und Projektstand.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>02 / 11</span>Start: dein Tag auf einen Blick</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-focus-960.webp" srcset="assets/img/en/app-focus-960.webp 960w, assets/img/en/app-focus-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>03 / 11</span>Fokus: eine Aufgabe, keine Ablenkung</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-workspaces-960.webp" srcset="assets/img/en/app-workspaces-960.webp 960w, assets/img/en/app-workspaces-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Arbeitsbereiche: Arbeitsbereiche mit ihren Projekten und dem Fortschritt.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>04 / 11</span>Arbeitsbereiche: Projekte und Aufgaben</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-messages-960.webp" srcset="assets/img/en/app-messages-960.webp 960w, assets/img/en/app-messages-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Nachrichten: Liste der Gespräche links, daneben ein Chat.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>05 / 11</span>Nachrichten: privat und im Team</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-discover-960.webp" srcset="assets/img/en/app-discover-960.webp 960w, assets/img/en/app-discover-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>06 / 11</span>Entdecken: Vorschläge mit Begründung</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-communities-960.webp" srcset="assets/img/en/app-communities-960.webp 960w, assets/img/en/app-communities-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Communities: Liste der Communities mit Mitgliedern und Themen.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>07 / 11</span>Communities: Leute mit demselben Thema</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-files-960.webp" srcset="assets/img/en/app-files-960.webp 960w, assets/img/en/app-files-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Dateien: Dateiliste mit Typ, Status und Projekt.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>08 / 11</span>Dateien: alles zum Projekt an einem Ort</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-ai-center-960.webp" srcset="assets/img/en/app-ai-center-960.webp 960w, assets/img/en/app-ai-center-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich KI-Center: Übersicht der KI-Funktionen und was Xyntal sich gemerkt hat.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>09 / 11</span>KI-Center: Xyntal fragen</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-automation-960.webp" srcset="assets/img/en/app-automation-960.webp 960w, assets/img/en/app-automation-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Automationen: Vier Automationen mit Schaltern, darunter Vorlagen für den Schnellstart.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>10 / 11</span>Automationen: Routine läuft von allein</figcaption>
-        </figure>
-      </li>
-      <li class="app__shot" data-rv="fade">
-        <figure class="app__fig">
-          <div class="win">
-            <picture>
-              <img src="assets/img/en/app-calendar-960.webp" srcset="assets/img/en/app-calendar-960.webp 960w, assets/img/en/app-calendar-1920.webp 1920w" sizes="(min-width: 860px) 60vw, 84vw" width="960" height="614" loading="lazy" decoding="async"
-                   alt="Xyntal-App, Bereich Kalender: Wochenansicht mit Terminen und Fokusblöcken, rechts das Tagesbriefing.">
-            </picture>
-          </div>
-          <figcaption class="mono"><span class="app__n" data-no-i18n>11 / 11</span>Kalender: Termine und Fokusblöcke</figcaption>
-        </figure>
-      </li>
-      </ul>
-      <div class="app__nav">
-        <button class="app__btn" type="button" data-gal-prev aria-label="Vorheriges Bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-        <button class="app__btn" type="button" data-gal-next aria-label="Nächstes Bild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ FRAGEN ============ -->
   <section class="faq" id="fragen" aria-labelledby="faq-title">
     <h2 class="sec-title faq__title" data-rv data-words id="faq-title">Kurz gefragt.</h2>
     <div class="faq__list" data-rv-group>
       <div class="qa" data-rv>
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-1">Wie komme ich rein?<span class="qa__icon" aria-hidden="true"></span></button></h3>
-        <div class="qa__a" id="qa-1"><p>Lade die App für Mac oder Windows direkt herunter. Ohne Bewerbung.</p></div>
+        <div class="qa__a" id="qa-1"><p>Lade die App für Windows oder Mac direkt herunter. Ohne Bewerbung.</p></div>
       </div>
       <div class="qa" data-rv>
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-2">Worauf läuft es?<span class="qa__icon" aria-hidden="true"></span></button></h3>
@@ -492,6 +367,10 @@
       <div class="qa" data-rv>
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-4">Was kann die App außer Matching?<span class="qa__icon" aria-hidden="true"></span></button></h3>
         <div class="qa__a" id="qa-4"><p>Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen. <a href="#funktionen">Mehr dazu oben</a>.</p></div>
+      </div>
+      <div class="qa" data-rv>
+        <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-5">Kann ich Claude mit Xyntal verbinden?<span class="qa__icon" aria-hidden="true"></span></button></h3>
+        <div class="qa__a" id="qa-5"><p>Ja. Xyntal hat einen MCP-Server für Claude Code, Claude Desktop und claude.ai. Wie es geht, steht unter <a href="/claude-verbinden">Claude verbinden</a>.</p></div>
       </div>
       <div class="qa" data-rv>
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-3">Was kostet das?<span class="qa__icon" aria-hidden="true"></span></button></h3>
@@ -509,8 +388,8 @@
         <p class="dl__label mono">APP · BETA</p>
         <p class="end__note">Xyntal-App herunterladen, kostenlos und ohne Bewerbung.</p>
         <div class="dl__grid">
-          <a class="dl__tile" href="/download"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="dl__txt">Für Mac laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
           <a class="dl__tile" href="https://api.xyntal.de/app/download?platform=windows"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="dl__txt">Für Windows laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
+          <a class="dl__tile" href="/download"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="dl__txt">Für Mac laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
         </div>
         <p class="end__note">Beta-Version. Auf dem Handy geht es noch nicht.</p>
       </div>
@@ -557,9 +436,10 @@
 
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/hero-gl.js?v=16" defer></script>
-<script src="/i18n-en.js?v=197" defer></script>
+<script src="/i18n-en.js?v=198" defer></script>
 <script src="/i18n.js?v=36" defer></script>
 <script src="js/neu.js?v=18" defer></script>
+<script src="js/start.js?v=1" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>

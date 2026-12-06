@@ -1,0 +1,94 @@
+/* Startseite für Neue: klarer Einstieg, Download oben, „Auf einen Blick“ und Claude per MCP.
+   Ergänzt css/neu.css, ändert dort nichts. Farben über die Variablen aus neu.css. */
+
+/* ---------- Einstieg ---------- */
+.st-h1 { gap: .06em; max-width: min(64vw, 1000px); }
+.st-h1 .hero__l > span { font-family: var(--f-display); text-wrap: balance; }
+.st-h1__a { --d: 0ms; font-size: clamp(2.6rem, 7.4vw, 7.4rem); font-weight: 800; font-stretch: 62%; line-height: .92; letter-spacing: -.02em; }
+.st-h1__b { --d: 120ms; font-size: clamp(1.5rem, 3.6vw, 3.6rem); font-weight: 300; font-stretch: 100%; line-height: 1.05; letter-spacing: -.02em; color: var(--t-2); margin-top: .25em; }
+
+.st-hero { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); grid-template-areas: "p cta"; align-items: start; }
+.st-hero__p { grid-area: p; max-width: 50ch; color: var(--t-1); font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.55; }
+.st-hero__cta { grid-area: cta; justify-self: end; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px 18px; }
+.st-checks__demo { gap: 6px !important; }
+
+.st-dl { display: inline-flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px 24px 12px 20px; border-radius: 14px;
+  background: var(--ac-fill); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ac-edge); text-decoration: none;
+  transition: background .3s var(--ease), transform .3s var(--ease); }
+.st-dl:hover { background: var(--ac-fill-2); transform: translateY(-2px); }
+.st-dl:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+.st-dl--ghost { background: transparent; color: var(--t-1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.st-dl--ghost:hover { background: rgba(var(--t-rgb), .07); }
+.st-ico { width: 24px; height: 24px; flex: none; fill: currentColor; }
+.st-dl__t { display: grid; gap: 3px; text-align: left; }
+.st-dl__main { font: 600 1.06rem/1.15 var(--f-text); white-space: nowrap; }
+.st-dl__sub { font: 400 .78rem/1.2 var(--f-text); opacity: .75; white-space: nowrap; }
+
+.st-checks { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 22px; list-style: none; margin: 0; padding: 0; color: var(--t-2); font-size: .94rem; }
+.st-checks li, .st-list li { display: flex; align-items: flex-start; gap: 8px; }
+.st-checks svg, .st-list svg { width: 18px; height: 18px; flex: none; margin-top: .15em; fill: none; stroke: var(--ac); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.st-checks a { color: var(--t-1); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.st-checks a:hover { text-decoration-color: var(--ac); }
+
+@media (max-width: 859px) {
+  .st-h1 { max-width: none; }
+  .st-hero { grid-template-columns: 1fr; grid-template-areas: "p" "cta"; row-gap: 22px; }
+  .st-checks { justify-content: flex-start; }
+  .st-hero__cta { justify-self: stretch; justify-content: flex-start; }
+  .st-dl { width: 100%; }
+}
+
+/* ---------- Auf einen Blick ---------- */
+.st-over { padding: var(--scene) var(--pad) var(--s-5); }
+.st-lead { margin-top: 18px; max-width: 60ch; color: var(--t-2); font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.55; }
+.st-over__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--s-5); }
+.st-card { display: grid; gap: 14px; align-content: start; padding: clamp(22px, 2.4vw, 34px); border-radius: 16px;
+  background: rgba(var(--t-rgb), .035); box-shadow: inset 0 0 0 1px var(--line); }
+.st-card__n { color: var(--ac); }
+.st-card__h { font: 700 clamp(1.4rem, 2vw, 1.9rem)/1.08 var(--f-display); font-stretch: 80%; letter-spacing: -.01em; }
+.st-list, .st-steps { display: grid; gap: 12px; list-style: none; margin: 6px 0 0; padding: 0; color: var(--t-1); line-height: 1.45; }
+.st-steps li { display: flex; align-items: flex-start; gap: 12px; }
+.st-steps__n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t-1); font-size: .72rem; margin-top: -.05em; }
+@media (max-width: 960px) { .st-over__grid { grid-template-columns: 1fr; } }
+
+/* ---------- Claude per MCP ---------- */
+.st-claude { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 88px); align-items: center; padding: var(--s-6) var(--pad); }
+.st-claude__note { margin-top: 18px; color: var(--t-3); max-width: 52ch; }
+.st-claude__box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(22px, 2.6vw, 36px); border-radius: 16px; background: rgba(var(--t-rgb), .035); box-shadow: inset 0 0 0 1px var(--line); }
+.st-claude__k { color: var(--ac); }
+.st-claude__k:not(:first-child) { margin-top: 14px; }
+.st-claude__s { color: var(--t-2); line-height: 1.5; }
+.st-claude__s code { font: 500 .9em var(--f-mono); color: var(--t-1); padding: 1px 6px; border-radius: 6px; background: rgba(var(--t-rgb), .08); }
+.st-code { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 10px; background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px var(--line); }
+.st-code code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 400 .86rem/1.6 var(--f-mono); color: var(--t-1); scrollbar-width: thin; }
+.st-copy { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: rgba(var(--t-rgb), .1); color: var(--t-1); font: 500 .85rem/1 var(--f-text); cursor: pointer; transition: background .2s var(--ease); }
+.st-copy:hover { background: rgba(var(--t-rgb), .18); }
+.st-copy:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.st-copy.is-done { background: var(--ac-fill); color: var(--ink); }
+.st-claude__more { justify-self: start; margin-top: 8px; }
+@media (max-width: 960px) { .st-claude { grid-template-columns: 1fr; } }
+
+/* ---------- Die App als Reiter (Aufbau: Liste links, Bild rechts) ---------- */
+.st-app { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 4.5vw, 80px); align-items: center; padding: var(--scene) var(--pad) var(--s-6); }
+.st-app .sec-title { font-size: clamp(2.1rem, 4.4vw, 4.6rem); }
+.st-tabs { display: grid; margin-top: var(--s-4); border-top: 1px solid var(--line); }
+.st-tab { display: flex; align-items: baseline; gap: 22px; width: 100%; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--t-3); font: 500 clamp(1.05rem, 1.4vw, 1.3rem)/1.2 var(--f-text); text-align: left; cursor: pointer; transition: color .25s var(--ease); }
+.st-tab__n { color: inherit; }
+.st-tab:hover { color: var(--t-2); }
+.st-tab[aria-selected="true"] { color: var(--t-1); }
+.st-tab[aria-selected="true"] .st-tab__n { color: var(--ac); }
+.st-tab:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
+.st-app__demo { margin-top: var(--s-4); }
+.st-pane { margin: 0; }
+.st-pane[hidden] { display: none; }
+.st-pane .win { animation: st-in .45s var(--ease-o); }
+.st-pane__cap { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr); gap: var(--gap); margin-top: 22px; }
+.st-pane__h { font: 700 1.5rem/1.1 var(--f-display); font-stretch: 80%; }
+.st-pane__d { color: var(--t-2); line-height: 1.5; }
+@keyframes st-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .st-pane .win { animation: none; } }
+@media (max-width: 960px) {
+  .st-app { grid-template-columns: 1fr; }
+  .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+  .st-pane__cap { grid-template-columns: 1fr; gap: 6px; }
+}
