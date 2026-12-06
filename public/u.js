@@ -23,6 +23,7 @@
   root.addEventListener("click", (e) => { if (e.target.closest("[data-reload]")) location.reload(); });
   // Angemeldete sind schon dabei: statt Warteliste zu den Projekten
   let member = false, me = null, staleSession = false;
+  let currentCard = null; // für die Klick-Statistik (trackEvent)
   // Gültiges Token mitschicken, damit die Datenbank weiß, wer fragt („Nachricht schreiben“, eigene Seite erkennen)
   const readMe = () => {
     try {
@@ -41,6 +42,7 @@
 
   let shown = null;
   function renderCard(c) {
+    currentCard = c;
     shown = c;
     const name = c.name || "?";
     const own = !!(me && c.user_id && c.user_id === me.id);
@@ -173,14 +175,46 @@
   }
   // Aufrufe der eigenen Seite: sieht nur, wem die Seite gehört (gezählt wird für alle öffentlichen Karten, track_page_view)
   const viewsHtml = (c) => `<p class="pf-views" title="${esc(t("Nur du siehst diese Zahl. Deine eigenen Aufrufe zählen nicht."))}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><b data-no-i18n>${esc((Number(c.views) || 0).toLocaleString("de-DE"))}</b> ${esc(t("Aufrufe"))}</p>`;
+  // Statistik ohne Cookies (RPC track_card_event): nur die Domain der Herkunft, die Geräteklasse und das
+  // Land, geschätzt aus der Zeitzone des Browsers. Keine IP, keine Kennung, nichts wird gespeichert.
+  const TZ_COUNTRY = {
+    "Europe/Berlin": "DE", "Europe/Busingen": "DE", "Europe/Vienna": "AT", "Europe/Zurich": "CH", "Europe/Vaduz": "LI", "Europe/Luxembourg": "LU",
+    "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Paris": "FR", "Europe/Madrid": "ES", "Atlantic/Canary": "ES", "Europe/Lisbon": "PT",
+    "Europe/Rome": "IT", "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Copenhagen": "DK", "Europe/Oslo": "NO", "Europe/Stockholm": "SE",
+    "Europe/Helsinki": "FI", "Europe/Warsaw": "PL", "Europe/Prague": "CZ", "Europe/Bratislava": "SK", "Europe/Budapest": "HU", "Europe/Ljubljana": "SI",
+    "Europe/Zagreb": "HR", "Europe/Belgrade": "RS", "Europe/Bucharest": "RO", "Europe/Sofia": "BG", "Europe/Athens": "GR", "Europe/Istanbul": "TR",
+    "Europe/Kiev": "UA", "Europe/Kyiv": "UA", "Europe/Vilnius": "LT", "Europe/Riga": "LV", "Europe/Tallinn": "EE", "Europe/Moscow": "RU",
+    "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Phoenix": "US", "America/Los_Angeles": "US",
+    "America/Anchorage": "US", "Pacific/Honolulu": "US", "America/Toronto": "CA", "America/Vancouver": "CA", "America/Mexico_City": "MX",
+    "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO", "America/Santiago": "CL", "America/Lima": "PE",
+    "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Hong_Kong": "HK", "Asia/Singapore": "SG", "Asia/Kolkata": "IN",
+    "Asia/Calcutta": "IN", "Asia/Dubai": "AE", "Asia/Jerusalem": "IL", "Asia/Bangkok": "TH", "Asia/Jakarta": "ID", "Asia/Manila": "PH",
+    "Australia/Sydney": "AU", "Australia/Melbourne": "AU", "Australia/Perth": "AU", "Pacific/Auckland": "NZ", "Africa/Johannesburg": "ZA",
+    "Africa/Lagos": "NG", "Africa/Cairo": "EG", "Africa/Nairobi": "KE",
+  };
+  function visitInfo() {
+    let ref = "", country = "", device = "desktop";
+    try { if (document.referrer) ref = new URL(document.referrer).hostname; } catch { /* keine Herkunft */ }
+    try { country = TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch { /* kein Land */ }
+    const ua = navigator.userAgent || "";
+    if (/iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) device = "tablet";
+    else if (/Mobi|iPhone|Android/i.test(ua)) device = "mobil";
+    return { p_ref: ref, p_device: device, p_country: country };
+  }
+  function trackEvent(c, kind, linkId) {
+    try {
+      fetch(`${SUPA}/rest/v1/rpc/track_card_event`, { method: "POST", keepalive: true,
+        headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_handle: c.handle, p_kind: kind, p_link: linkId || null, ...visitInfo() }) }).catch(() => {});
+    } catch { /* Zählen ist optional */ }
+  }
   // Aufruf zählen: einmal je Sitzung und Seite, nie die eigene (prüft auch die Datenbank)
   function countView(c) {
     try {
       const key = `xyntal-view-${c.handle}`;
       if ((me && c.user_id === me.id) || sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
-      fetch(`${SUPA}/rest/v1/rpc/track_page_view`, { method: "POST", keepalive: true,
-        headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_handle: c.handle }) }).catch(() => {});
+      trackEvent(c, "view");
     } catch { /* Zählen ist optional */ }
   }
   // Bausteine der Profilseite als HTML (leer, wenn es nichts anzuzeigen gibt) – im freien Layout einzeln platzierbar
@@ -334,14 +368,11 @@
     clearTimeout(b._copyTimer);
     b._copyTimer = setTimeout(() => { b.classList.remove("is-copied"); note.textContent = ""; }, 1600);
   });
-  // Klick zählen (Paid-Mitglieder sehen die Zahl im Editor); darf die Navigation nie aufhalten
+  // Klick zählen (Statistik im Profil); darf die Navigation nie aufhalten
   root.addEventListener("click", (e) => {
     const a = e.target.closest("[data-link-id]");
-    if (!a) return;
-    try {
-      fetch(`${SUPA}/rest/v1/rpc/track_link_click`, { method: "POST", keepalive: true,
-        headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: a.dataset.linkId }) }).catch(() => {});
-    } catch { /* Zählen ist optional */ }
+    if (!a || !currentCard) return;
+    trackEvent(currentCard, "click", a.dataset.linkId);
   });
   // Steckbrief: die wichtigsten Angaben der Karte auf einen Blick (nur was ausgefüllt ist)
   function factsHtml(c) {

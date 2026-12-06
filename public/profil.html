@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=53-fx1">
   <link rel="stylesheet" href="cosmos.css?v=52-fx1">
-  <script src="i18n-en.js?v=212" defer></script>
+  <script src="i18n-en.js?v=213" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/invite.css?v=3">
 <link rel="stylesheet" href="/tarife.css?v=12-fx1">
 <link rel="stylesheet" href="/tarif.css?v=2-fx1">
-<link rel="stylesheet" href="/linkpage.css?v=16-fx1">
+<link rel="stylesheet" href="/linkpage.css?v=17">
   <link rel="stylesheet" href="/footer-home.css?v=11-fx1">
   <link rel="stylesheet" href="/flow.css?v=1-fx1">
   <script src="/flow.js?v=1-fx1" defer></script>
@@ -271,6 +271,20 @@
             </div>
             <p class="le-count" data-le-count></p>
             <p class="mk-status" data-le-status role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card-form le cs" id="statistik" aria-labelledby="cs-head" data-cs hidden>
+            <div class="cs-head">
+              <h2 id="cs-head">Statistik deiner Seite</h2>
+              <div class="cs-range" role="group" aria-label="Zeitraum" data-cs-range>
+                <button type="button" data-days="7" aria-pressed="true">7 Tage</button>
+                <button type="button" data-days="30" aria-pressed="false">30 Tage</button>
+                <button type="button" data-days="90" aria-pressed="false">90 Tage</button>
+                <button type="button" data-days="365" aria-pressed="false">1 Jahr</button>
+              </div>
+            </div>
+            <p class="hint">Ohne Cookies gezählt: keine IP-Adresse, keine Kennung der Besucher. Deine eigenen Aufrufe zählen nicht.</p>
+            <div data-cs-body><p class="le-empty">Wird geladen …</p></div>
           </section>
         </section>
 
@@ -678,7 +692,8 @@
 <script src="/invite.js?v=5" defer></script>
 <script src="/pages/profil.js?v=29"></script>
 <script src="/link-icons.js?v=1"></script>
-<script src="/link-editor.js?v=9"></script>
+<script src="/link-editor.js?v=10"></script>
+<script src="/card-stats.js?v=1"></script>
 <script src="/pages/profil-matching.js?v=8"></script>
 <script src="/pages/profil-nachweise.js?v=1"></script>
 <script src="/pages/profil-blocks.js?v=1"></script>
