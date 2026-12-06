@@ -30,7 +30,7 @@
     api.xmas = 'pending';
     api.start = function () { api.wantStart = true; };
     var tag = document.createElement('script');
-    tag.src = '/js/xmas-tree-gl.js?v=4';
+    tag.src = '/js/xmas-tree-gl.js?v=5';
     tag.onload = function () { if (window.XyXmasTree) main(); else tag.onerror(); };
     tag.onerror = function () {
       api.xmas = 'none'; document.documentElement.classList.add('xmas-tree-none');
@@ -305,11 +305,23 @@
     if (scene) scene.drawFx();
   }
 
+  // Bildrate begrenzen: Lichtbaum auf dem 2D-Canvas (Handy) 30/s – er dreht sich langsam, sieht gleich aus und kostet
+  // die halbe Arbeit; sonst höchstens 60/s (120/144-Hz-Bildschirme rechneten sonst doppelt so viele Punkte)
+  // Beim Scrollen bekommt das Scrollen die Rechenzeit: Bild bleibt stehen, 300 ms nach dem letzten Scrollen geht es weiter
+  // (Lücke > 250 ms: die Bildraten-Messung des Lichtbaums verwirft das Fenster, also keine falsche Drosselung)
+  var lastDraw = 0, scrollAt = -1e9;
+  window.addEventListener('scroll', function () { scrollAt = performance.now(); }, { passive: true });
+  function frameStep() { return scene && mode === '2d' ? 1000 / 30 : 1000 / 60; }
   function frame(now) {
     raf = 0;
     if (!running) return;
+    if (now - scrollAt < 300 || (lastDraw && now - lastDraw < frameStep() * 0.8)) { raf = requestAnimationFrame(frame); return; }
+    // Zeitmaß der Federn: 1 = ein Bild bei 60/s; bei 30/s doppelt so große Schritte (statt doppelt rechnen),
+    // damit Einflug und Nachziehen gleich schnell bleiben – höchstens 2
+    var steps = lastDraw ? Math.min(2, Math.max(1, (now - lastDraw) * 0.06)) : 1;
+    lastDraw = now;
     if (scene && scene.relayout) { scene.relayout = false; layout(); }   // Drosselstufe mit anderer Auflösung
-    sim(now);
+    sim(now, steps);
     // Lichtbaum auch auf der niedrigsten Stufe zu langsam: sauberes Ruhebild (nie mitten in der Bewegung einfrieren),
     // nach scene.retryMs (verdoppelt sich) oder beim Zurückkommen auf Tab/Hero neuer Versuch
     if (scene && scene.halt) {
@@ -320,7 +332,7 @@
     draw();
     raf = requestAnimationFrame(frame);
   }
-  function sim(now) {
+  function sim(now, steps) {
     var t = (now - t0) / 1000;
     fade = scene ? scene.fadeAt(t) : fade + (1 - fade) * 0.04;
     if (scene) scene.frame(t, now);   // Baum-Ziele, Faktoren, Farben
@@ -331,27 +343,29 @@
       px = cx + Math.cos(t * 0.45) * size * 0.34; py = cy + Math.sin(t * 0.62) * size * 0.34; R *= 0.75; force = 3;
     }
     var R2 = R * R, k = t < 2.4 ? 0.010 + t * 0.006 : 0.024;   // Feder zieht beim Zusammenfinden langsam an
+    var s = steps || 1, ks = k * s, damp = s === 1 ? 0.86 : Math.pow(0.86, s), glow = s === 1 ? 0.2 : 1 - Math.pow(0.8, s);
     var nSim = scene ? scene.nDraw : N;
     for (var i = 0; i < nSim; i++) {
       var j = i * 3, h = i * 2;
       var hx = home[h] + Math.cos(t * 0.7 + phase[i]) * 1.6, hy = home[h + 1] + Math.sin(t * 0.9 + phase[i]) * 1.6;
       var x = pos[j], y = pos[j + 1], vx = vel[h], vy = vel[h + 1];
-      vx += (hx - x) * k; vy += (hy - y) * k;
+      vx += (hx - x) * ks; vy += (hy - y) * ks;
       var dx = x - px, dy = y - py, d2 = dx * dx + dy * dy;
       if (d2 < R2) {
-        var d = Math.sqrt(d2) + 0.001, f = (1 - d / R); f = f * f * force;
+        var d = Math.sqrt(d2) + 0.001, f = (1 - d / R); f = f * f * force * s;
         vx += (dx / d) * f - (dy / d) * f * 0.35; vy += (dy / d) * f + (dx / d) * f * 0.35;   // weg + leichter Wirbel
       }
-      vx *= 0.86; vy *= 0.86;
-      pos[j] = x + vx; pos[j + 1] = y + vy; vel[h] = vx; vel[h + 1] = vy;
+      vx *= damp; vy *= damp;
+      pos[j] = x + vx * s; pos[j + 1] = y + vy * s; vel[h] = vx; vel[h + 1] = vy;
       var e = Math.min(1, (Math.abs(vx) + Math.abs(vy)) * 0.11);
-      pos[j + 2] += (e - pos[j + 2]) * 0.2;
+      pos[j + 2] += (e - pos[j + 2]) * glow;
     }
   }
   function play() {
     if (started && visible && !document.hidden && !calm && !raf) {
       clearTimeout(retry);
       if (scene) scene.wake();   // Messung neu beginnen, aus dem Standbild eine Stufe hoch
+      lastDraw = 0;
       running = true; raf = requestAnimationFrame(frame);
     }
   }

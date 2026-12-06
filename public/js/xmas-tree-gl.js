@@ -201,7 +201,7 @@
       // Baum reagiert nicht auf den Zeiger: ptrR 0 → hero-gl.js sim() schiebt keine Punkte weg (Zeiger-Physik
       // machte den Baum bei vielen Punkten langsam, dann griff der fps-Fallback und er fror als Standbild ein)
       var scene = { nDraw: N, colDirty: true, css2: css2, mp: mp, si: si, sprites: [soft('140,207,198'), soft('242,200,121'), soft('237,232,221'), soft('150,150,160')], ptrR: 0, ptrF: 0, halt: false, level: 0, dprMax: 0, relayout: false, retryMs: 30000 };
-      var level = 0, win = null, giftsSent = false;
+      var level = 0, win = null, giftsSent = false, stepDt = 0.016;
       // Drosselung: ref = beste gemessene Rate, bad/good = Fenster in Folge, upNeed = gute Fenster bis zum Hochstufen
       var ref = 0, bad = 0, good = 0, upNeed = 3, LV_STILL = 4;
       function drawCount(lv) { return lv >= 3 ? Math.floor(N / 4) : lv >= 1 ? Math.floor(N / 2) : N; }
@@ -246,7 +246,7 @@
       scene.fadeAt = function (t) { return calm ? 1 : eout(t / T_FADE); };
       scene.frame = function (t, now) {
         var gap = last ? now - last : 0, dt = last ? Math.min(0.05, gap / 1000) : 0.016;
-        last = now; tNow = t;
+        last = now; tNow = t; stepDt = dt;
         if (!calm) {
           phi += dt * TAU / 28 * (1 + 2 * spr);   // dreht sich von selbst; kein Neigen zum Zeiger, kein Wischen (tiltX/tiltZ bleiben 0)
         }
@@ -351,7 +351,7 @@
           if (!calm && level === 0) {
             for (k = 0; k < sparks.length; k++) {
               var f = sparks[k];
-              f.age += 0.016;
+              f.age += stepDt;   // echte Zeit: Funken gleich schnell, auch bei gedrosselter Bildrate
               if (f.age >= 3 || f.age < 0) { if (f.age >= 3) f.age = 0; f.x = sx + (Math.random() - 0.5) * 16; f.y = sy; f.vx = (Math.random() - 0.5) * 8; if (f.age < 0) continue; }
               var fy = f.y - f.age * 20, fxp = f.x + f.vx * f.age;
               g.globalAlpha = (1 - f.age / 3) * 0.9;
