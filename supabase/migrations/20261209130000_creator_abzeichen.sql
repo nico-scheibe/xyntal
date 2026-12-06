@@ -9,7 +9,9 @@
 --   20261203120000 prüfen beim erneuten Lauf genau ihre Spaltenlisten. Die eigene Zeile liefert
 --   get_my_profile() (setof profiles) mit is_creator; service_role liest die Spalte direkt.
 -- • get_member_cards() und get_public_card() sind wortgleich aus 20261208120000_ohne_freischaltung.sql
---   übernommen, neu ist allein 'is_creator' hinter 'is_beta_tester'.
+--   übernommen, neu ist allein 'is_creator' hinter 'is_beta_tester'. get_public_card() wird nur angelegt,
+--   wenn die laufende Fassung is_creator noch nicht liefert (seit 20261227120000 tut sie das): Die Datei
+--   lässt sich so auch nachträglich einspielen, ohne neuere Fassungen zurückzudrehen.
 -- • Abfragen:
 --   anon/authenticated  POST /rest/v1/rpc/get_public_card  {"p_handle": "<handle>"}  → .is_creator
 --                       POST /rest/v1/rpc/get_member_cards {}                        → [].is_creator
@@ -48,6 +50,17 @@ $$;
 revoke execute on function public.get_member_cards() from public;
 grant execute on function public.get_member_cards() to anon, authenticated;
 
+-- get_public_card() nur anlegen, wenn die laufende Fassung is_creator noch nicht kennt: Spätere
+-- Migrationen (20261227120000_links_zeitplan_statistik.sql: Zeitfenster der Links) haben sie erweitert
+-- und lesen is_creator schon selbst. Ein erneuter Lauf dieser Datei darf sie nicht zurückdrehen.
+do $do$
+begin
+  if position('is_creator' in coalesce((select p.prosrc from pg_proc p
+      where p.oid = to_regprocedure('public.get_public_card(text)')), '')) > 0 then
+    raise notice 'get_public_card() kennt is_creator schon – bleibt unverändert';
+    return;
+  end if;
+  execute $fn$
 create or replace function public.get_public_card(p_handle text)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select case
@@ -85,8 +98,11 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   cross join lateral (select public.card_contact_hidden(c.user_id) as hidden) h
   where lower(trim(coalesce(p_handle, ''))) ~ '^[a-z0-9][a-z0-9_-]{2,19}$';
 $$;
-revoke execute on function public.get_public_card(text) from public;
-grant execute on function public.get_public_card(text) to anon, authenticated;
+  $fn$;
+  revoke execute on function public.get_public_card(text) from public;
+  grant execute on function public.get_public_card(text) to anon, authenticated;
+end
+$do$;
 
 notify pgrst, 'reload schema';
 commit;
