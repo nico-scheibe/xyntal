@@ -3874,6 +3874,7 @@ window.XYNTAL_EN = {
   "Über Xyntal – Mitgründer und Projektpartner finden": "About Xyntal – find co-founders and project partners",
   "Xyntal bringt Menschen zusammen, die etwas aufbauen: Mitgründer, Projektpartner und Erfahrene. Mit klaren Bedingungen von Anfang an, als App für Mac und Windows.": "Xyntal brings together people who build things: co-founders, project partners and experienced builders. With clear terms from the start, as an app for Mac and Windows.",
   "Über uns": "About",
+  "Abzeichen": "Badges",
   "Über Xyntal": "About Xyntal",
   "Die richtigen Leute finden, bevor eine Idee daran scheitert.": "Find the right people before an idea fails for lack of them.",
   "Xyntal bringt Menschen zusammen, die etwas aufbauen wollen: Mitgründer:innen, Projektpartner und Leute, die schon weiter sind. Mit klaren Bedingungen von Anfang an und einem gemeinsamen Arbeitsbereich für jedes Projekt.": "Xyntal brings together people who want to build something: co-founders, project partners and people who are further along. With clear terms from the start and a shared workspace for every project.",
