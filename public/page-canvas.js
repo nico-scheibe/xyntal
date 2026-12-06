@@ -479,6 +479,36 @@
   // --k = Pixel je Einheit, damit Bausteine (feste Pixelgröße) mit der Fläche mitskalieren
   const widthOf = (el) => Number(el.dataset.w) || NARROW;
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver((list) => list.forEach((e) => e.target.style.setProperty("--k", String(e.contentRect.width / widthOf(e.target))))) : null;
+  // Bausteine (Karte, Über mich …) wachsen mit ihrem Inhalt und können unten über die Fläche hinausragen; .pc schneidet
+  // ab (overflow: hidden). Außerhalb des Editors bekommt die Fläche dann so viel Mindesthöhe, dass alles hineinpasst.
+  // Gestapelt (schmale breite Seite, .pc als Flexbox) ergibt sich die Höhe ohnehin aus dem Inhalt.
+  function fitHeight(pc) {
+    if (!pc.isConnected || pc.classList.contains("is-edit")) return;
+    pc.style.minHeight = "";
+    let need = 0;
+    if (getComputedStyle(pc).display !== "flex" && pc.clientHeight) {
+      // offsetTop/-Height: Lage ohne Transformationen (Parallax, Animationen), relativ zur Fläche
+      pc.querySelectorAll(":scope > .pc-block").forEach((b) => { need = Math.max(need, b.offsetTop + b.offsetHeight); });
+      const k = parseFloat(pc.style.getPropertyValue("--k")) || 1;
+      need = need > pc.clientHeight ? Math.ceil(need + 24 * k) : 0;
+    }
+    pc.style.minHeight = need ? `${need}px` : "";
+  }
+  const fitQueue = new Set();
+  let fitFrame = 0;
+  const queueFit = (pc) => {
+    fitQueue.add(pc);
+    if (!fitFrame) fitFrame = requestAnimationFrame(() => { fitFrame = 0; const list = [...fitQueue]; fitQueue.clear(); list.forEach(fitHeight); });
+  };
+  const fitRo = typeof ResizeObserver === "function" ? new ResizeObserver((list) => list.forEach((e) => { const pc = e.target.closest(".pc"); if (pc) queueFit(pc); })) : null;
+  function watchFit(host) {
+    host.querySelectorAll(".pc:not(.is-edit)").forEach((pc) => {
+      const blocks = pc.querySelectorAll(":scope > .pc-block");
+      if (!blocks.length) return;
+      if (fitRo) { fitRo.observe(pc); blocks.forEach((b) => fitRo.observe(b)); }
+      queueFit(pc);
+    });
+  }
   // Animation „beim Scrollen“: startet, sobald das Element sichtbar wird
   const io = typeof IntersectionObserver === "function"
     ? new IntersectionObserver((list) => list.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.2 }) : null;
@@ -754,6 +784,7 @@
       el.style.setProperty("--k", String(el.getBoundingClientRect().width / widthOf(el)));
       if (ro) ro.observe(el);
     });
+    watchFit(host);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) watchPerf(host);
     host.querySelectorAll('.pc-item[data-trig="view"], .pc-item[data-tfx="letters"]').forEach((el) => { if (io) io.observe(el); else el.classList.add("is-in"); });
     startCountdowns();

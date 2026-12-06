@@ -1069,7 +1069,10 @@
         <h2>${esc(t("Versionen"))}</h2>
         <div data-versions><p class="pe-hint">${esc(t("Wird geladen …"))}</p></div>
         <h2>${esc(t("Tastenkürzel"))}</h2>
-        <p class="pe-help">${esc(t("Strg+Z / Strg+Umschalt+Z rückgängig / wiederholen · Strg+C, Strg+X, Strg+V kopieren, ausschneiden, einfügen · Strg+D duplizieren · Pfeile verschieben (Umschalt = 10) · Tab wählt Elemente der Reihe nach · Entf löscht · Umschalt+Klick wählt mehrere · Alt beim Ziehen = ohne Magnet · Strg+S veröffentlicht"))}</p>`;
+        <p class="pe-help">${esc(t("Strg+Z / Strg+Umschalt+Z rückgängig / wiederholen · Strg+C, Strg+X, Strg+V kopieren, ausschneiden, einfügen · Strg+D duplizieren · Pfeile verschieben (Umschalt = 10) · Tab wählt Elemente der Reihe nach · Entf löscht · Umschalt+Klick wählt mehrere · Alt beim Ziehen = ohne Magnet · Strg+S veröffentlicht"))}</p>
+        <h2>${esc(t("Baukasten"))}</h2>
+        <p class="pe-hint">${esc(t("Lieber mit fertigen Abschnitten statt frei? Der Baukasten übernimmt deine Seite als „Freie Fläche“."))}</p>
+        <button type="button" class="pe-btn" data-to-kit>${esc(t("Zum Baukasten"))}</button>`;
     }
     let community = [];
     async function loadExtras() {
@@ -1157,6 +1160,13 @@
       if (tpl) applyTemplate(tpl.dataset.tpl);
       else if (ct) applyCommunity(ct.dataset.ctpl);
       else if (e.target.closest("[data-share]")) shareTemplate();
+      else if (e.target.closest("[data-to-kit]")) {
+        // Der Baukasten startet mit der veröffentlichten Seite: nicht Veröffentlichtes nur nach Rückfrage liegen lassen
+        if (dirty && !confirm(t("Zum Baukasten wechseln? Änderungen, die du hier noch nicht veröffentlicht hast, übernimmt er nicht."))) return;
+        clearTimeout(draftTimer); dirty = false; draftSaved = true;
+        location.assign(`${location.pathname}#baukasten`);
+        location.reload();
+      }
       else if (del) {
         if (!confirm(t("Diese Vorlage löschen?"))) return;
         const { error } = await sb.rpc("delete_my_page_template", { p_id: del.dataset.ctplDel });

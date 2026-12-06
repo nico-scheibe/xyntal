@@ -163,7 +163,11 @@
           <button type="button" class="xb-icon" data-move="-1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
           <button type="button" class="xb-icon" data-move="1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach unten"))}" ${i === page.sections.length - 1 ? "disabled" : ""}>${I.down}</button>
         </li>`).join("");
+      // Nur „Freie Fläche“ (übernommene freie Seite): Weg zu richtigen Abschnitten anbieten
+      const legacy = page.sections.length && page.sections.every((s) => s.type === "canvas");
       return `<div class="xb-pad">
+          ${legacy ? `<div class="xb-legacy" role="note"><p>${esc(t("Deine bisherige Seite steckt in einer „Freien Fläche“. Bau sie mit Abschnitten neu auf – die alte Fläche bleibt ausgeblendet erhalten."))}</p>
+            <button type="button" class="xb-btn xb-primary" data-rebuild>${esc(t("Mit Abschnitten neu aufbauen"))}</button></div>` : ""}
           <p class="xb-hint">${esc(t("Ziehe Abschnitte in die gewünschte Reihenfolge. Klick auf einen Abschnitt – hier oder in der Vorschau – um ihn zu bearbeiten."))}</p>
           ${page.sections.length ? `<ol class="xb-list" data-list>${rows}</ol>` : `<p class="xb-empty">${esc(t("Noch keine Abschnitte."))}</p>`}
           <button type="button" class="xb-add" data-library ${page.sections.length >= K.LIMITS.sections ? "disabled" : ""}>+ ${esc(t("Abschnitt hinzufügen"))}</button>
@@ -252,7 +256,8 @@
             <button type="button" class="xb-icon" data-dup="${esc(s.id)}" aria-label="${esc(t("Duplizieren"))}" title="${esc(t("Duplizieren"))}" ${page.sections.length >= K.LIMITS.sections || s.type === "canvas" ? "disabled" : ""}>${I.copy}</button>
             <button type="button" class="xb-icon xb-danger" data-del="${esc(s.id)}" aria-label="${esc(t("Löschen"))}" title="${esc(t("Löschen"))}">${I.trash}</button></div>
           ${locked ? `<p class="xb-note">${I.lock} ${esc(t("Eigener Code gehört zu Plus. Ohne Plus wird der Abschnitt nicht veröffentlicht."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>` : ""}
-          ${s.type === "canvas" ? `<p class="xb-hint">${esc(t("Diese Fläche ist deine bisherige frei gestaltete Seite. Bearbeiten kannst du sie im freien Editor; hier legst du fest, wo sie steht."))}</p>` : ""}
+          ${s.type === "canvas" ? `<p class="xb-hint">${esc(t("Diese Fläche ist deine bisherige frei gestaltete Seite. Bearbeiten kannst du sie im freien Editor; hier legst du fest, wo sie steht."))}</p>
+            <button type="button" class="xb-btn xb-small" data-free-edit>${esc(t("Im freien Editor bearbeiten"))}</button>` : ""}
           ${variants}
           ${fields ? `<h3 class="xb-h">${esc(t("Inhalt"))}</h3><div class="xb-fields">${fields}</div>` : ""}
           <h3 class="xb-h">${esc(t("Hintergrund"))}</h3>${seg("bg", K.STYLE.bg, s.bg)}
@@ -381,6 +386,14 @@
       if (b.dataset.open) { sel = b.dataset.open; view = "section"; drawPanel(); markSelected(); scrollToSel(); return; }
       if (b.hasAttribute("data-library")) { view = "library"; drawPanel(); return; }
       if (b.hasAttribute("data-back")) { view = "list"; drawPanel(); return; }
+      if (b.hasAttribute("data-free-edit")) { toFree(); return; }
+      if (b.hasAttribute("data-rebuild")) {
+        // Standard-Abschnitte, die bisherige Fläche ausgeblendet ans Ende; Theme und eigenes CSS bleiben
+        const keep = { theme: page.theme, css: page.css }, old = page.sections.filter((x) => x.type === "canvas").map((x) => ({ ...x, hidden: true }));
+        change(() => { const next = starterPage(); page = { ...next, ...keep, sections: [...next.sections, ...old] }; });
+        sel = null; view = "list"; drawPanel();
+        return;
+      }
       if (b.dataset.insert) {
         const type = b.dataset.insert;
         const ns = localize(K.section(type, type === "cta" ? { bg: "soft", align: "center" } : undefined));
@@ -576,14 +589,15 @@
       change(() => { page = starterPage(); page.theme = theme; });
       sel = null; view = "list"; drawPanel();
     });
-    $("[data-free]").addEventListener("click", async () => {
-      toggleMenu(false);
+    // Zum freien Editor (Menü „Zur freien Seite wechseln“ und „Im freien Editor bearbeiten“ bei der Freien Fläche)
+    async function toFree() {
       if (!confirm(t("Zum freien Editor wechseln? Veröffentlichst du dort, ersetzt die freie Seite deinen Baukasten."))) return;
       if (!draftSaved) await saveDraft();
       draftSaved = true;
       location.assign(`${location.pathname}#frei`);
       location.reload();
-    });
+    }
+    $("[data-free]").addEventListener("click", () => { toggleMenu(false); toFree(); });
     $("[data-remove]").addEventListener("click", async () => {
       toggleMenu(false);
       if (!confirm(t("Baukasten entfernen? Deine Seite zeigt dann wieder die Standardansicht. Die letzten Fassungen bleiben gespeichert."))) return;
