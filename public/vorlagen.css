@@ -43,16 +43,17 @@
 
 /* ---------- Dreh-Karussell (oben, pages/vorlagen.js) ---------- */
 .tpl-ring-wrap { position: relative; margin: 18px 0 8px; overflow: hidden; }
-.tpl-ring-view { position: relative; height: calc(var(--ch, 356px) + 220px); perspective: 1900px; perspective-origin: 50% 35%;
+.tpl-ring-view { position: relative; height: calc(var(--ch, 356px) + 220px); 
   cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
 .tpl-ring-view.is-dragging { cursor: grabbing; }
 .tpl-ring-view:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 18px; }
 .tpl-ring-view::after { content: ""; position: absolute; left: 50%; bottom: 36px; width: min(900px, 90%); height: 70px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(50% 50% at 50% 50%, rgba(140, 207, 198, .14), transparent 70%); filter: blur(10px); }
-.tpl-ring { position: absolute; left: 50%; top: 70px; width: 0; height: var(--ch, 356px); transform-style: preserve-3d; will-change: transform; }
+.tpl-ring { position: absolute; left: 50%; top: 70px; width: 0; height: var(--ch, 356px); }
 .tpl-ring-item { position: absolute; top: 0; left: calc(var(--cw, 200px) / -2); width: var(--cw, 200px); height: var(--ch, 356px);
-  transform: rotateY(var(--a)) translateZ(var(--rr, 500px)); transform-style: preserve-3d; }
+  transform-style: preserve-3d; }
 .tpl-ring-item * { pointer-events: none; }
+.tpl-ring-item.is-far { display: none; }
 .tpl-ring-face, .tpl-ring-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: calc(30px * var(--cs, .6)); }
 .tpl-ring-face { -webkit-box-reflect: below 22px linear-gradient(transparent 78%, rgba(255, 255, 255, .14)); }
 .tpl-ring-face { right: auto; bottom: auto; width: 340px; transform: scale(var(--cs, .6)); transform-origin: 0 0; border-radius: 30px; }
@@ -83,11 +84,19 @@
 }
 
 /* ---------- Galerie ---------- */
-.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 34px 26px; }
+/* Fünf Karten pro Reihe auf breiten Schirmen. Jede Karte wird in voller Breite (340px) gebaut und per zoom
+   auf die Spaltenbreite gebracht (--cs setzt pages/vorlagen.js), so bleibt ihr Aufbau wie auf der Karte selbst. */
+.tpl-gallery .wrap { max-width: 1420px; }
+.tpl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px 22px; }
+@media (max-width: 1240px) { .tpl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } }
+@media (max-width: 420px) { .tpl-grid { grid-template-columns: minmax(0, 1fr); } }
 .tpl-grid[aria-busy="true"] { opacity: .5; transition: opacity .2s; }
 .tpl-tile { display: grid; gap: 14px; align-content: start; }
 .tpl-card { display: block; text-decoration: none; color: inherit; border-radius: 30px; }
-.tpl-card .my-card { width: 100%; transform: none; animation: none; pointer-events: none; }
+.tpl-card { contain: layout paint; }
+.tpl-card .my-card { width: 340px; max-width: none; zoom: var(--cs, .75); transform: none; animation: none; pointer-events: none; }
 .tpl-tile:hover .tpl-card .my-card { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 90px -20px var(--t1); }
 .tpl-meta { display: grid; gap: 6px; padding: 0 4px; }
 .tpl-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -175,3 +184,88 @@
 .tpl-share-preview .member-xcard { width: 260px; }
 .tpl-share-preview .my-card { width: 100%; transform: none; animation: none; }
 .tpl-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ---------- Fenster beim Klick auf ein Design (pages/vorlagen.js openModal) ---------- */
+.tpl-modal { width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--border-2); border-radius: 22px;
+  background: var(--panel); color: var(--text); overflow: hidden; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .9); }
+.tpl-modal[open] { animation: tpl-modal-in .22s cubic-bezier(.2, .8, .2, 1); }
+.tpl-modal::backdrop { background: rgba(6, 7, 10, .72); backdrop-filter: blur(6px); }
+@keyframes tpl-modal-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tpl-modal[open] { animation: none; } }
+.tpl-modal-body { max-height: calc(100vh - 42px); overflow: auto; overscroll-behavior: contain; }
+.tpl-modal-x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--panel-3); color: var(--text); cursor: pointer; }
+.tpl-modal-x:hover { border-color: var(--accent); }
+.tpl-modal-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tpl-modal-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+.tpl-modal-grid .tpl-stage { position: sticky; top: 0; align-self: start; padding: 28px; background: radial-gradient(120% 80% at 50% 0%, rgba(140, 207, 198, .08), transparent 60%), var(--bg); border-right: 1px solid var(--border); min-height: 100%; }
+.tpl-modal-grid .tpl-stage-card { max-width: 284px; }
+.tpl-modal-grid .tpl-panel { max-width: none; padding: 30px 30px 24px; gap: 12px; }
+.tpl-modal-grid .tpl-title { font-size: clamp(1.7rem, 3vw, 2.2rem); padding-right: 40px; }
+.tpl-modal-grid .tpl-apply-row { position: sticky; bottom: -24px; margin: 4px -30px -24px; padding: 14px 30px 18px; background: linear-gradient(transparent, var(--panel) 30%); }
+.tpl-grow { flex: 1; }
+.tpl-unlock { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: rgba(255, 255, 255, .02); font-size: 14px; }
+.tpl-unlock.is-free { border-color: rgba(140, 207, 198, .35); background: rgba(140, 207, 198, .06); display: block; }
+.tpl-unlock.is-free b { color: var(--accent); }
+.tpl-unlock ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tpl-unlock li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-2); }
+.tpl-unlock li > span:first-of-type { flex: 1; min-width: 180px; }
+.tpl-unlock li b { color: var(--text); font-weight: 600; }
+.tpl-unlock li svg { width: 14px; height: 14px; fill: none; stroke: var(--amber); stroke-width: 2; flex: none; }
+.tpl-unlock li.is-open { color: var(--text-3); }
+.tpl-parts { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.tpl-parts summary { cursor: pointer; font-size: 14px; color: var(--text-2); list-style: none; }
+.tpl-parts summary::-webkit-details-marker { display: none; }
+.tpl-parts[open] summary { margin-bottom: 10px; }
+.tpl-parts[open] summary .text-link { display: none; }
+.tpl-parts fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tpl-detail .tpl-panel { padding: 22px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--panel); }
+@media (max-width: 760px) {
+  .tpl-modal { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
+  .tpl-modal-body { max-height: 100dvh; }
+  .tpl-modal-grid { grid-template-columns: 1fr; }
+  .tpl-modal-grid .tpl-stage { position: static; border-right: 0; border-bottom: 1px solid var(--border); padding: 56px 24px 18px; }
+  .tpl-modal-grid .tpl-stage-card { max-width: 240px; }
+  .tpl-modal-grid .tpl-panel { padding: 22px 20px 20px; }
+  .tpl-modal-grid .tpl-apply-row { margin: 4px -20px -20px; padding: 12px 20px 16px; bottom: -20px; }
+}
+.tpl-small-actions { align-items: center; } .tpl-small-actions .tpl-text-btn { display: inline-block; line-height: 1.4; }
+
+/* Alle Karten auf dieser Seite gleich hoch (Galerie, Karussell, Fenster): 340 × 632 wie das Karussell-Raster;
+   die Fußzeile sitzt immer unten. Längere Inhalte machen eine Karte höher statt sie abzuschneiden. */
+.tpl-card .my-card, .tpl-ring-face .my-card, .tpl-stage-card .my-card { min-height: 632px; align-content: start; padding-bottom: 64px; }
+.tpl-card .my-card .mc-foot, .tpl-ring-face .my-card .mc-foot, .tpl-stage-card .my-card .mc-foot { position: absolute; left: 24px; right: 24px; bottom: 20px; }
+/* Im Fenster und auf der Seite einer Vorlage: Höhe nach Inhalt, Fußzeile normal darunter (in schmalen Fenstern
+   würde eine feste Höhe die Link-Zeile über die Werte schieben) */
+.tpl-stage-card .my-card { min-height: 0; padding-bottom: 24px; }
+.tpl-stage-card .my-card .mc-foot { position: static; }
+/* Kategorie-Chips einheitlich */
+.tpl-tagline > * { display: inline-flex; align-items: center; height: 26px; padding: 0 11px !important; border-radius: 999px; border: 1px solid var(--border);
+  font-size: 12px !important; font-weight: 500; line-height: 1; color: var(--text-2); background: none; text-decoration: none; }
+.tpl-tagline > a:hover { border-color: var(--border-2); color: var(--text); }
+
+/* Teilen mit eigenem Hintergrundbild */
+.tpl-img-field { display: grid; gap: 8px; }
+.tpl-img-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tpl-img-pick { cursor: pointer; }
+.tpl-img-clear { border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: underline; cursor: pointer; padding: 4px; }
+.tpl-img-field.is-locked .tpl-img-pick { opacity: .45; pointer-events: none; }
+.tpl-photo-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; display: block; }
+.my-card.tpl-local-photo:not([data-banner="image"]) .mc-cover { background: transparent !important; }
+.my-card.tpl-local-photo:not([data-banner="image"]) .mc-cover::before { display: none; }
+.my-card.tpl-local-photo { --mc-panel: rgba(10, 11, 15, .42); --mc-chip: rgba(10, 11, 15, .46); --mc-line: rgba(255, 255, 255, .14); }
+.my-card.tpl-local-photo[data-surface="light"] { --mc-panel: rgba(255, 255, 255, .55); --mc-chip: rgba(255, 255, 255, .6); --mc-line: rgba(0, 0, 0, .1); }
+
+/* Teilen-Dialog breit: Karte links in voller Größe (mit gewähltem Bild), Felder rechts, ohne Scrollen */
+.tpl-dialog[data-tpl-share] { width: min(940px, calc(100vw - 32px)); }
+.tpl-share-body { grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
+.tpl-share-side { display: grid; gap: 12px; min-width: 0; }
+.tpl-share-body .tpl-share-preview { position: sticky; top: 0; max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.tpl-share-body .tpl-share-preview .member-xcard { width: 320px; }
+.tpl-share-body textarea { min-height: 0; }
+.my-card.tpl-local-photo { isolation: isolate; }
+@media (max-width: 760px) {
+  .tpl-share-body { grid-template-columns: 1fr; gap: 16px; }
+  .tpl-share-body .tpl-share-preview { position: static; justify-content: center; }
+  .tpl-share-body .tpl-share-preview .member-xcard { width: min(280px, 100%); }
+}

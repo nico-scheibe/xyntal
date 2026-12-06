@@ -10,6 +10,10 @@ create extension if not exists pgcrypto;
 create schema auth;
 create schema private;
 create table auth.users(id uuid primary key);
+create schema storage;
+create table storage.buckets(id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
+create table storage.objects(id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
+create function storage.foldername(n text) returns text[] language sql immutable as $$ select (string_to_array(n, '/'))[1:array_length(string_to_array(n, '/'), 1) - 1] $$;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
@@ -17,7 +21,7 @@ grant usage on schema private to anon, authenticated;
 
 create table public.profiles(id uuid primary key, status text default 'approved', is_premium boolean default false,
   is_admin boolean default false, banned boolean default false, banned_until timestamptz);
-create table public.waitlist_cards(id uuid primary key default gen_random_uuid(), user_id uuid, handle text, name text,
+create table public.waitlist_cards(id bigint generated always as identity primary key, user_id uuid, handle text, name text,
   design jsonb check (design is null or (jsonb_typeof(design) = 'object' and octet_length(design::text) <= 1000)),
   is_public boolean default true, created_at timestamptz default now());
 create function public.ban_active(b boolean, u timestamptz) returns boolean language sql immutable as $$ select coalesce(b, false) and (u is null or u > now()) $$;
@@ -40,6 +44,7 @@ create table public.member_badges(user_id uuid, badge text, tier smallint);
 
 \i supabase/migrations/20261218120000_karten_vorlagen.sql
 \i supabase/migrations/20261218120000_karten_vorlagen.sql
+\i supabase/migrations/20261219120000_vorlagen_korrektur.sql
 
 -- 1 frei · 2 Paid · 3 Vorbild · 4 mythisch · 5 gesperrt · 6..8 Melder · 9 Admin · 10 ohne Wunsch-Link
 insert into auth.users select ('00000000-0000-0000-0000-0000000000' || lpad(i::text, 2, '0'))::uuid from generate_series(1, 10) i;
@@ -284,10 +289,16 @@ update public.profiles set banned = false where id = '00000000-0000-0000-0000-00
 select pg_temp.als(null);
 do $$ declare r jsonb; begin
   r := public.list_card_templates(p_sort => 'popular', p_limit => 2);
-  -- Mein Look (1 Gefällt mir = 2) und Sternenstaub (2 Nutzungen = 2) gleichauf: die offizielle mit Reihenfolge (pin) zuerst
-  assert r -> 'items' -> 0 ->> 'slug' = 'xyntal-sternenstaub' and r -> 'items' -> 1 ->> 'name' = 'Mein Look', 'beliebteste zuerst ' || (r -> 'items')::text;
+  -- Likes zählen zuerst: Mein Look (1 Gefällt mir) vor Sternenstaub (0 Likes, 2 Nutzungen)
+  assert r -> 'items' -> 0 ->> 'name' = 'Mein Look' and r -> 'items' -> 1 ->> 'slug' = 'xyntal-sternenstaub', 'beliebteste zuerst ' || (r -> 'items')::text;
   r := public.list_card_templates(p_sort => 'new', p_limit => 1);
   assert not (r -> 'items' -> 0 ->> 'official')::boolean, 'neueste zuerst (Mitglieder-Vorlagen sind jünger als die offiziellen)';
+end $$;
+reset role;
+select pg_temp.als('00000000-0000-0000-0000-000000000001');
+do $$ begin
+  assert (public.like_card_template(pg_temp.tid('xyntal-polarlicht')) ->> 'liked')::boolean, 'offizielle Vorlage lässt sich liken';
+  assert public.list_card_templates(p_sort => 'popular', p_limit => 3) -> 'items' -> 0 ->> 'slug' = 'xyntal-polarlicht', 'Like hebt die Vorlage nach oben';
 end $$;
 reset role;
 
@@ -306,4 +317,108 @@ do $$ begin
 end $$;
 reset role;
 
+-- Bild-Motive (20261220120000_karten_motive.sql): 40 Hintergründe „m-…“ und 40 Foto-Vorlagen, vorn in der Reihenfolge
+\i supabase/migrations/20261220120000_karten_motive.sql
+\i supabase/migrations/20261220120000_karten_motive.sql
+do $$ begin
+  assert (select count(*) from public.card_backgrounds() where bg like 'm-%') = 40, '40 Motive';
+  assert (select tier from public.card_backgrounds() where bg = 'm-nebelwald') = 'free', 'Nebelwald frei';
+  assert (select count(*) from public.card_templates where slug like 'xyntal-foto-%' and owner_id is null) = 40, '40 Foto-Vorlagen';
+  assert (select design ->> 'bg' from public.card_templates where slug = 'xyntal-foto-sakura') = 'm-sakura';
+end $$;
+select pg_temp.als(null);
+do $$ declare r jsonb; begin
+  r := public.list_card_templates(p_source => 'official', p_limit => 3);
+  assert (r ->> 'total')::int = 140, 'jetzt 140 offizielle ' || (r ->> 'total');
+end $$;
+reset role;
+-- Ein Mitglied darf ein freies Motiv speichern, ein Plus-Motiv ohne Plus nicht
+update public.waitlist_cards set design = design || '{"bg":"m-nebelwald"}' where user_id = '00000000-0000-0000-0000-000000000001';
+do $$ begin assert (select design ->> 'bg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000001') = 'm-nebelwald', 'freies Motiv gespeichert'; end $$;
+
+-- Eigene Bilder (20261221120000_vorlagen_eigene_bilder.sql)
+\i supabase/migrations/20261221120000_vorlagen_eigene_bilder.sql
+\i supabase/migrations/20261221120000_vorlagen_eigene_bilder.sql
+insert into storage.objects(bucket_id, name) values
+  ('vorlagen-bilder', '00000000-0000-0000-0000-000000000009/11111111-1111-1111-1111-111111111111.webp'),
+  ('vorlagen-bilder', '00000000-0000-0000-0000-000000000001/22222222-2222-2222-2222-222222222222.webp');
+do $$ begin
+  assert (select tier from public.card_backgrounds() where bg = 'bild') = 'paid', 'bild ist Plus';
+  assert (select public from storage.buckets where id = 'vorlagen-bilder'), 'Bucket öffentlich';
+end $$;
+-- Ohne Plus: kein eigenes Bild auf der Karte
+update public.waitlist_cards set design = design || '{"bg":"bild","bgimg":"00000000-0000-0000-0000-000000000001/22222222-2222-2222-2222-222222222222.webp"}'
+ where user_id = '00000000-0000-0000-0000-000000000001';
+do $$ begin
+  assert (select design ->> 'bg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000001') = 'm-nebelwald', 'ohne Plus bleibt das Motiv';
+  assert not (select design ? 'bgimg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000001'), 'kein bgimg ohne bild';
+end $$;
+select pg_temp.als('00000000-0000-0000-0000-000000000009');
+do $$ declare r jsonb; ok boolean := false; begin
+  begin perform public.share_card_template('Fremdbild', '', '{}', '00000000-0000-0000-0000-000000000001/22222222-2222-2222-2222-222222222222.webp');
+  exception when invalid_parameter_value then ok := true; end;
+  assert ok, 'fremdes Bild abgelehnt';
+  ok := false;
+  begin perform public.share_card_template('Kein Bild', '', '{}', '00000000-0000-0000-0000-000000000009/33333333-3333-3333-3333-333333333333.webp');
+  exception when invalid_parameter_value then ok := true; end;
+  assert ok, 'fehlende Datei abgelehnt';
+  r := public.share_card_template('Mein Foto', 'Eigenes Bild', '{}', '00000000-0000-0000-0000-000000000009/11111111-1111-1111-1111-111111111111.webp');
+end $$;
+reset role;
+do $$ begin
+  assert (select design ->> 'bg' from public.card_templates where id = pg_temp.tid('Mein Foto')) = 'bild', 'Vorlage mit bild';
+  assert (select design ->> 'bgimg' from public.card_templates where id = pg_temp.tid('Mein Foto')) like '00000000-0000-0000-0000-000000000009/%', 'bgimg gespeichert';
+  assert (select design ->> 'bg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000009') is distinct from 'bild', 'eigene Karte unverändert';
+end $$;
+-- Ein anderes Plus-Mitglied übernimmt den Hintergrund samt Bild
+select pg_temp.als('00000000-0000-0000-0000-000000000002');
+do $$ begin
+  perform public.apply_card_template(pg_temp.tid('Mein Foto'), array['bg']);
+end $$;
+reset role;
+do $$ begin
+  assert (select design ->> 'bg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000002') = 'bild', 'bild übernommen';
+  assert (select design ->> 'bgimg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000002')
+         = '00000000-0000-0000-0000-000000000009/11111111-1111-1111-1111-111111111111.webp', 'bgimg übernommen';
+end $$;
+-- Speichern ohne bgimg behält das Bild, ein erfundener Pfad wird verworfen
+update public.waitlist_cards set design = (design - 'bgimg') || '{"name":"x"}' where user_id = '00000000-0000-0000-0000-000000000002';
+do $$ begin assert (select design ->> 'bgimg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000002') like '%1111.webp', 'bgimg bleibt'; end $$;
+update public.waitlist_cards set design = design || '{"bgimg":"../../etc/passwd"}' where user_id = '00000000-0000-0000-0000-000000000002';
+do $$ begin assert (select design ->> 'bgimg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000002') like '%1111.webp', 'falscher Pfad verworfen'; end $$;
+
+-- Aktuelle Nutzung (20261222120000_vorlagen_aktive_nutzung.sql)
+\i supabase/migrations/20261222120000_vorlagen_aktive_nutzung.sql
+\i supabase/migrations/20261222120000_vorlagen_aktive_nutzung.sql
+do $$ begin
+  -- Konto 2 hat von „Mein Foto“ nur den Hintergrund übernommen, die Farben passen nicht ⇒ zählt im Bestand nicht
+  assert (pg_temp.t(pg_temp.tid('Mein Foto'))).uses = 0, 'Bestand: nur Teil übernommen ' || (pg_temp.t(pg_temp.tid('Mein Foto'))).uses;
+  assert (select count(*) from public.card_template_uses where user_id = '00000000-0000-0000-0000-000000000002') = 0, 'Bestand bereinigt';
+  assert not exists (select 1 from public.card_templates t where t.uses <> (select count(*) from public.card_template_uses u where u.template_id = t.id)), 'Zähler = Einträge';
+end $$;
+select pg_temp.als('00000000-0000-0000-0000-000000000002');
+do $$ begin perform public.apply_card_template(pg_temp.tid('xyntal-polarlicht'), null); end $$;
+reset role;
+do $$ begin
+  assert (pg_temp.t(pg_temp.tid('xyntal-polarlicht'))).uses = 1, 'übernommen ⇒ zählt';
+end $$;
+select pg_temp.als('00000000-0000-0000-0000-000000000002');
+do $$ begin perform public.apply_card_template(pg_temp.tid('xyntal-foto-sakura'), null); end $$;
+reset role;
+do $$ begin
+  assert (pg_temp.t(pg_temp.tid('xyntal-polarlicht'))).uses = 0, 'andere Vorlage übernommen ⇒ alte zählt nicht mehr';
+  assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = 1, 'neue zählt';
+end $$;
+-- Nur der Name ändert sich: Nutzung bleibt; Farbe geändert: Nutzung endet
+do $$ declare n int := (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses; begin
+  update public.waitlist_cards set name = 'Neu', design = design || '{"order":["place"]}' where user_id = '00000000-0000-0000-0000-000000000002';
+  assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = n, 'Name/Reihenfolge ändert nichts';
+  update public.waitlist_cards set design = design || '{"theme":"ocean"}' where user_id = '00000000-0000-0000-0000-000000000002';
+  assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = n - 1, 'Aussehen geändert ⇒ keine Nutzung mehr';
+end $$;
+
+create function public.get_my_profile() returns setof public.profiles language sql stable as $$ select * from public.profiles where id = auth.uid() $$;
+\i supabase/migrations/20261223120000_vorlagen_bilder_upload.sql
+\i supabase/migrations/20261223120000_vorlagen_bilder_upload.sql
+do $$ begin assert not exists (select 1 from pg_policies where policyname = 'Xyntal Vorlagenbild hochladen' and with_check like '%private.%'), 'keine private-Funktion in der Upload-Regel'; end $$;
 \echo 'karten_vorlagen: alle Prüfungen bestanden'

@@ -18,7 +18,7 @@
   --ok: #34D399;
 
   --v: #8CCFC6; --p: #8CCFC6; --b: #8CCFC6; --c: #8CCFC6;
-  --grad: #ECEAE4;
+  --grad: linear-gradient(#ECEAE4, #ECEAE4); /* als Bild, damit Text mit background-clip: text überall sichtbar bleibt */
   --grad-btn: #ECEAE4;
 
   --f: "Manrope", sans-serif;
