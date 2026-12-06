@@ -4,6 +4,13 @@
 {
 	email {$ACME_EMAIL}
 
+	# Eigene Domains der Mitglieder (Tarif Business und höher, deinname.de → xyntal.com/name).
+	# Ein Zertifikat gibt es nur, wenn die Website die Domain kennt und der TXT-Eintrag
+	# geprüft ist (resolve_card_domain); sonst antwortet /api/domain-check mit 404.
+	on_demand_tls {
+		ask http://website:4129/api/domain-check
+	}
+
 	# Die Abfrage gehört nicht ins Protokoll. Zugriffsprotokolle führt Caddy hier
 	# keine, aber der Fehler-Logger (http.log.error) schreibt die volle Adresse mit –
 	# und der schlägt bei jedem Deploy an: Während die API neu startet, laufen die
@@ -130,4 +137,15 @@ bot.xyntal.com {
 # Alte Panel-Adresse (Cloudflare, „DNS only“) leitet dauerhaft weiter.
 bot.xyntal.de {
 	redir https://bot.xyntal.com{uri} 308
+}
+
+# Eigene Domains der Mitglieder: alle übrigen Adressen. Die Website entscheidet anhand des
+# Host-Namens, welche Seite sie zeigt (hosting/daki/server.cjs, serveCustomDomain).
+# DNS beim Mitglied: A → 91.98.171.233, AAAA → 2a01:4f8:1c19:5598::1, TXT _xyntal.<domain>.
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	reverse_proxy website:4129
 }

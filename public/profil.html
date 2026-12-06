@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=53-fx1">
   <link rel="stylesheet" href="cosmos.css?v=52-fx1">
-  <script src="i18n-en.js?v=212" defer></script>
+  <script src="i18n-en.js?v=214" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="/invite.css?v=3">
 <link rel="stylesheet" href="/tarife.css?v=12-fx1">
 <link rel="stylesheet" href="/tarif.css?v=2-fx1">
-<link rel="stylesheet" href="/linkpage.css?v=16-fx1">
+<link rel="stylesheet" href="/linkpage.css?v=18">
   <link rel="stylesheet" href="/footer-home.css?v=11-fx1">
   <link rel="stylesheet" href="/flow.css?v=1-fx1">
   <script src="/flow.js?v=1-fx1" defer></script>
@@ -271,6 +271,35 @@
             </div>
             <p class="le-count" data-le-count></p>
             <p class="mk-status" data-le-status role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card-form le cs" id="statistik" aria-labelledby="cs-head" data-cs hidden>
+            <div class="cs-head">
+              <h2 id="cs-head">Statistik deiner Seite</h2>
+              <div class="cs-range" role="group" aria-label="Zeitraum" data-cs-range>
+                <button type="button" data-days="7" aria-pressed="true">7 Tage</button>
+                <button type="button" data-days="30" aria-pressed="false">30 Tage</button>
+                <button type="button" data-days="90" aria-pressed="false">90 Tage</button>
+                <button type="button" data-days="365" aria-pressed="false">1 Jahr</button>
+              </div>
+            </div>
+            <p class="hint">Ohne Cookies gezählt: keine IP-Adresse, keine Kennung der Besucher. Deine eigenen Aufrufe zählen nicht.</p>
+            <div data-cs-body><p class="le-empty">Wird geladen …</p></div>
+          </section>
+
+          <section class="card-form le lk-ed" id="aussehen" aria-labelledby="lk-head" data-look hidden>
+            <h2 id="lk-head">Aussehen deiner Seite</h2>
+            <p class="hint">Schrift, Effekt für deinen Namen, Form des Profilbilds und Mauszeiger auf xyntal.com/name. Dazu eigene Musik und eine Warteliste.</p>
+            <div data-look-form></div>
+            <div class="mk-actions"><button class="btn" type="button" data-look-save>Aussehen speichern</button></div>
+            <p class="mk-status" data-look-status role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="card-form le lk-ed" id="domain" aria-labelledby="dm-head" data-domain hidden>
+            <h2 id="dm-head">Eigene Domain</h2>
+            <p class="hint">Zeig deine Seite unter deiner eigenen Adresse, zum Beispiel deinname.de. Im Tarif Business und höher enthalten.</p>
+            <div data-domain-body><p class="le-empty">Wird geladen …</p></div>
+            <p class="mk-status" data-domain-status role="status" aria-live="polite"></p>
           </section>
         </section>
 
@@ -644,11 +673,11 @@
     <div class="foot__cols">
       <nav aria-labelledby="foot-h-1">
         <p class="foot__h mono" id="foot-h-1">Plattform</p>
-        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a>
+        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a><a href="/blog">Blog</a>
       </nav>
       <nav aria-labelledby="foot-h-2">
         <p class="foot__h mono" id="foot-h-2">Angebot</p>
-        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
+        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/gruender">Für Gründer:innen</a><a href="/entwickler">Für Entwickler:innen</a><a href="/designer">Für Designer:innen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
       </nav>
       <nav class="foot__legal" aria-labelledby="foot-h-3">
         <p class="foot__h mono" id="foot-h-3">Rechtliches</p>
@@ -678,14 +707,18 @@
 <script src="/invite.js?v=5" defer></script>
 <script src="/pages/profil.js?v=29"></script>
 <script src="/link-icons.js?v=1"></script>
-<script src="/link-editor.js?v=9"></script>
+<script src="/link-editor.js?v=10"></script>
+<script src="/card-stats.js?v=1"></script>
+<script src="/card-look.js?v=1"></script>
+<script src="/look-editor.js?v=2"></script>
+<script src="/domain-editor.js?v=1"></script>
 <script src="/pages/profil-matching.js?v=8"></script>
 <script src="/pages/profil-nachweise.js?v=1"></script>
 <script src="/pages/profil-blocks.js?v=1"></script>
 <script src="/pages/profil-claude.js?v=1"></script>
 <script src="/pages/profil-personal.js?v=3"></script>
-<script src="/account-menu.js?v=59" defer></script>
-<script src="/site-search.js?v=6" defer></script>
+<script src="/account-menu.js?v=60" defer></script>
+<script src="/site-search.js?v=7" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
 </body>
 </html>

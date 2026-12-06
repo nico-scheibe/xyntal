@@ -22,7 +22,7 @@ const root = path.resolve(__dirname, '../public');
   });
   try {
     // beta fehlt bewusst: seit „Beta-Bewerbung von der Website entfernen“ ist beta.html nur noch eine Weiterleitung (noindex, unten geprüft)
-    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen'];
+    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren'];
     const en = (p) => (p === 'index' ? '/en' : '/en/' + p), de = (p) => (p === 'index' ? '/' : '/' + p);
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     for (const p of pages) {
