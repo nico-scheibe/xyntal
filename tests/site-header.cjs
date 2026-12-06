@@ -9,7 +9,8 @@ assert.match(headerFor('preise.html'), /<a class="nav-main" href="\/preise" aria
 assert.match(headerFor('abzeichen.html'), /<a class="nav-main nav-end" href="\/abzeichen" aria-current="page">/);
 assert.ok(!headerFor('404.html').includes('href="/ueber-uns"'), 'Über uns gehört in den Footer, nicht in die Kopfzeile');
 assert.match(headerFor('admin.html', 'href="/login?next=admin" data-account'), /href="\/login\?next=admin" data-account/);
-for (const item of ['/demo', '/matching', '/preise', '/unternehmen', '/xchange', '/abzeichen', '/login#registrieren']) {
+assert.ok(!headerFor('404.html').includes('href="/unternehmen"'), 'Für Firmen gehört in den Footer und auf die Preise-Seite, nicht in die Kopfzeile');
+for (const item of ['/demo', '/matching', '/preise', '/xchange', '/abzeichen', '/login#registrieren']) {
   assert.ok(headerFor('404.html').includes(`href="${item}"`), 'Menüpunkt fehlt: ' + item);
 }
 console.log('PASS: Kopfzeile auf allen Seiten gleich');
