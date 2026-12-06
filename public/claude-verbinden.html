@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/site-header.css?v=21">
   <link rel="stylesheet" href="/site-search.css?v=4">
   <link rel="stylesheet" href="/koppeln.css?v=102">
-  <link rel="stylesheet" href="/claude-verbinden.css?v=2">
+  <link rel="stylesheet" href="/claude-verbinden.css?v=3">
   <link rel="stylesheet" href="/footer-home.css?v=11">
 </head>
 <body>
@@ -59,7 +59,7 @@
   </section>
 
   <section class="alt page-body">
-    <div class="wrap narrow-sm">
+    <div class="wrap">
       <div class="pair-card" id="grant" aria-live="polite">
         <div class="pair-step" data-step="loading">
           <p class="pair-lead">Einen Moment …</p>
@@ -118,12 +118,18 @@
               <p>Für Profis mit eigenem Claude: Claude Code, Claude Desktop oder claude.ai greifen auf deine Xyntal-Dateien zu, mit deinem eigenen Claude-Abo.</p>
             </div>
           </div>
+          <div class="grant-setup">
+          <div>
           <h3>Claude Code</h3>
           <p>Im Terminal:</p>
           <pre data-no-i18n><code>claude mcp add --transport http xyntal https://api.xyntal.de/mcp</code></pre>
           <p>Dann in Claude Code <code>/mcp</code> öffnen, „xyntal“ wählen und anmelden.</p>
+          </div>
+          <div>
           <h3>Claude (Web und Desktop)</h3>
           <p>Einstellungen → Konnektoren → „Eigenen Konnektor hinzufügen“, als URL <code data-no-i18n>https://api.xyntal.de/mcp</code> eintragen und auf „Verbinden“ tippen.</p>
+          </div>
+          </div>
           <p class="pair-warn">Beim Verbinden landest du auf dieser Seite und gibst den Zugriff mit deinem Xyntal-Konto frei.</p>
         </div>
 
