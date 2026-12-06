@@ -1,4 +1,4 @@
--- Baukasten in der Desktop-App (Migration 20261231120000_app_seite_baukasten.sql). Nur in einer separaten leeren lokalen Datenbank ausführen.
+-- Baukasten in der Desktop-App (Migration 20261231130000_app_seite_baukasten.sql). Nur in einer separaten leeren lokalen Datenbank ausführen.
 -- Start aus dem Projektordner: psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/app_seite_baukasten.sql
 \set ON_ERROR_STOP on
 
@@ -65,8 +65,8 @@ insert into public.waitlist_cards(user_id, handle, name) values ('00000000-0000-
 -- Baukasten (Version 2) und Identitätswechsel für den App-Server
 \i supabase/migrations/20261226120000_profil_baukasten.sql
 \i supabase/migrations/20261230120000_mcp_karte_links.sql
-\i supabase/migrations/20261231120000_app_seite_baukasten.sql
-\i supabase/migrations/20261231120000_app_seite_baukasten.sql
+\i supabase/migrations/20261231130000_app_seite_baukasten.sql
+\i supabase/migrations/20261231130000_app_seite_baukasten.sql
 
 do $$
 declare v jsonb; v_ok boolean; v_failed boolean;
