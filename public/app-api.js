@@ -412,9 +412,51 @@
     return api("POST", "/matches/interactions", { targetType: "user", targetId, action, ...extra });
   }
 
+  // ---------- Nachweise zu Skills (App-Server /profile/skill-evidence) ----------
+  // Drei ehrliche Stufen: nur angegeben, mit Link (nicht von Xyntal geprüft), auf Xyntal bestätigt
+  // (eigenes Projekt in einem Xyntal-Arbeitsbereich).
+  const PROOF_KINDS = [["degree", "Studium"], ["apprenticeship", "Ausbildung"], ["job", "Beruf"], ["project", "Projekt"], ["course", "Kurs / Zertifikat"], ["self", "Selbst gelernt"]];
+  const PROOF_LEVELS = { stated: "Angegeben", linked: "Mit Link", xyntal: "Auf Xyntal bestätigt" };
+  const PROOF_RANK = { stated: 1, linked: 2, xyntal: 3 };
+  const proofKind = (k) => (PROOF_KINDS.find(([v]) => v === k) || [k, k])[1];
+  const proofYears = (e) => (e.startYear && e.endYear ? (e.startYear === e.endYear ? `${e.startYear}` : `${e.startYear}–${e.endYear}`) : e.startYear ? `${t("seit")} ${e.startYear}` : e.endYear ? `${e.endYear}` : "");
+  const proofHost = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+  // Stärkste Stufe je Skill
+  function proofLevelOf(list) {
+    return list.reduce((best, e) => (PROOF_RANK[e.level] > PROOF_RANK[best] ? e.level : best), "stated");
+  }
+  function proofBadge(level) {
+    return `<span class="xm-lvl" data-level="${esc(level)}">${level === "stated" ? "" : `<span aria-hidden="true">✓</span>`}${esc(t(PROOF_LEVELS[level] || level))}</span>`;
+  }
+  function proofItemHtml(e) {
+    const meta = [e.issuer, proofYears(e)].filter(Boolean);
+    const link = /^https:\/\//.test(e.url || "") ? `<a class="xm-proof-link" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer nofollow ugc"><span data-no-i18n>${esc(proofHost(e.url))}</span><span aria-hidden="true"> ↗</span></a>` : "";
+    return `<span class="xm-proof-kind">${esc(t(proofKind(e.kind)))}</span>
+      <span class="xm-proof-main"><b data-no-i18n>${esc(e.title)}</b>${meta.length ? ` <span class="xm-proof-meta" data-no-i18n>${esc(meta.join(" · "))}</span>` : ""}</span>
+      ${e.note ? `<span class="xm-proof-note" data-no-i18n>${esc(e.note)}</span>` : ""}
+      <span class="xm-proof-foot">${proofBadge(e.level)}${link}</span>`;
+  }
+  // Für andere: belegte Skills auf Mitgliederseiten und in „Für dich“
+  function proofsHtml(evidence, heading = "Woher die Skills kommen") {
+    const list = Array.isArray(evidence) ? evidence : [];
+    if (!list.length) return "";
+    const bySkill = new Map();
+    for (const e of list) (bySkill.get(e.skill) || bySkill.set(e.skill, []).get(e.skill)).push(e);
+    const groups = [...bySkill].sort((a, b) => PROOF_RANK[proofLevelOf(b[1])] - PROOF_RANK[proofLevelOf(a[1])]);
+    return `<section class="xm-proofs-pub">
+      <h3>${esc(t(heading))}</h3>
+      <ul>${groups.map(([skill, items]) => `<li><details>
+        <summary><span class="xm-proof-skill-name" data-no-i18n>${esc(tagLabel("skills", skill))}</span>${proofBadge(proofLevelOf(items))}<span class="xm-proof-n">${esc((items.length === 1 ? t("1 Nachweis") : t("{n} Nachweise").replace("{n}", items.length)))}</span></summary>
+        <ul class="xm-proof-list">${items.map((e) => `<li class="xm-proof">${proofItemHtml(e)}</li>`).join("")}</ul>
+      </details></li>`).join("")}</ul>
+      <p class="xm-hint">${esc(t("Links führen zu Seiten der Person und sind nicht von Xyntal geprüft. „Auf Xyntal bestätigt“ heißt: Das Projekt liegt in einem ihrer Xyntal-Arbeitsbereiche."))}</p>
+    </section>`;
+  }
+
   window.XyntalApp = {
     API, ApiError, api, upload, download, me, session, forget, esc, t,
     TAGS, tagLabel, canonicalTag, label, AVAILABILITY, INTENT, HOURS, VISIBILITY, WORK_TYPES, WORK_DIMS,
     workStyleHtml, scoreRing, explanationHtml, askDismissReason, record,
+    PROOF_KINDS, PROOF_LEVELS, proofLevelOf, proofBadge, proofItemHtml, proofsHtml,
   };
 })();

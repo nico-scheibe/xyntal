@@ -1,6 +1,6 @@
 /* Matching auf der Website: Profil „Für besseres Matching“, Arbeitsstil-Test, „Für dich“
    und die Passung auf Mitgliederseiten. Läuft mit style.css und mit home.css (xyntal.com/name). */
-.xm, .xm-dialog, .xc {
+.xm, .xm-dialog, .xc, .xm-proofs-pub {
   --xm-accent: var(--accent, var(--c, #ECEAE4));
   --xm-soft: var(--accent-soft, rgba(236, 234, 228, 0.12));
   --xm-line: var(--border, var(--line, #2B2B28));
@@ -39,6 +39,69 @@
 .xm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .xm-tz { display: flex; gap: 8px; flex-wrap: wrap; }
 .xm-tz input { flex: 1 1 220px; min-width: 0; }
+
+/* Nachweise zu Skills: Stufen-Abzeichen, Liste je Skill, Formular (Profil) und Anzeige für andere */
+.xm-lvl { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--xm-line-2); border-radius: 2px; color: var(--xm-text-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.xm-lvl[data-level="linked"] { border-color: color-mix(in srgb, var(--xm-mid) 55%, transparent); color: var(--xm-mid); }
+.xm-lvl[data-level="xyntal"] { border-color: color-mix(in srgb, var(--xm-high) 55%, transparent); background: color-mix(in srgb, var(--xm-high) 10%, transparent); color: var(--xm-high); }
+.xm-lvl.xm-lvl-none { border-style: dashed; color: var(--xm-text-3); font-weight: 400; }
+.xm-proofs { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel-2); }
+.xm-proofs-head { display: flex; align-items: center; gap: 12px; }
+.xm-proofs-head h3 { flex: 1; margin: 0; font-size: 15px; }
+.xm-proofs .xm-step-hint { margin: 0; max-width: 64ch; color: var(--xm-text-2); font-size: 13.5px; line-height: 1.55; }
+.xm-proofs-head .xm-count { flex: none; color: var(--text); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.xm-proofs-head .xm-count small { color: var(--xm-text-3); font-size: 12px; font-weight: 400; }
+.xm-proof-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; color: var(--xm-text-3); font-size: 12.5px; }
+.xm-proof-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.xm-proof-skills { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--xm-line); }
+.xm-proof-skill { border-bottom: 1px solid var(--xm-line); }
+.xm-proof-toggle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 4px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.xm-proof-toggle:hover .xm-proof-skill-name { text-decoration: underline; text-underline-offset: 3px; }
+.xm-proof-toggle:focus-visible { outline: 2px solid var(--xm-accent); outline-offset: -2px; }
+.xm-proof-skill-name { flex: 0 1 auto; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.xm-proof-n { margin-left: auto; color: var(--xm-text-3); font-size: 12.5px; white-space: nowrap; }
+.xm-proof-chev { flex: none; width: 8px; height: 8px; border-right: 1.5px solid var(--xm-text-3); border-bottom: 1.5px solid var(--xm-text-3); transform: rotate(45deg) translateY(-2px); transition: transform .15s; }
+.xm-proof-skill[data-open] .xm-proof-chev { transform: rotate(-135deg) translateY(-2px); }
+.xm-proof-body { display: grid; gap: 10px; padding: 2px 4px 14px; }
+.xm-proof-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.xm-proof { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--xm-line); border-left: 2px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel); }
+.xm-proof:has([data-level="linked"]) { border-left-color: var(--xm-mid); }
+.xm-proof:has([data-level="xyntal"]) { border-left-color: var(--xm-high); }
+.xm-proof.xm-proof-editing { border-color: var(--xm-accent); }
+.xm-proof-kind { color: var(--xm-text-3); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.xm-proof-main b { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+.xm-proof-meta { color: var(--xm-text-2); font-size: 13px; }
+.xm-proof-note { color: var(--xm-text-2); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.xm-proof-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 2px; }
+.xm-proof-link { color: var(--xm-accent); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.xm-proof-actions { display: flex; gap: 4px; margin: 2px 0 -4px -8px; }
+.xm-more.xm-danger { color: var(--xm-low); }
+.xm-proof-new { justify-self: start; }
+.xm-proof-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel); }
+.xm-proof-kinds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.xm-proof-field { display: grid; gap: 6px; min-width: 0; color: var(--xm-text-2); font-size: 13px; }
+.xm-proof-field input, .xm-proof-field select { width: 100%; min-width: 0; }
+.xm-proof-field small { color: var(--xm-text-3); font-size: 12px; line-height: 1.45; }
+.xm-proof-field input[aria-invalid="true"] { border-color: var(--xm-low); }
+.xm-proof-wide { grid-column: 1 / -1; }
+.xm-req { color: var(--xm-low); }
+.xm-proofs-pub { display: grid; gap: 10px; }
+.xm-proofs-pub h3 { margin: 0; font-size: 15px; }
+.xm-proofs-pub > ul { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--xm-line); }
+.xm-proofs-pub > ul > li { border-bottom: 1px solid var(--xm-line); }
+.xm-proofs-pub summary { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 2px; cursor: pointer; list-style: none; }
+.xm-proofs-pub summary::-webkit-details-marker { display: none; }
+.xm-proofs-pub summary:focus-visible { outline: 2px solid var(--xm-accent); outline-offset: -2px; }
+.xm-proofs-pub details[open] > .xm-proof-list { padding: 2px 0 12px; }
+.xm-proofs-pub .xm-hint { margin: 0; color: var(--xm-text-3); font-size: 12px; }
+@media (max-width: 899px) { .xm-proof-actions .xm-more { min-height: 44px; } }
+@media (max-width: 560px) {
+  .xm-proofs { padding: 14px; }
+  .xm-proof-form { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .xm-proof-n { display: none; }
+  .xm-proof-chev { margin-left: auto; }
+  .xm-proof-toggle, .xm-proofs-pub summary { flex-wrap: wrap; }
+}
 
 /* Arbeitsstil-Karte im Profil */
 .xm-style { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel-2); }

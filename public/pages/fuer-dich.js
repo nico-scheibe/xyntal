@@ -212,6 +212,7 @@
             <a class="fd-link" href="/matching">${esc(t("So berechnen wir die Passung"))}</a>
           </section>` : ""}
         </div>
+        ${(p.skillEvidence || []).length ? `<div class="fd-panel">${X.proofsHtml(p.skillEvidence)}</div>` : ""}
         <div class="fd-bar">
           <p class="fd-bar-who" data-no-i18n>${esc(p.displayName)} <span>· ${esc(fitLabel(v))}</span></p>
           <div class="fd-bar-actions">
