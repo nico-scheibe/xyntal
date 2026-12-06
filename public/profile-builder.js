@@ -386,7 +386,7 @@
       if (b.dataset.open) { sel = b.dataset.open; view = "section"; drawPanel(); markSelected(); scrollToSel(); return; }
       if (b.hasAttribute("data-library")) { view = "library"; drawPanel(); return; }
       if (b.hasAttribute("data-back")) { view = "list"; drawPanel(); return; }
-      if (b.hasAttribute("data-free-edit")) { toFree(); return; }
+      if (b.hasAttribute("data-free-edit")) { toFree(sel); return; }
       if (b.hasAttribute("data-rebuild")) {
         // Standard-Abschnitte, die bisherige Fläche ausgeblendet ans Ende; Theme und eigenes CSS bleiben
         const keep = { theme: page.theme, css: page.css }, old = page.sections.filter((x) => x.type === "canvas").map((x) => ({ ...x, hidden: true }));
@@ -590,10 +590,14 @@
       sel = null; view = "list"; drawPanel();
     });
     // Zum freien Editor (Menü „Zur freien Seite wechseln“ und „Im freien Editor bearbeiten“ bei der Freien Fläche)
-    async function toFree() {
-      if (!confirm(t("Zum freien Editor wechseln? Veröffentlichst du dort, ersetzt die freie Seite deinen Baukasten."))) return;
+    // Mit Freier Fläche bearbeitet der freie Editor nur diese (welche: sessionStorage), der Rest der Seite bleibt
+    async function toFree(id) {
+      const canvas = page.sections.some((x) => x.type === "canvas");
+      if (!confirm(t(canvas ? "Zum freien Editor wechseln? Dort bearbeitest du die Freie Fläche, der Rest deiner Seite bleibt, wie er ist."
+        : "Zum freien Editor wechseln? Veröffentlichst du dort, ersetzt die freie Seite deinen Baukasten."))) return;
       if (!draftSaved) await saveDraft();
       draftSaved = true;
+      try { if (id) sessionStorage.setItem("xyntal-kit-canvas", id); else sessionStorage.removeItem("xyntal-kit-canvas"); } catch { /* dann die erste Fläche */ }
       location.assign(`${location.pathname}#frei`);
       location.reload();
     }

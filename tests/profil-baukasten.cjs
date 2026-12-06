@@ -344,6 +344,42 @@ const stub = `window.supabase = { createClient: () => ({
   await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
   assert.match(pg.url(), /#baukasten$/);
 
+  // Rundweg: Freie Fläche einer veröffentlichten Baukasten-Seite im freien Editor bearbeiten und veröffentlichen
+  saved = { v: 2, theme: { preset: 'midnight' }, css: '', sections: [
+    { id: 'hero0001', type: 'hero', props: { facts: true, cta: true } },
+    { id: 'canv0001', type: 'canvas', props: { page: legacy } },
+  ] };
+  draft = null; publishes = 0;
+  await pg.goto('about:blank');
+  await pg.goto(`${base}/nico#baukasten`);
+  await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
+  await pg.click('[data-open="canv0001"]');
+  await pg.click('[data-free-edit]');
+  await pg.waitForSelector('.pc.is-edit .pc-item');
+  assert.match(pg.url(), /#frei$/);
+  assert.equal(await pg.locator('.pc.is-edit .pc-item').count(), legacy.items.length, 'Editor zeigt die Elemente der Fläche');
+  assert.match(await pg.locator('[data-kit-note]').innerText(), /Freie Fläche deiner Baukasten-Seite/);
+  const hb = await pg.locator('.pc-item[data-id="head1"]').boundingBox();
+  await pg.mouse.move(hb.x + 20, hb.y + 20); await pg.mouse.down(); await pg.mouse.move(hb.x + 20, hb.y + 120, { steps: 6 }); await pg.mouse.up();
+  await pg.keyboard.press('Escape');
+  // Entwurf ist die ganze Baukasten-Seite, nicht die nackte Fläche
+  await pg.waitForFunction(() => document.querySelector('[data-status]').textContent.includes('Entwurf gespeichert'), null, { timeout: 8000 });
+  assert.equal(draft.v, 2, 'Entwurf bleibt eine Baukasten-Seite');
+  assert.deepEqual(draft.sections.map((s) => s.type), ['hero', 'canvas']);
+  await pg.click('[data-save]');
+  await pg.waitForFunction(() => document.querySelector('[data-status]').textContent.includes('Veröffentlicht'));
+  assert.equal(publishes, 1);
+  assert.equal(saved.v, 2, 'gespeichert bleibt eine Baukasten-Seite');
+  assert.equal(saved.theme.preset, 'midnight', 'Theme unberührt');
+  assert.deepEqual(saved.sections.map((s) => s.type), ['hero', 'canvas'], 'Kopfbereich bleibt');
+  const head1 = saved.sections[1].props.page.items.find((i) => i.id === 'head1');
+  assert.equal(saved.sections[1].props.page.items.length, legacy.items.length);
+  assert.ok(head1.y > legacy.items.find((i) => i.id === 'head1').y + 20, 'Änderung steckt in der Fläche: y=' + head1.y);
+  // „Fertig“ führt zurück in den Baukasten
+  await pg.click('[data-done]');
+  await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
+  assert.match(pg.url(), /#baukasten$/);
+
   assert.deepEqual(errors, [], 'keine Skriptfehler');
   await browser.close();
   console.log('profil-baukasten: alle Tests bestanden');

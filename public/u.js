@@ -109,12 +109,14 @@
       const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
-      await loadAsset("script", "src", "/page-editor.js?v=27");
+      await loadAsset("script", "src", "/page-editor.js?v=28");
       document.body.classList.remove("admin-profile");
       window.XyntalPageEditor.open(root, { card: shown, blocks: blockMap(shown), after: (host) => afterBlocks(host, shown), cardInfo: shown });
     } catch { editing = false; location.assign(location.pathname); }
   }
-  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-page]")) { e.preventDefault(); history.replaceState(null, "", "#frei"); startEditor(); } });
+  // Editoren nur für die eigene Seite
+  const ownShown = () => !!(me && shown && shown.user_id && shown.user_id === me.id);
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-page]") && ownShown()) { e.preventDefault(); history.replaceState(null, "", "#frei"); startEditor(); } });
   // Baukasten (Seite Version 2, profile-kit.js): Abschnitte untereinander, Theme, eigenes CSS, Widgets.
   // Die Plattform-Leiste (Teilen, Melden, Aufrufe, Gestalten) liegt immer außerhalb der gestalteten Fläche.
   const kitPage = (c) => !!(window.XyntalProfileKit && window.XyntalProfileKit.isKit(c.page));
@@ -162,12 +164,12 @@
       const css = loadAsset("link", "href", "/profile-builder.css?v=2");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
-      await loadAsset("script", "src", "/profile-builder.js?v=2");
+      await loadAsset("script", "src", "/profile-builder.js?v=3");
       document.body.classList.remove("admin-profile");
       window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
     } catch { editing = false; location.assign(location.pathname); }
   }
-  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]")) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]") && ownShown()) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });
   // Freie Seite (Editor): nur wenn die Person Elemente platziert hat, sonst bleibt die Standardseite
   const customPage = (c) => !!(window.XyntalPageCanvas && c.page && Array.isArray(c.page.items) && window.XyntalPageCanvas.normalize(c.page).items.length);
   function renderCustom(c, primary) {

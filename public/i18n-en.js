@@ -5814,6 +5814,8 @@ window.XYNTAL_EN = {
   "oder frei gestalten, ohne Raster": "or design freely, without a grid",
   "Deine bisherige Seite steckt in einer „Freien Fläche“. Bau sie mit Abschnitten neu auf – die alte Fläche bleibt ausgeblendet erhalten.": "Your previous page sits inside a “Free area”. Rebuild it with sections – the old area is kept, just hidden.",
   "Mit Abschnitten neu aufbauen": "Rebuild with sections",
+  "Zum freien Editor wechseln? Dort bearbeitest du die Freie Fläche, der Rest deiner Seite bleibt, wie er ist.": "Switch to the free-form editor? There you edit the free area; the rest of your page stays as it is.",
+  "Du bearbeitest die Freie Fläche deiner Baukasten-Seite.": "You're editing the free area of your page-builder page.",
   "Im freien Editor bearbeiten": "Edit in the free-form editor",
   "Lieber mit fertigen Abschnitten statt frei? Der Baukasten übernimmt deine Seite als „Freie Fläche“.": "Prefer ready-made sections to free-form? The page builder takes over your page as a “Free area”.",
   "Zum Baukasten": "To the page builder",
