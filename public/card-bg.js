@@ -68,7 +68,14 @@
     { id: "m-sterne", label: "Sternenzelt", tier: "paid", motif: true },
   ];
   LIST.push(...MOTIFS);
-  const isMotif = (id) => typeof id === "string" && id.startsWith("m-");
+  // Eigenes Bild (Plus): kommt aus einer Vorlage eines Mitglieds, Pfad in data-bgimg (Bucket vorlagen-bilder).
+  // Nicht in der Auswahl des Editors (hidden), nur übernehmbar.
+  LIST.push({ id: "bild", label: "Eigenes Bild", tier: "paid", motif: true, hidden: true });
+  const isMotif = (id) => typeof id === "string" && (id.startsWith("m-") || id === "bild");
+  const IMG_RE = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/;
+  const validImg = (p) => (typeof p === "string" && IMG_RE.test(p) ? p : "");
+  // Schlüssel des Bildes: Motiv-Id oder „bild:<pfad>“ (ohne gültigen Pfad: kein Bild)
+  const photoKey = (id, img) => (id === "bild" ? (validImg(img) ? `bild:${img}` : "") : id);
   const IDS = LIST.map((b) => b.id);
   const valid = (id) => (IDS.includes(id) ? id : "none");
   // Aufbau je Hintergrund: Anzahl der Ebenen (<i>), Rest macht CSS
@@ -94,7 +101,11 @@
     // Ruhende Karte (data-still="true", z. B. Galerie-Kachel, Karussell): ein einmal gemaltes Standbild statt
     // der bewegten, weichgezeichneten Ebenen. Viele Karten auf einer Seite bleiben so flüssig; wird die Karte
     // lebendig (Hover, vordere Karte), kommen die echten Ebenen zurück.
-    if (isMotif(id)) { motifLayer(card, el, id); return; }
+    if (isMotif(id)) {
+      const key = photoKey(id, card.dataset.bgimg);
+      if (key) motifLayer(card, el, key); else if (el) el.remove();
+      return;
+    }
     // Nicht in den kleinen Auswahl-Kacheln des Karten-Editors (.bf-bsw): dort bleiben die angehaltenen Ebenen,
     // ein Standbild im Kartenformat würde in die flache Kachel gestaucht.
     const still = card.dataset.still === "true" && !card.classList.contains("bf-bsw");
@@ -122,10 +133,14 @@
   // Das Bild kommt per fetch vom App-Server (connect-src api.xyntal.de) und wird als blob:-Adresse gezeigt;
   // jedes Motiv nur einmal pro Seite. Geladen wird erst, wenn die Karte in die Nähe des Bildschirms kommt.
   const API = (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de";
+  const DB = (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.supabaseUrl) || "https://db.xyntal.de";
+  const imageUrl = (key) => (key.startsWith("bild:")
+    ? `${DB}/storage/v1/object/public/vorlagen-bilder/${key.slice(5)}`
+    : `${API}/card-motifs/${key.slice(2)}.webp`);
   const motifCache = new Map(); // id → Promise<{ url, img }|null>
   function motif(id) {
     if (!motifCache.has(id)) {
-      const entry = fetch(`${API}/card-motifs/${id.slice(2)}.webp`, { credentials: "omit" })
+      const entry = fetch(imageUrl(id), { credentials: "omit" })
         .then((r) => (r.ok ? r.blob() : null))
         .then((b) => {
           if (!b) return null;
@@ -172,7 +187,7 @@
   });
   function start() {
     scan(document.body);
-    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-bg", "data-still", "style"] });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-bg", "data-bgimg", "data-still", "style"] });
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 
@@ -197,7 +212,7 @@
     if (!ctx || id === "none") return;
     if (isMotif(id)) {
       // Bild-Motiv: wie auf der Karte (cover, abgedunkelt); noch nicht geladen ⇒ nur dunkle Fläche
-      const m = motifCache.get(id), img = m && m.done && m.done.img;
+      const m = motifCache.get(photoKey(id, opts.bgimg)), img = m && m.done && m.done.img;
       if (img && img.complete && img.naturalWidth) {
         const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
         ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
@@ -340,5 +355,6 @@
   }
 
   // preload(id): Motiv vorab laden (für paint beim Bild-/Story-Export)
-  window.XyntalCardBg = { LIST: LIST.map((b) => ({ ...b })), IDS: IDS.slice(), valid, refresh, paint, isMotif, preload: (id) => (isMotif(id) ? motif(id) : Promise.resolve(null)) };
+  window.XyntalCardBg = { LIST: LIST.map((b) => ({ ...b })), IDS: IDS.slice(), valid, refresh, paint, isMotif, validImg,
+    preload: (id, img) => { const key = isMotif(id) ? photoKey(id, img) : ""; return key ? motif(key) : Promise.resolve(null); } };
 })();

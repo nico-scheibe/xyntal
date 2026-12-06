@@ -78,7 +78,7 @@
     const BGX = window.XyntalCardBg;
     let data = { name: "", city: "", role: "Entwicklung", level: "Fortgeschritten", skills: [], hours: 8, mode: "Hybrid",
       looking: "Mitgründer:in", pitch: "", link: "", handle: "", photo: "", touched: false,
-      theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", effect: "none", fx: "soft", still: false, banner: "theme", bg: "none", order: DEFAULT_ORDER.slice(), off: [],
+      theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", effect: "none", fx: "soft", still: false, banner: "theme", bg: "none", bgimg: "", order: DEFAULT_ORDER.slice(), off: [],
       // Eigene Angaben: Rohwerte des Editors (geprüft wird beim Zeigen und Speichern über card-extras.js)
       fields: [], socials: [], roleText: "", lookingText: "",
       // Nur mit Konto (/meine-karte): Paid-Tarif und Vorschau des eigenen Banner-Bilds, nie gespeichert
@@ -107,6 +107,9 @@
       data.still = data.still === true;
       if (!BANNERS || !BANNERS.valid(data.banner)) data.banner = "theme";
       data.bg = BGX ? BGX.valid(data.bg) : "none";
+      // Eigenes Bild (bg „bild“, nur aus einer Vorlage): Pfad im Bucket vorlagen-bilder; ohne Bild kein „bild“
+      data.bgimg = BGX && BGX.validImg ? BGX.validImg(data.bgimg) : "";
+      if (data.bg === "bild" && !data.bgimg) data.bg = "none";
       data.premium = data.premium === true;
       if (typeof data.bannerUrl !== "string" || !/^(blob:|https:\/\/)/.test(data.bannerUrl)) data.bannerUrl = "";
       data.bannerIsVideo = data.bannerIsVideo === true && data.bannerUrl !== "";
@@ -506,7 +509,8 @@
     }
     function renderBgChoices() {
       if (!el.bgs || !BGX) return;
-      el.bgs.replaceChildren(...BGX.LIST.map((b) => {
+      // Versteckte (eigenes Bild) nur, wenn die Karte sie hat
+      el.bgs.replaceChildren(...BGX.LIST.filter((b) => !b.hidden || b.id === data.bg || b.id === bgs.saved).map((b) => {
         const locked = !bgOwned(b.id);
         const label = node("label", `bf-fxt${locked ? " is-locked" : ""}`);
         label.title = bgTooltip(b.id);
@@ -515,6 +519,7 @@
         const card = node("span", "my-card bf-bsw bf-fxsw bf-bgsw");
         card.setAttribute("aria-hidden", "true");
         card.dataset.bg = b.id; card.dataset.still = "true";
+        if (b.id === "bild" && data.bgimg) card.dataset.bgimg = data.bgimg;
         card.append(node("span", "mc-cover"));
         label.append(input, card);
         if (locked) {
@@ -830,6 +835,7 @@
       c.dataset.effect = data.effect; c.dataset.fx = data.fx;
       if (data.still) c.dataset.still = "true"; else delete c.dataset.still;
       c.dataset.bg = data.bg;
+      if (data.bg === "bild" && data.bgimg) c.dataset.bgimg = data.bgimg; else delete c.dataset.bgimg;
       c.style.setProperty("--tg", cssGrad()); c.style.setProperty("--t1", colors()[0]);
       renderBanner();
       updateBgTiles();
@@ -1321,8 +1327,10 @@
       k.restore();
       // Hintergrund der Karte als Standbild (card-bg.js): unter das Titelbild, das danach neu darübergelegt wird
       if (BGX && keptBg() !== "none") {
+        // Bild-Motive und eigenes Bild erst laden, sonst bleibt die Fläche leer
+        if (BGX.preload) { const m = await BGX.preload(keptBg(), data.bgimg); if (m && m.img && !m.img.complete) await m.img.decode().catch(() => {}); }
         k.save(); roundRect(k, 2, 2, CW - 4, CH - 4, 62); k.clip();
-        BGX.paint(k, keptBg(), CW, CH, C, { surface: data.surface });
+        BGX.paint(k, keptBg(), CW, CH, C, { surface: data.surface, bgimg: data.bgimg });
         k.fillStyle = grad(0, 0, CW, 230); k.fillRect(0, 0, CW, 230); k.fillStyle = shade; k.fillRect(0, 0, CW, 230);
         k.restore();
       }
