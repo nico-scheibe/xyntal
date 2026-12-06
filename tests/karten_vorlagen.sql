@@ -421,4 +421,13 @@ create function public.get_my_profile() returns setof public.profiles language s
 \i supabase/migrations/20261223120000_vorlagen_bilder_upload.sql
 \i supabase/migrations/20261223120000_vorlagen_bilder_upload.sql
 do $$ begin assert not exists (select 1 from pg_policies where policyname = 'Xyntal Vorlagenbild hochladen' and with_check like '%private.%'), 'keine private-Funktion in der Upload-Regel'; end $$;
+-- 100 weitere Motive (20261224120000_karten_motive_2.sql), muss zuletzt laufen und lässt „bild“ und die alten 40 stehen
+\i supabase/migrations/20261224120000_karten_motive_2.sql
+\i supabase/migrations/20261224120000_karten_motive_2.sql
+do $$ begin
+  assert (select count(*) from public.card_backgrounds() where bg like 'm-%') = 140, '140 Motive ' || (select count(*) from public.card_backgrounds() where bg like 'm-%');
+  assert exists (select 1 from public.card_backgrounds() where bg = 'bild'), 'bild bleibt';
+  assert exists (select 1 from public.card_backgrounds() where bg = 'm-nebelwald'), 'alte Motive bleiben';
+  assert (select count(*) from public.card_templates where slug like 'xyntal-motiv-%' and owner_id is null) = 100, '100 Motiv-Vorlagen';
+end $$;
 \echo 'karten_vorlagen: alle Prüfungen bestanden'
