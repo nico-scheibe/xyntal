@@ -397,11 +397,24 @@
     clearTimeout(rz);
     rz = setTimeout(function () { vh = window.innerHeight; if (lenis) lenis.resize(); }, 140);
   });
+  // Läuft nur, solange sich etwas bewegt: nach ~0,5 s ohne Scrollen schläft die Schleife (sonst rechnet die
+  // Seite im Leerlauf 60-mal pro Sekunde Lagen aus) und wacht bei Scrollen, Rad, Touch, Klick, Taste oder Größenänderung auf.
+  var raf = 0, still = 0;
   function loop(time) {
+    raf = 0;
     if (lenis) lenis.raf(time);
     scrollY = window.scrollY; velocity = scrollY - lastY; lastY = scrollY;
     for (var i = 0; i < tickers.length; i++) tickers[i]();
-    requestAnimationFrame(loop);
+    still = velocity || (lenis && lenis.isScrolling) ? 0 : still + 1;
+    if (still < 30) raf = requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  function wake() {
+    still = 0;
+    if (raf) return;
+    if (lenis) lenis.time = 0;   // sonst sieht Lenis die Pause als einen riesigen Zeitschritt und springt
+    raf = requestAnimationFrame(loop);
+  }
+  ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown', 'resize'].forEach(function (t) { window.addEventListener(t, wake, { passive: true }); });
+  window.addEventListener('load', wake);
+  wake();
 })();

@@ -29,7 +29,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=14";
+  css.href = "/xmas.css?v=15";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -41,6 +41,11 @@
     return el;
   };
   const rnd = (a, b) => a + Math.random() * (b - a);
+  // Endlos-Animationen außerhalb des Bildes anhalten (xmas.css: .xm-off) – SVG-Animationen zeichnen sonst jedes Bild neu
+  const pauseOffscreen = (el) => {
+    if (typeof IntersectionObserver !== "function") return;
+    new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle("xm-off", !e.isIntersecting); }).observe(el);
+  };
   // Funkeln: je Licht eigene Dauer 3,6–6,4 s und zufälliger (negativer) Start
   const twinkle = (el) => {
     const d = rnd(3.6, 6.4);
@@ -109,6 +114,7 @@
         if (!lit) setTimeout(() => { lit = true; box.querySelector("svg")?.classList.add("is-lit"); }, ON_AT + n * STEP + ON_DUR + 20);
       };
       build();
+      pauseOffscreen(box);
       let rt = 0;
       addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(build, 150); }, { passive: true });
 
@@ -549,6 +555,7 @@
         // SCENE wird nur aus festen Werten in dieser Datei gebaut. Nie Daten von außen (Adresse, Speicher,
         // Server, Nutzereingaben) in SCENE/VILLAGE einsetzen – sonst wird innerHTML zur Lücke (Sicherheitsprüfung).
         band.innerHTML = SCENE;
+        pauseOffscreen(band);
         if (!still) {
           band.querySelectorAll(".xfs-light, .xfs-glow, .xv-node").forEach(twinkle);
           // Fenster: flackern selten und sanft, jedes mit eigener Dauer (9–17 s)
@@ -696,7 +703,7 @@
       flakes = keep;
     };
     const fit = () => {
-      w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+      w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(mobile() ? 1.5 : 2, devicePixelRatio || 1);
       const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
       if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
       fill();
@@ -720,9 +727,12 @@
       }
       g.globalAlpha = 1;
     };
+    // 30 Bilder/s reichen für langsam fallende Flocken und halbieren die Arbeit im Leerlauf
+    const STEP = 1000 / 30;
     const frame = (ms) => {
       raf = 0;
       if (document.hidden) return;
+      if (last && ms - last < STEP - 4) { raf = requestAnimationFrame(frame); return; }
       const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0.016;
       last = ms; t += dt;
       // Wind: langsam wechselnde Böen, meist leicht nach rechts
@@ -738,7 +748,7 @@
       if (ms - win.t0 >= 2000) {
         const fps = (win.n * 1000) / (ms - win.t0);
         win = null;
-        if (fps < 40) {
+        if (fps < 22) {   // Ziel 30/s – darunter erst weniger Flocken, dann aus
           if (!level) { level = 1; fill(); }
           else { stop(); return; }
         }
