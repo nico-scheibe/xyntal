@@ -427,7 +427,7 @@ const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=ut
 // (plus demo-i18n.js, beta-i18n.js) übersetzt – damit Suchmaschinen und Vorschauen englischen Text unter einer
 // eigenen Adresse bekommen, ohne dass es zwei Fassungen jeder Seite zu pflegen gibt. Was im Wörterbuch fehlt,
 // bleibt deutsch stehen. AGB und Widerruf gibt es bewusst nur auf Deutsch (nicht übersetzt).
-const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen']);
+const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren']);
 // Umgezogene Seiten: alte Adresse -> neue (dauerhaft). /brief war bis November 2026 der Brief, heute „Über uns“;
 // /partner war bis Dezember 2026 die Partnerseite, heute „Kooperationen“.
 const MOVED_PAGES = new Map([['/brief', '/ueber-uns'], ['/en/brief', '/en/ueber-uns'], ['/partner', '/kooperationen'], ['/en/partner', '/en/kooperationen']]);
@@ -631,6 +631,61 @@ const isAdminOnlyFile = (relative) => /^world-geo\.js$/i.test(relative) // Weltk
   || /^admin(-[a-z0-9-]+)?\.css$/i.test(relative);
 // Seiten, die auf admin.xyntal.de bleiben (Anmeldung samt 2FA); alle anderen Seiten leiten auf xyntal.com um.
 const ADMIN_HOST_PAGES = new Set(['admin.html', 'login.html', 'passwort-neu.html', '404.html']);
+// Eigene Domain (Tarif Business und höher): deinname.de zeigt die Seite xyntal.com/name.
+// resolve_card_domain (öffentlich, Migration 20261229120000) liefert den Namen nur für bestätigte Domains
+// (TXT-Eintrag geprüft vom App-Server). Treffer 5 Minuten, Fehlanzeigen 1 Minute im Speicher.
+const domainCache = new Map();
+function isCustomHost(host) {
+  if (!host || !host.includes('.') || /^[\d.]+$/.test(host) || host.includes(':') || host.startsWith('[')) return false;
+  if (host === ADMIN_HOST || /(^|\.)xyntal\.(com|de)$/.test(host) || host === 'localhost' || host.endsWith('.localhost')) return false;
+  return /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(host) && host.length <= 253;
+}
+async function domainHandle(host) {
+  const hit = domainCache.get(host);
+  if (hit && hit.until > Date.now()) return hit.handle;
+  let handle = null, failed = false;
+  const config = supabaseConfig();
+  if (config) {
+    try {
+      const response = await fetch(config.url + '/rest/v1/rpc/resolve_card_domain', {
+        method: 'POST', headers: { apikey: config.key, Authorization: 'Bearer ' + config.key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_domain: host }), signal: AbortSignal.timeout(2500) });
+      if (response.ok) { const value = await response.json(); handle = typeof value === 'string' && value ? value : null; }
+      else failed = true;
+    } catch { failed = true; }
+  } else failed = true;
+  if (domainCache.size > 5000) domainCache.clear();
+  // Bei einem Fehler der Datenbank nur kurz merken, damit eine gültige Domain bald wieder antwortet
+  domainCache.set(host, { handle, until: Date.now() + (handle ? 300000 : failed ? 10000 : 60000) });
+  return handle;
+}
+// Seite für eine eigene Domain: u.html mit dem Namen als <meta name="xyntal-handle"> (u.js liest ihn statt der Adresse)
+function serveCustomDomain(req, res, currentRoot, pathname, host) {
+  const search = new URL(req.url, 'http://localhost').search;
+  const www = host.startsWith('www.') ? host.slice(4) : '';
+  (async () => {
+    let handle = await domainHandle(host);
+    if (!handle && www && await domainHandle(www)) {
+      res.writeHead(301, { Location: 'https://' + www + pathname + search, 'Cache-Control': 'public, max-age=3600' });
+      return res.end();
+    }
+    if (!handle) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(req.method === 'HEAD' ? undefined : 'Diese Domain ist mit keiner Xyntal-Seite verbunden.');
+    }
+    // Andere Seiten gehören zu xyntal.com (Profil, Anmeldung, Rechtliches …)
+    if (pathname !== '/') {
+      res.writeHead(302, { Location: MAIN_SITE + encodeURI(pathname) + search, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
+    const meta = await profileMeta(handle);
+    let html = fs.readFileSync(path.join(currentRoot, 'u.html'), 'utf8');
+    if (meta) html = withProfileMeta(html, meta, handle);
+    html = html.replace('<head>', () => '<head>\n  <meta name="xyntal-handle" content="' + escapeHtml(handle) + '">');
+    res.writeHead(meta === null ? 404 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Xyntal-Commit': commit });
+    res.end(req.method === 'HEAD' ? undefined : html);
+  })().catch(() => { if (!res.headersSent) { res.writeHead(500); res.end(); } });
+}
 const MAIN_SITE = (process.env.MAIN_SITE_URL || 'https://xyntal.com').replace(/\/+$/, '');
 const requestHost = (req) => String(req.headers.host || '').toLowerCase().replace(/:\d+$/, '');
 const httpServer = http.createServer(serve).listen(Number(process.env.SERVER_PORT || process.env.PORT || 4129), '0.0.0.0', () => console.log('Xyntal Daki server ready'));
@@ -672,6 +727,15 @@ function serve(req, res) {
     });
     return;
   }
+  // Caddy fragt vor jedem Zertifikat für eine fremde Domain hier nach (on_demand_tls ask): 200 nur für bestätigte Domains
+  if (pathname === '/api/domain-check') {
+    const domain = String(new URL(req.url, 'http://localhost').searchParams.get('domain') || '').toLowerCase();
+    const apex = domain.startsWith('www.') ? domain.slice(4) : '';
+    (async () => isCustomHost(domain) && (await domainHandle(domain) || (apex && await domainHandle(apex))))()
+      .then((ok) => { res.writeHead(ok ? 200 : 404, { 'Cache-Control': 'no-store' }); res.end(); })
+      .catch(() => { res.writeHead(503); res.end(); });
+    return;
+  }
   if (pathname === '/sitemap-karten.xml' && requestHost(req) !== ADMIN_HOST) {
     cardSitemapXml().then((xml) => {
       if (xml === null) { res.writeHead(503, {'Retry-After':'600', 'Cache-Control':'no-store'}); return res.end(); }
@@ -682,6 +746,11 @@ function serve(req, res) {
   }
   if (!root) { res.writeHead(503, {'Retry-After':'10'}); return res.end('Website is starting'); }
   const currentRoot = root;
+  // Eigene Domain: die Startseite ist die Seite des Mitglieds; Dateien (CSS, Skripte, Bilder) wie gewohnt
+  if (isCustomHost(requestHost(req)) && (pathname === '/' || !path.extname(pathname) || /\.html$/i.test(pathname))) {
+    serveCustomDomain(req, res, currentRoot, pathname, requestHost(req));
+    return;
+  }
   {
     const moved = MOVED_PAGES.get(pathname.replace(/(?:\.html|\/)$/, ''));
     if (moved && requestHost(req) !== ADMIN_HOST) {

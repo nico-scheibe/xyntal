@@ -316,7 +316,8 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   const guest = await ctx2.newPage();
   guest.on('pageerror', (e) => errors.push(e.message));
   await guest.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, user_id: undefined, page: saved, design: {}, views: 42 }) }));
-  await guest.route('**/rest/v1/rpc/track_page_view', (r) => { viewsTracked++; r.fulfill({ status: 204, body: '' }); });
+  // Aufrufe meldet u.js über track_card_event (Art "view"); Klicks auf Links zählen hier nicht mit
+  await guest.route('**/rest/v1/rpc/track_card_event', (r) => { if (JSON.parse(r.request().postData() || '{}').p_kind === 'view') viewsTracked++; r.fulfill({ status: 204, body: '' }); });
   await guest.goto(`${base}/nico`);
   await guest.waitForSelector('.pc .pc-item');
   assert.equal(await guest.locator('a.pc-contact[href="/login"]').count(), 1, 'Gast: Kontakt → Anmeldung');
