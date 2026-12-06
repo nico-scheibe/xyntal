@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="de" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <script src="/session-share.js?v=1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abzeichen und Bestenlisten – Xyntal</title>
+  <meta name="description" content="Alle Profil-Abzeichen von Xyntal: wie du sie bekommst, wofür sie stehen und was sie dir bringen. Mit Stufen, Vertrauensstufe und Bestenlisten.">
+  <meta name="theme-color" content="#0b1422">
+  <meta name="color-scheme" content="dark">
+  <meta name="format-detection" content="telephone=no">
+  <meta property="og:title" content="Abzeichen und Bestenlisten – Xyntal">
+  <meta property="og:description" content="Zwölf Abzeichen in fünf Stufen machen Vertrauen sichtbar. So bekommst du sie und das bringen sie dir.">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Xyntal">
+  <meta property="og:image" content="https://xyntal.com/og-image.jpg?v=2">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Xyntal: Finde die Leute, mit denen du etwas aufbaust.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:url" content="https://xyntal.com/abzeichen">
+  <link rel="canonical" href="https://xyntal.com/abzeichen">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="css/neu.css?v=42">
+  <link rel="stylesheet" href="css/abzeichen.css?v=2">
+  <link rel="stylesheet" href="/site-search.css?v=4">
+  <script src="js/neu-boot.js?v=7"></script>
+</head>
+<body class="abz">
+
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<!-- Logo und alle Abzeichen-Formen einmal als Symbol; Abzeichen nutzen sie mit <use>. -->
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="xa" x1="140" y1="372" x2="372" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient>
+    <linearGradient id="xb" x1="140" y1="140" x2="372" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient>
+    <mask id="xgap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M140 372 Q 212 212 372 140" fill="none" stroke="#000" stroke-width="96" stroke-linecap="round"/>
+    </mask>
+    <symbol id="mark" viewBox="100 100 312 312">
+      <g fill="none" stroke-linecap="round" stroke-width="60">
+        <path d="M140 140 Q 300 212 372 372" stroke="url(#xb)" mask="url(#xgap)"/>
+        <path d="M140 372 Q 212 212 372 140" stroke="url(#xa)"/>
+      </g>
+    </symbol>
+    <!-- Stufenformen (viewBox 0 0 40 40): Farbe kommt per CSS (--rim, --fill) -->
+    <symbol id="t1" viewBox="0 0 40 40"><path d="M20 3a17 17 0 110 34 17 17 0 010-34z"/></symbol>
+    <symbol id="t2" viewBox="0 0 40 40"><path d="M20 2l15.6 9v18L20 38 4.4 29V11z"/></symbol>
+    <symbol id="t3" viewBox="0 0 40 40"><path d="M20 2l15 5v12c0 9.5-6.5 15.5-15 19C11.5 34.5 5 28.5 5 19V7z"/></symbol>
+    <symbol id="t4" viewBox="0 0 40 40"><path d="M20 1l5 7 8.5-1.5L32 15l7 5-7 5 1.5 8.5L25 32l-5 7-5-7-8.5 1.5L8 25l-7-5 7-5-1.5-8.5L15 8z"/></symbol>
+    <symbol id="t5" viewBox="0 0 40 40"><path fill-rule="evenodd" d="M20 1l19 19-19 19L1 20zM20 6.5L33.5 20 20 33.5 6.5 20z"/><path d="M20 6.5L33.5 20 20 33.5 6.5 20z"/></symbol>
+    <!-- Symbole der Abzeichen (viewBox 0 0 24 24, nur Linien) -->
+    <symbol id="i-herz" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0112 7.3a4.2 4.2 0 017.5 2.5C19.5 15.4 12 20 12 20z"/></symbol>
+    <symbol id="i-uhr" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.2l3.4 2"/></symbol>
+    <symbol id="i-fels" viewBox="0 0 24 24"><path d="M2.5 19.5l6.5-12 4.2 7 2.3-3.5 6 8.5z"/><path d="M7.4 10.4l1.6 1.4 1.5-1.6"/></symbol>
+    <symbol id="i-blitz" viewBox="0 0 24 24"><path d="M13.5 2.5L5 13.5h6l-1.5 8 8.5-11h-6z"/></symbol>
+    <symbol id="i-serie" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8.5"/><path d="M14.5 7.5H20V13"/></symbol>
+    <symbol id="i-flagge" viewBox="0 0 24 24"><path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.6 4.3 2.6 4.2h-12"/></symbol>
+    <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 3.5h4.5v8a2.5 2.5 0 005 0v-8H19v8a7 7 0 01-14 0z"/><path d="M5 7.5h4.5M14.5 7.5H19"/></symbol>
+    <symbol id="i-stern" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></symbol>
+    <symbol id="i-ebenen" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12l8.5 4.5 8.5-4.5"/><path d="M3.5 16l8.5 4.5 8.5-4.5"/></symbol>
+    <symbol id="i-haken" viewBox="0 0 24 24"><path d="M4.5 12.5l4.8 4.8L19.5 7"/></symbol>
+    <symbol id="i-einladen" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-sprechblase" viewBox="0 0 24 24"><path d="M4 4.5h16v11H10l-6 4.5z"/><path d="M8 8.5h8M8 11.8h5"/></symbol>
+    <!-- Echtheitssiegel: Rosette mit Haken, Gebäude für den Firmen-Chip -->
+    <symbol id="rosette" viewBox="0 0 40 40"><path fill="#3f7ef5" stroke="#3f7ef5" stroke-width="3" stroke-linejoin="round" d="M20 1l5 7 8.5-1.5L32 15l7 5-7 5 1.5 8.5L25 32l-5 7-5-7-8.5 1.5L8 25l-7-5 7-5-1.5-8.5L15 8z"/><path fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M12.5 20.5l5 5 10-11"/></symbol>
+    <symbol id="i-gebaeude" viewBox="0 0 24 24"><path d="M4 21V4.5h10V21M14 9h6v12M2.5 21h19"/><path d="M7.5 8h3M7.5 11.5h3M7.5 15h3M17 12.5v.01M17 16v.01"/></symbol>
+  </defs>
+</svg>
+
+<header class="top is-solid" data-top>
+  <a class="top__logo" href="/" aria-label="Xyntal Startseite">
+    <svg width="22" height="22" aria-hidden="true"><use href="#mark"/></svg><span>xyntal</span>
+  </a>
+  <nav class="top__nav" id="top-nav" aria-label="Hauptnavigation">
+    <a href="/demo">App-Demo</a>
+    <a href="/matching">Matching</a>
+    <a href="/preise">Preise</a>
+    <a href="/unternehmen">Für Firmen</a>
+    <a href="/xchange">Xchange</a>
+    <a href="/abzeichen" aria-current="page">Abzeichen</a>
+    <a href="/ueber-uns">Über uns</a>
+  </nav>
+  <div class="top__right topbar-inner">
+    <a class="top__login" href="/login" data-account>Login</a>
+    <a class="pill pill--sm" href="/login#registrieren" data-apply>Konto anlegen</a>
+    <button class="top__menu nav-toggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="top-nav" data-top-menu>
+      <span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<main id="inhalt">
+
+  <!-- 1 Kopf -->
+  <section class="abz-hero" aria-labelledby="abz-title">
+    <p class="mono label">Profil · Abzeichen</p>
+    <h1 class="abz-hero__h" id="abz-title">Abzeichen</h1>
+    <p class="abz-hero__p">Abzeichen machen Vertrauen sichtbar: Sie zeigen auf einen Blick, wie du arbeitest. Und sie geben dir etwas, das du dir erarbeiten und zeigen kannst.</p>
+    <nav class="abz-jump" aria-label="Auf dieser Seite">
+      <a href="#abzeichen">Die 12 Abzeichen <span aria-hidden="true">↓</span></a>
+      <a href="#vertrauen">Vertrauensstufe <span aria-hidden="true">↓</span></a>
+      <a href="#bestenlisten">Bestenlisten <span aria-hidden="true">↓</span></a>
+    </nav>
+  </section>
+
+  <!-- 2 Stufensystem -->
+  <section class="abz-sec" id="stufen" aria-labelledby="stufen-title">
+    <header class="abz-sec__head">
+      <p class="mono label">Stufensystem</p>
+      <h2 class="abz-sec__h" id="stufen-title">Fünf Stufen, fünf Formen</h2>
+      <p class="abz-sec__p">Jedes Abzeichen hat fünf Stufen. Jede Stufe hat eine eigene Form und Farbe, damit du sie auch ohne Farbsehen unterscheidest.</p>
+    </header>
+    <ol class="tiers">
+<!--@tiers-->
+      <li class="tiers__i t1"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="64" height="64" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/></svg><span class="tiers__n mono">Stufe I</span><span class="tiers__name">Bronze</span><span class="tiers__shape">Kreis</span><span class="tiers__pts mono">1 Punkt</span></li>
+      <li class="tiers__i t2"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="64" height="64" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/></svg><span class="tiers__n mono">Stufe II</span><span class="tiers__name">Silber</span><span class="tiers__shape">Sechseck</span><span class="tiers__pts mono">2 Punkte</span></li>
+      <li class="tiers__i t3"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="64" height="64" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/></svg><span class="tiers__n mono">Stufe III</span><span class="tiers__name">Gold</span><span class="tiers__shape">Wappenschild</span><span class="tiers__pts mono">4 Punkte</span></li>
+      <li class="tiers__i t4"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="64" height="64" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/></svg><span class="tiers__n mono">Stufe IV</span><span class="tiers__name">Platin</span><span class="tiers__shape">achtzackiger Stern</span><span class="tiers__pts mono">7 Punkte</span></li>
+      <li class="tiers__i t5"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="64" height="64" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/></svg><span class="tiers__n mono">Stufe V</span><span class="tiers__name">Mythisch</span><span class="tiers__shape">Raute mit doppeltem Rahmen</span><span class="tiers__pts mono">12 Punkte</span></li>
+      <!--/@tiers-->
+    </ol>
+
+    <div class="kinds">
+      <article class="kind">
+        <p class="kind__tag kind__tag--live mono">Live</p>
+        <h3 class="kind__h">Live-Abzeichen</h3>
+        <p>Sie messen einen aktuellen Zeitraum, etwa die letzten 30 Tage. Darum können sie sinken und wieder steigen.</p>
+        <ul class="kind__ex" aria-label="Beispiele">
+          <li><span class="move move--up" aria-hidden="true">↑</span> Aufstieg: Uhrwerk von Gold auf Platin</li>
+          <li><span class="move move--down" aria-hidden="true">↓</span> Abstieg: Blitzantwort von Silber auf Bronze</li>
+        </ul>
+      </article>
+      <article class="kind">
+        <p class="kind__tag mono">Zähl</p>
+        <h3 class="kind__h">Zähl-Abzeichen</h3>
+        <p>Sie zählen nur hoch, etwa abgeschlossene Projekte. Was du einmal erreicht hast, bleibt dauerhaft.</p>
+        <ul class="kind__ex" aria-label="Beispiel">
+          <li><span class="move move--up" aria-hidden="true">↑</span> Finisher: 10 Projekte, Gold für immer</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3 Die 12 Abzeichen -->
+  <section class="abz-sec" id="abzeichen" aria-labelledby="alle-title">
+    <header class="abz-sec__head abz-sec__head--row">
+      <div>
+        <p class="mono label">Die Abzeichen</p>
+        <h2 class="abz-sec__h" id="alle-title">Zwölf Abzeichen</h2>
+      </div>
+      <div class="seg" role="group" aria-label="Abzeichen filtern" data-filter>
+        <button type="button" aria-pressed="true" data-kind="alle">Alle <span class="mono">12</span></button>
+        <button type="button" aria-pressed="false" data-kind="live">Live <span class="mono">5</span></button>
+        <button type="button" aria-pressed="false" data-kind="count">Zähl <span class="mono">7</span></button>
+      </div>
+    </header>
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
+    <div class="cards">
+<!--@cards-->
+      <article class="bc" id="b-fan-liebling" data-kind="live" aria-labelledby="bn-fan-liebling"><header class="bc__head"><h3 class="bc__name" id="bn-fan-liebling">Fan-Liebling</h3><span class="bc__kind bc__kind--live mono">Live</span></header><p class="bc__motto">„Wer mit ihm arbeitet, kommt wieder.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 4,0" aria-label="Fan-Liebling, Stufe I · Bronze: ab 4,0"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-herz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">4,0</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 4,3" aria-label="Fan-Liebling, Stufe II · Silber: ab 4,3"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-herz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">4,3</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 4,5" aria-label="Fan-Liebling, Stufe III · Gold: ab 4,5"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-herz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">4,5</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 4,7" aria-label="Fan-Liebling, Stufe IV · Platin: ab 4,7"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-herz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">4,7</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 4,9" aria-label="Fan-Liebling, Stufe V · Mythisch: ab 4,9"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-herz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">4,9</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Ø Bewertung der letzten 12 Monate.</p><p class="bc__note">Zählt erst ab 5 Bewertungen.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Qualität der Arbeit: Wer mit dir zusammengearbeitet hat, war zufrieden.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Ab Gold erscheinst du im Filter „Top bewertet“ in Entdecken.</p></div><div class="bc__b bc__b--sink"><h4>Kann sinken, wenn …</h4><p>… deine Ø Bewertung der letzten 12 Monate unter die Schwelle fällt, etwa weil gute Bewertungen älter als ein Jahr werden.</p></div></div></article>
+      <article class="bc" id="b-uhrwerk" data-kind="live" aria-labelledby="bn-uhrwerk"><header class="bc__head"><h3 class="bc__name" id="bn-uhrwerk">Uhrwerk</h3><span class="bc__kind bc__kind--live mono">Live</span></header><p class="bc__motto">„Deadlines sind Versprechen.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 75 %" aria-label="Uhrwerk, Stufe I · Bronze: ab 75 %"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-uhr" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">75 %</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 85 %" aria-label="Uhrwerk, Stufe II · Silber: ab 85 %"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-uhr" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">85 %</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 90 %" aria-label="Uhrwerk, Stufe III · Gold: ab 90 %"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-uhr" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">90 %</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 95 %" aria-label="Uhrwerk, Stufe IV · Platin: ab 95 %"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-uhr" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">95 %</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 98 %" aria-label="Uhrwerk, Stufe V · Mythisch: ab 98 %"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-uhr" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">98 %</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Anteil rechtzeitig erledigter Aufgaben, letzte 30 Aufgaben.</p><p class="bc__note">Zählt erst ab 10 Aufgaben.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Pünktlichkeit: Auf deine Termine kann man planen.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Ab Gold steht der Hinweis „pünktlich“ an deinen Bewerbungen auf Ausschreibungen.</p></div><div class="bc__b bc__b--sink"><h4>Kann sinken, wenn …</h4><p>… mehrere deiner letzten 30 Aufgaben nach der Frist erledigt wurden.</p></div></div></article>
+      <article class="bc" id="b-fels" data-kind="live" aria-labelledby="bn-fels"><header class="bc__head"><h3 class="bc__name" id="bn-fels">Fels</h3><span class="bc__kind bc__kind--live mono">Live</span></header><p class="bc__motto">„Was zugesagt ist, wird geliefert.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 80 %" aria-label="Fels, Stufe I · Bronze: ab 80 %"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-fels" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">80 %</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 90 %" aria-label="Fels, Stufe II · Silber: ab 90 %"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-fels" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">90 %</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 95 %" aria-label="Fels, Stufe III · Gold: ab 95 %"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-fels" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">95 %</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 98 %" aria-label="Fels, Stufe IV · Platin: ab 98 %"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-fels" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">98 %</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 100 %" aria-label="Fels, Stufe V · Mythisch: ab 100 %"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-fels" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">100 %</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Anteil zugesagter Aufgaben, die auch erledigt wurden, letzte 90 Tage.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Verlässlichkeit: Was du übernimmst, bringst du zu Ende.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Zählt am stärksten in deine Vertrauensstufe.</p></div><div class="bc__b bc__b--sink"><h4>Kann sinken, wenn …</h4><p>… du in den letzten 90 Tagen zugesagte Aufgaben liegen gelassen oder abgegeben hast.</p></div></div></article>
+      <article class="bc" id="b-blitzantwort" data-kind="live" aria-labelledby="bn-blitzantwort"><header class="bc__head"><h3 class="bc__name" id="bn-blitzantwort">Blitzantwort</h3><span class="bc__kind bc__kind--live mono">Live</span></header><p class="bc__motto">„Keine Nachricht bleibt liegen.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab &lt; 24 Std." aria-label="Blitzantwort, Stufe I · Bronze: ab &lt; 24 Std."><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-blitz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">&lt; 24 Std.</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab &lt; 8 Std." aria-label="Blitzantwort, Stufe II · Silber: ab &lt; 8 Std."><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-blitz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">&lt; 8 Std.</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab &lt; 4 Std." aria-label="Blitzantwort, Stufe III · Gold: ab &lt; 4 Std."><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-blitz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">&lt; 4 Std.</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab &lt; 2 Std." aria-label="Blitzantwort, Stufe IV · Platin: ab &lt; 2 Std."><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-blitz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">&lt; 2 Std.</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab &lt; 30 Min." aria-label="Blitzantwort, Stufe V · Mythisch: ab &lt; 30 Min."><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-blitz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">&lt; 30 Min.</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Ø Antwortzeit, letzte 30 Tage.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Erreichbarkeit: Mit dir geht es zügig voran.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Im Profil steht der Hinweis „antwortet meist in …“.</p></div><div class="bc__b bc__b--sink"><h4>Kann sinken, wenn …</h4><p>… deine Ø Antwortzeit der letzten 30 Tage länger wird.</p></div></div></article>
+      <article class="bc" id="b-unaufhaltsam" data-kind="live" aria-labelledby="bn-unaufhaltsam"><header class="bc__head"><h3 class="bc__name" id="bn-unaufhaltsam">Unaufhaltsam</h3><span class="bc__kind bc__kind--live mono">Live</span></header><p class="bc__motto">„Woche für Woche am Ball.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 4 Wochen" aria-label="Unaufhaltsam, Stufe I · Bronze: ab 4 Wochen"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-serie" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">4 Wochen</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 12 Wochen" aria-label="Unaufhaltsam, Stufe II · Silber: ab 12 Wochen"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-serie" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">12 Wochen</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 26 Wochen" aria-label="Unaufhaltsam, Stufe III · Gold: ab 26 Wochen"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-serie" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">26 Wochen</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 52 Wochen" aria-label="Unaufhaltsam, Stufe IV · Platin: ab 52 Wochen"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-serie" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">52 Wochen</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 104 Wochen" aria-label="Unaufhaltsam, Stufe V · Mythisch: ab 104 Wochen"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-serie" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">104 Wochen</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Wochen in Folge aktiv.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Ausdauer: Du bleibst dran, auch wenn es zäh wird.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>In der Suche trägst du die Markierung „aktiv“.</p></div><div class="bc__b bc__b--sink"><h4>Kann sinken, wenn …</h4><p>… du eine Woche lang nicht aktiv warst. Dann endet die Serie und zählt neu.</p></div></div></article>
+      <article class="bc" id="b-finisher" data-kind="count" aria-labelledby="bn-finisher"><header class="bc__head"><h3 class="bc__name" id="bn-finisher">Finisher</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Bringt Projekte über die Ziellinie.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 1" aria-label="Finisher, Stufe I · Bronze: ab 1"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-flagge" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">1</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 5" aria-label="Finisher, Stufe II · Silber: ab 5"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-flagge" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">5</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 10" aria-label="Finisher, Stufe III · Gold: ab 10"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-flagge" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">10</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 25" aria-label="Finisher, Stufe IV · Platin: ab 25"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-flagge" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">25</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 50" aria-label="Finisher, Stufe V · Mythisch: ab 50"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-flagge" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">50</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Abgeschlossene Projekte.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Erfahrung: Du hast Projekte wirklich fertig gemacht.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Projektgründer bekommen dich bevorzugt vorgeschlagen.</p></div></div></article>
+      <article class="bc" id="b-crew-magnet" data-kind="count" aria-labelledby="bn-crew-magnet"><header class="bc__head"><h3 class="bc__name" id="bn-crew-magnet">Crew-Magnet</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Teams wollen ihn zurück.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 3" aria-label="Crew-Magnet, Stufe I · Bronze: ab 3"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-magnet" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">3</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 10" aria-label="Crew-Magnet, Stufe II · Silber: ab 10"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-magnet" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">10</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 25" aria-label="Crew-Magnet, Stufe III · Gold: ab 25"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-magnet" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">25</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 50" aria-label="Crew-Magnet, Stufe IV · Platin: ab 50"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-magnet" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">50</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 100" aria-label="Crew-Magnet, Stufe V · Mythisch: ab 100"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-magnet" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">100</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Wie oft „würde wieder zusammenarbeiten“ angekreuzt wurde.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Teamgeist: Mit dir arbeitet man gern.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Mehr Gewicht beim KI-Rollenvorschlag.</p></div></div></article>
+      <article class="bc" id="b-hot-pick" data-kind="count" aria-labelledby="bn-hot-pick"><header class="bc__head"><h3 class="bc__name" id="bn-hot-pick">Hot Pick</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Viel bewertet, viel gefragt.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 5" aria-label="Hot Pick, Stufe I · Bronze: ab 5"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-stern" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">5</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 10" aria-label="Hot Pick, Stufe II · Silber: ab 10"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-stern" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">10</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 25" aria-label="Hot Pick, Stufe III · Gold: ab 25"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-stern" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">25</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 50" aria-label="Hot Pick, Stufe IV · Platin: ab 50"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-stern" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">50</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 100" aria-label="Hot Pick, Stufe V · Mythisch: ab 100"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-stern" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">100</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Erhaltene Bewertungen.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Gefragtheit: Viele haben schon mit dir gearbeitet.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Markierung „gefragt“ in Entdecken.</p></div></div></article>
+      <article class="bc" id="b-chamaeleon" data-kind="count" aria-labelledby="bn-chamaeleon"><header class="bc__head"><h3 class="bc__name" id="bn-chamaeleon">Chamäleon</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Passt sich jeder Rolle an.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 2 Rollen" aria-label="Chamäleon, Stufe I · Bronze: ab 2 Rollen"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-ebenen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">2 Rollen</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 3 Rollen" aria-label="Chamäleon, Stufe II · Silber: ab 3 Rollen"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-ebenen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">3 Rollen</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 4 Rollen" aria-label="Chamäleon, Stufe III · Gold: ab 4 Rollen"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-ebenen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">4 Rollen</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 5 Rollen" aria-label="Chamäleon, Stufe IV · Platin: ab 5 Rollen"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-ebenen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">5 Rollen</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 6 Rollen" aria-label="Chamäleon, Stufe V · Mythisch: ab 6 Rollen"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-ebenen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">6 Rollen</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Projekte in verschiedenen Rollen.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Vielseitigkeit: Du kannst mehr als eine Rolle ausfüllen.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Die KI schlägt dich für mehr Rollen vor.</p></div></div></article>
+      <article class="bc" id="b-echtheitssiegel" data-kind="count" aria-labelledby="bn-echtheitssiegel"><header class="bc__head"><h3 class="bc__name" id="bn-echtheitssiegel">Echtheitssiegel</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Nachweislich echt.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: E-Mail" aria-label="Echtheitssiegel, Stufe I · Bronze: E-Mail"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">E-Mail</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: Telefon" aria-label="Echtheitssiegel, Stufe II · Silber: Telefon"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">Telefon</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: Ausweis" aria-label="Echtheitssiegel, Stufe III · Gold: Ausweis"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">Ausweis</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: Firma" aria-label="Echtheitssiegel, Stufe IV · Platin: Firma"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">Firma</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: Bewährt verifiziert" aria-label="Echtheitssiegel, Stufe V · Mythisch: Bewährt verifiziert"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">Bewährt verifiziert</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Geprüfte Nachweise.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Echtheit: Hinter deinem Profil steht nachweislich ein echter Mensch, ab Platin auch eine echte Firma.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Ab Gold das blaue Siegel am Namen, ab Platin der Firmen-Chip, als Mythisch der Chip „Bewährt“.</p></div></div></article>
+      <article class="bc" id="b-wegbereiter" data-kind="count" aria-labelledby="bn-wegbereiter"><header class="bc__head"><h3 class="bc__name" id="bn-wegbereiter">Wegbereiter</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Holt neue Leute ins Spiel.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 1" aria-label="Wegbereiter, Stufe I · Bronze: ab 1"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-einladen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">1</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 3" aria-label="Wegbereiter, Stufe II · Silber: ab 3"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-einladen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">3</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 10" aria-label="Wegbereiter, Stufe III · Gold: ab 10"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-einladen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">10</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 25" aria-label="Wegbereiter, Stufe IV · Platin: ab 25"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-einladen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">25</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 50" aria-label="Wegbereiter, Stufe V · Mythisch: ab 50"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-einladen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">50</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Eingeladene Mitglieder, die ein Projekt abschließen.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Netzwerk: Du bringst gute Leute zu Xyntal.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Einlade-Bonus: zusätzliche Pro-Tage für dich.</p></div></div></article>
+      <article class="bc" id="b-kritikerstimme" data-kind="count" aria-labelledby="bn-kritikerstimme"><header class="bc__head"><h3 class="bc__name" id="bn-kritikerstimme">Kritikerstimme</h3><span class="bc__kind mono">Zähl</span></header><p class="bc__motto">„Gibt ehrliches Feedback zurück.“</p><ol class="bc__tiers" aria-label="Stufen und Schwellen"><li><button type="button" class="tier-btn" data-tip="I · Bronze: ab 3" aria-label="Kritikerstimme, Stufe I · Bronze: ab 3"><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-sprechblase" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t1">3</span></li><li><button type="button" class="tier-btn" data-tip="II · Silber: ab 10" aria-label="Kritikerstimme, Stufe II · Silber: ab 10"><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-sprechblase" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t2">10</span></li><li><button type="button" class="tier-btn" data-tip="III · Gold: ab 25" aria-label="Kritikerstimme, Stufe III · Gold: ab 25"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-sprechblase" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t3">25</span></li><li><button type="button" class="tier-btn" data-tip="IV · Platin: ab 50" aria-label="Kritikerstimme, Stufe IV · Platin: ab 50"><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-sprechblase" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t4">50</span></li><li><button type="button" class="tier-btn" data-tip="V · Mythisch: ab 100" aria-label="Kritikerstimme, Stufe V · Mythisch: ab 100"><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="44" height="44" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-sprechblase" x="11" y="11" width="18" height="18" class="bdg__i"/></svg></button><span class="tier-th mono t5">100</span></li></ol><div class="bc__blocks"><div class="bc__b"><h4>So bekommst du es</h4><p>Selbst geschriebene Bewertungen.</p></div><div class="bc__b"><h4>Dafür steht es</h4><p>Fairness: Du gibst anderen ehrliche Rückmeldung.</p></div><div class="bc__b"><h4>Das bringt es dir</h4><p>Deine Bewertungen tragen die Kennzeichnung „Erfahrene Stimme“.</p></div></div></article>
+      <!--/@cards-->
+    </div>
+  </section>
+
+  <!-- 4 Echtheitssiegel -->
+  <section class="abz-sec seal" id="echtheitssiegel" aria-labelledby="seal-title">
+    <header class="abz-sec__head">
+      <p class="mono label">Im Detail</p>
+      <h2 class="abz-sec__h" id="seal-title">Echtheitssiegel</h2>
+      <p class="abz-sec__p">„Nachweislich echt.“ Jede Stufe ist ein geprüfter Nachweis. Ab Gold sehen andere es direkt an deinem Namen.</p>
+    </header>
+    <div class="seal__grid">
+      <ol class="seal__steps">
+<!--@seal-->
+        <li><svg class="bdg bdg--t1" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><use href="#t1" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg><div><p class="seal__t"><span class="mono">I · Bronze</span> E-Mail</p><p class="seal__d">Deine E-Mail-Adresse ist bestätigt.</p></div></li>
+        <li><svg class="bdg bdg--t2" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><use href="#t2" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg><div><p class="seal__t"><span class="mono">II · Silber</span> Telefon</p><p class="seal__d">Deine Telefonnummer ist bestätigt.</p></div></li>
+        <li><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg><div><p class="seal__t"><span class="mono">III · Gold</span> Ausweis</p><p class="seal__d">Dein Ausweis ist geprüft. Ab hier: blaues Siegel am Namen.</p></div></li>
+        <li><svg class="bdg bdg--t4" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><use href="#t4" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg><div><p class="seal__t"><span class="mono">IV · Platin</span> Firma</p><p class="seal__d">Ausweis und Handelsregister sind geprüft. Dazu: türkiser Firmen-Chip.</p></div></li>
+        <li><svg class="bdg bdg--t5" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><use href="#t5" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg><div><p class="seal__t"><span class="mono">V · Mythisch</span> Bewährt verifiziert</p><p class="seal__d">Firma oder Ausweis, 12 Monate ohne begründete Beschwerde, 3 Bürgen. Dazu: lila Chip „· BEWÄHRT“.</p></div></li>
+        <!--/@seal-->
+      </ol>
+      <div class="seal__names">
+        <h3 class="seal__h">So sieht es an deinem Namen aus</h3>
+        <figure class="vname">
+          <figcaption class="mono">III · Gold · Ausweis</figcaption>
+          <p class="vname__row"><span class="vname__n">Maxim</span><svg class="vname__seal" viewBox="0 0 40 40" role="img" aria-label="Blaues Siegel: Ausweis geprüft"><use href="#rosette"/></svg></p>
+        </figure>
+        <figure class="vname">
+          <figcaption class="mono">IV · Platin · Firma</figcaption>
+          <p class="vname__row"><span class="vname__n">Maxim</span><svg class="vname__seal" viewBox="0 0 40 40" role="img" aria-label="Blaues Siegel: Ausweis geprüft"><use href="#rosette"/></svg><span class="chip chip--firma"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gebaeude"/></svg>Muster GmbH</span></p>
+        </figure>
+        <figure class="vname">
+          <figcaption class="mono">V · Mythisch · Bewährt verifiziert</figcaption>
+          <p class="vname__row"><span class="vname__n">Maxim</span><svg class="vname__seal" viewBox="0 0 40 40" role="img" aria-label="Blaues Siegel: Ausweis geprüft"><use href="#rosette"/></svg><span class="chip chip--bewaehrt"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gebaeude"/></svg>Muster GmbH<b>· BEWÄHRT</b></span></p>
+        </figure>
+        <p class="seal__note">Maxim und Muster GmbH sind Platzhalter.</p>
+      </div>
+    </div>
+    <dl class="seal__rules">
+      <div><dt>Firma (Platin)</dt><dd>Geprüft werden dein Ausweis und der Eintrag im Handelsregister. Danach steht ein türkiser Chip mit Gebäude-Symbol und Firmenname neben deinem Namen.</dd></div>
+      <div><dt>Bewährt verifiziert (Mythisch)</dt><dd>Du brauchst die Stufe Firma oder Ausweis, 12 Monate ohne begründete Beschwerde und 3 Bürgen aus abgeschlossenen Projekten. Dann trägt dein Chip den doppelten Rahmen und „· BEWÄHRT“.</dd></div>
+    </dl>
+  </section>
+
+  <!-- 5 Vertrauensstufe und Belohnungen -->
+  <section class="abz-sec" id="vertrauen" aria-labelledby="trust-title">
+    <header class="abz-sec__head">
+      <p class="mono label">Vertrauensstufe</p>
+      <h2 class="abz-sec__h" id="trust-title">Vertrauensstufe und Belohnungen</h2>
+      <p class="abz-sec__p">Deine Vertrauensstufe fasst zusammen, wie verlässlich du auf Xyntal unterwegs bist. Berechnet wird sie aus Verifizierung, Bewertungen, abgeschlossenen Projekten und Pünktlichkeit. Sie kann sinken und wieder steigen.</p>
+    </header>
+    <ol class="trust" aria-label="Die fünf Vertrauensstufen">
+      <li><span class="trust__n mono">1</span><span class="trust__name">Neu</span><span class="trust__d">Gerade angekommen.</span></li>
+      <li><span class="trust__n mono">2</span><span class="trust__name">Aktiv</span><span class="trust__d">Erste Projekte und Bewertungen.</span></li>
+      <li><span class="trust__n mono">3</span><span class="trust__name">Verlässlich</span><span class="trust__d">Liefert, was zugesagt ist.</span></li>
+      <li class="trust__hl"><span class="trust__n mono">4</span><span class="trust__name">Bewährt</span><span class="trust__d">Belohnungen beginnen hier.</span></li>
+      <li class="trust__hl"><span class="trust__n mono">5</span><span class="trust__name">Vorbild</span><span class="trust__d">Die höchste Stufe.</span></li>
+    </ol>
+    <div class="rewards">
+      <article class="reward">
+        <h3 class="reward__h">Ab Bewährt</h3>
+        <ul>
+          <li>Vorrang bei Ausschreibungen</li>
+          <li>Bessere Platzierung in Entdecken</li>
+          <li>KI-Bonus</li>
+          <li>Eigene Discord-Rolle</li>
+        </ul>
+      </article>
+      <article class="reward">
+        <h3 class="reward__h">Ab Vorbild</h3>
+        <ul>
+          <li>„Von Xyntal empfohlen“</li>
+          <li>Pro gratis oder mit Rabatt</li>
+          <li>Früher Zugang zu neuen Funktionen</li>
+          <li>Mehr Mitsprache</li>
+          <li>Neue Mitglieder als Bürge bestätigen</li>
+        </ul>
+      </article>
+      <article class="reward reward--myth">
+        <h3 class="reward__h">Mythische Abzeichen</h3>
+        <ul>
+          <li>Exklusive Banner</li>
+          <li>Ein Rahmen ums Profilbild</li>
+        </ul>
+      </article>
+    </div>
+    <aside class="rules" aria-label="Regeln">
+      <p class="rules__h">Die Regeln</p>
+      <ul>
+        <li><strong>30 Tage Schonfrist:</strong> Sinkt deine Stufe, behältst du die Belohnungen noch 30 Tage. Danach fallen sie weg, bis du die Stufe wieder erreichst.</li>
+        <li><strong>Nichts ist käuflich:</strong> Abzeichen, Stufen und Belohnungen kannst du nur erarbeiten, nicht kaufen. Auch nicht mit einem Abo.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 6 Bestenlisten -->
+  <section class="abz-sec" id="bestenlisten" aria-labelledby="board-title">
+    <header class="abz-sec__head abz-sec__head--row">
+      <div>
+        <p class="mono label">Bestenlisten</p>
+        <h2 class="abz-sec__h" id="board-title">Bestenlisten</h2>
+      </div>
+      <div class="seg" role="group" aria-label="Zeitraum" data-period>
+        <button type="button" aria-pressed="true" data-period-value="monat">Diesen Monat</button>
+        <button type="button" aria-pressed="false" data-period-value="allzeit">Allzeit</button>
+      </div>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Bestenliste wählen" data-tabs>
+<!--@tabs-->
+      <button type="button" role="tab" id="tab-gesamt" aria-selected="true" aria-controls="board-panel" data-tab="gesamt">Gesamt</button>
+      <button type="button" role="tab" id="tab-fan-liebling" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="fan-liebling"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-herz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Fan-Liebling</button>
+      <button type="button" role="tab" id="tab-uhrwerk" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="uhrwerk"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-uhr" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Uhrwerk</button>
+      <button type="button" role="tab" id="tab-fels" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="fels"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-fels" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Fels</button>
+      <button type="button" role="tab" id="tab-blitzantwort" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="blitzantwort"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-blitz" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Blitzantwort</button>
+      <button type="button" role="tab" id="tab-unaufhaltsam" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="unaufhaltsam"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-serie" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Unaufhaltsam</button>
+      <button type="button" role="tab" id="tab-finisher" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="finisher"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-flagge" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Finisher</button>
+      <button type="button" role="tab" id="tab-crew-magnet" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="crew-magnet"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-magnet" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Crew-Magnet</button>
+      <button type="button" role="tab" id="tab-hot-pick" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="hot-pick"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-stern" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Hot Pick</button>
+      <button type="button" role="tab" id="tab-chamaeleon" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="chamaeleon"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-ebenen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Chamäleon</button>
+      <button type="button" role="tab" id="tab-echtheitssiegel" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="echtheitssiegel"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-haken" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Echtheitssiegel</button>
+      <button type="button" role="tab" id="tab-wegbereiter" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="wegbereiter"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-einladen" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Wegbereiter</button>
+      <button type="button" role="tab" id="tab-kritikerstimme" aria-selected="false" aria-controls="board-panel" tabindex="-1" data-tab="kritikerstimme"><svg class="bdg bdg--t3" viewBox="0 0 40 40" width="20" height="20" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-sprechblase" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>Kritikerstimme</button>
+      <!--/@tabs-->
+    </div>
+    <div class="board" id="board-panel" role="tabpanel" aria-labelledby="tab-gesamt" tabindex="0" data-board>
+      <p class="board__info" data-board-info>Gesamt: Punkte aus allen Abzeichen. Bronze 1, Silber 2, Gold 4, Platin 7, Mythisch 12.</p>
+      <div class="board__body" data-board-body>
+        <div class="empty">
+          <p class="empty__h">Bestenlisten starten bald</p>
+          <p>Sobald die ersten Abzeichen vergeben sind, siehst du hier die Top 50.</p>
+        </div>
+      </div>
+    </div>
+    <div class="board__notes">
+      <p><strong>Wertung:</strong> Bei Gleichstand gewinnt die höhere Vertrauensstufe, dann die bessere Ø Bewertung. Fan-Liebling zählt erst ab 5 Bewertungen, Uhrwerk erst ab 10 Aufgaben. Bei Live-Abzeichen gilt immer der aktuelle Wert.</p>
+      <p><strong>Datenschutz:</strong> In den Bestenlisten erscheinen nur öffentliche Profile. Du willst nicht auftauchen? In den Privatsphäre-Einstellungen deines <a class="tlink" href="/profil">Profils</a> kannst du dich aus allen Bestenlisten nehmen.</p>
+    </div>
+  </section>
+
+  <!-- 7 FAQ -->
+  <section class="abz-sec" id="fragen" aria-labelledby="faq-title">
+    <header class="abz-sec__head">
+      <p class="mono label">Fragen</p>
+      <h2 class="abz-sec__h" id="faq-title">Häufige Fragen</h2>
+    </header>
+    <div class="abz-faq">
+      <details>
+        <summary>Warum ist mein Abzeichen gesunken?</summary>
+        <p>Live-Abzeichen messen einen aktuellen Zeitraum, zum Beispiel deine letzten 30 Aufgaben oder die letzten 30 Tage. Fallen gute Werte aus dem Zeitraum heraus oder kommen schlechtere dazu, sinkt die Stufe. Ein oranger Pfeil zeigt dir das an. Sobald deine Werte wieder stimmen, steigt das Abzeichen von selbst. Zähl-Abzeichen sinken nie.</p>
+      </details>
+      <details>
+        <summary>Kann man Abzeichen kaufen?</summary>
+        <p>Nein. Abzeichen, Vertrauensstufe und Belohnungen kannst du nur erarbeiten. Ein Abo ändert daran nichts.</p>
+      </details>
+      <details>
+        <summary>Wie verstecke ich mich in der Bestenliste?</summary>
+        <p>In den Privatsphäre-Einstellungen deines <a class="tlink" href="/profil">Profils</a> schaltest du die Bestenlisten aus. Deine Abzeichen bleiben dann in deinem Profil sichtbar, du erscheinst aber in keiner Liste mehr. Nicht öffentliche Profile tauchen ohnehin nie auf.</p>
+      </details>
+      <details>
+        <summary>Was passiert mit meinen Belohnungen, wenn meine Stufe sinkt?</summary>
+        <p>Du hast 30 Tage Schonfrist. Erreichst du die Stufe in dieser Zeit wieder, ändert sich nichts. Sonst fallen die Belohnungen dieser Stufe weg, bis du sie wieder erreichst.</p>
+      </details>
+      <details>
+        <summary>Wie werden die Gesamtpunkte berechnet?</summary>
+        <p>Jedes Abzeichen zählt mit seiner Stufe: Bronze 1, Silber 2, Gold 4, Platin 7, Mythisch 12 Punkte. Die Summe über alle zwölf ergibt deine Punkte. Bei „Diesen Monat“ zählen bei Zähl-Abzeichen nur die Stufen, die du in diesem Monat dazugewonnen hast.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot__main">
+    <div class="foot__brand">
+      <a class="top__logo" href="/" aria-label="Xyntal Startseite"><svg width="20" height="20" aria-hidden="true"><use href="#mark"/></svg><span>xyntal</span></a>
+      <p class="foot__contact"><a href="mailto:admin@xyntal.com">admin@xyntal.com</a></p>
+      <ul class="foot__social" aria-label="Xyntal im Netz">
+        <li><a class="soc" href="https://www.tiktok.com/@xyntal22" target="_blank" rel="noopener" aria-label="TikTok (öffnet in neuem Tab)" title="TikTok"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></li>
+        <li><a class="soc" href="https://www.instagram.com/xyntal.de/" target="_blank" rel="noopener" aria-label="Instagram (öffnet in neuem Tab)" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg></a></li>
+        <li><a class="soc" href="https://discord.gg/ehTYCDjJyk" target="_blank" rel="noopener" aria-label="Discord (öffnet in neuem Tab)" title="Discord"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="foot__cols">
+      <nav aria-labelledby="foot-h-1">
+        <p class="foot__h mono" id="foot-h-1">Plattform</p>
+        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a>
+      </nav>
+      <nav aria-labelledby="foot-h-2">
+        <p class="foot__h mono" id="foot-h-2">Angebot</p>
+        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
+      </nav>
+      <nav class="foot__legal" aria-labelledby="foot-h-3">
+        <p class="foot__h mono" id="foot-h-3">Rechtliches</p>
+        <a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/agb">AGB</a><a href="/widerruf">Widerruf</a><a href="/community-richtlinien">Richtlinien</a>
+      </nav>
+    </div>
+  </div>
+  <div class="foot__base mono">
+    <span>© 2026 Xyntal</span>
+    <a class="foot__cancel" href="/kuendigen">Verträge hier kündigen</a>
+  </div>
+</footer>
+
+<div class="tip" role="tooltip" id="abz-tip" hidden></div>
+
+<script src="/pages/abzeichen-data.js?v=1" defer></script>
+<script src="/pages/abzeichen.js?v=1" defer></script>
+<script src="/account-menu.js?v=58" defer></script>
+<script src="/site-search.js?v=6" defer></script>
+</body>
+</html>
