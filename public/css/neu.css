@@ -216,70 +216,12 @@ a { color: inherit; text-decoration: none; }
 .beta-in p[data-if~="in"], .beta-applied p[data-if~="applied"] { display: block !important; }
 .beta-in span[data-if~="in"], .beta-applied span[data-if~="applied"] { display: inline !important; }
 
-/* Kopfzeile */
-.top {
-  position: fixed; left: 0; right: 0; top: 0; z-index: 80; display: flex; align-items: center; justify-content: space-between; gap: var(--gap);
-  padding: 18px var(--pad); transition: transform .5s var(--ease), background .3s;
-}
-.top.is-solid { background: rgba(18, 18, 17, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
-.top.is-away { transform: translateY(-110%); }
-.top__logo { display: inline-flex; align-items: center; gap: 9px; font: 600 1.15rem/1 var(--f-display); font-stretch: 110%; letter-spacing: -.01em; }
-.top__nav { display: flex; gap: clamp(18px, 2.4vw, 40px); font-size: .94rem; color: var(--t-2); }
-.top__nav a, .top__login, .foot nav a { position: relative; transition: color .25s; padding: 6px 0; }
-.top__nav a:hover, .top__login:hover, .foot nav a:hover { color: var(--t-1); }
-.top__right { display: flex; align-items: center; gap: 22px; font-size: .94rem; }
-.top__login { color: var(--t-2); }
-/* Bis 1000 px (wie site-header.css): Navigation hinter dem Menü-Knopf, klappt als Fläche unter der Kopfzeile auf
-   (js/neu.js). Sieben Links passen erst darüber in die Zeile. */
-.top__menu { display: none; }
-@media (min-width: 1001px) and (max-width: 1180px) {
-  .top__nav { gap: 12px; font-size: .88rem; }
-  .top__right { gap: 12px; }
-}
-@media (max-width: 760px) {
-  /* „Konto anlegen“ steht im Kontomenü und im Einstieg; in der Zeile wäre sonst kein Platz für den Menü-Knopf */
-  .top__right .pill--sm[data-apply] { display: none; }
-}
-@media (max-width: 1000px) {
-  .top__nav { display: none; }
-  .top__menu {
-    order: 6; display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; flex: none;
-    width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; background: rgba(var(--t-rgb), .08); color: var(--t-1); cursor: pointer;
-  }
-  .top__menu:hover { background: rgba(var(--t-rgb), .18); }
-  .top__menu:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
-  .top__menu span { display: block; width: 15px; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform .3s var(--ease); }
-  .top__menu[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
-  .top__menu[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
-  .top.is-menu { background: rgba(18, 18, 17, .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
-  .top.is-menu .top__nav {
-    display: flex; flex-direction: column; gap: 0; position: absolute; left: 0; right: 0; top: 100%;
-    max-height: calc(100dvh - 72px); overflow-y: auto; overscroll-behavior: contain;
-    padding: 8px var(--pad) 20px; background: rgba(18, 18, 17, .98); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 1px 0 var(--line); font-size: 1.08rem; color: var(--t-1);
-  }
-  .top.is-menu .top__nav a { padding: 14px 0; border-top: 1px solid var(--line); }
-  .top.is-menu .top__nav a:first-child { border-top: 0; }
-}
-/* Sprache DE/EN (i18n.js): Pille wie Suche und Konto daneben. Gleiches Aussehen in site-header.css.
-   Bis 1000 px nur die andere Sprache als runder Knopf wie die Lupe, damit die Zeile nicht eng wird. */
-.top .lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 3px; box-sizing: border-box; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
-.top .lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--t-3); font: 500 12px/1 var(--f-mono); cursor: pointer; transition: color .25s, background-color .25s; }
-.top .lang-switch button:hover { color: var(--t-1); }
-.top .lang-switch button[aria-pressed="true"] { background: rgba(var(--t-rgb), .12); color: var(--t-1); }
-.top .lang-switch button:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
-@media (max-width: 1000px) {
-  .top .lang-switch { padding: 0; box-shadow: none; }
-  .top .lang-switch button[aria-pressed="true"] { display: none; }
-  .top .lang-switch button { width: 32px; height: 32px; min-width: 0; padding: 0; background: rgba(var(--t-rgb), .08); color: var(--t-1); }
-  .top .lang-switch button:hover { background: rgba(var(--t-rgb), .18); }
-}
-@media (max-width: 480px) {
-  .top__right { gap: 8px; }
-  .top .lang-switch button { width: 36px; height: 36px; }
-}
-/* Sehr schmale Handys: nur das Zeichen, ohne Schriftzug */
-@media (max-width: 360px) { .top__logo span { display: none; } }
+/* Kopfzeile: gemeinsamer Kopf aller Seiten (<header class="nav">, Aussehen site-header.css, Vorlage tools/site-header.html).
+   Auf den Seiten mit diesem Stylesheet liegt er fest über dem Einstieg statt im Fluss. */
+html body > header.nav { position: fixed; left: 0; right: 0; top: 0; z-index: 80; }
+html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
+.foot nav a { position: relative; transition: color .25s; padding: 6px 0; }
+.foot nav a:hover { color: var(--t-1); }
 
 /* ---------- 5 Abschnitte ---------- */
 
@@ -574,8 +516,6 @@ a { color: inherit; text-decoration: none; }
 .invite-count, .invite-list { font-size: .82rem; color: var(--t-3); }
 .invite-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 
-/* Konto-Knopf aus account-menu.js sitzt rechts neben „Bewerben“ */
-.top__right .acct { margin-left: 0; }
 
 /* Fußzeile: links Marke und Kontakt, rechts drei beschriftete Spalten, darunter eine schmale Schlusszeile */
 .foot { padding: 0 var(--pad) 28px; container-type: inline-size; overflow: hidden; }
@@ -628,9 +568,6 @@ a { color: inherit; text-decoration: none; }
   .tlink::after, .pill__arr, .pill::after { transition: none; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
-/* Sechs Hauptlinks (seit /xchange): nicht umbrechen, auf mittleren Breiten enger */
-.top__nav a { white-space: nowrap; }
-@media (max-width: 1100px) { .top__nav { gap: 14px; font-size: .86rem; } }
 /* Weihnachtszeitraum (html.xmas-hero aus js/neu-boot.js, Lichtbaum js/xmas-tree-gl.js): kein Ersatz-X.
    Am Handy (< 860 px) eine 250 px hohe Bühne für den Lichtbaum über der ersten Textzeile – im Fluss
    reserviert (::before), damit Baum und Geschenke nichts vom Hero-Text verdecken. */
@@ -649,7 +586,6 @@ html.xmas-hero {
 }
 html.xmas-hero body { background: var(--g-2); }
 html.xmas-hero body::after { opacity: .03; }
-html.xmas-hero .top.is-solid { background: rgba(11, 19, 32, .86); }
 html.xmas-hero .hero {
   --xm-fx: 80%; --xm-fy: calc(100% - 150px);
   --xm-glow: 520px 440px at var(--xm-fx) calc(var(--xm-fy) - 200px);
