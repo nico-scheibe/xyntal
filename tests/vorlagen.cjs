@@ -12,6 +12,8 @@ const OUT = process.env.OUT;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const shot = (pg, name, opts = {}) => (OUT ? pg.screenshot({ path: path.join(OUT, name), animations: 'disabled', ...opts }) : null);
 const ME = '11111111-2222-3333-4444-555555555555';
+// 4×4-WebP (verlustfrei), Platzhalter für ein Motiv
+const MOTIF_WEBP = Buffer.from('UklGRjIAAABXRUJQVlA4TCUAAAAvB0ADALkKRPQ/dhHR/wCRts3gRM2/stNzsWCKdwfRaEV2snIDAA==', 'base64');
 
 // Offizielle Vorlagen aus der Migration lesen
 const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261218120000_karten_vorlagen.sql'), 'utf8');
@@ -75,7 +77,10 @@ async function mockSupabase(ctx, state) {
     if (p === '/rest/v1/rpc/my_card_templates') return json(all().filter((t) => t.mine));
     return json(p.startsWith('/rest/') ? [] : {});
   });
-  await ctx.route('https://api.xyntal.de/**', (r) => r.abort());
+  // Bild-Motive (card-bg.js): ein kleines echtes WebP statt des App-Servers
+  await ctx.route('https://api.xyntal.de/card-motifs/**', (r) => { state.motifs = (state.motifs || []).concat(new URL(r.request().url()).pathname);
+    return r.fulfill({ status: 200, contentType: 'image/webp', body: MOTIF_WEBP, headers: { 'Access-Control-Allow-Origin': '*' } }); });
+  await ctx.route(/^https:\/\/api\.xyntal\.de\/(?!card-motifs\/)/, (r) => r.abort());
 }
 const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', refresh_token: 'y', expires_at: Math.floor(Date.now() / 1000) + 3600, user: { id: '${ME}' } }));`;
 
@@ -121,6 +126,16 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     assert.ok(await pg.locator('[data-tpl-grid] .tpl-tile .tpl-lock').count() > 0, 'Gast sieht Schlösser');
     await pg.waitForTimeout(500);
     await shot(pg, '1-galerie-desktop.png', { fullPage: true });
+    // Bild-Motiv als Kartenhintergrund: Foto-Ebene, Bild vom App-Server
+    await pg.evaluate(() => {
+      const box = document.createElement('div'); box.id = 'motiv-test'; box.className = 'member-xcard xcard-host'; box.style.width = '340px';
+      box.innerHTML = window.XyntalCardHtml({ name: 'Test', design: { bg: 'm-nebelwald', banner: 'solid', theme: 'mono' } }, {});
+      document.querySelector('#galerie .wrap').prepend(box);
+    });
+    await pg.waitForSelector('#motiv-test .cbg-photo.is-in');
+    assert.ok(state.motifs.includes('/card-motifs/nebelwald.webp'), 'Motiv vom App-Server geladen');
+    assert.match(await pg.locator('#motiv-test .cbg-photo').evaluate((e) => e.style.backgroundImage), /blob:/, 'als blob-Adresse');
+    await pg.evaluate(() => document.getElementById('motiv-test').remove());
     // Klick auf ein Design öffnet das Fenster (Gast)
     await pg.locator('[data-tpl-grid] .tpl-tile .tpl-card').first().click();
     await pg.waitForSelector('[data-tpl-modal][open] .tpl-title');

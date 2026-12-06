@@ -24,6 +24,51 @@
     { id: "eclipse", label: "Finsternis", tier: "trust4", animated: true },
     { id: "mythos", label: "Mythos", tier: "mythic", animated: true },
   ];
+  // Bild-Motive (KI-Bilder von Xyntal), liegen auf dem App-Server: api.xyntal.de/card-motifs/<name>.webp
+  const MOTIFS = [
+    { id: "m-nebelwald", label: "Nebelwald", tier: "free", motif: true },
+    { id: "m-lichtwald", label: "Lichtwald", tier: "free", motif: true },
+    { id: "m-sakura", label: "Sakura", tier: "paid", motif: true },
+    { id: "m-bluetenfeld", label: "Blütenfeld", tier: "free", motif: true },
+    { id: "m-skizze", label: "Bleistiftwald", tier: "paid", motif: true },
+    { id: "m-nachtstadt", label: "Nachtstadt", tier: "paid", motif: true },
+    { id: "m-dachterrasse", label: "Dachterrasse", tier: "free", motif: true },
+    { id: "m-wueste", label: "Dünen", tier: "free", motif: true },
+    { id: "m-ozean", label: "Ozean", tier: "free", motif: true },
+    { id: "m-gletscher", label: "Eishöhle", tier: "paid", motif: true },
+    { id: "m-nordlicht", label: "Nordlicht", tier: "paid", motif: true },
+    { id: "m-berggipfel", label: "Wolkenmeer", tier: "free", motif: true },
+    { id: "m-regenfenster", label: "Regenfenster", tier: "free", motif: true },
+    { id: "m-kosmos", label: "Kosmos", tier: "paid", motif: true },
+    { id: "m-mond", label: "Mondaufgang", tier: "free", motif: true },
+    { id: "m-synthwave", label: "Retro-Sonne", tier: "paid", motif: true },
+    { id: "m-cyber", label: "Datenflur", tier: "paid", motif: true },
+    { id: "m-chrom", label: "Flüssigchrom", tier: "trust4", motif: true },
+    { id: "m-marmor", label: "Marmor", tier: "free", motif: true },
+    { id: "m-seide", label: "Rote Seide", tier: "paid", motif: true },
+    { id: "m-rauchfarben", label: "Farbrauch", tier: "paid", motif: true },
+    { id: "m-tinte", label: "Tintenwolke", tier: "paid", motif: true },
+    { id: "m-herbst", label: "Herbstweg", tier: "free", motif: true },
+    { id: "m-schnee", label: "Schneenacht", tier: "free", motif: true },
+    { id: "m-kerzen", label: "Kerzenlicht", tier: "free", motif: true },
+    { id: "m-vinyl", label: "Vinyl", tier: "paid", motif: true },
+    { id: "m-studio", label: "Mischpult", tier: "paid", motif: true },
+    { id: "m-code", label: "Codezeilen", tier: "paid", motif: true },
+    { id: "m-schach", label: "Schach", tier: "free", motif: true },
+    { id: "m-koi", label: "Koiteich", tier: "paid", motif: true },
+    { id: "m-bambus", label: "Bambus", tier: "free", motif: true },
+    { id: "m-lavendel", label: "Lavendelfeld", tier: "free", motif: true },
+    { id: "m-vulkan", label: "Lavastrom", tier: "trust4", motif: true },
+    { id: "m-gewitter", label: "Blitznacht", tier: "paid", motif: true },
+    { id: "m-unterwasser", label: "Unterwasser", tier: "paid", motif: true },
+    { id: "m-papier", label: "Papierfalten", tier: "free", motif: true },
+    { id: "m-beton", label: "Beton", tier: "free", motif: true },
+    { id: "m-glas", label: "Prismaglas", tier: "trust4", motif: true },
+    { id: "m-karten", label: "Spielkarten", tier: "paid", motif: true },
+    { id: "m-sterne", label: "Sternenzelt", tier: "paid", motif: true },
+  ];
+  LIST.push(...MOTIFS);
+  const isMotif = (id) => typeof id === "string" && id.startsWith("m-");
   const IDS = LIST.map((b) => b.id);
   const valid = (id) => (IDS.includes(id) ? id : "none");
   // Aufbau je Hintergrund: Anzahl der Ebenen (<i>), Rest macht CSS
@@ -49,6 +94,7 @@
     // Ruhende Karte (data-still="true", z. B. Galerie-Kachel, Karussell): ein einmal gemaltes Standbild statt
     // der bewegten, weichgezeichneten Ebenen. Viele Karten auf einer Seite bleiben so flüssig; wird die Karte
     // lebendig (Hover, vordere Karte), kommen die echten Ebenen zurück.
+    if (isMotif(id)) { motifLayer(card, el, id); return; }
     const still = card.dataset.still === "true";
     const mode = still ? "still" : "live";
     // Zweite Farbe der Karte (Ende des Verlaufs); --t1 setzt die Karte selbst
@@ -68,6 +114,47 @@
     }
     if (still) { if (io) io.unobserve(card); card.classList.remove("cbg-run"); return; }
     if (io) io.observe(card); else card.classList.add("cbg-run");
+  }
+
+  // ---------- Bild-Motive ----------
+  // Das Bild kommt per fetch vom App-Server (connect-src api.xyntal.de) und wird als blob:-Adresse gezeigt;
+  // jedes Motiv nur einmal pro Seite. Geladen wird erst, wenn die Karte in die Nähe des Bildschirms kommt.
+  const API = (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de";
+  const motifCache = new Map(); // id → Promise<{ url, img }|null>
+  function motif(id) {
+    if (!motifCache.has(id)) {
+      const entry = fetch(`${API}/card-motifs/${id.slice(2)}.webp`, { credentials: "omit" })
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => {
+          if (!b) return null;
+          const url = URL.createObjectURL(b), img = new Image();
+          img.src = url;
+          return { url, img };
+        })
+        .catch(() => null);
+      entry.then((m) => { entry.done = m; });
+      motifCache.set(id, entry);
+    }
+    return motifCache.get(id);
+  }
+  const lazy = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { lazy.unobserve(e.target); showMotif(e.target); }
+  }, { rootMargin: "400px" }) : null;
+  function showMotif(el) {
+    const id = el.dataset.kind;
+    motif(id).then((m) => { if (m && el.dataset.kind === id) { el.style.backgroundImage = `url("${m.url}")`; el.classList.add("is-in"); } });
+  }
+  function motifLayer(card, el, id) {
+    if (io) io.unobserve(card);
+    card.classList.remove("cbg-run");
+    if (el && el.dataset.kind === id) return;
+    if (el) el.remove();
+    el = document.createElement("span");
+    el.className = "cbg cbg-photo";
+    el.dataset.kind = id;
+    el.setAttribute("aria-hidden", "true");
+    card.prepend(el);
+    if (lazy) lazy.observe(el); else showMotif(el);
   }
 
   function scan(root) {
@@ -106,6 +193,19 @@
   function paint(ctx, id, W, H, colors, opts = {}) {
     id = valid(id);
     if (!ctx || id === "none") return;
+    if (isMotif(id)) {
+      // Bild-Motiv: wie auf der Karte (cover, abgedunkelt); noch nicht geladen ⇒ nur dunkle Fläche
+      const m = motifCache.get(id), img = m && m.done && m.done.img;
+      if (img && img.complete && img.naturalWidth) {
+        const s = Math.max(W / img.naturalWidth, H / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+        ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+      }
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      const light = opts.surface === "light";
+      g.addColorStop(0, light ? "rgba(255,255,255,.35)" : "rgba(8,9,12,.30)"); g.addColorStop(1, light ? "rgba(255,255,255,.55)" : "rgba(8,9,12,.62)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      return;
+    }
     const C = Array.isArray(colors) && colors.length ? colors : ["#B95CFF"];
     const t1 = rgb(C[0]), c2 = rgb(C[C.length - 1]), cream = [237, 232, 221], gold = [232, 196, 106];
     const light = opts.surface === "light", m = light ? 0.55 : 1;
@@ -237,5 +337,6 @@
     return url;
   }
 
-  window.XyntalCardBg = { LIST: LIST.map((b) => ({ ...b })), IDS: IDS.slice(), valid, refresh, paint };
+  // preload(id): Motiv vorab laden (für paint beim Bild-/Story-Export)
+  window.XyntalCardBg = { LIST: LIST.map((b) => ({ ...b })), IDS: IDS.slice(), valid, refresh, paint, isMotif, preload: (id) => (isMotif(id) ? motif(id) : Promise.resolve(null)) };
 })();
