@@ -41,21 +41,45 @@
   .tpl-sort { justify-self: start; }
 }
 
-/* ---------- Bühne: Highlights, live animiert ---------- */
-.tpl-spot { position: relative; margin: 0 0 54px; padding: 30px 28px 34px; border: 1px solid var(--border); border-radius: 26px;
-  background: radial-gradient(70% 90% at 15% 0%, rgba(140, 207, 198, .09), transparent 60%), radial-gradient(60% 80% at 100% 100%, rgba(185, 92, 255, .08), transparent 60%), var(--panel); }
-.tpl-spot-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 20px; margin: 0 4px 22px; }
-.tpl-spot-head h2 { margin: 0; font-size: clamp(22px, 2.6vw, 28px); letter-spacing: -.01em; }
-.tpl-spot-head p { margin: 0; color: var(--text-2); font-size: 14px; }
-.tpl-spot-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
-.tpl-spot-row .tpl-tile:hover .tpl-card .my-card { transform: translateY(-4px); transition: transform .25s ease, box-shadow .25s ease; }
-.tpl-all-h { font-size: 18px; margin: 0 0 16px; }
-@media (max-width: 1100px) { .tpl-spot-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) {
-  .tpl-spot { padding: 22px 0 24px; border-radius: 20px; }
-  .tpl-spot-head { margin: 0 18px 16px; }
-  .tpl-spot-row { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 16px; padding: 0 18px 6px; scrollbar-width: none; }
-  .tpl-spot-row .tpl-tile { flex: 0 0 78%; scroll-snap-align: center; }
+/* ---------- Dreh-Karussell (oben, pages/vorlagen.js) ---------- */
+.tpl-ring-wrap { position: relative; margin: 18px 0 8px; overflow: hidden; }
+.tpl-ring-view { position: relative; height: calc(var(--ch, 356px) + 220px); perspective: 1900px; perspective-origin: 50% 35%;
+  cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
+.tpl-ring-view.is-dragging { cursor: grabbing; }
+.tpl-ring-view:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 18px; }
+.tpl-ring-view::after { content: ""; position: absolute; left: 50%; bottom: 36px; width: min(900px, 90%); height: 70px; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(140, 207, 198, .14), transparent 70%); filter: blur(10px); }
+.tpl-ring { position: absolute; left: 50%; top: 70px; width: 0; height: var(--ch, 356px); transform-style: preserve-3d; will-change: transform; }
+.tpl-ring-item { position: absolute; top: 0; left: calc(var(--cw, 200px) / -2); width: var(--cw, 200px); height: var(--ch, 356px);
+  transform: rotateY(var(--a)) translateZ(var(--rr, 500px)); transform-style: preserve-3d; }
+.tpl-ring-item * { pointer-events: none; }
+.tpl-ring-face, .tpl-ring-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: calc(30px * var(--cs, .6)); }
+.tpl-ring-face { -webkit-box-reflect: below 22px linear-gradient(transparent 78%, rgba(255, 255, 255, .14)); }
+.tpl-ring-face { right: auto; bottom: auto; width: 340px; transform: scale(var(--cs, .6)); transform-origin: 0 0; border-radius: 30px; }
+.tpl-ring-face .my-card { width: 100%; max-width: none; margin: 0; transform: none; animation: none; }
+.tpl-ring-item:not(.is-front) .tpl-ring-face { filter: brightness(.72) saturate(.9); transition: filter .4s; }
+.tpl-ring-back { transform: rotateY(180deg); display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .06);
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 9px), linear-gradient(160deg, #1A1B22, #0E0F14); }
+.tpl-ring-back svg { width: 28%; height: auto; color: rgba(237, 232, 221, .14); }
+.tpl-ring-hint { position: absolute; left: max(24px, calc(50% - 640px)); top: 50%; margin: 0; display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--text-3); pointer-events: none; }
+.tpl-ring-hint svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tpl-ring-now { display: flex; align-items: center; justify-content: center; gap: 18px; margin: -40px auto 0; position: relative; z-index: 1; }
+.tpl-ring-info { display: grid; justify-items: center; gap: 3px; min-width: 220px; text-align: center; }
+.tpl-ring-count { font-size: 12px; color: var(--text-3); letter-spacing: .08em; }
+.tpl-ring-name { display: inline-flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 600; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+.tpl-ring-name svg { width: 18px; height: 18px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.tpl-ring-name:hover svg { transform: translateX(3px); }
+.tpl-ring-lock { font-size: 12px; color: var(--text-2); }
+.tpl-ring-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--border); background: var(--panel); color: var(--text); cursor: pointer; }
+.tpl-ring-btn:hover { border-color: var(--accent); }
+.tpl-ring-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 640px) {
+  .tpl-ring-view { height: calc(var(--ch, 267px) + 110px); perspective: 1000px; }
+  .tpl-ring-hint { left: 50%; top: auto; bottom: 8px; transform: translateX(-50%); }
+  .tpl-ring-now { margin-top: 0; }
+  .tpl-ring-info { min-width: 0; }
+  .tpl-ring-name { font-size: 18px; }
 }
 
 /* ---------- Galerie ---------- */

@@ -2,6 +2,12 @@
 // Neue deutsche Texte auf der Website hier ergänzen, sonst bleiben sie auf Englisch deutsch.
 window.XYNTAL_EN = {
   // Vorlagen für Xyntal-Karten (/vorlagen) und Kartenhintergründe
+  "Ziehen zum Drehen": "Drag to spin",
+  "Vorherige Vorlage": "Previous template",
+  "Nächste Vorlage": "Next template",
+  "Frei für alle": "Free for everyone",
+  "Vorlagen zum Drehen. Pfeiltasten drehen, Enter öffnet die vordere Vorlage.": "Templates to spin. Arrow keys turn, Enter opens the front template.",
+  "Karussell": "Carousel",
   "Salbei": "Sage",
   "Sanftes Salbeigrün auf hellem Grund.": "Soft sage green on a light background.",
   "Warme Sandtöne, ruhig wie ein Strand am Abend.": "Warm sand tones, calm as a beach in the evening.",

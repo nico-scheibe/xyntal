@@ -115,22 +115,134 @@
       aria-label="${esc(t("Gefällt mir"))}"${canLike ? "" : ` data-login`}>${HEART}<span class="mono">${num(tpl.likes)}</span></button>`;
   }
 
-  // ---------- Bühne: die auffälligsten offiziellen Looks, live animiert ----------
-  const stage = $("[data-tpl-spot]"), stageRow = $("[data-tpl-spot-row]");
-  let stageItems = [];
-  function renderStage() {
-    if (!stage || !stageItems.length) return;
-    stageRow.innerHTML = stageItems.map((x) => tile(x, { live: true })).join("");
-    stage.hidden = false;
-    window.XyntalCardHtml?.hydrate?.(stageRow);
+  // ---------- Dreh-Karussell: offizielle Looks im Kreis, ziehen zum Drehen ----------
+  // Ein Ring aus Karten (rotateY + translateZ), gedreht über requestAnimationFrame. Nur die vordere Karte bewegt sich,
+  // die übrigen sind Standbilder. Antippen der vorderen Karte öffnet sie, eine andere Karte wird nach vorn gedreht.
+  // Ohne Ziehen dreht er sich langsam weiter (nicht bei prefers-reduced-motion), außerhalb des Bildschirms ruht er.
+  const ring = $("[data-tpl-ring]"), track = $("[data-tpl-ring-track]"), view = ring && $(".tpl-ring-view", ring);
+  const RING_N = 14, CARD_W = 340, CARD_RATIO = 1.86;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const R = { items: [], total: 0, angle: 0, vel: 0, target: null, drag: null, idleAt: 0, front: -1, raf: 0, visible: true };
+  const ringStep = () => 360 / R.items.length;
+  function ringLayout() {
+    const w = view.clientWidth || 1000, small = w < 640;
+    const cw = small ? 150 : 190, gap = small ? 30 : 60;
+    const radius = Math.round((R.items.length * (cw + gap)) / (2 * Math.PI));
+    ring.style.setProperty("--cw", cw + "px");
+    ring.style.setProperty("--ch", Math.round(cw * CARD_RATIO) + "px");
+    ring.style.setProperty("--rr", radius + "px");
+    ring.style.setProperty("--cs", String(cw / CARD_W));
   }
-  async function loadStage() {
-    if (!stage) return;
+  function renderRing() {
+    if (!ring || !R.items.length) return;
+    const n = R.items.length;
+    track.innerHTML = R.items.map((x, i) => `<div class="tpl-ring-item" data-i="${i}" style="--a:${(i * 360) / n}deg">
+        <div class="tpl-ring-face member-xcard xcard-host">${cardHtml(x, { still: true })}</div>
+        <div class="tpl-ring-back">${MARK}</div>
+      </div>`).join("");
+    ring.hidden = false;
+    ringLayout();
+    window.XyntalCardHtml?.hydrate?.(track);
+    R.front = -1;
+    ringPaint();
+    ringStart();
+  }
+  function ringIndexAt(angle) { const n = R.items.length; return ((Math.round(-angle / ringStep()) % n) + n) % n; }
+  function ringPaint() {
+    track.style.transform = `translateZ(calc(var(--rr) * -1)) rotateX(-10deg) rotateY(${R.angle}deg)`;
+    const i = ringIndexAt(R.angle);
+    if (i === R.front) return;
+    const old = track.children[R.front], cur = track.children[i];
+    if (old) { old.classList.remove("is-front"); const c = old.querySelector(".my-card"); if (c) c.dataset.still = "true"; }
+    if (cur) { cur.classList.add("is-front"); const c = cur.querySelector(".my-card"); if (c && !reduceMotion) delete c.dataset.still; }
+    R.front = i;
+    const tpl = R.items[i];
+    $("[data-ring-name]", ring).textContent = tName(tpl);
+    $("[data-ring-count]", ring).textContent = `${String(i + 1).padStart(2, "0")} / ${String(R.items.length).padStart(2, "0")}`;
+    $("[data-ring-open]", ring).href = `/vorlagen/${tpl.slug}`;
+    const locks = lockedTiers(tpl);
+    $("[data-ring-lock]", ring).textContent = locks.length ? fill(t("Zum Freischalten: {stufe}"), { stufe: locks.map((x) => t(TIER_SHORT[x])).join(" · ") }) : t("Frei für alle");
+  }
+  function ringTick(now) {
+    R.raf = 0;
+    if (document.hidden) return;
+    if (!R.drag) {
+      if (R.target !== null) {
+        const d = R.target - R.angle;
+        R.angle += d * 0.12;
+        if (Math.abs(d) < 0.05) { R.angle = R.target; R.target = null; }
+      } else if (Math.abs(R.vel) > 0.02) {
+        R.angle += R.vel; R.vel *= 0.94;
+        if (Math.abs(R.vel) <= 0.02) R.target = -Math.round(-R.angle / ringStep()) * ringStep();
+      } else if (!reduceMotion && R.visible && now - R.idleAt > 3000) {
+        R.angle -= 0.05;
+      }
+    }
+    ringPaint();
+    ringStart();
+  }
+  // Läuft, solange der Ring sichtbar ist oder noch eine Drehung aussteht; sonst ruht er.
+  function ringStart() {
+    const busy = R.visible || R.drag || R.target !== null || Math.abs(R.vel) > 0.02;
+    if (!R.raf && busy && !document.hidden) R.raf = requestAnimationFrame(ringTick);
+  }
+  function ringGoTo(i) {
+    const step = ringStep(), cur = ringIndexAt(R.angle), n = R.items.length;
+    let diff = i - cur; if (diff > n / 2) diff -= n; if (diff < -n / 2) diff += n;
+    R.target = -(Math.round(-R.angle / step) + diff) * step;
+    R.vel = 0; R.idleAt = performance.now(); ringStart();
+  }
+  if (view) {
+    view.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      R.drag = { x: e.clientX, y: e.clientY, a: R.angle, lastX: e.clientX, moved: false, id: e.pointerId };
+      R.vel = 0; R.target = null;
+    });
+    view.addEventListener("pointermove", (e) => {
+      const d = R.drag; if (!d || d.id !== e.pointerId) return;
+      const dx = e.clientX - d.x;
+      if (!d.moved && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(e.clientY - d.y)) { d.moved = true; view.setPointerCapture?.(e.pointerId); view.classList.add("is-dragging"); }
+      if (!d.moved) return;
+      const k = 0.28;
+      R.angle = d.a + dx * k;
+      R.vel = R.vel * 0.6 + (e.clientX - d.lastX) * k * 0.4;
+      d.lastX = e.clientX;
+      ringStart();
+    });
+    const end = (e) => {
+      const d = R.drag; if (!d || d.id !== e.pointerId) return;
+      R.drag = null; R.idleAt = performance.now(); view.classList.remove("is-dragging");
+      if (d.moved) { if (Math.abs(R.vel) <= 0.02) R.target = -Math.round(-R.angle / ringStep()) * ringStep(); ringStart(); return; }
+      if (e.type !== "pointerup") return;
+      const item = document.elementFromPoint(e.clientX, e.clientY)?.closest(".tpl-ring-item");
+      if (!item) return;
+      const i = Number(item.dataset.i);
+      if (i === R.front) location.href = `/vorlagen/${R.items[i].slug}`;
+      else ringGoTo(i);
+    };
+    view.addEventListener("pointerup", end);
+    view.addEventListener("pointercancel", end);
+    view.addEventListener("keydown", (e) => {
+      if (!R.items.length) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); ringGoTo((R.front + 1) % R.items.length); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); ringGoTo((R.front - 1 + R.items.length) % R.items.length); }
+      else if (e.key === "Enter") { e.preventDefault(); location.href = `/vorlagen/${R.items[R.front].slug}`; }
+    });
+    $("[data-ring-prev]", ring)?.addEventListener("click", () => ringGoTo((R.front - 1 + R.items.length) % R.items.length));
+    $("[data-ring-next]", ring)?.addEventListener("click", () => ringGoTo((R.front + 1) % R.items.length));
+    if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { R.visible = en.isIntersecting; ringStart(); }).observe(view);
+    document.addEventListener("visibilitychange", ringStart);
+    window.addEventListener("resize", () => { if (R.items.length) ringLayout(); });
+  }
+  async function loadRing() {
+    if (!ring) return;
     try {
-      const r = await rpc("list_card_templates", { p_query: null, p_source: "official", p_access: "all", p_tag: "animated", p_sort: "popular", p_limit: 3, p_offset: 0 });
-      stageItems = Array.isArray(r && r.items) ? r.items : [];
-      renderStage();
-    } catch { stage.hidden = true; }
+      const r = await rpc("list_card_templates", { p_query: null, p_source: "official", p_access: "all", p_tag: null, p_sort: "popular", p_limit: RING_N, p_offset: 0 });
+      R.items = Array.isArray(r && r.items) ? r.items : [];
+      R.total = Number(r && r.total) || 0;
+      if (R.items.length < 5) { ring.hidden = true; return; }
+      renderRing();
+    } catch { ring.hidden = true; }
   }
 
   function renderGrid() {
@@ -405,11 +517,11 @@
       if (r) { r.checked = true; state.filters.tag = stil; }
     }
     load(true);
-    loadStage();
+    loadRing();
     renderMine();
     renderAdmin();
   }
   // Feste Texte der Karten kommen in der gewählten Sprache: nach einem Sprachwechsel neu aufbauen
-  document.addEventListener("xyntal:lang", () => { if (state.detail && !detail.hidden) renderDetail(state.detail); else { renderStage(); renderGrid(); } });
+  document.addEventListener("xyntal:lang", () => { if (state.detail && !detail.hidden) renderDetail(state.detail); else { if (R.items.length) renderRing(); renderGrid(); } });
   start();
 })();

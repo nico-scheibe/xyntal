@@ -94,10 +94,22 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await pg.goto(`${base}/vorlagen`);
     await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
     assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile').count(), 24, 'erste Seite: 24 Kacheln');
-    await pg.waitForSelector('[data-tpl-spot]:not([hidden]) .tpl-tile');
-    assert.equal(await pg.locator('[data-tpl-spot] .tpl-tile').count(), 3, 'Bühne: drei Highlights');
-    assert.equal(await pg.locator('[data-tpl-spot] .my-card[data-still]').count(), 0, 'Bühne läuft live');
-    assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_tag === 'animated' && b.p_limit === 3), 'Bühne fragt offizielle, animierte Vorlagen');
+    // Dreh-Karussell: 14 offizielle Looks, nur die vordere Karte bewegt sich, Pfeiltaste dreht weiter
+    await pg.waitForSelector('[data-tpl-ring]:not([hidden]) .tpl-ring-item.is-front');
+    assert.equal(await pg.locator('.tpl-ring-item').count(), 14, 'Karussell: 14 Karten');
+    await pg.waitForTimeout(800);
+    if (OUT) await pg.locator('.tpl-head').screenshot({ path: path.join(OUT, '0-karussell.png') });
+    assert.equal(await pg.locator('.tpl-ring-item .my-card:not([data-still])').count(), 1, 'Karussell: nur vorne live');
+    assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_limit === 14), 'Karussell fragt offizielle Vorlagen');
+    const front1 = await pg.locator('[data-ring-name]').textContent();
+    await pg.locator('.tpl-ring-view').focus();
+    await pg.keyboard.press('ArrowRight');
+    await pg.waitForFunction((n) => document.querySelector('[data-ring-name]').textContent !== n, front1);
+    const box = await pg.locator('.tpl-ring-view').boundingBox();
+    await pg.mouse.move(box.x + box.width / 2, box.y + 200); await pg.mouse.down();
+    await pg.mouse.move(box.x + box.width / 2 - 300, box.y + 200, { steps: 8 }); await pg.mouse.up();
+    await pg.waitForTimeout(1200);
+    assert.match(await pg.locator('[data-ring-count]').textContent(), /^\d\d \/ 14$/, 'Zähler');
     assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-bg="horizon"]').count(), 2, 'Hintergrund auf der Kachel');
     assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-still="true"]').count(), 24, 'Galerie ruht');
     assert.match(await pg.locator('[data-tpl-count]').textContent(), /24 von 100/);
