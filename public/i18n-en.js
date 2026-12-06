@@ -5817,6 +5817,7 @@ window.XYNTAL_EN = {
   "Zum freien Editor wechseln? Dort bearbeitest du die Freie Fläche, der Rest deiner Seite bleibt, wie er ist.": "Switch to the free-form editor? There you edit the free area; the rest of your page stays as it is.",
   "Du bearbeitest die Freie Fläche deiner Baukasten-Seite.": "You're editing the free area of your page-builder page.",
   "Diese Fläche ist für Besucher ausgeblendet.": "This area is hidden from visitors.",
+  "Zum freien Editor wechseln? Deine Seite hat keine Freie Fläche – sobald du dort etwas änderst, ersetzt das deinen Baukasten-Entwurf, beim Veröffentlichen auch die Seite.": "Switch to the free-form editor? Your page has no free area – as soon as you change anything there, it replaces your page-builder draft, and when you publish, your page too.",
   "Diese Version hat keine Freie Fläche.": "This version has no free area.",
   "Fläche aus dieser Version geladen – „Veröffentlichen“ macht sie wieder öffentlich.": "Area loaded from this version – “Publish” makes it public again.",
   "Im freien Editor bearbeiten": "Edit in the free-form editor",

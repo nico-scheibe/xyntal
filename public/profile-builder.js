@@ -540,9 +540,10 @@
     async function saveDraft() {
       clearTimeout(draftTimer);
       if (!canDraft || draftSaved) return true;
-      const { error } = await sb.rpc("save_my_page_draft", { p_page: outgoing() });
+      const out = outgoing();
+      const { error } = await sb.rpc("save_my_page_draft", { p_page: out });
       if (error) { say(saveError(error), "error"); return false; }
-      srvDraft = outgoing();
+      srvDraft = out;
       draftSaved = true;
       say(t("Entwurf gespeichert – noch nicht veröffentlicht."));
       return true;
@@ -600,7 +601,7 @@
       // Was der freie Editor gleich lädt: offene Änderungen werden vorher zum Entwurf (gleiche Regel: K.freeCanvas)
       const canvas = !!K.freeCanvas(srvSaved, !draftSaved && canDraft ? outgoing() : srvDraft, id);
       if (!confirm(t(canvas ? "Zum freien Editor wechseln? Dort bearbeitest du die Freie Fläche, der Rest deiner Seite bleibt, wie er ist."
-        : "Zum freien Editor wechseln? Veröffentlichst du dort, ersetzt die freie Seite deinen Baukasten."))) return;
+        : "Zum freien Editor wechseln? Deine Seite hat keine Freie Fläche – sobald du dort etwas änderst, ersetzt das deinen Baukasten-Entwurf, beim Veröffentlichen auch die Seite."))) return;
       // Entwurf ließ sich nicht sichern: nicht wechseln, die Fehlermeldung bleibt stehen
       if (!draftSaved && !(await saveDraft())) return;
       draftSaved = true;

@@ -397,7 +397,7 @@ const stub = `window.supabase = { createClient: () => ({
   dialogs.length = 0;
   await pg.click('[data-free]');
   await pg.waitForSelector('.pc.is-edit .pc-item');
-  assert.match(dialogs[0] || '', /ersetzt die freie Seite deinen Baukasten/, 'Rückfrage passt zum Verhalten: ' + dialogs[0]);
+  assert.match(dialogs[0] || '', /keine Freie Fläche – sobald du dort etwas änderst, ersetzt das deinen Baukasten-Entwurf/, 'Rückfrage passt zum Verhalten: ' + dialogs[0]);
   assert.equal(await pg.locator('[data-kit-note]').count(), 0, 'kein Baukasten-Modus');
   assert.notEqual(await pg.locator('.pc.is-edit .pc-item').count(), legacy.items.length, 'veröffentlichte Fläche nicht geladen');
   assert.equal(draft.sections.length, 1, 'Entwurf unverändert');
