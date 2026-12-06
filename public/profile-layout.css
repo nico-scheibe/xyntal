@@ -45,12 +45,12 @@
  #panel-profil #profile { grid-column: 1; grid-row: 1 / span 2; }
  #panel-profil #preview { grid-column: 2; grid-row: 1; }
  #panel-profil .profile-avatar-controls { grid-column: 2; grid-row: 2; align-self: start; }
- #panel-profil .le { grid-row: 3; }
+ #panel-profil #links { grid-row: 3; }
  #panel-profil:has(#birthdate-form:not([hidden])) #birthdate-form { grid-row: 1; }
  #panel-profil:has(#birthdate-form:not([hidden])) #profile { grid-row: 2 / span 2; }
  #panel-profil:has(#birthdate-form:not([hidden])) #preview { grid-row: 2; }
  #panel-profil:has(#birthdate-form:not([hidden])) .profile-avatar-controls { grid-row: 3; }
- #panel-profil:has(#birthdate-form:not([hidden])) .le { grid-row: 4; }
+ #panel-profil:has(#birthdate-form:not([hidden])) #links { grid-row: 4; }
  /* Profil-Formular: Vorhaben über die ganze Breite, „Geben & Nehmen“ und „Links“ nebeneinander */
  #profile { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
  #profile > * { grid-column: 1 / -1; }
