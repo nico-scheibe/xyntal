@@ -23,9 +23,10 @@
   <link rel="canonical" href="https://xyntal.com/abzeichen">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="css/neu.css?v=42">
+  <link rel="stylesheet" href="css/neu.css?v=43">
   <link rel="stylesheet" href="css/abzeichen.css?v=2">
   <link rel="stylesheet" href="/site-search.css?v=4">
+  <link rel="stylesheet" href="/site-header.css?v=23">
   <script src="js/neu-boot.js?v=7"></script>
 </head>
 <body class="abz">
@@ -72,25 +73,22 @@
   </defs>
 </svg>
 
-<header class="top is-solid" data-top>
-  <a class="top__logo" href="/" aria-label="Xyntal Startseite">
-    <svg width="22" height="22" aria-hidden="true"><use href="#mark"/></svg><span>xyntal</span>
-  </a>
-  <nav class="top__nav" id="top-nav" aria-label="Hauptnavigation">
-    <a href="/demo">App-Demo</a>
-    <a href="/matching">Matching</a>
-    <a href="/preise">Preise</a>
-    <a href="/unternehmen">Für Firmen</a>
-    <a href="/xchange">Xchange</a>
-    <a href="/abzeichen" aria-current="page">Abzeichen</a>
-    <a href="/ueber-uns">Über uns</a>
-  </nav>
-  <div class="top__right topbar-inner">
-    <a class="top__login" href="/login" data-account>Login</a>
-    <a class="pill pill--sm" href="/login#registrieren" data-apply>Konto anlegen</a>
-    <button class="top__menu nav-toggle" type="button" aria-label="Menü" aria-expanded="false" aria-controls="top-nav" data-top-menu>
-      <span aria-hidden="true"></span><span aria-hidden="true"></span>
-    </button>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Xyntal – Startseite"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="xm-a1" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient><linearGradient id="xm-b1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient><mask id="xm-g1" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#xm-b1)" stroke-width="4.6" stroke-linecap="round" mask="url(#xm-g1)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#xm-a1)" stroke-width="4.6" stroke-linecap="round"/></svg>xyntal</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menü</button>
+    <nav class="nav-links" id="main-nav" aria-label="Hauptnavigation">
+      <a class="nav-main" href="/demo">App-Demo</a>
+      <a class="nav-main" href="/matching">Matching</a>
+      <a class="nav-main" href="/preise">Preise</a>
+      <a class="nav-main" href="/unternehmen">Für Firmen</a>
+      <a class="nav-main" href="/xchange">Xchange</a>
+      <a class="nav-main" href="/abzeichen" aria-current="page">Abzeichen</a>
+      <a class="nav-main nav-end" href="/ueber-uns">Über uns</a>
+      <a class="hide-sm" href="/nachrichten" data-messages hidden>Nachrichten</a>
+      <a class="hide-sm" href="/login" data-account>Login</a>
+      <a class="nav-cta" href="/login#registrieren" data-apply>Konto anlegen</a>
+    </nav>
   </div>
 </header>
 
@@ -380,6 +378,8 @@
 
 <script src="/pages/abzeichen-data.js?v=1" defer></script>
 <script src="/pages/abzeichen.js?v=1" defer></script>
+<script src="/i18n-en.js?v=196" defer></script>
+<script src="/i18n.js?v=36" defer></script>
 <script src="/account-menu.js?v=58" defer></script>
 <script src="/site-search.js?v=6" defer></script>
 </body>

@@ -131,7 +131,7 @@ for (const w of ['Neu', 'Aktiv', 'Verlässlich', 'Bewährt', 'Vorbild']) assert.
 assert.ok(/30 Tage Schonfrist/.test(HTML) && /Nichts ist käuflich/.test(HTML), 'Regeln sichtbar');
 assert.ok(/nur öffentliche Profile/.test(HTML) && /Privatsphäre-Einstellungen/.test(HTML), 'Hinweis auf Datenschutz und Opt-out');
 assert.ok(HTML.includes('Bestenlisten starten bald'), 'leerer Zustand ohne JS');
-assert.ok(HTML.includes('<a href="/abzeichen" aria-current="page">Abzeichen</a>'), 'Navigation markiert die Seite');
+assert.ok(HTML.includes('<a class="nav-main" href="/abzeichen" aria-current="page">Abzeichen</a>'), 'Navigation markiert die Seite');
 console.log('PASS: Markup passt zu den Daten');
 
 // Website-Regeln: keine Inline-Skripte (CSP script-src 'self'), nichts von außen, kein Glow
