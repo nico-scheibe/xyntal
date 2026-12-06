@@ -274,7 +274,7 @@
     const d = B.get();
     if (!d.name.trim()) { say(t("Bitte gib deinen Vornamen ein."), "error"); $("#bf-name")?.focus(); return; }
     if (!d.handle) { say(t("Bitte wähle einen Wunsch-Link – darunter ist deine Karte öffentlich zu sehen."), "error"); $("#bf-handle")?.focus(); return; }
-    if (!B.validHandle(d.handle)) { say(t("Der Wunsch-Link braucht 3–20 Zeichen: Kleinbuchstaben, Zahlen, - und _."), "error"); $("#bf-handle")?.focus(); return; }
+    if (!B.validHandle(d.handle)) { say(t("Der Wunsch-Link braucht 3–20 Zeichen: Kleinbuchstaben (auch ä, ö, ü), Zahlen, - und _."), "error"); $("#bf-handle")?.focus(); return; }
     saveBtn.disabled = true; say(t("Wird gespeichert …"));
     // Vorschau eines gesperrten Effekts wird nicht gespeichert: es bleibt der zuletzt freie bzw. gespeicherte Effekt
     const wasPreview = B.fx.isPreview(), sentEffect = B.fx.kept();

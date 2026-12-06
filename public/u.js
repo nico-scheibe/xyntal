@@ -3,7 +3,7 @@
   const root = document.querySelector("[data-profile]");
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+  const HANDLE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/;
   // Gesperrte Namen wie in supabase/016_account_cards.sql – nie als „noch frei“ anbieten
   const BLOCKED = new Set(["admin", "api", "app", "about", "beta", "bestaetigt", "blog", "datenschutz", "demo", "help", "hilfe", "impressum",
     "karte", "login", "logout", "mail", "meine-karte", "mitglieder", "mitglied-werden", "nachrichten", "news", "partner", "kooperationen", "passwort-neu",
@@ -13,10 +13,11 @@
   const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk0MTc3MzEwLCJleHAiOjE5NTE4NTczMTB9.1H1nAG_eqZLMIsCvkNDqdCGDluTM0p3zhdx5aWLvToQ";
 
   // Name aus /name, /u#name oder /u?name=…
-  let handle = location.pathname.replace(/^\/+|\/+$/g, "");
-  if (!HANDLE.test(handle.toLowerCase()) || handle === "u") handle = (location.hash.slice(1) || new URLSearchParams(location.search).get("name") || "");
-  try { handle = decodeURIComponent(handle).toLowerCase(); } catch { handle = ""; }
-  if (HANDLE.test(handle) && location.pathname !== `/${handle}`) history.replaceState(null, "", `/${handle}`);
+  // Umlaute kommen kodiert an (/m%C3%BCller) und manchmal zerlegt (u + Trema): dekodieren, NFC, klein
+  const plain = (s) => { try { return decodeURIComponent(s).normalize("NFC").toLowerCase(); } catch { return ""; } };
+  let handle = plain(location.pathname.replace(/^\/+|\/+$/g, ""));
+  if (!HANDLE.test(handle) || handle === "u") handle = plain(location.hash.slice(1) || new URLSearchParams(location.search).get("name") || "");
+  if (HANDLE.test(handle) && location.pathname !== `/${encodeURIComponent(handle)}`) history.replaceState(null, "", `/${encodeURIComponent(handle)}`);
 
   const page = (html) => { document.body.classList.remove("admin-profile"); root.innerHTML = html; };
   root.addEventListener("click", (e) => { if (e.target.closest("[data-reload]")) location.reload(); });
@@ -470,7 +471,7 @@
         document.title = `xyntal.com/${handle} – ${t("reserviert")}`;
         return page(`<div class="profile-msg"><h1><b>xyntal.com/${esc(handle)}</b><br>${esc(t("ist reserviert."))}</h1><p>${esc(t("Dieses Profil ist noch nicht öffentlich freigegeben. Es kann schon jetzt im eigenen Konto veröffentlicht werden."))}</p>${ctas(`<a class="btn btn-primary" href="/#karte">${esc(t("Eigenen Link sichern"))}</a>`)}</div>`);
       }
-      if (BLOCKED.has(handle)) {
+      if ([handle, handle.replace(/[äöü]/g, (c) => ({ ä: "a", ö: "o", ü: "u" })[c]), handle.replace(/[äöü]/g, (c) => ({ ä: "ae", ö: "oe", ü: "ue" })[c])].some((h) => BLOCKED.has(h))) {
         document.title = `xyntal.com/${handle} – ${t("nicht verfügbar")}`;
         return page(`<div class="profile-msg"><h1>${esc(t("Diese Seite gibt es nicht."))}</h1><p>${esc(t("Prüf den Link oder schau dich auf der Startseite um."))}</p>${ctas(`<a class="btn btn-primary" href="/">${esc(t("Zur Startseite"))}</a>`)}</div>`);
       }

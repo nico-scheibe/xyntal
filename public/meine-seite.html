@@ -31,7 +31,7 @@
     if (res.status === 401) return fail('Deine Anmeldung ist abgelaufen. <a class="text-link" href="/login">Neu anmelden</a>');
     if (!res.ok) throw new Error(String(res.status));
     const card = await res.json();
-    if (card && /^[a-z0-9][a-z0-9_-]{2,19}$/.test(card.handle || "")) { location.replace(`/${card.handle}#gestalten`); return; }
+    if (card && /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(card.handle || "")) { location.replace(`/${card.handle}#gestalten`); return; }
     fail('Lege zuerst deine Karte an. <a class="text-link" href="/meine-karte">Zur Karte</a>');
   } catch { fail('Das hat gerade nicht geklappt. <a class="text-link" href="/meine-seite">Noch einmal versuchen</a>'); }
 })();
