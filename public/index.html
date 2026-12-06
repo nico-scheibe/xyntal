@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/site-search.css?v=4">
   <link rel="stylesheet" href="/site-header.css?v=23">
   <link rel="stylesheet" href="/winter.css?v=1">
-  <link rel="stylesheet" href="css/start.css?v=3">
+  <link rel="stylesheet" href="css/start.css?v=4">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=7"></script>
@@ -163,8 +163,9 @@
   </section>
 
   <!-- ============ DIE APP ============ -->
-  <!-- Bereiche der App als Reiter: links die Liste, rechts das Bild (immer englisch, wie bisher). Umschalten in js/start.js. -->
-  <section class="st-app" id="funktionen" aria-labelledby="feat-title">
+  <!-- Bereiche der App: links die Liste, rechts das Bild. Auf dem Desktop schaltet Scrollen weiter (js/start.js), auf dem Handy stehen alle Bilder untereinander. -->
+  <section class="st-app" id="funktionen" aria-labelledby="feat-title" data-app-scroll>
+    <div class="st-app__pin">
     <div class="st-app__side">
       <p class="mono label" data-rv>Die App</p>
       <h2 class="sec-title" data-rv data-words id="feat-title">Alles an einem Ort.</h2>
@@ -214,6 +215,7 @@
           <div class="win"><img src="assets/img/en/app-focus-960.webp" srcset="assets/img/en/app-focus-960.webp 960w, assets/img/en/app-focus-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Fokus</strong><span class="st-pane__d">Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</span></figcaption>
         </figure>
+    </div>
     </div>
   </section>
 
@@ -641,8 +643,8 @@
 <script src="js/hero-gl.js?v=16" defer></script>
 <script src="/i18n-en.js?v=200" defer></script>
 <script src="/i18n.js?v=36" defer></script>
-<script src="js/neu.js?v=18" defer></script>
-<script src="js/start.js?v=3" defer></script>
+<script src="js/neu.js?v=19" defer></script>
+<script src="js/start.js?v=4" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
