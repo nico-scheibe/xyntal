@@ -158,7 +158,7 @@
     if (!b || !t) return '';
     var a = label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"';
     return '<svg class="bdg bdg--t' + tier + '" viewBox="0 0 40 40" width="' + (size || 40) + '" height="' + (size || 40) + '"' + a + ' focusable="false">' +
-      '<use href="#t' + tier + '" class="bdg__f"/><use href="#i-' + b.icon + '" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>';
+      '<use href="#t' + tier + '" class="bdg__f"/><use href="#i-' + b.icon + '" x="10" y="10" width="20" height="20" class="bdg__i"/></svg>';
   }
   function esc(s) {
     return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });

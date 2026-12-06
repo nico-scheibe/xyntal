@@ -63,8 +63,9 @@
 .t4, .bdg--t4 { --rim: #7fd8d0; --fill: #123230; }
 .t5, .bdg--t5 { --rim: #b9a6ff; --fill: #231d3d; }
 .bdg { flex: none; overflow: visible; }
-.bdg__f { fill: var(--fill); stroke: var(--rim); stroke-width: 1.4; stroke-linejoin: round; }
-.bdg__i { fill: none; stroke: var(--rim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Volle Form in Stufenfarbe, Symbol dunkel darauf: gut erkennbar, auch klein und wenn der Browser Farben anpasst */
+.bdg__f { fill: var(--rim); stroke: var(--rim); stroke-width: 1.4; stroke-linejoin: round; }
+.bdg__i { fill: none; stroke: #0b1422; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 1 Kopf ------------------------------------------------------------------ */
 .abz-hero { display: grid; gap: 18px; padding-top: clamp(48px, 7vw, 104px); }

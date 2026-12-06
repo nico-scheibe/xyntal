@@ -199,7 +199,7 @@
   var KIND = { live: 'Live', count: 'Zähl' };
   function head() {
     var g = state.badge === 'gesamt', b = g ? null : A.badge(state.badge);
-    if (emb) emb.innerHTML = g ? '<svg class="bdg bdg--t3" viewBox="0 0 40 40" width="56" height="56" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-pokal" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>' : A.svg(b.key, 5, 56);
+    if (emb) emb.innerHTML = g ? '<svg class="bdg bdg--t3" viewBox="0 0 40 40" width="56" height="56" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-pokal" x="10" y="10" width="20" height="20" class="bdg__i"/></svg>' : A.svg(b.key, 5, 56);
     if (bname) bname.textContent = g ? 'Gesamt' : b.name;
     if (bkind) { bkind.textContent = g ? 'Punkte' : KIND[b.kind]; bkind.classList.toggle('board__kind--live', !g && b.kind === 'live'); }
   }
