@@ -580,6 +580,11 @@ const SECURITY_HEADERS = {
   // URLs aus den privaten Buckets avatars/banners (u.js, xcard.js/banners.js, meine-karte.js).
   'Content-Security-Policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://db.xyntal.de https://media.giphy.com https://media0.giphy.com https://media1.giphy.com https://media2.giphy.com https://media3.giphy.com https://media4.giphy.com https://i.giphy.com; media-src 'self' blob: https://db.xyntal.de; font-src 'self'; connect-src 'self' https://api.xyntal.de https://db.xyntal.de wss://db.xyntal.de https://*.sibforms.com; frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://player.vimeo.com https://open.spotify.com; form-action 'self' https://*.sibforms.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
 };
+// Widgets aus dem Baukasten der Profilseite (public/xp-widget.html, „Eigener Code“ in profile-kit.js): fremder Code,
+// deshalb eigene Regeln. sandbox gibt der Seite eine eigene, leere Herkunft (kein Zugriff auf Anmeldung und Speicher
+// von xyntal.com), connect-src 'none' verbietet fetch/WebSocket, form-action 'none' Formulare; Bilder nur von Xyntal.
+// Inline-Skripte sind hier nötig (der Code der Person), sonst nirgends. Gleiche Zeile in server.py (WIDGET_CSP).
+const WIDGET_CSP = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://xyntal.com https://db.xyntal.de; media-src data: blob: https://db.xyntal.de; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 // Bot-Schutz: höchstens so viele Anfragen pro IP und Minute. Eine Seite lädt rund 30 Dateien,
 // 600 reichen also für etwa 20 Seiten pro Minute; Profilseiten (fragen Supabase) und
 // Schnittstellen sind enger begrenzt. Zahlen per Umgebung änderbar, 0 schaltet ab.
@@ -635,6 +640,7 @@ function serve(req, res) {
     let p = '/';
     try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).normalize('NFC'); } catch {}
     if (overLimit(req, res, HEAVY_PATH.test(p) ? 'heavy' : 'all')) return;
+    if (p === '/xp-widget' || p === '/xp-widget.html') res.setHeader('Content-Security-Policy', WIDGET_CSP);
   }
   let pathname;
   // NFC: Wunsch-Links mit Umlauten kommen je nach System als ü oder als u + Trema an

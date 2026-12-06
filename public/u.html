@@ -19,7 +19,8 @@
   <link rel="stylesheet" href="/banners.css?v=3">
   <link rel="stylesheet" href="/linkpage.css?v=16-fx1">
   <link rel="stylesheet" href="/page-canvas.css?v=24">
-  <script src="/i18n-en.js?v=211-fx1" defer></script>
+  <link rel="stylesheet" href="/profile-kit.css?v=3">
+  <script src="/i18n-en.js?v=212" defer></script>
   <script src="/i18n.js?v=36" defer></script>
   <style>
     .profile { min-height: calc(100vh - 200px); display: grid; align-content: center; justify-items: center; gap: 22px; padding: 48px 0 72px; text-align: center; }
@@ -55,6 +56,7 @@
 .btn[data-story-share][aria-busy="true"] { opacity: .7; cursor: progress; }
 .btn[data-story-share].is-ready { border-color: #8CCFC6; color: #8CCFC6; }
 @media (max-width: 320px) { .pf-share { grid-template-columns: minmax(0, 1fr); } }
+.pf-free { justify-self: center; font-size: 13.5px; color: var(--text-3); }
 .pf-invited { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2, #C9C9CF); text-align: center; }
 .pf-copied { min-height: 1.2em; color: var(--text-3); font-size: 13px; text-align: center; }
 .pf-copied:empty { display: none; }
@@ -348,8 +350,9 @@ body.admin-profile .lp-link:hover .lp-arrow { color: var(--pfa-c); }
 <script src="/link-icons.js?v=1" defer></script>
 <script src="/card-extras.js?v=1" defer></script>
 <script src="/page-canvas.js?v=26" defer></script>
+<script src="/profile-kit.js?v=2" defer></script>
 <script src="/card-story.js?v=8" defer></script>
-<script src="/u.js?v=70" defer></script>
+<script src="/u.js?v=71" defer></script>
 <script src="/effects.js?v=40" defer></script>
 <script src="/account-menu.js?v=59" defer></script>
 <script src="/site-search.js?v=6" defer></script>
