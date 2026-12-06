@@ -20,7 +20,7 @@
   if (!document.querySelector("link[data-xmas-gifts-css]")) {
     const css = document.createElement("link");
     css.rel = "stylesheet";
-    css.href = "/xmas-gifts.css?v=2";
+    css.href = "/xmas-gifts.css?v=2-fx1";
     css.setAttribute("data-xmas-gifts-css", "");
     document.head.append(css);
   }
