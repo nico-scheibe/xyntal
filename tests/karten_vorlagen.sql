@@ -17,7 +17,7 @@ grant usage on schema private to anon, authenticated;
 
 create table public.profiles(id uuid primary key, status text default 'approved', is_premium boolean default false,
   is_admin boolean default false, banned boolean default false, banned_until timestamptz);
-create table public.waitlist_cards(id uuid primary key default gen_random_uuid(), user_id uuid, handle text, name text,
+create table public.waitlist_cards(id bigint generated always as identity primary key, user_id uuid, handle text, name text,
   design jsonb check (design is null or (jsonb_typeof(design) = 'object' and octet_length(design::text) <= 1000)),
   is_public boolean default true, created_at timestamptz default now());
 create function public.ban_active(b boolean, u timestamptz) returns boolean language sql immutable as $$ select coalesce(b, false) and (u is null or u > now()) $$;
@@ -40,6 +40,7 @@ create table public.member_badges(user_id uuid, badge text, tier smallint);
 
 \i supabase/migrations/20261218120000_karten_vorlagen.sql
 \i supabase/migrations/20261218120000_karten_vorlagen.sql
+\i supabase/migrations/20261219120000_vorlagen_korrektur.sql
 
 -- 1 frei · 2 Paid · 3 Vorbild · 4 mythisch · 5 gesperrt · 6..8 Melder · 9 Admin · 10 ohne Wunsch-Link
 insert into auth.users select ('00000000-0000-0000-0000-0000000000' || lpad(i::text, 2, '0'))::uuid from generate_series(1, 10) i;
@@ -284,10 +285,16 @@ update public.profiles set banned = false where id = '00000000-0000-0000-0000-00
 select pg_temp.als(null);
 do $$ declare r jsonb; begin
   r := public.list_card_templates(p_sort => 'popular', p_limit => 2);
-  -- Mein Look (1 Gefällt mir = 2) und Sternenstaub (2 Nutzungen = 2) gleichauf: die offizielle mit Reihenfolge (pin) zuerst
-  assert r -> 'items' -> 0 ->> 'slug' = 'xyntal-sternenstaub' and r -> 'items' -> 1 ->> 'name' = 'Mein Look', 'beliebteste zuerst ' || (r -> 'items')::text;
+  -- Likes zählen zuerst: Mein Look (1 Gefällt mir) vor Sternenstaub (0 Likes, 2 Nutzungen)
+  assert r -> 'items' -> 0 ->> 'name' = 'Mein Look' and r -> 'items' -> 1 ->> 'slug' = 'xyntal-sternenstaub', 'beliebteste zuerst ' || (r -> 'items')::text;
   r := public.list_card_templates(p_sort => 'new', p_limit => 1);
   assert not (r -> 'items' -> 0 ->> 'official')::boolean, 'neueste zuerst (Mitglieder-Vorlagen sind jünger als die offiziellen)';
+end $$;
+reset role;
+select pg_temp.als('00000000-0000-0000-0000-000000000001');
+do $$ begin
+  assert (public.like_card_template(pg_temp.tid('xyntal-polarlicht')) ->> 'liked')::boolean, 'offizielle Vorlage lässt sich liken';
+  assert public.list_card_templates(p_sort => 'popular', p_limit => 3) -> 'items' -> 0 ->> 'slug' = 'xyntal-polarlicht', 'Like hebt die Vorlage nach oben';
 end $$;
 reset role;
 

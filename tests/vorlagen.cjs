@@ -93,7 +93,7 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     const pg = await ctx.newPage(); watch(pg);
     await pg.goto(`${base}/vorlagen`);
     await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
-    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile').count(), 24, 'erste Seite: 24 Kacheln');
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile').count(), 30, 'erste Seite: 30 Kacheln');
     // Dreh-Karussell: 14 offizielle Looks, nur die vordere Karte bewegt sich, Pfeiltaste dreht weiter
     await pg.waitForSelector('[data-tpl-ring]:not([hidden]) .tpl-ring-item.is-front');
     assert.equal(await pg.locator('.tpl-ring-item').count(), 14, 'Karussell: 14 Karten');
@@ -116,8 +116,8 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     const seen = Number((await pg.locator('[data-ring-count]').textContent()).slice(0, 3));
     assert.ok(seen > 14, 'neue Karte vorn, Nr. ' + seen);
     assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-bg="horizon"]').count(), 2, 'Hintergrund auf der Kachel');
-    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-still="true"]').count(), 24, 'Galerie ruht');
-    assert.match(await pg.locator('[data-tpl-count]').textContent(), /24 von 100/);
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-still="true"]').count(), 30, 'Galerie ruht');
+    assert.match(await pg.locator('[data-tpl-count]').textContent(), /30 von 100/);
     assert.ok(await pg.locator('[data-tpl-grid] .tpl-tile .tpl-lock').count() > 0, 'Gast sieht Schlösser');
     await pg.waitForTimeout(500);
     await shot(pg, '1-galerie-desktop.png', { fullPage: true });

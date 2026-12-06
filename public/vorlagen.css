@@ -43,16 +43,17 @@
 
 /* ---------- Dreh-Karussell (oben, pages/vorlagen.js) ---------- */
 .tpl-ring-wrap { position: relative; margin: 18px 0 8px; overflow: hidden; }
-.tpl-ring-view { position: relative; height: calc(var(--ch, 356px) + 220px); perspective: 1900px; perspective-origin: 50% 35%;
+.tpl-ring-view { position: relative; height: calc(var(--ch, 356px) + 220px); 
   cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; outline: none; }
 .tpl-ring-view.is-dragging { cursor: grabbing; }
 .tpl-ring-view:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 18px; }
 .tpl-ring-view::after { content: ""; position: absolute; left: 50%; bottom: 36px; width: min(900px, 90%); height: 70px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(50% 50% at 50% 50%, rgba(140, 207, 198, .14), transparent 70%); filter: blur(10px); }
-.tpl-ring { position: absolute; left: 50%; top: 70px; width: 0; height: var(--ch, 356px); transform-style: preserve-3d; will-change: transform; }
+.tpl-ring { position: absolute; left: 50%; top: 70px; width: 0; height: var(--ch, 356px); }
 .tpl-ring-item { position: absolute; top: 0; left: calc(var(--cw, 200px) / -2); width: var(--cw, 200px); height: var(--ch, 356px);
-  transform: rotateY(var(--a)) translateZ(var(--rr, 500px)); transform-style: preserve-3d; }
+  transform-style: preserve-3d; }
 .tpl-ring-item * { pointer-events: none; }
+.tpl-ring-item.is-far { display: none; }
 .tpl-ring-face, .tpl-ring-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: calc(30px * var(--cs, .6)); }
 .tpl-ring-face { -webkit-box-reflect: below 22px linear-gradient(transparent 78%, rgba(255, 255, 255, .14)); }
 .tpl-ring-face { right: auto; bottom: auto; width: 340px; transform: scale(var(--cs, .6)); transform-origin: 0 0; border-radius: 30px; }
@@ -83,11 +84,19 @@
 }
 
 /* ---------- Galerie ---------- */
-.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 34px 26px; }
+/* Fünf Karten pro Reihe auf breiten Schirmen. Jede Karte wird in voller Breite (340px) gebaut und per zoom
+   auf die Spaltenbreite gebracht (--cs setzt pages/vorlagen.js), so bleibt ihr Aufbau wie auf der Karte selbst. */
+.tpl-gallery .wrap { max-width: 1420px; }
+.tpl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 30px 22px; }
+@media (max-width: 1240px) { .tpl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 980px) { .tpl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } }
+@media (max-width: 420px) { .tpl-grid { grid-template-columns: minmax(0, 1fr); } }
 .tpl-grid[aria-busy="true"] { opacity: .5; transition: opacity .2s; }
 .tpl-tile { display: grid; gap: 14px; align-content: start; }
 .tpl-card { display: block; text-decoration: none; color: inherit; border-radius: 30px; }
-.tpl-card .my-card { width: 100%; transform: none; animation: none; pointer-events: none; }
+.tpl-card { contain: layout paint; }
+.tpl-card .my-card { width: 340px; max-width: none; zoom: var(--cs, .75); transform: none; animation: none; pointer-events: none; }
 .tpl-tile:hover .tpl-card .my-card { box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 90px -20px var(--t1); }
 .tpl-meta { display: grid; gap: 6px; padding: 0 4px; }
 .tpl-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

@@ -46,18 +46,27 @@
       card.classList.remove("cbg-run");
       return;
     }
-    if (!el || el.dataset.kind !== id) {
+    // Ruhende Karte (data-still="true", z. B. Galerie-Kachel, Karussell): ein einmal gemaltes Standbild statt
+    // der bewegten, weichgezeichneten Ebenen. Viele Karten auf einer Seite bleiben so flüssig; wird die Karte
+    // lebendig (Hover, vordere Karte), kommen die echten Ebenen zurück.
+    const still = card.dataset.still === "true";
+    const mode = still ? "still" : "live";
+    // Zweite Farbe der Karte (Ende des Verlaufs); --t1 setzt die Karte selbst
+    const cs = getComputedStyle(card);
+    const c2 = lastHex(card.style.getPropertyValue("--tg")) || lastHex(cs.getPropertyValue("--tg"));
+    if (c2 && card.style.getPropertyValue("--cbg-c2") !== c2) card.style.setProperty("--cbg-c2", c2);
+    if (!el || el.dataset.kind !== id || el.dataset.mode !== mode) {
       if (el) el.remove();
       el = document.createElement("span");
       el.className = "cbg";
       el.dataset.kind = id;
+      el.dataset.mode = mode;
       el.setAttribute("aria-hidden", "true");
-      el.innerHTML = "<i></i>".repeat(LAYERS[id] || 1);
+      if (still) el.style.backgroundImage = `url("${stillImage(id, cs.getPropertyValue("--t1").trim(), c2, card.dataset.surface)}")`;
+      else el.innerHTML = "<i></i>".repeat(LAYERS[id] || 1);
       card.prepend(el);
     }
-    // Zweite Farbe der Karte (Ende des Verlaufs); --t1 setzt die Karte selbst
-    const c2 = lastHex(card.style.getPropertyValue("--tg")) || lastHex(getComputedStyle(card).getPropertyValue("--tg"));
-    if (c2 && card.style.getPropertyValue("--cbg-c2") !== c2) card.style.setProperty("--cbg-c2", c2);
+    if (still) { if (io) io.unobserve(card); card.classList.remove("cbg-run"); return; }
     if (io) io.observe(card); else card.classList.add("cbg-run");
   }
 
@@ -74,7 +83,7 @@
   });
   function start() {
     scan(document.body);
-    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-bg", "style"] });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-bg", "data-still", "style"] });
   }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 
@@ -213,6 +222,19 @@
       dots(Math.round(60 * sc), gold, 1.6, 0.7 * m, H * 0.35);
     }
     ctx.restore();
+  }
+
+  // Standbild als Daten-URL, je Hintergrund und Farben nur einmal gemalt (Hochformat wie die Karte)
+  const stills = new Map();
+  function stillImage(id, t1, c2, surface) {
+    const key = [id, t1, c2, surface].join("|");
+    if (stills.has(key)) return stills.get(key);
+    const W = 340, H = 620, cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    let url = "";
+    try { paint(cv.getContext("2d"), id, W, H, [t1 || "#B95CFF", c2 || t1 || "#B95CFF"], { surface }); url = cv.toDataURL("image/webp", 0.82); } catch { url = ""; }
+    stills.set(key, url);
+    return url;
   }
 
   window.XyntalCardBg = { LIST: LIST.map((b) => ({ ...b })), IDS: IDS.slice(), valid, refresh, paint };
