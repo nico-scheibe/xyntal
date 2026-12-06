@@ -186,7 +186,7 @@ do $$ declare r jsonb; v_id uuid; begin
   r := public.apply_card_template(v_id, null);
   assert r -> 'applied' = '["colors","shape"]'::jsonb or (r -> 'applied') @> '["colors","shape"]', 'frei: Farben, Form ' || r::text;
   assert r -> 'skipped' @> '["banner","bg"]', 'frei: Banner (stars) und bg gesperrt ' || r::text;
-  assert r -> 'design' ->> 'theme' = 'custom' and r -> 'design' ->> 'c2' = '#4C8DFF', 'Farben übernommen';
+  assert r -> 'design' ->> 'theme' = 'custom' and r -> 'design' ->> 'c2' = '#2B3A78', 'Farben übernommen';
   assert r -> 'design' -> 'order' = '["place"]'::jsonb, 'eigene Anordnung bleibt';
   assert r -> 'design' ->> 'bg' = 'none', 'bg nicht übernommen';
   assert (pg_temp.t(v_id)).uses = 1, 'Nutzung gezählt';

@@ -751,6 +751,8 @@ function serve(req, res) {
       return res.end();
     }
   }
+  // xyntal.com/vorlagen/<kurzname>: Seite einer Karten-Vorlage (pages/vorlagen.js liest den Kurznamen)
+  if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/vorlagen\/[a-z0-9][a-z0-9-]{1,47}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'vorlagen.html'))) file = path.join(currentRoot, 'vorlagen.html');
   // xyntal.com/name/invite: Einladungsseite (Promo-Code = Link-Name, führt zur Registrierung)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9äöü][a-z0-9äöü_-]{2,19}\/invite\/?$/i.test(pathname) && fs.existsSync(path.join(currentRoot, 'invite.html'))) file = path.join(currentRoot, 'invite.html');
   // xyntal.com/name: Wunsch-Link zeigt die öffentliche Karte (die Seite fragt Supabase selbst); vor den Projekt-Links, damit auch /vor-nachname zur Karte führt

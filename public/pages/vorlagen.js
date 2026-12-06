@@ -1,0 +1,393 @@
+// Vorlagen für Xyntal-Karten: Galerie unter /vorlagen, Seite einer Vorlage unter /vorlagen/<kurzname>.
+// Daten und Regeln: supabase/migrations/20261218120000_karten_vorlagen.sql (list_card_templates, get_card_template,
+// apply_card_template, share_card_template, like_card_template, report_card_template, my_card_templates,
+// admin_card_template_reports, admin_set_card_template_status). Karten zeichnet xcard.js, Bewegung card-fx.js/card-bg.js.
+// Eine Vorlage ist nur das Aussehen: Die Vorschau zeigt sie mit deinen eigenen Angaben (angemeldet) oder einer Beispielperson.
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  const fill = (tpl, map) => Object.keys(map).reduce((out, k) => out.split(`{${k}}`).join(map[k]), tpl);
+  const en = () => window.XyntalI18n?.get() === "en";
+  const num = (n) => new Intl.NumberFormat(en() ? "en" : "de").format(Number(n) || 0);
+
+  const PAGE = 12;
+  const PARTS = ["colors", "banner", "bg", "effect", "shape"];
+  const PART_LABEL = { colors: "Farben", banner: "Banner", bg: "Hintergrund", effect: "Effekt", shape: "Form & Layout" };
+  // Was ein gesperrter Teil braucht: kurz auf der Kachel, als Satzteil auf der Seite der Vorlage („Braucht …“)
+  const TIER_SHORT = { profile: "Profil", invite: "Einladung", paid: "Plus", trust4: "Vorbild", mythic: "Mythisch" };
+  const TIER_NEED = { profile: "Braucht ein vollständiges Profil", invite: "Braucht eine Einladung", paid: "Braucht Plus",
+    trust4: "Braucht die Vertrauensstufe Vorbild", mythic: "Braucht ein mythisches Abzeichen" };
+  const TAG_LABEL = { minimal: "Minimal", dark: "Dunkel", light: "Hell", colorful: "Bunt", animated: "Animiert", tech: "Tech", creative: "Kreativ" };
+  const FX_TIER = { network: "profile", aurora: "profile", holo: "invite", edge: "invite" };
+  const REPORT_TEXT = "Danke. Wir sehen uns die Vorlage an.";
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>';
+  const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3Q15.4 8.6 21 21M3 21Q8.6 8.6 21 3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+
+  // Beispielperson für Gäste (und für Mitglieder ohne Karte)
+  const SAMPLE = { name: "Alex Beispiel", role: "Design", level: "Fortgeschritten", city: "Hamburg", mode: "Hybrid",
+    pitch: "Ich gestalte Apps, die man gern benutzt.", looking: "Mitgründer:in", skills: ["Figma", "UX", "Branding"], hours: 12, handle: "alex" };
+
+  const state = { me: null, card: null, filters: { q: "", source: "all", access: "all", tag: "", sort: "popular" }, offset: 0, items: [], total: 0, seq: 0 };
+
+  // Fehler als Satz für Menschen. Codes aus der Migration: 54000 Grenzen, P0002 fehlt, 42501 Rechte.
+  function errorText(err) {
+    const m = String((err && (err.message || err.details)) || err || "");
+    if (/template daily limit/.test(m)) return t("Heute hast du schon drei Vorlagen geteilt. Morgen geht es weiter.");
+    if (/template limit/.test(m)) return t("Du hast schon zehn Vorlagen. Lösch eine, um eine neue zu teilen.");
+    if (/card with handle required/.test(m)) return t("Speichere zuerst deine Karte mit Wunsch-Link auf „Meine Karte“.");
+    if (/card required/.test(m)) return t("Du hast noch keine Karte. Leg sie auf „Meine Karte“ an, dann kannst du Vorlagen übernehmen.");
+    if (/report limit/.test(m)) return t("Du hast heute schon viele Vorlagen gemeldet. Versuch es morgen wieder.");
+    if (/account not active/.test(m)) return t("Dafür muss dein Konto bestätigt und aktiv sein.");
+    if (/template not found/.test(m)) return t("Diese Vorlage gibt es nicht mehr.");
+    if (/invalid template name/.test(m)) return t("Der Name braucht 2 bis 40 Zeichen.");
+    if (/invalid tags/.test(m)) return t("Bitte höchstens drei Kategorien wählen.");
+    if (/Could not find the function|does not exist|PGRST202/.test(m)) return t("Vorlagen sind gleich da. Bitte versuch es in ein paar Minuten noch einmal.");
+    return friendlyError(err);
+  }
+  const rpc = async (name, args) => unwrap(await sb.rpc(name, args));
+
+  // ---------- Karte zeichnen ----------
+  function personData() {
+    const c = state.card;
+    if (!c || !c.name) return { ...SAMPLE };
+    return { name: c.name, role: c.role, level: c.level, city: c.city, mode: c.mode, pitch: c.pitch, looking: c.looking,
+      skills: c.skills || [], hours: c.hours, handle: c.handle || "", extras: c.extras || null };
+  }
+  // is_premium: nur für die Vorschau, damit Paid-Banner zu sehen sind (gespeichert wird, was der Server erlaubt)
+  function cardHtml(tpl, opts = {}) {
+    const design = { ...(tpl.design || {}), ...(opts.still ? { still: true } : {}) };
+    return window.XyntalCardHtml({ ...personData(), link: "", is_premium: true, design }, { heading: opts.heading || "h3" });
+  }
+  function tierOfPart(tpl, part) {
+    const d = tpl.design || {};
+    if (part === "bg") return (window.XyntalCardBg?.LIST.find((b) => b.id === d.bg) || {}).tier || "free";
+    if (part === "effect") return FX_TIER[d.effect] || "free";
+    if (part === "banner") return (window.XyntalBanners && window.XyntalBanners.LIST ? window.XyntalBanners.LIST.find((b) => b.id === d.banner)?.premium : ["flow", "stars", "pulse", "scan"].includes(d.banner)) ? "paid" : "free";
+    return "free";
+  }
+  const lockedTiers = (tpl) => [...new Set((tpl.locked || []).map((p) => tierOfPart(tpl, p)).filter((x) => x !== "free"))];
+  const creatorHtml = (tpl) => tpl.official
+    ? `<span class="tpl-by is-official">${MARK}<span>${esc(t("Von Xyntal"))}</span></span>`
+    : tpl.creator && tpl.creator.handle
+      ? `<span class="tpl-by">${esc(t("von"))} <a href="/${esc(tpl.creator.handle)}" data-no-i18n>@${esc(tpl.creator.handle)}</a></span>`
+      : `<span class="tpl-by">${esc(t("aus der Community"))}</span>`;
+  const isAnimated = (tpl) => {
+    const d = tpl.design || {};
+    return (window.XyntalCardBg?.LIST.find((b) => b.id === d.bg) || {}).animated === true || ["network", "aurora", "holo", "edge"].includes(d.effect)
+      || ["flow", "stars", "pulse", "scan"].includes(d.banner);
+  };
+
+  // Bewegung in der Galerie nur bei Hover oder Fokus (sonst Standbild, wie die Kacheln im Karten-Editor)
+  function wake(article, on) {
+    const card = article && article.querySelector(".my-card");
+    if (!card) return;
+    if (on) delete card.dataset.still; else card.dataset.still = "true";
+  }
+
+  // ---------- Galerie ----------
+  const grid = $("[data-tpl-grid]"), more = $("[data-tpl-more]"), count = $("[data-tpl-count]"), tools = $("[data-tpl-tools]");
+
+  function tile(tpl) {
+    const locks = lockedTiers(tpl);
+    const tags = (tpl.tags || []).map((g) => `<span>${esc(t(TAG_LABEL[g] || g))}</span>`).join("");
+    return `<article class="tpl-tile" data-id="${esc(tpl.id)}">
+      <a class="tpl-card member-xcard xcard-host" href="/vorlagen/${esc(tpl.slug)}" aria-label="${esc(fill(t("Vorlage „{name}“ ansehen"), { name: tpl.name }))}" tabindex="-1">${cardHtml(tpl, { still: true })}</a>
+      <div class="tpl-meta">
+        <div class="tpl-meta-row">
+          <h3 class="tpl-name"><a href="/vorlagen/${esc(tpl.slug)}" data-no-i18n>${esc(tpl.name)}</a></h3>
+          ${likeButton(tpl)}
+        </div>
+        <p class="tpl-line">${creatorHtml(tpl)}<span class="tpl-dot" aria-hidden="true">·</span><span class="mono">${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))}</span></p>
+        <p class="tpl-tagline">${isAnimated(tpl) && !(tpl.tags || []).includes("animated") ? `<span class="is-anim">${esc(t("Animiert"))}</span>` : ""}${tags}</p>
+        ${locks.length ? `<p class="tpl-lock">${LOCK}<span>${esc(fill(t("Zum Freischalten: {stufe}"), { stufe: locks.map((x) => t(TIER_SHORT[x])).join(" · ") }))}</span></p>` : ""}
+      </div>
+    </article>`;
+  }
+  function likeButton(tpl) {
+    const canLike = !!state.me && !tpl.mine && !tpl.official;
+    if (tpl.official || tpl.mine) return `<span class="tpl-like is-static" title="${esc(t("Gefällt mir"))}">${HEART}<span class="mono">${num(tpl.likes)}</span></span>`;
+    return `<button class="tpl-like${tpl.liked ? " is-on" : ""}" type="button" data-like="${esc(tpl.id)}" aria-pressed="${tpl.liked ? "true" : "false"}"
+      aria-label="${esc(t("Gefällt mir"))}"${canLike ? "" : ` data-login`}>${HEART}<span class="mono">${num(tpl.likes)}</span></button>`;
+  }
+
+  function renderGrid() {
+    if (!grid) return;
+    if (!state.items.length) {
+      grid.innerHTML = `<p class="empty tpl-empty">${esc(t(state.filters.q || state.filters.tag || state.filters.source !== "all" || state.filters.access !== "all"
+        ? "Keine Vorlage passt zu deiner Auswahl." : "Noch keine Vorlagen."))}</p>`;
+    } else grid.innerHTML = state.items.map(tile).join("");
+    count.textContent = state.total ? fill(t("{a} von {b}"), { a: num(state.items.length), b: num(state.total) }) : "";
+    more.hidden = state.items.length >= state.total;
+    window.XyntalCardHtml?.hydrate?.(grid);
+  }
+  async function load(reset) {
+    const seq = ++state.seq;
+    if (reset) { state.offset = 0; grid.setAttribute("aria-busy", "true"); }
+    more.disabled = true;
+    try {
+      const f = state.filters;
+      const r = await rpc("list_card_templates", { p_query: f.q || null, p_source: f.source, p_access: f.access, p_tag: f.tag || null,
+        p_sort: f.sort, p_limit: PAGE, p_offset: state.offset });
+      if (seq !== state.seq) return;
+      const items = Array.isArray(r && r.items) ? r.items : [];
+      state.items = reset ? items : state.items.concat(items);
+      state.total = Number(r && r.total) || 0;
+      state.offset = state.items.length;
+      renderGrid();
+    } catch (err) {
+      if (seq !== state.seq) return;
+      grid.innerHTML = `<p class="empty tpl-empty">${esc(errorText(err))}</p>`;
+      more.hidden = true; count.textContent = "";
+    } finally {
+      if (seq === state.seq) { grid.removeAttribute("aria-busy"); more.disabled = false; }
+    }
+  }
+  let typing = 0;
+  tools?.addEventListener("input", (e) => {
+    const fd = new FormData(tools);
+    state.filters = { q: String(fd.get("q") || "").trim(), source: fd.get("source") || "all", access: fd.get("access") || "all", tag: fd.get("tag") || "", sort: fd.get("sort") || "popular" };
+    clearTimeout(typing);
+    typing = setTimeout(() => load(true), e.target.name === "q" ? 250 : 0);
+  });
+  more?.addEventListener("click", () => load(false));
+  grid?.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") wake(e.target.closest(".tpl-tile"), true); });
+  grid?.addEventListener("pointerout", (e) => {
+    const a = e.target.closest(".tpl-tile");
+    if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) wake(a, false);
+  });
+  grid?.addEventListener("focusin", (e) => wake(e.target.closest(".tpl-tile"), true));
+  grid?.addEventListener("focusout", (e) => { const a = e.target.closest(".tpl-tile"); if (a && !a.contains(e.relatedTarget)) wake(a, false); });
+
+  // ---------- Gefällt mir (Galerie und Seite) ----------
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-like]");
+    if (!btn) return;
+    if (btn.hasAttribute("data-login")) { location.href = "/login?next=vorlagen"; return; }
+    btn.disabled = true;
+    try {
+      const r = await rpc("like_card_template", { p_id: btn.dataset.like });
+      for (const b of $$(`[data-like="${CSS.escape(btn.dataset.like)}"]`)) {
+        b.classList.toggle("is-on", r.liked === true); b.setAttribute("aria-pressed", r.liked ? "true" : "false");
+        b.querySelector(".mono").textContent = num(r.likes);
+      }
+      const it = state.items.find((x) => x.id === btn.dataset.like);
+      if (it) { it.liked = r.liked === true; it.likes = r.likes; }
+      if (state.detail && state.detail.id === btn.dataset.like) { state.detail.liked = r.liked === true; state.detail.likes = r.likes; }
+    } catch (err) { alertLine(errorText(err)); }
+    finally { btn.disabled = false; }
+  });
+  function alertLine(text) {
+    const n = $("#notice");
+    if (n) n.innerHTML = `<div class="notice">${esc(text)}</div>`;
+    const s = $("[data-tpl-apply-status]");
+    if (s) s.textContent = text;
+  }
+
+  // ---------- Seite einer Vorlage ----------
+  const detail = $("#vorlage");
+  function partRows(tpl) {
+    const locked = new Set(tpl.locked || []);
+    return PARTS.map((p) => {
+      const tier = tierOfPart(tpl, p), off = locked.has(p);
+      const note = off ? `<span class="tpl-part-lock">${LOCK}${esc(t(TIER_NEED[tier] || TIER_NEED.paid))}</span>`
+        : tier !== "free" && tpl.locked ? `<span class="tpl-part-ok">${esc(t("Freigeschaltet"))}</span>` : "";
+      return `<label class="tpl-part${off ? " is-locked" : ""}"><input type="checkbox" name="part" value="${p}"${off ? " disabled" : " checked"}>
+        <span>${esc(t(PART_LABEL[p]))}</span>${note}</label>`;
+    }).join("");
+  }
+  function renderDetail(tpl) {
+    state.detail = tpl;
+    const tags = (tpl.tags || []).map((g) => `<a class="chip" href="/vorlagen?stil=${esc(g)}#galerie">${esc(t(TAG_LABEL[g] || g))}</a>`).join("");
+    const own = state.card && state.card.name;
+    const actions = state.me
+      ? `<button class="btn" type="submit" data-tpl-apply>${esc(t("Auf meine Karte übernehmen"))}</button>`
+      : `<a class="btn" href="/login?next=vorlagen">${esc(t("Anmelden und übernehmen"))}</a>`;
+    detail.innerHTML = `<div class="wrap tpl-detail-grid">
+      <div class="tpl-stage">
+        <div class="tpl-stage-card member-xcard xcard-host" data-tpl-stage>${cardHtml(tpl, { heading: "h2" })}</div>
+        <p class="tpl-muted tpl-stage-note">${esc(t(own ? "Vorschau mit deiner Karte" : state.me ? "Vorschau mit einer Beispielperson. Mit eigener Karte siehst du dich selbst." : "Vorschau mit einer Beispielperson"))}</p>
+      </div>
+      <div class="tpl-panel">
+        <p class="tpl-crumb"><a href="/vorlagen#galerie">${esc(t("Alle Vorlagen"))}</a></p>
+        <p class="tpl-line">${creatorHtml(tpl)}${tpl.status === "hidden" ? `<span class="tpl-dot">·</span><span class="tpl-flag">${esc(t("Ausgeblendet, wird geprüft"))}</span>` : ""}</p>
+        <h1 class="tpl-title" data-no-i18n>${esc(tpl.name)}</h1>
+        ${tpl.description ? `<p class="tpl-desc" data-no-i18n>${esc(tpl.description)}</p>` : ""}
+        <p class="tpl-tagline">${isAnimated(tpl) && !(tpl.tags || []).includes("animated") ? `<span class="is-anim">${esc(t("Animiert"))}</span>` : ""}${tags}</p>
+        <p class="tpl-stats mono">${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))}</p>
+        <form class="tpl-apply" data-tpl-apply-form>
+          <fieldset><legend>${esc(t("Was du übernimmst"))}</legend>${partRows(tpl)}</fieldset>
+          <div class="tpl-apply-row">${actions}${likeButton(tpl)}</div>
+          <p class="tpl-status" data-tpl-apply-status role="status"></p>
+          <p class="tpl-muted">${esc(t("Name, Bild, Texte und Links bleiben deine. Auf „Meine Karte“ kannst du alles jederzeit ändern."))}</p>
+        </form>
+        <div class="tpl-small-actions">
+          <button class="tpl-text-btn" type="button" data-tpl-copy>${esc(t("Link kopieren"))}</button>
+          ${!tpl.official && !tpl.mine && state.me ? `<button class="tpl-text-btn" type="button" data-tpl-report-open>${esc(t("Melden"))}</button>` : ""}
+          ${tpl.mine ? `<button class="tpl-text-btn is-danger" type="button" data-tpl-delete>${esc(t("Vorlage löschen"))}</button>` : ""}
+        </div>
+      </div>
+    </div>`;
+    window.XyntalCardHtml?.hydrate?.(detail);
+    document.title = `${tpl.name} – ${t("Vorlage für Xyntal-Karten")}`;
+  }
+  async function openDetail(slug) {
+    $("#galerie").hidden = true; $(".tpl-head").hidden = true; detail.hidden = false;
+    detail.innerHTML = `<div class="wrap"><p class="empty">${esc(t("Vorlage wird geladen …"))}</p></div>`;
+    try {
+      const tpl = await rpc("get_card_template", { p_slug: slug });
+      if (!tpl) { detail.innerHTML = `<div class="wrap"><p class="empty">${esc(t("Diese Vorlage gibt es nicht (mehr)."))} <a class="text-link" href="/vorlagen">${esc(t("Zu allen Vorlagen"))}</a></p></div>`; return; }
+      renderDetail(tpl);
+    } catch (err) {
+      detail.innerHTML = `<div class="wrap"><p class="empty">${esc(errorText(err))}</p></div>`;
+    }
+  }
+  detail?.addEventListener("submit", async (e) => {
+    const form = e.target.closest("[data-tpl-apply-form]");
+    if (!form) return;
+    e.preventDefault();
+    const status = $("[data-tpl-apply-status]", form), btn = $("[data-tpl-apply]", form);
+    const parts = $$('input[name="part"]:checked', form).map((i) => i.value);
+    if (!parts.length) { status.textContent = t("Wähl mindestens einen Teil aus."); return; }
+    btn.disabled = true; status.textContent = t("Wird übernommen …");
+    try {
+      const r = await rpc("apply_card_template", { p_id: state.detail.id, p_parts: parts.length === PARTS.length ? null : parts });
+      const done = (r.applied || []).map((p) => t(PART_LABEL[p])).join(", ");
+      const skipped = (r.skipped || []).map((p) => t(PART_LABEL[p])).join(", ");
+      status.innerHTML = `${esc(done ? fill(t("Übernommen: {teile}."), { teile: done }) : t("Nichts übernommen."))}${skipped ? ` ${esc(fill(t("Noch gesperrt: {teile}."), { teile: skipped }))}` : ""} <a class="text-link" href="/meine-karte">${esc(t("Zu meiner Karte"))}</a>`;
+      if (state.card && r.design) state.card.design = r.design;
+    } catch (err) { status.textContent = errorText(err); }
+    finally { btn.disabled = false; }
+  });
+  detail?.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-tpl-copy]")) {
+      const url = `${location.origin}/vorlagen/${state.detail.slug}`;
+      try { await navigator.clipboard.writeText(url); e.target.textContent = t("Link kopiert"); }
+      catch { prompt(t("Link zur Vorlage"), url); }
+    } else if (e.target.closest("[data-tpl-report-open]")) {
+      $("[data-tpl-report-status]").textContent = "";
+      $("[data-tpl-report-form]").reset();
+      $("[data-tpl-report]").showModal();
+    } else if (e.target.closest("[data-tpl-delete]")) {
+      if (!confirm(t("Vorlage wirklich löschen? Das lässt sich nicht rückgängig machen."))) return;
+      try { await rpc("delete_my_card_template", { p_id: state.detail.id }); location.href = "/vorlagen"; }
+      catch (err) { alertLine(errorText(err)); }
+    }
+  });
+  // Live-Vorschau: Teile abwählen zeigt die Karte ohne sie (mit deinen bisherigen Werten)
+  detail?.addEventListener("change", (e) => {
+    if (e.target.name !== "part") return;
+    const stage = $("[data-tpl-stage]");
+    const on = new Set($$('input[name="part"]:checked', detail).map((i) => i.value));
+    const mine = (state.card && state.card.design) || {};
+    const d = state.detail.design, out = { ...mine };
+    const keys = { colors: ["theme", "c1", "c2", "surface"], banner: ["banner"], bg: ["bg"], effect: ["effect", "fx", "still"], shape: ["shape", "layout"] };
+    for (const p of PARTS) if (on.has(p)) { for (const k of keys[p]) { if (k in d) out[k] = d[k]; else delete out[k]; } }
+    stage.innerHTML = cardHtml({ design: out }, { heading: "h2" });
+    window.XyntalCardHtml?.hydrate?.(stage);
+  });
+
+  // ---------- Melden ----------
+  $("[data-tpl-report-form]")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target, status = $("[data-tpl-report-status]");
+    const reason = new FormData(form).get("reason");
+    if (!reason) { status.textContent = t("Wähl einen Grund."); return; }
+    try {
+      await rpc("report_card_template", { p_id: state.detail.id, p_reason: reason });
+      status.textContent = t(REPORT_TEXT);
+      setTimeout(() => $("[data-tpl-report]").close(), 1200);
+    } catch (err) { status.textContent = errorText(err); }
+  });
+  for (const d of $$(".tpl-dialog")) d.addEventListener("click", (e) => { if (e.target.closest("[data-tpl-close]") || e.target === d) d.close(); });
+
+  // ---------- Teilen ----------
+  const shareDlg = $("[data-tpl-share]"), shareForm = $("[data-tpl-share-form]");
+  $("[data-tpl-share-open]")?.addEventListener("click", () => {
+    if (!state.me) { location.href = "/login?next=vorlagen"; return; }
+    if (!state.card || !state.card.handle) { alertLine(t("Speichere zuerst deine Karte mit Wunsch-Link auf „Meine Karte“.")); $("#notice")?.scrollIntoView({ block: "center" }); return; }
+    shareForm.reset();
+    $("[data-tpl-share-status]").textContent = "";
+    const prev = $("[data-tpl-share-preview]");
+    prev.innerHTML = `<div class="member-xcard xcard-host">${cardHtml({ design: state.card.design || {} }, {})}</div>`;
+    window.XyntalCardHtml?.hydrate?.(prev);
+    shareDlg.showModal();
+  });
+  $("[data-tpl-share-tags]")?.addEventListener("change", () => {
+    const boxes = $$('[data-tpl-share-tags] input');
+    const n = boxes.filter((b) => b.checked).length;
+    boxes.forEach((b) => { b.disabled = !b.checked && n >= 3; });
+  });
+  shareForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(shareForm), status = $("[data-tpl-share-status]"), btn = $("[data-tpl-share-submit]");
+    btn.disabled = true; status.textContent = t("Wird geteilt …");
+    try {
+      const r = await rpc("share_card_template", { p_name: String(fd.get("name") || "").trim(), p_description: String(fd.get("description") || "").trim(), p_tags: fd.getAll("tags") });
+      location.href = `/vorlagen/${r.slug}`;
+    } catch (err) { status.textContent = errorText(err); btn.disabled = false; }
+  });
+
+  // ---------- Eigene Vorlagen und Admin ----------
+  async function renderMine() {
+    const box = $("[data-tpl-mine]");
+    if (!box || !state.me) return;
+    let list = [];
+    try { list = await rpc("my_card_templates"); } catch { return; }
+    if (!Array.isArray(list) || !list.length) return;
+    box.hidden = false;
+    box.innerHTML = `<h2 class="tpl-h2">${esc(t("Deine Vorlagen"))}</h2><ul class="tpl-mine-list">${list.map((x) => `<li>
+      <a href="/vorlagen/${esc(x.slug)}" data-no-i18n>${esc(x.name)}</a>
+      <span class="mono">${esc(fill(t(x.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(x.uses) }))} · ${HEART}${num(x.likes)}</span>
+      ${x.status === "hidden" ? `<span class="tpl-flag">${esc(t("Ausgeblendet, wird geprüft"))}</span>` : ""}</li>`).join("")}</ul>`;
+  }
+  async function renderAdmin() {
+    const box = $("[data-tpl-admin]");
+    if (!box || !state.me || state.me.is_admin !== true) return;
+    let list;
+    try { list = await rpc("admin_card_template_reports"); } catch { return; }
+    box.hidden = false;
+    const reasons = { inappropriate: "Unangemessen", spam: "Spam", copy: "Kopie", other: "Anderes" };
+    box.innerHTML = `<h2 class="tpl-h2">${esc(t("Gemeldete Vorlagen"))} <span class="mono">${num(list.length)}</span></h2>${list.length ? `<ul class="tpl-mine-list">${list.map((r) => `<li>
+      <a href="/vorlagen/${esc(r.template.slug)}" data-no-i18n>${esc(r.template.name)}</a>
+      <span class="mono">${esc(fill(t("{n} Meldungen"), { n: num(r.reports) }))}: ${Object.entries(r.reasons || {}).map(([k, v]) => `${esc(t(reasons[k] || k))} ${num(v)}`).join(", ")}</span>
+      <span class="tpl-flag">${esc(r.template.status === "hidden" ? t("Ausgeblendet") : t("Sichtbar"))}</span>
+      <span class="tpl-admin-actions">
+        <button class="tpl-text-btn" type="button" data-admin-status="published" data-id="${esc(r.template.id)}">${esc(t("Zeigen"))}</button>
+        <button class="tpl-text-btn" type="button" data-admin-status="hidden" data-id="${esc(r.template.id)}">${esc(t("Ausblenden"))}</button>
+        <button class="tpl-text-btn is-danger" type="button" data-admin-status="removed" data-id="${esc(r.template.id)}">${esc(t("Entfernen"))}</button>
+      </span></li>`).join("")}</ul>` : `<p class="tpl-muted">${esc(t("Keine offenen Meldungen."))}</p>`}`;
+  }
+  $("[data-tpl-admin]")?.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-admin-status]");
+    if (!b) return;
+    b.disabled = true;
+    try { await rpc("admin_set_card_template_status", { p_id: b.dataset.id, p_status: b.dataset.adminStatus }); await renderAdmin(); load(true); }
+    catch (err) { alertLine(errorText(err)); b.disabled = false; }
+  });
+
+  // ---------- Start ----------
+  async function start() {
+    try { state.me = await currentMember(); } catch { state.me = null; }
+    if (state.me) {
+      try {
+        const [card, extras] = await Promise.all([rpc("get_my_card"), sb.rpc("get_my_card_extras").then(({ data }) => data).catch(() => null)]);
+        state.card = card ? { ...card, extras } : null;
+      } catch { state.card = null; }
+    }
+    const m = /^\/vorlagen\/([a-z0-9][a-z0-9-]{1,47})\/?$/.exec(location.pathname);
+    if (m) { openDetail(m[1]); return; }
+    const stil = new URLSearchParams(location.search).get("stil");
+    if (stil && TAG_LABEL[stil]) {
+      const r = $(`input[name="tag"][value="${stil}"]`, tools);
+      if (r) { r.checked = true; state.filters.tag = stil; }
+    }
+    load(true);
+    renderMine();
+    renderAdmin();
+  }
+  // Feste Texte der Karten kommen in der gewählten Sprache: nach einem Sprachwechsel neu aufbauen
+  document.addEventListener("xyntal:lang", () => { if (state.detail && !detail.hidden) renderDetail(state.detail); else renderGrid(); });
+  start();
+})();

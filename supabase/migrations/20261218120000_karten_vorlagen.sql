@@ -651,7 +651,7 @@ grant execute on function public.admin_set_card_template_status(uuid, text) to a
 -- Feste Kurznamen; ein erneuter Lauf aktualisiert Name, Beschreibung, Kategorien und Design, Zähler bleiben.
 insert into public.card_templates (slug, owner_id, name, description, tags, design) values
   ('xyntal-nachtblau', null, 'Nachtblau', 'Ruhig und dunkel, mit dem Xyntal-Blau als einziger Farbe.', array['minimal', 'dark'],
-    '{"theme":"custom","c1":"#1C1C1C","c2":"#4C8DFF","surface":"dark","shape":"rounded","layout":"left","effect":"none","fx":"soft","banner":"solid","bg":"grain"}'),
+    '{"theme":"custom","c1":"#4C8DFF","c2":"#1E2A44","surface":"dark","shape":"rounded","layout":"left","effect":"none","fx":"soft","banner":"solid","bg":"grain"}'),
   ('xyntal-papier', null, 'Papier', 'Hell, klar, viel Luft. Für alle, die es schlicht mögen.', array['minimal', 'light'],
     '{"theme":"mono","surface":"light","shape":"rounded","layout":"left","effect":"none","fx":"soft","banner":"solid","bg":"none"}'),
   ('xyntal-daemmerung', null, 'Dämmerung', 'Warme Farben, die langsam ineinander laufen.', array['colorful', 'animated'],
@@ -661,7 +661,7 @@ insert into public.card_templates (slug, owner_id, name, description, tags, desi
   ('xyntal-atelier', null, 'Atelier', 'Bunt und verspielt, zentriert, für Kreative.', array['creative', 'colorful'],
     '{"theme":"aurora","surface":"dark","shape":"circle","layout":"center","effect":"aurora","fx":"soft","banner":"waves","bg":"dusk"}'),
   ('xyntal-sternenstaub', null, 'Sternenstaub', 'Feiner Sternenstaub zieht langsam über die ganze Karte.', array['animated', 'dark'],
-    '{"theme":"custom","c1":"#0E1630","c2":"#4C8DFF","surface":"dark","shape":"circle","layout":"left","effect":"tilt","fx":"soft","banner":"stars","bg":"stardust"}'),
+    '{"theme":"custom","c1":"#8FB6FF","c2":"#2B3A78","surface":"dark","shape":"circle","layout":"left","effect":"tilt","fx":"soft","banner":"stars","bg":"stardust"}'),
   ('xyntal-gitterlicht', null, 'Gitterlicht', 'Ein Lichtpuls läuft durch ein ruhiges Gitter.', array['animated', 'tech'],
     '{"theme":"ocean","surface":"dark","shape":"rounded","layout":"left","effect":"edge","fx":"soft","banner":"scan","bg":"gridlight"}'),
   ('xyntal-schleier', null, 'Schleier', 'Weiche Farbschleier, die sich kaum merklich bewegen.', array['animated', 'colorful'],
@@ -671,7 +671,7 @@ insert into public.card_templates (slug, owner_id, name, description, tags, desi
   ('xyntal-prisma', null, 'Prisma', 'Nur für die Vertrauensstufe Vorbild: Licht bricht sich über die ganze Karte.', array['animated', 'colorful'],
     '{"theme":"aurora","surface":"dark","shape":"rounded","layout":"center","effect":"holo","fx":"soft","banner":"flow","bg":"prism"}'),
   ('xyntal-mythos', null, 'Mythos', 'Für Mitglieder mit einem mythischen Abzeichen.', array['animated', 'dark'],
-    '{"theme":"custom","c1":"#2A1A4A","c2":"#E8C46A","surface":"dark","shape":"circle","layout":"center","effect":"edge","fx":"soft","banner":"glow","bg":"mythos"}')
+    '{"theme":"custom","c1":"#E8C46A","c2":"#6B3FA0","surface":"dark","shape":"circle","layout":"center","effect":"edge","fx":"soft","banner":"glow","bg":"mythos"}')
 on conflict (slug) do update
   set name = excluded.name, description = excluded.description, tags = excluded.tags, design = excluded.design, updated_at = now()
   where public.card_templates.owner_id is null;
