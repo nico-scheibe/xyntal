@@ -23,10 +23,29 @@
 begin;
 
 -- ---------- Gestaltungspaket als exklusives Design ----------
-create or replace function public.exclusive_designs()
-returns text[] language sql immutable set search_path = '' as $$
-  select array['snow', 'gestaltung']::text[];
-$$;
+-- Nur für das Freischalten von Hand im Admin-Bereich nötig (Kauf und Anzeige brauchen es nicht).
+-- In Produktion gehört die Funktion teils einer anderen Rolle (supabase_admin): dann bleibt sie,
+-- wie sie ist, und die Migration läuft trotzdem durch. Nachholen als Eigentümer:
+--   create or replace function public.exclusive_designs() returns text[] language sql immutable
+--     set search_path = '' as $f$ select array['snow', 'gestaltung']::text[] $f$;
+do $do$
+declare v_owner text;
+begin
+  select pg_catalog.pg_get_userbyid(p.proowner) into v_owner
+    from pg_catalog.pg_proc p where p.oid = to_regprocedure('public.exclusive_designs()');
+  if v_owner is null or v_owner = current_user
+     or exists (select 1 from pg_catalog.pg_roles r where r.rolname = current_user and r.rolsuper) then
+    execute $f$
+      create or replace function public.exclusive_designs()
+      returns text[] language sql immutable set search_path = '' as $b$
+        select array['snow', 'gestaltung']::text[];
+      $b$
+    $f$;
+  else
+    raise notice 'exclusive_designs() gehört %, bleibt unverändert (Gestaltungspaket im Admin-Bereich nicht von Hand vergebbar)', v_owner;
+  end if;
+end
+$do$;
 
 create or replace function public.has_design_pack(p_uid uuid)
 returns boolean language sql stable security definer set search_path = '' as $$
