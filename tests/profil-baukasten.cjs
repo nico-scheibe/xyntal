@@ -347,7 +347,7 @@ const stub = `window.supabase = { createClient: () => ({
   // Rundweg: Freie Fläche einer veröffentlichten Baukasten-Seite im freien Editor bearbeiten und veröffentlichen
   saved = { v: 2, theme: { preset: 'midnight' }, css: '', sections: [
     { id: 'hero0001', type: 'hero', props: { facts: true, cta: true } },
-    { id: 'canv0001', type: 'canvas', props: { page: legacy } },
+    { id: 'canv0001', type: 'canvas', hidden: true, props: { page: legacy } },
   ] };
   draft = null; publishes = 0;
   await pg.goto('about:blank');
@@ -359,6 +359,7 @@ const stub = `window.supabase = { createClient: () => ({
   assert.match(pg.url(), /#frei$/);
   assert.equal(await pg.locator('.pc.is-edit .pc-item').count(), legacy.items.length, 'Editor zeigt die Elemente der Fläche');
   assert.match(await pg.locator('[data-kit-note]').innerText(), /Freie Fläche deiner Baukasten-Seite/);
+  assert.match(await pg.locator('[data-kit-note]').innerText(), /für Besucher ausgeblendet/, 'ausgeblendete Fläche wird genannt');
   const hb = await pg.locator('.pc-item[data-id="head1"]').boundingBox();
   await pg.mouse.move(hb.x + 20, hb.y + 20); await pg.mouse.down(); await pg.mouse.move(hb.x + 20, hb.y + 120, { steps: 6 }); await pg.mouse.up();
   await pg.keyboard.press('Escape');
@@ -374,11 +375,49 @@ const stub = `window.supabase = { createClient: () => ({
   assert.deepEqual(saved.sections.map((s) => s.type), ['hero', 'canvas'], 'Kopfbereich bleibt');
   const head1 = saved.sections[1].props.page.items.find((i) => i.id === 'head1');
   assert.equal(saved.sections[1].props.page.items.length, legacy.items.length);
+  assert.equal(saved.sections[1].hidden, true, 'Fläche bleibt ausgeblendet');
   assert.ok(head1.y > legacy.items.find((i) => i.id === 'head1').y + 20, 'Änderung steckt in der Fläche: y=' + head1.y);
   // „Fertig“ führt zurück in den Baukasten
   await pg.click('[data-done]');
   await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
   assert.match(pg.url(), /#baukasten$/);
+
+  // Entwurf ohne Freie Fläche neben veröffentlichter Seite mit Fläche: nie auf die veröffentlichte Seite ausweichen.
+  // Rückfrage im Baukasten und Verhalten des freien Editors folgen derselben Regel.
+  const dialogs = [];
+  pg.on('dialog', (d) => dialogs.push(d.message()));
+  const kitWithCanvas = { v: 2, theme: { preset: 'xyntal' }, css: '', sections: [{ id: 'hero0001', type: 'hero', props: {} }, { id: 'canv0001', type: 'canvas', props: { page: legacy } }] };
+  saved = kitWithCanvas;
+  draft = { v: 2, theme: { preset: 'xyntal' }, css: '', sections: [{ id: 'hero0001', type: 'hero', props: {} }] };
+  await pg.goto('about:blank');
+  await pg.goto(`${base}/nico#baukasten`);
+  await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
+  assert.deepEqual(await pg.locator('.xb-row-main b').allInnerTexts(), ['Kopfbereich'], 'Baukasten zeigt den Entwurf');
+  await pg.click('[data-more]');
+  dialogs.length = 0;
+  await pg.click('[data-free]');
+  await pg.waitForSelector('.pc.is-edit .pc-item');
+  assert.match(dialogs[0] || '', /ersetzt die freie Seite deinen Baukasten/, 'Rückfrage passt zum Verhalten: ' + dialogs[0]);
+  assert.equal(await pg.locator('[data-kit-note]').count(), 0, 'kein Baukasten-Modus');
+  assert.notEqual(await pg.locator('.pc.is-edit .pc-item').count(), legacy.items.length, 'veröffentlichte Fläche nicht geladen');
+  assert.equal(draft.sections.length, 1, 'Entwurf unverändert');
+  // Entwurf der freien Seite (Version 1) neben veröffentlichter Baukasten-Seite: der Entwurf wird geladen
+  draft = { w: 480, h: 400, items: [{ id: 'd1', type: 'text', text: 'Entwurf', x: 40, y: 40, w: 300, h: 60 }] };
+  await pg.goto('about:blank');
+  await pg.goto(`${base}/nico#frei`);
+  await pg.waitForSelector('.pc.is-edit .pc-item');
+  assert.equal(await pg.locator('[data-kit-note]').count(), 0);
+  assert.equal(await pg.locator('.pc.is-edit .pc-item').count(), 1, 'Entwurf der freien Seite geladen');
+  // Mit Fläche im Entwurf: andere Rückfrage, Baukasten-Modus
+  draft = null;
+  await pg.goto('about:blank');
+  await pg.goto(`${base}/nico#baukasten`);
+  await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
+  await pg.click('[data-more]');
+  dialogs.length = 0;
+  await pg.click('[data-free]');
+  await pg.waitForSelector('[data-kit-note]');
+  assert.match(dialogs[0] || '', /bearbeitest du die Freie Fläche/);
 
   assert.deepEqual(errors, [], 'keine Skriptfehler');
   await browser.close();

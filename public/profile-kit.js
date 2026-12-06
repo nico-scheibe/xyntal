@@ -419,6 +419,17 @@
     return normalize({ v: 2, theme: { preset: "xyntal" }, sections: [{ type: "canvas", id: newId(), props: { page: old } }] });
   }
 
+  // Welche Freie Fläche bearbeitet der freie Editor (#frei)? Gibt es einen Entwurf, zählt nur er – sonst die veröffentlichte
+  // Seite. Ein Entwurf ohne Freie Fläche (oder einer der freien Seite) fällt nie auf die veröffentlichte Seite zurück, sonst
+  // ginge er verloren. Gleiche Regel im Baukasten (Rückfrage) und im freien Editor (Laden). Ergebnis: { kit, sec } oder null.
+  function freeCanvas(saved, draft, id) {
+    const src = draft && typeof draft === "object" ? draft : saved;
+    if (!(src && typeof src === "object" && src.v === 2 && Array.isArray(src.sections))) return null;
+    const list = src.sections.filter((s) => s && s.type === "canvas" && s.props && s.props.page && typeof s.props.page === "object");
+    const sec = list.find((s) => s.id === id) || list[0];
+    return sec ? { kit: src, sec } : null;
+  }
+
   // ---- Eigenes CSS: nur innerhalb der Seite ----
   // Der Browser zerlegt das CSS (CSSOM); zurückgeschrieben wird nur, was hier erlaubt ist. Jeder Selektor bekommt
   // den Bereich der Seite davor, :root/html/body zeigen auf die Seitenfläche. Verboten: @import, @font-face, url()
@@ -552,7 +563,7 @@
 
   window.XyntalProfileKit = {
     VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, RADII, DENSITY, WIDTHS, MOTION, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
-    normalize, starter, fromLegacy, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
+    normalize, starter, fromLegacy, freeCanvas, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
     isKit: (page) => !!(page && typeof page === "object" && page.v === 2 && Array.isArray(page.sections)),
   };
 })();

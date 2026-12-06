@@ -71,6 +71,8 @@
     const safeRpc = async (name, args) => { try { return await sb.rpc(name, args); } catch { return { data: null, error: true }; } };
 
     let page = K.starter(), tab = "sections", view = "list", sel = null, device = "desktop";
+    // Stand in der Datenbank (veröffentlicht / Entwurf): entscheidet, was der freie Editor nach dem Wechsel lädt
+    let srvSaved = null, srvDraft = null;
     let uid = "", paid = false, canDraft = false, dirty = false, draftSaved = true, draftTimer = 0, busy = false, dropped = 0;
     const undo = [], redo = [];
     let lastKey = "", lastAt = 0;
@@ -540,6 +542,7 @@
       if (!canDraft || draftSaved) return true;
       const { error } = await sb.rpc("save_my_page_draft", { p_page: outgoing() });
       if (error) { say(saveError(error), "error"); return false; }
+      srvDraft = outgoing();
       draftSaved = true;
       say(t("Entwurf gespeichert – noch nicht veröffentlicht."));
       return true;
@@ -549,9 +552,11 @@
       if (!paid && (page.css || page.sections.some((s) => s.type === "code")) && !confirm(t("Eigenes CSS und Widgets gehören zu Plus und werden nicht veröffentlicht. Trotzdem veröffentlichen?"))) return;
       busy = true; buttons(); say(t("Wird veröffentlicht …"));
       clearTimeout(draftTimer);
-      const { error } = await sb.rpc("save_my_page", { p_page: outgoing() });
+      const out = outgoing();
+      const { error } = await sb.rpc("save_my_page", { p_page: out });
       busy = false;
       if (error) { say(saveError(error), "error"); buttons(); return; }
+      srvSaved = out; srvDraft = null;
       dirty = false; draftSaved = true;
       say(t("Veröffentlicht ✓"), "ok");
       buttons();
@@ -592,10 +597,12 @@
     // Zum freien Editor (Menü „Zur freien Seite wechseln“ und „Im freien Editor bearbeiten“ bei der Freien Fläche)
     // Mit Freier Fläche bearbeitet der freie Editor nur diese (welche: sessionStorage), der Rest der Seite bleibt
     async function toFree(id) {
-      const canvas = page.sections.some((x) => x.type === "canvas");
+      // Was der freie Editor gleich lädt: offene Änderungen werden vorher zum Entwurf (gleiche Regel: K.freeCanvas)
+      const canvas = !!K.freeCanvas(srvSaved, !draftSaved && canDraft ? outgoing() : srvDraft, id);
       if (!confirm(t(canvas ? "Zum freien Editor wechseln? Dort bearbeitest du die Freie Fläche, der Rest deiner Seite bleibt, wie er ist."
         : "Zum freien Editor wechseln? Veröffentlichst du dort, ersetzt die freie Seite deinen Baukasten."))) return;
-      if (!draftSaved) await saveDraft();
+      // Entwurf ließ sich nicht sichern: nicht wechseln, die Fehlermeldung bleibt stehen
+      if (!draftSaved && !(await saveDraft())) return;
       draftSaved = true;
       try { if (id) sessionStorage.setItem("xyntal-kit-canvas", id); else sessionStorage.removeItem("xyntal-kit-canvas"); } catch { /* dann die erste Fläche */ }
       location.assign(`${location.pathname}#frei`);
@@ -629,6 +636,7 @@
         if (st.error) { const p = await sb.rpc("get_my_page"); if (p.error) throw p.error; saved = p.data; }
         else { canDraft = true; saved = st.data && st.data.page; draft = st.data && st.data.draft; }
         paid = !!(pr && pr.data && (pr.data.is_premium || pr.data.is_admin));
+        srvSaved = saved || null; srvDraft = draft || null;
         if (K.isKit(draft)) { page = K.normalize(draft); dirty = true; say(t("Dein Entwurf ist geladen – noch nicht veröffentlicht.")); }
         else if (K.isKit(saved)) page = K.normalize(saved);
         else {

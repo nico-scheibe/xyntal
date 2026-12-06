@@ -68,7 +68,7 @@
     const K = window.XyntalProfileKit;
     const isKit = (x) => !!(x && typeof x === "object" && (K ? K.isKit(x) : x.v === 2 && Array.isArray(x.sections)));
     const canvasOf = (x, id) => { const list = isKit(x) ? x.sections.filter((s) => s && s.type === "canvas" && s.props && s.props.page) : []; return list.find((s) => s.id === id) || list[0] || null; };
-    let kit = null, kitSec = "";
+    let kit = null, kitSec = "", kitHidden = false;
     function outgoing() {
       if (!kit) return page;
       const next = JSON.parse(JSON.stringify(kit)), sec = canvasOf(next, kitSec);
@@ -933,6 +933,9 @@
         sel = page.items.find((i) => i.type === "embed" && !i.own).id; drawAll();
         say(t("Bitte bestätige beim Video / bei der Musik, dass es dein eigenes Projekt ist – oder entferne es."), "error"); return;
       }
+      // Baukasten-Seite ohne Plus: eigenes CSS und Widgets fallen weg – gleiche Rückfrage wie im Baukasten
+      if (kit && !paid && ((kit.css || "").trim() || (kit.sections || []).some((x) => x && x.type === "code"))
+        && !confirm(t("Eigenes CSS und Widgets gehören zu Plus und werden nicht veröffentlicht. Trotzdem veröffentlichen?"))) return;
       busy = true; saveBtn.disabled = true; say(t("Wird veröffentlicht …"));
       clearTimeout(draftTimer);
       try {
@@ -1194,11 +1197,14 @@
       } else if (ver) {
         const { data, error } = await sb.rpc("get_my_page_version", { p_id: Number(ver.dataset.version) });
         if (error || !data) { say(t("Diese Version lässt sich gerade nicht laden."), "error"); return; }
-        touch(); page = C.normalize(isKit(data) ? (canvasOf(data, kitSec) || { props: { page: null } }).props.page : data);
+        // Fassung einer Baukasten-Seite: nur ihre Freie Fläche übernehmen
+        const vSec = isKit(data) ? canvasOf(data, kitSec) : null;
+        if (isKit(data) && !vSec) { say(t("Diese Version hat keine Freie Fläche."), "error"); return; }
+        touch(); page = C.normalize(vSec ? vSec.props.page : data);
         // Gesperrte exklusive Designs gleich entfernen, sonst scheitert das nächste Speichern
         page.ov = page.ov.filter((k) => !locked(k));
         sel = null; group.clear(); drawAll();
-        say(t("Version geladen – „Veröffentlichen“ macht sie wieder öffentlich."), "ok");
+        say(t(vSec ? "Fläche aus dieser Version geladen – „Veröffentlichen“ macht sie wieder öffentlich." : "Version geladen – „Veröffentlichen“ macht sie wieder öffentlich."), "ok");
       }
     });
 
@@ -1381,8 +1387,13 @@
         admin = !!(pr.data && pr.data.is_admin);
         // Baukasten-Seite mit Freier Fläche: Entwurf vor veröffentlicht, wie bei der freien Seite
         try { kitSec = sessionStorage.getItem("xyntal-kit-canvas") || ""; } catch { kitSec = ""; }
-        kit = canvasOf(draft, kitSec) ? draft : canvasOf(p.data, kitSec) ? p.data : null;
-        if (kit) { kitSec = canvasOf(kit, kitSec).id; p = { data: canvasOf(kit, kitSec).props.page }; if (kit !== draft) draft = null; else draft = p.data; }
+        // Regel wie im Baukasten (profile-kit.js freeCanvas): gibt es einen Entwurf, zählt nur er
+        const target = K && K.freeCanvas ? K.freeCanvas(p.data, draft, kitSec) : null;
+        if (target) {
+          const fromDraft = target.kit === draft;
+          kit = target.kit; kitSec = target.sec.id; kitHidden = target.sec.hidden === true;
+          p = { data: target.sec.props.page }; draft = fromDraft ? p.data : null;
+        }
         hasSaved = !!(p.data && Array.isArray(p.data.items) && p.data.items.length);
         const hasDraft = !!(draft && typeof draft === "object" && Array.isArray(draft.items));
         // Exklusive Designs: freigeschaltete (designs) und einmalig gemeldete Entzüge (revoked); ohne RPC: nichts freigeschaltet
@@ -1395,7 +1406,7 @@
         if (kit) {
           const note = document.createElement("div");
           note.className = "pe-notice"; note.setAttribute("role", "status"); note.dataset.kitNote = "";
-          note.innerHTML = `<p>${esc(t("Du bearbeitest die Freie Fläche deiner Baukasten-Seite."))}</p>`;
+          note.innerHTML = `<p>${esc(t("Du bearbeitest die Freie Fläche deiner Baukasten-Seite."))}${kitHidden ? ` ${esc(t("Diese Fläche ist für Besucher ausgeblendet."))}` : ""}</p>`;
           editor.prepend(note);
         }
         // Hinweis bei Entzug: schließbar, Schließen bestätigt dem Server (ack_design_revoked); die Farben der Seite bleiben

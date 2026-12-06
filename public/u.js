@@ -109,7 +109,7 @@
       const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
-      await loadAsset("script", "src", "/page-editor.js?v=28");
+      await loadAsset("script", "src", "/page-editor.js?v=29");
       document.body.classList.remove("admin-profile");
       window.XyntalPageEditor.open(root, { card: shown, blocks: blockMap(shown), after: (host) => afterBlocks(host, shown), cardInfo: shown });
     } catch { editing = false; location.assign(location.pathname); }
@@ -164,7 +164,7 @@
       const css = loadAsset("link", "href", "/profile-builder.css?v=2");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
-      await loadAsset("script", "src", "/profile-builder.js?v=3");
+      await loadAsset("script", "src", "/profile-builder.js?v=4");
       document.body.classList.remove("admin-profile");
       window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
     } catch { editing = false; location.assign(location.pathname); }
