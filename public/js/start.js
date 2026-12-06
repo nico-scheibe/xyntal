@@ -37,3 +37,35 @@
     e.preventDefault(); select(tabs[(i + n + tabs.length) % tabs.length], true);
   });
 })();
+
+// Startseite: „Alles, was Xyntal kann“. Beim Durchscrollen zählt die Zahl hoch, die drei Spalten laufen
+// unterschiedlich schnell durch. Auf dem Handy laufen die Reihen als Laufband (CSS); dafür wird jede Reihe verdoppelt.
+(function () {
+  var sec = document.querySelector('[data-many]'); if (!sec) return;
+  var num = sec.querySelector('[data-many-num]'), total = parseInt(num.textContent, 10) || 0;
+  var cols = Array.prototype.slice.call(sec.querySelectorAll('.st-many__col'));
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var small = window.matchMedia('(max-width: 859px)');
+  cols.forEach(function (c) { Array.prototype.slice.call(c.children).forEach(function (li) { c.appendChild(li.cloneNode(true)); }); });
+  if (calm) { sec.classList.add('is-still'); return; }
+  // Spalten: Start unten, Ende oben; die mittlere läuft versetzt
+  var speed = [1, 0.78, 1.12], offset = [0.55, 0.2, 0.7];
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    if (small.matches) { num.textContent = total; cols.forEach(function (c) { c.style.removeProperty('--y'); }); return; }
+    var r = sec.getBoundingClientRect(), vh = window.innerHeight;
+    var p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - vh)));
+    num.textContent = Math.round(total * Math.min(1, p * 1.35));
+    cols.forEach(function (c, i) {
+      var h = c.scrollHeight / 2; // eine Hälfte = die echte Liste
+      var y = vh * offset[i] - p * speed[i] * (h + vh * 0.3);
+      c.style.setProperty('--y', y.toFixed(1) + 'px');
+    });
+  }
+  function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  if (small.addEventListener) small.addEventListener('change', ask);
+  frame();
+})();
