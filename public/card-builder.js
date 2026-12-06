@@ -67,15 +67,18 @@
       status: $("[data-card-status]"), save: $("[data-card-save]"), launch: $("[data-launch-card]"),
       banners: $("[data-bf-banner]"), bannerUpload: $("[data-bf-banner-upload]"), bannerRemove: $("[data-bf-banner-remove]"),
       effects: $("[data-bf-effect]"), fxLevel: $("[data-bf-fx-level]"), fxHolo: $("[data-bf-fx-holo]"), unlock: $("[data-bf-unlock]"),
+      bgs: $("[data-bf-bg]"), bgHint: $("[data-bf-bg-hint]"),
       fxPlus: $("[data-bf-fx-plus]"), fxPill: $("[data-bf-fx-pill]"), fxNote: $("[data-mk-fx-note]"), fxMoment: $("[data-bf-fx-moment]"),
       roleText: $("#bf-role-text"), lookingText: $("#bf-looking-text"), fieldsList: $("[data-bf-fields]"), fieldAdd: $("[data-bf-field-add]"),
       socialsList: $("[data-bf-socials]"), socialAdd: $("[data-bf-social-add]"), dragHint: $("[data-bp-drag-hint]"),
     };
     // Banner-Vorlagen (banners.js); animierte und das eigene Bild nur mit Paid-Tarif
     const BANNERS = window.XyntalBanners;
+    // Hintergründe der ganzen Karte (card-bg.js); Stufen wie card_backgrounds() in 20261218120000_karten_vorlagen.sql
+    const BGX = window.XyntalCardBg;
     let data = { name: "", city: "", role: "Entwicklung", level: "Fortgeschritten", skills: [], hours: 8, mode: "Hybrid",
       looking: "Mitgründer:in", pitch: "", link: "", handle: "", photo: "", touched: false,
-      theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", effect: "none", fx: "soft", still: false, banner: "theme", order: DEFAULT_ORDER.slice(), off: [],
+      theme: "aurora", c1: "#FF5FD2", c2: "#3FD8FF", surface: "dark", shape: "circle", layout: "left", effect: "none", fx: "soft", still: false, banner: "theme", bg: "none", order: DEFAULT_ORDER.slice(), off: [],
       // Eigene Angaben: Rohwerte des Editors (geprüft wird beim Zeigen und Speichern über card-extras.js)
       fields: [], socials: [], roleText: "", lookingText: "",
       // Nur mit Konto (/meine-karte): Paid-Tarif und Vorschau des eigenen Banner-Bilds, nie gespeichert
@@ -103,6 +106,7 @@
       if (!["soft", "strong"].includes(data.fx)) data.fx = "soft";
       data.still = data.still === true;
       if (!BANNERS || !BANNERS.valid(data.banner)) data.banner = "theme";
+      data.bg = BGX ? BGX.valid(data.bg) : "none";
       data.premium = data.premium === true;
       if (typeof data.bannerUrl !== "string" || !/^(blob:|https:\/\/)/.test(data.bannerUrl)) data.bannerUrl = "";
       data.bannerIsVideo = data.bannerIsVideo === true && data.bannerUrl !== "";
@@ -137,6 +141,19 @@
       if (!isPreview()) return data.effect;
       if (owned(fx.lastFree)) return fx.lastFree;
       return fx.saved && EFFECTS.includes(fx.saved) ? fx.saved : "none";
+    }
+    // Hintergrund: freigeschaltet laut my_card_backgrounds (meine-karte.js); ohne Antwort die freien, mit Paid auch die Paid-Stufe.
+    // Wie bei Effekten bleibt der gespeicherte immer wählbar, gesperrte lassen sich ausprobieren, gespeichert wird nie eine Vorschau.
+    const bgs = { unlocked: null, saved: "none", lastFree: data.bg, tilesKey: "" };
+    const bgTier = (id) => (BGX ? (BGX.LIST.find((b) => b.id === id) || {}).tier || "free" : "free");
+    function bgOwned(id) {
+      if (id === "none" || id === bgs.saved) return true;
+      if (bgs.unlocked) return bgs.unlocked.includes(id);
+      return bgTier(id) === "free" || (bgTier(id) === "paid" && data.premium);
+    }
+    function keptBg() {
+      if (bgOwned(data.bg)) return data.bg;
+      return bgOwned(bgs.lastFree) ? bgs.lastFree : bgs.saved;
     }
     const siteText = () => (validHandle(data.handle) ? `xyntal.com/${data.handle}` : "xyntal.com");
 
@@ -476,6 +493,64 @@
       el.effects.addEventListener("focusout", (e) => wake(tileCard(e.target), false));
     }
 
+    // Hintergründe: Kacheln wie bei den Effekten (kleine .my-card, Standbild, Bewegung bei Hover/Fokus)
+    const BG_TIER_LABEL = { paid: "Plus", trust4: "Vorbild", mythic: "Mythisch" };
+    function bgTooltip(id) {
+      const b = BGX && BGX.LIST.find((x) => x.id === id);
+      const name = b ? t(b.label) : id;
+      if (bgOwned(id)) return name;
+      const tier = bgTier(id);
+      return tier === "paid" ? fill(t("{name} – mit Plus. Tippen zum Ausprobieren."), { name })
+        : tier === "trust4" ? fill(t("{name} – für die Vertrauensstufe Vorbild. Tippen zum Ausprobieren."), { name })
+        : fill(t("{name} – mit einem mythischen Abzeichen. Tippen zum Ausprobieren."), { name });
+    }
+    function renderBgChoices() {
+      if (!el.bgs || !BGX) return;
+      el.bgs.replaceChildren(...BGX.LIST.map((b) => {
+        const locked = !bgOwned(b.id);
+        const label = node("label", `bf-fxt${locked ? " is-locked" : ""}`);
+        label.title = bgTooltip(b.id);
+        const input = node("input"); input.type = "radio"; input.name = "bg"; input.value = b.id;
+        input.checked = b.id === data.bg;
+        const card = node("span", "my-card bf-bsw bf-fxsw bf-bgsw");
+        card.setAttribute("aria-hidden", "true");
+        card.dataset.bg = b.id; card.dataset.still = "true";
+        card.append(node("span", "mc-cover"));
+        label.append(input, card);
+        if (locked) {
+          const chip = node("span", "bf-btag bf-fxtag");
+          chip.setAttribute("role", "img"); chip.setAttribute("aria-label", bgTooltip(b.id));
+          chip.innerHTML = LOCK;
+          chip.append(node("span", "", t(BG_TIER_LABEL[b.tier] || "Plus")));
+          label.append(chip);
+        }
+        label.append(node("span", "bf-fxname", t(b.label)));
+        return label;
+      }));
+      bgs.tilesKey = "";
+      updateBgTiles();
+    }
+    function updateBgTiles() {
+      if (!el.bgs) return;
+      if (el.bgHint) el.bgHint.hidden = bgOwned(data.bg);
+      const key = [data.theme, data.c1, data.c2, data.surface].join("|");
+      if (bgs.tilesKey === key) return;
+      bgs.tilesKey = key;
+      for (const sw of $$(".bf-bgsw", el.bgs)) {
+        sw.style.setProperty("--tg", cssGrad()); sw.style.setProperty("--t1", colors()[0]);
+        sw.dataset.theme = data.theme; sw.dataset.surface = data.surface;
+      }
+    }
+    if (el.bgs) {
+      el.bgs.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" || e.pointerType === "pen") wake(tileCard(e.target), true); });
+      el.bgs.addEventListener("pointerout", (e) => {
+        const card = tileCard(e.target);
+        if (card && !(e.relatedTarget && card.closest(".bf-fxt").contains(e.relatedTarget))) wake(card, false);
+      });
+      el.bgs.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches(":focus-visible")) wake(tileCard(e.target), true); });
+      el.bgs.addEventListener("focusout", (e) => wake(tileCard(e.target), false));
+    }
+
     // Freischalt-Box: Weg zu den gesperrten Effekten
     function renderUnlock() {
       const box = el.unlock;
@@ -754,8 +829,10 @@
       c.dataset.theme = data.theme; c.dataset.surface = data.surface; c.dataset.shape = data.shape; c.dataset.layout = data.layout;
       c.dataset.effect = data.effect; c.dataset.fx = data.fx;
       if (data.still) c.dataset.still = "true"; else delete c.dataset.still;
+      c.dataset.bg = data.bg;
       c.style.setProperty("--tg", cssGrad()); c.style.setProperty("--t1", colors()[0]);
       renderBanner();
+      updateBgTiles();
       updateEffects();
       el.customSwatch.style.setProperty("--tg", `linear-gradient(120deg, ${data.c1}, ${data.c2})`);
       el.custom.hidden = data.theme !== "custom";
@@ -814,7 +891,8 @@
       if (el.handle.value !== h) el.handle.value = h;
       data.handle = h;
       data.hours = Number(el.hours.value);
-      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx"]) data[key] = radio(key) || data[key];
+      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx", "bg"]) data[key] = radio(key) || data[key];
+      if (bgOwned(data.bg)) bgs.lastFree = data.bg;
       if (radio("motion")) data.still = radio("motion") === "off";
       if (owned(data.effect)) fx.lastFree = data.effect;
       const c1 = form.c1.value, c2 = form.c2.value;
@@ -1057,7 +1135,7 @@
       if (el.roleText) el.roleText.value = data.roleText;
       if (el.lookingText) el.lookingText.value = data.lookingText;
       form.c1.value = data.c1; form.c2.value = data.c2;
-      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx"]) $$(`input[name="${key}"]`, form).forEach((r) => { r.checked = r.value === data[key]; });
+      for (const key of ["role", "level", "mode", "looking", "theme", "surface", "shape", "layout", "banner", "effect", "fx", "bg"]) $$(`input[name="${key}"]`, form).forEach((r) => { r.checked = r.value === data[key]; });
       $$('input[name="motion"]', form).forEach((r) => { r.checked = r.value === (data.still ? "off" : "on"); });
     }
     fillForm();
@@ -1241,6 +1319,13 @@
       k.fillStyle = grad(0, 0, CW, 230); k.fillRect(0, 0, CW, 230);
       const shade = k.createLinearGradient(0, 0, 0, 230); shade.addColorStop(0, "rgba(10,10,16,0.02)"); shade.addColorStop(1, data.surface === "light" ? "rgba(255,255,255,0.35)" : "rgba(26,26,35,0.55)"); k.fillStyle = shade; k.fillRect(0, 0, CW, 230);
       k.restore();
+      // Hintergrund der Karte als Standbild (card-bg.js): unter das Titelbild, das danach neu darübergelegt wird
+      if (BGX && keptBg() !== "none") {
+        k.save(); roundRect(k, 2, 2, CW - 4, CH - 4, 62); k.clip();
+        BGX.paint(k, keptBg(), CW, CH, C, { surface: data.surface });
+        k.fillStyle = grad(0, 0, CW, 230); k.fillRect(0, 0, CW, 230); k.fillStyle = shade; k.fillRect(0, 0, CW, 230);
+        k.restore();
+      }
       if (bannerId !== "theme") { k.save(); roundRect(k, 2, 2, CW - 4, CH - 4, 62); k.clip(); BANNERS.paint(k, bannerId, CW, 230, C, bannerMedia); k.restore(); }
       // Effekt als Standbild (card-fx.js), nie die Vorschau: Netzwerk/Nordlicht im Titelbild, Holo/Lichtkante unten über allem
       const effect = keptEffect(), FXP = window.XyntalCardFx;
@@ -1313,7 +1398,7 @@
     window.XyntalCard = () => ({ name: data.name, city: data.city, role: data.role, level: data.level, skills: data.skills.slice(), hours: data.hours,
       mode: data.mode, looking: data.looking, pitch: data.pitch, link: linkUrl(data.link), handle: validHandle(data.handle) ? data.handle : "", touched: data.touched,
       design: { theme: data.theme, c1: data.c1, c2: data.c2, surface: data.surface, shape: data.shape, layout: data.layout, effect: keptEffect(), fx: data.fx,
-        ...(data.still ? { still: true } : {}), banner: data.banner, order: data.order.slice(), off: data.off.slice() } });
+        ...(data.still ? { still: true } : {}), banner: data.banner, bg: keptBg(), order: data.order.slice(), off: data.off.slice() } });
     window.XyntalCardDraw = drawCard;
     // Schnittstelle für /meine-karte: Karte vom Server laden, Änderungen beobachten
     window.XyntalBuilder = {
@@ -1323,7 +1408,8 @@
       set(values) {
         data = { ...data, ...values, touched: true };
         normalize(); if (owned(data.effect)) fx.lastFree = data.effect;
-        renderBannerChoices(); renderEffectChoices(); fillForm();
+        if (bgOwned(data.bg)) bgs.lastFree = data.bg;
+        renderBannerChoices(); renderEffectChoices(); renderBgChoices(); fillForm();
         renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); showShare();
       },
       onChange: (fn) => listeners.push(fn),
@@ -1344,6 +1430,13 @@
         kept: () => keptEffect(),
         isPreview: () => isPreview(),
       },
+      // Hintergründe: unlocked = Liste von my_card_backgrounds (oder null), saved = gespeicherter Hintergrund
+      bg: {
+        setUnlocked(list) { bgs.unlocked = Array.isArray(list) && BGX ? list.filter((id) => BGX.IDS.includes(id)) : null; renderBgChoices(); render(false); },
+        setSaved(id) { bgs.saved = BGX ? BGX.valid(id) : "none"; if (data.bg === bgs.saved || !bgOwned(bgs.lastFree)) bgs.lastFree = bgs.saved; renderBgChoices(); render(false); },
+        kept: () => keptBg(),
+        isPreview: () => !bgOwned(data.bg),
+      },
     };
     const shareBox = $("[data-share-card]"), publicBox = $("[data-public-card]");
     const showShare = () => {
@@ -1357,8 +1450,8 @@
     };
     form.addEventListener("input", showShare);
     form.addEventListener("change", showShare);
-    renderBannerChoices(); renderEffectChoices(); fillForm();
+    renderBannerChoices(); renderEffectChoices(); renderBgChoices(); fillForm();
     renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); showShare(); renderMoment();
-    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderEffectChoices(); renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); renderMoment(); });
+    document.addEventListener("xyntal:lang", () => { renderBannerChoices(); renderEffectChoices(); renderBgChoices(); renderChips(); renderPhoto(); renderFieldsEditor(); renderSocialsEditor(); renderOrder(); render(); renderMoment(); });
   })();
 })();

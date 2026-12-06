@@ -55,6 +55,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return candidate
             # Wunsch-Links dürfen ä, ö, ü enthalten (kommen kodiert an: /j%C3%BCrgen)
             handle = unicodedata.normalize("NFC", unquote(parsed))
+            # Seite einer Karten-Vorlage: /vorlagen/<kurzname> (pages/vorlagen.js liest den Kurznamen)
+            if re.fullmatch(r"/vorlagen/[a-z0-9][a-z0-9-]{1,47}/?", parsed):
+                return os.path.join(PUBLIC, "vorlagen.html")
             if re.fullmatch(r"/[a-zA-Z0-9äöüÄÖÜ][a-zA-Z0-9äöüÄÖÜ_-]{2,19}/invite/?", handle):
                 return os.path.join(PUBLIC, "invite.html")
             if re.fullmatch(r"/[a-zA-Z0-9äöüÄÖÜ][a-zA-Z0-9äöüÄÖÜ_-]{2,19}/?", handle) and not os.environ.get("XYNTAL_NO_HANDLE_ROUTE"):
