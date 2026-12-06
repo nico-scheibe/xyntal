@@ -67,7 +67,7 @@
 .nav .nav-links [hidden] { display: none !important; }
 .nav .nav-links .hide-sm { display: none; }
 .nav .nav-links .nav-main { display: none; }
-@media (min-width: 1001px) {
+@media (min-width: 1241px) {
   .nav .nav-links .nav-main { display: inline-block; }
   /* Reihenfolge wie auf der Startseite: Logo, Links mittig, dann Suche, Bewerben, Konto.
      Die Links lösen sich dafür aus ihrem Kasten, damit „Bewerben“ hinter die Suche rücken kann. */
@@ -93,7 +93,7 @@
 .nav a:focus-visible, .nav button:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 4px; border-radius: 4px; }
 .nav .nav-cta:focus-visible, .nav .nav-toggle:focus-visible { border-radius: 999px; }
 
-/* Menü-Knopf (bis 1000 px) */
+/* Menü-Knopf (bis 1240 px: neun Hauptlinks passen erst darüber in eine Zeile) */
 .nav .nav-toggle {
   display: none; flex: none; order: 9;
   font: 500 13.5px/1 "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--nh-1); cursor: pointer;
@@ -101,8 +101,9 @@
   border-radius: 999px; padding: 10px 16px; margin: 0 0 0 12px; transition: box-shadow .25s;
 }
 .nav .nav-toggle:hover { box-shadow: inset 0 0 0 1px var(--nh-1); }
-@media (max-width: 1000px) {
-  .nav { --nh-h: 64px; }
+/* Niedrigere Kopfzeile erst bis 1000 px (tarife.css, admin.css rechnen damit) */
+@media (max-width: 1000px) { .nav { --nh-h: 64px; } }
+@media (max-width: 1240px) {
   .nav .nav-toggle { display: inline-block; }
   .nav .nav-links { justify-content: flex-end; }
   .nav .nav-links:not(.open) .nav-cta { display: inline-flex; }
@@ -133,8 +134,8 @@
 .nav .lang-switch button:hover { color: var(--nh-1); }
 .nav .lang-switch button[aria-pressed="true"] { background: rgba(236, 234, 228, .12); color: var(--nh-1); }
 .nav .lang-switch button:focus-visible { outline-offset: 2px; border-radius: 999px; }
-/* Bis 1000 px nur die andere Sprache als runder Knopf wie die Lupe (wie auf der Startseite) */
-@media (max-width: 1000px) {
+/* Bis 1240 px (Menü-Knopf) nur die andere Sprache als runder Knopf wie die Lupe (wie auf der Startseite) */
+@media (max-width: 1240px) {
   .nav .wrap > .lang-switch { margin-left: 12px; padding: 0; box-shadow: none; }
   .nav .lang-switch button[aria-pressed="true"] { display: none; }
   .nav .lang-switch button { width: 32px; height: 32px; min-width: 0; padding: 0; background: rgba(236, 234, 228, .08); color: var(--nh-1); }
@@ -142,7 +143,7 @@
 }
 @media (max-width: 480px) { .nav .lang-switch button { width: 36px; height: 36px; } }
 .nav .wrap > .acct { order: 8; margin-left: 16px !important; }
-@media (min-width: 1001px) { .nav .wrap > .acct { margin-left: 22px !important; } }
+@media (min-width: 1241px) { .nav .wrap > .acct { margin-left: 22px !important; } }
 .nav .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--nh-1); color: #0B0B0A; font-size: 12px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { .nav::before, .nav .nav-links a, .nav .nav-links .nav-cta, .nav .nav-links .nav-cta::after { transition: none; } }
@@ -167,8 +168,8 @@
 .nav .nav-links .notification-panel a.notification-item:hover { color: #ECEAE4; background: #1B1B19; }
 .nav .nav-links .notification-panel a.notification-item.unread { background: rgba(236, 234, 228, .10); }
 .nav .nav-links .notification-panel a.notification-item small { color: #A09E98; font-size: 12px; }
-/* Sieben Hauptlinks (seit /abzeichen): zwischen 1001 und 1180 px enger setzen, damit nichts ans Logo stößt */
-@media (min-width: 1001px) and (max-width: 1180px) {
+/* Neun Hauptlinks (seit /mitglieder und /vorlagen): zwischen 1241 und 1460 px enger setzen, damit nichts ans Logo stößt */
+@media (min-width: 1241px) and (max-width: 1460px) {
   .nav .nav-links .nav-main + .nav-main { margin-left: 12px; }
   .nav .nav-links a.nav-main { font-size: 14px; }
 }

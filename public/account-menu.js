@@ -387,7 +387,7 @@
     // Glocke auf Seiten, die notifications.js nicht selbst einbinden (Startseite, Demo, Brief …)
     window.XyntalAccountClient = getClient;
     if (state.session && !window.__xyntalBell && !document.querySelector('script[src*="notifications.js"]')) {
-      const sc = document.createElement("script"); sc.src = "/notifications.js?v=46"; sc.defer = true; document.head.append(sc);
+      const sc = document.createElement("script"); sc.src = "/notifications.js?v=47"; sc.defer = true; document.head.append(sc);
     }
     // Ankündigungen aus der App (Banner unter der Kopfzeile) – nur für angemeldete Mitglieder
     if (state.session && !document.querySelector('script[src^="/announcements.js"]')) {

@@ -55,11 +55,11 @@
 .site-search .site-search__item[aria-selected="true"] { background: rgba(236, 234, 228, .09); color: var(--ss-1); }
 .site-search__empty { padding: 22px 12px; text-align: center; font-size: 14px; color: var(--ss-3); }
 
-/* Zwischen 1001 und 1240 px wird es neben den fünf Links eng: schmalere Leiste */
-@media (max-width: 1240px) { .site-search:focus-within { width: 170px; } .nav .wrap > .site-search { margin-left: 16px; } }
+/* Zwischen 1241 und 1460 px wird es neben den neun Links eng: schmalere Leiste */
+@media (max-width: 1460px) { .site-search:focus-within { width: 170px; } .nav .wrap > .site-search { margin-left: 16px; } }
 
 /* Schmal: beim Antippen legt sich die Leiste über die ganze Kopfzeile. */
-@media (max-width: 1000px) {
+@media (max-width: 1240px) {
   .site-search { transition: none; }
   .nav .wrap > .site-search { margin-left: 12px; }
   .site-search:focus-within { position: absolute; left: var(--nh-pad, var(--pad, 20px)); right: var(--nh-pad, var(--pad, 20px)); top: 50%; width: auto; margin: 0 !important; transform: translateY(-50%); }
