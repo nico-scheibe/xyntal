@@ -388,7 +388,7 @@
     document.addEventListener('click', function (e) {
       if (top.classList.contains('is-menu') && !top.contains(e.target)) setOpen(false);
     });
-    matchMedia('(min-width: 761px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
+    matchMedia('(min-width: 1001px)').addEventListener('change', function (m) { if (m.matches) setOpen(false); });
   })();
 
   // ---------- 9 Schleife: eine für alles ----------

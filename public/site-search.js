@@ -22,6 +22,7 @@
     { label: "Kooperationen", href: "/kooperationen", keys: "kooperation partner partnerschaft partnership affiliate provision sonderkondition angebot" },
     { label: "Xchange – Discord-Community", href: "/xchange", keys: "xchange discord community server team bewerbung moderation creator design feedback" },
     { label: "Über uns", href: "/ueber-uns", keys: "über uns xyntal warum idee mission kontakt" },
+    { label: "Abzeichen und Bestenlisten", href: "/abzeichen", keys: "abzeichen badges stufen bronze silber gold platin mythisch bestenliste rangliste vertrauensstufe echtheitssiegel verifiziert" },
     { label: "Konto anlegen", href: "/login#registrieren", keys: "konto anmelden registrieren account beitreten" },
     { label: "Mitglieder", href: "/mitglieder", keys: "profile menschen leute suchen finden team" },
     { label: "Für dich", href: "/fuer-dich", keys: "matching vorschläge passende leute team" },

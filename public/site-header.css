@@ -167,8 +167,8 @@
 .nav .nav-links .notification-panel a.notification-item:hover { color: #ECEAE4; background: #1B1B19; }
 .nav .nav-links .notification-panel a.notification-item.unread { background: rgba(236, 234, 228, .10); }
 .nav .nav-links .notification-panel a.notification-item small { color: #A09E98; font-size: 12px; }
-/* Sechs Hauptlinks (seit /xchange): zwischen 1001 und 1180 px enger setzen, damit nichts ans Logo stößt */
+/* Sieben Hauptlinks (seit /abzeichen): zwischen 1001 und 1180 px enger setzen, damit nichts ans Logo stößt */
 @media (min-width: 1001px) and (max-width: 1180px) {
-  .nav .nav-links .nav-main + .nav-main { margin-left: 16px; }
-  .nav .nav-links a.nav-main { font-size: 14.4px; }
+  .nav .nav-links .nav-main + .nav-main { margin-left: 12px; }
+  .nav .nav-links a.nav-main { font-size: 14px; }
 }
