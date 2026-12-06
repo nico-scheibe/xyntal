@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/site-search.css?v=4">
   <link rel="stylesheet" href="/site-header.css?v=23">
   <link rel="stylesheet" href="/winter.css?v=1">
-  <link rel="stylesheet" href="css/start.css?v=1">
+  <link rel="stylesheet" href="css/start.css?v=2">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=7"></script>
@@ -98,9 +98,9 @@
     <!-- Ersatz ohne WebGL (Handy, schmale Fenster, reduzierte Bewegung): das Logo als SVG -->
     <svg class="hero__fallback" aria-hidden="true"><use href="#mark-hero"/></svg>
 
-    <!-- Weihnachtsgeschenke: Hinweis-Karte an Stelle des Beta-Texts (css/neu.css „Weihnachtsgeschenk-Hinweis“).
+    <!-- Weihnachtsgeschenke: Hinweis-Karte an Stelle des Kurztexts (css/neu.css „Weihnachtsgeschenk-Hinweis“).
          Abgemeldet steht diese hier (html.xmas-gift-on aus js/neu-boot.js), angemeldet setzt xmas-gifts.js eine eigene. -->
-    <p class="mono label hero__tag"><span class="hero__beta">Beta · App für Mac und Windows</span><a class="xg-hint xg-hint--out" href="/login?next=index#registrieren"><svg class="xg-hint__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8v13M12 8c-.8-2.6-2.4-4.5-4.4-4.5a2.25 2.25 0 0 0 0 4.5M12 8c.8-2.6 2.4-4.5 4.4-4.5a2.25 2.25 0 0 1 0 4.5"/></svg><span class="xg-hint__txt"><span class="xg-hint__t">Dein Weihnachtsgeschenk wartet</span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo. Konto anlegen und öffnen</span></span><span class="xg-hint__arr" aria-hidden="true">→</span></a></p>
+    <p class="mono label hero__tag"><span class="hero__beta">App für Windows und Mac</span><a class="xg-hint xg-hint--out" href="/login?next=index#registrieren"><svg class="xg-hint__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8v13M12 8c-.8-2.6-2.4-4.5-4.4-4.5a2.25 2.25 0 0 0 0 4.5M12 8c.8-2.6 2.4-4.5 4.4-4.5a2.25 2.25 0 0 1 0 4.5"/></svg><span class="xg-hint__txt"><span class="xg-hint__t">Dein Weihnachtsgeschenk wartet</span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo. Konto anlegen und öffnen</span></span><span class="xg-hint__arr" aria-hidden="true">→</span></a></p>
     <h1 class="hero__h st-h1" id="hero-title">
       <span class="hero__l st-h1__a"><span>Finde die Leute für dein Projekt.</span></span>
       <span class="hero__l st-h1__b"><span>Und baut es zusammen in einer App.</span></span>
@@ -109,7 +109,7 @@
     <div class="hero__foot st-hero">
       <p class="st-hero__p">Xyntal ist eine kostenlose App für Windows und Mac. Sie zeigt dir Leute, die zu deinem Vorhaben passen. Danach plant ihr alles gemeinsam: Aufgaben, Chat, Dateien und Kalender.</p>
       <div class="st-hero__cta">
-        <a class="st-dl" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="st-dl__t"><span class="st-dl__main">Kostenlos für Windows laden</span><span class="st-dl__sub">Windows 10 und 11 · Beta</span></span></a>
+        <a class="st-dl" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="st-dl__t"><span class="st-dl__main">Kostenlos für Windows laden</span><span class="st-dl__sub">Windows 10 und 11</span></span></a>
         <a class="st-dl st-dl--ghost" href="/download"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="st-dl__t"><span class="st-dl__main">Für Mac laden</span><span class="st-dl__sub">ab macOS 13</span></span></a>
         <ul class="st-checks" aria-label="Das Wichtigste">
           <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Kostenlos starten</span></li>
@@ -214,6 +214,150 @@
           <div class="win"><img src="assets/img/en/app-focus-960.webp" srcset="assets/img/en/app-focus-960.webp 960w, assets/img/en/app-focus-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Fokus</strong><span class="st-pane__d">Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</span></figcaption>
         </figure>
+    </div>
+  </section>
+
+  <!-- ============ ALLES, WAS XYNTAL KANN ============ -->
+  <!-- Zahl zählt beim Scrollen hoch, rechts laufen die Funktionen in drei Spalten (js/start.js, css/start.css). -->
+  <section class="st-many" id="alles" aria-labelledby="many-title" data-many>
+    <div class="st-many__pin">
+      <div class="st-many__side">
+        <p class="mono label">Alles, was Xyntal kann</p>
+        <p class="st-many__num" aria-hidden="true"><span data-many-num data-no-i18n>60</span></p>
+        <h2 class="st-many__h" id="many-title"><span class="st-sr" data-no-i18n>60 </span>Funktionen in einer App.</h2>
+        <p class="st-many__p">Matching, Projekte, Chat, Dateien, Kalender, KI und Claude. Was du sonst über sechs Tools verteilst, steckt hier in einer App.</p>
+        <a class="pill st-many__cta" href="https://api.xyntal.de/app/download?platform=windows">Kostenlos für Windows laden <span class="pill__arr" aria-hidden="true">↓</span></a>
+      </div>
+      <div class="st-many__cols">
+        <ul class="st-sr">
+          <li>Entdecken</li>
+          <li>Passung in Prozent</li>
+          <li>Begründung zu jedem Vorschlag</li>
+          <li>Xyntal-Karte</li>
+          <li>Arbeitsstil-Test</li>
+          <li>Communities</li>
+          <li>Mitgliederliste</li>
+          <li>Ausschreibungen</li>
+          <li>Builder finden</li>
+          <li>Ruhige Kontaktanfragen</li>
+          <li>Arbeitsbereiche</li>
+          <li>Projekte</li>
+          <li>Aufgaben</li>
+          <li>Meilensteine</li>
+          <li>Live für das ganze Team</li>
+          <li>Nachrichten</li>
+          <li>Team-Chat</li>
+          <li>Threads</li>
+          <li>Reaktionen</li>
+          <li>Dateianhänge</li>
+          <li>Anrufe in der App</li>
+          <li>Dateien</li>
+          <li>Dateiversionen</li>
+          <li>Papierkorb</li>
+          <li>Upload-Links</li>
+          <li>Notizen</li>
+          <li>Kalender</li>
+          <li>Fokusblöcke</li>
+          <li>Tagesbriefing</li>
+          <li>Wochenplanung</li>
+          <li>Freie Zeiten finden</li>
+          <li>Fokus-Timer</li>
+          <li>Für mich</li>
+          <li>Dein Tag auf einen Blick</li>
+          <li>KI-Center</li>
+          <li>KI-Gedächtnis</li>
+          <li>KI-Agenten</li>
+          <li>Automationen</li>
+          <li>Vorlagen für Automationen</li>
+          <li>Claude-Konnektor (MCP)</li>
+          <li>Claude Code</li>
+          <li>Claude Desktop</li>
+          <li>claude.ai</li>
+          <li>Abzeichen</li>
+          <li>Bestenliste</li>
+          <li>Xchange</li>
+          <li>Kooperationen</li>
+          <li>Empfehlen</li>
+          <li>App-Designs</li>
+          <li>Karten-Effekte</li>
+          <li>Avatare</li>
+          <li>Community-Feed</li>
+          <li>Benachrichtigungen</li>
+          <li>Suche über alles</li>
+          <li>Zwei-Faktor-Anmeldung</li>
+          <li>Deutsch und Englisch</li>
+          <li>Windows-App</li>
+          <li>Mac-App</li>
+          <li>App-Demo im Browser</li>
+          <li>Kostenlos starten</li>
+        </ul>
+      <ul class="st-many__col st-many__col--0" aria-hidden="true">
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Entdecken</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Xyntal-Karte</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Mitgliederliste</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Ruhige Kontaktanfragen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Aufgaben</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Nachrichten</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Reaktionen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateien</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Upload-Links</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Fokusblöcke</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Freie Zeiten finden</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dein Tag auf einen Blick</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>KI-Agenten</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Claude-Konnektor (MCP)</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>claude.ai</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Xchange</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>App-Designs</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Community-Feed</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Zwei-Faktor-Anmeldung</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Mac-App</span></li>
+      </ul>
+      <ul class="st-many__col st-many__col--1" aria-hidden="true">
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Passung in Prozent</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Arbeitsstil-Test</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Ausschreibungen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Arbeitsbereiche</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Meilensteine</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Team-Chat</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateianhänge</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateiversionen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Notizen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Tagesbriefing</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Fokus-Timer</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>KI-Center</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Automationen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Claude Code</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Abzeichen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kooperationen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Karten-Effekte</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Benachrichtigungen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Deutsch und Englisch</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>App-Demo im Browser</span></li>
+      </ul>
+      <ul class="st-many__col st-many__col--2" aria-hidden="true">
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Begründung zu jedem Vorschlag</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Communities</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Builder finden</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Projekte</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Live für das ganze Team</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Threads</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Anrufe in der App</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Papierkorb</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kalender</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Wochenplanung</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Für mich</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>KI-Gedächtnis</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Vorlagen für Automationen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Claude Desktop</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Bestenliste</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Empfehlen</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Avatare</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Suche über alles</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Windows-App</span></li>
+        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kostenlos starten</span></li>
+      </ul>
+      </div>
     </div>
   </section>
 
@@ -327,7 +471,7 @@
     </header>
     <ul class="facts__grid" data-rv-group data-count>
       <li class="fact" data-rv>
-        <p class="fact__v">Beta</p>
+        <p class="fact__v">Offen</p>
         <p class="fact__t">Ohne Bewerbung. Einfach herunterladen.</p>
       </li>
       <li class="fact" data-rv>
@@ -386,13 +530,13 @@
     <h2 class="end__h" data-rv data-words id="end-title">Such dir die Leute dazu.</h2>
     <div class="end__foot">
       <div id="download" class="dl" data-rv>
-        <p class="dl__label mono">APP · BETA</p>
+        <p class="dl__label mono">APP · KOSTENLOS</p>
         <p class="end__note">Xyntal-App herunterladen, kostenlos und ohne Bewerbung.</p>
         <div class="dl__grid">
           <a class="dl__tile" href="https://api.xyntal.de/app/download?platform=windows"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="dl__txt">Für Windows laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
           <a class="dl__tile" href="/download"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="dl__txt">Für Mac laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
         </div>
-        <p class="end__note">Beta-Version. Auf dem Handy geht es noch nicht.</p>
+        <p class="end__note">Für Windows und Mac. Auf dem Handy geht es noch nicht.</p>
       </div>
       <a class="pill pill--lg" href="/login#registrieren" data-apply>Konto anlegen <span class="pill__arr" aria-hidden="true">→</span></a>
       <a class="pill pill--lg" href="/mitglieder" data-if="in">Mitglieder ansehen <span class="pill__arr" aria-hidden="true">→</span></a>
@@ -437,10 +581,10 @@
 
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/hero-gl.js?v=16" defer></script>
-<script src="/i18n-en.js?v=198" defer></script>
+<script src="/i18n-en.js?v=199" defer></script>
 <script src="/i18n.js?v=36" defer></script>
 <script src="js/neu.js?v=18" defer></script>
-<script src="js/start.js?v=1" defer></script>
+<script src="js/start.js?v=2" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
