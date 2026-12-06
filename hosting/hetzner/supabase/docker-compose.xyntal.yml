@@ -12,6 +12,12 @@
 # • Bewerbungen fürs Xchange-Team nimmt die Edge Function xchange-team-apply an: Turnstile prüfen,
 #   dann apply_for_xchange_team mit dem Dienstschlüssel. Ohne TURNSTILE_SECRET_KEY lehnt sie alles ab.
 services:
+  # PostgREST beendet sich beim Herunterfahren mit Exit 255, wenn die Datenbank zuerst geht.
+  # Mit unless-stopped blieb es nach dem Server-Neustart am 06.12.2026 liegen (Website ohne Daten);
+  # always startet es beim Hochfahren in jedem Fall wieder.
+  rest:
+    restart: always
+
   api-gw:
     ports: !override
       - "127.0.0.1:8000:8000/tcp"
