@@ -95,7 +95,9 @@
     // der bewegten, weichgezeichneten Ebenen. Viele Karten auf einer Seite bleiben so flüssig; wird die Karte
     // lebendig (Hover, vordere Karte), kommen die echten Ebenen zurück.
     if (isMotif(id)) { motifLayer(card, el, id); return; }
-    const still = card.dataset.still === "true";
+    // Nicht in den kleinen Auswahl-Kacheln des Karten-Editors (.bf-bsw): dort bleiben die angehaltenen Ebenen,
+    // ein Standbild im Kartenformat würde in die flache Kachel gestaucht.
+    const still = card.dataset.still === "true" && !card.classList.contains("bf-bsw");
     const mode = still ? "still" : "live";
     // Zweite Farbe der Karte (Ende des Verlaufs); --t1 setzt die Karte selbst
     const cs = getComputedStyle(card);
