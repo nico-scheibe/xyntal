@@ -255,3 +255,17 @@
 .my-card.tpl-local-photo:not([data-banner="image"]) .mc-cover::before { display: none; }
 .my-card.tpl-local-photo { --mc-panel: rgba(10, 11, 15, .42); --mc-chip: rgba(10, 11, 15, .46); --mc-line: rgba(255, 255, 255, .14); }
 .my-card.tpl-local-photo[data-surface="light"] { --mc-panel: rgba(255, 255, 255, .55); --mc-chip: rgba(255, 255, 255, .6); --mc-line: rgba(0, 0, 0, .1); }
+
+/* Teilen-Dialog breit: Karte links in voller Größe (mit gewähltem Bild), Felder rechts, ohne Scrollen */
+.tpl-dialog[data-tpl-share] { width: min(940px, calc(100vw - 32px)); }
+.tpl-share-body { grid-template-columns: 320px minmax(0, 1fr); gap: 28px; align-items: start; }
+.tpl-share-side { display: grid; gap: 12px; min-width: 0; }
+.tpl-share-body .tpl-share-preview { position: sticky; top: 0; max-height: none; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+.tpl-share-body .tpl-share-preview .member-xcard { width: 320px; }
+.tpl-share-body textarea { min-height: 0; }
+.my-card.tpl-local-photo { isolation: isolate; }
+@media (max-width: 760px) {
+  .tpl-share-body { grid-template-columns: 1fr; gap: 16px; }
+  .tpl-share-body .tpl-share-preview { position: static; justify-content: center; }
+  .tpl-share-body .tpl-share-preview .member-xcard { width: min(280px, 100%); }
+}
