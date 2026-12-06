@@ -421,8 +421,8 @@
         </details>
         <p class="tpl-muted">${esc(t("Name, Bild, Texte und Links bleiben deine. Auf „Meine Karte“ kannst du alles jederzeit ändern."))}</p>
         <div class="tpl-small-actions">${links}</div>
-        <div class="tpl-apply-row">${likeButton(tpl)}<span class="tpl-grow"></span>${tryBtn}${apply}</div>
         <p class="tpl-status" data-tpl-apply-status role="status"></p>
+        <div class="tpl-apply-row">${likeButton(tpl)}<span class="tpl-grow"></span>${tryBtn}${apply}</div>
       </form>
     </div>`;
   }

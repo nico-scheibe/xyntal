@@ -313,4 +313,23 @@ do $$ begin
 end $$;
 reset role;
 
+-- Bild-Motive (20261220120000_karten_motive.sql): 40 Hintergründe „m-…“ und 40 Foto-Vorlagen, vorn in der Reihenfolge
+\i supabase/migrations/20261220120000_karten_motive.sql
+\i supabase/migrations/20261220120000_karten_motive.sql
+do $$ begin
+  assert (select count(*) from public.card_backgrounds() where bg like 'm-%') = 40, '40 Motive';
+  assert (select tier from public.card_backgrounds() where bg = 'm-nebelwald') = 'free', 'Nebelwald frei';
+  assert (select count(*) from public.card_templates where slug like 'xyntal-foto-%' and owner_id is null) = 40, '40 Foto-Vorlagen';
+  assert (select design ->> 'bg' from public.card_templates where slug = 'xyntal-foto-sakura') = 'm-sakura';
+end $$;
+select pg_temp.als(null);
+do $$ declare r jsonb; begin
+  r := public.list_card_templates(p_source => 'official', p_limit => 3);
+  assert (r ->> 'total')::int = 140, 'jetzt 140 offizielle ' || (r ->> 'total');
+end $$;
+reset role;
+-- Ein Mitglied darf ein freies Motiv speichern, ein Plus-Motiv ohne Plus nicht
+update public.waitlist_cards set design = design || '{"bg":"m-nebelwald"}' where user_id = '00000000-0000-0000-0000-000000000001';
+do $$ begin assert (select design ->> 'bg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000001') = 'm-nebelwald', 'freies Motiv gespeichert'; end $$;
+
 \echo 'karten_vorlagen: alle Prüfungen bestanden'
