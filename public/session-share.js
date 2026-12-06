@@ -3,6 +3,16 @@
 // zusätzlich in einem Cookie für alle xyntal.com-Adressen. Beim Laden jeder Seite und bei jedem
 // Zugriff des Supabase-Clients wird abgeglichen: Das Cookie gilt, localStorage ist die Kopie,
 // aus der die übrigen Skripte lesen. Muss vor allen anderen Skripten laden.
+// Weihnachtszeit (1.12.–6.1., ?xmas=1 erzwingt, ?xmas=0 schaltet ab): Winterblau auf allen Seiten (winter.css).
+// Läuft hier, weil diese Datei auf jeder Seite als erstes Skript im <head> steht: so ist die Farbe schon beim
+// ersten Zeichnen da. Dieselbe Regel wie js/neu-boot.js und der Lader am Ende von account-menu.js.
+(() => {
+  try {
+    const q = new URLSearchParams(location.search), x = q.get("xmas"), d = new Date();
+    if (x === "0" || q.has("embed") || /^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
+    if (x === "1" || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) document.documentElement.classList.add("xmas-night");
+  } catch { /* ohne Saison-Farbe */ }
+})();
 (() => {
   const KEY = "sb-db-auth-token";        // Sitzung von supabase-js im localStorage
   const COOKIE = "xy-sess";              // Teile: xy-sess.0, xy-sess.1 …
