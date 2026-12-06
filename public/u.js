@@ -563,8 +563,9 @@
       if (card && card.name) { card.extras = await extras; card.look = await look; }
       if (card && card.name && !editing) { renderCard(card); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (me && card.user_id === me.id) {
-          // Eine Baukasten-Seite öffnet immer den Baukasten; der freie Editor kennt Version 2 nicht
-          if (location.hash === "#baukasten" || (location.hash === "#gestalten" && kitPage(card))) startKit();
+          // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) öffnet den Baukasten. Nur wer schon eine
+          // frei gestaltete Seite mit Inhalt hat, landet in deren Editor (dort führt „Baukasten“ weiter); #frei immer dorthin.
+          if (location.hash === "#baukasten" || (location.hash === "#gestalten" && !(customPage(card) && !kitPage(card)))) startKit();
           else if (location.hash === "#gestalten" || location.hash === "#frei") startEditor();
         }
         return; }
