@@ -152,7 +152,8 @@ returns jsonb language sql stable security definer set search_path = '' as $$
       'is_verified', coalesce(p.is_verified, false),
       'is_admin', coalesce(p.is_admin, false),
       'is_beta_tester', coalesce(p.is_beta_tester, false),
-      'is_creator', coalesce(p.is_creator, false),
+      -- über to_jsonb: läuft auch, wo die Spalte is_creator (20261209130000_creator_abzeichen.sql) noch fehlt
+      'is_creator', coalesce((to_jsonb(p)->>'is_creator')::boolean, false),
       'is_premium', coalesce(p.is_premium, false),
       'banner_path', case when p.is_premium then nullif(p.banner_path, '') end,
       'links', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'title', l.title, 'url', l.url, 'icon', l.icon)
