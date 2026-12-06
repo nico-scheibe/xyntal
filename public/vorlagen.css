@@ -184,3 +184,49 @@
 .tpl-share-preview .member-xcard { width: 260px; }
 .tpl-share-preview .my-card { width: 100%; transform: none; animation: none; }
 .tpl-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ---------- Fenster beim Klick auf ein Design (pages/vorlagen.js openModal) ---------- */
+.tpl-modal { width: min(980px, calc(100vw - 32px)); max-height: calc(100vh - 40px); padding: 0; border: 1px solid var(--border-2); border-radius: 22px;
+  background: var(--panel); color: var(--text); overflow: hidden; box-shadow: 0 40px 120px -30px rgba(0, 0, 0, .9); }
+.tpl-modal[open] { animation: tpl-modal-in .22s cubic-bezier(.2, .8, .2, 1); }
+.tpl-modal::backdrop { background: rgba(6, 7, 10, .72); backdrop-filter: blur(6px); }
+@keyframes tpl-modal-in { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tpl-modal[open] { animation: none; } }
+.tpl-modal-body { max-height: calc(100vh - 42px); overflow: auto; overscroll-behavior: contain; }
+.tpl-modal-x { position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--panel-3); color: var(--text); cursor: pointer; }
+.tpl-modal-x:hover { border-color: var(--accent); }
+.tpl-modal-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.tpl-modal-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+.tpl-modal-grid .tpl-stage { position: sticky; top: 0; align-self: start; padding: 28px; background: radial-gradient(120% 80% at 50% 0%, rgba(140, 207, 198, .08), transparent 60%), var(--bg); border-right: 1px solid var(--border); min-height: 100%; }
+.tpl-modal-grid .tpl-stage-card { max-width: 284px; }
+.tpl-modal-grid .tpl-panel { max-width: none; padding: 30px 30px 24px; gap: 12px; }
+.tpl-modal-grid .tpl-title { font-size: clamp(1.7rem, 3vw, 2.2rem); padding-right: 40px; }
+.tpl-modal-grid .tpl-apply-row { position: sticky; bottom: -24px; margin: 4px -30px -24px; padding: 14px 30px 18px; background: linear-gradient(transparent, var(--panel) 30%); }
+.tpl-grow { flex: 1; }
+.tpl-unlock { display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: rgba(255, 255, 255, .02); font-size: 14px; }
+.tpl-unlock.is-free { border-color: rgba(140, 207, 198, .35); background: rgba(140, 207, 198, .06); display: block; }
+.tpl-unlock.is-free b { color: var(--accent); }
+.tpl-unlock ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tpl-unlock li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--text-2); }
+.tpl-unlock li > span:first-of-type { flex: 1; min-width: 180px; }
+.tpl-unlock li b { color: var(--text); font-weight: 600; }
+.tpl-unlock li svg { width: 14px; height: 14px; fill: none; stroke: var(--amber); stroke-width: 2; flex: none; }
+.tpl-unlock li.is-open { color: var(--text-3); }
+.tpl-parts { border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.tpl-parts summary { cursor: pointer; font-size: 14px; color: var(--text-2); list-style: none; }
+.tpl-parts summary::-webkit-details-marker { display: none; }
+.tpl-parts[open] summary { margin-bottom: 10px; }
+.tpl-parts[open] summary .text-link { display: none; }
+.tpl-parts fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tpl-detail .tpl-panel { padding: 22px; border: 1px solid var(--border); border-radius: var(--r-card); background: var(--panel); }
+@media (max-width: 760px) {
+  .tpl-modal { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; margin: 0; }
+  .tpl-modal-body { max-height: 100dvh; }
+  .tpl-modal-grid { grid-template-columns: 1fr; }
+  .tpl-modal-grid .tpl-stage { position: static; border-right: 0; border-bottom: 1px solid var(--border); padding: 56px 24px 18px; }
+  .tpl-modal-grid .tpl-stage-card { max-width: 240px; }
+  .tpl-modal-grid .tpl-panel { padding: 22px 20px 20px; }
+  .tpl-modal-grid .tpl-apply-row { margin: 4px -20px -20px; padding: 12px 20px 16px; bottom: -20px; }
+}
+.tpl-small-actions { align-items: center; } .tpl-small-actions .tpl-text-btn { display: inline-block; line-height: 1.4; }

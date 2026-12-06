@@ -121,6 +121,18 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     assert.ok(await pg.locator('[data-tpl-grid] .tpl-tile .tpl-lock').count() > 0, 'Gast sieht Schlösser');
     await pg.waitForTimeout(500);
     await shot(pg, '1-galerie-desktop.png', { fullPage: true });
+    // Klick auf ein Design öffnet das Fenster (Gast)
+    await pg.locator('[data-tpl-grid] .tpl-tile .tpl-card').first().click();
+    await pg.waitForSelector('[data-tpl-modal][open] .tpl-title');
+    assert.equal(await pg.locator('[data-tpl-modal] .tpl-title').textContent(), 'Holo');
+    assert.match(await pg.locator('[data-tpl-modal] .tpl-unlock').textContent(), /Braucht Plus/, 'Fenster zeigt, was zum Freischalten fehlt');
+    assert.equal(await pg.locator('[data-tpl-modal] .tpl-unlock a[href="/preise"]').count() > 0, true, 'Weg zu Plus');
+    assert.equal(await pg.locator('[data-tpl-modal] a.btn:has-text("Anmelden und übernehmen")').count(), 1);
+    assert.equal(new URL(pg.url()).pathname, '/vorlagen', 'Fenster statt Seitenwechsel');
+    await pg.waitForTimeout(400);
+    await shot(pg, '7-fenster-gast.png');
+    await pg.keyboard.press('Escape');
+    await pg.waitForFunction(() => !document.querySelector('[data-tpl-modal]').open);
     await pg.click('.tpl-tags label:has-text("Tech")');
     await pg.waitForFunction(() => document.querySelectorAll('[data-tpl-grid] .tpl-tile').length === 14);
     const last = state.calls.filter(([p]) => p.endsWith('list_card_templates')).pop()[1];
@@ -168,9 +180,22 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await pg.waitForSelector('.tpl-title');
     assert.equal(await pg.locator('input[name="part"][value="bg"]').isDisabled(), true);
     assert.match(await pg.locator('.tpl-part.is-locked').first().textContent(), /mythisches Abzeichen/);
-    // Teilen
+    // Fenster in der Galerie: vorher/nachher, Übernehmen
     await pg.goto(`${base}/vorlagen`);
     await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
+    await pg.locator('[data-tpl-grid] .tpl-tile .tpl-name a').nth(1).click();
+    await pg.waitForSelector('[data-tpl-modal][open] .tpl-title');
+    assert.match(await pg.locator('[data-tpl-modal] [data-tpl-stage] .mc-name').textContent(), /Nico/);
+    await pg.click('[data-tpl-modal] [data-tpl-try]');
+    assert.equal(await pg.locator('[data-tpl-modal] [data-tpl-stage] .my-card').getAttribute('data-theme'), 'mono', 'Meine Karte jetzt');
+    await pg.click('[data-tpl-modal] [data-tpl-try]');
+    await pg.waitForTimeout(400);
+    await shot(pg, '8-fenster-angemeldet.png');
+    await pg.click('[data-tpl-modal] [data-tpl-apply]');
+    await pg.waitForFunction(() => /Übernommen/.test(document.querySelector('[data-tpl-modal] [data-tpl-apply-status]').textContent));
+    assert.ok(state.calls.filter(([p]) => p.endsWith('apply_card_template')).length >= 2, 'aus dem Fenster übernommen');
+    await pg.keyboard.press('Escape');
+    // Teilen
     await pg.click('[data-tpl-share-open]');
     await pg.fill('[data-tpl-share-form] input[name="name"]', 'Mein Look');
     for (const tag of ['Minimal', 'Dunkel', 'Hell']) await pg.click(`[data-tpl-share-tags] label:has-text("${tag}")`);
