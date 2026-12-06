@@ -442,8 +442,8 @@
 
   // ---------- Konsole ----------
   // Exklusive Designs: Spiegel der Serverliste (Supabase, admin_design_unlock). Der Server prüft den echten Wert.
-  const DESIGNS = { snow: "Schnee" };
-  const DESIGN_HINTS = { snow: "Winter-Design" };
+  const DESIGNS = { snow: "Schnee", gestaltung: "Gestaltungspaket" };
+  const DESIGN_HINTS = { snow: "Winter-Design", gestaltung: "Aussehen der Seite: Schriften, Effekte, Formen, Musik" };
   const isDesign = (k) => Object.prototype.hasOwnProperty.call(DESIGNS, k);
   const designNames = (keys) => keys.map((k) => (isDesign(k) ? DESIGNS[k] : k)).join(", ");
   const COMMANDS = [
@@ -461,7 +461,7 @@
     ["credit", "billing.manage", "credit <Konto> <Euro> <Grund>", "KI-Guthaben gutschreiben (5, 2,50; negativ korrigiert). Das Konto bezahlt seine KI-Aufrufe daraus, sobald das Inklusivbudget des Tarifs aufgebraucht ist."],
     ["uncredit", "billing.manage", "uncredit <Konto> [Euro] <Grund>", "Von Hand gutgeschriebenes KI-Guthaben zurücknehmen: den Betrag, ohne Betrag alles, was davon übrig ist. Bezahltes Guthaben wird nie entfernt."],
     // Exklusive Designs: das Recht prüft Supabase (admin_design_unlock*), nicht die Staff-Matrix – daher kein Recht hier.
-    ["unlock", "", "unlock <Konto> <Design> <Grund>", "Exklusives Design für ein Konto freischalten (z. B. snow). Das Design erscheint im Editor des Kontos."],
+    ["unlock", "", "unlock <Konto> <Design> <Grund>", "Exklusives Design für ein Konto freischalten (snow oder gestaltung). Das Design erscheint im Editor des Kontos; gestaltung schaltet das Gestaltungspaket frei."],
     ["lock", "", "lock <Konto> <Design> [Grund]", "Freischaltung eines exklusiven Designs zurücknehmen. Die Seite behält ihre Farben, der Effekt entfällt. Fragt vorher nach."],
     ["unlocks", "", "unlocks <Konto>", "Freigeschaltete exklusive Designs eines Kontos auflisten."],
     ["alts", "users.ban", "alts <Konto>", "Andere Konten, die dasselbe Gerät oder Netzwerk genutzt haben."],
