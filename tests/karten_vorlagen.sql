@@ -417,4 +417,8 @@ do $$ declare n int := (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses; begi
   assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = n - 1, 'Aussehen geändert ⇒ keine Nutzung mehr';
 end $$;
 
+create function public.get_my_profile() returns setof public.profiles language sql stable as $$ select * from public.profiles where id = auth.uid() $$;
+\i supabase/migrations/20261223120000_vorlagen_bilder_upload.sql
+\i supabase/migrations/20261223120000_vorlagen_bilder_upload.sql
+do $$ begin assert not exists (select 1 from pg_policies where policyname = 'Xyntal Vorlagenbild hochladen' and with_check like '%private.%'), 'keine private-Funktion in der Upload-Regel'; end $$;
 \echo 'karten_vorlagen: alle Prüfungen bestanden'
