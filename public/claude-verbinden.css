@@ -1,0 +1,71 @@
+/* /claude-verbinden – Zugriff von Claude auf Xyntal-Dateien freigeben (baut auf koppeln.css auf). */
+/* Platz für die höchste Ansicht vorhalten: der Wechsel von „Einen Moment …“ springt sonst (CLS). */
+#grant { min-height: 560px; }
+@media (max-width: 480px) { #grant { min-height: 720px; } }
+.grant-list {
+  margin: 0 auto 14px;
+  padding: 0;
+  max-width: 26em;
+  list-style: none;
+  text-align: left;
+  color: var(--text-2);
+}
+.grant-list li {
+  position: relative;
+  padding: 7px 0 7px 26px;
+  border-top: 1px solid var(--border-2);
+}
+.grant-list li:first-child { border-top: 0; }
+.grant-list li::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 13px;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #8CCFC6;
+  border-bottom: 2px solid #8CCFC6;
+  transform: rotate(-45deg);
+}
+.grant-not,
+.grant-target { margin: 0 auto 12px; max-width: 30em; font-size: 14px; color: var(--text-3); }
+.grant-target b { color: var(--text); font-weight: 600; }
+.grant-alert {
+  margin: 0 auto 14px;
+  max-width: 30em;
+  padding: 10px 14px;
+  border-radius: var(--r-ctl);
+  border: 1px solid rgba(255, 107, 129, 0.35);
+  color: var(--pink);
+  font-size: 14px;
+}
+.grant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 6px 0 16px;
+}
+.grant-actions .btn { min-width: 9em; }
+.grant-actions .btn:disabled { cursor: progress; opacity: 0.6; }
+#grant-code { text-align: left; }
+#grant-code .pair-title { text-align: center; }
+#grant-code input { font-size: 22px; letter-spacing: 0.3em; text-align: center; }
+.grant-howto { text-align: left; }
+.grant-howto .pair-kicker,
+.grant-howto .pair-title,
+.grant-howto .pair-lead { text-align: center; }
+.grant-howto h3 { margin: 22px 0 6px; font-size: 16px; }
+.grant-howto p { color: var(--text-2); }
+.grant-howto pre {
+  margin: 8px 0 10px;
+  padding: 12px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--panel-2);
+  border: 1px solid var(--border-2);
+  overflow-x: auto;
+  font-size: 13px;
+}
+.grant-howto code { font-size: 0.92em; overflow-wrap: anywhere; }
+.grant-howto pre code { overflow-wrap: normal; white-space: pre; }
