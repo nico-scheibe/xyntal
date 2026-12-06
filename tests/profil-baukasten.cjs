@@ -228,6 +228,12 @@ const stub = `window.supabase = { createClient: () => ({
   assert.match(await pg.locator('.xb-frame .xp-s-about').innerText(), /Ich baue Xyntal am Wochenende/);
   await pg.waitForSelector('.xb-frame .lp-link');
 
+  // „Seite gestalten“ aus /profil und /meine-seite (#gestalten) öffnet ohne freie Seite den Baukasten
+  await pg.goto('about:blank');
+  await pg.goto(`${base}/nico#gestalten`);
+  await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
+  assert.equal(await pg.locator('.pe-edit:not([hidden])').count(), 0, 'kein freier Editor');
+
   assert.deepEqual(errors, [], 'keine Skriptfehler');
   await browser.close();
   console.log('profil-baukasten: alle Tests bestanden');

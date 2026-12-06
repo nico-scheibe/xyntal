@@ -69,10 +69,10 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   };
   await pg.route('**/__rpc/*', rpcRoute);
 
-  // 1. Editor öffnet direkt auf der eigenen Seite (xyntal.com/name#gestalten)
+  // 1. Editor öffnet direkt auf der eigenen Seite (xyntal.com/name#frei)
   await pg.addInitScript(([uid]) => localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', expires_at: 9999999999, user: { id: uid } })), [UID]);
   await pg.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, page: saved, design: {} }) }));
-  await pg.goto(`${base}/nico#gestalten`);
+  await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pc-item');
   assert.ok(await pg.locator('.pc-item.pc-block').count() >= 5, 'Profil-Bausteine liegen als Elemente auf der Seite');
   assert.equal(await pg.locator('.pc-item.pc-link').count(), 3, 'drei Links');
@@ -349,7 +349,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   // 6a. Entzug: einmaliger Hinweis, Schließen bestätigt beim Server, Theme-Kachel bleibt ausgeblendet
   unlocks = { designs: [], revoked: ['snow'] };
   pg = await ownerPage();
-  await pg.goto(`${base}/nico#gestalten`);
+  await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pe-stage .pc-item');
   assert.equal(await pg.locator('.pe-notice[data-revoked="snow"]').count(), 1, 'Entzug: Hinweis erscheint');
   assert.match(await pg.locator('.pe-notice p').textContent(), /Schneeflocken entfallen/, 'Entzug: Text');
@@ -364,7 +364,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   // 6b. Freigeschaltet: Kachel vorn mit Badge und Hinweis, Vorlage und Overlay wählbar, Schnee läuft
   unlocks = { designs: ['snow'], revoked: [] };
   pg = await ownerPage();
-  await pg.goto(`${base}/nico#gestalten`);
+  await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pe-stage .pc-item');
   await pg.click('[data-add="layout"]');
   assert.equal(await pg.locator('[data-pop] .pe-theme').first().getAttribute('data-theme'), 'snow', 'Schnee ist die erste Kachel');
@@ -423,7 +423,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   unlocks = { designs: [], revoked: [] };
   saved = { ...saved, ov: ['snow', 'vignette'] };
   pg = await ownerPage();
-  await pg.goto(`${base}/nico#gestalten`);
+  await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pe-stage .pc-item');
   assert.equal(await pg.locator('.pc-ov-snow').count(), 0, 'ohne Freischaltung kein Schnee in der Vorschau');
   await pg.click('[data-add="bg"]'); await pg.click('[data-ov="grain"]'); await pg.click('[data-ov="grain"]'); await pg.click('[data-add="bg"]');
@@ -439,7 +439,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   unlocks = { designs: [], revoked: [] };
   draft = null;
   pg = await ownerPage();
-  await pg.goto(`${base}/nico#gestalten`);
+  await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pe-stage .pc-item');
   await pg.click('[data-add="extras"]');
   await pg.waitForSelector('[data-version]');
@@ -461,7 +461,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   saved = { ...saved, ov: ['snow', 'vignette'] };
   draft = null;
   pg = await ownerPage();
-  await pg.goto(`${base}/nico#gestalten`);
+  await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pe-stage .pc-item');
   await pg.click('[data-add="extras"]');
   await pg.waitForSelector('[data-ctpl]');
