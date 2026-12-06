@@ -1,6 +1,33 @@
 // Xyntal – englische Texte. Schlüssel = deutscher Originaltext (Leerzeichen zusammengefasst).
 // Neue deutsche Texte auf der Website hier ergänzen, sonst bleiben sie auf Englisch deutsch.
 window.XYNTAL_EN = {
+  // Startseite: weitere Funktionen für „Alles, was Xyntal kann“
+  "Für-dich-Feed": "For-you feed",
+  "Gesuche und Angebote": "Requests and offers",
+  "Einladungen": "Invitations",
+  "Prämien fürs Empfehlen": "Referral rewards",
+  "Eigene Link-Seite": "Your own link page",
+  "Eigene Profilseite": "Your own profile page",
+  "Karten-Story": "Card story",
+  "Karte als Bild teilen": "Share your card as an image",
+  "Bewerbungen auf Projekte": "Project applications",
+  "Projekt-Kommentare": "Project comments",
+  "Projekt-Links": "Project links",
+  "Link-Vorschau im Chat": "Link previews in chat",
+  "Chat-Hintergründe": "Chat backgrounds",
+  "Erwähnungen": "Mentions",
+  "Agenda": "Agenda",
+  "Offene Arbeit": "Open work",
+  "Kalender umplanen": "Rebalance your calendar",
+  "Posteingang für Agenten": "Agent inbox",
+  "Projekte archivieren": "Archive projects",
+  "Dateisuche": "File search",
+  "Download-Links": "Download links",
+  "Nutzung im Blick": "Usage at a glance",
+  "Firmentarife": "Business plans",
+  "Talente für Firmen": "Talent for companies",
+  "Gerät merken": "Remember this device",
+  "Konto selbst löschen": "Delete your account yourself",
   // Startseite: „Alles, was Xyntal kann“ (Funktionsliste) und Texte ohne „Beta“
   "Passung in Prozent": "Match in percent",
   "Begründung zu jedem Vorschlag": "A reason for every suggestion",
