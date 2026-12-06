@@ -55,6 +55,9 @@ services:
       TRUST_PROXY: '1'
     volumes:
       - /opt/xyntal/data/api:/app/data
+      # Nur lesend, damit /health die Bündel des Dienstes "backup" zählt
+      # (backupStatus sucht in <Ordner der Datenbank>/backups).
+      - /opt/xyntal/backups:/app/data/backups:ro
     # Medien der In-App-Anrufe gehen direkt an den API-Container, an Caddy vorbei.
     # CALLS_MEDIA_ADDRESS (öffentliche IP des Servers) steht in /opt/xyntal/secrets/api.env;
     # ohne die Variable sind Anrufe aus. Port auch in der Hetzner-Firewall für UDP und TCP öffnen.
