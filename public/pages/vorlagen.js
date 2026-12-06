@@ -46,6 +46,8 @@
     if (/template not found/.test(m)) return t("Diese Vorlage gibt es nicht mehr.");
     if (/invalid template name/.test(m)) return t("Der Name braucht 2 bis 40 Zeichen.");
     if (/invalid tags/.test(m)) return t("Bitte höchstens drei Kategorien wählen.");
+    if (/image needs plus/.test(m)) return t("Ein eigenes Hintergrundbild geht mit Plus.");
+    if (/invalid image|Payload too large|exceeded the maximum/i.test(m)) return t("Das Bild ließ sich nicht hochladen. Versuch ein anderes (JPG, PNG oder WebP).");
     if (/Could not find the function|does not exist|PGRST202/.test(m)) return t("Vorlagen sind gleich da. Bitte versuch es in ein paar Minuten noch einmal.");
     return friendlyError(err);
   }
@@ -547,11 +549,85 @@
     if (!state.card || !state.card.handle) { alertLine(t("Speichere zuerst deine Karte mit Wunsch-Link auf „Meine Karte“.")); $("#notice")?.scrollIntoView({ block: "center" }); return; }
     shareForm.reset();
     $("[data-tpl-share-status]").textContent = "";
-    const prev = $("[data-tpl-share-preview]");
-    prev.innerHTML = `<div class="member-xcard xcard-host">${cardHtml({ design: state.card.design || {} }, {})}</div>`;
-    window.XyntalCardHtml?.hydrate?.(prev);
+    clearShareImage();
+    // Eigenes Bild nur mit freigeschaltetem Hintergrund „bild“ (Plus); sonst bleibt das Feld als Hinweis
+    const field = $("[data-tpl-share-img]"), file = $("[data-tpl-share-file]");
+    if (file) file.disabled = true;
+    rpc("my_card_backgrounds").then((list) => {
+      const ok = Array.isArray(list) && list.includes("bild");
+      if (file) file.disabled = !ok;
+      field?.classList.toggle("is-locked", !ok);
+    }).catch(() => field?.classList.add("is-locked"));
     shareDlg.showModal();
   });
+  // ---------- Eigenes Hintergrundbild ----------
+  // Wird auf dem Gerät auf höchstens 752 × 1344 verkleinert (Hochformat der Karte), als WebP hochgeladen
+  // (Bucket vorlagen-bilder, eigener Ordner) und dann mit share_card_template verknüpft.
+  const share = { blob: null, url: "" };
+  function sharePreview() {
+    const prev = $("[data-tpl-share-preview]");
+    if (!prev || !state.card) return;
+    const design = { ...(state.card.design || {}) };
+    if (share.url) { design.bg = "none"; delete design.bgimg; }
+    prev.innerHTML = `<div class="member-xcard xcard-host">${cardHtml({ design }, {})}</div>`;
+    window.XyntalCardHtml?.hydrate?.(prev);
+    const card = prev.querySelector(".my-card");
+    if (card && share.url) {
+      // Lokale Vorschau: wie ein Bild-Motiv, nur mit dem gewählten Bild (data-bg bleibt „none“, damit card-bg.js es nicht ersetzt)
+      card.classList.add("tpl-local-photo");
+      const layer = document.createElement("span");
+      layer.className = "tpl-photo-layer cbg-photo is-in";
+      layer.setAttribute("aria-hidden", "true");
+      layer.style.backgroundImage = `url("${share.url}")`;
+      card.prepend(layer);
+    }
+  }
+  function clearShareImage() {
+    if (share.url) URL.revokeObjectURL(share.url);
+    share.blob = null; share.url = "";
+    const label = $("[data-tpl-share-file-label]"), clear = $("[data-tpl-share-file-clear]"), file = $("[data-tpl-share-file]");
+    if (label) label.textContent = t("Bild wählen");
+    if (clear) clear.hidden = true;
+    if (file) file.value = "";
+    sharePreview();
+  }
+  async function toWebp(file) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 752 / bmp.width, 1344 / bmp.height);
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bmp.width * s)); c.height = Math.max(1, Math.round(bmp.height * s));
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close?.();
+    for (const q of [0.86, 0.75, 0.6]) {
+      const blob = await new Promise((res) => c.toBlob(res, "image/webp", q));
+      if (blob && blob.type === "image/webp" && blob.size <= 3 * 1024 * 1024) return blob;
+    }
+    throw new Error("invalid image");
+  }
+  $("[data-tpl-share-file]")?.addEventListener("change", async (e) => {
+    const f = e.target.files && e.target.files[0], status = $("[data-tpl-share-status]");
+    if (!f) return;
+    status.textContent = "";
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 20 * 1024 * 1024) { status.textContent = t("Bitte ein JPG, PNG oder WebP bis 20 MB wählen."); e.target.value = ""; return; }
+    try {
+      const blob = await toWebp(f);
+      if (share.url) URL.revokeObjectURL(share.url);
+      share.blob = blob; share.url = URL.createObjectURL(blob);
+      $("[data-tpl-share-file-label]").textContent = t("Anderes Bild");
+      $("[data-tpl-share-file-clear]").hidden = false;
+      sharePreview();
+    } catch (err) { status.textContent = errorText(err); e.target.value = ""; }
+  });
+  $("[data-tpl-share-file-clear]")?.addEventListener("click", clearShareImage);
+  async function uploadShareImage() {
+    const { data } = await sb.auth.getUser();
+    const uid = data && data.user && data.user.id;
+    if (!uid) throw new Error("not authenticated");
+    const path = `${uid}/${crypto.randomUUID()}.webp`;
+    const { error } = await sb.storage.from("vorlagen-bilder").upload(path, share.blob, { contentType: "image/webp", upsert: false, cacheControl: "31536000" });
+    if (error) throw error;
+    return path;
+  }
   $("[data-tpl-share-tags]")?.addEventListener("change", () => {
     const boxes = $$('[data-tpl-share-tags] input');
     const n = boxes.filter((b) => b.checked).length;
@@ -562,7 +638,9 @@
     const fd = new FormData(shareForm), status = $("[data-tpl-share-status]"), btn = $("[data-tpl-share-submit]");
     btn.disabled = true; status.textContent = t("Wird geteilt …");
     try {
-      const r = await rpc("share_card_template", { p_name: String(fd.get("name") || "").trim(), p_description: String(fd.get("description") || "").trim(), p_tags: fd.getAll("tags") });
+      const args = { p_name: String(fd.get("name") || "").trim(), p_description: String(fd.get("description") || "").trim(), p_tags: fd.getAll("tags") };
+      if (share.blob) { status.textContent = t("Bild wird hochgeladen …"); args.p_image = await uploadShareImage(); status.textContent = t("Wird geteilt …"); }
+      const r = await rpc("share_card_template", args);
       location.href = `/vorlagen/${r.slug}`;
     } catch (err) { status.textContent = errorText(err); btn.disabled = false; }
   });

@@ -36,7 +36,7 @@
       name: c.name || "", role: c.role || "Entwicklung", level: c.level || "Fortgeschritten", skills: c.skills || [], hours: c.hours || 8,
       mode: c.mode || "Hybrid", city: c.city || "", looking: c.looking || "Mitgründer:in", pitch: c.pitch || "", link: c.link || "",
       handle: c.handle || "", theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: fx.effect, fx: fx.fx, still: d.still === true,
-      banner: d.banner, bg: d.bg, order: d.order, off: d.off,
+      banner: d.banner, bg: d.bg, bgimg: d.bgimg, order: d.order, off: d.off,
       ...(x ? { fields: x.fields, socials: x.socials, roleText: x.role_text, lookingText: x.looking_text } : {}),
     };
   };

@@ -235,8 +235,23 @@
    die Fußzeile sitzt immer unten. Längere Inhalte machen eine Karte höher statt sie abzuschneiden. */
 .tpl-card .my-card, .tpl-ring-face .my-card, .tpl-stage-card .my-card { min-height: 632px; align-content: start; padding-bottom: 64px; }
 .tpl-card .my-card .mc-foot, .tpl-ring-face .my-card .mc-foot, .tpl-stage-card .my-card .mc-foot { position: absolute; left: 24px; right: 24px; bottom: 20px; }
-.tpl-stage-card .my-card { min-height: 0; aspect-ratio: 340 / 632; }
+/* Im Fenster und auf der Seite einer Vorlage: Höhe nach Inhalt, Fußzeile normal darunter (in schmalen Fenstern
+   würde eine feste Höhe die Link-Zeile über die Werte schieben) */
+.tpl-stage-card .my-card { min-height: 0; padding-bottom: 24px; }
+.tpl-stage-card .my-card .mc-foot { position: static; }
 /* Kategorie-Chips einheitlich */
 .tpl-tagline > * { display: inline-flex; align-items: center; height: 26px; padding: 0 11px !important; border-radius: 999px; border: 1px solid var(--border);
   font-size: 12px !important; font-weight: 500; line-height: 1; color: var(--text-2); background: none; text-decoration: none; }
 .tpl-tagline > a:hover { border-color: var(--border-2); color: var(--text); }
+
+/* Teilen mit eigenem Hintergrundbild */
+.tpl-img-field { display: grid; gap: 8px; }
+.tpl-img-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tpl-img-pick { cursor: pointer; }
+.tpl-img-clear { border: 0; background: none; color: var(--text-2); font: inherit; text-decoration: underline; cursor: pointer; padding: 4px; }
+.tpl-img-field.is-locked .tpl-img-pick { opacity: .45; pointer-events: none; }
+.tpl-photo-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; display: block; }
+.my-card.tpl-local-photo:not([data-banner="image"]) .mc-cover { background: transparent !important; }
+.my-card.tpl-local-photo:not([data-banner="image"]) .mc-cover::before { display: none; }
+.my-card.tpl-local-photo { --mc-panel: rgba(10, 11, 15, .42); --mc-chip: rgba(10, 11, 15, .46); --mc-line: rgba(255, 255, 255, .14); }
+.my-card.tpl-local-photo[data-surface="light"] { --mc-panel: rgba(255, 255, 255, .55); --mc-chip: rgba(255, 255, 255, .6); --mc-line: rgba(0, 0, 0, .1); }
