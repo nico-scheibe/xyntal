@@ -117,12 +117,14 @@
 
   // ---------- Dreh-Karussell: offizielle Looks im Kreis, ziehen zum Drehen ----------
   // Ein Ring aus Karten (rotateY + translateZ), gedreht über requestAnimationFrame. Nur die vordere Karte bewegt sich,
-  // die übrigen sind Standbilder. Antippen der vorderen Karte öffnet sie, eine andere Karte wird nach vorn gedreht.
+  // die übrigen sind Standbilder. Eine Karte, die beim Drehen hinten vorbeikommt, wird gegen die nächste aus dem Pool getauscht,
+  // so kommen bei jeder Runde neue Looks nach vorn. Antippen der vorderen Karte öffnet sie, eine andere Karte wird nach vorn gedreht.
   // Ohne Ziehen dreht er sich langsam weiter (nicht bei prefers-reduced-motion), außerhalb des Bildschirms ruht er.
   const ring = $("[data-tpl-ring]"), track = $("[data-tpl-ring-track]"), view = ring && $(".tpl-ring-view", ring);
-  const RING_N = 14, CARD_W = 340, CARD_RATIO = 1.86;
+  const RING_N = 14, RING_POOL = 100, CARD_W = 340, CARD_RATIO = 1.86;
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-  const R = { items: [], total: 0, angle: 0, vel: 0, target: null, drag: null, idleAt: 0, front: -1, raf: 0, visible: true };
+  // items: was gerade auf den 14 Plätzen liegt; pool: alle geladenen Vorlagen; Plätze auf der Rückseite bekommen beim Drehen die nächste aus dem Pool.
+  const R = { items: [], idx: [], pool: [], cursor: 0, flipped: [], total: 0, angle: 0, vel: 0, target: null, drag: null, idleAt: 0, front: -1, raf: 0, visible: true };
   const ringStep = () => 360 / R.items.length;
   function ringLayout() {
     const w = view.clientWidth || 1000, small = w < 640;
@@ -147,9 +149,27 @@
     ringPaint();
     ringStart();
   }
+  // Platz i steht bei (i * Schritt + Drehwinkel); um 180° liegt er ganz hinten und ist nicht zu sehen.
+  function ringRefill() {
+    const n = R.items.length;
+    if (R.pool.length <= n) return;
+    for (let i = 0; i < n; i++) {
+      const rel = ((((i * 360) / n + R.angle) % 360) + 540) % 360 - 180;
+      if (Math.abs(rel) > 150) {
+        if (R.flipped[i]) continue;
+        R.flipped[i] = true;
+        const k = R.cursor % R.pool.length;
+        R.cursor = k + 1;
+        R.items[i] = R.pool[k]; R.idx[i] = k;
+        const face = track.children[i]?.querySelector(".tpl-ring-face");
+        if (face) { face.innerHTML = cardHtml(R.pool[k], { still: true }); window.XyntalCardHtml?.hydrate?.(face); }
+      } else if (Math.abs(rel) < 90) R.flipped[i] = false;
+    }
+  }
   function ringIndexAt(angle) { const n = R.items.length; return ((Math.round(-angle / ringStep()) % n) + n) % n; }
   function ringPaint() {
     track.style.transform = `translateZ(calc(var(--rr) * -1)) rotateX(-10deg) rotateY(${R.angle}deg)`;
+    ringRefill();
     const i = ringIndexAt(R.angle);
     if (i === R.front) return;
     const old = track.children[R.front], cur = track.children[i];
@@ -158,7 +178,7 @@
     R.front = i;
     const tpl = R.items[i];
     $("[data-ring-name]", ring).textContent = tName(tpl);
-    $("[data-ring-count]", ring).textContent = `${String(i + 1).padStart(2, "0")} / ${String(R.items.length).padStart(2, "0")}`;
+    $("[data-ring-count]", ring).textContent = `${String(R.idx[i] + 1).padStart(3, "0")} / ${String(Math.max(R.total, R.pool.length)).padStart(3, "0")}`;
     $("[data-ring-open]", ring).href = `/vorlagen/${tpl.slug}`;
     const locks = lockedTiers(tpl);
     $("[data-ring-lock]", ring).textContent = locks.length ? fill(t("Zum Freischalten: {stufe}"), { stufe: locks.map((x) => t(TIER_SHORT[x])).join(" · ") }) : t("Frei für alle");
@@ -237,8 +257,10 @@
   async function loadRing() {
     if (!ring) return;
     try {
-      const r = await rpc("list_card_templates", { p_query: null, p_source: "official", p_access: "all", p_tag: null, p_sort: "popular", p_limit: RING_N, p_offset: 0 });
-      R.items = Array.isArray(r && r.items) ? r.items : [];
+      const r = await rpc("list_card_templates", { p_query: null, p_source: "all", p_access: "all", p_tag: null, p_sort: "popular", p_limit: RING_POOL, p_offset: 0 });
+      R.pool = Array.isArray(r && r.items) ? r.items : [];
+      R.items = R.pool.slice(0, RING_N); R.idx = R.items.map((_, i) => i); R.cursor = R.items.length;
+      R.flipped = R.items.map(() => false);
       R.total = Number(r && r.total) || 0;
       if (R.items.length < 5) { ring.hidden = true; return; }
       renderRing();
