@@ -23,7 +23,7 @@ const official = [...sql.matchAll(/\('(xyntal-[a-z-]+)', null, '([^']+)', '([^']
 const PIN = Object.fromEntries([...sql.matchAll(/\('(xyntal-[a-z-]+)', (\d+)\)/g)].map((m) => [m[1], Number(m[2])]));
 official.sort((a, b) => (PIN[b.slug] || 0) - (PIN[a.slug] || 0));
 official.forEach((t, i) => { t.uses = 40 - i; });
-assert.equal(official.length, 28, '28 offizielle Vorlagen in der Migration');
+assert.equal(official.length, 100, '100 offizielle Vorlagen in der Migration');
 const TIER = { network: 'profile', aurora: 'profile', holo: 'invite', edge: 'invite', stardust: 'paid', gridlight: 'paid', veil: 'paid', ripple: 'paid', prism: 'trust4', mythos: 'mythic',
   smoke: 'paid', horizon: 'paid', constellation: 'paid', eclipse: 'trust4' };
 // aurora und holo heißen als Effekt und als Hintergrund gleich: Hintergründe getrennt nachschlagen
@@ -93,19 +93,19 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     const pg = await ctx.newPage(); watch(pg);
     await pg.goto(`${base}/vorlagen`);
     await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
-    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile').count(), 12, 'erste Seite: zwölf Kacheln');
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile').count(), 24, 'erste Seite: 24 Kacheln');
     await pg.waitForSelector('[data-tpl-spot]:not([hidden]) .tpl-tile');
     assert.equal(await pg.locator('[data-tpl-spot] .tpl-tile').count(), 3, 'Bühne: drei Highlights');
     assert.equal(await pg.locator('[data-tpl-spot] .my-card[data-still]').count(), 0, 'Bühne läuft live');
     assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_tag === 'animated' && b.p_limit === 3), 'Bühne fragt offizielle, animierte Vorlagen');
     assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-bg="horizon"]').count(), 2, 'Hintergrund auf der Kachel');
-    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-still="true"]').count(), 12, 'Galerie ruht');
-    assert.match(await pg.locator('[data-tpl-count]').textContent(), /12 von 28/);
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-still="true"]').count(), 24, 'Galerie ruht');
+    assert.match(await pg.locator('[data-tpl-count]').textContent(), /24 von 100/);
     assert.ok(await pg.locator('[data-tpl-grid] .tpl-tile .tpl-lock').count() > 0, 'Gast sieht Schlösser');
     await pg.waitForTimeout(500);
     await shot(pg, '1-galerie-desktop.png', { fullPage: true });
     await pg.click('.tpl-tags label:has-text("Tech")');
-    await pg.waitForFunction(() => document.querySelectorAll('[data-tpl-grid] .tpl-tile').length === 5);
+    await pg.waitForFunction(() => document.querySelectorAll('[data-tpl-grid] .tpl-tile').length === 14);
     const last = state.calls.filter(([p]) => p.endsWith('list_card_templates')).pop()[1];
     assert.equal(last.p_tag, 'tech', 'Kategorie geht an den Server');
     await pg.click('.tpl-seg label:has-text("Frei")');

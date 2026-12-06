@@ -116,7 +116,7 @@ reset role;
 select pg_temp.als(null);
 do $$ declare r jsonb; it jsonb; begin
   r := public.list_card_templates();
-  assert (r ->> 'total')::int = 28, '28 offizielle, sind ' || (r ->> 'total');
+  assert (r ->> 'total')::int = 100, '100 offizielle, sind ' || (r ->> 'total');
   assert r -> 'items' -> 0 ->> 'slug' = 'xyntal-holo' and r -> 'items' -> 1 ->> 'slug' = 'xyntal-synthwave', 'feste Reihenfolge ' || (r -> 'items' -> 0 ->> 'slug');
   assert public.get_card_template('xyntal-finsternis') -> 'requires' ? 'trust4', 'Finsternis braucht Vorbild';
   assert jsonb_array_length(public.get_card_template('xyntal-schraffur') -> 'requires') = 0, 'Schraffur ist frei';
@@ -128,10 +128,10 @@ do $$ declare r jsonb; it jsonb; begin
   r := public.get_card_template('xyntal-prisma');
   assert r -> 'requires' ? 'trust4' and r -> 'locked' ? 'bg' and r -> 'locked' ? 'effect' and r -> 'locked' ? 'banner', 'Gast: prisma gesperrt ' || r::text;
   assert (r ->> 'official')::boolean and r -> 'creator' = 'null'::jsonb, 'offiziell ohne Ersteller';
-  r := public.list_card_templates(p_query => 'sternen');
+  r := public.list_card_templates(p_query => 'sternenstaub');
   assert (r ->> 'total')::int = 1, 'Suche';
   r := public.list_card_templates(p_tag => 'tech', p_limit => 1);
-  assert (r ->> 'total')::int = 5 and jsonb_array_length(r -> 'items') = 1, 'Kategorie + limit ' || (r ->> 'total');
+  assert (r ->> 'total')::int = 14 and jsonb_array_length(r -> 'items') = 1, 'Kategorie + limit ' || (r ->> 'total');
 end $$;
 -- Gäste dürfen nicht schreiben
 do $$ begin

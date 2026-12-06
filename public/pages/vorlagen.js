@@ -14,7 +14,7 @@
   const en = () => window.XyntalI18n?.get() === "en";
   const num = (n) => new Intl.NumberFormat(en() ? "en" : "de").format(Number(n) || 0);
 
-  const PAGE = 12;
+  const PAGE = 24;
   const PARTS = ["colors", "banner", "bg", "effect", "shape"];
   const PART_LABEL = { colors: "Farben", banner: "Banner", bg: "Hintergrund", effect: "Effekt", shape: "Form & Layout" };
   // Was ein gesperrter Teil braucht: kurz auf der Kachel, als Satzteil auf der Seite der Vorlage („Braucht …“)
