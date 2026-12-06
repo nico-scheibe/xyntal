@@ -4031,6 +4031,13 @@ window.XYNTAL_EN = {
   "Gesperrte Mitglieder": "Blocked members",
   "Personen, die du gesperrt hast. Hier kannst du die Sperre jederzeit wieder aufheben.": "People you have blocked. You can lift the block here at any time.",
   "Du hast niemanden gesperrt.": "You haven’t blocked anyone.",
+  "Claude-Apps, die deine Xyntal-Dateien lesen, bearbeiten und herunterladen dürfen. Trennst du eine, verliert sie sofort den Zugriff.": "Claude apps that may read, edit and download your Xyntal files. Disconnect one and it loses access right away.",
+  "Keine Claude-App verbunden.": "No Claude app is connected.",
+  "So verbindest du Claude": "How to connect Claude",
+  "Verbunden seit": "Connected since",
+  "zuletzt aktiv": "last active",
+  "Trennen": "Disconnect",
+  "Getrennt. Claude hat keinen Zugriff mehr.": "Disconnected. Claude no longer has access.",
   "Entsperren": "Unblock",
   // Xchange (/xchange)
   "Xchange – die Discord-Community von Xyntal": "Xchange – the Discord community of Xyntal",
