@@ -1,0 +1,107 @@
+/* ---------- flow.css: gemeinsame Feinschicht für alle Seiten (Dez 2026) ----------
+   Ziel: weicher und ruhiger statt kantig. Farben bleiben unverändert.
+   Wird auf jeder Seite als LETZTES Stylesheet geladen (nach site-header.css / winter.css),
+   damit die Variablen hier gewinnen. Neue Seiten: <link rel="stylesheet" href="/flow.css?v=…">
+   und <script src="/flow.js?v=…" defer> einbinden.
+
+   1. Schrift: Manrope (rund, variabel) für Überschriften und Text. Die Schrift ist bewusst
+      nur bis Gewicht 700 deklariert: alte Angaben wie 800/900 werden so automatisch 700,
+      ohne dass jede Regel angepasst werden muss.
+   2. Ecken: Karten 16, Felder 12, Knöpfe/Schilder rund.
+   3. Linien: feine Haarlinien statt deutlicher Konturen.
+   4. Bewegung: eine ruhige Kurve überall, kein Nachfedern, kürzeres Einblenden.
+   5. Schriftgrößen: feste Stufen statt krummer Werte. */
+
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 700; font-display: swap; src: url(/fonts/manrope-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Manrope"; font-style: normal; font-weight: 200 700; font-display: swap; src: url(/fonts/manrope-latin-ext.woff2) format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  --fx-font: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --fx-ease: cubic-bezier(.25, .8, .25, 1);     /* eine Kurve für Hover, Farbe, Flächen */
+  --fx-ease-in: cubic-bezier(.22, 1, .36, 1);   /* Einblenden: sanft auslaufend, ohne Überschwingen */
+  --fx-t: .4s;
+  --fx-hair: rgba(237, 232, 221, .07);
+  --fx-hair-2: rgba(237, 232, 221, .14);
+  --fx-r-card: 16px; --fx-r-ctl: 12px; --fx-r-pill: 999px;
+
+  /* Schrift-Variablen der verschiedenen Seiten-Stile (neu.css, cosmos.css, front.css, tarife.css …) */
+  --f-display: var(--fx-font); --f-text: var(--fx-font);
+  --f: var(--fx-font); --f-serif: var(--fx-font); --f-sans: var(--fx-font); --f-body: var(--fx-font);
+
+  /* Linien (neu.css/tarife.css: --line, style.css/cosmos.css: --border) */
+  --line: var(--fx-hair); --line-2: var(--fx-hair-2);
+  --border: var(--fx-hair); --border-2: var(--fx-hair-2);
+
+  /* Ecken (style.css/cosmos.css) */
+  --r-card: var(--fx-r-card); --r-ctl: var(--fx-r-ctl); --r-modal: 20px; --r-win: var(--fx-r-card);
+
+  /* Bewegung (neu.css) */
+  --ease: var(--fx-ease); --ease-o: var(--fx-ease-in);
+}
+/* Seiten-Stile, die ihre Variablen nicht auf :root setzen */
+.xs, .nav { --line: var(--fx-hair); --line-2: var(--fx-hair-2); }
+.nav { --nh-line: var(--fx-hair); --nh-line-2: var(--fx-hair-2); }
+
+/* ---------- 1. Schrift ---------- */
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3, h4, legend { letter-spacing: -.03em; font-stretch: normal; text-wrap: balance; }
+h1 { line-height: 1.04; }
+h2 { line-height: 1.08; }
+
+/* Startseite (start.css / neu.css): große Überschriften ruhiger setzen */
+.st-h1__a, .hero__l--b, .hero__l--d, .st-many__h, .sec-title { letter-spacing: -.045em; line-height: .98; }
+.st-h1__b, .hero__l--a, .hero__l--c { letter-spacing: -.03em; font-weight: 400; }
+.st-many__num { letter-spacing: -.06em; }
+.st-card__h, .st-pane__h { letter-spacing: -.03em; }
+
+/* ---------- 5. Feste Schriftgrößen ---------- */
+body { font-size: 16px; line-height: 1.6; }
+@media (min-width: 1200px) { body { font-size: 17px; } }
+.nav .nav-links a { font-size: 15px; font-weight: 500; letter-spacing: -.005em; }
+.nav .logo { letter-spacing: -.03em !important; }
+
+/* ---------- 2. Ecken ----------
+   Direkt in den Seiten-Stilen umgestellt (cosmos.css, matching.css, front.css …): Karten var(--r-card, 16px),
+   Felder var(--r-ctl, 12px), Knöpfe und Schilder 999px. Hier nur noch Felder ohne eigene Angabe. */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea) { border-radius: var(--fx-r-ctl); }
+
+/* ---------- 3. Linien ---------- */
+/* Karten mit Kontur als Innenschatten (Startseite, Tarife) bekommen beim Hover eine etwas hellere Kante */
+:where(.st-chip, .st-card, .dl__tile, .xs-card, .xm-detail, .card, .plan) { transition: box-shadow var(--fx-t) var(--fx-ease), border-color var(--fx-t) var(--fx-ease), background-color var(--fx-t) var(--fx-ease), transform var(--fx-t) var(--fx-ease); }
+
+/* ---------- 4. Bewegung ---------- */
+/* Grundübergang für alles Anklickbare, falls die Seite selbst keinen setzt */
+:where(a, button, [role="button"], summary, input, select, textarea) {
+  transition: color var(--fx-t) var(--fx-ease), background-color var(--fx-t) var(--fx-ease), border-color var(--fx-t) var(--fx-ease), box-shadow var(--fx-t) var(--fx-ease), opacity var(--fx-t) var(--fx-ease);
+}
+/* Kopfzeile: Links und Knopf mit derselben Kurve */
+.nav .nav-links a, .nav .nav-links .nav-cta { transition: color var(--fx-t) var(--fx-ease), background-color var(--fx-t) var(--fx-ease), opacity var(--fx-t) var(--fx-ease); }
+
+/* Einblenden beim Scrollen (neu.css): kürzer, kleinerer Weg */
+.js [data-rv] { transform: translate3d(0, 16px, 0); transition: opacity .6s var(--fx-ease-in), transform .7s var(--fx-ease-in); transition-delay: var(--d, 0ms); }
+.js [data-rv].is-in { transform: none; }
+.js [data-rv].is-in .w__i { transition: transform .7s var(--fx-ease-in); transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 40ms); }
+
+/* Weihnachtsgeschenke: ohne Nachfedern */
+.xmas-gift__body, .xmas-gift__shadow { transition-timing-function: var(--fx-ease) !important; }
+
+/* ---------- Weiches Scrollen (flow.js / Lenis) ---------- */
+html.lenis, html.lenis body { height: auto; }
+html.lenis, html.lenis-smooth { scroll-behavior: auto !important; }
+.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis-stopped { overflow: hidden; }
+
+/* ---------- 7. Kopfzeile als Glas ---------- */
+.nav::before { background: rgba(var(--nh-bg), .72); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); transition: opacity .5s var(--fx-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, [role="button"], summary, input, select, textarea) { transition: none; }
+}
+
+/* Manrope läuft breiter als die schmale Archivo: große Zeilen etwas kleiner, damit Umbrüche bleiben */
+.st-h1__a { font-size: clamp(2.4rem, 6.2vw, 6.2rem); }
+.st-many__h { font-size: clamp(1.8rem, 3.4vw, 3.4rem); }
+.hero__l--b, .hero__l--c { font-size: min(12.5vw, 20svh); }
+
+/* Dünne Zeilen (.thin, Unterzeilen) nicht zusammenquetschen: Manrope wirkt dünn schon bei 300 */
+.thin, .xs .thin, .st-h1__b, .hero__l--c { font-weight: 300; letter-spacing: -.015em; }

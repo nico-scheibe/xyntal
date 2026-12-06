@@ -7,7 +7,7 @@
 .profile-main, .profile-main .ptab-panel { align-content: start; align-items: start; min-width: 0; }
 .profile-main .ptab-panel { padding: 0; } /* globales section-Padding (104px) nicht auf die Reiter anwenden */
 /* Reiterleiste: alle Bereiche nebeneinander. Die Gruppentitel (.ptabs-head) gibt es nur noch für Screenreader-freie Struktur im HTML. */
-.profile-side .ptabs.ptabs-side { order: 3; flex: 1 1 100%; position: static; top: auto; z-index: auto; display: flex; flex-wrap: nowrap; gap: 4px; padding: 4px; margin: 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 2px; }
+.profile-side .ptabs.ptabs-side { order: 3; flex: 1 1 100%; position: static; top: auto; z-index: auto; display: flex; flex-wrap: nowrap; gap: 4px; padding: 4px; margin: 0; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--r-card, 16px); }
 .profile-side .ptabs.ptabs-side button { flex: 1 0 auto; justify-content: center; width: auto; min-height: 44px; padding: 10px 16px; border-radius: 2px; }
 .profile-side .ptabs.ptabs-side button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ptabs-head { display: none; }

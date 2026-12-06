@@ -19,7 +19,7 @@
 .xm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .xm-chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px;
-  border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel-2);
+  border: 1px solid var(--xm-line-2); border-radius: var(--r-card, 16px); background: var(--xm-panel-2);
   color: var(--xm-text-2); font: inherit; font-size: 13px; cursor: pointer; text-align: left;
 }
 .xm-chip:hover { color: var(--text); border-color: var(--xm-accent); }
@@ -41,11 +41,11 @@
 .xm-tz input { flex: 1 1 220px; min-width: 0; }
 
 /* Nachweise zu Skills: Stufen-Abzeichen, Liste je Skill, Formular (Profil) und Anzeige für andere */
-.xm-lvl { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--xm-line-2); border-radius: 2px; color: var(--xm-text-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.xm-lvl { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--xm-line-2); border-radius: 999px; color: var(--xm-text-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .xm-lvl[data-level="linked"] { border-color: color-mix(in srgb, var(--xm-mid) 55%, transparent); color: var(--xm-mid); }
 .xm-lvl[data-level="xyntal"] { border-color: color-mix(in srgb, var(--xm-high) 55%, transparent); background: color-mix(in srgb, var(--xm-high) 10%, transparent); color: var(--xm-high); }
 .xm-lvl.xm-lvl-none { border-style: dashed; color: var(--xm-text-3); font-weight: 400; }
-.xm-proofs { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel-2); }
+.xm-proofs { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--xm-line); border-radius: var(--r-card, 16px); background: var(--xm-panel-2); }
 .xm-proofs-head { display: flex; align-items: center; gap: 12px; }
 .xm-proofs-head h3 { flex: 1; margin: 0; font-size: 15px; }
 .xm-proofs .xm-step-hint { margin: 0; max-width: 64ch; color: var(--xm-text-2); font-size: 13.5px; line-height: 1.55; }
@@ -64,7 +64,7 @@
 .xm-proof-skill[data-open] .xm-proof-chev { transform: rotate(-135deg) translateY(-2px); }
 .xm-proof-body { display: grid; gap: 10px; padding: 2px 4px 14px; }
 .xm-proof-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.xm-proof { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--xm-line); border-left: 2px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel); }
+.xm-proof { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--xm-line); border-left: 2px solid var(--xm-line-2); border-radius: var(--r-card, 16px); background: var(--xm-panel); }
 .xm-proof:has([data-level="linked"]) { border-left-color: var(--xm-mid); }
 .xm-proof:has([data-level="xyntal"]) { border-left-color: var(--xm-high); }
 .xm-proof.xm-proof-editing { border-color: var(--xm-accent); }
@@ -77,7 +77,7 @@
 .xm-proof-actions { display: flex; gap: 4px; margin: 2px 0 -4px -8px; }
 .xm-more.xm-danger { color: var(--xm-low); }
 .xm-proof-new { justify-self: start; }
-.xm-proof-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel); }
+.xm-proof-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; border: 1px solid var(--xm-line-2); border-radius: var(--r-card, 16px); background: var(--xm-panel); }
 .xm-proof-kinds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 .xm-proof-field { display: grid; gap: 6px; min-width: 0; color: var(--xm-text-2); font-size: 13px; }
 .xm-proof-field input, .xm-proof-field select { width: 100%; min-width: 0; }
@@ -104,7 +104,7 @@
 }
 
 /* Arbeitsstil-Karte im Profil */
-.xm-style { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel-2); }
+.xm-style { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--xm-line); border-radius: var(--r-card, 16px); background: var(--xm-panel-2); }
 .xm-style h3 { margin: 0; font-size: 17px; }
 /* Geburtsdatum fürs erste App-Konto (profil-matching.js) */
 .xm-birth { border-left: 2px solid var(--xm-accent); }
@@ -127,7 +127,7 @@
 .xm-bar-mid { position: relative; }
 .xm-bar-mid::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--text-3, #918F89); }
 .xm-bar.xm-bar-mid { overflow: visible; }
-.xm-bar-mid i { border-radius: 2px; }
+.xm-bar-mid i { border-radius: 999px; }
 .xm-style-sum { margin: 4px 0 0; color: var(--xm-text-2); font-size: 14px; line-height: 1.55; }
 .xm-style-sum b { color: var(--text); }
 .xm-style-more summary { cursor: pointer; color: var(--xm-accent); font-size: 14px; font-weight: 600; }
@@ -147,7 +147,7 @@
 }
 
 /* Balken und Punktzahl */
-.xm-bar { display: block; height: 6px; border-radius: 2px; background: var(--xm-line-2); overflow: hidden; }
+.xm-bar { display: block; height: 6px; border-radius: 999px; background: var(--xm-line-2); overflow: hidden; }
 .xm-bar i { display: block; height: 100%; border-radius: inherit; background: var(--xm-accent); }
 .xm-bar i.xm-high { background: var(--xm-high); }
 .xm-bar i.xm-mid { background: var(--xm-mid); }
@@ -189,7 +189,7 @@
 .xm-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .xm-person {
   display: grid; gap: 12px; align-content: start; padding: 18px; min-width: 0;
-  border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel);
+  border: 1px solid var(--xm-line); border-radius: var(--r-card, 16px); background: var(--xm-panel);
 }
 .xm-person-head { display: flex; gap: 14px; align-items: center; min-width: 0; }
 .xm-person-head > div { min-width: 0; }
@@ -198,7 +198,7 @@
 .xm-person .xm-reason { margin: 0; color: var(--xm-text-2); font-size: 13.5px; }
 .xm-person .xm-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .xm-meta { display: flex; flex-wrap: wrap; gap: 6px; }
-.xm-pill { display: inline-flex; align-items: center; padding: 2px 9px; border: 1px solid var(--xm-line-2); border-radius: 2px; color: var(--xm-text-2); font-size: 12px; }
+.xm-pill { display: inline-flex; align-items: center; padding: 2px 9px; border: 1px solid var(--xm-line-2); border-radius: 999px; color: var(--xm-text-2); font-size: 12px; }
 .xm-pill.xm-on { color: var(--xm-accent); border-color: var(--xm-accent); }
 .xm-avatar {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
@@ -206,11 +206,11 @@
 }
 .xm-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .xm-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.xm-empty { padding: 28px; border: 1px dashed var(--xm-line-2); border-radius: 2px; color: var(--xm-text-2); text-align: center; }
+.xm-empty { padding: 28px; border: 1px dashed var(--xm-line-2); border-radius: var(--r-card, 16px); color: var(--xm-text-2); text-align: center; }
 .xm-empty p { margin: 0 0 12px; }
 
 /* Detailansicht (Für dich) und Passungs-Box (Mitgliederseite) */
-.xm-detail { display: grid; gap: 18px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel); text-align: left; min-width: 0; }
+.xm-detail { display: grid; gap: 18px; padding: clamp(18px, 3vw, 26px); border: 1px solid var(--xm-line); border-radius: var(--r-card, 16px); background: var(--xm-panel); text-align: left; min-width: 0; }
 .xm-detail-head { display: flex; gap: 16px; align-items: center; min-width: 0; }
 .xm-detail-head > div { min-width: 0; }
 .xm-detail-head h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
@@ -230,7 +230,7 @@
 .xm-block legend { font-family: inherit; font-size: 15px; font-weight: 600; letter-spacing: 0; line-height: 1.45; }
 .xm-stmt {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 14px; align-items: center;
-  padding: 10px 12px; border: 1px solid var(--xm-line); border-radius: 2px; background: var(--xm-panel-2);
+  padding: 10px 12px; border: 1px solid var(--xm-line); border-radius: var(--r-card, 16px); background: var(--xm-panel-2);
 }
 .xm-stmt p { margin: 0; font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
 .xm-stmt.xm-ranked { border-color: var(--xm-accent); background: var(--xm-soft); }
@@ -256,7 +256,7 @@
 
 /* Dialoge (2FA-Code, „Passt nicht“) */
 .xm-dialog {
-  width: min(calc(100% - 32px), 460px); padding: 0; border: 1px solid var(--xm-line-2); border-radius: 2px;
+  width: min(calc(100% - 32px), 460px); padding: 0; border: 1px solid var(--xm-line-2); border-radius: var(--r-card, 16px);
   background: var(--xm-panel); color: var(--text, #ECEAE4);
 }
 .xm-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
@@ -264,7 +264,7 @@
 .xm-dialog h2 { margin: 0; font-size: 19px; }
 .xm-dialog p { margin: 0; color: var(--xm-text-2); font-size: 14px; }
 .xm-dialog label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
-.xm-dialog input { width: 100%; padding: 10px 12px; border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel-2); color: inherit; font: inherit; }
+.xm-dialog input { width: 100%; padding: 10px 12px; border: 1px solid var(--xm-line-2); border-radius: var(--r-ctl, 12px); background: var(--xm-panel-2); color: inherit; font: inherit; }
 .xm-dialog .btn { cursor: pointer; }
 
 /* Seiten /arbeitsstil und /fuer-dich */
@@ -279,13 +279,13 @@
 .xm-doc .card-form p { margin: 0; color: var(--xm-text-2); line-height: 1.65; }
 .xm-doc .card-form p b, .xm-doc .card-form li b { color: var(--text); }
 .xm-toc { display: flex; flex-wrap: wrap; gap: 8px; }
-.xm-toc a { padding: 6px 12px; border: 1px solid var(--xm-line-2); border-radius: 2px; color: var(--xm-text-2); font-size: 13px; text-decoration: none; }
+.xm-toc a { padding: 6px 12px; border: 1px solid var(--xm-line-2); border-radius: 999px; color: var(--xm-text-2); font-size: 13px; text-decoration: none; }
 .xm-toc a:hover, .xm-toc a:focus-visible { color: var(--text); border-color: var(--xm-accent); }
-.xm-formula { padding: 14px 16px; border: 1px solid var(--xm-line-2); border-radius: 2px; background: var(--xm-panel-2); color: var(--text) !important; font-weight: 600; }
+.xm-formula { padding: 14px 16px; border: 1px solid var(--xm-line-2); border-radius: var(--r-card, 16px); background: var(--xm-panel-2); color: var(--text) !important; font-weight: 600; }
 .xm-defs { display: grid; gap: 14px; margin: 0; }
 .xm-defs dt { font-weight: 700; }
 .xm-defs dd { margin: 3px 0 0; color: var(--xm-text-2); line-height: 1.6; }
-.xm-table-wrap { overflow-x: auto; border: 1px solid var(--xm-line); border-radius: 2px; }
+.xm-table-wrap { overflow-x: auto; border: 1px solid var(--xm-line); border-radius: var(--r-card, 16px); }
 .xm-table-wrap:focus-visible { outline: 2px solid var(--xm-accent); outline-offset: 2px; }
 .xm-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .xm-table th, .xm-table td { padding: 9px 12px; border-bottom: 1px solid var(--xm-line); text-align: right; white-space: nowrap; }
@@ -313,7 +313,7 @@
 .xm-billing-grid { display: grid; gap: 14px; align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .xm-billing .xm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Volume bonus on the bigger credit packs, inside the pack button. */
-.xm-pack-bonus { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 2px; font-size: 12px; font-weight: 600; line-height: 1.5; opacity: .8; vertical-align: 1px; }
+.xm-pack-bonus { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid currentColor; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.5; opacity: .8; vertical-align: 1px; }
 .xm-billing { align-content: start; gap: 14px; }
 .xm-billing-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 .xm-billing-head h2, .xm-billing-head h3 { margin: 0; font-size: 20px; }
@@ -325,7 +325,7 @@
 .xm-billing-figures dt { color: var(--xm-text-2); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
 .xm-billing-figures dd { margin: 0; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .xm-billing-figures small { color: var(--xm-text-2); font-size: 12.5px; }
-.xm-billing-bar { height: 6px; border-radius: 2px; background: var(--xm-line-2); overflow: hidden; }
+.xm-billing-bar { height: 6px; border-radius: 999px; background: var(--xm-line-2); overflow: hidden; }
 .xm-billing-bar i { display: block; height: 100%; background: var(--xm-accent); }
 .xm-billing-bar.xm-nearly i { background: var(--xm-low); }
 .xm-billing-plans { display: grid; gap: 14px; margin-top: 18px; }
@@ -345,6 +345,6 @@
 /* /tarif – Gutschein einlösen (pages/tarif.js) */
 .xm-voucher { display: grid; gap: 10px; margin-top: 18px; }
 .xm-voucher-row { display: flex; flex-wrap: wrap; gap: 10px; }
-.xm-voucher-row input { flex: 1 1 220px; max-width: 340px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--xm-line); border-radius: 2px; background: transparent; color: inherit; font: 500 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; }
+.xm-voucher-row input { flex: 1 1 220px; max-width: 340px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--xm-line); border-radius: var(--r-ctl, 12px); background: transparent; color: inherit; font: 500 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; }
 .xm-voucher-row input::placeholder { font-family: var(--f-text); letter-spacing: 0; text-transform: none; }
 .xm-voucher-row input:focus-visible { outline: 2px solid var(--xm-accent); outline-offset: 2px; }

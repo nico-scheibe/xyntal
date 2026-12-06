@@ -29,8 +29,8 @@
   --ice-line: rgba(236, 234, 228, 0.38);
 
   /* Schrift */
-  --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
-  --f-body: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-display: "Manrope", sans-serif;
+  --f-body: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* Bewegung */
@@ -143,7 +143,7 @@ button { font: inherit; color: inherit; }
   --h: 48px;
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--h); padding: 0 22px;
-  border-radius: 2px;
+  border-radius: 999px;
   border: 1px solid transparent;
   font-size: 15px; font-weight: 600; letter-spacing: -0.005em;
   text-decoration: none; white-space: nowrap;
@@ -518,7 +518,7 @@ button { font: inherit; color: inherit; }
 .avail-row { display: flex; justify-content: space-between; gap: 12px; }
 .avail-row b { color: var(--text); font-weight: 500; }
 .meter { position: relative; height: 4px; border-radius: 4px; background: var(--s3); overflow: hidden; }
-.meter i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--text-2); }
+.meter i { position: absolute; inset: 0 auto 0 0; border-radius: var(--r-card, 16px); background: var(--text-2); }
 .meter i.is-full { background: var(--ice); box-shadow: none; }
 
 .reason { font-size: 14px; line-height: 1.5; color: var(--text); padding-left: 12px; border-left: 2px solid var(--ice-line); }
@@ -691,7 +691,7 @@ button { font: inherit; color: inherit; }
 .ws-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .ws-progress-label { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .progress { height: 4px; margin: 14px 0 12px; border-radius: 4px; background: var(--s3); overflow: hidden; }
-.progress i { display: block; height: 100%; width: 0; background: var(--ice); border-radius: 4px; transition: width 420ms var(--ease); }
+.progress i { display: block; height: 100%; width: 0; background: var(--ice); border-radius: var(--r-card, 16px); transition: width 420ms var(--ease); }
 
 .tasks { display: grid; }
 .task { border-bottom: 1px solid var(--line); }

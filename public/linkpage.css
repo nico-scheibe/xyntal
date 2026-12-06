@@ -152,7 +152,7 @@ body:not(.admin-profile) .pf-side .lp-link:hover .lp-arrow { color: var(--lp-acc
 
 .le-count { display: grid; gap: 6px; margin: 0; color: var(--text-3); font-size: 12.5px; }
 .le-meter { display: block; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.le-meter i { display: block; height: 100%; border-radius: 3px; background: var(--text-2); transition: width .2s ease; }
+.le-meter i { display: block; height: 100%; border-radius: var(--r-card, 16px); background: var(--text-2); transition: width .2s ease; }
 .le-meter.is-full i { background: #D9B25F; }
 .le-full { color: #D9B25F; font-weight: 600; }
 .le-count a { color: var(--text-2); }
