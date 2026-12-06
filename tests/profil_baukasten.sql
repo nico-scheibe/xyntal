@@ -147,4 +147,50 @@ select xtest.expect_fail($$select public.save_my_page('{"v":2,"sections":[{"id":
 select xtest.expect_fail(format('select public.save_my_page(%L)', jsonb_build_object('v', 2, 'sections', jsonb_build_array(jsonb_build_object('id', 'code1234', 'type', 'code', 'props', jsonb_build_object('html', repeat('a', 16001)))))), '22023', 'invalid section');
 
 reset role;
+
+-- 6) Baukasten an der Zahl v erkennen (Migration 20261231130000_versteckte_abschnitte.sql)
+-- Stubs für das, was get_public_card() in derselben Migration braucht
+create function public.card_contact_hidden(p_id uuid) returns boolean language sql stable as $$ select false $$;
+create function public.link_window_open(p_from timestamptz, p_until timestamptz) returns boolean language sql stable as $$ select true $$;
+alter table public.profile_links add column visible_from timestamptz, add column visible_until timestamptz;
+\i supabase/migrations/20261231130000_versteckte_abschnitte.sql
+\i supabase/migrations/20261231130000_versteckte_abschnitte.sql
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
+-- "v": 2.0 ist ein Baukasten und wird voll geprüft: eigenes CSS ohne Plus, Abschnitt-Grenzen
+select xtest.expect_fail($$select public.save_my_page('{"v":2.0,"sections":[],"css":".x{color:red}"}')$$, '42501', 'custom css needs plus');
+select xtest.expect_fail($$select public.save_my_page_draft('{"v":2.0,"sections":[],"css":".x{color:red}"}')$$, '42501', 'custom css needs plus');
+select xtest.expect_fail($$select public.save_my_page('{"v":2.0,"sections":[{"id":"abcd1234","type":"script"}]}')$$, '22023', 'invalid section');
+select public.save_my_page('{"v":2.0,"sections":[{"id":"abcd1234","type":"text","props":{"text":"Hallo"}}]}');
+-- v als Text, null oder andere Zahl → ungültig
+select xtest.expect_fail($$select public.save_my_page('{"v":"2","sections":[],"css":".x{color:red}"}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page('{"v":"2.0","sections":[]}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page('{"v":"1","items":[]}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page('{"v":null,"items":[]}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page('{"v":3,"items":[]}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page('{"v":2.5,"sections":[]}')$$, '22023', 'invalid page');
+-- Keine Baukasten-Seite mit Baukasten-Schlüsseln → ungültig
+select xtest.expect_fail($$select public.save_my_page('{"items":[],"sections":[{"id":"abcd1234","type":"text"}]}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page('{"v":1,"items":[],"css":".x{color:red}"}')$$, '22023', 'invalid page');
+select xtest.expect_fail($$select public.save_my_page_draft('{"v":1,"items":[],"theme":{}}')$$, '22023', 'invalid page');
+-- Freie Seiten gehen weiter: mit "v": 1 (auch 1.0) und ohne v
+select public.save_my_page('{"v":1,"items":[{"type":"text","text":"Hallo"}]}');
+select public.save_my_page('{"v":1.0,"items":[{"type":"text","text":"Hallo"}]}');
+select public.save_my_page('{"items":[{"type":"text","text":"Hallo"}]}');
+select public.save_my_page_draft('{"v":1,"items":[]}');
+-- Freie Fläche im Baukasten: nur freie Seite (v fehlt oder 1), keine Baukasten-Schlüssel
+select xtest.expect_fail($$select public.save_my_page('{"v":2,"sections":[{"id":"abcd1234","type":"canvas","props":{"page":{"v":2.0,"sections":[]}}}]}')$$, '22023', 'invalid section');
+select xtest.expect_fail($$select public.save_my_page('{"v":2,"sections":[{"id":"abcd1234","type":"canvas","props":{"page":{"items":[],"css":"x"}}}]}')$$, '22023', 'invalid section');
+select public.save_my_page('{"v":2,"sections":[{"id":"abcd1234","type":"canvas","props":{"page":{"v":1,"items":[{"type":"text","text":"Alt"}]}}}]}');
+-- Öffentliche Karte: versteckte Abschnitte einer 2.0-Seite gehen nicht an Besucher
+select public.save_my_page('{"v":2.0,"sections":[{"id":"abcd1234","type":"text","props":{"text":"sichtbar"}},{"id":"abcd1235","type":"text","hidden":true,"props":{"text":"GEHEIM"}}]}');
+reset role;
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+do $$ declare v jsonb := public.get_public_card('frei');
+begin
+  if v::text like '%GEHEIM%' or jsonb_array_length(v->'page'->'sections') <> 1 then raise exception 'v 2.0: versteckter Abschnitt sichtbar: %', v->'page'; end if;
+end $$;
+reset role;
+
 select 'profil_baukasten: alle Tests bestanden' as ergebnis;

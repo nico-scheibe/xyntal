@@ -29,15 +29,17 @@ create function public.link_window_open(p_from timestamptz, p_until timestamptz)
   select (p_from is null or p_from <= now()) and (p_until is null or now() < p_until) $$;
 
 -- Testkonten: 1 Baukasten-Seite mit versteckten Abschnitten (counter nur in einem versteckten), 2 freie Seite (Version 1) mit counter,
--- 3 ohne Seite, 4 alles versteckt, 5 Baukasten-Seite mit counter in einer sichtbaren Freien Fläche, 6 freie Seite ohne counter, 9 Besucher
+-- 3 ohne Seite, 4 alles versteckt, 5 Baukasten-Seite mit counter in einer sichtbaren Freien Fläche, 6 freie Seite ohne counter,
+-- 7 Baukasten-Seite mit "v": 2.0 (Zahl), versteckter Abschnitt mit counter, 9 Besucher
 insert into auth.users values
   ('00000000-0000-0000-0000-000000000001', 'bau@x.de'), ('00000000-0000-0000-0000-000000000002', 'frei@x.de'),
   ('00000000-0000-0000-0000-000000000003', 'leer@x.de'), ('00000000-0000-0000-0000-000000000004', 'weg@x.de'),
   ('00000000-0000-0000-0000-000000000005', 'zaehl@x.de'), ('00000000-0000-0000-0000-000000000006', 'ohne@x.de'),
+  ('00000000-0000-0000-0000-000000000007', 'komma@x.de'),
   ('00000000-0000-0000-0000-000000000009', 'gast@x.de');
 insert into public.profiles(id) values ('00000000-0000-0000-0000-000000000001'), ('00000000-0000-0000-0000-000000000002'),
   ('00000000-0000-0000-0000-000000000003'), ('00000000-0000-0000-0000-000000000004'), ('00000000-0000-0000-0000-000000000005'),
-  ('00000000-0000-0000-0000-000000000006'), ('00000000-0000-0000-0000-000000000009');
+  ('00000000-0000-0000-0000-000000000006'), ('00000000-0000-0000-0000-000000000007'), ('00000000-0000-0000-0000-000000000009');
 insert into public.waitlist_cards(user_id, handle, name, page, page_draft, page_views) values
   ('00000000-0000-0000-0000-000000000001', 'bau', 'Bau', $j${"v":2,"theme":{"preset":"paper"},"css":"",
     "sections":[{"id":"hero1234","type":"hero","hidden":false,"props":{"title":"Hallo"}},
@@ -51,7 +53,9 @@ insert into public.waitlist_cards(user_id, handle, name, page, page_draft, page_
   ('00000000-0000-0000-0000-000000000004', 'weg', 'Weg', '{"v":2,"theme":{},"sections":[{"id":"geheim03","type":"text","hidden":true,"props":{"text":"GEHEIM-3"}}]}', null, 1),
   ('00000000-0000-0000-0000-000000000005', 'zaehl', 'Zaehl', $j${"v":2,"theme":{},"sections":[{"id":"text5678","type":"text","props":{"text":"hallo"}},
     {"id":"canv1234","type":"canvas","hidden":false,"props":{"page":{"items":[{"type":"text","text":"x"},{"type":"counter","text":"Aufrufe"}]}}}]}$j$, null, 99),
-  ('00000000-0000-0000-0000-000000000006', 'ohne', 'Ohne', '{"items":[{"type":"text","text":"counter"},{"type":"countdown","text":"Bald"}]}', null, 5);
+  ('00000000-0000-0000-0000-000000000006', 'ohne', 'Ohne', '{"items":[{"type":"text","text":"counter"},{"type":"countdown","text":"Bald"}]}', null, 5),
+  ('00000000-0000-0000-0000-000000000007', 'komma', 'Komma', '{"v":2.0,"theme":{},"sections":[{"id":"text0007","type":"text","props":{"text":"sichtbar"}},
+    {"id":"geheim07","type":"canvas","hidden":true,"props":{"page":{"v":1,"items":[{"type":"counter","text":"GEHEIM-7"}]}}}]}', null, 11);
 
 -- Die Migration zweimal ausführen (darf mehrfach laufen)
 \i supabase/migrations/20261231130000_versteckte_abschnitte.sql
@@ -82,6 +86,12 @@ begin
   v := public.get_public_card('zaehl');
   if (v->>'views')::int is distinct from 99 then raise exception '%: views fehlt trotz counter (v2): %', p_who, v->'views'; end if;
   if jsonb_array_length(v->'page'->'sections') <> 2 then raise exception '%: zaehl-Seite verändert: %', p_who, v->'page'; end if;
+
+  -- "v": 2.0 ist ebenfalls ein Baukasten: versteckter Abschnitt (mit counter) gefiltert, keine Aufrufe
+  v := public.get_public_card('komma');
+  if v::text like '%GEHEIM%' or (select jsonb_agg(s->>'id') from jsonb_array_elements(v->'page'->'sections') s) <> '["text0007"]'::jsonb then
+    raise exception '%: v 2.0 nicht gefiltert: %', p_who, v->'page'; end if;
+  if v->'views' <> 'null'::jsonb then raise exception '%: views bei v 2.0 ohne sichtbaren counter: %', p_who, v->'views'; end if;
 
   -- freie Seite ohne counter (nur der Text „counter“ und ein countdown): keine Aufrufe
   v := public.get_public_card('ohne');
