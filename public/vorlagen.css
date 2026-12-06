@@ -230,3 +230,13 @@
   .tpl-modal-grid .tpl-apply-row { margin: 4px -20px -20px; padding: 12px 20px 16px; bottom: -20px; }
 }
 .tpl-small-actions { align-items: center; } .tpl-small-actions .tpl-text-btn { display: inline-block; line-height: 1.4; }
+
+/* Alle Karten auf dieser Seite gleich hoch (Galerie, Karussell, Fenster): 340 × 632 wie das Karussell-Raster;
+   die Fußzeile sitzt immer unten. Längere Inhalte machen eine Karte höher statt sie abzuschneiden. */
+.tpl-card .my-card, .tpl-ring-face .my-card, .tpl-stage-card .my-card { min-height: 632px; align-content: start; padding-bottom: 64px; }
+.tpl-card .my-card .mc-foot, .tpl-ring-face .my-card .mc-foot, .tpl-stage-card .my-card .mc-foot { position: absolute; left: 24px; right: 24px; bottom: 20px; }
+.tpl-stage-card .my-card { min-height: 0; aspect-ratio: 340 / 632; }
+/* Kategorie-Chips einheitlich */
+.tpl-tagline > * { display: inline-flex; align-items: center; height: 26px; padding: 0 11px !important; border-radius: 999px; border: 1px solid var(--border);
+  font-size: 12px !important; font-weight: 500; line-height: 1; color: var(--text-2); background: none; text-decoration: none; }
+.tpl-tagline > a:hover { border-color: var(--border-2); color: var(--text); }
