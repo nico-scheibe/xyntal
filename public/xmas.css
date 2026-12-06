@@ -52,6 +52,8 @@ html.xmas {
 .is-lit .xml-halo { opacity: .6; animation: xml-tw-halo var(--tw, 5s) ease-in-out var(--ts, 0s) infinite; }
 @keyframes xml-tw-lamp { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
 @keyframes xml-tw-halo { 0%, 100% { opacity: .6; } 50% { opacity: .3; } }
+/* Außerhalb des Bildes angehalten (xmas.js pauseOffscreen): Kette und Fußzeilen-Szene zeichnen dann nicht dauernd neu */
+.xm-off, .xm-off * { animation-play-state: paused !important; }
 /* Startseite: Kopfzeile fährt beim Scrollen weg – die Kette mit */
 .top.is-away .xmas-lights { opacity: 0; }
 

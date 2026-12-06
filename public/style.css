@@ -721,6 +721,8 @@ footer .wrap { display: grid; gap: 24px; }
 .verified-mark svg { width:13px; height:13px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
 .members-search { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 20px; }
 .members-search[hidden] { display: none; }
+/* Solange die Liste lädt (Raster leer): Platz für Suche und Karten freihalten, sonst springt die Fußzeile (CLS) */
+.members-search[hidden]:has(+ .members-grid:empty) { display: flex; visibility: hidden; }
 .members-search label { position: relative; width: 100%; max-width: 420px; }
 .members-count:empty { display: none; }
 .members-search svg { position: absolute; left: 14px; top: 50%; width: 17px; height: 17px; transform: translateY(-50%); fill: none; stroke: var(--text-3); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
@@ -730,6 +732,7 @@ footer .wrap { display: grid; gap: 24px; }
 .members-search input:focus-visible { outline: none; border-color: var(--accent); }
 .members-count { color: var(--text-3); font-size: 13px; white-space: nowrap; }
 .members-grid { display: grid; gap: 16px; margin-top: 8px; }
+.members-grid:empty { min-height: 80vh; }
 @media (min-width: 720px) { .members-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) { .members-grid { grid-template-columns: repeat(3, 1fr); } }
 .member { padding: 22px; display: grid; gap: 14px; align-content: start; }
