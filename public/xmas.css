@@ -63,18 +63,17 @@ html.xmas .xmas-logo-on > svg, html.xmas .xmas-logo-on > span { display: none !i
 .xmas-logo {
   position: static; display: block; flex: none;
   width: 116px; height: 44px; max-width: none; margin-left: -4px;
-  object-fit: cover; background: #111;
-  mix-blend-mode: lighten;
+  object-fit: cover;
+  filter: url(#xmas-logo-key);
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
   -webkit-mask-composite: source-in;
           mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(180deg, transparent, #000 7%, #000 93%, transparent);
           mask-composite: intersect;
   user-select: none; -webkit-user-drag: none;
 }
-/* Startseite mit Winternacht (html.xmas-hero): Die Kopfzeile ist eine eigene Ebene, lighten sieht dort nur ihren
-   (durchsichtigen) Grund – auf Blau bliebe das #111 des Bildes als Rechteck stehen. Der SVG-Filter von xmas.js
-   (#xmas-logo-key) macht dunkle Bildpunkte durchsichtig (Deckkraft aus der Helligkeit), Schrift und Mütze bleiben. */
-html.xmas-hero .xmas-logo { filter: url(#xmas-logo-key); }
+/* Der Bildgrund ist #111. Die Kopfzeile ist eine eigene Ebene (oben durchsichtig, beim Scrollen Glas), ein
+   Mischmodus sähe nur ihren Grund und ließe das #111 als Kasten stehen. Deshalb auf allen Seiten der SVG-Filter
+   von xmas.js (#xmas-logo-key): dunkle Bildpunkte werden durchsichtig, Schrift und Mütze bleiben. */
 @media (max-width: 1100px) { .xmas-logo { width: 100px; height: 38px; } }
 /* Startseite: Logo und Menü stehen dort nur mit dem Flex-Abstand (--gap, 16–32 px) nebeneinander –
    so viel dazu, dass zwischen Logo und erstem Menüpunkt immer mindestens 28 px bleiben */

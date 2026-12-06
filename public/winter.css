@@ -1,0 +1,41 @@
+/* Xyntal – Winterblau auf allen Seiten (1. Dezember bis 6. Januar, ?xmas=1 erzwingt, ?xmas=0 schaltet ab).
+   Die Klasse html.xmas-night setzt session-share.js vor dem ersten Zeichnen (dieselbe Datumsregel wie
+   js/neu-boot.js und der Lader in account-menu.js). Seitengrund, Flächen, Linien und Kopfzeile nehmen dann
+   die Farben der Winternacht der Startseite an (css/neu.css, html.xmas-hero), damit Logo und Text überall auf
+   demselben Grund stehen. Wird auf jeder Seite direkt nach site-header.css geladen (tools/site-header.cjs prüft das).
+   Außerhalb der Weihnachtszeit wirkt hier nichts. */
+html.xmas-night {
+  background: #0B1320 !important;
+  /* style.css, cosmos.css, home.css, landing.css */
+  --bg: #0B1320;
+  --panel: #0F1928;
+  --panel-2: #131E2D;
+  --panel-3: #182538;
+  --border: #22324A;
+  --border-2: #3A4C66;
+  --on-accent: #0B1320;
+  --on-bright: #0B1320;
+  /* ueber-uns.css */
+  --paper: #0B1320;
+  --paper-2: #182538;
+}
+/* Flächen-Stufen der neuen Seiten (css/neu.css, xchange.css, tarife.css, footer-home.css, css/abzeichen.css):
+   dort stehen sie an eigenen Wurzeln, deshalb auch an diesen gesetzt. */
+html.xmas-night,
+html.xmas-night .xs,
+html.xmas-night .xt,
+html.xmas-night .foot,
+html.xmas-night .abz {
+  --g-0: #060A12; --g-1: #09101B; --g-2: #0B1320; --g-3: #131E2D; --g-4: #1C293A; --g-5: #2A394C;
+}
+html.xmas-night .abz { --surf: #131E2D; --line: #1C293A; --line-2: #2A394C; }
+html.xmas-night body { background: #0B1320; }
+html.xmas-night .foot { background: linear-gradient(180deg, #09101B, #060A12); }
+
+/* Kopfzeile (site-header.css): Glas und Handy-Menü in Nachtblau */
+html.xmas-night .nav { --nh-bg: 11, 19, 32; }
+
+/* Feste Grautöne einzelner Seiten */
+html.xmas-night .auth-panel { --nm-base: #131E2D; }
+html.xmas-night .site-search__panel,
+html.xmas-night .notification-panel { background: #0F1928; }
