@@ -8,7 +8,7 @@
 
   document.body.classList.add("is-member");
   const css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = "home-app.css?v=6";
+  css.rel = "stylesheet"; css.href = "home-app.css?v=6-fx1";
   document.head.append(css);
   // Inhalte der Startseite für Mitglieder: statt Warteliste direkt loslegen
   // Startseite (start.css): Mitglieder sehen statt der Beta-Bewerbung ihre Vorschläge und die Mitglieder
