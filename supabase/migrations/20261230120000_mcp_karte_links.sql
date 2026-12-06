@@ -6,13 +6,14 @@
 -- ohne zweite Fassung. Danach wird die Identität des Aufrufers wiederhergestellt.
 --
 -- Rückweg: drop function public.service_member_links(uuid), public.service_member_save_links(uuid, jsonb),
---   public.service_member_card_stats(uuid, int), private.as_member(uuid, text);
+--   public.service_member_card_stats(uuid, int), public.as_member_claims(uuid, text);
 begin;
 
-create schema if not exists private;
 
+-- In public, weil das Schema private in Produktion supabase_admin gehört (kein create für postgres).
+-- Für niemanden aufrufbar (execute entzogen), nur aus den service_member_*-Funktionen unten.
 -- Setzt die Identität für den laufenden Aufruf; gibt die vorherigen Werte zurück (zum Wiederherstellen).
-create or replace function private.as_member(p_uid uuid, p_restore text default null)
+create or replace function public.as_member_claims(p_uid uuid, p_restore text default null)
 returns text language plpgsql volatile set search_path = '' as $$
 declare v_before text := coalesce(current_setting('request.jwt.claims', true), '') || chr(31) || coalesce(current_setting('request.jwt.claim.sub', true), '')
                            || chr(31) || coalesce(current_setting('request.jwt.claim.role', true), '');
@@ -29,7 +30,7 @@ begin
   return v_before;
 end;
 $$;
-revoke execute on function private.as_member(uuid, text) from public, anon, authenticated, service_role;
+revoke execute on function public.as_member_claims(uuid, text) from public, anon, authenticated, service_role;
 
 create or replace function public.service_member_links(p_uid uuid)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -37,9 +38,9 @@ declare v_restore text; v_out jsonb;
 begin
   if not public.service_caller_ok() then raise exception 'service role only' using errcode = '42501'; end if;
   if p_uid is null then raise exception 'member missing' using errcode = '22023'; end if;
-  v_restore := private.as_member(p_uid);
+  v_restore := public.as_member_claims(p_uid);
   v_out := public.get_my_links();
-  perform private.as_member(p_uid, v_restore);
+  perform public.as_member_claims(p_uid, v_restore);
   return v_out;
 end;
 $$;
@@ -52,9 +53,9 @@ declare v_restore text; v_out jsonb;
 begin
   if not public.service_caller_ok() then raise exception 'service role only' using errcode = '42501'; end if;
   if p_uid is null then raise exception 'member missing' using errcode = '22023'; end if;
-  v_restore := private.as_member(p_uid);
+  v_restore := public.as_member_claims(p_uid);
   v_out := public.save_my_links(p_links);
-  perform private.as_member(p_uid, v_restore);
+  perform public.as_member_claims(p_uid, v_restore);
   return v_out;
 end;
 $$;
@@ -67,9 +68,9 @@ declare v_restore text; v_out jsonb;
 begin
   if not public.service_caller_ok() then raise exception 'service role only' using errcode = '42501'; end if;
   if p_uid is null then raise exception 'member missing' using errcode = '22023'; end if;
-  v_restore := private.as_member(p_uid);
+  v_restore := public.as_member_claims(p_uid);
   v_out := public.get_my_card_stats(p_days);
-  perform private.as_member(p_uid, v_restore);
+  perform public.as_member_claims(p_uid, v_restore);
   return v_out;
 end;
 $$;
