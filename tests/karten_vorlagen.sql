@@ -387,4 +387,34 @@ do $$ begin assert (select design ->> 'bgimg' from public.waitlist_cards where u
 update public.waitlist_cards set design = design || '{"bgimg":"../../etc/passwd"}' where user_id = '00000000-0000-0000-0000-000000000002';
 do $$ begin assert (select design ->> 'bgimg' from public.waitlist_cards where user_id = '00000000-0000-0000-0000-000000000002') like '%1111.webp', 'falscher Pfad verworfen'; end $$;
 
+-- Aktuelle Nutzung (20261222120000_vorlagen_aktive_nutzung.sql)
+\i supabase/migrations/20261222120000_vorlagen_aktive_nutzung.sql
+\i supabase/migrations/20261222120000_vorlagen_aktive_nutzung.sql
+do $$ begin
+  -- Konto 2 hat von „Mein Foto“ nur den Hintergrund übernommen, die Farben passen nicht ⇒ zählt im Bestand nicht
+  assert (pg_temp.t(pg_temp.tid('Mein Foto'))).uses = 0, 'Bestand: nur Teil übernommen ' || (pg_temp.t(pg_temp.tid('Mein Foto'))).uses;
+  assert (select count(*) from public.card_template_uses where user_id = '00000000-0000-0000-0000-000000000002') = 0, 'Bestand bereinigt';
+  assert not exists (select 1 from public.card_templates t where t.uses <> (select count(*) from public.card_template_uses u where u.template_id = t.id)), 'Zähler = Einträge';
+end $$;
+select pg_temp.als('00000000-0000-0000-0000-000000000002');
+do $$ begin perform public.apply_card_template(pg_temp.tid('xyntal-polarlicht'), null); end $$;
+reset role;
+do $$ begin
+  assert (pg_temp.t(pg_temp.tid('xyntal-polarlicht'))).uses = 1, 'übernommen ⇒ zählt';
+end $$;
+select pg_temp.als('00000000-0000-0000-0000-000000000002');
+do $$ begin perform public.apply_card_template(pg_temp.tid('xyntal-foto-sakura'), null); end $$;
+reset role;
+do $$ begin
+  assert (pg_temp.t(pg_temp.tid('xyntal-polarlicht'))).uses = 0, 'andere Vorlage übernommen ⇒ alte zählt nicht mehr';
+  assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = 1, 'neue zählt';
+end $$;
+-- Nur der Name ändert sich: Nutzung bleibt; Farbe geändert: Nutzung endet
+do $$ declare n int := (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses; begin
+  update public.waitlist_cards set name = 'Neu', design = design || '{"order":["place"]}' where user_id = '00000000-0000-0000-0000-000000000002';
+  assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = n, 'Name/Reihenfolge ändert nichts';
+  update public.waitlist_cards set design = design || '{"theme":"ocean"}' where user_id = '00000000-0000-0000-0000-000000000002';
+  assert (pg_temp.t(pg_temp.tid('xyntal-foto-sakura'))).uses = n - 1, 'Aussehen geändert ⇒ keine Nutzung mehr';
+end $$;
+
 \echo 'karten_vorlagen: alle Prüfungen bestanden'
