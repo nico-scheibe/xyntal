@@ -73,7 +73,7 @@
   if (tip) {
     document.addEventListener('mouseover', function (e) {
       var el = e.target.closest && e.target.closest('[data-tip]');
-      if (el && !pinned) showTip(el, false);
+      if (el && !pinned && el !== tipFor) showTip(el, false);   // nicht bei jedem Wechsel zwischen SVG-Teilen neu messen
     });
     document.addEventListener('mouseout', function (e) {
       var el = e.target.closest && e.target.closest('[data-tip]');

@@ -38,6 +38,9 @@
 #inhalt { padding-top: 76px; }
 .abz-hero, .abz-sec { padding-inline: var(--pad); }
 .abz-sec { padding-top: clamp(64px, 9vw, 120px); scroll-margin-top: 64px; }
+/* Flüssiges Laden: Abschnitte außerhalb des Bildes werden erst gelayoutet und gezeichnet, wenn sie in die Nähe kommen
+   (rund 280 Abzeichen-SVGs mit <use>). „auto“ merkt sich danach die echte Höhe, damit die Scrollleiste nicht springt. */
+.abz-sec, .abz .foot { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .abz-sec__head { display: grid; gap: 12px; max-width: 62rem; margin-bottom: clamp(24px, 3vw, 40px); }
 .abz-sec__head--row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 24px; max-width: none; }
 .abz-sec__head--row > div:first-child { display: grid; gap: 12px; }
@@ -246,3 +249,5 @@
 
 /* Suche (site-search.css) setzt IBM Plex Sans fest; hier Inter, damit keine zweite Textschrift lädt */
 .abz .site-search, .abz .site-search input, .abz .site-search button { font-family: var(--f-text); }
+/* Weihnachtskarte (xmas.js) setzt Archivo und IBM Plex Sans; hier Inter, sonst laden zwei Schriften (140 KB) nur für die Karte */
+.abz .xmas-band, .abz .xmas-band * { font-family: var(--f-text); }
