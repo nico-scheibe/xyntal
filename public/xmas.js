@@ -29,7 +29,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=15";
+  css.href = "/xmas.css?v=16";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -152,8 +152,9 @@
       img.draggable = false;
       logo.append(img);
       logo.classList.add("xmas-logo-on");
-      // Winternacht der Startseite: Filter, der den dunklen Bildgrund (#111) durchsichtig macht (xmas.css)
-      if (root.classList.contains("xmas-hero") && !document.getElementById("xmas-logo-key")) {
+      // Filter, der den dunklen Bildgrund (#111) durchsichtig macht (xmas.css) – auf allen Seiten, damit das Logo
+      // auf jedem Kopfzeilen-Grund (durchsichtig, Glas, Blau, Grau) gleich aussieht und kein Kasten bleibt
+      if (!document.getElementById("xmas-logo-key")) {
         const fs = svgEl("svg", { width: "0", height: "0", "aria-hidden": "true", focusable: "false" });
         fs.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
         const f = svgEl("filter", { id: "xmas-logo-key", "color-interpolation-filters": "sRGB" });

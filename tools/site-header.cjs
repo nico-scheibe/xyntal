@@ -6,14 +6,14 @@
 //   node tools/site-header.cjs --check   nur prüfen (Test: tests/site-header.cjs)
 //
 // Neue Seite: <header class="nav"></header> an die Stelle setzen, Skript laufen lassen. Die Seite muss außerdem
-// site-header.css, site-search.css, i18n.js, site-search.js und account-menu.js laden (Suche, DE/EN, Konto, Handy-Menü).
+// site-header.css, winter.css (Weihnachtszeit), site-search.css, i18n.js, site-search.js und account-menu.js laden (Suche, DE/EN, Konto, Handy-Menü).
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '../public');
 const template = fs.readFileSync(path.join(__dirname, 'site-header.html'), 'utf8').trim();
 const HEADER_RE = /<header class="nav"[^>]*>[\s\S]*?<\/header>|<header class="nav"><\/header>/;
-const NEEDS = ['site-header.css', 'site-search.css', 'i18n.js', 'site-search.js', 'account-menu.js'];
+const NEEDS = ['site-header.css', 'winter.css', 'site-search.css', 'i18n.js', 'site-search.js', 'account-menu.js'];
 // Weiterleitungen und Seiten ohne sichtbaren Inhalt brauchen keine Kopfzeile
 const NO_HEADER = new Set(['beta.html', 'mitglied-werden.html', 'meine-seite.html', 'index-neu.html', 'google9117876a08b467ff.html']);
 
