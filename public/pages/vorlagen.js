@@ -14,7 +14,7 @@
   const en = () => window.XyntalI18n?.get() === "en";
   const num = (n) => new Intl.NumberFormat(en() ? "en" : "de").format(Number(n) || 0);
 
-  const PAGE = 24;
+  const PAGE = 30;
   const PARTS = ["colors", "banner", "bg", "effect", "shape"];
   const PART_LABEL = { colors: "Farben", banner: "Banner", bg: "Hintergrund", effect: "Effekt", shape: "Form & Layout" };
   // Was ein gesperrter Teil braucht: kurz auf der Kachel, als Satzteil auf der Seite der Vorlage („Braucht …“)
@@ -109,8 +109,8 @@
     </article>`;
   }
   function likeButton(tpl) {
-    const canLike = !!state.me && !tpl.mine && !tpl.official;
-    if (tpl.official || tpl.mine) return `<span class="tpl-like is-static" title="${esc(t("Gefällt mir"))}">${HEART}<span class="mono">${num(tpl.likes)}</span></span>`;
+    const canLike = !!state.me && !tpl.mine;
+    if (tpl.mine) return `<span class="tpl-like is-static" title="${esc(t("Gefällt mir"))}">${HEART}<span class="mono">${num(tpl.likes)}</span></span>`;
     return `<button class="tpl-like${tpl.liked ? " is-on" : ""}" type="button" data-like="${esc(tpl.id)}" aria-pressed="${tpl.liked ? "true" : "false"}"
       aria-label="${esc(t("Gefällt mir"))}"${canLike ? "" : ` data-login`}>${HEART}<span class="mono">${num(tpl.likes)}</span></button>`;
   }
@@ -145,18 +145,21 @@
     ring.hidden = false;
     ringLayout();
     window.XyntalCardHtml?.hydrate?.(track);
-    R.front = -1;
+    R.front = -1; R.far = [];
     ringPaint();
     ringStart();
   }
   // Platz i steht bei (i * Schritt + Drehwinkel); um 180° liegt er ganz hinten und ist nicht zu sehen.
   function ringRefill() {
     const n = R.items.length;
-    if (R.pool.length <= n) return;
+    if (!R.far) R.far = [];
     for (let i = 0; i < n; i++) {
       const rel = ((((i * 360) / n + R.angle) % 360) + 540) % 360 - 180;
+      // Karten weit hinten im Ring werden nicht gezeichnet: das spart den größten Teil der Arbeit pro Bild
+      const far = Math.abs(rel) > 100;
+      if (R.far[i] !== far) { R.far[i] = far; track.children[i]?.classList.toggle("is-far", far); }
       if (Math.abs(rel) > 150) {
-        if (R.flipped[i]) continue;
+        if (R.flipped[i] || R.pool.length <= n) continue;
         R.flipped[i] = true;
         const k = R.cursor % R.pool.length;
         R.cursor = k + 1;
@@ -168,7 +171,16 @@
   }
   function ringIndexAt(angle) { const n = R.items.length; return ((Math.round(-angle / ringStep()) % n) + n) % n; }
   function ringPaint() {
-    track.style.transform = `translateZ(calc(var(--rr) * -1)) rotateX(-10deg) rotateY(${R.angle}deg)`;
+    // Jede Karte bekommt ihre eigene Perspektive statt eines gemeinsamen 3D-Raums: der Browser muss die Karten
+    // dann nicht gegeneinander schneiden und sortieren (das war die Hauptlast), die Reihenfolge regelt z-index.
+    const n = R.items.length, step = 360 / n;
+    for (let i = 0; i < n; i++) {
+      const el = track.children[i];
+      if (!el) continue;
+      const a = i * step + R.angle;
+      el.style.transform = `perspective(1900px) rotateX(-10deg) translateZ(calc(var(--rr) * -1)) rotateY(${a.toFixed(2)}deg) translateZ(var(--rr))`;
+      el.style.zIndex = String(Math.round(Math.cos((a * Math.PI) / 180) * 100) + 100);
+    }
     ringRefill();
     const i = ringIndexAt(R.angle);
     if (i === R.front) return;
@@ -276,6 +288,13 @@
     count.textContent = state.total ? fill(t("{a} von {b}"), { a: num(state.items.length), b: num(state.total) }) : "";
     more.hidden = state.items.length >= state.total;
     window.XyntalCardHtml?.hydrate?.(grid);
+  }
+  // Kartengröße in der Galerie: gebaut in voller Breite, per zoom auf die Spalte gebracht (vorlagen.css)
+  if (grid && "ResizeObserver" in window) {
+    new ResizeObserver(() => {
+      const cell = grid.querySelector(".tpl-card");
+      if (cell && cell.clientWidth) grid.style.setProperty("--cs", (cell.clientWidth / 340).toFixed(4));
+    }).observe(grid);
   }
   async function load(reset) {
     const seq = ++state.seq;

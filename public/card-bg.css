@@ -242,3 +242,7 @@
 @keyframes cbg-sun { from { opacity: .3; } to { opacity: .42; } }
 @keyframes cbg-floor { to { background-position: 0 34px, 0 34px; } }
 @keyframes cbg-pan-240 { to { transform: translate(240px, 240px); } }
+
+/* ---------- Ruhende Karte: ein gemaltes Standbild statt der Ebenen (card-bg.js stillImage) ---------- */
+.cbg[data-mode="still"] { background: center / 100% 100% no-repeat; }
+.cbg[data-mode="still"]::before, .cbg[data-mode="still"]::after { content: none; }
