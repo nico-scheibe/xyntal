@@ -2683,6 +2683,8 @@ window.XYNTAL_EN = {
   "Maximum erreicht – entferne erst einen Eintrag.": "Maximum reached – remove an entry first.",
   "Hinzufügen": "Add",
   "Vorschläge": "Suggestions",
+  "Weniger zeigen": "Show less",
+  "weitere": "more",
   "Nicht gesetzt": "Not set",
   "Offen für Zusammenarbeit": "Open to collaborate",
   "Begrenzt": "Limited",

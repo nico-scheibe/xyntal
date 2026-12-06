@@ -11,7 +11,8 @@
   const status = form.querySelector("[data-matching-status]");
   const tz = form.elements.timezone;
   const tzDetect = form.querySelector("[data-tz-detect]");
-  const state = { tags: {}, choice: {}, assessment: null };
+  const state = { tags: {}, choice: {}, assessment: null, more: {} };
+  const SUGGEST = 8;
   let loading = null;
 
   const say = (el, text, kind = "") => { el.textContent = text; el.className = `${el.className.split(" ")[0]}${kind ? " " + kind : ""}`; };
@@ -118,15 +119,24 @@
     const full = chosen.length >= def.max;
     const keepFocus = document.activeElement && host.contains(document.activeElement) && document.activeElement.matches("input");
     const draft = host.querySelector("input")?.value || "";
+    // Vorschläge eingeklappt: erst die ersten SUGGEST, der Rest auf Wunsch
+    const shown = state.more[kind] ? open : open.slice(0, SUGGEST);
     host.innerHTML = `
-      <span class="xm-label" id="${id}">${esc(t(def.label))} <span class="hint">${chosen.length}/${def.max}</span></span>
+      <div class="xm-head">
+        <span class="xm-label" id="${id}">${esc(t(def.label))}</span>
+        <span class="xm-count${full ? " is-full" : ""}" data-no-i18n aria-label="${chosen.length} / ${def.max}">${chosen.length}/${def.max}</span>
+      </div>
       <div class="xm-tags">
         <div class="xm-chips xm-chosen" data-empty="${esc(t("Noch nichts ausgewählt"))}">${chosen.map((v, i) =>
           `<button type="button" class="xm-chip" aria-pressed="true" data-remove="${i}" aria-label="${esc(X.tagLabel(kind, v))} – ${esc(t("entfernen"))}"><span data-no-i18n>${esc(X.tagLabel(kind, v))}</span><span class="xm-x" aria-hidden="true">×</span></button>`).join("")}</div>
         ${full ? `<p class="hint">${esc(t("Maximum erreicht – entferne erst einen Eintrag."))}</p>` : `
         <div class="xm-add"><input type="text" maxlength="40" placeholder="${esc(t(def.add))}" aria-labelledby="${id}" data-add-input><button class="btn btn-small btn-ghost" type="button" data-add>${esc(t("Hinzufügen"))}</button></div>
-        ${open.length ? `<div class="xm-chips xm-suggest" aria-label="${esc(t("Vorschläge"))}">${open.map((v) =>
-          `<button type="button" class="xm-chip" aria-pressed="false" data-pick="${esc(v)}"><span aria-hidden="true">+</span><span data-no-i18n>${esc(X.tagLabel(kind, v))}</span></button>`).join("")}</div>` : ""}`}
+        ${open.length ? `<div class="xm-suggest-box">
+          <span class="xm-sub">${esc(t("Vorschläge"))}</span>
+          <div class="xm-chips xm-suggest" aria-label="${esc(t("Vorschläge"))}">${shown.map((v) =>
+          `<button type="button" class="xm-chip" aria-pressed="false" data-pick="${esc(v)}"><span class="xm-plus" aria-hidden="true">+</span><span data-no-i18n>${esc(X.tagLabel(kind, v))}</span></button>`).join("")}${open.length > SUGGEST
+            ? `<button type="button" class="xm-more" data-more aria-expanded="${!!state.more[kind]}">${state.more[kind] ? esc(t("Weniger zeigen")) : `+${open.length - SUGGEST} ${esc(t("weitere"))}`}</button>` : ""}</div>
+        </div>` : ""}`}
       </div>`;
     const input = host.querySelector("[data-add-input]");
     if (input) {
@@ -150,7 +160,11 @@
     const kind = host.dataset.tags;
     const rm = e.target.closest("[data-remove]");
     const pick = e.target.closest("[data-pick]");
-    if (rm) {
+    if (e.target.closest("[data-more]")) {
+      state.more[kind] = !state.more[kind];
+      renderTags(kind);
+      host.querySelector("[data-more]")?.focus();
+    } else if (rm) {
       state.tags[kind].splice(Number(rm.dataset.remove), 1);
       renderTags(kind);
       (host.querySelector("[data-remove]") || host.querySelector("[data-add-input]"))?.focus();
