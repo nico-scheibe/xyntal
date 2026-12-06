@@ -127,7 +127,7 @@ for (const id of ['abzeichen', 'vertrauen', 'bestenlisten', 'stufen', 'echtheits
 for (const h of ['#abzeichen', '#vertrauen', '#bestenlisten']) assert.ok(HTML.includes(`href="${h}"`), 'Sprunglink ' + h);
 assert.equal((HTML.match(/<span class="vname__n">Maxim<\/span>/g) || []).length, 3, 'drei Namens-Varianten mit Maxim');
 assert.ok(HTML.includes('· BEWÄHRT') && HTML.includes('chip--firma') && HTML.includes('#rosette'));
-for (const w of ['Neu', 'Aktiv', 'Verlässlich', 'Bewährt', 'Vorbild']) assert.ok(HTML.includes(`<span class="trust__name">${w}</span>`), 'Vertrauensstufe ' + w);
+for (const w of ['Neu', 'Aktiv', 'Verlässlich', 'Bewährt', 'Vorbild']) assert.ok(new RegExp(`<span class="trust__name"[^>]*>${w}</span>`).test(HTML), 'Vertrauensstufe ' + w);
 assert.ok(/30 Tage Schonfrist/.test(HTML) && /Nichts ist käuflich/.test(HTML), 'Regeln sichtbar');
 assert.ok(/nur öffentliche Profile/.test(HTML) && /Privatsphäre-Einstellungen/.test(HTML), 'Hinweis auf Datenschutz und Opt-out');
 assert.ok(HTML.includes('Bestenlisten starten bald'), 'leerer Zustand ohne JS');

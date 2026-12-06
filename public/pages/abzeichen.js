@@ -96,7 +96,8 @@
   }
 
   // ---------- Bestenlisten ----------
-  var tabs = $('[data-tabs]'), periodGroup = $('[data-period]'), panel = $('[data-board]'), info = $('[data-board-info]'), body = $('[data-board-body]');
+  var tabs = $('[data-tabs]'), periodGroup = $('[data-period]'), panel = $('[data-board]'), info = $('[data-board-info]'), body = $('[data-board-body]'),
+    emb = $('[data-board-emb]'), bname = $('[data-board-name]'), bkind = $('[data-board-kind]');
   if (!tabs || !periodGroup || !panel || !body) return;
   var state = { badge: 'gesamt', period: 'monat' }, seq = 0;
 
@@ -128,9 +129,19 @@
     return t;
   }
 
+  // Leerer Zustand: Podest mit freien Plätzen und angedeuteten Zeilen, darüber der Hinweis
   function empty(title, text) {
-    return '<div class="empty"><p class="empty__h">' + esc(title) + '</p><p>' + esc(text) + '</p></div>';
+    var slot = function (p) {
+      return '<div class="pod pod--' + p + '"><span class="av av--ghost">?</span><span class="pod__who">Platz frei</span><span class="pod__base mono">' + p + '</span></div>';
+    };
+    var ghost = [4, 5, 6].map(function (p) {
+      return '<li class="row row--ghost"><span class="place">' + p + '</span><span class="av av--ghost"></span><span class="bar"></span><span class="bar bar--s"></span></li>';
+    }).join('');
+    return '<div class="board__preview" aria-hidden="true"><div class="podium">' + slot(2) + slot(1) + slot(3) + '</div><ol class="rows">' + ghost + '</ol></div>' +
+      '<div class="empty"><p class="empty__h">' + esc(title) + '</p><p>' + esc(text) + '</p>' +
+      '<a class="pill pill--sm" href="#abzeichen">So bekommst du Abzeichen</a></div>';
   }
+
 
   function initials(name) {
     var p = String(name || '?').trim().split(/\s+/);
@@ -175,7 +186,26 @@
     });
   }, { rootMargin: '200px' }) : null;
 
+  // Podest für die ersten drei (die Liste darunter bleibt vollständig, für Screenreader zählt nur sie)
+  function pod(r) {
+    var place = Number(r.place) || 0, url = A.profileUrl(r.handle), name = esc(r.name || r.handle || 'Mitglied');
+    var gesamt = state.badge === 'gesamt';
+    var val = gesamt ? (Number(r.points) || 0) + ' P.' : A.formatValue(state.badge, Number(r.value));
+    var av = '<span class="av"' + (/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(r.avatar_path || '') ? ' data-av="' + esc(r.avatar_path) + '"' : '') + '>' + esc(initials(r.name || r.handle)) + '</span>';
+    return '<div class="pod pod--' + place + '">' + av + '<span class="pod__who">' + (url ? '<a href="' + esc(url) + '" tabindex="-1">' + name + '</a>' : name) + '</span>' +
+      '<span class="pod__val mono">' + esc(val) + '</span><span class="pod__base mono">' + place + '</span></div>';
+  }
+
+  var KIND = { live: 'Live', count: 'Zähl' };
+  function head() {
+    var g = state.badge === 'gesamt', b = g ? null : A.badge(state.badge);
+    if (emb) emb.innerHTML = g ? '<svg class="bdg bdg--t3" viewBox="0 0 40 40" width="56" height="56" aria-hidden="true" focusable="false"><use href="#t3" class="bdg__f"/><use href="#i-pokal" x="11" y="11" width="18" height="18" class="bdg__i"/></svg>' : A.svg(b.key, 5, 56);
+    if (bname) bname.textContent = g ? 'Gesamt' : b.name;
+    if (bkind) { bkind.textContent = g ? 'Punkte' : KIND[b.kind]; bkind.classList.toggle('board__kind--live', !g && b.kind === 'live'); }
+  }
+
   function render() {
+    head();
     var live = A.isLive(state.badge);
     $$('button', periodGroup).forEach(function (b) {
       b.disabled = live;
@@ -197,7 +227,11 @@
       if (my !== seq) return;
       var rows = Array.isArray(res[0]) ? res[0] : [], me = Array.isArray(res[1]) ? res[1][0] : null;
       if (!rows.length) { body.innerHTML = empty('Bestenlisten starten bald', 'Hier hat noch niemand eine Stufe erreicht. Du könntest die erste Person sein.'); return; }
-      var html = '<ol class="rows" aria-label="Top ' + rows.length + '">' + rows.slice(0, 50).map(function (r) { return row(r, false); }).join('') + '</ol>';
+      var top = rows.slice(0, 50), html = '';
+      if (top.length >= 3) {
+        html += '<div class="podium" aria-hidden="true">' + [1, 0, 2].map(function (i) { return pod(top[i]); }).join('') + '</div>';
+      }
+      html += '<ol class="rows" aria-label="Top ' + top.length + '">' + top.map(function (r) { return row(r, false); }).join('') + '</ol>';
       if (me && Number(me.place) > 0) html += '<p class="board__sep">Dein Platz</p><ol class="rows">' + row(me, true) + '</ol>';
       body.innerHTML = html;
       if (avObserver) $$('[data-av]', body).forEach(function (el) { avObserver.observe(el); });

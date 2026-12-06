@@ -68,7 +68,7 @@
     { key: 'wegbereiter', name: 'Trailblazer', motto: 'Holt neue Leute ins Spiel.', kind: 'count', icon: 'einladen',
       measure: 'Eingeladene Mitglieder, die ein Projekt abschließen', thresholds: [1, 3, 10, 25, 50], dir: 1, unit: 'count',
       stands: 'Netzwerk: Du bringst gute Leute zu Xyntal.',
-      brings: 'Einlade-Bonus: zusätzliche Pro-Tage für dich.' },
+      brings: 'Einlade-Bonus: zusätzliche KI-Nutzung für dich.' },
     { key: 'kritikerstimme', name: 'Critic’s Voice', motto: 'Gibt ehrliches Feedback zurück.', kind: 'count', icon: 'sprechblase',
       measure: 'Selbst geschriebene Bewertungen', thresholds: [3, 10, 25, 50, 100], dir: 1, unit: 'count',
       stands: 'Fairness: Du gibst anderen ehrliche Rückmeldung.',
