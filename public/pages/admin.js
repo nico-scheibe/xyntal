@@ -191,7 +191,7 @@ function cardListInfo() {
   return (card) => { const code = api.cardListReason(card, ids, memberById); return { listed: code === null, code, label: api.reasonLabel(code) }; };
 }
 const cardSel = new Set();
-const HANDLE_RE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+const HANDLE_RE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/;
 const mailto = (to, subject, body, bcc) => `mailto:${to.map(encodeURIComponent).join(",")}?${new URLSearchParams({ ...(bcc ? { bcc: bcc.join(",") } : {}), subject, body }).toString().replace(/\+/g, "%20")}`;
 const openMail = (href) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; document.body.append(a); a.click(); a.remove(); };
 const cardMsg = (text) => { const m = document.querySelector("[data-cards-message]"); if (m) m.textContent = text; };
@@ -341,7 +341,7 @@ cardsPanel.addEventListener("click", async (e) => {
     const id = hs.dataset.handleSave || hs.dataset.handleFree;
     const input = cardsPanel.querySelector(`[data-handle-input="${id}"]`);
     const value = hs.dataset.handleFree ? null : input.value.trim().toLowerCase();
-    if (value !== null && !HANDLE_RE.test(value)) { cardMsg("Wunsch-Link: 3–20 Zeichen, Kleinbuchstaben, Zahlen, - und _, beginnt mit Buchstabe oder Zahl."); input.focus(); return; }
+    if (value !== null && !HANDLE_RE.test(value)) { cardMsg("Wunsch-Link: 3–20 Zeichen, Kleinbuchstaben (auch ä, ö, ü), Zahlen, - und _, beginnt mit Buchstabe oder Zahl."); input.focus(); return; }
     hs.disabled = true;
     try {
       const changed = unwrap(await sb.from("waitlist_cards").update({ handle: value }).eq("id", id).select("id,handle"));
@@ -412,7 +412,7 @@ cardsPanel.addEventListener("change", async (e) => {
   } catch (err) { area.insertAdjacentHTML("afterend", `<small class="notice">${esc(err.message)}</small>`); }
 });
 cardsPanel.addEventListener("input", (e) => {
-  if (e.target.matches("[data-handle-input]")) { const v = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20); if (v !== e.target.value) e.target.value = v; }
+  if (e.target.matches("[data-handle-input]")) { const v = e.target.value.normalize("NFC").toLowerCase().replace(/[^a-z0-9äöü_-]/g, "").slice(0, 20); if (v !== e.target.value) e.target.value = v; }
   if (e.target.matches("[data-panel-search]")) setTimeout(updateBulk);
 });
 

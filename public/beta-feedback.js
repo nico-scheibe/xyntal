@@ -17,7 +17,7 @@
   }));
   // „Seite melden“ auf xyntal.com/name führt hierher mit ?melden=name: Formular gleich offen, Ort schon ausgefüllt
   const reported = new URLSearchParams(location.search).get('melden') || '';
-  if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(reported) && form.elements.where) {
+  if (/^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(reported) && form.elements.where) {
     form.elements.where.value = 'xyntal.com/' + reported;
     document.querySelector('[data-feedback-open]')?.click();
   }

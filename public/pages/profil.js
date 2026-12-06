@@ -234,7 +234,7 @@ setTimeout(async () => {
 
 // ---------- Xyntal-Karte ----------
 let cardLink = "";
-const VALID_HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+const VALID_HANDLE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/;
 async function renderXcard() {
   const text = document.querySelector("[data-xcard-text]"), view = document.querySelector("[data-xcard-view]"), copy = document.querySelector("[data-xcard-copy]");
   view.hidden = copy.hidden = true;

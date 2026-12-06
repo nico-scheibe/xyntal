@@ -359,7 +359,7 @@ pw.addEventListener("input", () => {
 (() => {
   const field = signupForm.elements.code;
   if (!field) return;
-  const ok = (v) => /^[a-z0-9][a-z0-9_-]{2,19}$/.test(v);
+  const ok = (v) => /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(v);
   let code = (new URLSearchParams(location.search).get("code") || "").trim().toLowerCase();
   if (!ok(code)) {
     try { const r = JSON.parse(localStorage.getItem("xyntal-ref-handle") || "null"); code = r && ok(r.handle || "") ? r.handle : ""; } catch { code = ""; }
@@ -432,7 +432,7 @@ signupForm.addEventListener("submit", (e) => {
     }
     // Einladungscode merken: eingelöst wird er, sobald die E-Mail bestätigt ist (account-menu.js)
     const code = String(d.code || "").trim().toLowerCase();
-    if (/^[a-z0-9][a-z0-9_-]{2,19}$/.test(code)) {
+    if (/^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(code)) {
       try { localStorage.setItem("xyntal-ref-handle", JSON.stringify({ handle: code, at: Date.now() })); } catch { /* geht auch ohne */ }
     }
     // Partner-Link offen (partner-link.js): Geburtsdatum fürs erste App-Konto merken, sonst kann

@@ -10,7 +10,7 @@
   const toolbar = document.getElementById("toolbar");
   const sortNote = document.getElementById("sort-note");
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+  const HANDLE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/;
   const FIT = 60; // ab diesem Wert zählt ein Faktor als „passt“, darunter als „offen“
   list.tabIndex = -1; // Fokusziel nach „Zurück“, wenn die Karte nicht mehr da ist
   let view = "people", people = [], me = null, canMessage = false, openId = "", scrollBack = 0;
