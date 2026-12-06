@@ -80,7 +80,7 @@
   position: relative;
   aspect-ratio: 1 / 1;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--r-ctl, 12px);
   background: var(--panel-3);
   color: var(--text);
   font-family: inherit;

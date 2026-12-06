@@ -21,7 +21,7 @@
 #feed .post-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #feed .post-actions button,
 #feed .post-actions a {
-  min-height: 36px; padding: 7px 12px; border-radius: 2px; cursor: pointer;
+  min-height: 36px; padding: 7px 12px; border-radius: var(--r-ctl, 12px); cursor: pointer;
   background: transparent; border: 1px solid transparent; color: var(--text-2); font-size: 12px;
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
@@ -58,7 +58,7 @@
 #feed .comment-list { display: grid; gap: 14px; }
 #feed .comment {
   display: grid; grid-template-columns: 36px minmax(0,1fr); gap: 12px; align-items: start;
-  padding: 12px 12px 10px; border-radius: 2px; background: rgba(237, 232, 221, .025);
+  padding: 12px 12px 10px; border-radius: var(--r-card, 16px); background: rgba(237, 232, 221, .025);
   border: 1px solid rgba(237, 232, 221, .06);
 }
 #feed .comment.is-reply {
@@ -81,7 +81,7 @@
 }
 #feed .comment-acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 #feed .c-act {
-  min-height: 36px; padding: 6px 10px; border-radius: 2px; border: 0; cursor: pointer;
+  min-height: 36px; padding: 6px 10px; border-radius: var(--r-ctl, 12px); border: 0; cursor: pointer;
   background: transparent; color: var(--text-2); font: inherit; font-size: 12px; font-weight: 600;
   transition: background .15s ease, color .15s ease;
 }
@@ -93,7 +93,7 @@
 #feed .c-react-chip,
 #feed .c-react-pick,
 #feed .c-react-more > summary {
-  min-height: 36px; min-width: 36px; padding: 4px 10px; border-radius: 2px;
+  min-height: 36px; min-width: 36px; padding: 4px 10px; border-radius: 999px;
   border: 1px solid rgba(237, 232, 221, .1); background: rgba(237, 232, 221, .04);
   color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
   transition: background .15s ease, border-color .15s ease;
@@ -116,19 +116,19 @@
 #feed .c-react-more > summary::-webkit-details-marker { display: none; }
 #feed .c-react-pop {
   position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 20;
-  display: flex; gap: 4px; flex-wrap: wrap; padding: 8px; border-radius: 2px;
+  display: flex; gap: 4px; flex-wrap: wrap; padding: 8px; border-radius: var(--r-card, 16px);
   background: #151514; border: 1px solid rgba(237, 232, 221, .12);
   box-shadow: 0 16px 40px rgba(0, 0, 0, .5); min-width: 200px;
 }
 
 /* Composer */
 #feed .comment-form {
-  display: grid; gap: 10px; margin: 0; padding: 12px; border-radius: 2px;
+  display: grid; gap: 10px; margin: 0; padding: 12px; border-radius: var(--r-card, 16px);
   background: rgba(237, 232, 221, .03); border: 1px solid rgba(237, 232, 221, .08);
 }
 #feed .comment-reply-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 8px 10px; border-radius: 2px;
+  gap: 8px; padding: 8px 10px; border-radius: var(--r-card, 16px);
   background: rgba(236, 234, 228, .08); border: 1px solid rgba(236, 234, 228, .2);
   font-size: 13px; color: var(--text-2); line-height: 1.4;
 }
@@ -137,7 +137,7 @@
   display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; align-items: center;
 }
 #feed .comment-compose input {
-  width: 100%; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: 2px;
+  width: 100%; min-height: 44px; margin: 0; padding: 10px 14px; border-radius: var(--r-ctl, 12px);
   border: 1px solid rgba(237, 232, 221, .12); background: rgba(0, 0, 0, .25); color: var(--text);
   font: inherit; font-size: 15px;
 }
@@ -151,7 +151,7 @@
 #feed .comment-edit-form { display: grid; gap: 10px; }
 #feed .comment-edit-form textarea {
   width: 100%; min-height: 80px; resize: vertical; font: inherit; font-size: 15px; line-height: 1.5;
-  padding: 12px; border-radius: 2px; border: 1px solid rgba(237, 232, 221, .12);
+  padding: 12px; border-radius: var(--r-ctl, 12px); border: 1px solid rgba(237, 232, 221, .12);
   background: rgba(0, 0, 0, .25); color: var(--text);
 }
 #feed .comment-edit-form textarea:focus { outline: 2px solid #ECEAE4; outline-offset: 1px; }

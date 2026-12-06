@@ -19,8 +19,8 @@
   --bl: #8CCFC6;
   --cy: #8CCFC6;
   --grad: linear-gradient(var(--bl), var(--bl));
-  --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
-  --f-text: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-display: "Manrope", sans-serif;
+  --f-text: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   --pad: clamp(20px, 4.2vw, 76px);
   --gap: clamp(16px, 2vw, 32px);

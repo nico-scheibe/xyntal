@@ -8,7 +8,7 @@
 .tf {
   --tf-panel: #171716; --tf-line: rgba(236, 234, 228, .12); --tf-line-2: rgba(236, 234, 228, .32);
   --tf-t1: #ECEAE4; --tf-t2: #D3CFC5; --tf-t3: #A9A7A0; --tf-acc: #8CCFC6; --tf-up: #D9B25F;
-  --tf-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --tf-display: "Manrope", sans-serif;
   --tf-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
   gap: clamp(40px, 6vw, 72px);
 }
@@ -48,7 +48,7 @@
 .tf :is(#billing, #tarif-voucher, .tf-invoices) .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px !important;
   border: 0 !important; border-radius: 999px !important; background: var(--tf-t1) !important; color: #121211 !important;
-  font: 500 .95rem/1.2 var(--f-text, "IBM Plex Sans", sans-serif) !important; box-shadow: none; transform: none;
+  font: 500 .95rem/1.2 var(--f-text, "Manrope", sans-serif) !important; box-shadow: none; transform: none;
 }
 .tf :is(#billing, #tarif-voucher, .tf-invoices) .btn:hover { background: #fff !important; color: #121211 !important; }
 .tf :is(#billing, #tarif-voucher, .tf-invoices) :is(.btn-ghost, [data-pack]) { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-line-2); }
