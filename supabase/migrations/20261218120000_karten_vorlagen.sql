@@ -82,9 +82,10 @@ end $$;
 create or replace function public.card_backgrounds()
 returns table (bg text, tier text) language sql immutable set search_path = '' as $$
   select v.bg, v.tier from (values
-    ('none', 'free'), ('grain', 'free'), ('dusk', 'free'),
+    ('none', 'free'), ('grain', 'free'), ('dusk', 'free'), ('lines', 'free'),
     ('stardust', 'paid'), ('gridlight', 'paid'), ('veil', 'paid'), ('ripple', 'paid'),
-    ('prism', 'trust4'), ('mythos', 'mythic')
+    ('aurora', 'paid'), ('holo', 'paid'), ('smoke', 'paid'), ('horizon', 'paid'), ('constellation', 'paid'),
+    ('prism', 'trust4'), ('eclipse', 'trust4'), ('mythos', 'mythic')
   ) as v(bg, tier);
 $$;
 revoke execute on function public.card_backgrounds() from public;
@@ -193,11 +194,13 @@ create table if not exists public.card_templates (
   uses        integer not null default 0,
   likes       integer not null default 0,
   reviewed_at timestamptz,
+  pin         integer not null default 0,   -- Reihenfolge der offiziellen Vorlagen bei Gleichstand (höher = weiter vorn)
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
 create index if not exists card_templates_owner_idx on public.card_templates (owner_id, created_at desc);
 create index if not exists card_templates_list_idx on public.card_templates (status, created_at desc);
+alter table public.card_templates add column if not exists pin integer not null default 0;
 alter table public.card_templates enable row level security;
 revoke all on public.card_templates from anon, authenticated;
 
@@ -379,7 +382,7 @@ begin
   if v_q is not null then v_q := '%' || replace(replace(replace(left(v_q, 60), '\', '\\'), '%', '\%'), '_', '\_') || '%'; end if;
 
   with f as (
-    select t.id, t.uses, t.likes, t.created_at,
+    select t.id, t.uses, t.likes, t.pin, t.created_at,
            (select count(*) from jsonb_each_text(private.card_template_part_tiers(t.design)) x(k, v) where v <> 'free') as n_req
       from public.card_templates t
      where private.card_template_visible(t)
@@ -388,11 +391,12 @@ begin
        and (v_q is null or t.name ilike v_q or t.description ilike v_q
             or exists (select 1 from public.waitlist_cards c where c.user_id = t.owner_id and c.is_public and c.handle ilike v_q))
   ), g as (
-    select f.*, case when coalesce(p_sort, 'popular') = 'popular' then f.uses + 2 * f.likes else 0 end as rk
+    select f.*, case when coalesce(p_sort, 'popular') = 'popular' then f.uses + 2 * f.likes else 0 end as rk,
+           case when coalesce(p_sort, 'popular') = 'popular' then f.pin else 0 end as pk
       from f where coalesce(p_access, 'all') = 'all' or (p_access = 'free') = (f.n_req = 0)
   ), page as (
-    select g.id, row_number() over (order by g.rk desc, g.created_at desc, g.id) as pos
-      from g order by g.rk desc, g.created_at desc, g.id limit v_lim offset v_off
+    select g.id, row_number() over (order by g.rk desc, g.pk desc, g.created_at desc, g.id) as pos
+      from g order by g.rk desc, g.pk desc, g.created_at desc, g.id limit v_lim offset v_off
   )
   select (select count(*) from g),
          coalesce((select jsonb_agg(private.card_template_json(t, v_uid) order by page.pos)
@@ -671,10 +675,48 @@ insert into public.card_templates (slug, owner_id, name, description, tags, desi
   ('xyntal-prisma', null, 'Prisma', 'Nur für die Vertrauensstufe Vorbild: Licht bricht sich über die ganze Karte.', array['animated', 'colorful'],
     '{"theme":"aurora","surface":"dark","shape":"rounded","layout":"center","effect":"holo","fx":"soft","banner":"flow","bg":"prism"}'),
   ('xyntal-mythos', null, 'Mythos', 'Für Mitglieder mit einem mythischen Abzeichen.', array['animated', 'dark'],
-    '{"theme":"custom","c1":"#E8C46A","c2":"#6B3FA0","surface":"dark","shape":"circle","layout":"center","effect":"edge","fx":"soft","banner":"glow","bg":"mythos"}')
+    '{"theme":"custom","c1":"#E8C46A","c2":"#6B3FA0","surface":"dark","shape":"circle","layout":"center","effect":"edge","fx":"soft","banner":"glow","bg":"mythos"}'),
+  ('xyntal-polarlicht', null, 'Polarlicht', 'Grüne und violette Lichtvorhänge wehen über die Karte.', array['animated', 'colorful'],
+    '{"theme":"custom","c1":"#3FE0A5","c2":"#7B5CFF","surface":"dark","shape":"circle","layout":"left","effect":"aurora","fx":"soft","banner":"stars","bg":"aurora"}'),
+  ('xyntal-holo', null, 'Holo', 'Regenbogen-Folie wie bei einer seltenen Sammelkarte.', array['animated', 'colorful'],
+    '{"theme":"aurora","surface":"dark","shape":"rounded","layout":"center","effect":"holo","fx":"soft","banner":"flow","bg":"holo"}'),
+  ('xyntal-perlmutt', null, 'Perlmutt', 'Holofolie auf hellem Grund, zart und edel.', array['light', 'animated'],
+    '{"theme":"custom","c1":"#9B7BFF","c2":"#3FB8D0","surface":"light","shape":"rounded","layout":"left","effect":"tilt","fx":"soft","banner":"glow","bg":"holo"}'),
+  ('xyntal-rauch', null, 'Rauch', 'Farbiger Rauch, langsam und ein bisschen geheimnisvoll.', array['dark', 'animated'],
+    '{"theme":"custom","c1":"#FF5F8F","c2":"#5B4BFF","surface":"dark","shape":"circle","layout":"left","effect":"none","fx":"soft","banner":"mesh","bg":"smoke"}'),
+  ('xyntal-lagune', null, 'Lagune', 'Türkis und Tiefblau ziehen wie Wasser in Bewegung.', array['colorful', 'animated'],
+    '{"theme":"custom","c1":"#2EE6D6","c2":"#1C5BFF","surface":"dark","shape":"rounded","layout":"center","effect":"tilt","fx":"soft","banner":"flow","bg":"smoke"}'),
+  ('xyntal-synthwave', null, 'Synthwave', 'Retro-Sonne über einem Gitterboden, direkt aus den Achtzigern.', array['creative', 'animated', 'colorful'],
+    '{"theme":"sunset","surface":"dark","shape":"rounded","layout":"center","effect":"edge","fx":"soft","banner":"stripes","bg":"horizon"}'),
+  ('xyntal-neonhorizont', null, 'Neonhorizont', 'Pink und Cyan am Horizont, mit Netzwerk-Effekt.', array['tech', 'animated'],
+    '{"theme":"custom","c1":"#FF3DCB","c2":"#3FD8FF","surface":"dark","shape":"rounded","layout":"left","effect":"network","fx":"soft","banner":"scan","bg":"horizon"}'),
+  ('xyntal-sternbild', null, 'Sternbild', 'Verbundene Sterne für alle, die das große Ganze sehen.', array['dark', 'animated'],
+    '{"theme":"custom","c1":"#9FB8FF","c2":"#3A4A9E","surface":"dark","shape":"circle","layout":"left","effect":"tilt","fx":"soft","banner":"stars","bg":"constellation"}'),
+  ('xyntal-cyber', null, 'Cyber', 'Neon-Gitter, Scan-Banner und Lichtkante.', array['tech', 'animated'],
+    '{"theme":"custom","c1":"#FF2E97","c2":"#00E5FF","surface":"dark","shape":"rounded","layout":"left","effect":"edge","fx":"soft","banner":"scan","bg":"gridlight"}'),
+  ('xyntal-finsternis', null, 'Finsternis', 'Nur für die Vertrauensstufe Vorbild: Ein leuchtender Ring dreht sich hinter deiner Karte.', array['animated', 'dark'],
+    '{"theme":"custom","c1":"#FF9D4D","c2":"#7A2BFF","surface":"dark","shape":"circle","layout":"left","effect":"edge","fx":"soft","banner":"glow","bg":"eclipse"}'),
+  ('xyntal-morgenlicht', null, 'Morgenlicht', 'Polarlicht auf hellem Grund, frisch wie ein früher Morgen.', array['light', 'animated'],
+    '{"theme":"aurora","surface":"light","shape":"circle","layout":"center","effect":"tilt","fx":"soft","banner":"flow","bg":"aurora"}'),
+  ('xyntal-schraffur', null, 'Schraffur', 'Feine Linien gleiten über die Karte. Ruhig, grafisch, kostenlos.', array['minimal', 'creative'],
+    '{"theme":"custom","c1":"#E8E4DA","c2":"#7C776C","surface":"dark","shape":"rounded","layout":"left","effect":"none","fx":"soft","banner":"stripes","bg":"lines"}'),
+  ('xyntal-terminal', null, 'Terminal', 'Grün auf Schwarz, wie eine Konsole um Mitternacht.', array['tech', 'dark'],
+    '{"theme":"custom","c1":"#39FF88","c2":"#127A45","surface":"dark","shape":"rounded","layout":"left","effect":"tilt","fx":"soft","banner":"grid","bg":"grain"}'),
+  ('xyntal-koralle', null, 'Koralle', 'Hell und warm, mit Koralle und Apricot.', array['light', 'colorful'],
+    '{"theme":"custom","c1":"#FF6B5E","c2":"#FFAE3D","surface":"light","shape":"circle","layout":"left","effect":"tilt","fx":"soft","banner":"waves","bg":"dusk"}'),
+  ('xyntal-mitternacht', null, 'Mitternacht', 'Zentriert und reduziert, ein kühles Leuchten im Dunkeln.', array['minimal', 'dark'],
+    '{"theme":"custom","c1":"#C9D4FF","c2":"#3B4A8C","surface":"dark","shape":"circle","layout":"center","effect":"none","fx":"soft","banner":"glow","bg":"grain"}'),
+  ('xyntal-glut', null, 'Glut', 'Orange und Gold, die langsam ineinander glühen.', array['colorful', 'dark'],
+    '{"theme":"custom","c1":"#FF6A3D","c2":"#FFB547","surface":"dark","shape":"circle","layout":"left","effect":"tilt","fx":"soft","banner":"glow","bg":"dusk"}'),
+  ('xyntal-studio', null, 'Studio', 'Weiß, Schwarz, feine Linien. Wie ein gutes Portfolio.', array['light', 'minimal'],
+    '{"theme":"custom","c1":"#1A1A1F","c2":"#6B6B76","surface":"light","shape":"rounded","layout":"left","effect":"none","fx":"soft","banner":"solid","bg":"lines"}')
 on conflict (slug) do update
   set name = excluded.name, description = excluded.description, tags = excluded.tags, design = excluded.design, updated_at = now()
   where public.card_templates.owner_id is null;
+-- Feste Reihenfolge der offiziellen Vorlagen (bei gleich vielen Nutzungen und Likes): die auffälligsten zuerst.
+update public.card_templates t set pin = v.pin
+  from (values ('xyntal-holo', 28), ('xyntal-synthwave', 27), ('xyntal-polarlicht', 26), ('xyntal-finsternis', 25), ('xyntal-mythos', 24), ('xyntal-rauch', 23), ('xyntal-cyber', 22), ('xyntal-sternbild', 21), ('xyntal-prisma', 20), ('xyntal-neonhorizont', 19), ('xyntal-lagune', 18), ('xyntal-perlmutt', 17), ('xyntal-morgenlicht', 16), ('xyntal-sternenstaub', 15), ('xyntal-schleier', 14), ('xyntal-gitterlicht', 13), ('xyntal-wellen', 12), ('xyntal-daemmerung', 11), ('xyntal-glut', 10), ('xyntal-koralle', 9), ('xyntal-schraffur', 8), ('xyntal-studio', 7), ('xyntal-terminal', 6), ('xyntal-mitternacht', 5), ('xyntal-nachtblau', 4), ('xyntal-raster', 3), ('xyntal-atelier', 2), ('xyntal-papier', 1)) as v(slug, pin)
+ where t.slug = v.slug and t.owner_id is null;
 
 -- ---------- 13) Wunsch-Links „vorlagen“ und „templates“ reservieren ----------
 -- Funktion wie in 20261217120000_abzeichen_bestenlisten.sql, v_pages um 'vorlagen', 'templates' ergänzt.

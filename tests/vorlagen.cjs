@@ -10,7 +10,7 @@ const base = `http://localhost:${process.env.PORT || 4173}`;
 const SUPA = 'https://db.xyntal.de';
 const OUT = process.env.OUT;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
-const shot = (pg, name, opts = {}) => (OUT ? pg.screenshot({ path: path.join(OUT, name), ...opts }) : null);
+const shot = (pg, name, opts = {}) => (OUT ? pg.screenshot({ path: path.join(OUT, name), animations: 'disabled', ...opts }) : null);
 const ME = '11111111-2222-3333-4444-555555555555';
 
 // Offizielle Vorlagen aus der Migration lesen
@@ -19,11 +19,18 @@ const official = [...sql.matchAll(/\('(xyntal-[a-z-]+)', null, '([^']+)', '([^']
   .map((m, i) => ({ id: `00000000-0000-0000-0000-0000000000${String(i + 10)}`, slug: m[1], name: m[2], description: m[3],
     tags: m[4].split(',').map((x) => x.trim().replace(/'/g, '')), design: JSON.parse(m[5]), official: true, creator: null,
     uses: 20 - i, likes: 0, liked: false, mine: false }));
-assert.equal(official.length, 11, 'elf offizielle Vorlagen in der Migration');
-const TIER = { network: 'profile', aurora: 'profile', holo: 'invite', edge: 'invite', stardust: 'paid', gridlight: 'paid', veil: 'paid', ripple: 'paid', prism: 'trust4', mythos: 'mythic' };
+// Reihenfolge wie in der Datenbank (pin, höher zuerst)
+const PIN = Object.fromEntries([...sql.matchAll(/\('(xyntal-[a-z-]+)', (\d+)\)/g)].map((m) => [m[1], Number(m[2])]));
+official.sort((a, b) => (PIN[b.slug] || 0) - (PIN[a.slug] || 0));
+official.forEach((t, i) => { t.uses = 40 - i; });
+assert.equal(official.length, 28, '28 offizielle Vorlagen in der Migration');
+const TIER = { network: 'profile', aurora: 'profile', holo: 'invite', edge: 'invite', stardust: 'paid', gridlight: 'paid', veil: 'paid', ripple: 'paid', prism: 'trust4', mythos: 'mythic',
+  smoke: 'paid', horizon: 'paid', constellation: 'paid', eclipse: 'trust4' };
+// aurora und holo heißen als Effekt und als Hintergrund gleich: Hintergründe getrennt nachschlagen
+const BG_TIER = { aurora: 'paid', holo: 'paid' };
 const PAID_BANNERS = ['flow', 'stars', 'pulse', 'scan'];
 function decorate(t, loggedIn) {
-  const parts = { banner: PAID_BANNERS.includes(t.design.banner) ? 'paid' : 'free', bg: TIER[t.design.bg] || 'free', effect: TIER[t.design.effect] || 'free' };
+  const parts = { banner: PAID_BANNERS.includes(t.design.banner) ? 'paid' : 'free', bg: BG_TIER[t.design.bg] || TIER[t.design.bg] || 'free', effect: TIER[t.design.effect] || 'free' };
   const requires = [...new Set(Object.values(parts).filter((x) => x !== 'free'))];
   // Angemeldet: Paid-Konto, Profil vollständig (Effekte bis 'profile' frei), kein Vorbild, kein mythisches Abzeichen
   const has = loggedIn ? ['free', 'paid', 'profile'] : ['free'];
@@ -85,20 +92,24 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await mockSupabase(ctx, state);
     const pg = await ctx.newPage(); watch(pg);
     await pg.goto(`${base}/vorlagen`);
-    await pg.waitForSelector('.tpl-tile');
-    assert.equal(await pg.locator('.tpl-tile').count(), 11, 'elf Kacheln');
-    assert.equal(await pg.locator('.tpl-tile .my-card[data-bg="stardust"]').count(), 1, 'Hintergrund auf der Kachel');
-    assert.equal(await pg.locator('.tpl-tile .my-card[data-still="true"]').count(), 11, 'Galerie ruht');
-    assert.match(await pg.locator('[data-tpl-count]').textContent(), /11 von 11/);
-    assert.ok(await pg.locator('.tpl-tile .tpl-lock').count() > 0, 'Gast sieht Schlösser');
+    await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile').count(), 12, 'erste Seite: zwölf Kacheln');
+    await pg.waitForSelector('[data-tpl-spot]:not([hidden]) .tpl-tile');
+    assert.equal(await pg.locator('[data-tpl-spot] .tpl-tile').count(), 3, 'Bühne: drei Highlights');
+    assert.equal(await pg.locator('[data-tpl-spot] .my-card[data-still]').count(), 0, 'Bühne läuft live');
+    assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_tag === 'animated' && b.p_limit === 3), 'Bühne fragt offizielle, animierte Vorlagen');
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-bg="horizon"]').count(), 2, 'Hintergrund auf der Kachel');
+    assert.equal(await pg.locator('[data-tpl-grid] .tpl-tile .my-card[data-still="true"]').count(), 12, 'Galerie ruht');
+    assert.match(await pg.locator('[data-tpl-count]').textContent(), /12 von 28/);
+    assert.ok(await pg.locator('[data-tpl-grid] .tpl-tile .tpl-lock').count() > 0, 'Gast sieht Schlösser');
     await pg.waitForTimeout(500);
     await shot(pg, '1-galerie-desktop.png', { fullPage: true });
     await pg.click('.tpl-tags label:has-text("Tech")');
-    await pg.waitForFunction(() => document.querySelectorAll('.tpl-tile').length === 2);
+    await pg.waitForFunction(() => document.querySelectorAll('[data-tpl-grid] .tpl-tile').length === 5);
     const last = state.calls.filter(([p]) => p.endsWith('list_card_templates')).pop()[1];
     assert.equal(last.p_tag, 'tech', 'Kategorie geht an den Server');
     await pg.click('.tpl-seg label:has-text("Frei")');
-    await pg.waitForFunction(() => [...document.querySelectorAll('.tpl-tile')].every((t) => !t.querySelector('.tpl-lock')));
+    await pg.waitForFunction(() => [...document.querySelectorAll('[data-tpl-grid] .tpl-tile')].every((t) => !t.querySelector('.tpl-lock')));
     // Seite einer Vorlage
     await pg.goto(`${base}/vorlagen/xyntal-prisma`);
     await pg.waitForSelector('.tpl-title');
@@ -142,7 +153,7 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     assert.match(await pg.locator('.tpl-part.is-locked').first().textContent(), /mythisches Abzeichen/);
     // Teilen
     await pg.goto(`${base}/vorlagen`);
-    await pg.waitForSelector('.tpl-tile');
+    await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
     await pg.click('[data-tpl-share-open]');
     await pg.fill('[data-tpl-share-form] input[name="name"]', 'Mein Look');
     for (const tag of ['Minimal', 'Dunkel', 'Hell']) await pg.click(`[data-tpl-share-tags] label:has-text("${tag}")`);
@@ -163,7 +174,7 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await mockSupabase(ctx, state);
     const pg = await ctx.newPage(); watch(pg);
     await pg.goto(`${base}/vorlagen`);
-    await pg.waitForSelector('.tpl-tile');
+    await pg.waitForSelector('[data-tpl-grid] .tpl-tile');
     const overflow = await pg.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 1, `keine Seitwärts-Bewegung am Handy (${overflow}px)`);
     await shot(pg, '5-galerie-handy.png');

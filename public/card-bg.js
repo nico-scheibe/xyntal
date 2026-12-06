@@ -1,6 +1,6 @@
 // Xyntal-Karte: Hintergrund der ganzen Karte (design.bg). Gilt für jede .my-card mit data-bg auf der Seite –
 // Builder-Vorschau, öffentliche Karte, Mitglieder-Kacheln, Vorlagen-Galerie. Aussehen: card-bg.css.
-//   data-bg = none|grain|dusk|stardust|gridlight|veil|ripple|prism|mythos
+//   data-bg = none|grain|dusk|lines|stardust|gridlight|veil|ripple|aurora|holo|smoke|horizon|constellation|prism|eclipse|mythos
 // Die Liste und die Stufen stehen in der Datenbank (card_backgrounds() in 20261218120000_karten_vorlagen.sql);
 // hier nur, was gezeichnet wird. Freischaltung prüft der Server beim Speichern – gezeigt wird, was gespeichert ist.
 // Bewegung aus (data-still="true") oder prefers-reduced-motion: Standbild. Außerhalb des Bildschirms pausiert (.cbg-run).
@@ -10,17 +10,25 @@
     { id: "none", label: "Keiner", tier: "free" },
     { id: "grain", label: "Körnung", tier: "free" },
     { id: "dusk", label: "Dämmerung", tier: "free", animated: true },
+    { id: "lines", label: "Schraffur", tier: "free", animated: true },
     { id: "stardust", label: "Sternenstaub", tier: "paid", animated: true },
     { id: "gridlight", label: "Gitterlicht", tier: "paid", animated: true },
     { id: "veil", label: "Schleier", tier: "paid", animated: true },
     { id: "ripple", label: "Wellenlinien", tier: "paid", animated: true },
+    { id: "aurora", label: "Polarlicht", tier: "paid", animated: true },
+    { id: "holo", label: "Holofolie", tier: "paid", animated: true },
+    { id: "smoke", label: "Rauch", tier: "paid", animated: true },
+    { id: "horizon", label: "Horizont", tier: "paid", animated: true },
+    { id: "constellation", label: "Sternbild", tier: "paid", animated: true },
     { id: "prism", label: "Prisma", tier: "trust4", animated: true },
+    { id: "eclipse", label: "Finsternis", tier: "trust4", animated: true },
     { id: "mythos", label: "Mythos", tier: "mythic", animated: true },
   ];
   const IDS = LIST.map((b) => b.id);
   const valid = (id) => (IDS.includes(id) ? id : "none");
   // Aufbau je Hintergrund: Anzahl der Ebenen (<i>), Rest macht CSS
-  const LAYERS = { grain: 1, dusk: 2, stardust: 2, gridlight: 2, veil: 3, ripple: 2, prism: 2, mythos: 3 };
+  const LAYERS = { grain: 1, dusk: 2, stardust: 2, gridlight: 2, veil: 3, ripple: 2, prism: 2, mythos: 3,
+    lines: 2, aurora: 3, holo: 3, smoke: 2, horizon: 3, constellation: 2, eclipse: 3 };
 
   const lastHex = (s) => { const m = String(s || "").match(/#[0-9a-f]{6}/gi); return m ? m[m.length - 1] : ""; };
 
@@ -142,6 +150,63 @@
       const band = ctx.createLinearGradient(0, 0, W, H);
       band.addColorStop(0.3, rgba(cream, 0)); band.addColorStop(0.42, rgba(cream, 0.1 * m)); band.addColorStop(0.54, rgba(cream, 0));
       ctx.fillStyle = band; ctx.fillRect(0, 0, W, H);
+    } else if (id === "lines") {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+      ctx.lineWidth = Math.max(1, sc);
+      for (let k = -H; k < W + H; k += 15.5 * sc) {
+        const d = Math.hypot(k - W, 0) / (W * 1.2);
+        ctx.strokeStyle = rgba(t1, Math.max(0, 0.22 - d * 0.2) * m);
+        ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k - H, H); ctx.stroke();
+      }
+      ctx.restore();
+      blob(W, 0, W * 0.8, c2, 0.14 * m);
+    } else if (id === "aurora") {
+      blob(W * 0.5, 0, W * 0.9, t1, 0.14 * m);
+      for (let i = 0; i < 9; i++) {
+        const x = (i + 0.5) / 9 * W + (r() - 0.5) * 30 * sc, w = (14 + r() * 26) * sc, col = i % 3 === 1 ? c2 : t1;
+        const g = ctx.createLinearGradient(0, H * 0.02, 0, H * 0.62);
+        g.addColorStop(0, rgba(col, 0)); g.addColorStop(0.45, rgba(col, (0.12 + r() * 0.1) * m)); g.addColorStop(1, rgba(col, 0));
+        ctx.fillStyle = g; ctx.fillRect(x - w / 2, 0, w, H * 0.65);
+      }
+    } else if (id === "holo") {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      ["#FF8ACB", "#8AFFD6", "#8AB6FF", "#FFE58A", "#C58AFF"].forEach((c, i, a) => g.addColorStop(i / (a.length - 1), rgba(rgb(c), (light ? 0.2 : 0.13))));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const band = ctx.createLinearGradient(0, 0, W, H);
+      band.addColorStop(0.36, rgba(cream, 0)); band.addColorStop(0.46, rgba(cream, 0.14 * m)); band.addColorStop(0.56, rgba(cream, 0));
+      ctx.fillStyle = band; ctx.fillRect(0, 0, W, H);
+    } else if (id === "smoke") {
+      for (let i = 0; i < 7; i++) blob(r() * W, r() * H, (0.3 + r() * 0.35) * W, i % 2 ? c2 : t1, (0.1 + r() * 0.08) * m);
+    } else if (id === "horizon") {
+      const cx = W / 2, cy = H * 0.6 - W * 0.24, rad = W * 0.24;
+      const sun = ctx.createLinearGradient(0, cy - rad, 0, cy + rad);
+      sun.addColorStop(0, rgba(t1, 0.28 * m)); sun.addColorStop(1, rgba(c2, 0.24 * m));
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = sun; ctx.fillRect(0, cy - rad, W, rad * 2);
+      ctx.globalCompositeOperation = "destination-out";
+      [[0.52, 0.04], [0.64, 0.05], [0.76, 0.06], [0.87, 0.13]].forEach(([p, h]) => ctx.fillRect(0, cy - rad + p * 2 * rad, W, h * 2 * rad));
+      ctx.restore();
+      blob(cx, H * 0.6, W * 0.6, t1, 0.18 * m);
+      ctx.strokeStyle = rgba(t1, 0.3 * m); ctx.lineWidth = Math.max(1, 1.2 * sc);
+      const hy = H * 0.6;
+      for (let k = -10; k <= 10; k++) { ctx.beginPath(); ctx.moveTo(cx + k * 8 * sc, hy); ctx.lineTo(cx + k * 70 * sc, H); ctx.stroke(); }
+      for (let j = 1; j < 9; j++) { const y = hy + (H - hy) * Math.pow(j / 8, 2); ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    } else if (id === "constellation") {
+      blob(W * 0.7, H * 0.2, W * 0.7, t1, 0.12 * m);
+      const pts = Array.from({ length: 16 }, () => [r() * W, r() * H]);
+      ctx.strokeStyle = rgba(light ? [0, 0, 0] : cream, 0.12); ctx.lineWidth = Math.max(1, 0.8 * sc);
+      for (let i = 1; i < pts.length; i++) if (i % 5) { ctx.beginPath(); ctx.moveTo(...pts[i - 1]); ctx.lineTo(...pts[i]); ctx.stroke(); }
+      pts.forEach(([x, y], i) => { ctx.fillStyle = rgba(i % 6 === 0 ? t1 : (light ? [40, 40, 50] : cream), 0.7 * m); ctx.beginPath(); ctx.arc(x, y, (1 + r() * 1.2) * sc, 0, Math.PI * 2); ctx.fill(); });
+    } else if (id === "eclipse") {
+      const cx = W * 1.02, cy = H * 0.22 + W * 0.6, rad = W * 0.6;
+      blob(cx, cy, rad * 1.25, t1, 0.16 * m);
+      ctx.lineWidth = rad * 0.06;
+      if (ctx.createConicGradient) {
+        const g = ctx.createConicGradient(0, cx, cy);
+        [[0, t1, 0], [0.3, t1, 0.6], [0.38, cream, 0.8], [0.52, c2, 0.6], [0.72, c2, 0]].forEach(([p, c, a]) => g.addColorStop(p, rgba(c, a * m)));
+        ctx.strokeStyle = g;
+      } else ctx.strokeStyle = rgba(t1, 0.5 * m);
+      ctx.beginPath(); ctx.arc(cx, cy, rad * 0.8, 0, Math.PI * 2); ctx.stroke();
     } else if (id === "mythos") {
       blob(W * 0.5, H * 1.05, W * 0.9, gold, 0.2 * m);
       blob(W * 0.5, H * 0.2, W * 0.7, t1, 0.12 * m);

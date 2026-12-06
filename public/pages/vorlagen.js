@@ -7,6 +7,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  // Offizielle Vorlagen haben feste deutsche Namen und Texte, die i18n-en.js übersetzt; Mitglieder-Vorlagen bleiben, wie sie geschrieben sind.
+  const tName = (tpl) => (tpl.official ? t(tpl.name) : tpl.name);
+  const tDesc = (tpl) => (tpl.official && tpl.description ? t(tpl.description) : tpl.description);
   const fill = (tpl, map) => Object.keys(map).reduce((out, k) => out.split(`{${k}}`).join(map[k]), tpl);
   const en = () => window.XyntalI18n?.get() === "en";
   const num = (n) => new Intl.NumberFormat(en() ? "en" : "de").format(Number(n) || 0);
@@ -89,14 +92,14 @@
   // ---------- Galerie ----------
   const grid = $("[data-tpl-grid]"), more = $("[data-tpl-more]"), count = $("[data-tpl-count]"), tools = $("[data-tpl-tools]");
 
-  function tile(tpl) {
+  function tile(tpl, opts = {}) {
     const locks = lockedTiers(tpl);
     const tags = (tpl.tags || []).map((g) => `<span>${esc(t(TAG_LABEL[g] || g))}</span>`).join("");
     return `<article class="tpl-tile" data-id="${esc(tpl.id)}">
-      <a class="tpl-card member-xcard xcard-host" href="/vorlagen/${esc(tpl.slug)}" aria-label="${esc(fill(t("Vorlage „{name}“ ansehen"), { name: tpl.name }))}" tabindex="-1">${cardHtml(tpl, { still: true })}</a>
+      <a class="tpl-card member-xcard xcard-host" href="/vorlagen/${esc(tpl.slug)}" aria-label="${esc(fill(t("Vorlage „{name}“ ansehen"), { name: tName(tpl) }))}" tabindex="-1">${cardHtml(tpl, { still: !opts.live })}</a>
       <div class="tpl-meta">
         <div class="tpl-meta-row">
-          <h3 class="tpl-name"><a href="/vorlagen/${esc(tpl.slug)}" data-no-i18n>${esc(tpl.name)}</a></h3>
+          <h3 class="tpl-name"><a href="/vorlagen/${esc(tpl.slug)}" data-no-i18n>${esc(tName(tpl))}</a></h3>
           ${likeButton(tpl)}
         </div>
         <p class="tpl-line">${creatorHtml(tpl)}<span class="tpl-dot" aria-hidden="true">·</span><span class="mono">${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))}</span></p>
@@ -110,6 +113,24 @@
     if (tpl.official || tpl.mine) return `<span class="tpl-like is-static" title="${esc(t("Gefällt mir"))}">${HEART}<span class="mono">${num(tpl.likes)}</span></span>`;
     return `<button class="tpl-like${tpl.liked ? " is-on" : ""}" type="button" data-like="${esc(tpl.id)}" aria-pressed="${tpl.liked ? "true" : "false"}"
       aria-label="${esc(t("Gefällt mir"))}"${canLike ? "" : ` data-login`}>${HEART}<span class="mono">${num(tpl.likes)}</span></button>`;
+  }
+
+  // ---------- Bühne: die auffälligsten offiziellen Looks, live animiert ----------
+  const stage = $("[data-tpl-spot]"), stageRow = $("[data-tpl-spot-row]");
+  let stageItems = [];
+  function renderStage() {
+    if (!stage || !stageItems.length) return;
+    stageRow.innerHTML = stageItems.map((x) => tile(x, { live: true })).join("");
+    stage.hidden = false;
+    window.XyntalCardHtml?.hydrate?.(stageRow);
+  }
+  async function loadStage() {
+    if (!stage) return;
+    try {
+      const r = await rpc("list_card_templates", { p_query: null, p_source: "official", p_access: "all", p_tag: "animated", p_sort: "popular", p_limit: 3, p_offset: 0 });
+      stageItems = Array.isArray(r && r.items) ? r.items : [];
+      renderStage();
+    } catch { stage.hidden = true; }
   }
 
   function renderGrid() {
@@ -212,8 +233,8 @@
       <div class="tpl-panel">
         <p class="tpl-crumb"><a href="/vorlagen#galerie">${esc(t("Alle Vorlagen"))}</a></p>
         <p class="tpl-line">${creatorHtml(tpl)}${tpl.status === "hidden" ? `<span class="tpl-dot">·</span><span class="tpl-flag">${esc(t("Ausgeblendet, wird geprüft"))}</span>` : ""}</p>
-        <h1 class="tpl-title" data-no-i18n>${esc(tpl.name)}</h1>
-        ${tpl.description ? `<p class="tpl-desc" data-no-i18n>${esc(tpl.description)}</p>` : ""}
+        <h1 class="tpl-title" data-no-i18n>${esc(tName(tpl))}</h1>
+        ${tpl.description ? `<p class="tpl-desc" data-no-i18n>${esc(tDesc(tpl))}</p>` : ""}
         <p class="tpl-tagline">${isAnimated(tpl) && !(tpl.tags || []).includes("animated") ? `<span class="is-anim">${esc(t("Animiert"))}</span>` : ""}${tags}</p>
         <p class="tpl-stats mono">${esc(fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }))}</p>
         <form class="tpl-apply" data-tpl-apply-form>
@@ -230,7 +251,7 @@
       </div>
     </div>`;
     window.XyntalCardHtml?.hydrate?.(detail);
-    document.title = `${tpl.name} – ${t("Vorlage für Xyntal-Karten")}`;
+    document.title = `${tName(tpl)} – ${t("Vorlage für Xyntal-Karten")}`;
   }
   async function openDetail(slug) {
     $("#galerie").hidden = true; $(".tpl-head").hidden = true; detail.hidden = false;
@@ -384,10 +405,11 @@
       if (r) { r.checked = true; state.filters.tag = stil; }
     }
     load(true);
+    loadStage();
     renderMine();
     renderAdmin();
   }
   // Feste Texte der Karten kommen in der gewählten Sprache: nach einem Sprachwechsel neu aufbauen
-  document.addEventListener("xyntal:lang", () => { if (state.detail && !detail.hidden) renderDetail(state.detail); else renderGrid(); });
+  document.addEventListener("xyntal:lang", () => { if (state.detail && !detail.hidden) renderDetail(state.detail); else { renderStage(); renderGrid(); } });
   start();
 })();

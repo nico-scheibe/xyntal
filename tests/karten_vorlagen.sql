@@ -109,14 +109,18 @@ do $$ declare d jsonb; begin
 end $$;
 
 select pg_temp.als('00000000-0000-0000-0000-000000000003');
-do $$ begin assert public.my_card_backgrounds() ?& array['none','grain','stardust','prism'] and not (public.my_card_backgrounds() ? 'mythos'), 'my_card_backgrounds Vorbild'; end $$;
+do $$ begin assert public.my_card_backgrounds() ?& array['none','grain','lines','stardust','holo','horizon','prism','eclipse'] and not (public.my_card_backgrounds() ? 'mythos'), 'my_card_backgrounds Vorbild'; end $$;
 reset role;
 
 -- ---------- Offizielle Vorlagen ----------
 select pg_temp.als(null);
 do $$ declare r jsonb; it jsonb; begin
   r := public.list_card_templates();
-  assert (r ->> 'total')::int = 11, 'elf offizielle, sind ' || (r ->> 'total');
+  assert (r ->> 'total')::int = 28, '28 offizielle, sind ' || (r ->> 'total');
+  assert r -> 'items' -> 0 ->> 'slug' = 'xyntal-holo' and r -> 'items' -> 1 ->> 'slug' = 'xyntal-synthwave', 'feste Reihenfolge ' || (r -> 'items' -> 0 ->> 'slug');
+  assert public.get_card_template('xyntal-finsternis') -> 'requires' ? 'trust4', 'Finsternis braucht Vorbild';
+  assert jsonb_array_length(public.get_card_template('xyntal-schraffur') -> 'requires') = 0, 'Schraffur ist frei';
+  assert public.get_card_template('xyntal-polarlicht') -> 'locked' ? 'bg', 'Gast: Polarlicht-Hintergrund gesperrt';
   r := public.list_card_templates(p_access => 'free');
   for it in select * from jsonb_array_elements(r -> 'items') loop
     assert jsonb_array_length(it -> 'requires') = 0 and jsonb_array_length(it -> 'locked') = 0, 'frei heißt ohne Stufe: ' || (it ->> 'slug');
@@ -127,7 +131,7 @@ do $$ declare r jsonb; it jsonb; begin
   r := public.list_card_templates(p_query => 'sternen');
   assert (r ->> 'total')::int = 1, 'Suche';
   r := public.list_card_templates(p_tag => 'tech', p_limit => 1);
-  assert (r ->> 'total')::int = 2 and jsonb_array_length(r -> 'items') = 1, 'Kategorie + limit';
+  assert (r ->> 'total')::int = 5 and jsonb_array_length(r -> 'items') = 1, 'Kategorie + limit ' || (r ->> 'total');
 end $$;
 -- Gäste dürfen nicht schreiben
 do $$ begin
@@ -280,8 +284,8 @@ update public.profiles set banned = false where id = '00000000-0000-0000-0000-00
 select pg_temp.als(null);
 do $$ declare r jsonb; begin
   r := public.list_card_templates(p_sort => 'popular', p_limit => 2);
-  -- Mein Look (1 Gefällt mir = 2) und Sternenstaub (2 Nutzungen = 2) gleichauf: die neuere zuerst
-  assert r -> 'items' -> 0 ->> 'name' = 'Mein Look' and r -> 'items' -> 1 ->> 'slug' = 'xyntal-sternenstaub', 'beliebteste zuerst ' || (r -> 'items')::text;
+  -- Mein Look (1 Gefällt mir = 2) und Sternenstaub (2 Nutzungen = 2) gleichauf: die offizielle mit Reihenfolge (pin) zuerst
+  assert r -> 'items' -> 0 ->> 'slug' = 'xyntal-sternenstaub' and r -> 'items' -> 1 ->> 'name' = 'Mein Look', 'beliebteste zuerst ' || (r -> 'items')::text;
   r := public.list_card_templates(p_sort => 'new', p_limit => 1);
   assert not (r -> 'items' -> 0 ->> 'official')::boolean, 'neueste zuerst (Mitglieder-Vorlagen sind jünger als die offiziellen)';
 end $$;
