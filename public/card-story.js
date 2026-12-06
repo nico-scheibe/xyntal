@@ -68,6 +68,7 @@
       blocks: order.filter((b) => !off.includes(b)),
       fields: ex.fields, socials: ex.socials, roleText: ex.role_text, lookingText: ex.looking_text,
       effect, fx: d.fx === "strong" ? "strong" : "soft",
+      bg: window.XyntalCardBg ? window.XyntalCardBg.valid(d.bg) : "none",
       admin: c.is_admin === true, verified: c.is_verified === true, beta: c.is_beta_tester === true, creator: c.is_creator === true, firstUser,
     };
   }
@@ -127,6 +128,8 @@
     roundRect(g, 1.5, 1.5, CARD_W - 3, H - 3, 28.5); g.clip();
     const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, P.bg1); bg.addColorStop(1, P.bg2);
     g.fillStyle = bg; g.fillRect(0, 0, CARD_W, H);
+    // Hintergrund der ganzen Karte als Standbild (card-bg.js), unter dem Titelbild
+    if (m.bg && m.bg !== "none" && window.XyntalCardBg?.paint) window.XyntalCardBg.paint(g, m.bg, CARD_W, H, C, { surface: m.surface });
 
     // Titelbild (96 px): Vorlage aus banners.js, eigenes Bild oder Verlauf
     const COVER = 96;

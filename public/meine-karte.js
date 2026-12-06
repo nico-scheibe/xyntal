@@ -36,7 +36,7 @@
       name: c.name || "", role: c.role || "Entwicklung", level: c.level || "Fortgeschritten", skills: c.skills || [], hours: c.hours || 8,
       mode: c.mode || "Hybrid", city: c.city || "", looking: c.looking || "Mitgründer:in", pitch: c.pitch || "", link: c.link || "",
       handle: c.handle || "", theme: d.theme, c1: d.c1, c2: d.c2, surface: d.surface, shape: d.shape, layout: d.layout, effect: fx.effect, fx: fx.fx, still: d.still === true,
-      banner: d.banner, order: d.order, off: d.off,
+      banner: d.banner, bg: d.bg, order: d.order, off: d.off,
       ...(x ? { fields: x.fields, socials: x.socials, roleText: x.role_text, lookingText: x.looking_text } : {}),
     };
   };
@@ -196,6 +196,7 @@
     }
     // Gespeicherter Effekt bleibt immer wählbar; Neues freischalten über my_card_effects
     B.fx.setSaved(card ? B.fx.effectOf(card.design).effect : "none");
+    B.bg?.setSaved(card && card.design ? card.design.bg : "none");
     if (card) {
       B.set(fromServer(card, extras));
       savedHandle = card.handle || "";
@@ -230,6 +231,8 @@
     dirty = false;
     updateLink();
     story?.soon(600);
+    // Freigeschaltete Hintergründe (my_card_backgrounds, 20261218120000_karten_vorlagen.sql); ohne Migration bleibt die Vorgabe
+    if (B.bg) sb.rpc("my_card_backgrounds").then(({ data, error }) => { if (!error && Array.isArray(data)) B.bg.setUnlocked(data); }).catch(() => {});
     B.fx.connect({
       load: async () => unwrap(await sb.rpc("my_card_effects")),
       markSeen: async (tier) => unwrap(await sb.rpc("mark_card_effects_seen", { p_tier: tier })),
@@ -308,6 +311,7 @@
         }
         B.fx.setSaved(kept);
         if (kept !== sentEffect) B.fx.reload();
+        B.bg?.setSaved(fresh.design ? fresh.design.bg : "none");
       }
       if (fresh) { B.set({ handle: fresh.handle || "" }); savedHandle = fresh.handle || ""; }
       if (importedWaitlistCard && fresh) {

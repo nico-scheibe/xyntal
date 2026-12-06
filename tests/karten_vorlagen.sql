@@ -108,6 +108,10 @@ do $$ declare d jsonb; begin
   update public.waitlist_cards set design = design || '{"order":["place"]}' where user_id = '00000000-0000-0000-0000-000000000001';
 end $$;
 
+select pg_temp.als('00000000-0000-0000-0000-000000000003');
+do $$ begin assert public.my_card_backgrounds() ?& array['none','grain','stardust','prism'] and not (public.my_card_backgrounds() ? 'mythos'), 'my_card_backgrounds Vorbild'; end $$;
+reset role;
+
 -- ---------- Offizielle Vorlagen ----------
 select pg_temp.als(null);
 do $$ declare r jsonb; it jsonb; begin

@@ -16,6 +16,7 @@
 --   noch nicht eingespielt), bleiben 'trust4' und 'mythic' gesperrt; die Funktion liest sie dynamisch.
 -- • private.card_unlocks(uuid) → { "effects": [...], "bgs": [...], "premium": bool } – Effekte aus
 --   private.card_effects_state (20261210120000_karten_effekte.sql), Hintergründe wie oben. Nur intern.
+-- • RPC my_card_backgrounds() → [ids] – freigeschaltete Hintergründe des eigenen Kontos (Karten-Editor).
 -- • Trigger waitlist_cards_bg_guard (BEFORE INSERT/UPDATE OF design), dieselbe Art wie der Effekt-Wächter:
 --   Fehlt bg beim UPDATE im neuen design (z. B. die Desktop-App, server/src/supabase/ownCard.ts), wird der alte Wert
 --   übernommen (nicht über 1000 Bytes). Unbekannter Wert → 'none'. Ein GEÄNDERTER Hintergrund, der für den Besitzer
@@ -132,6 +133,14 @@ begin
 end;
 $$;
 revoke execute on function private.card_unlocks(uuid) from public;
+
+-- Für den Karten-Editor: welche Hintergründe hat das eigene Konto? → ["none","grain",...]
+create or replace function public.my_card_backgrounds()
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select case when auth.uid() is null then '[]'::jsonb else private.card_unlocks(auth.uid()) -> 'bgs' end;
+$$;
+revoke execute on function public.my_card_backgrounds() from public, anon;
+grant execute on function public.my_card_backgrounds() to authenticated;
 
 -- ---------- 4) Wächter für design.bg ----------
 create or replace function private.guard_card_bg()
