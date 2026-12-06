@@ -171,7 +171,9 @@
     if (!window.XyntalApp) return;
     button.disabled = true; button.textContent = t("Weiter zu Stripe …");
     try {
-      const returnTo = location.origin + location.pathname + "#aussehen";
+      const returnTo = location.origin + location.pathname;
+      // Stripe hängt nur ?checkout=… an: merken, dass der Kauf von hier kam
+      try { sessionStorage.setItem("xy-pack-buy", "1"); } catch { /* egal */ }
       const r = await window.XyntalApp.api("POST", "/billing/design-pack/checkout", { returnTo }, { websiteToken: true });
       if (r && r.url) { location.href = r.url; return; }
       say(t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal."), "error");
@@ -207,7 +209,10 @@
       box.hidden = false;
       render();
       const outcome = new URLSearchParams(location.search).get("checkout");
-      if (outcome && location.hash === "#aussehen") {
+      let fromPack = false;
+      try { fromPack = sessionStorage.getItem("xy-pack-buy") === "1"; sessionStorage.removeItem("xy-pack-buy"); } catch { /* egal */ }
+      if (outcome && fromPack) {
+        box.scrollIntoView({ block: "start" });
         say(outcome === "success" ? t("Danke! Das Gestaltungspaket wird gleich freigeschaltet. Lade die Seite in einer Minute neu.") : t("Bezahlung abgebrochen – es wurde nichts berechnet."), outcome === "success" ? "ok" : "");
       }
     } catch { /* Funktion fehlt noch (Migration nicht eingespielt): Bereich bleibt verborgen */ }
