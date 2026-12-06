@@ -238,9 +238,9 @@ async function cardSitemapXml() {
     if (!response.ok) return null;
     const cards = await response.json();
     if (!Array.isArray(cards)) return null;
-    const handles = [...new Set(cards.map((c) => String(c && c.handle || '').toLowerCase()).filter((h) => /^[a-z0-9][a-z0-9_-]{2,19}$/.test(h)))].sort().slice(0, 45000);
+    const handles = [...new Set(cards.map((c) => String(c && c.handle || '').toLowerCase()).filter((h) => /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(h)))].sort().slice(0, 45000);
     const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-      + handles.map((h) => '  <url><loc>https://xyntal.com/' + h + '</loc></url>\n').join('') + '</urlset>\n';
+      + handles.map((h) => '  <url><loc>https://xyntal.com/' + encodeURIComponent(h) + '</loc></url>\n').join('') + '</urlset>\n';
     cardSitemap = { xml, until: Date.now() + 600000 };
     return xml;
   } catch { return null; }
@@ -285,7 +285,7 @@ async function profileMeta(handle) {
 }
 function withProfileMeta(html, meta, handle) {
   const e = escapeHtml;
-  const url = 'https://xyntal.com/' + handle;
+  const url = 'https://xyntal.com/' + encodeURIComponent(handle);
   // Öffentliche Karten dürfen in Suchmaschinen erscheinen: statt „noindex“ (das für freie, reservierte
   // und nicht öffentliche Namen stehen bleibt) bekommt die Seite ihre feste Adresse und eine maschinenlesbare
   // Kurzfassung. Nur Angaben, die auf der öffentlichen Seite ohnehin stehen.
@@ -609,7 +609,7 @@ function overLimit(req, res, kind) {
   res.end('Zu viele Anfragen. Bitte warte kurz und lade die Seite dann neu.');
   return true;
 }
-const HEAVY_PATH = /^\/(api\/|[a-z0-9][a-z0-9_-]{2,19}(\/invite)?\/?$)/i;
+const HEAVY_PATH = /^\/(api\/|[a-z0-9äöü][a-z0-9äöü_-]{2,19}(\/invite)?\/?$)/i;
 
 // Admin-Bereich nur unter admin.xyntal.de. Auf xyntal.com gibt es Admin-Seite und Admin-Skripte nicht
 // (404); die Rechte prüfen Supabase (is_admin + 2FA) und der App-Server (Staff-Rolle).
@@ -633,11 +633,12 @@ function serve(req, res) {
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
   {
     let p = '/';
-    try { p = new URL(req.url, 'http://localhost').pathname; } catch {}
+    try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).normalize('NFC'); } catch {}
     if (overLimit(req, res, HEAVY_PATH.test(p) ? 'heavy' : 'all')) return;
   }
   let pathname;
-  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+  // NFC: Wunsch-Links mit Umlauten kommen je nach System als ü oder als u + Trema an
+  try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).normalize('NFC'); }
   catch { res.writeHead(400); return res.end(); }
   if (/^\/[a-z0-9][a-z0-9_-]{0,19}-[a-z0-9][a-z0-9_-]{0,118}\/$/.test(pathname)) {
     res.writeHead(308, { Location: pathname.slice(0, -1) + new URL(req.url, 'http://localhost').search });
@@ -751,9 +752,9 @@ function serve(req, res) {
     }
   }
   // xyntal.com/name/invite: Einladungsseite (Promo-Code = Link-Name, führt zur Registrierung)
-  if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9][a-z0-9_-]{2,19}\/invite\/?$/i.test(pathname) && fs.existsSync(path.join(currentRoot, 'invite.html'))) file = path.join(currentRoot, 'invite.html');
+  if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9äöü][a-z0-9äöü_-]{2,19}\/invite\/?$/i.test(pathname) && fs.existsSync(path.join(currentRoot, 'invite.html'))) file = path.join(currentRoot, 'invite.html');
   // xyntal.com/name: Wunsch-Link zeigt die öffentliche Karte (die Seite fragt Supabase selbst); vor den Projekt-Links, damit auch /vor-nachname zur Karte führt
-  if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9][a-z0-9_-]{2,19}\/?$/i.test(pathname) && fs.existsSync(path.join(currentRoot, 'u.html'))) file = path.join(currentRoot, 'u.html');
+  if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9äöü][a-z0-9äöü_-]{2,19}\/?$/i.test(pathname) && fs.existsSync(path.join(currentRoot, 'u.html'))) file = path.join(currentRoot, 'u.html');
   // Längere Projekt-Kurzlinks führen auf die Projektseite.
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9][a-z0-9_-]{0,19}-[a-z0-9][a-z0-9_-]{0,118}\/?$/.test(pathname)) file = path.join(currentRoot, 'projekte.html');
   if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
@@ -762,7 +763,7 @@ function serve(req, res) {
   }
   if (!fs.realpathSync(file).startsWith(fs.realpathSync(currentRoot) + path.sep)) { res.writeHead(403); return res.end(); }
   // Wunsch-Link xyntal.com/name: Vorschau-Tags mit Name und Beschreibung (ohne Treffer bleibt die Seite unverändert)
-  const handleMatch = file === path.join(currentRoot, 'u.html') && /^\/([a-z0-9][a-z0-9_-]{2,19})\/?$/i.exec(pathname);
+  const handleMatch = file === path.join(currentRoot, 'u.html') && /^\/([a-z0-9äöü][a-z0-9äöü_-]{2,19})\/?$/i.exec(pathname);
   if (handleMatch && req.method === 'GET') {
     profileMeta(handleMatch[1].toLowerCase()).then((meta) => {
       let html = fs.readFileSync(file, 'utf8');

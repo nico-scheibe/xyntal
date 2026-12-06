@@ -29,7 +29,7 @@
   };
   const BLOCKS = ["place", "pitch", "skills", "stats", "looking"];
   const LEVELS = ["Einsteiger", "Fortgeschritten", "Profi"];
-  const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+  const HANDLE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/;
   const EFFECTS = ["none", "tilt", "network", "aurora", "holo", "edge"];
   const isHex = (s) => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
   // Farben wie xcard.css (--mc-*)

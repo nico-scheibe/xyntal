@@ -592,7 +592,7 @@
         const c = cardOf(r); if (!c) return null;
         const input = $("[data-xp-handle]", drawer);
         const value = kind === "handle-free" ? null : lc(input && input.value);
-        if (value !== null && !HANDLE_RE.test(value)) throw Error("Wunsch-Link: 3–20 Zeichen, Kleinbuchstaben, Zahlen, - und _, beginnt mit Buchstabe oder Zahl.");
+        if (value !== null && !HANDLE_RE.test(value)) throw Error("Wunsch-Link: 3–20 Zeichen, Kleinbuchstaben (auch ä, ö, ü), Zahlen, - und _, beginnt mit Buchstabe oder Zahl.");
         if (value === null && !(await ask({ title: `xyntal.com/${c.handle} freigeben?`, text: "Danach kann jemand anderes diesen Link wählen.", confirm: "Freigeben", danger: true }))) return null;
         try {
           const changed = unwrap(await sb.from("waitlist_cards").update({ handle: value }).eq("id", c.id).select("id,handle"));
@@ -955,7 +955,7 @@
     finally { if (sel.isConnected) sel.disabled = false; }
   });
   drawer.addEventListener("input", (e) => {
-    if (e.target.matches("[data-xp-handle]")) { const v = e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 20); if (v !== e.target.value) e.target.value = v; }
+    if (e.target.matches("[data-xp-handle]")) { const v = e.target.value.normalize("NFC").toLowerCase().replace(/[^a-z0-9äöü_-]/g, "").slice(0, 20); if (v !== e.target.value) e.target.value = v; }
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !drawer.hidden && !document.querySelector("dialog[open]")) closeDrawer(); });
 

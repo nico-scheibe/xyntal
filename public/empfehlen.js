@@ -92,7 +92,7 @@
 
   // Der Link in derselben Form wie unter Profil und Tarif: xyntal.com/<Wunsch-Link>/invite.
   // Der Name kommt vom App-Server (handle), sonst von der Website (get_my_invites).
-  const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/i;
+  const HANDLE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/i;
   function linkUrl() {
     const handle = [data && data.handle, site && site.handle].find((h) => typeof h === "string" && HANDLE.test(h));
     return handle ? `https://xyntal.com/${handle.toLowerCase()}/invite` : "";

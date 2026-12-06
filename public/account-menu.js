@@ -194,7 +194,7 @@
   async function claimInvite() {
     let ref = null;
     try { ref = JSON.parse(localStorage.getItem(REF_KEY) || "null"); } catch { /* egal */ }
-    if (!ref || !/^[a-z0-9][a-z0-9_-]{2,19}$/.test(ref.handle || "")) return;
+    if (!ref || !/^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(ref.handle || "")) return;
     if (!ref.at || Date.now() - ref.at > 30 * 864e5) { try { localStorage.removeItem(REF_KEY); } catch { /* egal */ } return; }
     if (!readSession()) return;
     try {

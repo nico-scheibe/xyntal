@@ -11,8 +11,9 @@ nur aus und unterstützt schöne Adressen wie /profil statt /profil.html
 
 import os
 import re
+import unicodedata
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 # Umgezogene Seiten wie in hosting/daki/server.cjs (MOVED_PAGES)
@@ -52,9 +53,11 @@ class Handler(SimpleHTTPRequestHandler):
             candidate = super().translate_path(parsed.rstrip("/") + ".html")
             if os.path.isfile(candidate):
                 return candidate
-            if re.fullmatch(r"/[a-zA-Z0-9][a-zA-Z0-9_-]{2,19}/invite/?", parsed):
+            # Wunsch-Links dürfen ä, ö, ü enthalten (kommen kodiert an: /j%C3%BCrgen)
+            handle = unicodedata.normalize("NFC", unquote(parsed))
+            if re.fullmatch(r"/[a-zA-Z0-9äöüÄÖÜ][a-zA-Z0-9äöüÄÖÜ_-]{2,19}/invite/?", handle):
                 return os.path.join(PUBLIC, "invite.html")
-            if re.fullmatch(r"/[a-zA-Z0-9][a-zA-Z0-9_-]{2,19}/?", parsed) and not os.environ.get("XYNTAL_NO_HANDLE_ROUTE"):
+            if re.fullmatch(r"/[a-zA-Z0-9äöüÄÖÜ][a-zA-Z0-9äöüÄÖÜ_-]{2,19}/?", handle) and not os.environ.get("XYNTAL_NO_HANDLE_ROUTE"):
                 return os.path.join(PUBLIC, "u.html")
             if re.fullmatch(r"/[a-z0-9][a-z0-9_-]{0,19}-[a-z0-9][a-z0-9_-]{0,118}/?", parsed):
                 return os.path.join(PUBLIC, "projekte.html")

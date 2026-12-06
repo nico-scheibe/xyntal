@@ -84,9 +84,10 @@
       const saved = JSON.parse(localStorage.getItem(STORE) || "null");
       if (saved && typeof saved === "object") data = { ...data, ...saved, ...effectOf(saved), still: saved.still === true };
     } catch { /* egal */ }
-    // Wunsch-Link: nur a–z, 0–9, - und _, 3–20 Zeichen, beginnt mit Buchstabe oder Zahl
-    const cleanHandle = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9_-]/g, "").replace(/^[-_]+/, "").slice(0, 20);
-    const validHandle = (s) => /^[a-z0-9][a-z0-9_-]{2,19}$/.test(s);
+    // Wunsch-Link: nur a–z, ä, ö, ü, 0–9, - und _, 3–20 Zeichen, beginnt mit Buchstabe oder Zahl.
+    // NFC: ein „ü“ aus u + Trema (macOS, kopierter Text) wird ein Zeichen, sonst bliebe nur das u übrig.
+    const cleanHandle = (s) => String(s || "").normalize("NFC").toLowerCase().replace(/[^a-z0-9äöü_-]/g, "").replace(/^[-_]+/, "").slice(0, 20);
+    const validHandle = (s) => /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/.test(s);
     const extraBlocks = () => (XE ? ["socials", ...(Array.isArray(data.fields) ? data.fields : []).map((f) => f.id)] : []);
     // Werte absichern (aus dem Browser-Speicher oder vom Server)
     function normalize() {
@@ -673,7 +674,7 @@
           fx.inviteUrl || !fx.hooks.inviteUrl ? fx.inviteUrl : Promise.resolve().then(fx.hooks.inviteUrl).catch(() => ""),
         ]);
         fx.info = cleanInfo(info); fx.status = "ok";
-        fx.inviteUrl = typeof url === "string" && /^https:\/\/xyntal\.com\/[a-z0-9][a-z0-9_-]{2,19}\/invite$/.test(url) ? url : "";
+        fx.inviteUrl = typeof url === "string" && /^https:\/\/xyntal\.com\/[a-z0-9äöü][a-z0-9äöü_-]{2,19}\/invite$/.test(url) ? url : "";
       } catch { fx.status = "error"; fx.info = null; }
       if (owned(data.effect)) fx.lastFree = data.effect;
       refreshEffects();

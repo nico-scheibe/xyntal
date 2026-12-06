@@ -26,10 +26,14 @@ const cut = (from, to) => source.slice(source.indexOf(from), source.indexOf(to))
   assert.match(html, /<title>Ada &lt;b&gt; · xyntal\.com\/ada<\/title>/);
 
   // Sitemap: nur gültige Namen, klein geschrieben, ohne Dopplungen
-  reply = { ok: true, json: async () => [{ handle: 'Nico' }, { handle: 'ada' }, { handle: 'ada' }, { handle: 'x"><y' }, { handle: null }, {}] };
+  reply = { ok: true, json: async () => [{ handle: 'Nico' }, { handle: 'ada' }, { handle: 'ada' }, { handle: 'x"><y' }, { handle: null }, {}, { handle: 'Jürgen' }, { handle: 'straße' }] };
   const xml = await box.cardSitemapXml();
   assert.equal(calls[0][0], 'https://db.example/rest/v1/rpc/get_member_cards');
-  assert.deepEqual(xml.match(/<loc>[^<]+<\/loc>/g), ['<loc>https://xyntal.com/ada</loc>', '<loc>https://xyntal.com/nico</loc>']);
+  assert.deepEqual(xml.match(/<loc>[^<]+<\/loc>/g), ['<loc>https://xyntal.com/ada</loc>', '<loc>https://xyntal.com/j%C3%BCrgen</loc>', '<loc>https://xyntal.com/nico</loc>']);
+  // Wunsch-Link mit Umlaut: Canonical kodiert, Titel lesbar
+  const umlaut = box.withProfileMeta(page, { name: 'Jürgen', title: 'Jürgen · xyntal.com/jürgen', description: 'x' }, 'jürgen');
+  assert.match(umlaut, /<link rel="canonical" href="https:\/\/xyntal\.com\/j%C3%BCrgen">/);
+  assert.match(umlaut, /<title>Jürgen · xyntal\.com\/jürgen<\/title>/);
   // gemerkt: zweite Abfrage ohne neuen Aufruf
   await box.cardSitemapXml();
   assert.equal(calls.length, 1);

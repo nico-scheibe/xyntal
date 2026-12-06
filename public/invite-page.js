@@ -6,7 +6,9 @@
   const KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk0MTc3MzEwLCJleHAiOjE5NTE4NTczMTB9.1H1nAG_eqZLMIsCvkNDqdCGDluTM0p3zhdx5aWLvToQ";
   const $ = (s) => document.querySelector(s);
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
-  const m = location.pathname.toLowerCase().match(/^\/([a-z0-9][a-z0-9_-]{2,19})\/invite\/?$/);
+  let path = "";
+  try { path = decodeURIComponent(location.pathname).normalize("NFC").toLowerCase(); } catch { /* ungültig */ }
+  const m = path.match(/^\/([a-z0-9äöü][a-z0-9äöü_-]{2,19})\/invite\/?$/);
   const handle = m ? m[1] : "";
   const title = $("[data-inv-title]"), text = $("[data-inv-text]"), eyebrow = $("[data-inv-eyebrow]");
   const set = (el, de) => { el.textContent = t(de); };

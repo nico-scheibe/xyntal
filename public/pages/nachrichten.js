@@ -20,7 +20,7 @@
   const CHAT_BGS = [["xyntal", "Xyntal"], ["space", "Weltall"], ["natur", "Natur"], ["tech", "Tech"], ["fun", "Fun"], ["none", "Ohne Muster"]];
   const GROUP_EMOJI = ["", "🚀", "💡", "🎯", "🛠️", "🎨", "📈", "🤝", "🔥", "🌱", "📚", "🎉"];
   const emojiRow = (attr, current, label) => `<div class="xc-emoji-row" role="radiogroup" aria-label="${esc(label)}">${GROUP_EMOJI.map((x) => `<button type="button" role="radio" aria-checked="${x === current}" ${attr}="${x}" aria-label="${esc(x || t("Initialen"))}">${x || "Aa"}</button>`).join("")}</div>`;
-  const HANDLE = /^[a-z0-9][a-z0-9_-]{2,19}$/;
+  const HANDLE = /^[a-z0-9äöü][a-z0-9äöü_-]{2,19}$/;
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const INVITE = /^[A-Za-z0-9_-]{8,64}$/;
   // Gruppen finden und beitreten (App-Server: messaging/groups.ts)
