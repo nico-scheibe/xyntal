@@ -250,6 +250,9 @@
   const MARK = '<svg class="xp-club-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" opacity=".55"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>';
   const NOW_STATUS = { open: "Offen für Projekte", building: "Baue gerade", hiring: "Suche Leute fürs Team", learning: "Lerne gerade", busy: "Gerade ausgelastet", none: "Kein Status" };
 
+  // Knöpfe-Abschnitt (buttons): Aussehen und Effekte, gleiche Listen in page_check und im App-Leitfaden (server/src/supabase/pageGuide.ts)
+  const BUTTON_LOOKS = { fill: "Gefüllt", outline: "Umriss", glass: "Glas", glow: "Leuchten", gradient: "Verlauf", soft: "Sanft" };
+  const BUTTON_FX = { lift: "Anheben", none: "Ohne", glow: "Glühen", shine: "Glanz", pulse: "Pulsieren" };
   const SECTIONS = {
     hero: {
       label: "Kopfbereich", group: "Person", desc: "Name, Überschrift, Steckbrief und deine Karte",
@@ -718,7 +721,7 @@
       defaults: { html: '<div class="hello">Hallo von meinem Widget 👋</div>\n<style>\n  .hello { padding: 24px; border-radius: var(--xp-radius); background: var(--xp-surface); color: var(--xp-text); font: 600 20px var(--xp-font); }\n</style>\n<script>\n  document.querySelector(".hello").addEventListener("click", (e) => { e.target.textContent = "Klick! ✨"; });\n</script>' },
       render(s, ctx) {
         if (!s.props.html) return ctx.editing ? `<p class="xp-empty">${T(ctx, "Schreib dein Widget im Feld links.")}</p>` : "";
-        return `${title(s, ctx, "")}<iframe class="xp-widget" src="/xp-widget" sandbox="allow-scripts" title="${esc(s.props.title || ctx.t("Widget"))}" data-xp-widget="${esc(s.id)}" referrerpolicy="no-referrer"></iframe>`;
+        return `${title(s, ctx, "")}<iframe class="xp-widget" src="/xp-widget" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="${esc(s.props.title || ctx.t("Widget"))}" data-xp-widget="${esc(s.id)}" referrerpolicy="no-referrer"></iframe>`;
       },
     },
     // ---- Release 1: sechs weitere Abschnitte (Felder und Grenzen wie page_check, Migration 20261231150000_baukasten_ausbau.sql) ----
@@ -875,6 +878,42 @@
             ${list}
             ${p.join ? `<a class="xp-club-join" href="https://xyntal.com/">${T(ctx, "Was ist Xyntal?")}</a>` : ""}</div>`;
         return `${s.variant === "card" ? title(s, ctx, "Xyntal-Club") : ""}${body}`;
+      },
+    },
+    // ---- Eigene Knöpfe ohne Code (für alle, auch per Xyntal-KI und Claude). Felder und Werte wie page_check
+    // (Migration 20270104120000_baukasten_knoepfe.sql); Aussehen und Effekte nur aus festen Listen, Links nur http(s).
+    buttons: {
+      label: "Knöpfe", group: "Kontakt", desc: "Eigene Knöpfe mit Link – Farbe, Form und Effekt wählbar",
+      variants: { row: "Reihe", stack: "Untereinander", grid: "Raster" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80 },
+        { k: "text", label: "Text darüber", type: "textarea", max: 300 },
+        { k: "size", label: "Größe", type: "select", options: { m: "Mittel", s: "Klein", l: "Groß" } },
+        { k: "shape", label: "Form", type: "select", options: { pill: "Rund", soft: "Weich", sharp: "Eckig" } },
+        { k: "items", label: "Knöpfe", type: "items", max: 6, add: "Knopf", fields: [
+          { k: "label", label: "Beschriftung", type: "text", max: 40, ph: "z. B. Jetzt laden" },
+          { k: "url", label: "Link", type: "url" },
+          { k: "icon", label: "Zeichen davor (Emoji, optional)", type: "text", max: 4 },
+          { k: "look", label: "Aussehen", type: "select", options: BUTTON_LOOKS },
+          { k: "fx", label: "Effekt", type: "select", options: BUTTON_FX },
+          { k: "c", label: "Farbe", type: "select", options: { accent: "Akzent", accent2: "Zweite Farbe", text: "Textfarbe" } },
+        ] },
+      ],
+      defaults: { title: "", text: "", size: "m", shape: "pill", items: [
+        { label: "Mein Projekt", url: "", icon: "", look: "fill", fx: "lift", c: "accent" },
+        { label: "Kontakt", url: "", icon: "", look: "outline", fx: "lift", c: "text" },
+      ] },
+      render(s, ctx) {
+        const p = s.props, list = (p.items || []).filter((x) => clean(x.label));
+        if (!list.length) return empty(ctx, "Füge links einen Knopf mit Beschriftung und Link hinzu.");
+        const btn = (x) => {
+          const cls = `xp-kb is-${x.look || "fill"} fx-${x.fx || "none"} c-${x.c || "accent"}`;
+          const inner = `${clean(x.icon) ? `<i aria-hidden="true">${esc(x.icon)}</i>` : ""}<span>${esc(x.label)}</span>`;
+          // Ohne Link nur im Editor sichtbar als Knopf; Besucher sehen keinen toten Knopf
+          if (!x.url) return ctx.editing ? `<span class="${cls} is-nolink" data-no-i18n>${inner}</span>` : "";
+          return `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>${inner}</a>`;
+        };
+        return `${title(s, ctx, "")}${clean(p.text) ? prose(p.text, "xp-kb-text") : ""}<div class="xp-kbs is-${s.variant} sz-${p.size || "m"} sh-${p.shape || "pill"}">${list.map(btn).join("")}</div>`;
       },
     },
   };

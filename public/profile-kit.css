@@ -610,3 +610,46 @@ a.xp-repo:hover { border-color: var(--xp-accent); transform: translateY(-2px); }
 .xp-page[data-preset="noir"] .xp-kicker { color: var(--xp-accent-2); }
 /* Aurora: Akzent-Verlauf im Namen */
 .xp-page[data-preset="aurora"] .xp-h1 { background: linear-gradient(100deg, var(--xp-text) 30%, var(--xp-accent), var(--xp-accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---- Knöpfe (buttons): eigene Knöpfe ohne Code, Aussehen und Effekte aus festen Listen (profile-kit.js BUTTON_LOOKS/BUTTON_FX) ---- */
+.xp-kb-text { margin: 0 0 18px; }
+.xp-kbs { display: flex; flex-wrap: wrap; gap: 14px; }
+.xp-sec[data-align="center"] .xp-kbs { justify-content: center; }
+.xp-kbs.is-stack { flex-direction: column; align-items: stretch; max-width: 460px; }
+.xp-sec[data-align="center"] .xp-kbs.is-stack { margin-inline: auto; }
+.xp-kbs.is-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.xp-kb { --k: var(--xp-accent); --on: var(--xp-on-accent); position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 48px; padding: 0 24px; border: 1.5px solid transparent; border-radius: 999px; font: 700 15px/1.1 var(--xp-font-head, var(--xp-font)); text-decoration: none;
+  background: var(--k); color: var(--on); transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, filter .22s, background-color .22s; }
+.xp-kb.c-accent2 { --k: var(--xp-accent-2); }
+.xp-kb.c-text { --k: var(--xp-text); --on: var(--xp-bg); }
+.xp-kb i { font-style: normal; font-size: 1.1em; line-height: 1; }
+.xp-kb:focus-visible { outline: 2px solid var(--xp-text); outline-offset: 3px; }
+.xp-kb.is-nolink { opacity: .55; cursor: default; }
+.sz-s .xp-kb { min-height: 44px; padding: 0 18px; font-size: 14px; }
+.sz-l .xp-kb { min-height: 58px; padding: 0 32px; font-size: 17px; }
+.sh-soft .xp-kb { border-radius: 14px; }
+.sh-sharp .xp-kb { border-radius: 4px; }
+/* Aussehen */
+.xp-kb.is-outline { background: transparent; color: var(--k); border-color: color-mix(in srgb, var(--k) 70%, transparent); }
+.xp-kb.is-soft { background: color-mix(in srgb, var(--k) 16%, transparent); color: var(--k); }
+.xp-kb.is-glass { background: color-mix(in srgb, var(--xp-text) 8%, transparent); color: var(--xp-text); border-color: color-mix(in srgb, var(--xp-text) 22%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.xp-kb.is-glow { box-shadow: 0 0 0 1px color-mix(in srgb, var(--k) 60%, transparent), 0 10px 34px -6px color-mix(in srgb, var(--k) 75%, transparent); }
+.xp-kb.is-gradient { background: linear-gradient(100deg, var(--xp-accent), var(--xp-accent-2)); color: var(--xp-on-accent); }
+/* Effekte */
+.xp-kb.fx-lift:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--k) 70%, transparent); }
+.xp-kb.fx-glow:hover { box-shadow: 0 0 0 1px var(--k), 0 0 32px 2px color-mix(in srgb, var(--k) 70%, transparent); filter: brightness(1.08); }
+.xp-kb.fx-shine::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.5) 50%, transparent 70%); transform: translateX(-110%); }
+.xp-kb.fx-shine:hover::after { transform: translateX(110%); transition: transform .7s ease; }
+.xp-kb.fx-shine::after { z-index: 1; pointer-events: none; mix-blend-mode: soft-light; }
+.xp-kb.fx-none:hover { filter: brightness(1.06); }
+@media (prefers-reduced-motion: no-preference) {
+  .xp-kb.fx-pulse { animation: xp-kb-pulse 2.4s ease-out infinite; }
+  .xp-kb.fx-shine { animation: none; }
+  .xp-kb.fx-shine::after { animation: xp-kb-shine 3.2s ease-in-out infinite; }
+}
+.xp-kb.fx-pulse:hover { transform: translateY(-2px); }
+@keyframes xp-kb-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--k) 65%, transparent); } 70%, 100% { box-shadow: 0 0 0 16px transparent; } }
+@keyframes xp-kb-shine { 0%, 55% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
+@media (max-width: 560px) { .xp-kbs.is-row { flex-direction: column; align-items: stretch; } }
