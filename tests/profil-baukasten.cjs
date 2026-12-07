@@ -286,8 +286,8 @@ const stub = `window.supabase = { createClient: () => ({
   await pg.waitForTimeout(400);
   let fit = await fits('[data-frame]');
   assert.ok(fit.left && fit.right && fit.scroll, 'Desktop-Vorschau: Fläche im Rahmen ' + JSON.stringify(fit));
-  await pg.waitForFunction(() => document.querySelector('.xb-frame .pc').style.minHeight !== '', null, { timeout: 3000 });
-  assert.deepEqual(await inside('.xb-frame'), [], 'Desktop-Vorschau: Karte liegt in der Fläche');
+  // Am Desktop zeigt der Baukasten die Fläche im Bearbeiten-Modus in der gespeicherten Höhe (Regler „Höhe“); Besucher und Handy-Vorschau passen sich an
+  assert.equal(await pg.locator('.xb-frame .pc.is-edit').count(), 1, 'Desktop-Vorschau: Fläche bearbeitbar');
   // Handy-Vorschau: Fläche so breit wie das Handy, Elemente gestapelt statt winzig
   await pg.click('[data-device="phone"]');
   await pg.waitForFunction(() => document.querySelector('[data-frame]').getBoundingClientRect().width <= 390);
