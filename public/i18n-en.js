@@ -6048,6 +6048,17 @@ window.XYNTAL_EN = {
   "Artikel": "Articles",
   "Für wen Xyntal ist": "Who Xyntal is for",
   // Blog im Regal-Aufbau (Dez 2026)
+
+  "Entdecken in der Xyntal-App: Vorschläge mit Passung, Zeit pro Woche und dem, was jemand sucht": "Discover in the Xyntal app: suggestions with fit, hours per week and what someone is looking for",
+  "Ein gemeinsamer Arbeitsbereich in der App: Projekte, Meilensteine, Risiken und Team an einem Ort": "A shared workspace in the app: projects, milestones, risks and team in one place",
+  "Xyntal-Karten mit Bereich, Skills, Zeit pro Woche und dem, was jemand sucht (Beispieldaten)": "Xyntal cards with field, skills, hours per week and what someone is looking for (sample data)",
+  "Dieselbe Karte mit verschiedenen bewegten Hintergründen": "The same card with different animated backgrounds",
+  "Eine Vorlage im Marketplace: links die Karte im neuen Look, rechts was du übernimmst und freischaltest": "A template in the Marketplace: the card in its new look on the left, what you take over and unlock on the right",
+  "Der Reiter „Elemente“ im Baukasten: Text, Medien, Knöpfe und Grafiken zum Hineinziehen": "The “Elements” tab in the builder: text, media, buttons and graphics to drag in",
+  "Ein Profil in der App: oben die Passung in Prozent, darunter die Bereiche mit Begründung": "A profile in the app: the fit in percent at the top, the areas with reasons below",
+  "Ein Abzeichen mit seinen fünf Stufen, hier Chamäleon": "A badge with its five tiers, here Chameleon",
+  "Die Xyntal-KI in der App kennt deine Projekte, Aufgaben und Termine": "Xyntal AI in the app knows your projects, tasks and dates",
+  "Die Startseite der Xyntal-App mit Fokus, Meilensteinen und Projekten (Beispieldaten)": "The Xyntal app's home with focus, milestones and projects (sample data)",
   "Veröffentlicht am 7. Dezember 2026": "Published on 7 December 2026",
   "Xyntal-Karte erstellen: dein Profil unter xyntal.com/deinname": "Creating your Xyntal card: your profile at xyntal.com/yourname",
   "Was auf die Xyntal-Karte gehört, wie du deinen Link sicherst und warum die Karte für deine Vorschläge zählt.": "What goes on your Xyntal card, how to claim your link and why the card matters for your suggestions.",

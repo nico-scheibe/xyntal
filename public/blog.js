@@ -14,3 +14,12 @@
   secs.forEach((s) => io.observe(s));
   mark(secs[0].querySelector('h2').id);
 })();
+// Lesefortschritt oben
+(() => {
+  const bar = document.querySelector('.bl-progress');
+  if (!bar) return;
+  let raf = 0;
+  const set = () => { raf = 0; const h = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty('--p', h > 0 ? Math.min(1, scrollY / h).toFixed(4) : 0); };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(set); }, { passive: true });
+  set();
+})();
