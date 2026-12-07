@@ -1,0 +1,213 @@
+/* Xyntal Cosmetics – Code-Teile (zu cosmetics-code.js).
+ * Alle Klassen mit Präfix cx-c-. Animationen nur über transform und opacity.
+ * Rahmen: die Engine setzt "cx-frame-code cx-c-f-<id>" auf eine Overlay-Ebene über der Fläche;
+ * die Rahmen zeichnen nur den Rand, die Mitte bleibt frei. */
+
+/* ------------------------------------------------------------------ Keyframes */
+@keyframes cx-c-spin { to { transform: rotate(360deg); } }
+@keyframes cx-c-spin-r { to { transform: rotate(-360deg); } }
+@keyframes cx-c-spin-c { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes cx-c-twinkle { 0%, 100% { opacity: .35; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes cx-c-flame { 0%, 100% { transform: scale(1, 1) skewX(0deg); } 33% { transform: scale(.9, 1.25) skewX(4deg); } 66% { transform: scale(1.05, .92) skewX(-4deg); } }
+@keyframes cx-c-sway { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+@keyframes cx-c-glow { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes cx-c-spark { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(0, -26px); opacity: 0; } }
+@keyframes cx-c-wave { 0% { transform: translateX(-28px) scaleY(1); } 50% { transform: translateX(18px) scaleY(1.12); } 100% { transform: translateX(-28px) scaleY(1); } }
+@keyframes cx-c-shoot { 0% { transform: translate(0, 0); opacity: 0; } 4% { opacity: 1; } 14% { transform: translate(260px, 90px); opacity: 0; } 100% { transform: translate(260px, 90px); opacity: 0; } }
+@keyframes cx-c-smoke { 0% { transform: translate(0, 0) scale(.6); opacity: 0; } 25% { opacity: .5; } 100% { transform: translate(30px, -90px) scale(1.6); opacity: 0; } }
+@keyframes cx-c-lava { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+@keyframes cx-c-grid { from { transform: translateY(0); } to { transform: translateY(28px); } }
+/* Effekt-Ebenen: Wege in % der Fläche statt fester px, damit es auf jeder Kartenhöhe passt */
+@keyframes cx-c-rain { 0% { transform: translateY(-10%); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(108%); opacity: 0; } }
+@keyframes cx-c-ember { 0% { transform: translate(0, 0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translate(26px, -105%); opacity: 0; } }
+@keyframes cx-c-sweep { 0% { transform: translateX(-120%); opacity: 1; } 100% { transform: translateX(220%); opacity: .5; } }
+@keyframes cx-c-fall { 0% { transform: translateY(-3%); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes cx-c-scan { 0% { transform: translateY(-2%); } 100% { transform: translateY(102%); } }
+@keyframes cx-c-flash { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes cx-c-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-55%); opacity: 0; } }
+@keyframes cx-c-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes cx-c-flicker { 0%, 100% { opacity: 0; } 30% { opacity: 1; } 60% { opacity: .3; } }
+
+/* ------------------------------------------------------------------ Hilfsklassen (SVG) */
+.cx-c-deko { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cx-c-o110 { transform-origin: 110px 110px; }
+.cx-c-fb { transform-box: fill-box; transform-origin: center; }
+.cx-c-fbb { transform-box: fill-box; transform-origin: 50% 100%; }
+.cx-c-ftop { transform-box: fill-box; transform-origin: 50% 0; }
+.cx-c-hide { opacity: 0; }
+.cx-c-blur3 { filter: blur(3px); }
+.cx-c-blur4 { filter: blur(4px); }
+.cx-c-blur5 { filter: blur(5px); }
+.cx-c-blur6 { filter: blur(6px); }
+.cx-c-blur9 { filter: blur(9px); }
+.cx-c-blur18 { filter: blur(18px); }
+.cx-c-blur22 { filter: blur(22px); }
+
+/* ------------------------------------------------------------------ Rahmen (frame) */
+.cx-c-f-aurora-glow, .cx-c-f-gold-filigran, .cx-c-f-neon-circuit, .cx-c-f-prisma, .cx-c-f-magma, .cx-c-f-8-bit,
+.cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut {
+  position: absolute; inset: 0; pointer-events: none; box-sizing: border-box; border-radius: inherit;
+}
+.cx-c-f-aurora-glow::before, .cx-c-f-gold-filigran::before, .cx-c-f-gold-filigran::after, .cx-c-f-neon-circuit::before,
+.cx-c-f-neon-circuit::after, .cx-c-f-prisma::before, .cx-c-f-magma::before, .cx-c-f-magma::after,
+.cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before {
+  content: ''; position: absolute; box-sizing: border-box; pointer-events: none;
+}
+
+/* Rotierender Conic-Verlauf als 3-px-Ring (Aurora Glow, Prisma, Premium-Rahmen).
+ * Das Overlay ist per Maske auf den Ring beschnitten; innen läuft ein großes Quadrat mit dem Verlauf. */
+.cx-c-f-aurora-glow, .cx-c-f-prisma, .cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut {
+  overflow: hidden; container-type: size; padding: 3px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Leuchten: statt Außenschein (würde von der Maske abgeschnitten) ein weicher Verlaufssaum nach innen */
+.cx-c-f-aurora-glow, .cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut {
+  --cx-c-halo: rgba(0, 0, 0, .42);
+  --cx-c-reach: min(18px, 28%);
+  -webkit-mask:
+    linear-gradient(to bottom, var(--cx-c-halo), transparent var(--cx-c-reach)),
+    linear-gradient(to top, var(--cx-c-halo), transparent var(--cx-c-reach)),
+    linear-gradient(to right, var(--cx-c-halo), transparent var(--cx-c-reach)),
+    linear-gradient(to left, var(--cx-c-halo), transparent var(--cx-c-reach)),
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-over, source-over, source-over, source-over, xor;
+  mask:
+    linear-gradient(to bottom, var(--cx-c-halo), transparent var(--cx-c-reach)) add,
+    linear-gradient(to top, var(--cx-c-halo), transparent var(--cx-c-reach)) add,
+    linear-gradient(to right, var(--cx-c-halo), transparent var(--cx-c-reach)) add,
+    linear-gradient(to left, var(--cx-c-halo), transparent var(--cx-c-reach)) add,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.cx-c-f-aurora-glow::before, .cx-c-f-prisma::before, .cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before {
+  left: 50%; top: 50%; width: 300%; height: 300%;
+  width: 150cqmax; height: 150cqmax;
+  transform: translate(-50%, -50%);
+  animation: cx-c-spin-c 8s linear infinite;
+}
+.cx-c-f-aurora-glow::before { background: conic-gradient(from 0deg, #B44CFF, #5B6CFF, #22D3EE, #5B6CFF, #B44CFF); animation-duration: 4s; }
+.cx-c-f-prisma::before { background: conic-gradient(from 0deg, #FF5C8A, #FFB84D, #F9F871, #4DFFB0, #4DB8FF, #B44CFF, #FF5C8A); animation-duration: 6s; }
+.cx-c-f-nordlicht::before { background: conic-gradient(from 0deg, #B44CFF, #5B6CFF, #22D3EE, #34FFBE, #22D3EE, #5B6CFF, #B44CFF); }
+.cx-c-f-neon-city::before { background: conic-gradient(from 0deg, #22D3EE, #3A2BFF, #FF2BD6, #FFB347, #FF2BD6, #3A2BFF, #22D3EE); }
+.cx-c-f-glut::before { background: conic-gradient(from 0deg, #FFF1A8, #FFB347, #FF4D00, #B3122E, #FF4D00, #FFB347, #FFF1A8); }
+
+/* Gold-Filigran: doppelte Goldlinie mit Eckbeschlägen (statisch).
+ * Die Beschläge folgen dem Eckradius der Fläche (3-px-Rand, per Maske auf die vier Ecken begrenzt). */
+.cx-c-f-gold-filigran { border: 1px solid #E8C27A; container-type: size; }
+.cx-c-f-gold-filigran::before {
+  inset: -1px; z-index: 1; border-radius: inherit; border: 3px solid #E8C27A;
+  --cx-c-g: linear-gradient(#000 0 0);
+  --cx-c-l: 28px;
+  -webkit-mask:
+    var(--cx-c-g) left top / var(--cx-c-l) var(--cx-c-l) no-repeat, var(--cx-c-g) right top / var(--cx-c-l) var(--cx-c-l) no-repeat,
+    var(--cx-c-g) left bottom / var(--cx-c-l) var(--cx-c-l) no-repeat, var(--cx-c-g) right bottom / var(--cx-c-l) var(--cx-c-l) no-repeat;
+  mask:
+    var(--cx-c-g) left top / var(--cx-c-l) var(--cx-c-l) no-repeat, var(--cx-c-g) right top / var(--cx-c-l) var(--cx-c-l) no-repeat,
+    var(--cx-c-g) left bottom / var(--cx-c-l) var(--cx-c-l) no-repeat, var(--cx-c-g) right bottom / var(--cx-c-l) var(--cx-c-l) no-repeat;
+}
+.cx-c-f-gold-filigran::after {
+  inset: 5px; border: 1px solid rgba(232, 194, 122, .45); border-radius: inherit;
+  box-shadow: 0 0 0 5px #0A0A0A;
+}
+@container (max-height: 72px) {
+  .cx-c-f-gold-filigran::before { --cx-c-l: 18px; }
+  .cx-c-f-gold-filigran::after { inset: 2px; box-shadow: 0 0 0 2px #0A0A0A; }
+}
+
+/* Neon Circuit: Leiterbahnen, Eck-Knoten, pulsierendes Leuchten */
+.cx-c-f-neon-circuit { border: 2px solid #22D3EE; box-shadow: 0 0 10px rgba(34, 211, 238, .35); }
+.cx-c-f-neon-circuit::before {
+  inset: -2px;
+  /* Leiterbahnen oben und rechts mit Lötpunkten an den Enden (Eck-Knoten würden auf runden Flächen abgeschnitten) */
+  --cx-c-n: linear-gradient(#22D3EE 0 0);
+  background:
+    var(--cx-c-n) 15% 0 / 6px 6px no-repeat, var(--cx-c-n) 38% 0 / 6px 6px no-repeat,
+    var(--cx-c-n) 100% 37.5% / 6px 6px no-repeat, var(--cx-c-n) 100% 53.1% / 6px 6px no-repeat,
+    linear-gradient(#A5EEFA 0 0) 19.5% 0 / 23% 2px no-repeat,
+    linear-gradient(#A5EEFA 0 0) 100% 44.4% / 2px 15.6% no-repeat;
+}
+.cx-c-f-neon-circuit::after {
+  inset: -2px; border-radius: inherit; box-shadow: 0 0 30px rgba(34, 211, 238, .85);
+  opacity: 0; animation: cx-c-pulse 2.4s ease-in-out infinite;
+}
+
+/* Magma: glühender Verlaufsrand, der leicht flackert */
+.cx-c-f-magma { box-shadow: 0 0 18px rgba(255, 120, 0, .45); }
+.cx-c-f-magma::before {
+  inset: 0; border-radius: inherit; padding: 3px;
+  background: linear-gradient(170deg, #FFD54F 0%, #FF9100 35%, #FF3D00 75%, #8A1C00 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.cx-c-f-magma::after {
+  inset: 0; border-radius: inherit; box-shadow: 0 0 34px rgba(255, 90, 0, .75);
+  opacity: 0; animation: cx-c-flicker 1.8s ease-in-out infinite;
+}
+
+/* 8-Bit: grüner Pixelrand mit gestuften Ecken (statisch). Die Ecken sind voll gefüllt und per clip-path
+ * zur Pixeltreppe geschnitten, damit sie auch auf runden Flächen geschlossen wirken. */
+.cx-c-f-8-bit {
+  border-radius: 0; padding: 6px; background: #7CFF6B;
+  --cx-c-g: linear-gradient(#000 0 0);
+  -webkit-mask:
+    var(--cx-c-g) left top / 12px 12px no-repeat, var(--cx-c-g) right top / 12px 12px no-repeat,
+    var(--cx-c-g) left bottom / 12px 12px no-repeat, var(--cx-c-g) right bottom / 12px 12px no-repeat,
+    var(--cx-c-g) content-box, var(--cx-c-g);
+  -webkit-mask-composite: source-over, source-over, source-over, source-over, xor;
+  mask:
+    var(--cx-c-g) left top / 12px 12px no-repeat add, var(--cx-c-g) right top / 12px 12px no-repeat add,
+    var(--cx-c-g) left bottom / 12px 12px no-repeat add, var(--cx-c-g) right bottom / 12px 12px no-repeat add,
+    var(--cx-c-g) content-box exclude, var(--cx-c-g);
+  clip-path: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px));
+}
+
+/* ------------------------------------------------------------------ Profil-Effekte */
+.cx-c-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.cx-c-lane { position: absolute; inset: 0; pointer-events: none; }
+.cx-c-sweep {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 60%;
+  background: linear-gradient(90deg, rgba(180, 76, 255, 0) 0%, rgba(180, 76, 255, .85) 30%, rgba(91, 108, 255, .85) 50%, rgba(34, 211, 238, .85) 70%, rgba(34, 211, 238, 0) 100%);
+  filter: blur(24px); transform: translateX(220%); opacity: .5;
+}
+.cx-c-star { position: absolute; top: 0; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 8px #C9A6FF, 0 0 16px #5B6CFF; }
+.cx-c-scanline { position: absolute; left: 0; right: 0; top: 0; height: 4px; background: #22D3EE; box-shadow: 0 0 18px #22D3EE, 0 0 40px rgba(34, 211, 238, .6); }
+.cx-c-fx-glitch-scan > .cx-c-lane { transform: translateY(102%); }
+.cx-c-scanlines { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(34, 211, 238, .10) 0 2px, transparent 2px 6px); }
+.cx-c-dust { position: absolute; bottom: 40px; border-radius: 50%; background: #E8C27A; box-shadow: 0 0 10px rgba(232, 194, 122, .9); }
+.cx-c-spark { position: absolute; overflow: visible; }
+.cx-c-drop { position: absolute; top: 0; width: 2px; border-radius: 2px; }
+.cx-c-ember { position: absolute; bottom: -10px; border-radius: 50%; }
+
+/* ------------------------------------------------------------------ Banner */
+.cx-c-banner { position: relative; width: 100%; height: 100%; min-height: inherit; overflow: hidden; pointer-events: none; }
+.cx-c-banner > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cx-c-banner-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 23.5%; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .25)); }
+.cx-c-banner-aurora {
+  background:
+    radial-gradient(circle at 12% 30%, rgba(255, 255, 255, .9) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 33% 72%, rgba(255, 255, 255, .6) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 58% 24%, rgba(255, 255, 255, .8) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 81% 58%, rgba(255, 255, 255, .7) 0 1px, transparent 1.5px),
+    radial-gradient(circle at 92% 20%, rgba(255, 255, 255, .8) 0 1.5px, transparent 2px),
+    linear-gradient(120deg, #B44CFF 0%, #5B6CFF 55%, #22D3EE 100%);
+}
+.cx-c-grid { position: absolute; left: 0; right: 0; bottom: 0; height: 27%; overflow: hidden; perspective: 90px; background: linear-gradient(180deg, #14062E, #06020F); }
+.cx-c-grid-plane { position: absolute; left: -50%; right: -50%; top: 0; height: 160px; overflow: hidden; transform-origin: 50% 0; transform: rotateX(62deg); }
+.cx-c-grid-lines {
+  position: absolute; left: 0; right: 0; top: -28px; bottom: 0;
+  background-image: linear-gradient(rgba(255, 43, 214, .9) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(34, 211, 238, .75) 1.5px, transparent 1.5px);
+  background-size: 28px 28px;
+}
+.cx-c-grid-glow { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 43, 214, .55) 0%, rgba(6, 2, 15, 0) 40%); }
+
+/* ------------------------------------------------------------------ Bewegung reduzieren */
+.cx-c-still .cx-c-a { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .cx-c-a,
+  .cx-c-f-aurora-glow::before, .cx-c-f-prisma::before, .cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before,
+  .cx-c-f-neon-circuit::after, .cx-c-f-magma::after { animation: none !important; }
+}

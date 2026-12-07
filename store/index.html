@@ -3,46 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xyntal Store – Designs für dein Profil</title>
-<meta name="description" content="Profil-Designs für Xyntal. Sie werden Teil des Gestaltungspakets von Xyntal.">
+<title>Xyntal Store – Gestaltung für dein Profil</title>
+<meta name="description" content="Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs für deine Seite auf xyntal.com – im Gestaltungspaket von Xyntal.">
 <meta name="theme-color" content="#121211">
 <meta property="og:title" content="Xyntal Store">
-<meta property="og:description" content="Profil-Designs für Xyntal. Bald verfügbar.">
+<meta property="og:description" content="Gestaltung für dein Xyntal-Profil: Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/store.css">
 </head>
 <body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="xm-a" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient>
+    <linearGradient id="xm-b" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient>
+    <mask id="xm-g" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask>
+    <symbol id="mark" viewBox="0 0 24 24">
+      <path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#xm-b)" stroke-width="4.6" stroke-linecap="round" mask="url(#xm-g)"/>
+      <path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#xm-a)" stroke-width="4.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
 <header class="top">
-  <a class="brand" href="/" aria-label="Xyntal Store, Startseite">
-    <img src="/favicon.svg" alt="" width="28" height="28">
-    <span>Xyntal <b>Store</b></span>
-  </a>
-  <nav>
-    <a class="out" href="https://xyntal.com">Zu Xyntal</a>
-  </nav>
+  <div class="top__in">
+    <a class="logo" href="/" aria-label="Xyntal Store, Startseite">
+      <svg class="logo__mark" aria-hidden="true"><use href="#mark"/></svg>
+      <span>xyntal</span>
+      <span class="logo__tag">Store</span>
+    </a>
+    <nav class="top__nav" aria-label="Bereiche">
+      <a href="#gestaltungspaket">Gestaltungspaket</a>
+      <a href="#profil-designs">Profil-Designs</a>
+      <a href="#fragen">Fragen</a>
+    </nav>
+    <a class="btn btn--ghost btn--sm" href="https://xyntal.com">Zu Xyntal <span class="arr" aria-hidden="true">→</span></a>
+  </div>
 </header>
 
-<main>
-  <section class="hero">
-    <p class="pill"><span class="dot"></span> Bald verfügbar</p>
-    <h1>Mach dein Profil zu <span class="grad">deinem</span>.</h1>
-    <p class="lead">Hier entstehen Profil-Designs für Xyntal – für deine Profilseite und deine Xyntal-Karte.</p>
-    <p class="note">Designs ändern nur das Aussehen. Reichweite, Suche und alle Funktionen bleiben für alle gleich.</p>
+<main id="inhalt">
+  <section class="hero wrap">
+    <div class="hero__text">
+      <p class="mono label">Xyntal Store</p>
+      <h1>Gib deiner Seite deine <em>Handschrift</em>.</h1>
+      <p class="lead">Hier findest du alles, womit du dein Profil auf xyntal.com persönlicher machst: Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs.</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#gestaltungspaket">Gestaltungspaket ansehen</a>
+        <a class="tlink" href="https://xyntal.com/profil#aussehen">Zu deinem Profil</a>
+      </div>
+      <p class="hero__note">Gestaltung ändert nur das Aussehen. Sichtbarkeit, Suche und alle Funktionen bleiben für alle gleich.</p>
+    </div>
+
+    <figure class="preview" aria-label="Beispiel: So sieht die Gestaltung im Profil aus">
+      <div class="preview__card">
+        <div class="preview__head">
+          <div class="preview__ava" aria-hidden="true">D</div>
+          <div>
+            <p class="preview__name">Deine Seite</p>
+            <p class="preview__url mono">xyntal.com/deinname</p>
+          </div>
+        </div>
+        <ul class="preview__rows">
+          <li><span>Schrift</span><b>Rund</b></li>
+          <li><span>Effekt für deinen Namen</span><b>Schimmer</b></li>
+          <li><span>Form des Profilbilds</span><b>Sechseck</b></li>
+          <li><span>Mauszeiger</span><b>Ring</b></li>
+          <li><span>Eigene Musik</span><b class="preview__play"><span aria-hidden="true">▶</span> Abspielen</b></li>
+        </ul>
+      </div>
+      <figcaption class="mono">Beispiel aus dem Profil-Editor</figcaption>
+    </figure>
   </section>
 
-  <section class="soon">
-    <h2>Neue Profil-Designs sind in Arbeit</h2>
-    <p>Wir gestalten gerade neue Designs für dein Xyntal-Profil. Sie werden im Gestaltungspaket von Xyntal enthalten sein – du musst nichts einzeln kaufen.</p>
-    <a class="btn primary" href="https://xyntal.com">Zu Xyntal</a>
+  <section id="gestaltungspaket" class="sec wrap" aria-labelledby="h-paket">
+    <div class="sec__head">
+      <p class="mono label">Gestaltungspaket</p>
+      <h2 id="h-paket">Alles für dein Profil in einem Paket.</h2>
+    </div>
+
+    <div class="pack">
+      <article class="buy">
+        <h3>Gestaltungspaket</h3>
+        <p class="buy__claim">Einmal zahlen, für immer behalten.</p>
+        <ul class="checks">
+          <li>Alle Schriften, Effekte, Formen und Mauszeiger</li>
+          <li>Eigene Musik auf deiner Seite</li>
+          <li>Neue Profil-Designs, sobald sie fertig sind</li>
+          <li>Kein Abo, keine laufenden Kosten</li>
+        </ul>
+        <a class="btn btn--primary btn--block" href="https://xyntal.com/profil#aussehen">Im Profil kaufen <span class="arr" aria-hidden="true">→</span></a>
+        <p class="buy__note">Gekauft wird in deinem Profil auf xyntal.com unter „Aussehen“. Dort siehst du auch den aktuellen Preis. Einlösen kannst du dort auch einen Gutschein.</p>
+      </article>
+
+      <ul class="feats">
+        <li class="feat">
+          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 10 5l6 14M6.5 14h7M17 10.5c.6-.9 1.5-1.4 2.6-1.4 1.6 0 2.4 1 2.4 2.6V19m0-4.8c-1.2-.3-5-.5-5 2.2 0 1.6 1.2 2.6 2.6 2.6 1.4 0 2.4-.9 2.4-2.4"/></svg>
+          <h3>Schriften</h3>
+          <p>Plakativ, Code und Rund – zusätzlich zu Klar und Serif.</p>
+        </li>
+        <li class="feat">
+          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+          <h3>Effekte für deinen Namen</h3>
+          <p>Farbverlauf, Schimmer, Leuchten oder Schreibmaschine.</p>
+        </li>
+        <li class="feat">
+          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/></svg>
+          <h3>Formen fürs Profilbild</h3>
+          <p>Sechseck, Welle oder Stern – statt nur Kreis, Abgerundet oder Quadrat.</p>
+        </li>
+        <li class="feat">
+          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 10l-6 1.8L10.2 18z"/><circle cx="17.5" cy="17.5" r="3"/></svg>
+          <h3>Mauszeiger</h3>
+          <p>Punkt, Ring oder Lichtschein, wenn jemand deine Seite besucht.</p>
+        </li>
+        <li class="feat">
+          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+          <h3>Eigene Musik</h3>
+          <p>Lade deine eigene Musik hoch. Besucher hören sie nur, wenn sie auf Abspielen tippen.</p>
+        </li>
+        <li class="feat">
+          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17c.9-2 2.5-3 4.5-3s3.6 1 4.5 3"/></svg>
+          <h3>Profil-Designs</h3>
+          <p>Rahmen, Avatar-Deko und Banner für dein Profil. Weitere Designs kommen dazu.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="profil-designs" class="sec wrap" aria-labelledby="h-designs">
+    <div class="sec__head sec__head--split">
+      <div>
+        <p class="mono label">Profil-Designs</p>
+        <h2 id="h-designs">Fertige Designs für dein Profil.</h2>
+      </div>
+      <p class="sec__lead">Die Designs sind Teil des Gestaltungspakets – du musst nichts einzeln kaufen. Das Paket kaufst du in deinem Profil auf xyntal.com. Weitere Designs kommen dazu.</p>
+    </div>
+    <ul class="designs" id="designs"></ul>
+  </section>
+
+  <section id="fragen" class="sec wrap faq" aria-labelledby="h-fragen">
+    <div class="sec__head">
+      <p class="mono label">Fragen</p>
+      <h2 id="h-fragen">Gut zu wissen.</h2>
+    </div>
+    <div class="faq__list">
+      <details>
+        <summary>Wie kaufe ich das Gestaltungspaket?</summary>
+        <p>Melde dich auf xyntal.com an und öffne in deinem Profil den Bereich „Aussehen“. Dort tippst du auf „Gestaltungspaket kaufen“ und siehst den aktuellen Preis. Du zahlst einmal, danach gehört das Paket zu deinem Konto. <a class="tlink" href="https://xyntal.com/profil#aussehen">Zum Profil</a></p>
+      </details>
+      <details>
+        <summary>Kann ich direkt hier im Store kaufen?</summary>
+        <p>Noch nicht. Hier siehst du, was es gibt. Gekauft wird in deinem Profil auf xyntal.com.</p>
+      </details>
+      <details>
+        <summary>Gilt das auch in der App?</summary>
+        <p>Das Gestaltungspaket gehört zu deinem Xyntal-Konto, nicht zu einem Gerät. Was du freischaltest, gilt für deine Seite xyntal.com/deinname – egal, von wo aus sie aufgerufen wird.</p>
+      </details>
+      <details>
+        <summary>Was ist mit Plus?</summary>
+        <p>Plus ist ein eigener Tarif mit eigenen Vorteilen. Das Gestaltungspaket gehört nicht dazu – du holst es einmal dazu, egal ob mit oder ohne Plus. Hast du einen Gutschein, kannst du es auch damit freischalten.</p>
+      </details>
+      <details>
+        <summary>Kosten Profil-Designs extra?</summary>
+        <p>Nein. Neue Profil-Designs werden Teil des Gestaltungspakets. Einzelpreise gibt es dafür nicht.</p>
+      </details>
+      <details>
+        <summary>Werde ich mit Gestaltung öfter gefunden?</summary>
+        <p>Nein. Gestaltung ändert nur, wie deine Seite aussieht. Sichtbarkeit, Suche, Matching und alle Funktionen sind für alle Mitglieder gleich.</p>
+      </details>
+    </div>
   </section>
 </main>
 
-<footer>
-  <span>© 2026 Xyntal</span>
-  <a href="https://xyntal.com/impressum">Impressum</a>
-  <a href="https://xyntal.com/datenschutz">Datenschutz</a>
-  <a href="https://xyntal.com/agb">AGB</a>
+<footer class="foot">
+  <div class="foot__main wrap">
+    <div class="foot__brand">
+      <a class="logo" href="https://xyntal.com" aria-label="Xyntal Startseite">
+        <svg class="logo__mark" aria-hidden="true"><use href="#mark"/></svg>
+        <span>xyntal</span>
+      </a>
+      <p class="foot__contact"><a href="mailto:admin@xyntal.com">admin@xyntal.com</a></p>
+    </div>
+    <div class="foot__cols">
+      <nav aria-labelledby="foot-h-1">
+        <p class="mono foot__h" id="foot-h-1">Xyntal</p>
+        <a href="https://xyntal.com">Startseite</a>
+        <a href="https://xyntal.com/preise">Preise</a>
+        <a href="https://xyntal.com/profil">Dein Profil</a>
+      </nav>
+      <nav aria-labelledby="foot-h-2">
+        <p class="mono foot__h" id="foot-h-2">Rechtliches</p>
+        <a href="https://xyntal.com/impressum">Impressum</a>
+        <a href="https://xyntal.com/datenschutz">Datenschutz</a>
+        <a href="https://xyntal.com/agb">AGB</a>
+        <a href="https://xyntal.com/widerruf">Widerruf</a>
+      </nav>
+    </div>
+  </div>
+  <div class="foot__base wrap mono">
+    <span>© 2026 Xyntal</span>
+    <a href="https://xyntal.com/kuendigen">Verträge hier kündigen</a>
+  </div>
+  <p class="foot__mark" aria-hidden="true">xyntal</p>
 </footer>
 
+<script src="/store.js" defer></script>
 </body>
 </html>

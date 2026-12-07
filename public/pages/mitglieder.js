@@ -53,6 +53,20 @@
       const x = window.XyntalCardExtras ? window.XyntalCardExtras.clean(c.extras) : { fields: [], role_text: "", looking_text: "" };
       return [m.id, norm([c.name, m.name, c.handle, c.role, c.city, ...(c.skills || []), x.role_text, x.looking_text, ...x.fields.map((f) => `${f.label} ${f.text}`)].join(" "))];
     }));
+    // Profil-Designs (card-cosmetics.js) in der Liste: nur Avatar-Deko und Namensschild, statisch – ohne Effekte und
+    // laufende Animationen. get_member_cards liefert look nur mit Gestaltungspaket (20270102120000_cosmetics_aussehen.sql).
+    // Die Engine lädt erst, wenn mindestens eine Karte Designs hat.
+    const CC = window.XyntalCardCosmetics;
+    const listLook = (c) => (c && c.look && typeof c.look === "object" ? { deco: c.look.deco, plate: c.look.plate, still: c.look.still === true } : null);
+    const styled = !!CC && members.some((m) => CC.has(listLook(cards.get(m.id))));
+    const cardsIn = () => [...grid.querySelectorAll(".member-xcard")].map((h) => h.querySelector('[data-cx="card"]'));
+    const applyCosmetics = (shown) => {
+      if (!styled) return;
+      cardsIn().forEach((el, i) => {
+        const look = listLook(cards.get(shown[i]?.id));
+        if (el && CC.has(look)) CC.apply(el, look, { static: true });
+      });
+    };
     const searchBox = document.getElementById("members-search");
     const q = document.getElementById("members-q");
     const count = document.getElementById("members-count");
@@ -61,6 +75,8 @@
       const shown = words.length ? members.filter((m) => words.every((w) => haystack.get(m.id).includes(w))) : members;
       const en = window.XyntalI18n?.get() === "en";
       count.textContent = words.length ? (en ? `${shown.length} of ${members.length}` : `${shown.length} von ${members.length}`) : "";
+      // Vor dem Neuaufbau die Ebenen der alten Karten lösen (Beobachter)
+      if (styled) cardsIn().forEach((el) => el && CC.clear(el));
       if (members.length && window.XyntalCardHtml && !shown.length) {
         grid.innerHTML = `<p class="empty" style="grid-column: 1 / -1">Keine Treffer.</p>`;
         return;
@@ -69,6 +85,7 @@
         ? shown.map(tile).join("")
         : `<p class="empty" style="grid-column: 1 / -1">Noch keine Karten.${ownCardHint || ' <a class="text-link" href="login#registrieren">Sei eines der ersten Mitglieder.</a>'}</p>`;
       window.XyntalCardHtml?.hydrate?.(grid);
+      applyCosmetics(shown);
     };
     render();
     if (members.length && window.XyntalCardHtml) {

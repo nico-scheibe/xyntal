@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Profilseite mit Design-Paket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:0.85}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: {{ t.bg }}; color: {{ t.text }}; font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.55">
+
+<header style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 14px 32px; background: {{ t.surface }}; border-bottom: {{ t.border }}">
+<div style="display: flex; align-items: center; gap: 12px">
+<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="xgp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B44CFF"></stop><stop offset="0.55" stop-color="#5B6CFF"></stop><stop offset="1" stop-color="#22D3EE"></stop></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#xgp)"></rect><path d="M10 10 L22 22 M22 10 L10 22" stroke="#fff" stroke-width="3.2" stroke-linecap="round"></path></svg>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px">Xyntal</span>
+</div>
+<nav aria-label="Hauptnavigation" style="display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px">
+<a href="#" style="text-decoration: none; color: {{ t.muted }}">Entdecken</a>
+<a href="#" style="text-decoration: none; color: {{ t.muted }}">Workspaces</a>
+<a href="#" style="text-decoration: none; color: {{ t.muted }}">Nachrichten</a>
+</nav>
+</header>
+
+<main style="max-width: 1120px; margin: 0 auto; padding: 28px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="height: 220px; border-radius: 24px; background: {{ t.banner }}; border: {{ t.border }}; display: flex; justify-content: flex-end; align-items: flex-start; padding: 16px; box-sizing: border-box">
+<span style="padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,0.5); color: #FFFFFF; font-size: 12px; font-weight: 600; letter-spacing: 0.08em">{{ t.badge }}</span>
+</div>
+
+<section style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding: 0 24px; margin-top: -80px">
+<div style="display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap">
+<div style="width: 128px; height: 128px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: {{ t.ringBg }}">
+<div style="width: 100%; height: 100%; border-radius: 50%; background: {{ t.surface }}; border: 4px solid {{ t.bg }}; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 48px; font-weight: 700">N</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px">
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Nico</h1>
+<span style="color: {{ t.muted }}">Gründer von Xyntal · Regensburg</span>
+</div>
+</div>
+<div style="display: flex; gap: 10px; padding-bottom: 6px">
+<button type="button" style="height: 46px; padding: 0 24px; border: none; border-radius: 12px; background: {{ t.btnBg }}; color: {{ t.btnText }}; font-size: 15px; font-weight: 600; cursor: pointer">Connecten</button>
+<button type="button" style="height: 46px; padding: 0 22px; border-radius: 12px; border: {{ t.border }}; background: transparent; color: {{ t.text }}; font-size: 15px; font-weight: 600; cursor: pointer">Nachricht</button>
+</div>
+</section>
+
+<section style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="padding: 24px; border-radius: 20px; background: {{ t.surface }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Über mich</h2>
+<p style="margin: 0">Ich baue Xyntal und weitere eigene Apps. Ich suche Leute, die nicht nur reden, sondern mitbauen.</p>
+</div>
+
+<div style="padding: 24px; border-radius: 20px; background: {{ t.surface }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Workspaces</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+<div style="padding: 18px; border-radius: 16px; background: {{ t.tileBg }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 6px">
+<span style="width: 36px; height: 36px; border-radius: 10px; background: {{ t.banner }}"></span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">Xyntal</span>
+<span style="font-size: 14px; color: {{ t.muted }}">Vernetzen und gemeinsam in Workspaces arbeiten.</span>
+</div>
+<div style="padding: 18px; border-radius: 16px; background: {{ t.tileBg }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 6px">
+<span style="width: 36px; height: 36px; border-radius: 10px; background: {{ t.banner }}"></span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">Kluvio</span>
+<span style="font-size: 14px; color: {{ t.muted }}">Lern-App: Schüler helfen Schülern, mit KI.</span>
+</div>
+<div style="padding: 18px; border-radius: 16px; background: {{ t.tileBg }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 6px">
+<span style="width: 36px; height: 36px; border-radius: 10px; background: {{ t.banner }}"></span>
+<span style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 17px">Noxi</span>
+<span style="font-size: 14px; color: {{ t.muted }}">Alltags-App für Planung, Lernen und KI.</span>
+</div>
+</div>
+</div>
+</div>
+
+<aside style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div style="padding: 24px; border-radius: 20px; background: {{ t.surface }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Interessen</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: {{ t.chipBg }}; color: {{ t.chipText }}">Cybersecurity</span>
+<span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: {{ t.chipBg }}; color: {{ t.chipText }}">KI</span>
+<span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: {{ t.chipBg }}; color: {{ t.chipText }}">Apps bauen</span>
+<span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: {{ t.chipBg }}; color: {{ t.chipText }}">Sales</span>
+<span style="padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 500; background: {{ t.chipBg }}; color: {{ t.chipText }}">Autos</span>
+</div>
+</div>
+<div style="padding: 24px; border-radius: 20px; background: {{ t.surface }}; border: {{ t.border }}; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 600">Sucht gerade</h2>
+<p style="margin: 0; color: {{ t.muted }}">Mitbauer:innen für Workspaces und erste Tester für die Open Beta.</p>
+</div>
+<div style="padding: 16px 20px; border-radius: 16px; border: {{ t.border }}; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: {{ t.muted }}">
+<span>Profil-Design: {{ t.name }}</span>
+<a href="Main.dc.html" style="color: {{ t.text }}; font-weight: 600">Style-Shop</a>
+</div>
+</aside>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["basis","aurora","obsidian","neon","ivory"],"default":"aurora"},"$preview":{"width":1280,"height":1120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const T = {
+      basis: { name: 'Basis', badge: 'BASIS', bg: '#0E0E16', surface: '#1A1A25', tileBg: '#14141E', border: '1px solid #2E2E40', banner: 'linear-gradient(180deg,#2A2A3A,#1E1E2B)', text: '#F2F2F7', muted: '#A3A3B8', btnBg: '#2E2E40', btnText: '#F2F2F7', chipBg: '#25253A', chipText: '#CFCFDD', ring: '#3A3A50' },
+      aurora: { name: 'Aurora', badge: 'AURORA', bg: '#0D0B1A', surface: '#151228', tileBg: '#110E22', border: '1px solid #3A2C6B', banner: 'linear-gradient(120deg,#B44CFF 0%,#5B6CFF 55%,#22D3EE 100%)', text: '#F5F3FF', muted: '#B9B3D9', btnBg: 'linear-gradient(120deg,#B44CFF,#5B6CFF)', btnText: '#FFFFFF', chipBg: '#241D45', chipText: '#DCCFFF', ring: '#B44CFF' },
+      obsidian: { name: 'Obsidian', badge: 'OBSIDIAN', bg: '#070707', surface: '#121212', tileBg: '#0D0D0D', border: '1px solid #4A3E26', banner: 'linear-gradient(90deg,rgba(232,194,122,0) 0%,rgba(232,194,122,0.55) 50%,rgba(232,194,122,0) 100%) bottom / 100% 2px no-repeat, radial-gradient(120% 160% at 0% 0%,#3D321C 0%,#141414 65%)', text: '#F5EFE3', muted: '#BBAF99', btnBg: '#E8C27A', btnText: '#1A1408', chipBg: '#1F1A10', chipText: '#E8D3A8', ring: '#E8C27A' },
+      neon: { name: 'Neon Grid', badge: 'NEON GRID', bg: '#03101A', surface: '#081B26', tileBg: '#061520', border: '1px solid #0F5266', banner: 'repeating-linear-gradient(0deg,rgba(34,211,238,0.22) 0 1px,transparent 1px 18px), repeating-linear-gradient(90deg,rgba(34,211,238,0.22) 0 1px,transparent 1px 18px), linear-gradient(180deg,#0A2F3F,#061722)', text: '#E6FBFF', muted: '#93C4D1', btnBg: '#22D3EE', btnText: '#031016', chipBg: '#0B2B3A', chipText: '#A5EEFA', ring: '#22D3EE' },
+      ivory: { name: 'Ivory', badge: 'IVORY', bg: '#EDE9E0', surface: '#FFFFFF', tileBg: '#F7F4EE', border: '1px solid #DDD7CA', banner: 'linear-gradient(120deg,#E6DFF7 0%,#DCE6F7 100%)', text: '#16161E', muted: '#55535E', btnBg: '#16161E', btnText: '#FFFFFF', chipBg: '#F1EDE4', chipText: '#34333C', ring: '#4338CA' }
+    };
+    T.aurora.banner = 'radial-gradient(circle at 12% 30%, rgba(255,255,255,0.9) 0 1.5px, transparent 2px), radial-gradient(circle at 33% 72%, rgba(255,255,255,0.6) 0 1px, transparent 1.5px), radial-gradient(circle at 58% 24%, rgba(255,255,255,0.8) 0 1.5px, transparent 2px), radial-gradient(circle at 81% 58%, rgba(255,255,255,0.7) 0 1px, transparent 1.5px), radial-gradient(circle at 92% 20%, rgba(255,255,255,0.8) 0 1.5px, transparent 2px), linear-gradient(120deg,#B44CFF 0%,#5B6CFF 55%,#22D3EE 100%)';
+    const t0 = T[this.props.theme ?? 'aurora'] || T.aurora;
+    const t = Object.assign({}, t0, { ringBg: t0.name === 'Aurora' ? 'linear-gradient(140deg,#B44CFF,#5B6CFF,#22D3EE)' : t0.ring });
+    return { t };
+  }
+}
+</script>
+</body>
+</html>
