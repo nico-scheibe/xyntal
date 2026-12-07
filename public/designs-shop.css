@@ -153,6 +153,9 @@ body .my-card .verified-mark { color: #06181B; background: #3FE0F0; box-shadow: 
 .ds-here select { max-width: 210px; min-height: 32px; padding: 4px 8px; border: 1px solid var(--ds-line-2); border-radius: 8px; background: #121211; color: var(--text); font: 500 12.5px/1.2 var(--f-text, inherit); color-scheme: dark; }
 .ds-here select:disabled { opacity: .55; }
 .ds-here-note { margin: -4px 0 0; color: var(--text-2); font-size: 12px; }
+/* Nachrichten-Design: im Chat noch nicht eingebaut */
+.ds-soon { margin: -4px 0 0; color: var(--text-2); font-size: 12px; font-style: italic; }
+.ds-row-text .ds-soon, .ds-tile-text .ds-soon { margin: 0; }
 .ds-surf-body { display: grid; justify-items: center; min-width: 0; }
 .ds-cardhost { display: grid; justify-items: center; width: 100%; padding: 6px 0; }
 .ds-cardhost .my-card { transform: none; width: min(100%, 340px); }

@@ -7,9 +7,13 @@
 --   fehlend = Standard (Karte: 'frame', übrige Bereiche: kein Rahmen).
 --   Unbekannte Schlüssel, ungültige Kennungen und Nicht-Text-Werte werden beim Säubern verworfen.
 -- • Alle diese Schlüssel gehören zum Gestaltungspaket (card_look_allowed = design_pack_ok: Kauf, Gutschein
---   oder Admin, NICHT Plus). Ohne Freischaltung fallen sie in card_look_clean weg; gespeichert bleiben sie,
---   get_card_look liefert sie aber erst wieder, wenn das Paket da ist. Kein neuer Kaufweg, keine Preise.
+--   oder Admin, NICHT Plus). Ohne Freischaltung lässt card_look_clean sie weg: get_card_look und
+--   get_member_cards zeigen sie erst wieder, wenn das Paket da ist. Kein neuer Kaufweg, keine Preise.
 --   Wunsch nico 07.12.2026: „Premium-Designs ins Gestaltungspaket, nicht mit Plus“.
+-- • save_my_card_look (neu definiert, gleiche Signatur und Rechte): Ohne Paket bleiben gespeicherte Designs
+--   erhalten; man kann sie nur ENTFERNEN, nicht setzen oder ändern. Je Design-Schlüssel und je frames-Bereich:
+--   fehlt er im neuen look → entfernt; sonst bleibt der gespeicherte Wert (gleich oder anders: der neue Wert wird
+--   nicht übernommen; war nichts gespeichert, bleibt nichts). 'still' bleibt frei. Mit Paket wie bisher.
 -- • card_look_clean wird komplett neu definiert; die Logik für font, fx, avatar, cursor, music und wl bleibt gleich.
 -- • Grenze für look von 1200 auf 2400 Bytes angehoben (Constraint waitlist_cards_look_check unter gleichem
 --   Namen neu angelegt).
@@ -19,10 +23,20 @@
 --   Felder), neu allein 'look' – NUR deco, plate und still, und nur, wenn card_look_allowed des Karteninhabers
 --   gilt (gesäubert über card_look_clean). Ohne Paket oder ohne diese Schlüssel fehlt 'look'. Die Liste
 --   zeigt die Designs statisch (public/pages/mitglieder.js).
+-- • card_look_allowed(uuid) ist nur noch intern (kein execute für authenticated): Der Paket-Status fremder
+--   Konten lässt sich nicht abfragen. Die Upload-Regel „Xyntal eigene Musik hochladen“ (Eimer card-audio,
+--   20261228120000) prüft darum über get_my_design_pack() (nur das eigene Konto) – sonst unverändert.
 --
--- Nach 20270101120000_baukasten_widgets_gutscheine.sql ausführen. Darf mehrfach laufen.
+-- Nach 20270101120000_baukasten_widgets_gutscheine.sql ausführen (bricht sonst ab). Darf mehrfach laufen.
 -- Test: tests/cosmetics_aussehen.sql
 begin;
+
+-- ---------- Voraussetzung ----------
+do $$ begin
+  if to_regprocedure('public.design_pack_ok(uuid)') is null or to_regprocedure('public.get_my_design_pack()') is null then
+    raise exception 'Gestaltungspaket fehlt (public.design_pack_ok): erst 20270101120000_baukasten_widgets_gutscheine.sql einspielen';
+  end if;
+end $$;
 
 -- ---------- Größe ----------
 -- Gleicher Name wie in 20261228120000: läuft diese ältere Migration erneut, findet sie den Constraint und legt keinen zweiten an.
@@ -89,6 +103,68 @@ begin
 end;
 $$;
 revoke execute on function public.card_look_clean(jsonb, uuid, boolean) from public, anon, authenticated;
+
+-- ---------- Speichern ----------
+-- Grundlage: save_my_card_look aus 20261228120000_seite_aussehen_gestaltungspaket.sql. Neu allein: ohne Paket
+-- bleiben gespeicherte Designs stehen (nur Entfernen wirkt, siehe Kopf).
+create or replace function public.save_my_card_look(p_look jsonb)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid();
+  v_allowed boolean;
+  v_clean jsonb;
+  v_old jsonb;
+  v_new jsonb;
+  v_frames jsonb;
+  v_key text;
+  v_rows int;
+begin
+  if v_uid is null then raise exception 'not authenticated' using errcode = '28000'; end if;
+  if exists (select 1 from public.profiles where id = v_uid and public.ban_active(banned, banned_until)) then
+    raise exception 'account banned' using errcode = '42501';
+  end if;
+  if p_look is null or jsonb_typeof(p_look) <> 'object' then raise exception 'look must be an object' using errcode = '22023'; end if;
+  if coalesce(p_look->>'music', '') <> '' and coalesce(p_look->>'music_own', '') <> 'true' then
+    raise exception 'XYNTAL_LOOK:music_own' using errcode = '22023';
+  end if;
+  v_allowed := public.card_look_allowed(v_uid);
+  v_clean := public.card_look_clean(p_look, v_uid, v_allowed);
+  if not v_allowed then
+    -- Gespeicherte und gewünschte Designs (beide gesäubert, als hätte man das Paket)
+    select c.look into v_old from public.waitlist_cards c where c.user_id = v_uid order by c.handle nulls last limit 1;
+    v_old := public.card_look_clean(coalesce(v_old, '{}'::jsonb), v_uid, true);
+    v_new := public.card_look_clean(p_look, v_uid, true);
+    foreach v_key in array array['deco', 'frame', 'plate', 'effect', 'bubble', 'banner', 'theme'] loop
+      if v_new ? v_key and v_old ? v_key then v_clean := v_clean || jsonb_build_object(v_key, v_old->v_key); end if;
+    end loop;
+    v_frames := '{}'::jsonb;
+    foreach v_key in array array['card', 'profile', 'nameplate', 'message', 'banner', 'page'] loop
+      if coalesce(v_new->'frames' ? v_key, false) and coalesce(v_old->'frames' ? v_key, false) then
+        v_frames := v_frames || jsonb_build_object(v_key, v_old->'frames'->v_key);
+      end if;
+    end loop;
+    if v_frames <> '{}'::jsonb then v_clean := v_clean || jsonb_build_object('frames', v_frames); end if;
+  end if;
+  update public.waitlist_cards set look = v_clean where user_id = v_uid;
+  get diagnostics v_rows = row_count;
+  if v_rows = 0 then raise exception 'XYNTAL_LOOK:no_card' using errcode = 'P0002'; end if;
+  return public.get_my_card_look();
+end;
+$$;
+revoke execute on function public.save_my_card_look(jsonb) from public, anon;
+grant execute on function public.save_my_card_look(jsonb) to authenticated;
+
+-- ---------- Paket-Status nur intern ----------
+-- Die Upload-Regel für eigene Musik rief card_look_allowed als authenticated auf; jetzt über get_my_design_pack()
+-- (security definer, nur das eigene Konto). Sonst wortgleich aus 20261228120000.
+drop policy if exists "Xyntal eigene Musik hochladen" on storage.objects;
+create policy "Xyntal eigene Musik hochladen" on storage.objects for insert to authenticated
+with check (bucket_id = 'card-audio'
+  and name ~ ('^' || (select auth.uid())::text || '/[0-9a-f-]{36}\.(mp3|m4a|ogg|webm)$')
+  and coalesce((public.get_my_design_pack()->>'allowed')::boolean, false)
+  and public.my_card_audio_count() < 5
+  and coalesce((storage.objects.metadata->>'size')::bigint, 0) <= 10485760);
+revoke execute on function public.card_look_allowed(uuid) from public, anon, authenticated;
 
 -- ---------- Mitgliederliste ----------
 -- Grundlage: get_member_cards() aus 20261209130000_creator_abzeichen.sql. Neu allein: 'look' (deco, plate, still),

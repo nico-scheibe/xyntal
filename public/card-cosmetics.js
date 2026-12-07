@@ -13,7 +13,7 @@
 (() => {
   "use strict";
   if (window.XyntalCardCosmetics) return;
-  const V = "1";
+  const V = "2";
   const KEYS = ["deco", "frame", "plate", "effect", "bubble", "banner", "theme"];
   const ID = /^[a-z0-9][a-z0-9.-]{0,47}$/;
   // Datenbank: frames.page – Engine: Fläche publicPage
@@ -35,7 +35,13 @@
     if (out.frame && !out.frames.card && !out.none.has("card")) out.frames.card = out.frame;
     return out;
   }
-  const has = (look) => { const n = normalize(look); return KEYS.some((k) => k !== "frame" && n[k]) || Object.keys(n.frames).length > 0; };
+  // Nur Kennungen, die es im Katalog geben kann (cosmetics.json: noir.*, cosmetics-code.js: code.*, theme.*):
+  // unbekannte Kennungen laden die Engine nicht nach. Neue Präfixe im Katalog hier ergänzen.
+  const KNOWN = /^(noir|code|theme)\./;
+  const has = (look) => {
+    const n = normalize(look);
+    return KEYS.some((k) => k !== "frame" && KNOWN.test(n[k] || "")) || Object.values(n.frames).some((v) => KNOWN.test(v));
+  };
 
   // Feste Pfade; Skripte in fester Reihenfolge (Engine vor Code-Teilen)
   let loading = null;

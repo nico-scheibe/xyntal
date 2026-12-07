@@ -16,6 +16,12 @@
     const own = I.get() === "en" && window.XYNTAL_EN ? window.XYNTAL_EN[`Profil-Designs: ${de}`] : undefined;
     return own !== undefined ? own : I.t(de);
   };
+  // Namen der Teile: nur eigene Schlüssel „Profil-Designs: …“ (Eigennamen wie „X-Siegel“ bleiben, wie sie sind)
+  const nameT = (de) => {
+    const I = window.XyntalI18n;
+    const own = I && I.get() === "en" && window.XYNTAL_EN ? window.XYNTAL_EN[`Profil-Designs: ${de}`] : undefined;
+    return typeof own === "string" ? own : de;
+  };
   const fmt = (de, vars) => t(de).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ""));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ID = /^[a-z0-9][a-z0-9.-]{0,47}$/;
@@ -90,6 +96,9 @@
     return ids;
   }
   const needsPack = () => !server.allowed && tried().size > 0;
+  function sameDesign(a, b) {
+    return SLOTS.every((s) => a[s.key] === b[s.key]) && AREAS.every(([x]) => a.frames[x] === b.frames[x]) && a.still === b.still;
+  }
   const hasAny = (d) => SLOTS.some((s) => d[s.key]) || AREAS.some(([a]) => d.frames[a]);
 
   // Gespeicherter look + Design-Zustand: alle übrigen Schlüssel bleiben unverändert
@@ -99,6 +108,14 @@
     for (const s of SLOTS) if (d[s.key]) look[s.key] = d[s.key];
     const frames = {};
     for (const [a] of AREAS) if (d.frames[a]) frames[a] = d.frames[a];
+    // Ohne Paket und Karte unverändert: gespeichertes frame + frames.card genau so zurückschicken (der Server
+    // übernimmt ohne Paket nur das Entfernen; zusammengefasst sähe es wie eine Änderung aus)
+    const sl = server.look && typeof server.look === "object" ? server.look : {};
+    const sCard = sl.frames && typeof sl.frames === "object" ? sl.frames.card : undefined;
+    if (!server.allowed && d.frame === saved.frame && (validId(sCard) || sCard === "none")) {
+      if (validId(sl.frame)) look.frame = sl.frame; else delete look.frame;
+      frames.card = sCard;
+    }
     if (Object.keys(frames).length) look.frames = frames;
     if (d.still) look.still = true;
     return look;
@@ -114,34 +131,42 @@
 
   // ---------- Namen ----------
   const firstName = () => (String(me.name || "").trim().split(/\s+/)[0] || t("Du"));
-  function partName(it) {
+  // Teilname ohne Paket-Präfix, deutsch (für Vergleiche) …
+  function rawPart(it) {
     const p = it.packId ? packOf(it.packId) : null;
     const prefix = p ? `${p.name} – ` : "";
     return prefix && it.name.startsWith(prefix) ? it.name.slice(prefix.length) : it.name;
   }
-  const fullName = (it) => it.name;
+  // … und angezeigt: Typnamen über t(), übrige Namen über nameT(); „Nordlicht – Rahmen“ in beiden Teilen
+  const showPart = (part) => (GENERIC.includes(part) ? t(part) : nameT(part));
+  function fullName(it) {
+    const m = it.name.match(/^(.+) – (.+)$/);
+    return m ? `${nameT(m[1])} – ${showPart(m[2])}` : showPart(it.name);
+  }
+  const partName = (it) => { const part = rawPart(it); return part === it.name ? fullName(it) : showPart(part); };
   // Checkbox im Paket: „Theme“ statt „Nordlicht“, „Effekt: Sternenfunkeln“
   function partLabel(it) {
-    const p = it.packId ? packOf(it.packId) : null, part = partName(it), slot = t(SLOT_OF[it.type].label);
-    if (GENERIC.includes(part) || (p && part === p.name)) return GENERIC.includes(part) ? t(part) : slot;
-    return `${slot}: ${part}`;
+    const p = it.packId ? packOf(it.packId) : null, part = rawPart(it), slot = t(SLOT_OF[it.type].label);
+    if (GENERIC.includes(part)) return t(part);
+    if (p && part === p.name) return slot;
+    return `${slot}: ${nameT(part)}`;
   }
   // In „Dein Design“ steht der Platz schon davor: „Avatar-Deko · Rabenschwinge“ wird zu „Rabenschwinge“
   const GENERIC = ["Avatar-Deko", "Rahmen", "Namensschild", "Profil-Effekt", "Nachrichten-Design", "Banner"];
   function rowName(it) {
-    const p = it.packId ? packOf(it.packId) : null, part = partName(it);
-    if (!p || part === p.name) return part;
-    return GENERIC.includes(part) ? p.name : `${part} · ${p.name}`;
+    const p = it.packId ? packOf(it.packId) : null, part = rawPart(it);
+    if (!p || part === p.name) return p ? nameT(p.name) : partName(it);
+    return GENERIC.includes(part) ? nameT(p.name) : `${nameT(part)} · ${nameT(p.name)}`;
   }
   function packLabel(p) {
     const items = packItems(p);
     const on = items.length > 0 && items.every((it) => saved[SLOT_OF[it.type].key] === it.id);
-    return fmt("{name}, Paket mit {n} Teilen", { name: p.name, n: items.length })
+    return fmt("{name}, Paket mit {n} Teilen", { name: nameT(p.name), n: items.length })
       + (server.allowed ? "" : `, ${t("im Gestaltungspaket")}`) + (on ? `, ${t("angelegt")}` : "") + ` – ${t("anprobieren")}`;
   }
   function itemLabel(it) {
     const p = it.packId ? packOf(it.packId) : null;
-    return (p ? `${p.name} – ${partName(it)}` : partName(it))
+    return (p ? `${nameT(p.name)} – ${partName(it)}` : partName(it))
       + (server.allowed ? "" : `, ${t("im Gestaltungspaket")}`) + (saved[SLOT_OF[it.type].key] === it.id ? `, ${t("angelegt")}` : "") + ` – ${t("anprobieren")}`;
   }
 
@@ -223,10 +248,13 @@
   }
 
   // ---------- Galerie ----------
+  // Nachrichten-Designs sind im Chat noch nicht eingebaut: ehrlicher Hinweis (anprobieren und anlegen geht)
+  const CHAT_SOON = "Im Chat bald verfügbar";
   function packTile(p) {
+    const chat = packItems(p).some((it) => it.type === "messageStyle");
     return `<button type="button" class="ds-pack" data-ds-pack="${esc(p.id)}" aria-label="${esc(packLabel(p))}">
         <span class="ds-tile-art">${packPreview(p)}</span>
-        <span class="ds-tile-text"><b>${esc(p.name)}</b><small>${esc(fmt("{n} Teile", { n: packItems(p).length }))}</small></span>
+        <span class="ds-tile-text"><b>${esc(p.name)}</b><small>${esc(fmt("{n} Teile", { n: packItems(p).length }))}</small>${chat ? `<small class="ds-soon" data-ds-soon>${esc(`${t("Nachrichten-Design")}: ${t(CHAT_SOON)}`)}</small>` : ""}</span>
         <span class="ds-tile-state" data-ds-state></span>
       </button>`;
   }
@@ -277,6 +305,7 @@
             <span class="ds-row-slot">${esc(t(s.label))}</span>
             <b class="ds-row-val">${it ? esc(rowName(it)) : gone ? esc(t("Dieses Design gibt es nicht mehr.")) : esc(t("Keins"))}</b>
             ${inactive && it ? `<small class="ds-row-note">${esc(t("Nicht freigeschaltet – andere sehen es nicht"))}</small>` : ""}
+            ${s.key === "bubble" ? `<small class="ds-soon" data-ds-soon>${esc(t(CHAT_SOON))}</small>` : ""}
           </span>
           ${changed ? `<span class="ds-badge">${esc(t("Anprobe"))}</span>` : ""}
           <span class="ds-row-acts">
@@ -310,7 +339,7 @@
     const surf = (area, label, body) => `<div class="ds-surf ds-surf-${area}">
         <div class="ds-surf-head"><span>${esc(t(label))}</span>
           <label class="ds-here"><span aria-hidden="true">${esc(t("Rahmen hier"))}</span><select data-ds-area="${area}" aria-label="${esc(fmt("Rahmen für {area}", { area: t(label) }))}"></select></label></div>
-        ${area === "message" ? `<p class="ds-here-note" data-ds-msgnote hidden>${esc(t("Dein Nachrichten-Design bringt schon einen Rahmen mit."))}</p>` : ""}
+        ${area === "message" ? `<p class="ds-soon" data-ds-soon>${esc(t(CHAT_SOON))}</p><p class="ds-here-note" data-ds-msgnote hidden>${esc(t("Dein Nachrichten-Design bringt schon einen Rahmen mit."))}</p>` : ""}
         <div class="ds-surf-body">${body}</div>
       </div>`;
     return `<div class="ds-stage" role="region" aria-label="${esc(t("Vorschau mit deinem Profil"))}" data-ds-stage>
@@ -359,7 +388,7 @@
   const $ = (sel) => root.querySelector(sel);
   function skeleton() {
     root.innerHTML = `<div class="ds">
-        <p class="hint ds-intro">${esc(t("Rahmen, Avatar-Dekos, Namensschilder und Effekte für dein Profilbild, deine Karte, den Chat und die Mitgliederliste. Reichweite und Funktionen bleiben für alle gleich."))}</p>
+        <p class="hint ds-intro">${esc(t("Rahmen, Avatar-Dekos, Namensschilder und Effekte für dein Profilbild, deine Karte, deine Seite und die Mitgliederliste. Reichweite und Funktionen bleiben für alle gleich."))}</p>
         <p class="mk-status" role="status" aria-live="polite">${esc(t("Designs werden geladen …"))}</p>
         <div class="ds-packs" aria-hidden="true">${'<span class="ds-skel ds-skel-pack"></span>'.repeat(4)}</div>
         <div class="ds-grid" aria-hidden="true">${'<span class="ds-skel ds-skel-item"></span>'.repeat(8)}</div>
@@ -367,7 +396,7 @@
   }
   function failed() {
     root.innerHTML = `<div class="ds">
-        <p class="hint ds-intro">${esc(t("Rahmen, Avatar-Dekos, Namensschilder und Effekte für dein Profilbild, deine Karte, den Chat und die Mitgliederliste. Reichweite und Funktionen bleiben für alle gleich."))}</p>
+        <p class="hint ds-intro">${esc(t("Rahmen, Avatar-Dekos, Namensschilder und Effekte für dein Profilbild, deine Karte, deine Seite und die Mitgliederliste. Reichweite und Funktionen bleiben für alle gleich."))}</p>
         <div class="card-form ds-error"><p role="status" aria-live="polite">${esc(t("Die Designs konnten nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal."))}</p>
         <div><button type="button" class="btn btn-small" data-ds-retry>${esc(t("Erneut laden"))}</button></div></div>
       </div>`;
@@ -377,7 +406,7 @@
     if (phase !== "ready") return;
     if (sheetOpen) closeSheet(false);
     root.innerHTML = `<div class="ds">
-        <p class="hint ds-intro">${esc(t("Rahmen, Avatar-Dekos, Namensschilder und Effekte für dein Profilbild, deine Karte, den Chat und die Mitgliederliste. Reichweite und Funktionen bleiben für alle gleich."))}</p>
+        <p class="hint ds-intro">${esc(t("Rahmen, Avatar-Dekos, Namensschilder und Effekte für dein Profilbild, deine Karte, deine Seite und die Mitgliederliste. Reichweite und Funktionen bleiben für alle gleich."))}</p>
         <div class="ds-packbox" data-ds-packbox>${packBoxHtml()}</div>
         <div class="ds-cols">
           <div class="ds-main">
@@ -648,10 +677,14 @@
       server = data;
       saved = norm(data.look);
       document.dispatchEvent(new CustomEvent("xyntal:look-saved", { detail: { source: "designs", state: data } }));
-      if (sent && !data.allowed) {
+      // Erfolg nur, wenn genau das Gewünschte gespeichert ist (ohne Paket übernimmt der Server nur das Entfernen)
+      if (!sameDesign(saved, draft)) {
         busy = false;
-        say(t("Das Gestaltungspaket ist noch nicht freigeschaltet. Versuch es in einer Minute noch einmal."), "error");
+        say(data.allowed ? t("Dein Design konnte nicht angelegt werden. Deine Anprobe bleibt erhalten – versuch es gleich noch einmal.")
+          : sent && o.voucher ? t("Das Gestaltungspaket ist noch nicht freigeschaltet. Versuch es in einer Minute noch einmal.")
+          : t("Designs gehören zum Gestaltungspaket. Kauf es oder löse einen Gutschein ein."), "error");
         render();
+        if (!data.allowed && !o.voucher) openDialog($("[data-ds-save]"));
         return;
       }
       draft = clone(saved);

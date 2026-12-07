@@ -263,6 +263,80 @@ end $$;
 reset role;
 update public.design_unlocks set revoked_at = null where user_id = '00000000-0000-0000-0000-000000000003';
 
+-- ---------- 6d) Ohne Paket: gespeicherte Designs bleiben, nur Entfernen wirkt ----------
+reset role;
+update public.waitlist_cards set look = (select l from xlook) where handle = 'pack';
+update public.design_unlocks set revoked_at = now() where user_id = '00000000-0000-0000-0000-000000000003';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+do $$ declare v jsonb; x jsonb := (select l from xlook); begin
+  -- gleicher look + still: alle Designs bleiben gespeichert, still kommt dazu
+  v := public.save_my_card_look(x || '{"still":true}');
+  if (v->>'allowed')::boolean then raise exception 'ohne Paket darf allowed nicht gelten'; end if;
+  if v->'look' <> x - 'font' - 'fx' - 'cursor' || '{"still":true}' then raise exception 'ohne Paket: Designs müssen bleiben: %', v->'look'; end if;
+  -- Entfernen eines Teils (deco fehlt, deco 'none', frames.page fehlt) wirkt
+  v := public.save_my_card_look((x - 'deco' - 'frames') || jsonb_build_object('plate', 'none',
+    'frames', (x->'frames') - 'page') || '{"still":true}');
+  if v->'look' ? 'deco' or v->'look' ? 'plate' or v->'look'->'frames' ? 'page' then raise exception 'ohne Paket: Entfernen muss wirken: %', v->'look'; end if;
+  if v->'look'->>'frame' <> 'gold.1' or v->'look'->'frames'->>'card' <> 'holo' then raise exception 'ohne Paket: Rest muss bleiben: %', v->'look'; end if;
+  -- Setzen oder Ändern wirkt nicht: neues deco, anderer Rahmen, neuer frames-Bereich
+  v := public.save_my_card_look((v->'look') || jsonb_build_object('deco', 'neu', 'frame', 'anders',
+    'frames', (v->'look'->'frames') || '{"page":"grid.v2","card":"anders"}'));
+  if v->'look' ? 'deco' then raise exception 'ohne Paket: neues deco darf nicht gespeichert werden: %', v->'look'; end if;
+  if v->'look'->>'frame' <> 'gold.1' then raise exception 'ohne Paket: Rahmen darf sich nicht ändern: %', v->'look'; end if;
+  if v->'look'->'frames' ? 'page' or v->'look'->'frames'->>'card' <> 'holo' then raise exception 'ohne Paket: frames dürfen sich nicht ändern: %', v->'look'; end if;
+  -- still bleibt frei (aus und wieder an), Designs bleiben dabei
+  v := public.save_my_card_look((v->'look') - 'still');
+  if v->'look' ? 'still' or v->'look'->>'frame' <> 'gold.1' then raise exception 'ohne Paket: still aus: %', v->'look'; end if;
+end $$;
+-- öffentlich weiterhin nichts
+set role anon;
+do $$ declare v jsonb; begin
+  v := public.get_card_look('pack');
+  if v ?| array['deco', 'frame', 'plate', 'effect', 'bubble', 'banner', 'theme', 'frames'] then raise exception 'ohne Paket öffentlich sichtbar: %', v; end if;
+  if exists (select 1 from jsonb_array_elements(public.get_member_cards()) x where x->>'handle' = 'pack' and x ? 'look') then
+    raise exception 'ohne Paket in der Liste sichtbar';
+  end if;
+end $$;
+-- Paket wieder da: die behaltenen Designs sind wieder sichtbar
+reset role;
+update public.design_unlocks set revoked_at = null where user_id = '00000000-0000-0000-0000-000000000003';
+set role anon;
+do $$ declare v jsonb; begin
+  v := public.get_card_look('pack');
+  if v->>'frame' <> 'gold.1' or v->>'effect' <> 'snow-fall' or v->>'theme' <> 'dark.v2' or v->'frames'->>'card' <> 'holo'
+     or v->'frames'->>'message' <> 'glass' then raise exception 'nach erneuter Freischaltung fehlen Designs: %', v; end if;
+  if v ? 'deco' or v->'frames' ? 'page' then raise exception 'Entferntes darf nicht zurückkommen: %', v; end if;
+end $$;
+reset role;
+
+-- ---------- 6e) Paket-Status fremder Konten nicht abfragbar; Musik-Upload prüft das eigene Paket ----------
+do $$ begin
+  if has_function_privilege('authenticated', 'public.card_look_allowed(uuid)', 'execute')
+     or has_function_privilege('anon', 'public.card_look_allowed(uuid)', 'execute') then
+    raise exception 'card_look_allowed darf für anon/authenticated nicht ausführbar sein';
+  end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$ begin
+  begin
+    perform public.card_look_allowed('00000000-0000-0000-0000-000000000003');
+    raise exception 'card_look_allowed darf nicht aufrufbar sein';
+  exception when insufficient_privilege then null;
+  end;
+  -- ohne Paket kein Upload
+  begin
+    insert into storage.objects(bucket_id, name, metadata) values ('card-audio', '00000000-0000-0000-0000-000000000001/11111111-1111-1111-1111-111111111111.mp3', '{"size":1000}');
+    raise exception 'Upload ohne Paket muss abgelehnt werden';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+insert into storage.objects(bucket_id, name, metadata) values ('card-audio', '00000000-0000-0000-0000-000000000003/11111111-1111-1111-1111-111111111111.mp3', '{"size":1000}');
+reset role;
+delete from storage.objects where bucket_id = 'card-audio';
+
 -- ---------- 7) Größe: über 1200 geht jetzt, über 2400 nicht ----------
 -- Größtmöglicher gesäuberter Look (alle Kennungen 48 Zeichen, lange Texte) passt
 set role authenticated;

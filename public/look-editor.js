@@ -135,6 +135,22 @@
     return look;
   }
 
+  // Hat der Server übernommen, was gesendet wurde? Auswahlfelder (Standard = erste Option), Musik und Designs
+  function kept(sent, got) {
+    const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    for (const key of Object.keys(LABELS)) {
+      const def = L.OPTIONS[key][0][0];
+      if ((sent[key] || def) !== (got[key] || def)) return false;
+    }
+    if ((sent.music || "") !== (got.music || "")) return false;
+    for (const k of DESIGN_KEYS) {
+      if (k !== "frames") { if (!same(sent[k], got[k])) return false; continue; }
+      const a = sent.frames || {}, b = got.frames || {};
+      if (Object.keys({ ...a, ...b }).some((x) => !same(a[x], b[x]))) return false;
+    }
+    return true;
+  }
+
   async function uploadMusic(file) {
     const ext = AUDIO_EXT[file.type] || (file.name.match(/\.(mp3|m4a|ogg|webm)$/i) || [])[1];
     if (!ext) throw new Error(t("Bitte wähle eine MP3-, M4A-, OGG- oder WebM-Datei."));
@@ -168,8 +184,16 @@
       state = data;
       announce();
       if (uploaded && before && before !== uploaded) removeAudio(before);
-      say(t("Aussehen gespeichert."), "ok");
       render();
+      // Erfolg nur, wenn das Gewünschte gespeichert ist; ohne Paket lässt der Server Paket-Teile weg
+      if (!kept(look, data.look || {})) {
+        say(data.allowed ? t("Das Aussehen konnte nicht gespeichert werden. Bitte versuche es erneut.")
+          : t("Gespeichert – außer den Designs aus dem Gestaltungspaket. Die brauchen das Paket: Kauf es oder löse einen Gutschein ein."), "error");
+        const buy = !data.allowed && $("[data-buy-pack]");
+        if (buy) { buy.scrollIntoView({ block: "center" }); buy.focus({ preventScroll: true }); }
+        return;
+      }
+      say(t("Aussehen gespeichert."), "ok");
     } catch (err) {
       if (uploaded) removeAudio(uploaded);
       const msg = String((err && err.message) || "");

@@ -22,7 +22,8 @@ const stub = `(() => {
   }) };
 })();`;
 
-// Datenbank im Kleinen: card_look_clean (Designs nur mit Paket, still frei), no_card ohne Karte
+// Datenbank im Kleinen: save_my_card_look (Designs nur mit Paket; ohne Paket bleiben gespeicherte Designs,
+// nur Entfernen wirkt; still frei), no_card ohne Karte
 function db(opts) {
   const s = { look: { ...OLD, ...(opts.look || {}) }, allowed: !!opts.allowed, card: opts.card !== false, saves: [] };
   s.state = () => ({ look: s.look, allowed: s.allowed, pack: s.allowed, options: {} });
@@ -34,8 +35,14 @@ function db(opts) {
     if (name === 'save_my_card_look') {
       s.saves.push(args.p_look);
       if (!s.card) return [400, { message: 'XYNTAL_LOOK:no_card', code: 'P0002' }];
-      const clean = {};
-      for (const [k, v] of Object.entries(args.p_look)) if (!DESIGN.includes(k) || (k === 'still' ? v === true : s.allowed)) clean[k] = v;
+      const clean = {}, prev = s.look, sent = args.p_look;
+      for (const [k, v] of Object.entries(sent)) if (!DESIGN.includes(k) || (k === 'still' ? v === true : s.allowed)) clean[k] = v;
+      if (!s.allowed) {
+        for (const k of DESIGN) if (k !== 'still' && k !== 'frames' && typeof sent[k] === 'string' && sent[k] !== 'none' && prev[k]) clean[k] = prev[k];
+        const fr = {};
+        for (const a of Object.keys(sent.frames || {})) if (prev.frames && prev.frames[a]) fr[a] = prev.frames[a];
+        if (Object.keys(fr).length) clean.frames = fr;
+      }
       s.look = clean;
       return [200, s.state()];
     }
@@ -105,6 +112,12 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     assert.ok((await pg.locator('[data-ds-trypack]').innerText()).includes('Paket X-Siegel · 5 Teile'));
     assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Freischalten und anlegen');
     assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="message"]').isDisabled(), true, 'Chat-Rahmen aus, wenn Nachrichten-Design gesetzt');
+    // Nachrichten-Designs: ehrlicher Hinweis (Chat noch ohne Designs) an Bühne, Platz und Paket-Kachel
+    assert.equal(await pg.locator('.ds-surf-message [data-ds-soon]').innerText(), 'Im Chat bald verfügbar');
+    assert.ok((await pg.locator('.ds-mine').innerText()).includes('Im Chat bald verfügbar'), 'Hinweis am Platz Nachrichten-Design');
+    assert.equal(await pg.locator('[data-ds-pack="noir.x-siegel"] [data-ds-soon]').count(), 1, 'Paket mit Nachrichten-Design');
+    assert.equal(await pg.locator('[data-ds-pack="pack.aurora"] [data-ds-soon]').count(), 0, 'Paket ohne Nachrichten-Design');
+    assert.ok(!(await pg.locator('.ds-intro').innerText()).includes('Chat'), 'kein Chat-Versprechen');
     // Fremde Nachricht bleibt ungestaltet
     assert.equal(await stage(pg, '.ds-msg:not(.is-mine) .cx-frame').count(), 0);
     await pg.evaluate(() => scrollTo(0, document.querySelector('.ds-cols').getBoundingClientRect().top + scrollY - 96));
@@ -238,6 +251,58 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     const v = s.saves.at(-1);
     assert.equal(v.frame, undefined, 'kein Standard-Rahmen mehr');
     assert.deepEqual(v.frames, { profile: 'code.rahmen.gold-filigran' });
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+
+  // ---------- 3c. Ohne Paket (z. B. zurückgenommen): gespeicherte Designs bleiben, Entfernen wirkt ----------
+  {
+    const look = { deco: 'noir.x-siegel.deko', frame: 'noir.x-siegel.rahmen', theme: 'theme.glut', frames: { card: 'code.rahmen.magma', page: 'code.rahmen.8-bit' } };
+    const { ctx, pg, errors, s } = await open(browser, { look });
+    assert.ok((await pg.locator('.ds-mine').innerText()).includes('Nicht freigeschaltet – andere sehen es nicht'));
+    // Nur „Ohne Bewegung“: Anlegen ohne Dialog, alle Designs bleiben gespeichert
+    await pg.check('[data-ds-still]');
+    assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Anlegen');
+    await pg.click('[data-ds-save]');
+    await waitStatus(pg, 'Dein Design ist angelegt ✓');
+    for (const k of Object.keys(look)) assert.deepEqual(s.look[k], look[k], `${k} bleibt gespeichert`);
+    assert.equal(s.look.still, true);
+    // Entfernen (Theme): wirkt ohne Paket
+    await pg.click('[data-ds-remove="theme"]');
+    await pg.click('[data-ds-save]');
+    await waitStatus(pg, 'Dein Design ist angelegt ✓');
+    assert.equal(s.look.theme, undefined, 'Theme entfernt');
+    assert.equal(s.look.deco, 'noir.x-siegel.deko', 'Rest bleibt');
+    assert.deepEqual(s.look.frames, look.frames, 'frames bleiben');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+
+  // ---------- 3d. Paket zwischendurch weg: kein Erfolg, sondern der Paket-Dialog ----------
+  {
+    const { ctx, pg, errors, s } = await open(browser, { allowed: true, look: { deco: 'noir.x-siegel.deko' } });
+    s.allowed = false;
+    await pg.click('[data-ds-item="code.deko.orbit"]');
+    assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Anlegen');
+    await pg.click('[data-ds-save]');
+    await pg.waitForSelector('[data-ds-dlg][open]');
+    assert.ok(!(await status(pg)).includes('angelegt ✓'), 'keine Erfolgsmeldung');
+    assert.equal(s.look.deco, 'noir.x-siegel.deko', 'altes Design bleibt');
+    assert.equal(await pressed(pg, 'code.deko.orbit'), 'true', 'Anprobe bleibt');
+    assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Freischalten und anlegen');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+
+  // ---------- 3e. Englisch: Teil- und Typnamen übersetzt ----------
+  {
+    const init = () => { try { localStorage.setItem('xyntal-lang', 'en'); } catch { /* egal */ } };
+    const { ctx, pg, errors } = await open(browser, { init });
+    assert.match(await pg.locator('[data-ds-item="noir.x-siegel.deko"]').getAttribute('aria-label'), /^X-Siegel – Avatar decoration, /);
+    assert.equal(await pg.locator('[data-ds-item="noir.x-siegel.deko"] .ds-tile-text b').innerText(), 'Avatar decoration');
+    assert.equal(await pg.locator('[data-ds-item="code.effekt.glut"] .ds-tile-text b').innerText(), 'Flying sparks');
+    assert.equal(await pg.locator('[data-ds-item="code.deko.kirschbluete"] .ds-tile-text b').innerText(), 'Cherry blossom');
+    assert.equal(await pg.locator('.ds-surf-message [data-ds-soon]').innerText(), 'Coming soon to chat');
     assert.deepEqual(errors, []);
     await ctx.close();
   }
