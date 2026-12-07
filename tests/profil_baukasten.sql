@@ -148,13 +148,13 @@ select xtest.expect_fail(format('select public.save_my_page(%L)', jsonb_build_ob
 
 reset role;
 
--- 6) Baukasten an der Zahl v erkennen (Migration 20261231130000_versteckte_abschnitte.sql)
+-- 6) Baukasten an der Zahl v erkennen (Migration 20261231140000_versteckte_abschnitte.sql)
 -- Stubs für das, was get_public_card() in derselben Migration braucht
 create function public.card_contact_hidden(p_id uuid) returns boolean language sql stable as $$ select false $$;
 create function public.link_window_open(p_from timestamptz, p_until timestamptz) returns boolean language sql stable as $$ select true $$;
 alter table public.profile_links add column visible_from timestamptz, add column visible_until timestamptz;
-\i supabase/migrations/20261231130000_versteckte_abschnitte.sql
-\i supabase/migrations/20261231130000_versteckte_abschnitte.sql
+\i supabase/migrations/20261231140000_versteckte_abschnitte.sql
+\i supabase/migrations/20261231140000_versteckte_abschnitte.sql
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
 -- "v": 2.0 ist ein Baukasten und wird voll geprüft: eigenes CSS ohne Plus, Abschnitt-Grenzen

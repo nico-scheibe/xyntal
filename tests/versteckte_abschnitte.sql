@@ -1,4 +1,4 @@
--- Versteckte Baukasten-Abschnitte (Migration 20261231130000_versteckte_abschnitte.sql). Nur in einer separaten leeren lokalen Datenbank ausführen.
+-- Versteckte Baukasten-Abschnitte (Migration 20261231140000_versteckte_abschnitte.sql). Nur in einer separaten leeren lokalen Datenbank ausführen.
 -- Start aus dem Projektordner: psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/versteckte_abschnitte.sql
 \set ON_ERROR_STOP on
 
@@ -58,8 +58,8 @@ insert into public.waitlist_cards(user_id, handle, name, page, page_draft, page_
     {"id":"geheim07","type":"canvas","hidden":true,"props":{"page":{"v":1,"items":[{"type":"counter","text":"GEHEIM-7"}]}}}]}', null, 11);
 
 -- Die Migration zweimal ausführen (darf mehrfach laufen)
-\i supabase/migrations/20261231130000_versteckte_abschnitte.sql
-\i supabase/migrations/20261231130000_versteckte_abschnitte.sql
+\i supabase/migrations/20261231140000_versteckte_abschnitte.sql
+\i supabase/migrations/20261231140000_versteckte_abschnitte.sql
 
 -- Prüfung für Besucher: keine versteckten Abschnitte, Reihenfolge erhalten, Entwurf nie dabei
 create schema xtest;
