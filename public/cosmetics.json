@@ -667,6 +667,51 @@
      }
     ]
    }
+  },
+  {
+   "id": "banner.nordlicht",
+   "packId": "banner.bilder",
+   "type": "banner",
+   "name": "Bild-Banner – Nordlicht",
+   "source": "image",
+   "asset": "/assets/cosmetics/banner/nordlicht.webp",
+   "areas": [
+    "banner",
+    "publicPage",
+    "nameplate"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "banner.neon-city",
+   "packId": "banner.bilder",
+   "type": "banner",
+   "name": "Bild-Banner – Neon City",
+   "source": "image",
+   "asset": "/assets/cosmetics/banner/neon-city.webp",
+   "areas": [
+    "banner",
+    "publicPage",
+    "nameplate"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "banner.glut",
+   "packId": "banner.bilder",
+   "type": "banner",
+   "name": "Bild-Banner – Glut",
+   "source": "image",
+   "asset": "/assets/cosmetics/banner/glut.webp",
+   "areas": [
+    "banner",
+    "publicPage",
+    "nameplate"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket"
   }
  ],
  "packs": [
@@ -715,6 +760,16 @@
     "noir.x-siegel.schild",
     "noir.x-siegel.effekt",
     "noir.x-siegel.nachricht"
+   ],
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "banner.bilder",
+   "name": "Bild-Banner",
+   "items": [
+    "banner.nordlicht",
+    "banner.neon-city",
+    "banner.glut"
    ],
    "price": "Gestaltungspaket"
   }

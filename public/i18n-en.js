@@ -6400,6 +6400,7 @@ window.XYNTAL_EN = {
   "Profil-Designs: Sternenfunkeln": "Star sparkle",
   "Profil-Designs: Datenregen": "Data rain",
   "Profil-Designs: Funkenflug": "Flying sparks",
+  "Profil-Designs: Bild-Banner": "Image banner",
 };
 
 // Texte mit eingesetzten Werten (Zahlen, Namen). Gruppen werden selbst wieder übersetzt.

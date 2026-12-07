@@ -49,7 +49,7 @@ async function open(browser, reducedMotion) {
     assert.ok(cat.packs.some((p) => p.id === `noir.${pk}` && p.items.length === 5), `Paket noir.${pk}`);
   }
   assert.ok(cat.all.filter(([, , src]) => src === 'image').every(([, , , price]) => price === 'Gestaltungspaket'), 'Preis überall Gestaltungspaket');
-  assert.ok(!cat.all.some(([id]) => id.startsWith('banner.')), 'keine Banner-Bilder im Katalog');
+  for (const b of ['nordlicht', 'neon-city', 'glut']) assert.ok(cat.all.some(([id, t, src]) => id === `banner.${b}` && t === 'banner' && src === 'image'), `Bild-Banner banner.${b} fehlt`);
   const codeFrames = cat.all.filter(([, t, src]) => src === 'code' && (t === 'frame' || t === 'messageStyle')).length;
   console.log(`Katalog: ${cat.all.length} Teile (${codeFrames} Code-Rahmen registriert), ${cat.packs.length} Pakete`);
 

@@ -35,9 +35,9 @@
     if (out.frame && !out.frames.card && !out.none.has("card")) out.frames.card = out.frame;
     return out;
   }
-  // Nur Kennungen, die es im Katalog geben kann (cosmetics.json: noir.*, cosmetics-code.js: code.*, theme.*):
+  // Nur Kennungen, die es im Katalog geben kann (cosmetics.json: noir.*, banner.*, cosmetics-code.js: code.*, theme.*):
   // unbekannte Kennungen laden die Engine nicht nach. Neue Präfixe im Katalog hier ergänzen.
-  const KNOWN = /^(noir|code|theme)\./;
+  const KNOWN = /^(noir|banner|code|theme)\./;
   const has = (look) => {
     const n = normalize(look);
     return KEYS.some((k) => k !== "frame" && KNOWN.test(n[k] || "")) || Object.values(n.frames).some((v) => KNOWN.test(v));
