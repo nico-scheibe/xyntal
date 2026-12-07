@@ -342,7 +342,7 @@
     function packBox(always) {
       if (!packLocked() || (!always && !K.isPackTheme(page.theme))) return "";
       return `<div class="xb-pack" data-pack-box>
-          <p><b>${I.lock} ${esc(t("Gestaltungspaket"))}</b> · ${esc(t(K.isPackTheme(page.theme) ? "Deine Seite nutzt ein Premium-Design. Ausprobieren geht, veröffentlichen erst mit dem Gestaltungspaket." : "Premium-Designs, -Themes und Hintergrund-Effekte. Einmal kaufen, für immer behalten."))}</p>
+          <p><b>${I.lock} ${esc(t("Gestaltungspaket"))}</b> · ${esc(t(K.isPackTheme(page.theme) ? "Deine Seite nutzt ein Premium-Design. Ausprobieren geht, veröffentlichen erst mit dem Gestaltungspaket." : "Alle Schriften, Effekte, Formen und Mauszeiger, eigene Musik, alle Profil-Designs und die Premium-Designs im Baukasten. Einmal zahlen, für immer behalten."))}</p>
           <div class="xb-pack-row">
             <button type="button" class="xb-btn xb-primary xb-small" data-buy-pack ${window.XyntalApp ? "" : "disabled"}>${esc(t("Gestaltungspaket kaufen"))}</button>
             <form class="xb-voucher" data-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button type="submit" class="xb-btn xb-small">${esc(t("Einlösen"))}</button></form>
