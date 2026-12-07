@@ -47,7 +47,9 @@
         <div class="xb-body">
           <aside class="xb-side" aria-label="${esc(t("Werkzeuge"))}">
             <nav class="xb-tabs" role="tablist">
+              <button type="button" role="tab" data-tab="designs" aria-selected="false">${esc(t("Vorlagen"))}</button>
               <button type="button" role="tab" data-tab="sections" aria-selected="true">${esc(t("Abschnitte"))}</button>
+              <button type="button" role="tab" data-tab="elements" aria-selected="false">${esc(t("Elemente"))}</button>
               <button type="button" role="tab" data-tab="design" aria-selected="false">${esc(t("Design"))}</button>
               <button type="button" role="tab" data-tab="code" aria-selected="false">${esc(t("Code"))}</button>
             </nav>
@@ -75,6 +77,13 @@
     const undo = [], redo = [];
     let lastKey = "", lastAt = 0;
     const find = (id) => page.sections.find((s) => s.id === id);
+    const C = window.XyntalPageCanvas, D = window.XyntalProfileDesigns;
+    const canvasSec = () => page.sections.find((s) => s.type === "canvas") || null;
+    // Theme mit allen Farben, die Elemente und Vorlagen brauchen (auch die gerechneten wie „soft“)
+    const fullTheme = (theme = page.theme) => {
+      const th = K.resolveTheme(theme), v = K.themeVars(theme);
+      return { ...th, soft: v["--xp-soft"], onAccent: v["--xp-on-accent"], serif: th.font === "serif" };
+    };
     // Vorgaben neuer Abschnitte (Beispieltexte) in der Sprache der Seite; Code, Adressen und Bilder bleiben
     const localize = (sec) => {
       const walk = (o) => Object.keys(o).forEach((k) => {
@@ -93,10 +102,28 @@
       const now = Date.now();
       if (!key || key !== lastKey || now - lastAt > 900) { undo.push(JSON.stringify(page)); if (undo.length > 80) undo.shift(); redo.length = 0; }
       lastKey = key; lastAt = now;
+      const thBefore = fullTheme();
       fn();
+      if (!opt.noFollow) followTheme(thBefore);
       dirty = true; draftSaved = false;
       scheduleDraft();
       drawPreview();
+      if (opt.panel) drawPanel();
+      buttons();
+    }
+    // Elemente der freien Fläche, die Farben der Seite tragen, wechseln mit dem Theme mit
+    function followTheme(before) {
+      const cs = canvasSec();
+      if (!cs || !window.XyntalFreeArea || !cs.props.page) return;
+      window.XyntalFreeArea.follow(cs.props.page, before, fullTheme());
+    }
+    // Für Ziehen in der Vorschau: Stand vorher merken, beim Loslassen als einen Schritt speichern
+    const snapshot = () => JSON.stringify(page);
+    function commitFrom(before, opt = {}) {
+      if (before === JSON.stringify(page)) { drawPreview(); return; }
+      undo.push(before); if (undo.length > 80) undo.shift(); redo.length = 0; lastKey = "";
+      dirty = true; draftSaved = false;
+      scheduleDraft(); drawPreview();
       if (opt.panel) drawPanel();
       buttons();
     }
@@ -117,6 +144,8 @@
         const slot = preview.querySelector("[data-pub-avatar]");
         if (slot && slot.innerHTML.trim()) avatarHtml = slot.innerHTML;
         const ctx = { ...opts.ctx(`<a class="btn btn-primary" href="#">${esc(t("Nachricht schreiben"))}</a>`), editing: true };
+        // Freie Fläche: am Desktop im Bearbeiten-Modus (Animationen ruhen, Links führen nirgendwohin), am Handy wie für Besucher
+        if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: device !== "phone" };
         preview.innerHTML = K.html(page, ctx);
         const r = K.mount(preview, page, { ...ctx, allowCss: paid });
         dropped = r.dropped;
@@ -124,6 +153,7 @@
         if (fresh && avatarHtml) { fresh.innerHTML = avatarHtml; window.XyntalCardHtml && window.XyntalCardHtml.hydrate && window.XyntalCardHtml.hydrate(preview); }
         else if (opts.after) opts.after(preview);
         markSelected();
+        if (free) free.afterPreview();
         const note = panel.querySelector("[data-css-dropped]");
         if (note) note.textContent = droppedText();
       });
@@ -135,8 +165,11 @@
     // Klick in die Vorschau wählt den Abschnitt; Links und Knöpfe führen im Editor nirgendwohin
     preview.addEventListener("click", (e) => {
       if (e.target.closest("a, button, summary") && !e.target.closest("summary")) e.preventDefault();
+      // Klicks in die freie Fläche (Desktop) übernimmt profile-free.js
+      if (free && device !== "phone" && e.target.closest(".xp-s-canvas .pc")) return;
       const sec = e.target.closest(".xp-sec");
       if (!sec || !find(sec.dataset.sec)) return;
+      if (free) free.select(null);
       sel = sec.dataset.sec; tab = "sections"; view = "section";
       drawPanel(); markSelected(); syncTabs();
     });
@@ -147,6 +180,8 @@
     function drawPanel() {
       syncTabs();
       if (tab === "design") panel.innerHTML = designHtml();
+      else if (tab === "elements" && free) panel.innerHTML = free.panelHtml();
+      else if (tab === "designs") { panel.innerHTML = designsHtml(); drawThumbs(); }
       else if (tab === "code") panel.innerHTML = codeHtml();
       else if (view === "library") panel.innerHTML = libraryHtml();
       else if (view === "section" && find(sel)) panel.innerHTML = sectionHtml(find(sel));
@@ -173,11 +208,11 @@
       const codeCount = page.sections.filter((s) => s.type === "code").length;
       const groups = K.GROUPS.map((g) => {
         const items = K.TYPES.filter((k) => K.SECTIONS[k].group === g && !K.SECTIONS[k].internal).map((k) => {
-          const d = K.SECTIONS[k], locked = d.premium && !paid, full = k === "code" && codeCount >= K.LIMITS.codeSections;
+          const d = K.SECTIONS[k], locked = d.premium && !paid, full = (k === "code" && codeCount >= K.LIMITS.codeSections) || (k === "canvas" && !!canvasSec());
           return `<button type="button" class="xb-lib-item" data-insert="${k}" ${locked || full ? "disabled" : ""}>
               <span class="xb-lib-thumb xb-thumb-${k}" aria-hidden="true"><i></i><i></i><i></i></span>
               <b>${esc(t(d.label))}${locked ? ` <span class="xb-badge">${I.lock} Plus</span>` : ""}</b>
-              <small>${esc(t(full ? "Höchstens 3 Widgets pro Seite." : d.desc))}</small>
+              <small>${esc(t(full ? (k === "canvas" ? "Schon auf deiner Seite – bearbeite sie unter „Elemente“." : "Höchstens 3 Widgets pro Seite.") : d.desc))}</small>
             </button>`;
         }).join("");
         return items ? `<h3 class="xb-h">${esc(t(g))}</h3><div class="xb-lib">${items}</div>` : "";
@@ -252,7 +287,8 @@
             <button type="button" class="xb-icon" data-dup="${esc(s.id)}" aria-label="${esc(t("Duplizieren"))}" title="${esc(t("Duplizieren"))}" ${page.sections.length >= K.LIMITS.sections || s.type === "canvas" ? "disabled" : ""}>${I.copy}</button>
             <button type="button" class="xb-icon xb-danger" data-del="${esc(s.id)}" aria-label="${esc(t("Löschen"))}" title="${esc(t("Löschen"))}">${I.trash}</button></div>
           ${locked ? `<p class="xb-note">${I.lock} ${esc(t("Eigener Code gehört zu Plus. Ohne Plus wird der Abschnitt nicht veröffentlicht."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>` : ""}
-          ${s.type === "canvas" ? `<p class="xb-hint">${esc(t("Diese Fläche ist deine bisherige frei gestaltete Seite. Bearbeiten kannst du sie im freien Editor; hier legst du fest, wo sie steht."))}</p>` : ""}
+          ${s.type === "canvas" ? `<p class="xb-hint">${esc(t("Hier liegen Bilder, Texte, Grafiken, Social Links und Animationen frei platziert. Verschieben und skalieren kannst du sie direkt in der Vorschau."))}</p>
+            <button type="button" class="xb-btn xb-primary" data-goto-elements>${esc(t("Elemente bearbeiten"))}</button>` : ""}
           ${variants}
           ${fields ? `<h3 class="xb-h">${esc(t("Inhalt"))}</h3><div class="xb-fields">${fields}</div>` : ""}
           <h3 class="xb-h">${esc(t("Hintergrund"))}</h3>${seg("bg", K.STYLE.bg, s.bg)}
@@ -267,6 +303,66 @@
               <small class="xb-hint">${esc(t("Kleinbuchstaben, Ziffern, Bindestrich. Im CSS als .xp-u-NAME, außerdem immer #xp-ID und .xp-s-TYP.")).replace("ID", esc(s.id)).replace("TYP", esc(s.type))}</small></div>
           </details>
         </div>`;
+    }
+
+    // ---- Vorlagen (profile-designs.js): fertige Designs, Vorschau mit den eigenen Angaben ----
+    const designInfo = () => {
+      const c = opts.card || {}, pr = c.profile || {};
+      const name = String(c.name || "").trim();
+      return { name, first: name.split(/\s+/)[0] || "", handle: c.handle || "", headline: String(pr.headline || c.pitch || "").slice(0, 140),
+        links: (Array.isArray(c.links) ? c.links : []).filter((l) => l && l.active !== false) };
+    };
+    const designPage = (key) => D.build(key, page, fullTheme(D.DESIGNS.find((d) => d.key === key).theme), designInfo(), K);
+    function designsHtml() {
+      if (!D) return `<div class="xb-pad"><p class="xb-empty">${esc(t("Vorlagen konnten nicht geladen werden."))}</p></div>`;
+      const tiles = D.DESIGNS.map((d) => {
+        const th = K.resolveTheme(d.theme);
+        return `<button type="button" class="xb-dz" data-design="${d.key}" style="--a:${th.bg};--c:${th.accent}">
+            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true"></span>
+            <span class="xb-dz-text"><b>${esc(t(d.name))}</b><small>${esc(t(d.desc))}</small></span>
+          </button>`;
+      }).join("");
+      return `<div class="xb-pad">
+          <p class="xb-hint">${esc(t("Ein Klick setzt Design und Aufbau auf einmal. Deine Angaben aus Karte und Profil, eigene Texte, Projekte und Zahlen bleiben erhalten. Rückgängig geht jederzeit."))}</p>
+          <div class="xb-dzs">${tiles}</div>
+        </div>`;
+    }
+    // Kleine echte Vorschau jedes Designs (ohne Bewegung), erst wenn der Reiter offen ist
+    function drawThumbs() {
+      const ctx = { ...opts.ctx(`<span class="btn btn-primary">${esc(t("Nachricht schreiben"))}</span>`), editing: false };
+      if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: true };
+      panel.querySelectorAll("[data-thumb]").forEach((box, i) => setTimeout(() => {
+        if (!box.isConnected) return;
+        try {
+          const pg = designPage(box.dataset.thumb);
+          box.innerHTML = `<span class="xb-dz-scale">${K.html(pg, ctx)}</span>`;
+          box.querySelectorAll(".xp-sec").forEach((x) => x.classList.add("is-in"));
+          box.querySelectorAll("a, button, iframe, input").forEach((x) => { x.setAttribute("tabindex", "-1"); });
+          const inner = box.firstElementChild;
+          inner.style.transform = `scale(${box.clientWidth / 1280})`;
+        } catch { box.textContent = ""; }
+      }, i * 40));
+    }
+    function applyDesign(key) {
+      const d = D && D.DESIGNS.find((x) => x.key === key);
+      if (!d) return;
+      const next = designPage(key);
+      if (!next) return;
+      const mine = canvasSec(), keep = next.sections.find((s) => s.type === "canvas");
+      if (mine && keep && mine !== keep && mine.props.page && mine.props.page.items.length
+          && !confirm(t("Dieses Design bringt eine eigene freie Fläche mit und ersetzt deine. Rückgängig ist möglich. Weiter?"))) return;
+      const own = !D.hasOwnCanvas(key) && next.sections.some((s) => s.type === "canvas");
+      change(() => {
+        const before = fullTheme();
+        page = next;
+        // Eigene freie Fläche, die bleibt, nimmt die Farben des neuen Designs mit
+        if (own) followTheme(before);
+      }, "", { noFollow: true });
+      sel = null; view = "list"; tab = "sections";
+      if (free) free.select(null);
+      drawPanel();
+      say(t("Design „{n}“ übernommen – Rückgängig mit ↶.").replace("{n}", t(d.name)), "ok");
+      preview.scrollIntoView && $("[data-stage]").scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // ---- Design ----
@@ -327,6 +423,7 @@
     function itemsField(s, path) { return K.SECTIONS[s.type].fields.find((f) => f.k === path.split(".")[0]); }
 
     panel.addEventListener("input", (e) => {
+      if (tab === "elements" && free && free.onInput(e)) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && el.type !== "checkbox" && el.tagName !== "SELECT") {
         change(() => setPath(s.props, el.dataset.f, el.value), `${s.id}:${el.dataset.f}`);
@@ -346,6 +443,8 @@
       }
     });
     panel.addEventListener("change", (e) => {
+      if (tab === "elements" && free && free.onChange(e)) return;
+      if (tab === "designs" && e.target.matches("[data-design-keep]")) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && (el.type === "checkbox" || el.tagName === "SELECT")) {
         change(() => setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value), "", { panel: el.tagName === "SELECT" });
@@ -375,12 +474,20 @@
     });
 
     panel.addEventListener("click", (e) => {
+      if (tab === "elements" && free && free.onClick(e)) return;
       const b = e.target.closest("button");
       if (!b || b.disabled) return;
+      if (b.dataset.design) { applyDesign(b.dataset.design); return; }
       const s = find(sel);
       if (b.dataset.open) { sel = b.dataset.open; view = "section"; drawPanel(); markSelected(); scrollToSel(); return; }
       if (b.hasAttribute("data-library")) { view = "library"; drawPanel(); return; }
       if (b.hasAttribute("data-back")) { view = "list"; drawPanel(); return; }
+      if (b.hasAttribute("data-goto-elements")) { tab = "elements"; drawPanel(); if (free) free.afterPreview(); return; }
+      if (b.dataset.insert === "canvas") {
+        change(() => ensureCanvas());
+        sel = canvasSec().id; tab = "elements"; view = "list"; drawPanel(); markSelected(); scrollToSel();
+        return;
+      }
       if (b.dataset.insert) {
         const type = b.dataset.insert;
         const ns = localize(K.section(type, type === "cta" ? { bg: "soft", align: "center" } : undefined));
@@ -472,6 +579,10 @@
       const file = input.files && input.files[0], path = input.dataset.upload;
       input.value = "";
       if (!file) return;
+      const name = await uploadFile(file);
+      if (name) change(() => setPath(s.props, path, name), "", { panel: true });
+    }
+    async function uploadFile(file) {
       say(t("Bild wird hochgeladen …"));
       try {
         let blob = file, ext = file.type === "image/gif" ? "gif" : file.type === "image/png" ? "png" : "jpg";
@@ -487,11 +598,42 @@
         const name = `${uid}/${crypto.randomUUID()}.${ext}`;
         const { error } = await sb.storage.from("page-media").upload(name, blob, { contentType: blob.type || `image/${ext}`, upsert: false });
         if (error) throw error;
-        change(() => setPath(s.props, path, name), "", { panel: true });
         say("");
+        return name;
       } catch (err) {
         say(t(err && err.message === "size" ? "Das Bild ist größer als 3 MB." : "Das Bild konnte nicht hochgeladen werden."), "error");
+        return "";
       }
+    }
+
+    // ---- Freie Fläche (profile-free.js) ----
+    // Legt die Fläche an, wenn es noch keine gibt: nach dem gewählten Abschnitt, sonst nach dem Kopfbereich
+    function ensureCanvas() {
+      if (canvasSec()) { canvasSec().hidden = false; return canvasSec(); }
+      const th = fullTheme();
+      const s = K.section("text");
+      Object.assign(s, { type: "canvas", variant: "free", pad: "m", props: { page: C.normalize({ w: C.WIDE, h: 560, bg: { color: th.bg }, items: [] }) } });
+      const cur = sel && find(sel);
+      const hero = page.sections.findIndex((x) => x.type === "hero");
+      const at = cur ? page.sections.indexOf(cur) + 1 : hero >= 0 ? hero + 1 : 0;
+      page.sections.splice(at, 0, s);
+      if (page.sections.length > K.LIMITS.sections) page.sections.length = K.LIMITS.sections;
+      return s;
+    }
+    let free = null;
+    if (window.XyntalFreeArea && C) {
+      free = window.XyntalFreeArea.create({
+        t, esc, panel, preview, stage: $("[data-stage]"),
+        canvas: () => { const cs = canvasSec(); return cs && cs.props.page ? cs : null; },
+        ensureCanvas, theme: () => fullTheme(), paid: () => paid, device: () => device, tab: () => tab,
+        links: () => ((opts.card && Array.isArray(opts.card.links) ? opts.card.links : []).filter((l) => l && l.active !== false && l.id)),
+        blocks: () => { const c = opts.ctx("").canvasOpts; const out = {}; Object.keys(C.BLOCKS).forEach((k) => { out[k] = c && c.block ? c.block(k) : ""; }); return out; },
+        base: () => (opts.ctx("").base || ""),
+        change, snapshot, commitFrom, restore: (json) => { page = JSON.parse(json); drawAll(); },
+        drawPanel, drawPreview, say, upload: uploadFile,
+        selectCanvas: () => { const cs = canvasSec(); if (cs) { sel = cs.id; markSelected(); } },
+        showElements: () => { tab = "elements"; drawPanel(); },
+      });
     }
 
     // ---- Speichern ----
@@ -556,6 +698,7 @@
     root.querySelectorAll("[data-device]").forEach((b) => b.addEventListener("click", () => {
       device = b.dataset.device; frame.dataset.device = device;
       root.querySelectorAll("[data-device]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      if (canvasSec()) { drawPreview(); if (tab === "elements") drawPanel(); }
     }));
     undoBtn.addEventListener("click", doUndo);
     redoBtn.addEventListener("click", doRedo);
