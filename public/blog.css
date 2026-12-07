@@ -52,48 +52,70 @@
 .bl-stage__side { align-self: center; font: 600 clamp(15px, 1.4vw, 18px)/1 var(--f-sans); letter-spacing: -.02em; color: var(--ink-2); }
 .bl-stage__side--r { font-family: var(--f-mono); font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
 
-.bl-books { display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, .7vw, 10px); perspective: 1600px; padding: 0 clamp(0px, 2vw, 24px); }
-.bl-book { --tone: var(--bl-mint); --w: clamp(34px, 3.3vw, 52px); position: relative; width: var(--w); height: var(--h, 300px); transform-style: preserve-3d;
-  animation: bl-rise .9s var(--bl-ease-in) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
+.bl-books { display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, .7vw, 10px); padding: 0 clamp(0px, 2vw, 24px);
+  perspective: 1500px; perspective-origin: 50% -30%; transform-style: preserve-3d; }
+/* Jedes Buch ist ein Quader: Rücken vorn (a), Cover links, Rückseite rechts, Seiten oben. */
+.bl-book { --tone: var(--bl-mint); --w: clamp(34px, 3.3vw, 52px); --d: clamp(120px, 10vw, 160px);
+  position: relative; width: var(--w); height: var(--h, 300px); transform-style: preserve-3d;
+  animation: bl-rise .9s var(--bl-ease-in) backwards; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
 .bl-book--cream { --tone: var(--bl-cream); }
 .bl-book--teal { --tone: var(--bl-teal); }
 .bl-book--sand { --tone: var(--bl-sand); }
 .bl-book--cream2 { --tone: var(--bl-grey); }
 .bl-book:nth-child(even) { --w: clamp(30px, 2.9vw, 46px); }
 .bl-book:nth-child(3n) { --w: clamp(38px, 3.8vw, 58px); }
+.bl-book a::before, .bl-book a::after, .bl-book__cover { content: ""; position: absolute; pointer-events: none; }
+.bl-book a::before { /* Rückseite rechts */
+  left: var(--w); top: 0; width: var(--d); height: 100%; border-radius: 3px;
+  transform-origin: 0 50%; transform: rotateY(90deg);
+  background: linear-gradient(90deg, #121211, #1b1b19); box-shadow: inset 0 0 0 1px var(--bl-hair);
+}
+.bl-book a::after { /* Seiten oben (Papier zwischen den Deckeln) */
+  left: 3px; right: 3px; top: 1px; height: calc(var(--d) - 4px);
+  transform-origin: 50% 0; transform: rotateX(-90deg);
+  background: repeating-linear-gradient(90deg, #e4ddcd 0 1px, #cfc7b6 1px 3px); opacity: .85;
+}
 .bl-book a {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 24px 0 12px; border-radius: 5px 5px 3px 3px; text-decoration: none; color: var(--ink);
+  padding: 24px 0 12px; border-radius: 4px 4px 2px 2px; text-decoration: none; color: var(--ink);
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, .06), transparent 22%, transparent 78%, rgba(0, 0, 0, .35)),
+    linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .07) 18%, transparent 42%, transparent 80%, rgba(0, 0, 0, .4)),
     linear-gradient(180deg, #232321, #191918 60%, #151514);
-  box-shadow: inset 0 0 0 1px var(--bl-hair-2), 0 18px 30px -18px rgba(0, 0, 0, .9);
-  transform-origin: 50% 100%; transform-style: preserve-3d;
-  transition: transform .55s var(--bl-ease), box-shadow .55s var(--bl-ease), background-color .55s var(--bl-ease);
+  box-shadow: inset 0 0 0 1px var(--bl-hair-2);
+  transform-style: preserve-3d; transform-origin: 50% 50% calc(var(--d) * -.5);
+  transition: transform .7s var(--bl-ease), box-shadow .55s var(--bl-ease);
 }
-html.xmas-night .bl-book a { background: linear-gradient(90deg, rgba(255, 255, 255, .06), transparent 22%, transparent 78%, rgba(0, 0, 0, .35)), linear-gradient(180deg, #1C293A, #131E2D 60%, #0F1928); }
-.bl-book a::before { /* Kopfband in der Regalfarbe */
-  content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 5px; border-radius: 999px; background: var(--tone); opacity: .85;
-}
-.bl-book a::after { /* Seitenkante (Papier) rechts, in 3D nach hinten geklappt */
-  content: ""; position: absolute; top: 4px; bottom: 4px; right: 0; width: 22px; border-radius: 0 3px 3px 0;
-  transform-origin: 100% 50%; transform: rotateY(90deg);
-  background: repeating-linear-gradient(180deg, #d9d2c2 0 1px, #c7c0b0 1px 3px);
-  opacity: .9;
-}
+html.xmas-night .bl-book a { background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .07) 18%, transparent 42%, transparent 80%, rgba(0, 0, 0, .4)), linear-gradient(180deg, #1C293A, #131E2D 60%, #0F1928); }
+html.xmas-night .bl-book a::before { background: linear-gradient(90deg, #0d1622, #152131); }
+.bl-book__band { position: absolute; left: 6px; right: 6px; top: 7px; height: 5px; border-radius: 999px; background: var(--tone); opacity: .85; }
 .bl-book__t {
   writing-mode: vertical-rl; transform: rotate(180deg);
   max-height: calc(var(--h, 300px) - 92px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font: 600 clamp(11px, .95vw, 14px)/1 var(--f-sans); letter-spacing: -.015em;
 }
 .bl-book__min { white-space: nowrap; font: 500 8.5px/1 var(--f-mono); letter-spacing: .02em; text-transform: uppercase; color: var(--ink-3); }
-.bl-book a:hover, .bl-book a:focus-visible {
-  transform: translateY(-22px) rotateY(32deg);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent), 0 30px 40px -20px rgba(0, 0, 0, .95), 0 0 36px -8px color-mix(in srgb, var(--tone) 35%, transparent);
+/* Cover links: zeigt sich beim Drüberfahren, Titel waagrecht */
+.bl-book__cover {
+  left: 0; top: 0; width: var(--d); height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column; gap: 10px; padding: 22px 14px 14px 16px; border-radius: 3px 6px 6px 3px;
+  transform-origin: 0 50%; transform: rotateY(90deg) rotateY(180deg) translateX(-100%);
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(255, 255, 255, .05) 7%, transparent 12%),
+    radial-gradient(120% 70% at 80% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 60%),
+    linear-gradient(180deg, #252523, #171716);
+  box-shadow: inset 0 0 0 1px var(--bl-hair-2);
+  color: var(--ink); text-align: left;
 }
+html.xmas-night .bl-book__cover { background: linear-gradient(90deg, rgba(0, 0, 0, .45), rgba(255, 255, 255, .05) 7%, transparent 12%), radial-gradient(120% 70% at 80% 0%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 60%), linear-gradient(180deg, #1E2B3D, #111B29); }
+.bl-book__cover::before { content: ""; width: 26px; height: 4px; border-radius: 999px; background: var(--tone); }
+.bl-book__ce { font: 500 8.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.bl-book__ct { font: 600 clamp(13px, 1.05vw, 16px)/1.18 var(--f-sans); letter-spacing: -.02em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; }
+.bl-book__cm { margin-top: auto; font: 500 8.5px/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tone); }
+/* Drüberfahren: Buch kommt nach vorn und dreht dir das Cover zu */
+.bl-book:hover, .bl-book:focus-within { z-index: 2; }
+.bl-book:hover a, .bl-book:focus-within a { transform: translateY(-18px) translateZ(90px) rotateY(var(--turn, 72deg)); }
+.bl-book:hover a, .bl-book:focus-within a { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent); }
 .bl-book a:focus-visible { outline: 2px solid var(--tone); outline-offset: 4px; }
-.bl-books:has(a:hover) .bl-book a:not(:hover) { opacity: .55; }
-.bl-book a { transition-property: transform, box-shadow, opacity; }
 
 .bl-plank { grid-column: 2; margin-inline: clamp(-80px, -4vw, -20px); height: 12px; margin-top: -2px; border-radius: 999px;
   background: linear-gradient(180deg, #2c2c29, #1a1a18); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 22px 40px -14px rgba(0, 0, 0, .9); }
@@ -230,9 +252,9 @@ html.xmas-night .bl-plank { background: linear-gradient(180deg, #2A394C, #182538
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bl-book { animation: none; }
+  .bl-book { animation: none; transition: none; }
   .bl-book a, .bl-row__more, .bl-row__go, .bl-pager a { transition: none; }
-  .bl-book a:hover, .bl-book a:focus-visible { transform: translateY(-8px); }
+  .bl-book:hover a, .bl-book:focus-within a { transform: rotateY(var(--turn, 72deg)); }
 }
 
 /* ---------- Artikel, Feinschliff (Dez 2026): Titelbild als Buch, Lesefortschritt, Bilder, Karten ---------- */
@@ -329,3 +351,9 @@ html.xmas-night .bl-cover__book { background: radial-gradient(120% 70% at 85% 0%
   .bl-cards { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .bl-cover__book { animation: none; } .bl-card, .bl-prose ul.rg-links a { transition: none; } }
+
+/* Cover-Text erst beim Drehen zeigen, damit die schrägen Seiten ruhig bleiben */
+.bl-book__cover > * { opacity: 0; transition: opacity .35s var(--bl-ease); }
+.bl-book__cover::before { opacity: 0; transition: opacity .35s var(--bl-ease); }
+.bl-book:hover .bl-book__cover > *, .bl-book:focus-within .bl-book__cover > *,
+.bl-book:hover .bl-book__cover::before, .bl-book:focus-within .bl-book__cover::before { opacity: 1; transition-delay: .15s; }
