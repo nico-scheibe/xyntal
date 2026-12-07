@@ -310,7 +310,9 @@ body.xb-dragging, body.xb-dragging * { user-select: none !important; }
 
   /* Trefferflächen mindestens 44 × 44 px */
   .xb-icon, .xb-item-tools .xb-icon, .xb-mini button { width: 44px; height: 44px; }
-  .xb-btn, .xb-small, .xb-seg button, .xb-back, .xb-add, .xb-add.xb-small, .xb-menu button, .xb-chips button, .xb-row-main, .xb-check, .xb-color, .xb-layers button { min-height: 44px; }
+  .xb-btn, .xb-small, .xb-seg button, .xb-back, .xb-add, .xb-add.xb-small, .xb-menu button, .xb-chips button, .xb-row-main, .xb-check, .xb-color, .xb-layers button, .xb-ovt, .xb-adv summary { min-height: 44px; }
+  .xb-adv summary { box-sizing: border-box; padding: 12px 0; }
+  .xb-note .text-link { display: inline-flex; align-items: center; min-height: 44px; }
   .xb-back { min-width: 44px; }
   .xb-check { align-items: center; }
   .xb-check input { margin-top: 0; width: 20px; height: 20px; }

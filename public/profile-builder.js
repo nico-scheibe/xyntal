@@ -581,6 +581,8 @@
     // Schrift: 8 Paare (gratis) und „Selbst mischen“ (Plus; ausprobieren geht, veröffentlicht wird dann die Textschrift)
     let mixOpen = false;  // „Selbst mischen“ bleibt beim Ausprobieren offen
     function fontHtml(th) {
+      // Zustand direkt aus dem DOM: das toggle-Ereignis kommt erst nach dem Klick und ginge beim Neuzeichnen verloren
+      const cur = panel.querySelector(".xb-mix"); if (cur) mixOpen = cur.open;
       const pair = K.pairOf(page.theme), stack = (k) => esc(K.FONTS[k][1]);
       const tiles = Object.entries(K.FONT_PAIRS).map(([k, p]) => `<button type="button" class="xb-fp" data-pair="${k}" aria-pressed="${pair === k}">
           <span class="xb-fp-h" style="font-family:${stack(p.head)}" aria-hidden="true">Aa</span>
@@ -781,7 +783,7 @@
         contentChange(s, () => { [list[i], list[j]] = [list[j], list[i]]; }, "", { panel: true });
         return;
       }
-      if (s && b.hasAttribute("data-now-fresh")) { change(() => touch(s), "", { panel: true }); return; }
+      if (s && b.hasAttribute("data-now-fresh")) { contentChange(s, () => touch(s), "", { panel: true }); return; }
       if (s && b.dataset.clear) { contentChange(s, () => setPath(s.props, b.dataset.clear, ""), "", { panel: true }); return; }
       if (b.dataset.preset) {
         // Neues Theme: eigene Farben, Schrift und Ecken fallen weg; Dichte, Breite und Bewegung bleiben
