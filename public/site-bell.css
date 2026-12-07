@@ -50,8 +50,8 @@ details.site-bell .form-status:empty { display: none; }
 /* Startseite: so dicht an der Lupe wie auf den Unterseiten */
 @media (min-width: 761px) { .top__right > details.site-bell { margin-left: -12px; } }
 
-/* Bis 1150 px (Menü-Knopf): die Glocke bleibt in der Leiste sichtbar, im ausgeklappten Menü nicht */
-@media (max-width: 1150px) {
+/* Bis 1050 px (Menü-Knopf): die Glocke bleibt in der Leiste sichtbar, im ausgeklappten Menü nicht */
+@media (max-width: 1050px) {
   .nav .nav-links:not(.open) details.site-bell { display: block; }
   .nav .nav-links.open details.site-bell { display: none; }
 }

@@ -373,7 +373,13 @@
       }
       if (el.matches("[data-ex]") && el.tagName !== "SELECT") { const k = el.dataset.ex; setItem((it) => { it[k] = el.value; }, k, false); return true; }
       if (el.matches("[data-ec]")) { const k = el.dataset.ec; const it = item(); if (it) { it[k] = el.value.toLowerCase(); api.drawPreview(); } return true; }
-      if (el.matches("[data-area-h]")) { const out = api.panel.querySelector("[data-area-h-out]"); if (out) out.textContent = el.value; api.change(() => { cp().h = Number(el.value); }, "area-h"); return true; }
+      if (el.matches("[data-area-h]")) {
+        // Nicht kleiner als der Inhalt (sichtbar wäre es ohnehin nicht): Regler, Zahl und Fläche bleiben gleich
+        const v = Math.max(Number(el.value), Math.min(C().MAX_H, Math.ceil(needH() / 10) * 10));
+        if (String(v) !== el.value) el.value = v;
+        const out = api.panel.querySelector("[data-area-h-out]"); if (out) out.textContent = v;
+        api.change(() => { cp().h = v; }, "area-h"); return true;
+      }
       if (el.matches("[data-area-c]")) { cp().bg[el.dataset.areaC] = el.value.toLowerCase(); api.drawPreview(); return true; }
       if (el.matches("[data-video-url]")) { updateVideoGo(); return true; }
       return false;
@@ -450,6 +456,13 @@
     const canvasEl = () => api.preview.querySelector(".xp-s-canvas .pc");
     const itemEl = (id) => { const c = canvasEl(); return c && id ? c.querySelector(`.pc-item[data-id="${CSS.escape(id)}"]`) : null; };
     const k = () => { const c = canvasEl(); return c ? c.getBoundingClientRect().width / cp().w : 1; };
+    // Höhe (in Flächen-Einheiten), die die Bausteine brauchen – dieselbe Rechnung wie fitHeight in page-canvas.js
+    function needH() {
+      const c = canvasEl(); if (!c || getComputedStyle(c).display === "flex") return 0;
+      let need = 0;
+      c.querySelectorAll(":scope > .pc-block").forEach((b) => { need = Math.max(need, b.offsetTop + b.offsetHeight); });
+      return need ? Math.ceil(need / k() + 24) : 0;
+    }
     function boxOf(it) {
       const c = canvasEl(); if (!c) return null;
       const r = c.getBoundingClientRect(), s = api.stage.getBoundingClientRect(), kk = r.width / cp().w;
@@ -548,7 +561,9 @@
       if (e.target.closest("[data-mini]")) return;
       if (e.target.closest("[data-hgrip]")) {
         e.preventDefault();
-        drag = { mode: "height", x0: e.clientX, y0: e.clientY, h0: cp().h, before: api.snapshot(), moved: false };
+        // Start an der sichtbaren Unterkante (Mindesthöhe durch Bausteine), nicht an der gespeicherten Höhe
+        const need = needH();
+        drag = { mode: "height", x0: e.clientX, y0: e.clientY, h0: Math.max(cp().h, need), need, before: api.snapshot(), moved: false };
         document.body.classList.add("xb-dragging");
         return;
       }
@@ -570,7 +585,7 @@
       if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - (drag.y0)) < 3) return;
       drag.moved = true;
       if (drag.mode === "height") {
-        const p = cp(); p.h = Math.max(C().MIN_H, Math.min(C().MAX_H, Math.round(drag.h0 + (e.clientY - drag.y0) / kk)));
+        const p = cp(); p.h = Math.max(C().MIN_H, Math.min(C().MAX_H, Math.max(drag.need, Math.round(drag.h0 + (e.clientY - drag.y0) / kk))));
         const c = canvasEl(); if (c) c.style.aspectRatio = `${p.w} / ${p.h}`;
         drawOverlay(); return;
       }

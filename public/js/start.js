@@ -15,27 +15,52 @@
   });
 })();
 
-// Startseite: Bereiche der App als Reiter (Abschnitt „Alles an einem Ort“). Pfeiltasten wechseln den Reiter.
+// Startseite: Bereiche der App (Abschnitt „Alles an einem Ort“). Auf dem Desktop bleibt der Abschnitt stehen und
+// Scrollen schaltet die Bereiche weiter; ein Klick auf einen Bereich scrollt dorthin. Auf dem Handy stehen alle untereinander (CSS).
 (function () {
-  var list = document.querySelector('[data-tabs]'); if (!list) return;
+  var sec = document.querySelector('[data-app-scroll]'), list = document.querySelector('[data-tabs]'); if (!sec || !list) return;
+  var pin = sec.querySelector('.st-app__pin');
   var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
-  function select(t, focus) {
-    tabs.forEach(function (x) {
-      var on = x === t, pane = document.getElementById(x.getAttribute('aria-controls'));
+  var small = window.matchMedia('(max-width: 960px)'), cur = 0;
+  function select(i, focus) {
+    if (i === cur && !focus) return; cur = i;
+    tabs.forEach(function (x, k) {
+      var on = k === i, pane = document.getElementById(x.getAttribute('aria-controls'));
       x.setAttribute('aria-selected', on ? 'true' : 'false');
       if (on) x.removeAttribute('tabindex'); else x.setAttribute('tabindex', '-1');
       if (pane) pane.hidden = !on;
     });
-    if (focus) t.focus();
+    if (focus) tabs[i].focus({ preventScroll: true });
   }
-  list.addEventListener('click', function (e) { var t = e.target.closest('[role="tab"]'); if (t) select(t); });
+  function range() {
+    var top = parseFloat(getComputedStyle(pin).top) || 0;
+    return { top: top, len: Math.max(1, sec.offsetHeight - (window.innerHeight - top)) };
+  }
+  function goTo(i) {
+    if (small.matches) { select(i, true); return; }
+    var r = range(), y = sec.getBoundingClientRect().top + window.scrollY - r.top + r.len * (i + 0.5) / tabs.length;
+    if (window.__lenis && window.__lenis.scrollTo) window.__lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: 'smooth' });
+  }
+  var ticking = false;
+  function frame() {
+    ticking = false; if (small.matches) return;
+    var r = range(), p = Math.min(0.9999, Math.max(0, (r.top - sec.getBoundingClientRect().top) / r.len));
+    var f = p * tabs.length, i = Math.floor(f);
+    select(i);
+    tabs[i].style.setProperty('--fill', (f - i).toFixed(3));
+  }
+  function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask);
+  list.addEventListener('click', function (e) { var t = e.target.closest('[role="tab"]'); if (t) goTo(tabs.indexOf(t)); });
   list.addEventListener('keydown', function (e) {
     var i = tabs.indexOf(document.activeElement); if (i < 0) return;
     var n = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (e.key === 'Home') n = -i; else if (e.key === 'End') n = tabs.length - 1 - i;
     if (n === undefined) return;
-    e.preventDefault(); select(tabs[(i + n + tabs.length) % tabs.length], true);
+    e.preventDefault(); var k = (i + n + tabs.length) % tabs.length; select(k, true); goTo(k);
   });
+  frame();
 })();
 
 // Startseite: „Alles, was Xyntal kann“. Beim Durchscrollen zählt die Zahl hoch, die drei Spalten laufen
