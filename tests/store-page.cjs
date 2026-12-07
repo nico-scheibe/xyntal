@@ -111,4 +111,81 @@ assert.match(html, /<a class="skip" href="#inhalt">/);
 assert.match(css, /prefers-reduced-motion: reduce/);
 for (const a of ['impressum', 'datenschutz', 'agb', 'widerruf']) assert.ok(html.includes(`href="https://xyntal.com/${a}"`), 'Rechtslink fehlt: ' + a);
 
-console.log('PASS: Shop-Seite xyntal.store (CSP, Bilder, Sortiment, ehrlich)');
+// Suche: UND über Wörter, Umlaute vereinheitlicht, Stilwörter nur als ganzes Wort
+const { matches } = sandbox.module.exports;
+const find = (q) => ITEMS.filter((p) => matches(p, q)).map((p) => p.id);
+assert.deepEqual(find('schnee'), ['o-schnee']);
+assert.deepEqual(find('buehne'), ['s-buehne'], '„buehne“ findet die Bühne');
+assert.deepEqual(find('gluehwuermchen'), ['o-glueh']);
+assert.deepEqual(find('Glühwürmchen'), ['o-glueh']);
+assert.deepEqual(find('overlay ganze seite schnee'), ['o-schnee'], 'mehrere Wörter als UND');
+assert.equal(find('overlay xyzxyz').length, 0);
+assert.ok(find('ä').length < 5, '„ä“ trifft nicht über das versteckte „auffällig“: ' + find('ä').length);
+assert.deepEqual(find('auffällig').sort(), ITEMS.filter((p) => p.st === 'v').map((p) => p.id).sort(), 'Stilwort als ganzes Wort');
+assert.ok(find('schlicht').includes('schiefer') && !find('schlicht').includes('neon'));
+
+console.log('PASS: Shop-Seite xyntal.store (CSP, Bilder, Sortiment, ehrlich, Suche)');
+
+// Im Browser (wenn Playwright da ist): Merkliste bleibt beim Entfernen offen, schließt beim Hinaustabben, Esc wirkt
+// überall; dabei keine CSP-Verstöße. Eigener kleiner Server mit der CSP aus hosting/hetzner/Caddyfile.
+// Browser-Pfad optional über CHROMIUM_PATH.
+let pw = null;
+for (const name of ['playwright', 'playwright-core']) { try { pw = require(name); break; } catch {} }
+if (!pw) { console.log('SKIP: Browser-Teil (Playwright nicht installiert)'); return; }
+const http = require('node:http');
+const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'";
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = http.createServer((req, res) => {
+  const rel = decodeURIComponent(req.url.split('?')[0]);
+  const file = path.join(dir, rel.endsWith('/') ? rel + 'index.html' : rel);
+  if (!file.startsWith(dir) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Content-Security-Policy': CSP });
+  fs.createReadStream(file).pipe(res);
+});
+server.listen(0, '127.0.0.1', async () => {
+  const base = `http://127.0.0.1:${server.address().port}/`;
+  let browser;
+  try {
+    browser = await pw.chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+  } catch (e) { console.log('SKIP: Browser-Teil (Chromium startet nicht: ' + e.message.split('\n')[0] + ')'); server.close(); return; }
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    await page.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(e.violatedDirective)); });
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.evaluate((k) => localStorage.setItem(k, JSON.stringify(['o-schnee', 'o-regen', 'l-nord'])), MERK_KEY);
+    await page.reload({ waitUntil: 'networkidle' });
+    const open = () => page.locator('#merk').isVisible();
+
+    // 1: Entfernen lässt die Liste offen, Fokus auf den nächsten Eintrag, bei leerer Liste auf Schließen
+    await page.click('#merk-toggle');
+    await page.click('#merk-list .icon-btn >> nth=0');
+    assert.equal(await open(), true, 'Merkliste bleibt nach „Entfernen“ offen');
+    assert.equal(await page.locator('#merk-list .merk__item').count(), 2);
+    assert.match(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), /entfernen: Overlay Regen/);
+    await page.click('#merk-list .icon-btn >> nth=0');
+    await page.click('#merk-list .icon-btn >> nth=0');
+    assert.equal(await open(), true);
+    assert.equal(await page.evaluate(() => document.activeElement.classList.contains('merk__close')), true, 'leere Liste: Fokus auf Schließen');
+    assert.equal(await page.isVisible('#merk-empty'), true);
+
+    // 2: Mit Tab hinaus schließt die Liste; Esc wirkt auch, wenn der Fokus nicht in der Liste steht
+    await page.focus('#merk-list ~ a.btn');
+    await page.keyboard.press('Tab');
+    assert.equal(await open(), false, 'Tab aus der Merkliste schließt sie');
+    await page.click('#merk-toggle');
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press('Escape');
+    assert.equal(await open(), false, 'Esc schließt die Merkliste auch ohne Fokus darin');
+    // Außen-Klick schließt weiterhin
+    await page.click('#merk-toggle');
+    await page.click('h1');
+    assert.equal(await open(), false, 'Klick außerhalb schließt die Merkliste');
+
+    assert.deepEqual(await page.evaluate(() => window.__csp), [], 'keine CSP-Verstöße');
+    assert.deepEqual(errors, [], 'keine Fehler in der Konsole');
+    console.log('PASS: Shop-Seite im Browser (Merkliste, CSP)');
+  } finally { await browser.close(); server.close(); }
+});

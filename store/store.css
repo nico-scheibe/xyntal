@@ -257,7 +257,6 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .pv--seite { outline: 2px solid var(--mint-line); outline-offset: -2px; }
 .pv__banner { height: 104px; background: radial-gradient(120% 140% at 20% 0%, var(--a) 0%, var(--b) 55%, #161614 100%); }
 .pv--l .pv__banner { height: 140px; }
-.pv--s-buehne .pv__banner { height: 170px; }
 .pv__banner--set { background: var(--paper); display: grid; place-items: center; }
 .pv__img { width: 100%; height: 100%; object-fit: cover; }
 .pv__banner--set .pv__img { width: auto; object-fit: contain; padding: 6px 0; }
@@ -278,6 +277,36 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .pv__play-i { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 12px; }
 .pv__blocks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pv__block { height: 54px; border-radius: 12px; background: #222220; }
+
+/* Aufbau je Profilseite im Beispielprofil */
+/* Visitenkarte: kompakt, eine Spalte, alles mittig */
+.pv--s-karte .pv__banner { height: 72px; }
+.pv--s-karte .pv__body { align-items: center; text-align: center; max-width: 320px; margin-left: auto; margin-right: auto; }
+.pv--s-karte .pv__play { align-self: center; }
+.pv__links { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.pv__link { height: 36px; border-radius: 999px; background: #222220; box-shadow: inset 0 0 0 1px var(--line-2); }
+/* Portfolio: Name neben dem Bild, darunter ein Raster aus Projekt-Kacheln */
+.pv--s-portfolio .pv__body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; column-gap: 16px; }
+.pv--s-portfolio .pv__body > :nth-child(n+3) { grid-column: 1 / -1; }
+.pv__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.pv__tile { aspect-ratio: 16 / 10; border-radius: 10px; background: #2F5A55; }
+.pv__tile:nth-child(3n+2) { background: #4A3A5A; }
+.pv__tile:nth-child(3n) { background: #5A3A2F; }
+.pv__tile:nth-child(4) { background: #2D4A6B; }
+/* Magazin: schmaler Kopf, große Überschrift, Textzeilen wie ein Artikel */
+.pv--s-magazin .pv__banner { height: 56px; }
+.pv--s-magazin .pv__ava { width: 56px; height: 56px; font-size: 22px; }
+.pv--s-magazin .pv__body { margin-top: -28px; }
+.pv--s-magazin .pv__name { font-size: 40px; line-height: 1.05; letter-spacing: -.03em; }
+.pv__lines { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+.pv__line { height: 6px; border-radius: 3px; background: #3A3A37; }
+.pv__line:last-child { width: 60%; }
+/* Bühne: hoher Banner, Bild und Name mittig darauf */
+.pv--s-buehne .pv__banner { height: 240px; }
+.pv--s-buehne .pv__body { margin-top: -196px; align-items: center; text-align: center; }
+.pv--s-buehne .pv__name { text-shadow: 0 2px 16px rgba(0, 0, 0, .85), 0 0 2px rgba(0, 0, 0, .9); }
+.pv--s-buehne .pv__url { color: var(--text); text-shadow: 0 1px 8px rgba(0, 0, 0, .9); }
+.pv--s-buehne .pv__blocks { width: 100%; margin-top: 40px; }
 
 .chips-sm { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip-sm { font-size: 12px; font-weight: 600; background: #222220; border-radius: 999px; padding: 6px 10px; }
@@ -343,7 +372,7 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .chip__n { font-weight: 500; color: var(--text-3); }
 .chip[aria-pressed="true"] .chip__n { color: #55534E; }
-.result { font-size: 14px; color: var(--text-3); margin-bottom: 22px; }
+.result { font-size: 14px; color: var(--text-3); margin-bottom: 22px; overflow-wrap: anywhere; }
 
 .leer { border: 1px dashed var(--line-2); border-radius: 20px; padding: 48px 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .leer__t { font-size: 18px; font-weight: 700; }

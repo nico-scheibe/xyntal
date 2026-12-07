@@ -44,12 +44,12 @@
     ["s-portfolio", "seiten", "Profilseite Portfolio", "Deine Projekte groß im Raster, Text darunter.", "#3A3A37", "#1C1C1A", "", "", "s", 1],
     ["s-magazin", "seiten", "Profilseite Magazin", "Große Überschrift, lange Texte, wie ein Artikel.", "#3A3A37", "#1C1C1A", "", "", "s", 1],
     ["s-buehne", "seiten", "Profilseite Bühne", "Vollbild-Banner, dein Name mittig darüber.", "#3A3A37", "#1C1C1A", "", "neu", "v", 1],
-    ["o-schnee", "overlay", "Overlay Schneefall", "Leise Flocken fallen über deine Seite.", "#2D4A6B", "#151F2B", "", "", "v", 1],
-    ["o-sterne", "overlay", "Overlay Sternenstaub", "Funkelnde Punkte, die langsam aufblitzen.", "#2A2A45", "#14141F", "", "", "v", 1],
-    ["o-korn", "overlay", "Overlay Filmkorn", "Feines Rauschen wie bei analogem Film.", "#44443F", "#1C1C1A", "", "", "s", 1],
-    ["o-regen", "overlay", "Overlay Regen", "Schräge Regenstreifen, ruhig und dunkel.", "#2D3A4A", "#151A20", "", "", "v", 1],
-    ["o-glueh", "overlay", "Overlay Glühwürmchen", "Warme Lichtpunkte schweben durchs Bild.", "#4A3A1F", "#1F1A10", "", "neu", "v", 1],
-    ["o-scan", "overlay", "Overlay Scanlines", "Waagrechte Linien wie auf einem alten Bildschirm.", "#2F5A55", "#16232A", "", "", "v", 1],
+    ["o-schnee", "overlay", "Overlay Schneefall", "Leise Flocken fallen über deine ganze Seite.", "#2D4A6B", "#151F2B", "", "", "v", 1],
+    ["o-sterne", "overlay", "Overlay Sternenstaub", "Funkelnde Punkte blitzen langsam über deiner ganzen Seite auf.", "#2A2A45", "#14141F", "", "", "v", 1],
+    ["o-korn", "overlay", "Overlay Filmkorn", "Feines Rauschen wie bei analogem Film, über deiner ganzen Seite.", "#44443F", "#1C1C1A", "", "", "s", 1],
+    ["o-regen", "overlay", "Overlay Regen", "Schräge Regenstreifen über deiner ganzen Seite, ruhig und dunkel.", "#2D3A4A", "#151A20", "", "", "v", 1],
+    ["o-glueh", "overlay", "Overlay Glühwürmchen", "Warme Lichtpunkte schweben über deine ganze Seite.", "#4A3A1F", "#1F1A10", "", "neu", "v", 1],
+    ["o-scan", "overlay", "Overlay Scanlines", "Waagrechte Linien wie auf einem alten Bildschirm, über deiner ganzen Seite.", "#2F5A55", "#16232A", "", "", "v", 1],
     ["plakativ", "schrift", "Schrift Plakativ", "Laut und kantig, für Namen, die auffallen.", "#3A3A37", "#1C1C1A", "Aa", "", "v", 0],
     ["code", "schrift", "Schrift Code", "Monospace-Look für Entwickler und Tüftler.", "#3A3A37", "#1C1C1A", "Aa", "", "s", 0],
     ["rund", "schrift", "Schrift Rund", "Weich und freundlich.", "#3A3A37", "#1C1C1A", "Aa", "", "s", 0],
@@ -78,7 +78,9 @@
       items: ["Alle 3 Schriften", "Alle 4 Namenseffekte", "Alle 3 Profilbild-Formen"], cover: [...ids("schrift"), ...ids("effekt"), ...ids("form")] },
     { id: "p-gestaltung", featured: true, kicker: "FÜR DEIN PROFIL", name: "Gestaltungspaket", desc: "Alles, was es heute für dein Profil gibt. Einmal zahlen, für immer behalten.",
       items: ["Schriften Plakativ, Code und Rund", "Namenseffekte Farbverlauf, Schimmer, Leuchten, Schreibmaschine", "Profilbild-Formen Sechseck, Welle, Stern",
-        "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik", "7 Profil-Designs, neue kommen dazu, sobald sie fertig sind", "Kein Abo, keine laufenden Kosten"],
+        "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik", "7 Profil-Designs, neue kommen dazu, sobald sie fertig sind",
+        "Premium-Themes im Baukasten: Gold, Aurora, Holo, Noir", "Hintergrund-Effekte im Baukasten: Aurora, Farbverlauf, Lichtkegel, Raster 3D, Lichtstrahlen",
+        "Kein Abo, keine laufenden Kosten"],
       cover: [...ids("designs"), ...ids("schrift"), ...ids("effekt"), ...ids("form"), ...ids("zeiger"), ...ids("musik")] },
     { id: "p-designs", bald: true, kicker: "DESIGN-PAKET", name: "Alle Profil-Designs", desc: "Rahmen, Avatar-Deko und Banner, fertig abgestimmt.",
       items: ["Alle 12 Profil-Designs", "Schlichte und ausgefallene", "Neue Designs inklusive"], cover: ids("designs") },
@@ -92,8 +94,18 @@
     { id: "l-neon", name: "Neon-Nacht", mood: "LAUT · AUFFÄLLIG", parts: ["neon", "o-scan", "leuchten", "code", "stern"] },
   ];
 
+  // Suche: alle Wörter müssen passen (UND). Umlaute werden auf beiden Seiten vereinheitlicht (ä = ae, ß = ss),
+  // damit „buehne“ die Bühne findet. Stilwörter zählen nur als ganzes Wort, sonst fände „ä“ alles „Auffällige“.
+  const norm = (s) => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+  const STIL_WORDS = { s: ["schlicht", "serioes", "ruhig"], v: ["verspielt", "ausgefallen", "auffaellig"] };
+  const words = (q) => norm(q).split(/\s+/).filter(Boolean);
+  const matches = (p, q) => {
+    const hay = norm(p.name + " " + p.desc + " " + CATS[p.k]);
+    return words(q).every((w) => hay.includes(w) || STIL_WORDS[p.st].includes(w));
+  };
+
   if (typeof document === "undefined") {
-    if (typeof module === "object" && module.exports) module.exports = { CATS, IMG, ITEMS, PACKS, LOOKS, MERK_KEY, PROFIL };
+    if (typeof module === "object" && module.exports) module.exports = { CATS, IMG, ITEMS, PACKS, LOOKS, MERK_KEY, PROFIL, matches };
     return;
   }
 
@@ -216,10 +228,23 @@
   };
   merkToggle.addEventListener("click", () => (merkPanel.hidden ? openMerk() : closeMerk(true)));
   merkPanel.querySelector(".merk__close").addEventListener("click", () => closeMerk(true));
-  merkPanel.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); closeMerk(true); } });
-  document.addEventListener("click", (e) => {
-    if (!merkPanel.hidden && !merkPanel.contains(e.target) && !merkToggle.contains(e.target)) closeMerk(false);
+  const inMerk = (el) => Boolean(el) && (merkPanel.contains(el) || merkToggle.contains(el));
+  // Esc wirkt, solange die Liste offen ist, egal wo der Fokus steht
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || merkPanel.hidden) return;
+    e.preventDefault();
+    closeMerk(inMerk(document.activeElement) || document.activeElement === document.body);
   });
+  // Außen-Klick: Der Pfad steht beim Auslösen fest, daher zählt auch ein Knopf, der beim Entfernen schon neu gebaut wurde
+  document.addEventListener("click", (e) => {
+    if (merkPanel.hidden) return;
+    const path = e.composedPath();
+    if (!path.includes(merkPanel) && !path.includes(merkToggle)) closeMerk(false);
+  });
+  // Mit Tab hinaus: schließen, sobald der Fokus woanders landet (ohne Ziel, z. B. beim Entfernen eines Eintrags, bleibt sie offen)
+  const onFocusOut = (e) => { if (!merkPanel.hidden && e.relatedTarget && !inMerk(e.relatedTarget)) closeMerk(false); };
+  merkPanel.addEventListener("focusout", onFocusOut);
+  merkToggle.addEventListener("focusout", onFocusOut);
   window.addEventListener("storage", (e) => { if (e.key === MERK_KEY) { merk = loadMerk(); syncMerk(); } });
 
   // Zu einem Abschnitt springen und den Fokus an dessen Überschrift geben
@@ -287,13 +312,17 @@
       play.append(hide(h("span", "pv__play-i", "▶")), document.createTextNode("Abspielen"));
       body.append(play);
     }
-    if (withBlocks) {
-      const blocks = h("div", "pv__blocks");
-      blocks.append(h("div", "pv__block"), h("div", "pv__block"));
-      body.append(blocks);
-    }
+    if (withBlocks) body.append(layoutBlocks(s));
     wrap.append(body);
     return wrap;
+  };
+  // Inhalt unter dem Namen, je nach Profilseite anders aufgebaut
+  const layoutBlocks = (s) => {
+    const many = (cls, n, child) => { const box = h("div", cls); for (let i = 0; i < n; i++) box.append(h("div", child)); return box; };
+    if (s && s.id === "s-karte") return many("pv__links", 3, "pv__link");
+    if (s && s.id === "s-portfolio") return many("pv__tiles", 6, "pv__tile");
+    if (s && s.id === "s-magazin") return many("pv__lines", 5, "pv__line");
+    return many("pv__blocks", 2, "pv__block");
   };
   const partChips = (partIds) => {
     const ul = h("ul", "chips-sm");
@@ -385,7 +414,6 @@
   // ---------- Einzelteile: Suche, Stil, Kategorie, Sortierung ----------
   const state = { filter: "alle", stil: "alle", sort: "beliebt", query: "" };
   const qTop = $("q-top"), qShop = $("q-shop"), sortSel = $("sort"), grid = $("grid"), result = $("result"), empty = $("leer");
-  const STIL_WORD = { s: "schlicht seriös ruhig", v: "verspielt ausgefallen auffällig" };
   const SORTERS = {
     beliebt: (a, b) => a.pop - b.pop,
     neu: (a, b) => (b.tag === "neu") - (a.tag === "neu") || a.i - b.i,
@@ -414,10 +442,11 @@
   const card = (p) => {
     const a = h("article", "card");
     a.dataset.id = p.id;
+    // Das Bild öffnet per Maus ebenfalls die Details; für Tastatur und Screenreader genügt der Augen-Knopf
     const open = btn("card__art");
-    open.setAttribute("aria-label", "Details zu " + p.name);
+    open.tabIndex = -1;
+    open.setAttribute("aria-hidden", "true");
     open.append(art(p, "m"));
-    open.addEventListener("click", () => openDetail(p.id, open));
     const body = h("div", "card__body");
     const foot = h("div", "card__foot");
     const acts = h("div", "card__acts");
@@ -425,6 +454,7 @@
     eye.setAttribute("aria-label", "Details zu " + p.name);
     eye.append(icon("eye"));
     eye.addEventListener("click", () => openDetail(p.id, eye));
+    open.addEventListener("click", () => openDetail(p.id, eye));
     acts.append(eye, merkBtn(p.id, "icon"));
     foot.append(statusEl(p), acts);
     body.append(h("p", "card__cat mono", catLabel(p)), h("h3", "card__name", p.name), h("p", "card__desc", p.desc), foot);
@@ -434,9 +464,7 @@
 
   const render = () => {
     const raw = state.query.trim();
-    const q = raw.toLowerCase();
-    const matchQ = (p) => !q || (p.name + " " + p.desc + " " + CATS[p.k] + " " + STIL_WORD[p.st]).toLowerCase().includes(q);
-    const searched = ITEMS.filter((p) => matchQ(p) && (state.stil === "alle" || p.st === state.stil));
+    const searched = ITEMS.filter((p) => matches(p, raw) && (state.stil === "alle" || p.st === state.stil));
     catBtns.forEach(({ id, b, n }) => {
       b.setAttribute("aria-pressed", state.filter === id ? "true" : "false");
       n.textContent = String(id === "alle" ? searched.length : searched.filter((p) => p.k === id).length);
@@ -509,6 +537,8 @@
       : p.bald ? "Entwurf. Das fertige Teil kann noch anders aussehen."
       : "Vereinfachte Darstellung. In deinem Profil siehst du es in echt.";
     const base = p.st === "s" ? ["schiefer"] : ["nord"];
+    $("d-pv-note").textContent = p.bald ? "Entwurf. Das fertige Teil kann noch anders aussehen." : "";
+    $("d-pv-note").hidden = !p.bald;
     $("d-pv").replaceChildren(preview(p.k === "designs" ? [p.id] : base.concat([p.id]), "l", true));
 
     const buy = $("d-buy");
@@ -525,7 +555,7 @@
       ? "Noch nicht erhältlich. Merk es dir, dann findest du es in deiner Merkliste wieder."
       : "Einzeln kaufen geht nicht. Du bekommst es mit dem Gestaltungspaket, das du in deinem Profil unter „Aussehen“ kaufst.";
 
-    const packs = PACKS.filter((k) => k.cover.includes(p.id));
+    const packs = PACKS.filter((k) => k.cover.includes(p.id)).sort((a, b) => Number(a.bald) - Number(b.bald));
     $("d-packs-sec").hidden = packs.length === 0;
     $("d-packs").replaceChildren(...packs.map((k) => {
       const li = h("li");
