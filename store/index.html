@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xyntal Store – Gestaltung für dein Profil</title>
-<meta name="description" content="Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs für deine Seite auf xyntal.com – im Gestaltungspaket von Xyntal.">
+<meta name="description" content="Schriften, Namenseffekte, Profilbild-Formen, Mauszeiger, eigene Musik und Profil-Designs für deine Seite auf xyntal.com. Bald auch Profilseiten, Overlays und fertige Looks.">
 <meta name="theme-color" content="#121211">
-<meta property="og:title" content="Xyntal Store">
-<meta property="og:description" content="Gestaltung für dein Xyntal-Profil: Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xyntal.store/">
+<meta property="og:site_name" content="Xyntal Store">
+<meta property="og:title" content="Xyntal Store – Gestaltung für dein Profil">
+<meta property="og:description" content="Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs für dein Xyntal-Profil. Profilseiten, Overlays und Looks kommen bald.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/store.css">
@@ -34,113 +37,127 @@
       <span>xyntal</span>
       <span class="logo__tag">Store</span>
     </a>
+    <form class="search search--top" id="suche-top" role="search" action="#shop">
+      <svg class="ico search__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
+      <label class="sr" for="q-top">Im Store suchen</label>
+      <input id="q-top" type="search" autocomplete="off" placeholder="Profilseiten, Overlays, Designs suchen…">
+    </form>
     <nav class="top__nav" aria-label="Bereiche">
-      <a href="#gestaltungspaket">Gestaltungspaket</a>
-      <a href="#profil-designs">Profil-Designs</a>
-      <a href="#fragen">Fragen</a>
+      <a href="#neu">Neu</a>
+      <a href="#pakete">Pakete</a>
+      <a href="#looks">Looks</a>
+      <a href="#shop">Einzelteile</a>
     </nav>
-    <a class="btn btn--ghost btn--sm" href="https://xyntal.com">Zu Xyntal <span class="arr" aria-hidden="true">→</span></a>
+    <button type="button" class="merk-toggle" id="merk-toggle" aria-expanded="false" aria-controls="merk">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z"/></svg>
+      <span>Merkliste</span>
+      <span class="merk-toggle__n" id="merk-count">0</span>
+    </button>
+
+    <div class="merk" id="merk" role="dialog" aria-labelledby="merk-h" hidden>
+      <div class="merk__head">
+        <h2 class="merk__h" id="merk-h">Deine Merkliste</h2>
+        <button type="button" class="icon-btn icon-btn--sm merk__close" aria-label="Merkliste schließen">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <p class="merk__empty" id="merk-empty">Noch leer. Merk dir Pakete, Looks oder einzelne Teile mit dem Herz.</p>
+      <ul class="merk__list" id="merk-list"></ul>
+      <p class="merk__hint">Kauf startet bald. Das Gestaltungspaket kannst du schon jetzt im Profil kaufen.</p>
+      <a class="btn btn--primary btn--block" href="https://xyntal.com/profil#aussehen">Gestaltungspaket im Profil kaufen <span class="arr" aria-hidden="true">→</span></a>
+      <p class="merk__small">Die Merkliste bleibt nur in diesem Browser gespeichert.</p>
+    </div>
   </div>
 </header>
 
 <main id="inhalt">
-  <section class="hero wrap">
+  <section class="hero wrap" id="top" aria-labelledby="h-hero">
     <div class="hero__text">
       <p class="mono label">Xyntal Store</p>
-      <h1>Gib deiner Seite deine <em>Handschrift</em>.</h1>
-      <p class="lead">Hier findest du alles, womit du dein Profil auf xyntal.com persönlicher machst: Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs.</p>
+      <h1 id="h-hero">Gib deiner Seite deine <em>Handschrift.</em></h1>
+      <p class="lead">Profil-Designs, Schriften, Effekte, Formen, Mauszeiger und eigene Musik für deine Seite auf xyntal.com. Profilseiten, Overlays und fertige Looks kommen bald dazu.</p>
       <div class="hero__cta">
-        <a class="btn btn--primary" href="#gestaltungspaket">Gestaltungspaket ansehen</a>
-        <a class="tlink" href="https://xyntal.com/profil#aussehen">Zu deinem Profil</a>
+        <a class="btn btn--primary btn--lg" href="#pakete">Gestaltungspaket ansehen <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost btn--lg" href="#shop">Alle Einzelteile</a>
       </div>
-      <p class="hero__note">Gestaltung ändert nur das Aussehen. Sichtbarkeit, Suche und alle Funktionen bleiben für alle gleich.</p>
+      <div class="trust">
+        <svg class="trust__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+        <p><strong>Gestaltung kauft keine Reichweite.</strong> Sie ändert nur das Aussehen. Sichtbarkeit, Suche und alle Funktionen bleiben für alle gleich.</p>
+      </div>
     </div>
-
-    <figure class="preview" aria-label="Beispiel: So sieht die Gestaltung im Profil aus">
-      <div class="preview__card">
-        <div class="preview__head">
-          <div class="preview__ava" aria-hidden="true">D</div>
-          <div>
-            <p class="preview__name">Deine Seite</p>
-            <p class="preview__url mono">xyntal.com/deinname</p>
-          </div>
-        </div>
-        <ul class="preview__rows">
-          <li><span>Schrift</span><b>Rund</b></li>
-          <li><span>Effekt für deinen Namen</span><b>Schimmer</b></li>
-          <li><span>Form des Profilbilds</span><b>Sechseck</b></li>
-          <li><span>Mauszeiger</span><b>Ring</b></li>
-          <li><span>Eigene Musik</span><b class="preview__play"><span aria-hidden="true">▶</span> Abspielen</b></li>
-        </ul>
-      </div>
-      <figcaption class="mono">Beispiel aus dem Profil-Editor</figcaption>
+    <figure class="hero__pv">
+      <div id="hero-pv" class="hero__pv-box"></div>
+      <figcaption class="mono">Beispiel: Look „Nordlicht-Abend“ · bald verfügbar</figcaption>
     </figure>
   </section>
 
-  <section id="gestaltungspaket" class="sec wrap" aria-labelledby="h-paket">
+  <section class="sec wrap" id="neu" aria-labelledby="h-neu">
     <div class="sec__head">
-      <p class="mono label">Gestaltungspaket</p>
-      <h2 id="h-paket">Alles für dein Profil in einem Paket.</h2>
+      <p class="mono label label--accent">Neu im Store</p>
+      <h2 id="h-neu">Neu und bald verfügbar.</h2>
     </div>
+    <ul class="row" id="neu-liste" aria-label="Neue Teile, seitlich scrollbar"></ul>
+  </section>
 
-    <div class="pack">
-      <article class="buy">
-        <h3>Gestaltungspaket</h3>
-        <p class="buy__claim">Einmal zahlen, für immer behalten.</p>
-        <ul class="checks">
-          <li>Alle Schriften, Effekte, Formen und Mauszeiger</li>
-          <li>Eigene Musik auf deiner Seite</li>
-          <li>Neue Profil-Designs, sobald sie fertig sind</li>
-          <li>Kein Abo, keine laufenden Kosten</li>
-        </ul>
-        <a class="btn btn--primary btn--block" href="https://xyntal.com/profil#aussehen">Im Profil kaufen <span class="arr" aria-hidden="true">→</span></a>
-        <p class="buy__note">Gekauft wird in deinem Profil auf xyntal.com unter „Aussehen“. Dort siehst du auch den aktuellen Preis. Einlösen kannst du dort auch einen Gutschein.</p>
-      </article>
+  <section class="sec wrap" id="pakete" aria-labelledby="h-pakete">
+    <div class="sec__head">
+      <p class="mono label">Design-Pakete</p>
+      <h2 id="h-pakete">Alles drin, einmal zahlen.</h2>
+      <p class="sec__lead">Das Gestaltungspaket kaufst du schon heute in deinem Profil. Die anderen Pakete kommen bald.</p>
+    </div>
+    <div class="packs" id="pakete-liste"></div>
+  </section>
 
-      <ul class="feats">
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 10 5l6 14M6.5 14h7M17 10.5c.6-.9 1.5-1.4 2.6-1.4 1.6 0 2.4 1 2.4 2.6V19m0-4.8c-1.2-.3-5-.5-5 2.2 0 1.6 1.2 2.6 2.6 2.6 1.4 0 2.4-.9 2.4-2.4"/></svg>
-          <h3>Schriften</h3>
-          <p>Plakativ, Code und Rund – zusätzlich zu Klar und Serif.</p>
-        </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
-          <h3>Effekte für deinen Namen</h3>
-          <p>Farbverlauf, Schimmer, Leuchten oder Schreibmaschine.</p>
-        </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/></svg>
-          <h3>Formen fürs Profilbild</h3>
-          <p>Sechseck, Welle oder Stern – statt nur Kreis, Abgerundet oder Quadrat.</p>
-        </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 10l-6 1.8L10.2 18z"/><circle cx="17.5" cy="17.5" r="3"/></svg>
-          <h3>Mauszeiger</h3>
-          <p>Punkt, Ring oder Lichtschein, wenn jemand deine Seite besucht.</p>
-        </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
-          <h3>Eigene Musik</h3>
-          <p>Lade deine eigene Musik hoch. Besucher hören sie nur, wenn sie auf Abspielen tippen.</p>
-        </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17c.9-2 2.5-3 4.5-3s3.6 1 4.5 3"/></svg>
-          <h3>Profil-Designs</h3>
-          <p>Rahmen, Avatar-Deko und Banner für dein Profil. Weitere Designs kommen dazu.</p>
-        </li>
-      </ul>
+  <section class="band" id="looks" aria-labelledby="h-looks">
+    <div class="wrap band__in">
+      <div class="sec__head">
+        <p class="mono label">Fertige Looks</p>
+        <h2 id="h-looks">Fertig kombiniert. Einfach übernehmen.</h2>
+        <p class="sec__lead">Teile, die zusammenpassen, auf einem Profil gezeigt. Looks kommen bald, einige Teile daraus sind schon im Gestaltungspaket.</p>
+      </div>
+      <div class="looks" id="looks-liste"></div>
     </div>
   </section>
 
-  <section id="profil-designs" class="sec wrap" aria-labelledby="h-designs">
-    <div class="sec__head sec__head--split">
-      <div>
-        <p class="mono label">Profil-Designs</p>
-        <h2 id="h-designs">Fertige Designs für dein Profil.</h2>
-      </div>
-      <p class="sec__lead">Die Designs sind Teil des Gestaltungspakets – du musst nichts einzeln kaufen. Das Paket kaufst du in deinem Profil auf xyntal.com. Weitere Designs kommen dazu.</p>
+  <section class="sec wrap" id="shop" aria-labelledby="h-shop">
+    <div class="sec__head">
+      <p class="mono label">Einzelteile</p>
+      <h2 id="h-shop">Nur das, was du willst.</h2>
+      <p class="sec__lead">Einzeln kaufen geht noch nicht. Was schon fertig ist, steckt im Gestaltungspaket.</p>
     </div>
-    <ul class="designs" id="designs"></ul>
+    <div class="tools">
+      <div class="search search--shop">
+        <svg class="ico search__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg>
+        <label class="sr" for="q-shop">Einzelteile durchsuchen</label>
+        <input id="q-shop" type="search" autocomplete="off" placeholder="z. B. Portfolio, Schnee, schlicht">
+      </div>
+      <div class="segs" id="stil" role="group" aria-label="Stil"></div>
+      <label class="sort">Sortieren
+        <select id="sort">
+          <option value="beliebt">Beliebt</option>
+          <option value="neu">Neu zuerst</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" id="kat" role="group" aria-label="Kategorie filtern"></div>
+    <p class="result" id="result" aria-live="polite"></p>
+
+    <div class="leer" id="leer" hidden>
+      <p class="leer__t">Dazu haben wir nichts gefunden.</p>
+      <p>Versuch einen anderen Begriff oder sieh dir alle Teile an.</p>
+      <button type="button" class="btn btn--ghost" id="leer-reset">Suche zurücksetzen</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="band" aria-labelledby="h-steps">
+    <h2 class="sr" id="h-steps">So geht’s</h2>
+    <ol class="wrap steps">
+      <li><span class="mono steps__n">01</span><h3>Ansehen</h3><p>Jedes Teil hier im Store auf einem Beispielprofil ansehen.</p></li>
+      <li><span class="mono steps__n">02</span><h3>Im Profil kaufen</h3><p>Das Gestaltungspaket kaufst du in deinem Profil auf xyntal.com. Einmal zahlen, kein Abo.</p></li>
+      <li><span class="mono steps__n">03</span><h3>Einstellen</h3><p>Unter „Aussehen“ in deinem Profil wählst du aus, was du nutzen willst.</p></li>
+    </ol>
   </section>
 
   <section id="fragen" class="sec wrap faq" aria-labelledby="h-fragen">
@@ -156,6 +173,10 @@
       <details>
         <summary>Kann ich direkt hier im Store kaufen?</summary>
         <p>Noch nicht. Hier siehst du, was es gibt. Gekauft wird in deinem Profil auf xyntal.com.</p>
+      </details>
+      <details>
+        <summary>Wann kommen Profilseiten, Overlays und Looks?</summary>
+        <p>Daran arbeiten wir gerade. Ein festes Datum gibt es noch nicht. Alles, was noch nicht fertig ist, ist hier mit „Bald verfügbar“ markiert.</p>
       </details>
       <details>
         <summary>Gilt das auch in der App?</summary>
@@ -208,6 +229,43 @@
   </div>
   <p class="foot__mark" aria-hidden="true">xyntal</p>
 </footer>
+
+<dialog class="detail" id="detail" aria-labelledby="d-name">
+  <div class="detail__in">
+    <button type="button" class="icon-btn detail__close" id="d-close" aria-label="Schließen">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="detail__media">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Ansicht">
+        <button type="button" class="tab" id="tab-bild" role="tab" aria-selected="true" aria-controls="panel-bild">Produktbild</button>
+        <button type="button" class="tab" id="tab-profil" role="tab" aria-selected="false" aria-controls="panel-profil" tabindex="-1">Auf einem Beispielprofil</button>
+      </div>
+      <div class="panel" id="panel-bild" role="tabpanel" aria-labelledby="tab-bild">
+        <div id="d-art"></div>
+        <p class="detail__hint" id="d-art-note"></p>
+      </div>
+      <div class="panel" id="panel-profil" role="tabpanel" aria-labelledby="tab-profil" hidden>
+        <div id="d-pv"></div>
+        <p class="detail__hint">Ein Beispielprofil zur Veranschaulichung. Auf deiner Seite mit deinem Bild, deinem Namen und deinen Inhalten.</p>
+      </div>
+    </div>
+    <div class="detail__info">
+      <p class="mono detail__cat" id="d-cat"></p>
+      <h2 class="detail__name" id="d-name" tabindex="-1"></h2>
+      <p class="detail__desc" id="d-desc"></p>
+      <div class="detail__buy" id="d-buy"></div>
+      <p class="detail__note" id="d-note"></p>
+      <div class="detail__sec" id="d-packs-sec">
+        <h3 class="detail__h">Auch enthalten in</h3>
+        <ul class="pill-list" id="d-packs"></ul>
+      </div>
+      <div class="detail__sec">
+        <h3 class="detail__h">Passt dazu</h3>
+        <ul class="matches" id="d-matches"></ul>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <script src="/store.js" defer></script>
 </body>
