@@ -193,6 +193,8 @@ a.xp-work:focus-visible { outline: 2px solid var(--xp-accent); outline-offset: 2
 /* Vollbreite-Fläche bleibt im Baukasten in ihrer Spalte (sonst wächst die Grid-Spur auf 100vw und die Seite schneidet sie ab) */
 .xp-canvas .pc-wrap.is-full { left: auto; transform: none; width: 100%; max-width: none; margin: 0 auto; }
 .xp-s-canvas .xp-in { max-width: none; }
+/* Fläche mit dem Hintergrund der Seite: ohne Rahmen, wie ein Teil der Seite */
+.xp-canvas.is-seamless .pc { border-radius: 0; box-shadow: none; }
 .xp-widget { display: block; width: 100%; height: 160px; border: 0; border-radius: var(--xp-radius); background: transparent; color-scheme: normal; }
 
 /* Abschnitte, die nur im Editor sichtbar sind (ausgeblendet) */
