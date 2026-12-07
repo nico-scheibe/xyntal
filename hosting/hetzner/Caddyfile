@@ -62,6 +62,28 @@ xyntal.com, www.xyntal.com {
 	}
 }
 
+# Shop-Seite. DNS bei IONOS: A/AAAA für xyntal.store und www.xyntal.store zeigen auf diesen Server.
+# Statische Dateien aus store/ in diesem Repo (in compose.yaml nach /srv/store eingebunden).
+www.xyntal.store {
+	redir https://xyntal.store{uri} 308
+}
+
+xyntal.store {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+	}
+	@img path /img/*
+	header @img Cache-Control "public, max-age=604800"
+	root * /srv/store
+	file_server {
+		hide .*
+	}
+}
+
 # Die alte Adresse leitet dauerhaft auf xyntal.com weiter. 308 statt 301, damit POST-Anfragen erhalten bleiben.
 # Alte Sitzungs-Cookies löschen: public/session-share.js hat sie auf xyntal.de gesetzt
 # (Domain=.xyntal.de, Teile xy-sess.0, xy-sess.1 … bei CHUNK=3000, bis .5 sicherheitshalber).
