@@ -85,12 +85,14 @@
 
     <div class="pack">
       <article class="buy">
-        <h3>Gestaltungspaket</h3>
-        <p class="buy__claim">Einmal zahlen, für immer behalten.</p>
+        <div class="buy__head">
+          <h3>Gestaltungspaket</h3>
+          <p class="buy__claim">Einmal zahlen, für immer behalten.</p>
+        </div>
         <ul class="checks">
           <li>Alle Schriften, Effekte, Formen und Mauszeiger</li>
           <li>Eigene Musik auf deiner Seite</li>
-          <li>Neue Profil-Designs, sobald sie fertig sind</li>
+          <li>Alle Profil-Designs, auch neue</li>
           <li>Kein Abo, keine laufenden Kosten</li>
         </ul>
         <a class="btn btn--primary btn--block" href="https://xyntal.com/profil#aussehen">Im Profil kaufen <span class="arr" aria-hidden="true">→</span></a>
@@ -98,35 +100,103 @@
       </article>
 
       <ul class="feats">
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 10 5l6 14M6.5 14h7M17 10.5c.6-.9 1.5-1.4 2.6-1.4 1.6 0 2.4 1 2.4 2.6V19m0-4.8c-1.2-.3-5-.5-5 2.2 0 1.6 1.2 2.6 2.6 2.6 1.4 0 2.4-.9 2.4-2.4"/></svg>
-          <h3>Schriften</h3>
-          <p>Plakativ, Code und Rund – zusätzlich zu Klar und Serif.</p>
+        <li class="feat feat--designs">
+          <div class="viz viz--designs" aria-hidden="true">
+            <div class="vd__profile">
+              <img class="vd__banner" src="/img/designs/nordlicht.webp" srcset="/img/designs/nordlicht.webp 1x, /img/designs/nordlicht@2x.webp 2x" width="672" height="288" alt="" loading="lazy" decoding="async">
+              <div class="vd__row">
+                <div class="vd__ava">
+                  <span class="vd__ini">MB</span>
+                  <img src="/img/designs/rabenschwinge.webp" srcset="/img/designs/rabenschwinge.webp 1x, /img/designs/rabenschwinge@2x.webp 2x" width="512" height="512" alt="" loading="lazy" decoding="async">
+                </div>
+                <div class="vd__who">
+                  <span class="vd__name">Mia Berger</span>
+                  <span class="vd__url">xyntal.com/miaberger</span>
+                </div>
+              </div>
+            </div>
+            <div class="vd__more">
+              <span class="vd__chip"><img src="/img/designs/dornenrose.webp" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
+              <span class="vd__chip"><img src="/img/designs/mondsichel.webp" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
+              <span class="vd__chip"><img src="/img/designs/x-siegel.webp" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
+              <span class="vd__chip vd__chip--banner"><img src="/img/designs/glut.webp" width="672" height="288" alt="" loading="lazy" decoding="async"></span>
+            </div>
+          </div>
+          <div class="feat__body">
+            <h3>Profil-Designs</h3>
+            <p>Rahmen, Avatar-Deko und Banner für dein Profil. Weitere Designs kommen dazu.</p>
+          </div>
         </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
-          <h3>Effekte für deinen Namen</h3>
-          <p>Farbverlauf, Schimmer, Leuchten oder Schreibmaschine.</p>
+        <li class="feat feat--effects">
+          <div class="viz viz--effects" aria-hidden="true">
+            <div class="ve__card">
+              <span class="ve__ava">MB</span>
+              <div>
+                <span class="ve__name">Mia Berger</span>
+                <span class="ve__url">xyntal.com/miaberger</span>
+              </div>
+            </div>
+            <div class="ve__list">
+              <span class="ve__row"><span class="ve__fx ve__fx--glow">Mia Berger</span><span class="ve__tag">Leuchten</span></span>
+              <span class="ve__row"><span class="ve__fx ve__fx--warm">Mia Berger</span><span class="ve__tag">Verlauf</span></span>
+              <span class="ve__row"><span class="ve__fx ve__fx--type">Mia Ber<span class="ve__caret"></span></span><span class="ve__tag">Schreibmaschine</span></span>
+            </div>
+          </div>
+          <div class="feat__body">
+            <h3>Effekte für deinen Namen</h3>
+            <p>Farbverlauf, Schimmer, Leuchten oder Schreibmaschine.</p>
+          </div>
         </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/></svg>
-          <h3>Formen fürs Profilbild</h3>
-          <p>Sechseck, Welle oder Stern – statt nur Kreis, Abgerundet oder Quadrat.</p>
+        <li class="feat feat--cursor">
+          <div class="viz viz--cursor" aria-hidden="true">
+            <span class="vc__lines"><i></i><i></i><i></i></span>
+            <span class="vc__move">
+              <span class="vc__glow"></span>
+              <span class="vc__ring"></span>
+              <span class="vc__dot"></span>
+            </span>
+          </div>
+          <div class="feat__body">
+            <h3>Mauszeiger</h3>
+            <p>Punkt, Ring oder Lichtschein, wenn jemand deine Seite besucht.</p>
+          </div>
         </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 10l-6 1.8L10.2 18z"/><circle cx="17.5" cy="17.5" r="3"/></svg>
-          <h3>Mauszeiger</h3>
-          <p>Punkt, Ring oder Lichtschein, wenn jemand deine Seite besucht.</p>
+        <li class="feat feat--music">
+          <div class="viz viz--music" aria-hidden="true">
+            <div class="vm">
+              <span class="vm__play"><svg viewBox="0 0 16 16"><path d="M5 3.2v9.6L13 8z"/></svg></span>
+              <div class="vm__track">
+                <svg class="vm__wave" viewBox="0 0 189 32" preserveAspectRatio="none"><g class="vm__done"><rect x="0" y="11" width="3" height="10" rx="1.5"/><rect x="6" y="8" width="3" height="16" rx="1.5"/><rect x="12" y="10" width="3" height="12" rx="1.5"/><rect x="18" y="5" width="3" height="22" rx="1.5"/><rect x="24" y="7" width="3" height="18" rx="1.5"/><rect x="30" y="3" width="3" height="26" rx="1.5"/><rect x="36" y="6" width="3" height="20" rx="1.5"/><rect x="42" y="9" width="3" height="14" rx="1.5"/><rect x="48" y="4" width="3" height="24" rx="1.5"/><rect x="54" y="2" width="3" height="28" rx="1.5"/><rect x="60" y="5" width="3" height="22" rx="1.5"/><rect x="66" y="8" width="3" height="16" rx="1.5"/></g><g class="vm__rest"><rect x="72" y="6" width="3" height="20" rx="1.5"/><rect x="78" y="3" width="3" height="26" rx="1.5"/><rect x="84" y="7" width="3" height="18" rx="1.5"/><rect x="90" y="10" width="3" height="12" rx="1.5"/><rect x="96" y="8" width="3" height="16" rx="1.5"/><rect x="102" y="5" width="3" height="22" rx="1.5"/><rect x="108" y="2" width="3" height="28" rx="1.5"/><rect x="114" y="6" width="3" height="20" rx="1.5"/><rect x="120" y="9" width="3" height="14" rx="1.5"/><rect x="126" y="7" width="3" height="18" rx="1.5"/><rect x="132" y="4" width="3" height="24" rx="1.5"/><rect x="138" y="8" width="3" height="16" rx="1.5"/><rect x="144" y="11" width="3" height="10" rx="1.5"/><rect x="150" y="9" width="3" height="14" rx="1.5"/><rect x="156" y="6" width="3" height="20" rx="1.5"/><rect x="162" y="10" width="3" height="12" rx="1.5"/><rect x="168" y="12" width="3" height="8" rx="1.5"/><rect x="174" y="10" width="3" height="12" rx="1.5"/><rect x="180" y="8" width="3" height="16" rx="1.5"/><rect x="186" y="11" width="3" height="10" rx="1.5"/></g></svg>
+                <span class="vm__time"><span>0:48</span><span>2:36</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="feat__body">
+            <h3>Eigene Musik</h3>
+            <p>Lade deine eigene Musik hoch. Besucher hören sie nur, wenn sie auf Abspielen tippen.</p>
+          </div>
         </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
-          <h3>Eigene Musik</h3>
-          <p>Lade deine eigene Musik hoch. Besucher hören sie nur, wenn sie auf Abspielen tippen.</p>
+        <li class="feat feat--fonts">
+          <div class="viz viz--fonts" aria-hidden="true">
+            <span class="vf vf--bold">Mia Berger</span>
+            <span class="vf vf--code">Mia Berger</span>
+            <span class="vf vf--round">Mia Berger</span>
+          </div>
+          <div class="feat__body">
+            <h3>Schriften</h3>
+            <p>Plakativ, Code und Rund – zusätzlich zu Klar und Serif.</p>
+          </div>
         </li>
-        <li class="feat">
-          <svg class="feat__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 17c.9-2 2.5-3 4.5-3s3.6 1 4.5 3"/></svg>
-          <h3>Profil-Designs</h3>
-          <p>Rahmen, Avatar-Deko und Banner für dein Profil. Weitere Designs kommen dazu.</p>
+        <li class="feat feat--shapes">
+          <div class="viz viz--shapes" aria-hidden="true">
+            <svg class="vs" viewBox="0 0 64 64"><polygon class="vs__a" points="32,2 57.98,17 57.98,47 32,62 6.02,47 6.02,17"/><text x="32" y="37.5">MB</text></svg>
+            <svg class="vs" viewBox="0 0 64 64"><path class="vs__b" d="M32.0 1.1L33.9 1.6L35.7 3.0L37.2 4.7L38.6 6.3L40.1 7.2L41.8 7.3L43.8 6.9L46.1 6.4L48.3 6.3L50.2 7.0L51.4 8.5L52.0 10.7L52.2 13.0L52.5 15.1L53.1 16.7L54.4 17.8L56.3 18.6L58.5 19.5L60.3 20.8L61.4 22.5L61.5 24.4L60.7 26.5L59.5 28.5L58.5 30.3L58.1 32.0L58.5 33.7L59.5 35.5L60.7 37.5L61.5 39.6L61.4 41.5L60.3 43.2L58.5 44.5L56.3 45.4L54.4 46.2L53.1 47.3L52.5 48.9L52.2 51.0L52.0 53.3L51.4 55.5L50.2 57.0L48.3 57.7L46.1 57.6L43.8 57.1L41.8 56.7L40.1 56.8L38.6 57.7L37.2 59.3L35.7 61.0L33.9 62.4L32.0 62.9L30.1 62.4L28.3 61.0L26.8 59.3L25.4 57.7L23.9 56.8L22.2 56.7L20.2 57.1L17.9 57.6L15.7 57.7L13.8 57.0L12.6 55.5L12.0 53.3L11.8 51.0L11.5 48.9L10.9 47.3L9.6 46.2L7.7 45.4L5.5 44.5L3.7 43.2L2.6 41.5L2.5 39.6L3.3 37.5L4.5 35.5L5.5 33.7L5.9 32.0L5.5 30.3L4.5 28.5L3.3 26.5L2.5 24.4L2.6 22.5L3.7 20.8L5.5 19.5L7.7 18.6L9.6 17.8L10.9 16.7L11.5 15.1L11.8 13.0L12.0 10.7L12.6 8.5L13.8 7.0L15.7 6.3L17.9 6.4L20.2 6.9L22.2 7.3L23.9 7.2L25.4 6.3L26.8 4.7L28.3 3.0L30.1 1.6Z"/><text x="32" y="37.5">MB</text></svg>
+            <svg class="vs" viewBox="0 0 64 64"><polygon class="vs__c" points="32,4 40.23,21.67 60.53,23.73 45.31,37.33 49.63,57.27 32,47 14.37,57.27 18.69,37.33 3.47,23.73 23.77,21.67"/><text x="32" y="39">MB</text></svg>
+          </div>
+          <div class="feat__body">
+            <h3>Formen fürs Profilbild</h3>
+            <p>Sechseck, Welle oder Stern – statt nur Kreis, Abgerundet oder Quadrat.</p>
+          </div>
         </li>
       </ul>
     </div>
