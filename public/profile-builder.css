@@ -333,3 +333,42 @@ body.xb-dragging, body.xb-dragging * { user-select: none !important; }
   .xb-start .xb-dz-text small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .xb-frame, .xb-el, .xb-dz, .xb-side { transition: none; } }
+
+/* ---- Richtung, Premium, Gutschein ---- */
+.xb-personas { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+.xb-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(237, 232, 221, .14); border-radius: 99px; background: none; color: #c9c7c0; cursor: pointer; font: 600 12.5px/1 inherit; transition: border-color .15s, background .15s; }
+.xb-chip:hover { border-color: rgba(237, 232, 221, .3); }
+.xb-chip[aria-pressed="true"] { border-color: #8ccfc6; background: rgba(140, 207, 198, .14); color: #ede8dd; }
+.xb-chip span { font-size: 13px; }
+.xb-dz { position: relative; }
+.xb-dz.is-pack { border-color: rgba(230, 190, 120, .35); background: linear-gradient(180deg, #1f1b14, #1a1a18); }
+.xb-dz.is-pack:hover { border-color: #e6be78; }
+.xb-dz-pro { position: absolute; top: 10px; right: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 99px; background: linear-gradient(100deg, #b8893b, #f6dea6, #d9b26a); color: #1a1408; font: 700 11px/1 inherit; font-style: normal; letter-spacing: .03em; box-shadow: 0 6px 18px -6px rgba(230, 190, 120, .7); }
+.xb-dz-pro svg { width: 11px; height: 11px; }
+.xb-theme.is-pack .xb-badge { margin-left: 2px; }
+.xb-pack { display: grid; gap: 10px; margin: 10px 0 14px; padding: 13px 14px; border: 1px solid rgba(230, 190, 120, .35); border-radius: 12px; background: rgba(230, 190, 120, .08); color: #ede8dd; font-size: 13px; line-height: 1.45; }
+.xb-pack p { margin: 0; }
+.xb-pack b { color: #e6be78; }
+.xb-pack b svg { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; }
+.xb-pack-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.xb-voucher { display: flex; gap: 6px; flex: 1 1 200px; }
+.xb-voucher input { flex: 1; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid rgba(237, 232, 221, .18); border-radius: 9px; background: #121211; color: #ede8dd; font: 600 13px/1 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+.xb-voucher input:focus { outline: 2px solid #8ccfc6; outline-offset: 1px; }
+.xb-range { display: flex; align-items: center; gap: 10px; }
+.xb-range input { flex: 1; accent-color: #8ccfc6; }
+.xb-range output { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; color: #c9c7c0; font-size: 13px; }
+/* Bibliothek: Vorschaubilder der neuen Widgets */
+.xb-thumb-products, .xb-thumb-pricing, .xb-thumb-team, .xb-thumb-repos { grid-template-columns: repeat(3, 1fr); }
+.xb-thumb-products i, .xb-thumb-pricing i, .xb-thumb-team i, .xb-thumb-repos i { width: auto !important; height: 100% !important; min-height: 26px; }
+.xb-thumb-products i { background: linear-gradient(#8ccfc6 0 55%, rgba(237, 232, 221, .18) 55%) !important; }
+.xb-thumb-pricing i:nth-child(2) { outline: 1.5px solid #8ccfc6; }
+.xb-thumb-team i { border-radius: 50% !important; aspect-ratio: 1; height: auto !important; align-self: center; }
+.xb-thumb-timer { grid-template-columns: repeat(3, 1fr); }
+.xb-thumb-timer i { width: auto !important; height: 22px !important; background: rgba(237, 232, 221, .22) !important; }
+.xb-thumb-terminal, .xb-thumb-repos { background: #10100f; }
+.xb-thumb-terminal i { background: rgba(140, 207, 198, .4) !important; } .xb-thumb-terminal i:nth-child(2) { width: 50% !important; }
+.xb-thumb-stack i { border-radius: 99px !important; }
+.xb-thumb-stack i:nth-child(1) { background: #f7df1e !important; } .xb-thumb-stack i:nth-child(2) { background: #3178c6 !important; } .xb-thumb-stack i:nth-child(3) { background: #61dafb !important; }
+.xb-thumb-bars i { background: linear-gradient(90deg, #8ccfc6 70%, rgba(237, 232, 221, .14) 70%) !important; width: 100% !important; height: 6px !important; }
+.xb-thumb-booking { grid-template-columns: repeat(3, 1fr); } .xb-thumb-booking i { width: auto !important; border: 1px solid rgba(140, 207, 198, .6); background: none !important; }
+@media (max-width: 600px) { .xb-chip { min-height: 44px; padding: 0 14px; } .xb-voucher input, .xb-pack .xb-btn { min-height: 44px; } }

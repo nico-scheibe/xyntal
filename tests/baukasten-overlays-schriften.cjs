@@ -338,7 +338,9 @@ const stub = `window.supabase = { createClient: () => ({
     D.DESIGNS.forEach((d) => { const th = K.resolveTheme(d.theme); const p = D.build(d.key, null, { ...th, soft: '#000000', onAccent: '#ffffff' }, info, K); out[d.key] = K.pairOf(p.theme); });
     return out;
   });
-  assert.deepEqual(designs, { klassisch: 'klar', creator: 'kraeftig', portfolio: 'magazin', gruender: 'startup', neon: 'kraeftig', minimal: 'modern', linkinbio: 'startup', natur: 'plakat', tech: 'code' });
+  assert.deepEqual(designs, { klassisch: 'klar', creator: 'kraeftig', portfolio: 'magazin', gruender: 'startup', neon: 'kraeftig', minimal: 'modern', linkinbio: 'startup', natur: 'plakat', tech: 'code',
+    agentur: 'startup', shop: 'plakat', devfolio: 'code', studio: 'magazin', showreel: 'kraeftig', lebenslauf: 'klar', launch: 'startup',
+    gold: 'buch', aurora: 'kraeftig', holo: 'plakat', noir: 'kraeftig', synth: 'code' });
 
   // ---- 5. Mit Plus: drei Overlays übereinander, Mischung bleibt ----
   paid = true;

@@ -65,7 +65,7 @@ const stub = `window.supabase = { createClient: () => ({
     await pg.waitForSelector('.xb-start:not([hidden]) [data-start-design]');
     assert.equal(await pg.locator('.xb-start-h').innerText(), 'Wie soll deine Seite aussehen?');
     assert.match(await pg.locator('.xb-start').innerText(), /wir füllen es mit deinen Angaben aus Karte und Profil/);
-    assert.equal(await pg.locator('[data-start-design]').count(), 9);
+    assert.equal(await pg.locator('[data-start-design]').count(), 21);
     assert.equal(await visible(pg, '[data-close]'), true);
     assert.equal(await visible(pg, '.xb-title'), true);
     for (const sel of ['[data-publish]', '[data-undo]', '.xb-top .xb-seg', '[data-more]', '.xb-body', '.xb-bar']) assert.equal(await visible(pg, sel), false, `in der Startauswahl verborgen: ${sel}`);
@@ -241,9 +241,9 @@ const stub = `window.supabase = { createClient: () => ({
     assert.ok(stage.y + stage.height >= 812 - 1 && stage.y <= top.height + 1, 'Vorschau volle Höhe');
     assert.ok(await pg.evaluate(() => document.documentElement.scrollWidth <= 375), 'Editor ohne waagerechtes Scrollen');
 
-    // 44-px-Ziele: alles Bedienbare, das gerade zu sehen ist
+    // 44-px-Ziele: alles Bedienbare, das gerade zu sehen ist (Vorschaubilder der Designs sind inert)
     const small = (scope) => pg.evaluate((sc) => [...document.querySelectorAll(sc)].flatMap((root) => [...root.querySelectorAll('button, a, select, input:not([type=checkbox]):not([type=file]):not([type=color]), textarea, label.xb-check, label.xb-btn, label.xb-color')])
-      .filter((e) => e.offsetWidth && e.offsetHeight && getComputedStyle(e).visibility !== 'hidden')
+      .filter((e) => e.offsetWidth && e.offsetHeight && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert]'))
       .map((e) => { const r = e.getBoundingClientRect(); return { el: (e.dataset && Object.keys(e.dataset)[0]) || e.className || e.tagName, w: Math.round(r.width), h: Math.round(r.height) }; })
       .filter((x) => x.w < 44 || x.h < 44), scope);
     assert.deepEqual(await small('.xb-top, .xb-bar, [data-done]'), [], 'Kopfzeile/Leiste: 44 px');

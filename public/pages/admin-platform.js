@@ -464,6 +464,9 @@
     ["unlock", "", "unlock <Konto> <Design> <Grund>", "Exklusives Design für ein Konto freischalten (snow oder gestaltung). Das Design erscheint im Editor des Kontos; gestaltung schaltet das Gestaltungspaket frei."],
     ["lock", "", "lock <Konto> <Design> [Grund]", "Freischaltung eines exklusiven Designs zurücknehmen. Die Seite behält ihre Farben, der Effekt entfällt. Fragt vorher nach."],
     ["unlocks", "", "unlocks <Konto>", "Freigeschaltete exklusive Designs eines Kontos auflisten."],
+    ["gutschein", "", "gutschein [Einlösungen] [Tage] [Notiz]", "Gutschein-Code für das Gestaltungspaket (Premium-Designs, Schriften, Effekte, Musik) erstellen. Ohne Angaben: einmal einlösbar, ohne Ablauf. Beispiel: gutschein 10 30 Gewinnspiel Dezember. Die Person löst den Code im Baukasten unter „Vorlagen“ oder bei „Aussehen“ ein."],
+    ["gutscheine", "", "gutscheine", "Die letzten 50 Gutscheine mit Einlösungen, Ablauf und wer sie eingelöst hat."],
+    ["gutschein-sperren", "", "gutschein-sperren <Code>", "Gutschein sperren: Er lässt sich nicht mehr einlösen. Schon freigeschaltete Pakete bleiben (zurücknehmen: lock <Konto> gestaltung)."],
     ["alts", "users.ban", "alts <Konto>", "Andere Konten, die dasselbe Gerät oder Netzwerk genutzt haben."],
     ["reports", "reports.handle", "reports", "Offene Meldungen auflisten."],
     ["note", "users.notes", "note <Konto> [Text]", "Staff-Notiz zu einem Konto; ohne Text werden die Notizen gelistet."],
@@ -656,6 +659,7 @@
     if (error.code === "PGRST202" || /Could not find the function/i.test(msg)) return "Die Freischaltungen sind in der Datenbank noch nicht eingerichtet (Migration design_unlocks fehlt).";
     if (error.code === "42501" || /Nur für Admins\./.test(msg)) return "Dafür brauchst du Website-Admin-Rechte mit aktiver 2FA.";
     if (/XYNTAL_UNLOCK:no_account/.test(msg)) return "Kein Konto passt dazu.";
+    if (/XYNTAL_VOUCHER:invalid/.test(msg)) return "Einlösungen 1 bis 1000, Tage 1 bis 3650.";
     if (/XYNTAL_UNLOCK:ambiguous/.test(msg)) return "Mehrere Konten passen – nutze @handle, E-Mail oder ID.";
     if (/XYNTAL_UNLOCK:reason_required/.test(msg)) return "Der Grund braucht 3 bis 200 Zeichen.";
     if (/XYNTAL_UNLOCK:unknown_design/.test(msg)) return unknownDesign();
@@ -818,6 +822,32 @@
             print("ok", r.changed ? `${DESIGNS[design]} für ${who} zurückgenommen.` : `${who} hat ${DESIGNS[design]} nicht freigeschaltet.`);
           };
           renderConsole(); return;
+        }
+        case "gutschein": {
+          const num = (v) => (/^\d+$/.test(v || "") ? Number(v) : null);
+          let i = 0;
+          const uses = num(args[i]) !== null ? num(args[i++]) : 1;
+          const days = num(args[i]) !== null ? num(args[i++]) : null;
+          const r = await designRpc("admin_create_design_voucher", { p_uses: uses, p_days: days, p_note: args.slice(i).join(" ") });
+          print("ok", `Gutschein ${r.code} · ${r.max_uses === 1 ? "einmal" : `${r.max_uses}×`} einlösbar${r.expires_at ? ` · gültig bis ${stamp(r.expires_at)}` : " · ohne Ablauf"}${r.note ? ` · ${r.note}` : ""}`);
+          try { await navigator.clipboard.writeText(r.code); print("info", "Code in die Zwischenablage kopiert."); } catch { /* egal */ }
+          return;
+        }
+        case "gutscheine": {
+          const list = await designRpc("admin_design_vouchers", {});
+          if (!Array.isArray(list) || !list.length) { print("info", "Noch keine Gutscheine. Neu: gutschein [Einlösungen] [Tage] [Notiz]"); return; }
+          for (const v of list) {
+            const state = v.revoked ? "gesperrt" : v.expires_at && new Date(v.expires_at) < new Date() ? "abgelaufen" : v.uses >= v.max_uses ? "aufgebraucht" : "aktiv";
+            const who = (v.handles || []).filter(Boolean).map((h) => `@${h}`).join(", ");
+            print("info", `${v.code} · ${v.uses}/${v.max_uses} · ${state}${v.expires_at ? ` · bis ${stamp(v.expires_at)}` : ""}${v.note ? ` · ${v.note}` : ""}${who ? ` · ${who}` : ""}`);
+          }
+          return;
+        }
+        case "gutschein-sperren": {
+          if (!need(1)) return;
+          const ok = await designRpc("admin_revoke_design_voucher", { p_code: args[0] });
+          print(ok === true ? "ok" : "error", ok === true ? `Gutschein ${args[0].toUpperCase()} gesperrt.` : "Diesen Gutschein gibt es nicht, oder er ist schon gesperrt.");
+          return;
         }
         case "unlocks": {
           if (!need(1)) return;

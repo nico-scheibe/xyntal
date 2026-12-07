@@ -89,6 +89,9 @@
     let page = K.starter(), tab = "sections", view = "list", sel = null, device = isPhone() ? "phone" : "desktop";
     // Stand in der Datenbank (veröffentlicht / Entwurf): entscheidet, was der freie Editor nach dem Wechsel lädt
     let srvSaved = null, srvDraft = null;
+    // pack: Gestaltungspaket (Kauf, Gutschein oder Admin) für Premium-Designs, -Themes und Effekte
+    let pack = { allowed: false, admin: false, pack: false }, persona = "";
+    try { persona = localStorage.getItem("xyntal-kit-persona") || ""; } catch { /* privat */ }
     let uid = "", paid = false, canDraft = false, dirty = false, draftSaved = true, draftTimer = 0, busy = false, dropped = 0;
     const undo = [], redo = [];
     let lastKey = "", lastAt = 0;
@@ -248,8 +251,7 @@
     }
     function libraryHtml() {
       const codeCount = page.sections.filter((s) => s.type === "code").length;
-      const groups = K.GROUPS.map((g) => {
-        const items = K.TYPES.filter((k) => K.SECTIONS[k].group === g && !K.SECTIONS[k].internal).map((k) => {
+      const libItem = (k) => {
           const d = K.SECTIONS[k], locked = d.premium && !paid, once = !!d.max && page.sections.filter((s) => s.type === k).length >= d.max;
           const full = (k === "code" && codeCount >= K.LIMITS.codeSections) || (k === "canvas" && !!canvasSec()) || once;
           return `<button type="button" class="xb-lib-item" data-insert="${k}" ${locked || full ? "disabled" : ""}>
@@ -257,11 +259,16 @@
               <b>${esc(t(d.label))}${locked ? ` <span class="xb-badge">${I.lock} Plus</span>` : ""}</b>
               <small>${esc(t(full ? (k === "canvas" ? "Schon auf deiner Seite – bearbeite sie unter „Elemente“." : once ? "Schon auf deiner Seite" : "Höchstens 3 Widgets pro Seite.") : d.desc))}</small>
             </button>`;
-        }).join("");
+      };
+      const groups = K.GROUPS.map((g) => {
+        const items = K.TYPES.filter((k) => K.SECTIONS[k].group === g && !K.SECTIONS[k].internal).map(libItem).join("");
         return items ? `<h3 class="xb-h">${esc(t(g))}</h3><div class="xb-lib">${items}</div>` : "";
       }).join("");
+      // Passend zur gewählten Richtung zuerst
+      const P = D && D.PERSONAS && D.PERSONAS.find((x) => x.key === persona);
+      const mine = P ? `<h3 class="xb-h">${esc(t("Passend für dich"))} · ${esc(t(P.label))}</h3><div class="xb-lib">${P.types.filter((k) => K.SECTIONS[k] && !K.SECTIONS[k].internal).map((k) => libItem(k)).join("")}</div>` : "";
       return `<div class="xb-pad"><button type="button" class="xb-back" data-back>${I.back}${esc(t("Zurück"))}</button>
-        <h2 class="xb-h2">${esc(t("Abschnitt hinzufügen"))}</h2>${groups}</div>`;
+        <h2 class="xb-h2">${esc(t("Abschnitt hinzufügen"))}</h2>${personaChips()}${mine}${groups}</div>`;
     }
 
     // ---- Felder eines Abschnitts ----
@@ -293,6 +300,17 @@
           return `<div class="xb-field">${label}<input id="${id}" type="url" placeholder="https://youtube.com/…" data-embed value="${have ? esc(embedUrl(p)) : ""}">
               <small class="xb-hint" data-embed-note>${esc(t(have ? `Erkannt: ${p.provider}` : "YouTube, Vimeo oder Spotify"))}</small></div>
             <label class="xb-check"><input type="checkbox" data-f="own" ${p.own ? "checked" : ""}><span>${esc(t("Das ist mein eigenes Projekt (Community-Richtlinien, Regel 8)"))}</span></label>`;
+        }
+        case "datetime": {
+          // Ortszeit im Feld, gespeichert als ISO in UTC
+          const d = value ? new Date(value) : null, pad = (n) => String(n).padStart(2, "0");
+          const local = d && !Number.isNaN(d.getTime()) ? `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
+          return `<div class="xb-field">${label}<input id="${id}" type="datetime-local" value="${local}" data-f="${path}" data-kind="datetime">
+              <small class="xb-hint">${esc(t("Deine Ortszeit. Besucher sehen die verbleibende Zeit."))}</small></div>`;
+        }
+        case "range": {
+          const v = Number.isFinite(Number(value)) && value !== "" ? Number(value) : f.def;
+          return `<div class="xb-field">${label}<div class="xb-range"><input id="${id}" type="range" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${v}" data-f="${path}" data-kind="range"><output>${v}</output></div></div>`;
         }
         case "stamp": return "";
         case "code":
@@ -502,18 +520,50 @@
         links: (Array.isArray(c.links) ? c.links : []).filter((l) => l && l.active !== false) };
     };
     const designPage = (key) => D.build(key, page, fullTheme(D.DESIGNS.find((d) => d.key === key).theme), designInfo(), K, t);
+    // Richtung wählen: passende Vorlagen und Widgets zuerst (nur im Browser gemerkt)
+    function personaChips() {
+      if (!D || !D.PERSONAS) return "";
+      return `<div class="xb-personas" role="group" aria-label="${esc(t("Deine Richtung"))}">${D.PERSONAS.map((p) =>
+        `<button type="button" class="xb-chip" data-persona="${p.key}" aria-pressed="${p.key === persona}"><span aria-hidden="true">${p.icon}</span>${esc(t(p.label))}</button>`).join("")}</div>`;
+    }
+    const packLocked = () => !pack.allowed;
+    // Hinweis und Freischalten (Kauf oder Gutschein), wenn die Seite Premium nutzt oder ein Premium-Design gezeigt wird
+    function packBox(always) {
+      if (!packLocked() || (!always && !K.isPackTheme(page.theme))) return "";
+      return `<div class="xb-pack" data-pack-box>
+          <p><b>${I.lock} ${esc(t("Gestaltungspaket"))}</b> · ${esc(t(K.isPackTheme(page.theme) ? "Deine Seite nutzt ein Premium-Design. Ausprobieren geht, veröffentlichen erst mit dem Gestaltungspaket." : "Premium-Designs, -Themes und Hintergrund-Effekte. Einmal kaufen, für immer behalten."))}</p>
+          <div class="xb-pack-row">
+            <button type="button" class="xb-btn xb-primary xb-small" data-buy-pack ${window.XyntalApp ? "" : "disabled"}>${esc(t("Gestaltungspaket kaufen"))}</button>
+            <form class="xb-voucher" data-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button type="submit" class="xb-btn xb-small">${esc(t("Einlösen"))}</button></form>
+          </div>
+        </div>`;
+    }
     function designsHtml() {
       if (!D) return `<div class="xb-pad"><p class="xb-empty">${esc(t("Vorlagen konnten nicht geladen werden."))}</p></div>`;
-      const tiles = D.DESIGNS.map((d) => {
-        const th = K.resolveTheme(d.theme);
-        return `<button type="button" class="xb-dz" data-design="${d.key}" style="--a:${th.bg};--c:${th.accent}">
-            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true"></span>
+      const tile = (d) => {
+        const th = K.resolveTheme(d.theme), locked = d.pack && packLocked();
+        return `<button type="button" class="xb-dz${d.pack ? " is-pack" : ""}" data-design="${d.key}" style="--a:${th.bg};--c:${th.accent}">
+            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true" inert></span>
+            ${d.pack ? `<em class="xb-dz-pro">${locked ? I.lock : "★"} ${esc(t("Premium"))}</em>` : ""}
             <span class="xb-dz-text"><b>${esc(t(d.name))}</b><small>${esc(t(d.desc))}</small></span>
           </button>`;
-      }).join("");
+      };
+      const fits = (d) => !persona || (d.for || []).includes(persona);
+      const free = D.DESIGNS.filter((d) => !d.pack), pro = D.DESIGNS.filter((d) => d.pack);
+      // Passende zuerst, darunter die, für die die Richtung an erster Stelle steht
+      const rank = (d) => (d.for || []).indexOf(persona);
+      const sort = (list) => [...list.filter(fits).sort((x, y) => rank(x) - rank(y)), ...list.filter((d) => !fits(d))];
+      const P = D.PERSONAS && D.PERSONAS.find((x) => x.key === persona);
       return `<div class="xb-pad">
+          <h3 class="xb-h">${esc(t("Wofür ist deine Seite?"))}</h3>${personaChips()}
           <p class="xb-hint">${esc(t("Ein Klick setzt Design und Aufbau auf einmal. Deine Angaben aus Karte und Profil, eigene Texte, Projekte und Zahlen bleiben erhalten. Rückgängig geht jederzeit."))}</p>
-          <div class="xb-dzs">${tiles}</div>
+          ${packBox(false)}
+          <h3 class="xb-h">${esc(t("Premium-Designs"))}</h3>
+          ${packLocked() ? `<p class="xb-hint">${esc(t("Zum Ausprobieren frei. Veröffentlichen mit dem Gestaltungspaket."))}</p>` : ""}
+          <div class="xb-dzs">${sort(pro).map(tile).join("")}</div>
+          ${packBox(true) && !K.isPackTheme(page.theme) ? packBox(true) : ""}
+          <h3 class="xb-h">${esc(t(P ? "Vorlagen" : "Alle Vorlagen"))}${P ? ` · ${esc(t(P.label))} ${esc(t("zuerst"))}` : ""}</h3>
+          <div class="xb-dzs">${sort(free).map(tile).join("")}</div>
         </div>`;
     }
     // Kleine echte Vorschau jedes Designs (ohne Bewegung), erst wenn der Reiter offen ist
@@ -553,15 +603,15 @@
       sel = null; view = "list"; tab = "sections";
       if (free) free.select(null);
       drawPanel();
-      say(t("Design „{n}“ übernommen – Rückgängig mit ↶.").replace("{n}", t(d.name)), "ok");
+      say(t(d.pack && packLocked() ? "Premium-Design „{n}“ zum Ausprobieren – veröffentlichen mit dem Gestaltungspaket." : "Design „{n}“ übernommen – Rückgängig mit ↶.").replace("{n}", t(d.name)), "ok");
       preview.scrollIntoView && $("[data-stage]").scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // ---- Design ----
     function designHtml() {
       const th = K.resolveTheme(page.theme), issues = K.themeIssues(page.theme);
-      const presets = Object.entries(K.THEMES).map(([k, v]) => `<button type="button" class="xb-theme" data-preset="${k}" aria-pressed="${page.theme.preset === k}"
-          style="--a:${v.bg};--b:${v.surface};--c:${v.accent};--d:${v.text}"><span class="xb-swatch" aria-hidden="true"><i></i><i></i><i></i></span>${esc(t(v.label))}</button>`).join("");
+      const presets = Object.entries(K.THEMES).map(([k, v]) => `<button type="button" class="xb-theme${v.pack ? " is-pack" : ""}" data-preset="${k}" aria-pressed="${page.theme.preset === k}"
+          style="--a:${v.bg};--b:${v.surface};--c:${v.accent};--d:${v.text}"><span class="xb-swatch" aria-hidden="true"><i></i><i></i><i></i></span>${esc(t(v.label))}${v.pack ? ` <span class="xb-badge">${packLocked() ? I.lock : "★"}</span>` : ""}</button>`).join("");
       const COLORS = { bg: "Hintergrund", surface: "Flächen", text: "Text", accent: "Akzent", accent2: "Akzent 2" };
       const colors = Object.entries(COLORS).map(([k, l]) => `<label class="xb-color"><input type="color" value="${th[k]}" data-color="${k}"><span>${esc(t(l))}</span><code>${th[k]}</code></label>`).join("");
       const custom = ["bg", "surface", "text", "accent", "accent2"].some((k) => page.theme[k]);
@@ -575,6 +625,8 @@
           <h3 class="xb-h">${esc(t("Dichte"))}</h3>${seg("density", K.DENSITY, th.density)}
           <h3 class="xb-h">${esc(t("Breite"))}</h3>${seg("width", K.WIDTHS, th.width)}
           <h3 class="xb-h">${esc(t("Bewegung"))}</h3>${seg("motion", K.MOTION, th.motion)}
+          <h3 class="xb-h">${esc(t("Hintergrund-Effekt"))} <span class="xb-badge">${packLocked() ? I.lock : "★"} ${esc(t("Premium"))}</span></h3>${seg("fx", K.FX, th.fx)}
+          ${packBox(false)}
         </div>`;
     }
 
@@ -640,7 +692,10 @@
       if (tab === "elements" && free && free.onInput(e)) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && el.type !== "checkbox" && el.tagName !== "SELECT") {
-        contentChange(s, () => { setPath(s.props, el.dataset.f, el.value); touch(s); }, `${s.id}:${el.dataset.f}`);
+        let v = el.value;
+        if (el.dataset.kind === "datetime") { const d = v ? new Date(v) : null; v = d && !Number.isNaN(d.getTime()) ? d.toISOString() : ""; }
+        else if (el.dataset.kind === "range") { v = Number(v); const o = el.parentElement.querySelector("output"); if (o) o.textContent = v; }
+        contentChange(s, () => { setPath(s.props, el.dataset.f, v); touch(s); }, `${s.id}:${el.dataset.f}`);
         if (el.type === "url") { const bad = el.value && !K.safeUrl(el.value); let w = el.parentElement.querySelector(".xb-warn"); if (bad && !w) el.insertAdjacentHTML("afterend", `<small class="xb-warn">${esc(t("Bitte eine vollständige Adresse mit https:// eingeben."))}</small>`); else if (!bad && w) w.remove(); }
       } else if (el.matches("[data-name]") && s) {
         const v = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24);
@@ -768,7 +823,7 @@
       for (const k of ["bg", "pad", "align", "anim"]) if (s && b.dataset[k]) { change(() => { s[k] = b.dataset[k]; }, "", { panel: true }); return; }
       if (s && b.dataset.itemAdd) {
         const f = itemsField(s, b.dataset.itemAdd);
-        const blank = {}; f.fields.forEach((g) => { blank[g.k] = ""; });
+        const blank = {}; f.fields.forEach((g) => { blank[g.k] = g.type === "range" ? g.def : g.type === "toggle" ? false : ""; });
         contentChange(s, () => { const list = getPath(s.props, b.dataset.itemAdd) || []; list.push(blank); setPath(s.props, b.dataset.itemAdd, list); }, "", { panel: true });
         return;
       }
@@ -787,7 +842,7 @@
       if (s && b.dataset.clear) { contentChange(s, () => setPath(s.props, b.dataset.clear, ""), "", { panel: true }); return; }
       if (b.dataset.preset) {
         // Neues Theme: eigene Farben, Schrift und Ecken fallen weg; Dichte, Breite und Bewegung bleiben
-        const keep = { density: page.theme.density, width: page.theme.width, motion: page.theme.motion };
+        const keep = { density: page.theme.density, width: page.theme.width, motion: page.theme.motion, fx: page.theme.fx };
         // Schrift des Themes als Paar (plex → Klar, serif → Buch, mono → Code, archivo → Kräftig)
         const pair = K.FONT_PAIRS[K.PRESET_PAIR[(K.THEMES[b.dataset.preset] || {}).font]];
         change(() => {
@@ -797,8 +852,50 @@
         return;
       }
       if (b.hasAttribute("data-colors-reset")) { change(() => { ["bg", "surface", "text", "accent", "accent2"].forEach((k) => delete page.theme[k]); }, "", { panel: true }); return; }
+      if (b.dataset.persona) {
+        persona = persona === b.dataset.persona ? "" : b.dataset.persona;
+        try { localStorage.setItem("xyntal-kit-persona", persona); } catch { /* privat */ }
+        drawPanel(); return;
+      }
+      if (b.hasAttribute("data-buy-pack")) { buyPack(b); return; }
+      if (b.dataset.fx) { change(() => { if (b.dataset.fx === "none") delete page.theme.fx; else page.theme.fx = b.dataset.fx; }, "", { panel: true }); return; }
       for (const k of ["font", "radius", "density", "width", "motion"]) if (b.dataset[k]) { change(() => { page.theme[k] = b.dataset[k]; }, "", { panel: true }); return; }
     });
+    panel.addEventListener("submit", async (e) => {
+      const f = e.target.closest("[data-voucher]");
+      if (!f) return;
+      e.preventDefault();
+      const code = f.code.value.trim();
+      if (!code) { f.code.focus(); return; }
+      f.querySelector("button").disabled = true;
+      say(t("Gutschein wird geprüft …"));
+      const { data, error } = await safeRpc("redeem_design_voucher", { p_code: code });
+      const res = error ? { ok: false, error: "error" } : data || {};
+      if (res.ok) {
+        await loadPack();
+        say(t(res.already ? "Das Gestaltungspaket ist bei dir schon aktiv." : "Gutschein eingelöst – das Gestaltungspaket ist freigeschaltet ✓"), "ok");
+        drawPanel();
+        return;
+      }
+      const MSG = { invalid: "Diesen Gutschein gibt es nicht, oder er ist abgelaufen.", used: "Dieser Gutschein wurde schon eingelöst.", too_many: "Zu viele Versuche. Bitte warte eine Stunde." };
+      say(t(MSG[res.error] || "Einlösen hat nicht geklappt. Versuch es gleich noch einmal."), "error");
+      f.querySelector("button").disabled = false;
+    });
+    // Kauf über den App-Server (Stripe), wie in look-editor.js
+    async function buyPack(button) {
+      if (!window.XyntalApp) return;
+      button.disabled = true; say(t("Weiter zu Stripe …"));
+      try {
+        if (!draftSaved) await saveDraft();
+        try { sessionStorage.setItem("xy-pack-buy", "1"); } catch { /* egal */ }
+        const r = await window.XyntalApp.api("POST", "/billing/design-pack/checkout", { returnTo: `${location.origin}${location.pathname}#baukasten` }, { websiteToken: true });
+        if (r && r.url) { draftSaved = true; location.href = r.url; return; }
+        say(t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal."), "error");
+      } catch (err) {
+        say((err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal."), "error");
+      }
+      button.disabled = false;
+    }
     // Aufgeklappte „Mehr einstellen“ der Overlays bleiben nach dem Neuzeichnen offen
     panel.addEventListener("toggle", (e) => {
       const d = e.target;
@@ -919,6 +1016,7 @@
       if (code === "54000") return t(/too large/.test(msg) ? "Die Seite ist zu groß. Kürze Texte oder Code." : "Zu viele Abschnitte oder Elemente für deinen Tarif.");
       if (code === "P0002") return t("Lege zuerst deine Karte an.");
       if (code === "28000") return t("Bitte melde dich neu an.");
+      if (/design pack needed/.test(msg)) return t("Premium-Designs gehören zum Gestaltungspaket. Kauf es oder löse einen Gutschein ein.");
       if (/overlays needs plus/.test(msg)) return t("Mehrere Overlays übereinander gehören zu Plus. Lass pro Abschnitt eins stehen oder wechsle den Tarif.");
       if (/font mix needs plus/.test(msg)) return t("Deine Schrift-Mischung gehört zu Plus. Wähl ein fertiges Schriftpaar oder wechsle den Tarif.");
       if (/needs plus/.test(msg)) return t("Eigenes CSS und eigener Code gehören zu Plus. Entferne sie oder wechsle den Tarif.");
@@ -939,6 +1037,12 @@
         // Ohne Plus: ein Overlay je Abschnitt, Schrift-Mischung ohne Paar wird zur Textschrift für alles
         p.sections.forEach((s) => { if (s.ov && s.ov.length > K.OV_LIMITS.free) s.ov = s.ov.slice(0, K.OV_LIMITS.free); });
         if (K.fontNeedsPlus(p.theme)) delete p.theme.fontHead;
+      }
+      // Ohne Gestaltungspaket: ähnliches freies Theme, kein Effekt (page_check lehnt sonst ab)
+      if (packLocked() && K.isPackTheme(p.theme)) {
+        const FREE = { luxe: "xyntal", aurora: "midnight", holo: "paper", noir: "minimal" };
+        if (FREE[p.theme.preset]) p.theme.preset = FREE[p.theme.preset];
+        delete p.theme.fx;
       }
       return p;
     }
@@ -962,6 +1066,7 @@
     publishBtn.addEventListener("click", async () => {
       if (busy) return;
       if (!paid && (page.css || page.sections.some((s) => s.type === "code")) && !confirm(t("Eigenes CSS und Widgets gehören zu Plus und werden nicht veröffentlicht. Trotzdem veröffentlichen?"))) return;
+      if (packLocked() && K.isPackTheme(page.theme) && !confirm(t("Premium-Theme und Hintergrund-Effekt gehören zum Gestaltungspaket und werden ohne es nicht veröffentlicht (die Seite bekommt ein ähnliches freies Theme). Trotzdem veröffentlichen?"))) return;
       if (!paid && page.sections.some((s) => s.ov && s.ov.length > K.OV_LIMITS.free) && !confirm(t("Mehrere Overlays übereinander gehören zu Plus. Veröffentlicht wird pro Abschnitt nur das erste. Trotzdem veröffentlichen?"))) return;
       if (!paid && K.fontNeedsPlus(page.theme) && !confirm(t("Deine Schrift-Mischung gehört zu Plus. Veröffentlicht wird deine Textschrift für alles. Trotzdem veröffentlichen?"))) return;
       busy = true; buttons(); say(t("Wird veröffentlicht …"));
@@ -1051,7 +1156,7 @@
       const tiles = D.DESIGNS.map((d) => {
         const th = K.resolveTheme(d.theme);
         return `<button type="button" class="xb-dz" data-start-design="${d.key}" style="--a:${th.bg};--c:${th.accent}">
-            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true"></span>
+            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true" inert></span>
             <span class="xb-dz-text"><b>${esc(t(d.name))}</b><small>${esc(t(d.desc))}</small></span>
           </button>`;
       }).join("");
@@ -1163,6 +1268,12 @@
       return { data: r.error ? null : (Array.isArray(r.data) ? r.data[0] : r.data) || null };
     }
 
+    // Gestaltungspaket: get_my_design_pack (Migration 20270101120000); fehlt sie, zählen nur Admins
+    async function loadPack() {
+      const r = await safeRpc("get_my_design_pack");
+      if (!r.error && r.data && typeof r.data === "object") pack = { allowed: !!r.data.allowed, admin: !!r.data.admin, pack: !!r.data.pack };
+    }
+
     // ---- Start ----
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
@@ -1174,6 +1285,8 @@
         if (st.error) { const p = await sb.rpc("get_my_page"); if (p.error) throw p.error; saved = p.data; }
         else { canDraft = true; saved = st.data && st.data.page; draft = st.data && st.data.draft; }
         paid = !!(pr && pr.data && (pr.data.is_premium || pr.data.is_admin));
+        pack.allowed = pack.admin = !!(pr && pr.data && pr.data.is_admin);
+        await loadPack();
         srvSaved = saved || null; srvDraft = draft || null;
         // Ohne Karte gibt es nichts zu füllen: Hinweis und Weg zur Karte (Startauswahl im Zustand „keine Karte“)
         if (!(opts.card && opts.card.name)) { loading.hidden = true; app.hidden = false; showStart("first"); buttons(); return; }

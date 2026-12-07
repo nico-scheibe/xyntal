@@ -161,12 +161,12 @@
     if (editing) return;
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/profile-builder.css?v=4");
+      const css = loadAsset("link", "href", "/profile-builder.css?v=5");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
       // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
-      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=2")]).catch(() => {});
-      await loadAsset("script", "src", "/profile-builder.js?v=7");
+      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=3")]).catch(() => {});
+      await loadAsset("script", "src", "/profile-builder.js?v=8");
       document.body.classList.remove("admin-profile");
       window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
     } catch { editing = false; location.assign(location.pathname); }
