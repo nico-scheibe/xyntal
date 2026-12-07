@@ -160,10 +160,18 @@ h2 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.08; }
 .feat--soon:hover { background: transparent; }
 
 /* Profil-Designs: Raster, Kacheln mit Platzhalter oder Vorschaubild */
-.designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+.designs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
 .design { border-radius: var(--r-card); background: var(--panel); box-shadow: 0 0 0 1px var(--hair); overflow: hidden; display: grid; }
 .design__media { position: relative; aspect-ratio: 4 / 3; background: var(--panel-2); border-bottom: 1px solid var(--hair); overflow: hidden; }
 .design__media img { width: 100%; height: 100%; object-fit: cover; }
+/* Raster in 12 Spalten: Kachel 4 (drei je Zeile), Noir-Sets 3 (vier je Zeile), Banner 4 im Format 7:3.
+   Noir-Sets: Tuschezeichnung auf Papier, ganz sichtbar */
+.design { grid-column: span 4; }
+.design--set { grid-column: span 3; }
+.design--banner { grid-column: span 4; }
+.design--set .design__media { background: var(--paper); }
+.design--set .design__media img { object-fit: contain; padding: 6%; }
+.design--banner .design__media { aspect-ratio: 7 / 3; }
 .design__info { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
 .design__name { font-weight: 600; font-size: .9688rem; letter-spacing: -.01em; }
 .design--soon .design__name { color: var(--text-2); }
@@ -230,6 +238,8 @@ h2 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.08; }
   .top .btn { margin-left: auto; }
   .sec__head--split { grid-template-columns: 1fr; align-items: start; }
   .designs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .design, .design--set { grid-column: span 1; }
+  .design--banner { grid-column: 1 / -1; }
 }
 @media (max-width: 620px) {
   .feats { grid-template-columns: 1fr; }
@@ -246,6 +256,7 @@ h2 { font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.08; }
   .design__info { flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; }
   .design__ph { gap: 7px; padding: 14px; }
   .design__media { aspect-ratio: 1 / 1; }
+  .design--banner .design__media { aspect-ratio: 7 / 3; }
   .ph__ava { width: 36px; height: 36px; margin-bottom: 2px; }
   .ph__block { height: 20px; }
 }
