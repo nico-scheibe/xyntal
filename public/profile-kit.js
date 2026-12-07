@@ -18,12 +18,34 @@
   const LIMITS = { sections: 40, items: 12, stats: 6, css: 12000, code: 16000, codeSections: 3, text: 2000 };
 
   // ---- Design-Grundwerte ----
+  // Schriften: [Name, CSS-Schriftkette]. IBM Plex, Archivo und JetBrains Mono kommen aus fonts/fonts.css, die übrigen aus
+  // fonts/kit-fonts.css (eigene Familiennamen „Xp …“, damit fremde Fallback-Ketten sie nie anfordern). Der Browser lädt
+  // nur Dateien von Familien, die auf der Seite wirklich vorkommen. Neue Schrift: Datei + @font-face + Eintrag hier
+  // (und in page_check); Paare in FONT_PAIRS.
   const FONTS = {
     plex: ["IBM Plex", '"IBM Plex Sans", system-ui, sans-serif'],
     archivo: ["Archivo", '"Archivo", "IBM Plex Sans", system-ui, sans-serif'],
-    serif: ["Serif", '"Iowan Old Style", "Source Serif 4", Georgia, "Times New Roman", serif'],
-    mono: ["Mono", '"JetBrains Mono", ui-monospace, monospace'],
+    serif: ["Source Serif", '"Xp Source Serif", "Iowan Old Style", "Source Serif 4", Georgia, "Times New Roman", serif'],
+    mono: ["JetBrains Mono", '"JetBrains Mono", ui-monospace, monospace'],
+    manrope: ["Manrope", '"Xp Manrope", "Manrope", system-ui, sans-serif'],
+    inter: ["Inter", '"Xp Inter", system-ui, sans-serif'],
+    grotesk: ["Space Grotesk", '"Xp Space Grotesk", system-ui, sans-serif'],
+    bricolage: ["Bricolage", '"Xp Bricolage", system-ui, sans-serif'],
   };
+  // Schriftpaare (Überschrift / Text): gratis, ebenso jede Einzelschrift für beides. Andere Mischungen gehören zu Plus
+  // (page_check kennt dieselben Paare).
+  const FONT_PAIRS = {
+    klar: { label: "Klar", head: "plex", text: "plex" },
+    startup: { label: "Startup", head: "grotesk", text: "manrope" },
+    kraeftig: { label: "Kräftig", head: "archivo", text: "plex" },
+    magazin: { label: "Magazin", head: "serif", text: "manrope" },
+    buch: { label: "Buch", head: "serif", text: "serif" },
+    plakat: { label: "Plakat", head: "bricolage", text: "inter" },
+    code: { label: "Code", head: "mono", text: "plex" },
+    modern: { label: "Modern", head: "manrope", text: "inter" },
+  };
+  // Theme-Wahl im Editor: Schrift des Themes → Paar
+  const PRESET_PAIR = { plex: "klar", serif: "buch", mono: "code", archivo: "kraeftig" };
   const RADII = { sharp: ["Eckig", 4], soft: ["Weich", 16], round: ["Rund", 28] };
   const DENSITY = { compact: ["Kompakt", 40], normal: ["Normal", 64], airy: ["Luftig", 96] };
   const WIDTHS = { narrow: ["Schmal", 760], normal: ["Normal", 1040], wide: ["Breit", 1240] };
@@ -56,6 +78,8 @@
     const out = { preset: THEMES[th.preset] ? th.preset : "xyntal" };
     COLOR_KEYS.forEach((k) => { out[k] = hex(th[k], base[k]); });
     out.font = pick(th.font, Object.keys(FONTS), base.font);
+    // Überschrift: fehlt sie, gilt die Textschrift (ältere Seiten bleiben unverändert)
+    out.fontHead = pick(th.fontHead, Object.keys(FONTS), out.font);
     out.radius = pick(th.radius, Object.keys(RADII), base.radius);
     out.density = pick(th.density, Object.keys(DENSITY), "normal");
     out.width = pick(th.width, Object.keys(WIDTHS), "normal");
@@ -71,7 +95,7 @@
       "--xp-line": mix(r.text, r.bg, 0.16), "--xp-line-2": mix(r.text, r.bg, 0.3),
       "--xp-accent": r.accent, "--xp-accent-2": r.accent2, "--xp-on-accent": onAccent,
       "--xp-soft": mix(r.accent, r.bg, 0.12),
-      "--xp-font": FONTS[r.font][1], "--xp-radius": `${RADII[r.radius][1]}px`,
+      "--xp-font": FONTS[r.font][1], "--xp-font-head": FONTS[r.fontHead][1], "--xp-radius": `${RADII[r.radius][1]}px`,
       "--xp-space": `${DENSITY[r.density][1]}px`, "--xp-width": `${WIDTHS[r.width][1]}px`,
     };
   }
@@ -82,6 +106,79 @@
     if (contrast(r.text, r.surface) < 4.5) out.push("Text auf Flächen ist schwer lesbar.");
     if (contrast(r.accent, r.bg) < 3) out.push("Die Akzentfarbe hebt sich kaum vom Hintergrund ab.");
     if (contrast(mix(r.text, r.bg, 0.66), r.bg) < 3) out.push("Gedämpfter Text wird schwer lesbar.");
+    return out;
+  }
+
+  // Paar zu Überschrift/Text (Schlüssel oder ""); Mischung ohne Paar und mit zwei Schriften gehört zu Plus
+  function pairOf(theme) {
+    const r = resolveTheme(theme);
+    return Object.keys(FONT_PAIRS).find((k) => FONT_PAIRS[k].head === r.fontHead && FONT_PAIRS[k].text === r.font) || "";
+  }
+  function fontNeedsPlus(theme) {
+    const r = resolveTheme(theme);
+    return r.fontHead !== r.font && !pairOf(theme);
+  }
+
+  // ---- Overlays je Abschnitt ----
+  // Ein Abschnitt hat ov = [{ k, c, o, d, m }]: k Schlüssel, c Farbe ("accent", "accent2", "text" oder #rrggbb),
+  // o Deckkraft 10–100 in 5er-Schritten (Lage „top“ höchstens 60), d Dichte 1–5, m bewegt. Gratis 1, Plus bis 3
+  // (page_check prüft dieselben Werte). pos: hinter dem Inhalt (back) oder darüber (top, klickt nicht mit);
+  // move: kann sich bewegen; c/d: Farbe bzw. Dichte einstellbar; o: Grund-Deckkraft; c0: Grundfarbe.
+  const OVERLAYS = {
+    particles: { label: "Partikel", pos: "back", move: true, c: true, d: true, o: 60 },
+    network: { label: "Netz", pos: "back", move: true, c: true, d: true, o: 50 },
+    aurora: { label: "Aurora", pos: "back", move: true, c: true, d: false, o: 50 },
+    stars: { label: "Sterne", pos: "back", move: true, c: true, d: true, o: 70 },
+    glow: { label: "Leuchten", pos: "back", move: true, c: true, d: true, o: 40 },
+    waves: { label: "Wellen", pos: "back", move: true, c: true, d: true, o: 35 },
+    grid: { label: "Raster", pos: "back", move: false, c: true, d: true, o: 20 },
+    dots: { label: "Punkte", pos: "back", move: false, c: true, d: true, o: 30 },
+    grain: { label: "Körnung", pos: "top", move: false, c: false, d: false, o: 20 },
+    vignette: { label: "Vignette", pos: "top", move: false, c: true, d: false, o: 50, c0: "#000000" },
+    scan: { label: "Scanlines", pos: "top", move: false, c: true, d: true, o: 25, c0: "#000000" },
+  };
+  const OV_COLORS = { accent: "Akzent", accent2: "Akzent 2", text: "Text" };
+  // Höchstens 3 Overlays je Abschnitt, höchstens 2 bewegte auf der ganzen Seite (auch die der Freien Fläche)
+  const OV_LIMITS = { perSection: 3, free: 1, moving: 2 };
+  // Bewegte Overlays der Freien Fläche (page-canvas.js OVERLAYS)
+  const CANVAS_MOVING = ["particles", "network", "aurora", "stars", "glow", "waves", "snow"];
+  function cleanOv(list) {
+    const out = [], seen = new Set();
+    (Array.isArray(list) ? list : []).forEach((x) => {
+      if (out.length >= OV_LIMITS.perSection || !x || typeof x !== "object" || !OVERLAYS[x.k] || seen.has(x.k)) return;
+      seen.add(x.k);
+      const def = OVERLAYS[x.k];
+      const c = Object.prototype.hasOwnProperty.call(OV_COLORS, x.c) ? x.c : hex(x.c, "accent");
+      const on = Number(x.o), dn = Number(x.d);
+      const o = Math.max(10, Math.min(def.pos === "top" ? 60 : 100, Number.isFinite(on) && x.o !== null && x.o !== "" ? Math.round(on / 5) * 5 : def.o));
+      const d = Math.max(1, Math.min(5, Number.isFinite(dn) && x.d !== null && x.d !== "" ? Math.round(dn) : 3));
+      out.push({ k: x.k, c, o, d, m: def.move && x.m === true });
+    });
+    return out;
+  }
+  // Bewegte Overlays einer Seite (Editor: alle Abschnitte, auch ausgeblendete); skip = { id, i } zählt nicht mit
+  function movingOverlays(page, skip) {
+    let n = 0;
+    ((page && page.sections) || []).forEach((s) => {
+      if (!s) return;
+      if (s.type === "canvas" && s.props && s.props.page) n += (Array.isArray(s.props.page.ov) ? s.props.page.ov : []).filter((k) => CANVAS_MOVING.includes(k)).length;
+      (Array.isArray(s.ov) ? s.ov : []).forEach((e, i) => { if (e && e.m && !(skip && skip.id === s.id && skip.i === i)) n++; });
+    });
+    return n;
+  }
+  // Farbe eines Overlays als #rrggbb
+  const ovColor = (e, th) => (e.c === "accent" ? th.accent : e.c === "accent2" ? th.accent2 : e.c === "text" ? th.text : e.c);
+  // HTML der Overlays eines Abschnitts; run(e) sagt, ob sich dieses bewegen darf (Grenze der Seite, Bewegung „Aus“)
+  function ovHtml(s, th, run) {
+    const out = { back: "", top: "" };
+    (s.ov || []).forEach((e) => {
+      const def = OVERLAYS[e.k], col = ovColor(e, th), m = def.move && e.m && run();
+      const col2 = e.c === "accent2" ? th.accent : th.accent2;
+      // Leuchten/Wellen: so viele Flecken bzw. Wellen wie die Dichte; am Handy (< 600 px) nur die Hälfte (xp-ov-x)
+      const half = Math.ceil(e.d / 2);
+      const kids = e.k === "glow" || e.k === "waves" ? Array.from({ length: e.d }, (_, i) => `<i style="--i:${i}"${i >= half ? ' class="xp-ov-x"' : ""}></i>`).join("") : "";
+      out[def.pos] += `<div class="xp-ov xp-ov-${e.k}" data-pos="${def.pos}" data-d="${e.d}"${m ? " data-m" : ""} data-rgb="${rgb(col).join(",")}" style="--ov-c:${col};--ov-c2:${col2};opacity:${e.o / 100}" aria-hidden="true">${kids}</div>`;
+    });
     return out;
   }
 
@@ -568,6 +665,8 @@
       anim: pick(raw.anim, Object.keys(STYLE.anim), "none"),
       name: NAME.test(raw.name || "") ? raw.name : "",
       props: cleanProps(raw.type, raw.props),
+      // Overlays nur, wenn es welche gibt (ältere Seiten behalten ihre Form)
+      ...((ov) => (ov.length ? { ov } : {}))(cleanOv(raw.ov)),
     };
   }
   function normalize(page) {
@@ -586,7 +685,7 @@
     const th = p.theme && typeof p.theme === "object" ? p.theme : {};
     const theme = { preset: THEMES[th.preset] ? th.preset : "xyntal" };
     COLOR_KEYS.forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(th[k] || "")) theme[k] = th[k].toLowerCase(); });
-    [["font", FONTS], ["radius", RADII], ["density", DENSITY], ["width", WIDTHS], ["motion", MOTION]].forEach(([k, m]) => { if (Object.prototype.hasOwnProperty.call(m, th[k])) theme[k] = th[k]; });
+    [["font", FONTS], ["fontHead", FONTS], ["radius", RADII], ["density", DENSITY], ["width", WIDTHS], ["motion", MOTION]].forEach(([k, m]) => { if (Object.prototype.hasOwnProperty.call(m, th[k])) theme[k] = th[k]; });
     return { v: 2, theme, sections, css: str(p.css, LIMITS.css) };
   }
   function section(type, extra) {
@@ -688,14 +787,19 @@
     const vars = themeVars(pg.theme), th = resolveTheme(pg.theme);
     const style = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
     ctx = { ...ctx, themeBg: th.bg };
+    // Bewegte Overlays: höchstens 2 auf der Seite. Die der Freien Fläche zählen zuerst (sie bleiben, wie sie sind),
+    // danach bewegen sich nur die ersten Overlays der Abschnitte in Seitenreihenfolge, die übrigen bleiben still.
+    let moving = movingOverlays({ sections: pg.sections.filter((s) => s.type === "canvas" && (ctx.editing || !s.hidden)) });
+    const run = () => { if (th.motion === "none" || moving >= OV_LIMITS.moving) return false; moving++; return true; };
     const body = pg.sections.map((s) => {
       if (s.hidden && !ctx.editing) return "";
       const inner = SECTIONS[s.type].render(s, ctx);
       if (!inner && !ctx.editing) return "";
-      const cls = `xp-sec xp-s-${s.type} xp-v-${s.variant}${s.name ? ` xp-u-${s.name}` : ""}${s.hidden ? " is-hidden" : ""}`;
-      return `<section class="${cls}" id="xp-${esc(s.id)}" data-sec="${esc(s.id)}" data-bg="${s.bg}" data-pad="${s.pad}" data-align="${s.align}" data-anim="${s.anim}"><div class="xp-in">${inner}</div></section>`;
+      const ov = s.ov ? ovHtml(s, th, run) : { back: "", top: "" };
+      const cls = `xp-sec xp-s-${s.type} xp-v-${s.variant}${s.name ? ` xp-u-${s.name}` : ""}${s.hidden ? " is-hidden" : ""}${s.ov ? " has-ov" : ""}`;
+      return `<section class="${cls}" id="xp-${esc(s.id)}" data-sec="${esc(s.id)}" data-bg="${s.bg}" data-pad="${s.pad}" data-align="${s.align}" data-anim="${s.anim}">${ov.back}<div class="xp-in">${inner}</div>${ov.top}</section>`;
     }).join("");
-    return `<div class="xp-page" data-xp data-motion="${th.motion}" data-font="${th.font}" style="${esc(style)}"><div class="xp-flow">${body}</div></div>`;
+    return `<div class="xp-page" data-xp data-motion="${th.motion}" data-font="${th.font}"${th.fontHead !== th.font ? ` data-font-head="${th.fontHead}"` : ""} style="${esc(style)}"><div class="xp-flow">${body}</div></div>`;
   }
 
   // Nach dem Einfügen: eigenes CSS, Widgets, freie Fläche, Einblenden beim Scrollen
@@ -781,6 +885,20 @@
     }));
   }
 
+
+  // Overlays der Abschnitte: CSS-Bewegung läuft nur im Bild (.is-run), Partikel/Netz zeichnet page-canvas.js
+  // (eigene Farbe, Dichte, still oder bewegt). prefers-reduced-motion hält alles an (profile-kit.css, page-canvas.js).
+  function startOverlays(host, el) {
+    if (host._xpOvIo) { host._xpOvIo.disconnect(); host._xpOvIo = null; }
+    const moving = el.querySelectorAll(".xp-ov[data-m]");
+    if (moving.length && typeof IntersectionObserver === "function") {
+      const io = new IntersectionObserver((list) => list.forEach((en) => en.target.classList.toggle("is-run", en.isIntersecting)));
+      moving.forEach((o) => io.observe(o));
+      host._xpOvIo = io;
+    } else moving.forEach((o) => o.classList.add("is-run"));
+    const C = window.XyntalPageCanvas;
+    if (C && C.startParticles && el.querySelector(".xp-ov-particles, .xp-ov-network")) C.startParticles(el);
+  }
   function mount(host, page, ctx = {}) {
     const pg = normalize(page);
     const el = host.querySelector(".xp-page");
@@ -806,6 +924,7 @@
     });
     if (!widgetListener) { window.addEventListener("message", onWidgetMessage); widgetListener = true; }
     if (window.XyntalPageCanvas && el.querySelector(".pc")) window.XyntalPageCanvas.mount(el);
+    startOverlays(host, el);
     // Einblenden: nur mit Bewegung; ohne IntersectionObserver gleich sichtbar
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || el.dataset.motion === "none";
     const anim = el.querySelectorAll('.xp-sec:not([data-anim="none"])');
@@ -820,7 +939,8 @@
   }
 
   window.XyntalProfileKit = {
-    VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, RADII, DENSITY, WIDTHS, MOTION, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
+    VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, FONT_PAIRS, PRESET_PAIR, pairOf, fontNeedsPlus,
+    OVERLAYS, OV_COLORS, OV_LIMITS, CANVAS_MOVING, cleanOv, movingOverlays, RADII, DENSITY, WIDTHS, MOTION, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
     normalize, starter, fromLegacy, freeCanvas, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
     thisMonth, stale,
     isKit: (page) => !!(page && typeof page === "object" && page.v === 2 && Array.isArray(page.sections)),

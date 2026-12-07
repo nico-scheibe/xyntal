@@ -339,6 +339,7 @@
           ${extraHtml(s, d)}
           ${fields ? `<h3 class="xb-h">${esc(t("Inhalt"))}</h3><div class="xb-fields">${fields}</div>` : ""}
           <h3 class="xb-h">${esc(t("Hintergrund"))}</h3>${seg("bg", K.STYLE.bg, s.bg)}
+          ${ovPanelHtml(s)}
           <h3 class="xb-h">${esc(t("Abstand"))}</h3>${seg("pad", K.STYLE.pad, s.pad)}
           <h3 class="xb-h">${esc(t("Ausrichtung"))}</h3>${seg("align", K.STYLE.align, s.align)}
           <h3 class="xb-h">${esc(t("Erscheinen"))}</h3>${seg("anim", K.STYLE.anim, s.anim)}
@@ -406,6 +407,91 @@
       if (!ex) return;
       const cb = panel.querySelector("[data-hidden]"); if (cb) cb.checked = false;
       say(t("Abschnitt ist jetzt für Besucher sichtbar."), "ok");
+    }
+
+    // ---- Overlays des Abschnitts (profile-kit.js OVERLAYS): Kacheln, Feineinstellung hinter „Mehr einstellen“ ----
+    // Gratis 1, Plus bis 3 übereinander. Höchstens 2 bewegte auf der ganzen Seite (K.movingOverlays): darüber kommen
+    // neue still dazu und „Bewegt“ ist gesperrt.
+    let ovAdd = "";            // Abschnitt, bei dem gerade ein weiteres Overlay ausgewählt wird
+    const ovOpen = new Set();  // aufgeklappte „Mehr einstellen“ (Abschnitt:Nummer)
+    const ovFull = (s, i) => K.movingOverlays(page, { id: s.id, i }) >= K.OV_LIMITS.moving;
+    function newOv(k, s, i) {
+      const d = K.OVERLAYS[k];
+      return { k, c: d.c0 || "accent", o: d.o, d: 3, m: d.move && !ovFull(s, i) };
+    }
+    function ovTiles(s, i, cur) {
+      const used = (s.ov || []).map((e) => e.k);
+      const tiles = Object.entries(K.OVERLAYS).map(([k, d]) => `<button type="button" class="xb-ovt" data-ov-pick="${k}" data-ov-i="${i}" aria-pressed="${cur === k}"${used.includes(k) && cur !== k ? " disabled" : ""}${d.move ? ` title="${esc(t("bewegt sich"))}"` : ""}>${esc(t(d.label))}${d.move ? ' <span class="xb-ov-dot" aria-hidden="true">●</span>' : ""}</button>`).join("");
+      return `<div class="xb-ovts" role="group" aria-label="${esc(t("Overlay"))}"><button type="button" class="xb-ovt" data-ov-pick="" data-ov-i="${i}" aria-pressed="${!cur}">${esc(t("Keins"))}</button>${tiles}</div>`;
+    }
+    function ovMoreHtml(s, e, i) {
+      const d = K.OVERLAYS[e.k], th = K.resolveTheme(page.theme), key = `${s.id}:${i}`;
+      const custom = !K.OV_COLORS[e.c];
+      const col = custom ? e.c : e.c === "accent2" ? th.accent2 : e.c === "text" ? th.text : th.accent;
+      const color = d.c ? `<div class="xb-field"><span class="xb-label">${esc(t("Farbe"))}</span>
+          <div class="xb-seg xb-seg-wide" role="group">${Object.entries(K.OV_COLORS).map(([k, v]) => `<button type="button" data-ov-c="${k}" data-ov-i="${i}" aria-pressed="${e.c === k}">${esc(t(v))}</button>`).join("")}
+            <button type="button" data-ov-c="custom" data-ov-i="${i}" aria-pressed="${custom}">${esc(t("Eigene"))}</button></div>
+          ${custom ? `<label class="xb-color"><input type="color" value="${esc(col)}" data-ov-hex data-ov-i="${i}"><span>${esc(t("Eigene Farbe"))}</span><code>${esc(col)}</code></label>` : ""}</div>` : "";
+      const max = d.pos === "top" ? 60 : 100;
+      const opacity = `<div class="xb-field"><label class="xb-label" for="xb-ov-o-${i}">${esc(t("Deckkraft"))} <output data-ov-o-out="${i}">${e.o} %</output></label>
+          <input id="xb-ov-o-${i}" type="range" min="10" max="${max}" step="5" value="${e.o}" data-ov-o data-ov-i="${i}"></div>`;
+      const density = d.d ? `<div class="xb-field"><label class="xb-label" for="xb-ov-d-${i}">${esc(t("Dichte"))}</label>
+          <input id="xb-ov-d-${i}" type="range" min="1" max="5" step="1" value="${e.d}" data-ov-d data-ov-i="${i}">
+          <span class="xb-range-ends" aria-hidden="true"><small>${esc(t("Wenig"))}</small><small>${esc(t("Viel"))}</small></span></div>` : "";
+      const blocked = !e.m && ovFull(s, i);
+      const move = d.move ? `<label class="xb-check${blocked ? " is-off" : ""}"><input type="checkbox" data-ov-m data-ov-i="${i}" ${e.m ? "checked" : ""} ${blocked ? "disabled" : ""}><span>${esc(t("Bewegt"))}</span></label>` : "";
+      return `<details class="xb-adv xb-ov-more" data-ov-more="${esc(key)}"${ovOpen.has(key) ? " open" : ""}><summary>${esc(t("Mehr einstellen"))}</summary>
+          <div class="xb-fields">${color}${opacity}${density}${move}</div></details>`;
+    }
+    function ovPanelHtml(s) {
+      const list = s.ov || [];
+      const many = list.length > 1 || ovAdd === s.id;
+      const rows = list.map((e, i) => {
+        const d = K.OVERLAYS[e.k];
+        const still = d.move && !e.m && ovFull(s, i)
+          ? `<p class="xb-hint" data-ov-still>${esc(t("Auf deiner Seite bewegen sich schon 2 Overlays. Dieses bleibt still – schalte woanders eins aus, damit es sich bewegt."))}</p>` : "";
+        return `<div class="xb-ovr" data-ov-row="${i}">${many ? `<span class="xb-label">${esc(t("Overlay"))} ${i + 1}</span>` : ""}${ovTiles(s, i, e.k)}${still}${ovMoreHtml(s, e, i)}</div>`;
+      }).join("");
+      const adding = ovAdd === s.id && list.length && list.length < K.OV_LIMITS.perSection
+        ? `<div class="xb-ovr" data-ov-row="${list.length}"><span class="xb-label">${esc(t("Overlay"))} ${list.length + 1}</span>${ovTiles(s, list.length, "")}</div>` : "";
+      const more = list.length && list.length < K.OV_LIMITS.perSection && !adding
+        ? `<button type="button" class="xb-add xb-small" data-ov-add>+ ${esc(t("Weiteres Overlay"))}${paid ? "" : ` <span class="xb-badge">${I.lock} Plus</span>`}</button>
+          ${paid ? "" : `<p class="xb-note" data-ov-plus hidden>${I.lock} ${esc(t("Mehrere Overlays übereinander gehören zu Plus."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>`}` : "";
+      const extra = !paid && list.length > 1 ? `<p class="xb-note">${I.lock} ${esc(t("Mehrere Overlays übereinander gehören zu Plus. Veröffentlicht wird nur das erste."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>` : "";
+      return `<h3 class="xb-h">${esc(t("Overlay"))}</h3>
+          ${list.length ? rows : `<div class="xb-ovr" data-ov-row="0">${ovTiles(s, 0, "")}</div>`}${adding}${more}${extra}`;
+    }
+    // Klick in den Overlay-Bereich; true = erledigt
+    function ovClick(b, s) {
+      if (!s) return false;
+      if (b.hasAttribute("data-ov-add")) {
+        if (!paid) { const n = panel.querySelector("[data-ov-plus]"); if (n) n.hidden = false; return true; }
+        ovAdd = s.id; drawPanel();
+        return true;
+      }
+      const i = Number(b.dataset.ovI);
+      if (b.dataset.ovPick !== undefined) {
+        const k = b.dataset.ovPick, list = s.ov || [];
+        if (!k) {
+          if (i < list.length) change(() => { list.splice(i, 1); if (list.length) s.ov = list; else delete s.ov; ovOpen.clear(); }, "", { panel: true });
+          else { ovAdd = ""; drawPanel(); }
+          return true;
+        }
+        if (list[i] && list[i].k === k) return true;
+        ovAdd = "";
+        change(() => { const next = [...list]; next[i] = newOv(k, s, i); s.ov = next; }, "", { panel: true });
+        return true;
+      }
+      if (b.dataset.ovC && s.ov && s.ov[i]) {
+        const e = s.ov[i], v = b.dataset.ovC;
+        if (v === "custom") {
+          if (!K.OV_COLORS[e.c]) return true;
+          const th = K.resolveTheme(page.theme);
+          change(() => { e.c = e.c === "accent2" ? th.accent2 : e.c === "text" ? th.text : th.accent; }, "", { panel: true });
+        } else change(() => { e.c = v; }, "", { panel: true });
+        return true;
+      }
+      return false;
     }
 
     // ---- Vorlagen (profile-designs.js): fertige Designs, Vorschau mit den eigenen Angaben ----
@@ -484,12 +570,32 @@
           <h3 class="xb-h">${esc(t("Farben"))}</h3><div class="xb-colors">${colors}</div>
           ${custom ? `<button type="button" class="xb-btn xb-small xb-ghost" data-colors-reset>${esc(t("Farben des Themes wiederherstellen"))}</button>` : ""}
           <div class="xb-check-list" role="status">${issues.length ? issues.map((x) => `<p class="xb-warn">⚠ ${esc(t(x))}</p>`).join("") : `<p class="xb-ok">✓ ${esc(t("Gut lesbar (WCAG AA)."))}</p>`}</div>
-          <h3 class="xb-h">${esc(t("Schrift"))}</h3>${seg("font", K.FONTS, th.font)}
+          <h3 class="xb-h">${esc(t("Schrift"))}</h3>${fontHtml(th)}
           <h3 class="xb-h">${esc(t("Ecken"))}</h3>${seg("radius", K.RADII, th.radius)}
           <h3 class="xb-h">${esc(t("Dichte"))}</h3>${seg("density", K.DENSITY, th.density)}
           <h3 class="xb-h">${esc(t("Breite"))}</h3>${seg("width", K.WIDTHS, th.width)}
           <h3 class="xb-h">${esc(t("Bewegung"))}</h3>${seg("motion", K.MOTION, th.motion)}
         </div>`;
+    }
+
+    // Schrift: 8 Paare (gratis) und „Selbst mischen“ (Plus; ausprobieren geht, veröffentlicht wird dann die Textschrift)
+    let mixOpen = false;  // „Selbst mischen“ bleibt beim Ausprobieren offen
+    function fontHtml(th) {
+      const pair = K.pairOf(page.theme), stack = (k) => esc(K.FONTS[k][1]);
+      const tiles = Object.entries(K.FONT_PAIRS).map(([k, p]) => `<button type="button" class="xb-fp" data-pair="${k}" aria-pressed="${pair === k}">
+          <span class="xb-fp-h" style="font-family:${stack(p.head)}" aria-hidden="true">Aa</span>
+          <span class="xb-fp-t" style="font-family:${stack(p.text)}" aria-hidden="true">${esc(t("Gut lesbarer Text"))}</span>
+          <b>${esc(t(p.label))}</b></button>`).join("");
+      const opt = (cur) => Object.entries(K.FONTS).map(([k, v]) => `<option value="${k}"${k === cur ? " selected" : ""}>${esc(t(v[0]))}</option>`).join("");
+      const plus = !paid ? `<p class="xb-note">${I.lock} ${esc(t("Selbst gemischte Schriften gehören zu Plus. Ausprobieren geht – veröffentlicht wird dann deine Textschrift für alles."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>` : "";
+      return `<div class="xb-fps">${tiles}</div>
+          <details class="xb-adv xb-mix"${pair && !mixOpen ? "" : " open"}><summary>${esc(t("Selbst mischen"))}${paid ? "" : ` <span class="xb-badge">${I.lock} Plus</span>`}</summary>
+            <div class="xb-fields">
+              <div class="xb-field"><label class="xb-label" for="xb-font-head">${esc(t("Überschrift"))}</label><select id="xb-font-head" data-font-head>${opt(th.fontHead)}</select></div>
+              <div class="xb-field"><label class="xb-label" for="xb-font-text">${esc(t("Text"))}</label><select id="xb-font-text" data-font-text>${opt(th.font)}</select></div>
+              <p class="xb-hint" data-font-mix>${pair ? esc(t("Passt zum Paar „{n}“.").replace("{n}", t(K.FONT_PAIRS[pair].label))) : esc(t("Eigene Mischung"))}</p>
+              ${plus}
+            </div></details>`;
     }
 
     // ---- Code ----
@@ -542,6 +648,11 @@
         const note = panel.querySelector("[data-embed-note]");
         if (note) note.textContent = r ? `${t("Erkannt")}: ${r.provider}` : el.value ? t("Diese Adresse wird nicht erkannt.") : t("YouTube, Vimeo oder Spotify");
         contentChange(s, () => { s.props.provider = r ? r.provider : ""; s.props.eid = r ? r.id : ""; }, `${s.id}:embed`);
+      } else if ((el.matches("[data-ov-o]") || el.matches("[data-ov-d]")) && s && s.ov && s.ov[Number(el.dataset.ovI)]) {
+        const i = Number(el.dataset.ovI), k = el.matches("[data-ov-o]") ? "o" : "d";
+        change(() => { s.ov[i][k] = Number(el.value); }, `${s.id}:ov${i}${k}`);
+        const out = panel.querySelector(`[data-ov-o-out="${i}"]`);
+        if (k === "o" && out) out.textContent = `${el.value} %`;
       } else if (el.matches("[data-css]")) {
         panel.querySelector("[data-css-count]").textContent = el.value.length;
         panel.querySelector("[data-css-bad]").innerHTML = cssBad(el.value);
@@ -555,6 +666,19 @@
       if (el.matches("[data-f]") && s && (el.type === "checkbox" || el.tagName === "SELECT")) {
         contentChange(s, () => { setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value); touch(s); }, "", { panel: el.tagName === "SELECT" });
       } else if (el.matches("[data-hidden]") && s) change(() => { s.hidden = el.checked; }, "");
+      else if (el.matches("[data-ov-m]") && s && s.ov && s.ov[Number(el.dataset.ovI)]) {
+        const i = Number(el.dataset.ovI);
+        // Grenze: mehr als 2 bewegte gehen nicht (der Schalter ist dann ohnehin gesperrt)
+        if (el.checked && ovFull(s, i)) { el.checked = false; return; }
+        change(() => { s.ov[i].m = el.checked; }, "", { panel: true });
+      } else if (el.matches("[data-ov-hex]") && s && s.ov && s.ov[Number(el.dataset.ovI)]) {
+        const i = Number(el.dataset.ovI);
+        change(() => { s.ov[i].c = el.value.toLowerCase(); }, "", { panel: true });
+      } else if (el.matches("[data-font-head]") || el.matches("[data-font-text]")) {
+        const k = el.matches("[data-font-head]") ? "fontHead" : "font", other = k === "font" ? "fontHead" : "font";
+        const th = K.resolveTheme(page.theme);
+        change(() => { page.theme[k] = el.value; page.theme[other] = th[other]; }, "", { panel: true });
+      }
       else if (el.matches("[data-color]")) {
         const k = el.dataset.color, v = el.value.toLowerCase();
         change(() => { page.theme[k] = v; }, "", { panel: true });
@@ -617,7 +741,11 @@
       if (b.dataset.dup) {
         const x = find(b.dataset.dup), copy = JSON.parse(JSON.stringify(x));
         copy.id = K.newId();
-        change(() => page.sections.splice(page.sections.indexOf(x) + 1, 0, copy));
+        change(() => {
+          page.sections.splice(page.sections.indexOf(x) + 1, 0, copy);
+          // Kopierte bewegte Overlays bleiben still, wenn sonst mehr als 2 auf der Seite liefen
+          (copy.ov || []).forEach((e, i) => { if (e.m && K.movingOverlays(page, { id: copy.id, i }) >= K.OV_LIMITS.moving) e.m = false; });
+        });
         sel = copy.id; drawPanel(); markSelected(); scrollToSel();
         return;
       }
@@ -626,6 +754,12 @@
         if (x.type === "canvas" && !confirm(t("Die freie Fläche wirklich löschen? Ihr Inhalt ist danach nur noch über „Rückgängig“ zu holen."))) return;
         change(() => page.sections.splice(page.sections.indexOf(x), 1));
         sel = null; view = "list"; drawPanel();
+        return;
+      }
+      if (ovClick(b, s)) return;
+      if (b.dataset.pair && K.FONT_PAIRS[b.dataset.pair]) {
+        const p = K.FONT_PAIRS[b.dataset.pair];
+        change(() => { page.theme.font = p.text; page.theme.fontHead = p.head; }, "", { panel: true });
         return;
       }
       if (s && b.dataset.variant) { change(() => { s.variant = b.dataset.variant; }, "", { panel: true }); return; }
@@ -652,12 +786,24 @@
       if (b.dataset.preset) {
         // Neues Theme: eigene Farben, Schrift und Ecken fallen weg; Dichte, Breite und Bewegung bleiben
         const keep = { density: page.theme.density, width: page.theme.width, motion: page.theme.motion };
-        change(() => { page.theme = { preset: b.dataset.preset }; Object.entries(keep).forEach(([k, v]) => { if (v) page.theme[k] = v; }); }, "", { panel: true });
+        // Schrift des Themes als Paar (plex → Klar, serif → Buch, mono → Code, archivo → Kräftig)
+        const pair = K.FONT_PAIRS[K.PRESET_PAIR[(K.THEMES[b.dataset.preset] || {}).font]];
+        change(() => {
+          page.theme = { preset: b.dataset.preset }; Object.entries(keep).forEach(([k, v]) => { if (v) page.theme[k] = v; });
+          if (pair) { page.theme.font = pair.text; page.theme.fontHead = pair.head; }
+        }, "", { panel: true });
         return;
       }
       if (b.hasAttribute("data-colors-reset")) { change(() => { ["bg", "surface", "text", "accent", "accent2"].forEach((k) => delete page.theme[k]); }, "", { panel: true }); return; }
       for (const k of ["font", "radius", "density", "width", "motion"]) if (b.dataset[k]) { change(() => { page.theme[k] = b.dataset[k]; }, "", { panel: true }); return; }
     });
+    // Aufgeklappte „Mehr einstellen“ der Overlays bleiben nach dem Neuzeichnen offen
+    panel.addEventListener("toggle", (e) => {
+      const d = e.target;
+      if (d.matches && d.matches(".xb-mix")) { mixOpen = d.open; return; }
+      if (!d.matches || !d.matches("[data-ov-more]")) return;
+      if (d.open) ovOpen.add(d.dataset.ovMore); else ovOpen.delete(d.dataset.ovMore);
+    }, true);
     panel.addEventListener("keydown", (e) => {
       const lab = e.target.closest("label.xb-btn");
       if (lab && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); lab.querySelector("input").click(); }
@@ -784,7 +930,12 @@
     // Was gespeichert wird: bereinigt; ohne Plus kein CSS und keine Code-Abschnitte
     function outgoing() {
       const p = K.normalize(page);
-      if (!paid) { p.css = ""; p.sections = p.sections.filter((s) => s.type !== "code"); }
+      if (!paid) {
+        p.css = ""; p.sections = p.sections.filter((s) => s.type !== "code");
+        // Ohne Plus: ein Overlay je Abschnitt, Schrift-Mischung ohne Paar wird zur Textschrift für alles
+        p.sections.forEach((s) => { if (s.ov && s.ov.length > K.OV_LIMITS.free) s.ov = s.ov.slice(0, K.OV_LIMITS.free); });
+        if (K.fontNeedsPlus(p.theme)) delete p.theme.fontHead;
+      }
       return p;
     }
     function scheduleDraft() {
@@ -807,6 +958,8 @@
     publishBtn.addEventListener("click", async () => {
       if (busy) return;
       if (!paid && (page.css || page.sections.some((s) => s.type === "code")) && !confirm(t("Eigenes CSS und Widgets gehören zu Plus und werden nicht veröffentlicht. Trotzdem veröffentlichen?"))) return;
+      if (!paid && page.sections.some((s) => s.ov && s.ov.length > K.OV_LIMITS.free) && !confirm(t("Mehrere Overlays übereinander gehören zu Plus. Veröffentlicht wird pro Abschnitt nur das erste. Trotzdem veröffentlichen?"))) return;
+      if (!paid && K.fontNeedsPlus(page.theme) && !confirm(t("Deine Schrift-Mischung gehört zu Plus. Veröffentlicht wird deine Textschrift für alles. Trotzdem veröffentlichen?"))) return;
       busy = true; buttons(); say(t("Wird veröffentlicht …"));
       clearTimeout(draftTimer);
       const out = outgoing();

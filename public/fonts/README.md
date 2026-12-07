@@ -8,7 +8,20 @@ Schriften der Website:
   Source (2026-11-03): https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap
 - JetBrains Mono (400–500) – Etiketten. Downloaded 2026-10-20 from Google Fonts.
 
-Inter, Space Grotesk, Bricolage Grotesque und Source Serif 4 sind seit 2026-11-20 entfernt.
+Inter, Space Grotesk, Bricolage Grotesque und Source Serif 4 waren 2026-11-20 von der Website entfernt worden. Seit
+2026-12-07 sind sie zurück – nur für den Baukasten der Profilseite (Schriftpaare, public/profile-kit.js FONTS),
+wiederhergestellt aus der Git-Historie (Stand vor Commit 3614291574), mit sprechenden Dateinamen:
+
+- Source Serif 4 (variabel, wght 400–700, normal und kursiv; latin, latin-ext): sourceserif4-*.woff2, Lizenz sourceserif4-OFL.txt.
+- Space Grotesk (variabel, wght 500–700; vietnamese, latin-ext, latin): spacegrotesk-*.woff2 (früher font-14..16), Lizenz spacegrotesk-OFL.txt.
+- Bricolage Grotesque (variabel, wght 300–800; latin, latin-ext): bricolage-*.woff2, Lizenz bricolage-OFL.txt.
+- Inter (variabel, wght 400–700; cyrillic-ext, cyrillic, greek-ext, greek, vietnamese, latin-ext, latin): inter-*.woff2 (früher font-1..7), Lizenz inter-OFL.txt.
+
+Die @font-face-Regeln dafür stehen in kit-fonts.css (nur von u.html eingebunden) unter eigenen Familiennamen
+(„Xp Inter“, „Xp Space Grotesk“, „Xp Bricolage“, „Xp Source Serif“, „Xp Manrope“). So fordern andere Stylesheets, die
+z. B. „Inter“ in ihrer Fallback-Kette haben, die Dateien nie an; der Browser lädt eine Datei erst, wenn eine Seite die
+Familie wirklich nutzt. Neue Schrift für den Baukasten: woff2 + Lizenz hier ablegen, @font-face in kit-fonts.css,
+Eintrag in FONTS (profile-kit.js) und die Schlüsselliste in page_check.
 
 SIL Open Font License 1.1; per-family license files included.
 No browser requests to Google Fonts.

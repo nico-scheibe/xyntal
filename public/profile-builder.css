@@ -225,6 +225,24 @@ body.xb-dragging, body.xb-dragging * { user-select: none !important; }
 .xb-dz-text b::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--c); vertical-align: 1px; }
 .xb-dz-text small { color: #8e8c86; font-size: 12.5px; line-height: 1.4; }
 
+/* Overlays eines Abschnitts (Kacheln, „Mehr einstellen“) und Schriftpaare (Reiter Design) */
+.xb-ovr { display: grid; gap: 8px; }
+.xb-ovts { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.xb-ovt { min-height: 36px; padding: 6px 8px; border: 1px solid rgba(237, 232, 221, .1); border-radius: 10px; background: #1a1a18; color: #ede8dd; cursor: pointer; font-size: 12.5px; font-weight: 600; text-align: left; }
+.xb-ovt[aria-pressed="true"] { border-color: #8ccfc6; box-shadow: 0 0 0 1px #8ccfc6; }
+.xb-ovt:disabled { opacity: .4; cursor: default; }
+.xb-ov-dot { color: #8ccfc6; font-size: 9px; vertical-align: 1px; }
+.xb-ov-more input[type="range"], .xb-mix select { width: 100%; accent-color: #8ccfc6; }
+.xb-range-ends { display: flex; justify-content: space-between; color: #8e8c86; }
+.xb-check.is-off { opacity: .55; cursor: default; }
+.xb-fps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.xb-fp { display: grid; gap: 2px; min-height: 44px; padding: 10px 12px; border: 1px solid rgba(237, 232, 221, .1); border-radius: 12px; background: #1a1a18; color: #ede8dd; cursor: pointer; text-align: left; }
+.xb-fp[aria-pressed="true"] { border-color: #8ccfc6; box-shadow: 0 0 0 1px #8ccfc6; }
+.xb-fp-h { font-size: 26px; font-weight: 700; line-height: 1.1; }
+.xb-fp-t { overflow: hidden; color: #a09e98; font-size: 12.5px; white-space: nowrap; text-overflow: ellipsis; }
+.xb-fp b { margin-top: 4px; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.xb-mix { margin-top: 8px; }
+
 @media (max-width: 900px) {
   .xb-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 46vh) minmax(0, 1fr); }
   .xb-side { border-right: 0; border-bottom: 1px solid rgba(237, 232, 221, .1); }

@@ -2,6 +2,7 @@
 // Ein Design = Theme + Aufbau aus Abschnitten, manche mit einer freien Fläche voller Grafiken und Animationen.
 // Nur Werte, die profile-kit.js, page-canvas.js, page_check und der App-Baukasten schon kennen: kein neues Datenformat.
 // build(th, info) bekommt das vollständige Theme (Farben inkl. soft/onAccent) und { name, first, handle, headline, links }.
+// pair: Schriftpaar (FONT_PAIRS in profile-kit.js), setzt theme.font (Text) und theme.fontHead (Überschrift).
 (() => {
   const sec = (type, o = {}) => ({ type, ...o, props: o.props || {} });
   const W = 1080;
@@ -10,7 +11,7 @@
 
   const DESIGNS = [
     {
-      key: "klassisch", name: "Klassisch", desc: "Karte neben dem Namen, darunter alles Wichtige. Seriös und klar.",
+      key: "klassisch", pair: "klar", name: "Klassisch", desc: "Karte neben dem Namen, darunter alles Wichtige. Seriös und klar.",
       theme: { preset: "xyntal" },
       build: () => [
         sec("hero", { variant: "split", props: { facts: true, cta: true } }),
@@ -22,7 +23,7 @@
       ],
     },
     {
-      key: "creator", name: "Creator", desc: "Großer animierter Einstieg mit Leucht-Flecken, Social Links und Kontakt-Knopf.",
+      key: "creator", pair: "kraeftig", name: "Creator", desc: "Großer animierter Einstieg mit Leucht-Flecken, Social Links und Kontakt-Knopf.",
       theme: { preset: "creative", motion: "lively" },
       build: (th, info) => [
         sec("canvas", { pad: "s", props: { page: { w: W, h: 560, bg: { color: th.bg }, ov: ["grain"], items: [
@@ -42,7 +43,7 @@
       ],
     },
     {
-      key: "portfolio", name: "Portfolio", desc: "Wie ein Magazin: Serifenschrift, große Projekte, Werdegang und Zahlen.",
+      key: "portfolio", pair: "magazin", name: "Portfolio", desc: "Wie ein Magazin: Serifenschrift, große Projekte, Werdegang und Zahlen.",
       theme: { preset: "paper", width: "wide", density: "airy" },
       build: () => [
         sec("hero", { variant: "intro", align: "center", props: { facts: false, cta: true } }),
@@ -54,7 +55,7 @@
       ],
     },
     {
-      key: "gruender", name: "Gründer", desc: "Für Startups: Kennzahlen, Biete & Suche, Meilensteine und häufige Fragen.",
+      key: "gruender", pair: "startup", name: "Gründer", desc: "Für Startups: Kennzahlen, Biete & Suche, Meilensteine und häufige Fragen.",
       theme: { preset: "business" },
       build: () => [
         sec("hero", { variant: "split", props: { facts: true, cta: true } }),
@@ -66,7 +67,7 @@
       ],
     },
     {
-      key: "neon", name: "Neon", desc: "Nachthimmel mit Aurora, schimmerndem Namen, Leuchtringen und Neon-Links.",
+      key: "neon", pair: "kraeftig", name: "Neon", desc: "Nachthimmel mit Aurora, schimmerndem Namen, Leuchtringen und Neon-Links.",
       theme: { preset: "space", motion: "lively" },
       build: (th, info) => [
         sec("canvas", { pad: "s", props: { page: { w: W, h: 600, bg: { color: th.bg }, ov: ["aurora", "stars"], items: [
@@ -86,7 +87,7 @@
       ],
     },
     {
-      key: "minimal", name: "Minimal", desc: "Schwarz-weiß, schmal und ohne Ablenkung. Nur Text, Links und ein Knopf.",
+      key: "minimal", pair: "modern", name: "Minimal", desc: "Schwarz-weiß, schmal und ohne Ablenkung. Nur Text, Links und ein Knopf.",
       theme: { preset: "minimal", width: "narrow", density: "airy" },
       build: () => [
         sec("hero", { variant: "intro", props: { facts: false, cta: false } }),
@@ -97,7 +98,7 @@
       ],
     },
     {
-      key: "linkinbio", name: "Link in Bio", desc: "Eine schmale Spalte für Instagram & Co.: Karte, Links, Skills, fertig.",
+      key: "linkinbio", pair: "startup", name: "Link in Bio", desc: "Eine schmale Spalte für Instagram & Co.: Karte, Links, Skills, fertig.",
       theme: { preset: "midnight", width: "narrow", radius: "round", density: "compact" },
       build: () => [
         sec("hero", { variant: "center", align: "center", props: { facts: false, cta: false } }),
@@ -107,7 +108,7 @@
       ],
     },
     {
-      key: "natur", name: "Natur", desc: "Grüne, weiche Töne, großer Text und viel Luft. Warm und persönlich.",
+      key: "natur", pair: "plakat", name: "Natur", desc: "Grüne, weiche Töne, großer Text und viel Luft. Warm und persönlich.",
       theme: { preset: "nature", density: "airy" },
       build: () => [
         sec("hero", { variant: "center", align: "center", props: { facts: true, cta: true } }),
@@ -119,7 +120,7 @@
       ],
     },
     {
-      key: "tech", name: "Tech", desc: "Raster, Netz und Terminal-Schrift. Für Entwickler und Krypto-Leute.",
+      key: "tech", pair: "code", name: "Tech", desc: "Raster, Netz und Terminal-Schrift. Für Entwickler und Krypto-Leute.",
       theme: { preset: "crypto" },
       build: (th, info) => [
         sec("canvas", { pad: "s", props: { page: { w: W, h: 420, bg: { color: th.bg }, ov: ["grid", "network"], items: [
@@ -188,7 +189,10 @@
       const hero = out.findIndex((s) => s.type === "hero");
       out.splice(hero + 1, 0, theirCanvas);
     }
-    return K.normalize({ v: 2, theme: { ...d.theme }, sections: out, css: (current && current.css) || "" });
+    // Schriftpaar des Designs (profile-kit.js FONT_PAIRS): Überschrift und Text
+    const pair = K.FONT_PAIRS && K.FONT_PAIRS[d.pair];
+    const fonts = pair ? { font: pair.text, fontHead: pair.head } : {};
+    return K.normalize({ v: 2, theme: { ...d.theme, ...fonts }, sections: out, css: (current && current.css) || "" });
   }
 
   window.XyntalProfileDesigns = { DESIGNS, build, isSample, hasOwnCanvas: (key) => { const d = DESIGNS.find((x) => x.key === key); return !!(d && d.build({ bg: "", surface: "", text: "", accent: "", accent2: "", soft: "", onAccent: "" }, { name: "", first: "", handle: "", headline: "", links: [] }).some((s) => s.type === "canvas")); } };
