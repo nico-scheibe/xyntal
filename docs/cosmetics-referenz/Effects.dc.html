@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Profil-Effekte beim Öffnen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9A6FF}a:hover{color:#E2D2FF}
+button{font-family:inherit}
+@keyframes xy-sweep{0%{transform:translateX(-120%);opacity:1}100%{transform:translateX(220%);opacity:0.5}}
+@keyframes xy-reveal{0%{opacity:0;transform:translateY(24px) scale(0.97);filter:blur(6px)}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes xy-fall{0%{transform:translateY(-20px);opacity:0}10%{opacity:1}100%{transform:translateY(640px);opacity:0}}
+@keyframes xy-scan{0%{top:-2%}100%{top:102%}}
+@keyframes xy-flash{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes xy-glitch{0%{transform:translate(0,0);opacity:0}20%{transform:translate(-6px,2px);opacity:1}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,0)}80%{transform:translate(3px,1px)}100%{transform:translate(0,0);opacity:1}}
+@keyframes xy-rise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-420px);opacity:0}}
+@keyframes xy-ring{0%{box-shadow:0 0 0 0 rgba(232,194,122,0.9)}100%{box-shadow:0 0 0 44px rgba(232,194,122,0)}}
+@keyframes xy-pop{0%{transform:scale(0.9);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.xy-anim{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1400px; height: 900px; box-sizing: border-box; padding: 64px; background: #0A0815; color: #F5F3FF; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #C9A6FF">Design-Paket · Effekte</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Profil-Effekte beim Öffnen</h1>
+<p style="margin: 0; font-size: 17px; color: #B9B3D9">Spielt einmal ab, wenn jemand dein Profil öffnet. Wähl einen Effekt, um ihn zu sehen.</p>
+</div>
+
+<div style="display: flex; gap: 40px; flex: 1; min-height: 0">
+
+<div style="flex: 0 0 520px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{ effects }}" as="e" hint-placeholder-count="4">
+<button type="button" onClick="{{ e.play }}" aria-pressed="{{ e.selected }}" style="display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 20px; border-radius: 18px; background: {{ e.bg }}; border: {{ e.border }}; color: #F5F3FF; text-align: left; cursor: pointer">
+<span style="flex: 0 0 48px; width: 48px; height: 48px; border-radius: 14px; background: {{ e.swatch }}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">{{ e.name }}</span>
+<span style="font-size: 14px; color: #B9B3D9">{{ e.desc }}</span>
+</span>
+<span style="flex: 0 0 auto; font-size: 13px; color: #B9B3D9">{{ e.dur }}</span>
+</button>
+</sc-for>
+<p style="margin: 8px 0 0; font-size: 13px; color: #8F88B3">Bei „Bewegung reduzieren“ im System wird nur das fertige Profil gezeigt.</p>
+</div>
+
+<div style="position: relative; flex: 1; min-width: 0; border-radius: 24px; overflow: hidden; background: radial-gradient(80% 70% at 50% 40%, #1A1436 0%, #0D0B1A 70%); border: 1px solid #2E2457; display: flex; align-items: center; justify-content: center">
+
+<button type="button" onClick="{{ replay }}" style="position: absolute; top: 16px; right: 16px; z-index: 5; height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid #3A2C6B; background: rgba(21,18,40,0.85); color: #F5F3FF; font-size: 14px; font-weight: 600; cursor: pointer">Nochmal abspielen</button>
+
+<sc-if value="{{ show }}" hint-placeholder-val="{{ true }}">
+
+<div class="xy-anim" style="width: 400px; border-radius: 22px; overflow: hidden; background: #151228; border: 1px solid #3A2C6B; box-shadow: 0 30px 80px rgba(0,0,0,0.45); animation: {{ cardAnim }}">
+<div style="height: 130px; background: radial-gradient(circle at 15% 30%, rgba(255,255,255,0.9) 0 1.5px, transparent 2px), radial-gradient(circle at 70% 22%, rgba(255,255,255,0.8) 0 1px, transparent 1.5px), radial-gradient(circle at 88% 66%, rgba(255,255,255,0.7) 0 1.5px, transparent 2px), linear-gradient(120deg,#B44CFF 0%,#5B6CFF 55%,#22D3EE 100%)"></div>
+<div style="padding: 0 24px 22px; display: flex; flex-direction: column; gap: 12px">
+<div class="xy-anim" style="width: 96px; height: 96px; margin-top: -48px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: linear-gradient(140deg,#B44CFF,#5B6CFF,#22D3EE); animation: {{ avatarAnim }}">
+<div style="width: 100%; height: 100%; border-radius: 50%; background: #151228; border: 3px solid #151228; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 700">N</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 700">Nico</span>
+<span style="font-size: 14px; color: #B9B3D9">Gründer von Xyntal · Regensburg</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #241D45; color: #DCCFFF">Cybersecurity</span>
+<span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #241D45; color: #DCCFFF">KI</span>
+<span style="padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #241D45; color: #DCCFFF">Apps</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5">Ich baue Xyntal und weitere eigene Apps. Ich suche Leute, die mitbauen.</p>
+<div style="display: flex; gap: 8px">
+<span style="flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; background: linear-gradient(120deg,#B44CFF,#5B6CFF); color: #FFFFFF; font-size: 14px; font-weight: 600">Connecten</span>
+<span style="flex: 1; display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; border: 1px solid #3A2C6B; box-sizing: border-box; font-size: 14px; font-weight: 600">Nachricht</span>
+</div>
+</div>
+</div>
+
+<sc-if value="{{ isAurora }}" hint-placeholder-val="{{ false }}">
+<div class="xy-anim" aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none; background: linear-gradient(90deg, rgba(180,76,255,0) 0%, rgba(180,76,255,0.85) 30%, rgba(91,108,255,0.85) 50%, rgba(34,211,238,0.85) 70%, rgba(34,211,238,0) 100%); filter: blur(24px); animation: xy-sweep 1.4s ease-in-out both"></div>
+</sc-if>
+
+<sc-if value="{{ isStars }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ stars }}" as="s" hint-placeholder-count="18">
+<span class="xy-anim" aria-hidden="true" style="position: absolute; top: 0; left: {{ s.left }}; width: {{ s.size }}; height: {{ s.size }}; border-radius: 50%; background: #FFFFFF; box-shadow: 0 0 8px #C9A6FF, 0 0 16px #5B6CFF; pointer-events: none; animation: {{ s.anim }}"></span>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{ isGlitch }}" hint-placeholder-val="{{ false }}">
+<div class="xy-anim" aria-hidden="true" style="position: absolute; left: 0; right: 0; height: 4px; background: #22D3EE; box-shadow: 0 0 18px #22D3EE, 0 0 40px rgba(34,211,238,0.6); pointer-events: none; animation: xy-scan 1.1s linear 2 both"></div>
+<div class="xy-anim" aria-hidden="true" style="position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(34,211,238,0.10) 0 2px, transparent 2px 6px); pointer-events: none; animation: xy-flash 0.5s steps(2) 3 both"></div>
+</sc-if>
+
+<sc-if value="{{ isGold }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ dust }}" as="d" hint-placeholder-count="16">
+<span class="xy-anim" aria-hidden="true" style="position: absolute; bottom: 40px; left: {{ d.left }}; width: {{ d.size }}; height: {{ d.size }}; border-radius: 50%; background: #E8C27A; box-shadow: 0 0 10px rgba(232,194,122,0.9); pointer-events: none; animation: {{ d.anim }}"></span>
+</sc-for>
+</sc-if>
+
+</sc-if>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1400,"height":900}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this._t); }
+  play(id) {
+    clearTimeout(this._t);
+    this.setState({ effect: id, show: false });
+    this._t = setTimeout(() => this.setState({ show: true }), 50);
+  }
+  renderVals() {
+    const st = this.state || {};
+    const fx = st.effect || 'aurora';
+    const show = st.show !== false;
+    const defs = [
+      { id: 'aurora', name: 'Aurora-Welle', desc: 'Ein Farbschleier zieht durch, dann erscheint das Profil.', dur: '1,4 s', swatch: 'linear-gradient(120deg,#B44CFF,#5B6CFF,#22D3EE)' },
+      { id: 'stars', name: 'Sternenregen', desc: 'Leuchtende Sterne fallen über dein Profil.', dur: '2 s', swatch: 'radial-gradient(circle at 30% 30%, #FFFFFF 0 2px, transparent 3px), radial-gradient(circle at 70% 60%, #FFFFFF 0 2px, transparent 3px), #1E1640' },
+      { id: 'glitch', name: 'Glitch-Scan', desc: 'Ein Scanner fährt drüber, das Profil flackert rein.', dur: '2,2 s', swatch: 'repeating-linear-gradient(0deg, #22D3EE 0 2px, #081B26 2px 6px)' },
+      { id: 'gold', name: 'Goldstaub', desc: 'Goldpartikel steigen auf, der Avatar pulsiert.', dur: '2 s', swatch: 'radial-gradient(circle at 50% 50%, #E8C27A 0 6px, #3D321C 7px 100%)' }
+    ];
+    const effects = defs.map((d) => ({
+      ...d,
+      selected: d.id === fx ? 'true' : 'false',
+      bg: d.id === fx ? '#1A1630' : '#12102A',
+      border: d.id === fx ? '2px solid #8B6BFF' : '2px solid #221C3D',
+      play: () => this.play(d.id)
+    }));
+    const stars = [];
+    for (let i = 0; i < 18; i++) {
+      const size = 2 + (i % 3);
+      stars.push({ left: ((i * 53) % 96 + 2) + '%', size: size + 'px', anim: 'xy-fall ' + (1.3 + (i % 4) * 0.25) + 's linear ' + (((i * 7) % 10) * 0.09).toFixed(2) + 's both' });
+    }
+    const dust = [];
+    for (let i = 0; i < 16; i++) {
+      const size = 3 + (i % 3);
+      dust.push({ left: (22 + (i * 37) % 56) + '%', size: size + 'px', anim: 'xy-rise ' + (1.5 + (i % 3) * 0.3) + 's ease-out ' + ((i % 8) * 0.12).toFixed(2) + 's both' });
+    }
+    const cardAnims = {
+      aurora: 'xy-reveal 0.9s ease-out 0.5s both',
+      stars: 'xy-reveal 0.8s ease-out 0.2s both',
+      glitch: 'xy-glitch 0.5s steps(4) 0.1s 2 both',
+      gold: 'xy-pop 0.8s ease-out both'
+    };
+    return {
+      effects, stars, dust, show,
+      replay: () => this.play(fx),
+      cardAnim: cardAnims[fx],
+      avatarAnim: fx === 'gold' ? 'xy-ring 1.2s ease-out 0.4s 2' : 'none',
+      isAurora: fx === 'aurora',
+      isStars: fx === 'stars',
+      isGlitch: fx === 'glitch',
+      isGold: fx === 'gold'
+    };
+  }
+}
+</script>
+</body>
+</html>

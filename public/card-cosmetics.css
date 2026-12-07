@@ -1,0 +1,78 @@
+/* Profil-Designs auf der Xyntal-Karte (card-cosmetics.js). Lädt nur zusammen mit der Engine,
+   also nur, wenn eine Karte Designs trägt – ohne Designs bleibt die Karte unverändert. */
+
+/* Avatar schneidet ab, damit die Deko als Geschwister daneben liegt (cosmetics.js deco): sie überlebt das
+   Nachladen des Profilbilds und wird von Formen mit clip-path (card-look.css) nicht beschnitten.
+   Die Kinder liegen ohnehin innerhalb der runden Fläche, sichtbar ändert sich nichts. */
+.mc-avatar.cx-av { overflow: hidden; }
+
+/* Farbthema: Variablen der Engine (cosmetics-code.js theme.*) färben die Karte – Fläche, Verlauf, Akzent, Name */
+.my-card[data-cx-theme] {
+  --tg: linear-gradient(120deg, var(--cx-accent), var(--cx-accent2));
+  --t1: var(--cx-accent);
+  --mc-bg1: var(--cx-surface); --mc-bg2: var(--cx-bg);
+  --mc-text: #F5F5F7; --mc-text2: #C4C4CC; --mc-text3: #8A8A95;
+  --mc-chip: rgba(237, 232, 221, 0.08); --mc-panel: rgba(237, 232, 221, 0.045); --mc-line: rgba(237, 232, 221, 0.09); --mc-track: rgba(237, 232, 221, 0.1);
+  background: var(--cx-surface-gradient) padding-box, linear-gradient(180deg, var(--mc-bg1), var(--mc-bg2)) padding-box, var(--tg) border-box;
+}
+.my-card[data-cx-theme] .mc-name {
+  background: var(--cx-name-shimmer);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.my-card[data-cx-theme] .mc-name .verified-mark { color: #EDE8DD; }
+
+/* Bild-Rahmen um die Karte: Inhalt bleibt in der freien Mitte (--cx-pad-* setzt die Engine), der Banner läuft
+   weiter bis an den Rand unter den Rahmen. Code-Rahmen sind schmal und brauchen keinen Abstand. */
+.my-card:has(> .cx-frame:not(.cx-frame-code)) {
+  --cx-in-l: max(24px, var(--cx-pad-l, 0px)); --cx-in-r: max(24px, var(--cx-pad-r, 0px));
+  padding: 0 var(--cx-in-r) max(20px, var(--cx-pad-b, 0px)) var(--cx-in-l);
+}
+.my-card:has(> .cx-frame:not(.cx-frame-code)) .mc-cover {
+  margin-left: calc(-1 * var(--cx-in-l)); margin-right: calc(-1 * var(--cx-in-r));
+  padding-top: max(16px, var(--cx-pad-t, 0px)); padding-left: var(--cx-in-l); padding-right: var(--cx-in-r);
+}
+
+/* Namensschild oder Rahmen um Name und Rolle: etwas Luft, damit Motiv und Rahmen nicht am Text kleben */
+.mc-id.cx-has-plate, .mc-id:has(> .cx-frame) { margin-inline: -12px; padding: 8px 12px; border-radius: 14px; }
+.mc-id:has(> .cx-frame:not(.cx-frame-code)) {
+  margin-inline: calc(-1 * max(12px, var(--cx-pad-l, 0px))) calc(-1 * max(12px, var(--cx-pad-r, 0px)));
+  padding: max(8px, var(--cx-pad-t, 0px)) max(12px, var(--cx-pad-r, 0px)) max(8px, var(--cx-pad-b, 0px)) max(12px, var(--cx-pad-l, 0px));
+}
+
+/* Namensschild auf der Karte: Bild-Motiv nur im rechten Streifen, der Text bleibt davor frei. Name und Rolle liegen
+   so nie auf dem Motiv (Kontrast wie ohne Namensschild), auch bei langen Namen über mehrere Zeilen. */
+.my-card .mc-id.cx-has-plate { --cx-plate-h: 88px; --cx-plate-s: calc(var(--cx-plate-h) * .95); padding-right: calc(var(--cx-plate-s) + 6px); }
+.my-card[data-layout="center"] .mc-id.cx-has-plate { padding-left: calc(var(--cx-plate-s) + 6px); }
+.my-card .mc-id.cx-has-plate .cx-plate-art {
+  background-size: auto min(125%, var(--cx-plate-h));
+  -webkit-mask-image: linear-gradient(to right, transparent calc(100% - var(--cx-plate-s)), #000 calc(100% - var(--cx-plate-s) + 18px));
+  mask-image: linear-gradient(to right, transparent calc(100% - var(--cx-plate-s)), #000 calc(100% - var(--cx-plate-s) + 18px));
+}
+/* Hover schiebt das Motiv sonst unter den Text */
+.my-card .mc-id.cx-has-plate:is(:hover, :focus-within) .cx-plate-art { transform: none; }
+
+/* Listen (static): keine laufenden Animationen */
+.cx-still .cx-deco, .cx-still .cx-deco *, .cx-still .cx-plate *, .cx-still .cx-banner *, .cx-still .cx-frame * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* xyntal.com/name: Rahmen um die Seite (frames.page → .pf) und den Profil-Kopf (frames.profile → .pf-head).
+   Innenabstand, damit Rahmen und Eckbeschläge nichts anschneiden: Code-Rahmen (höchstens ~8 px breit) bekommen
+   den Mindestabstand, Bild-Rahmen ihre freie Mitte (--cx-pad-* aus der Engine) plus etwas Luft. */
+.pf:has(> .cx-frame), .pf-head:has(> .cx-frame) { box-sizing: border-box; }
+.pf:has(> .cx-frame) {
+  padding: max(20px, calc(var(--cx-pad-t, 0px) + 10px)) max(20px, calc(var(--cx-pad-r, 0px) + 10px))
+           max(20px, calc(var(--cx-pad-b, 0px) + 10px)) max(20px, calc(var(--cx-pad-l, 0px) + 10px));
+}
+.pf-head:has(> .cx-frame) {
+  border-radius: 14px;
+  padding: max(16px, calc(var(--cx-pad-t, 0px) + 8px)) max(16px, calc(var(--cx-pad-r, 0px) + 8px))
+           max(16px, calc(var(--cx-pad-b, 0px) + 8px)) max(16px, calc(var(--cx-pad-l, 0px) + 8px));
+}
+@media (max-width: 480px) {
+  .pf:has(> .cx-frame) {
+    padding: max(14px, calc(var(--cx-pad-t, 0px) + 6px)) max(14px, calc(var(--cx-pad-r, 0px) + 6px))
+             max(14px, calc(var(--cx-pad-b, 0px) + 6px)) max(14px, calc(var(--cx-pad-l, 0px) + 6px));
+  }
+}
