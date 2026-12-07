@@ -41,7 +41,7 @@
   if (!document.querySelector('link[href^="/site-bell.css"]')) {
     await new Promise(done => {
       const link = document.createElement('link');
-      link.rel = 'stylesheet'; link.href = '/site-bell.css?v=10-fx1';
+      link.rel = 'stylesheet'; link.href = '/site-bell.css?v=11';
       link.onload = link.onerror = done;
       document.head.append(link);
     });

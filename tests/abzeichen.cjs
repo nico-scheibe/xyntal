@@ -100,13 +100,17 @@ for (const bad of ['', null, 'a', 'x/../admin', 'javascript:alert(1)', '<b>', 'a
 assert.equal(A.esc('<a href="x">&\''), '&lt;a href=&quot;x&quot;&gt;&amp;&#39;');
 console.log('PASS: Profil-Links und Escaping');
 
-// SVG: Stufenform + Symbol, beides als Symbol in der Seite vorhanden
+// Medaillen: je Abzeichen und Stufe ein Bild, das es auch wirklich gibt
 for (let i = 1; i <= 5; i++) assert.ok(HTML.includes(`<symbol id="t${i}"`), 'Form t' + i);
-for (const b of A.BADGES) assert.ok(HTML.includes(`<symbol id="i-${b.icon}"`), 'Symbol ' + b.icon);
-assert.ok(HTML.includes('M20 1l19 19-19 19L1 20zM20 6.5L33.5 20 20 33.5 6.5 20z') && HTML.includes('fill-rule="evenodd"'), 'Raute mit doppeltem Rahmen');
-assert.ok(A.svg('uhrwerk', 3).includes('href="#t3"') && A.svg('uhrwerk', 3).includes('href="#i-uhr"'));
-assert.ok(A.svg('uhrwerk', 3, 20, 'Uhrwerk <Gold>').includes('aria-label="Uhrwerk &lt;Gold&gt;"'));
+for (const b of A.BADGES) for (let i = 1; i <= 5; i++) {
+  const src = A.art(b.key, i);
+  assert.equal(src, `/assets/img/abzeichen/${b.key}-${i}.webp`);
+  assert.ok(fs.existsSync(path.join(root, 'public', src)), 'Bild fehlt: ' + src);
+}
+assert.ok(A.svg('uhrwerk', 3).includes('src="/assets/img/abzeichen/uhrwerk-3.webp"') && A.svg('uhrwerk', 3).includes('class="bdg bdg--t3"'));
+assert.ok(A.svg('uhrwerk', 3, 20, 'Chronomaster <Gold>').includes('alt="Chronomaster &lt;Gold&gt;"'));
 assert.equal(A.svg('uhrwerk', 9), '');
+assert.ok(!/<use href="#i-(?!pokal|gebaeude)/.test(HTML), 'keine alten Symbol-Abzeichen mehr im Markup');
 console.log('PASS: Abzeichen-SVG');
 
 // Markup passt zu den Daten
@@ -131,7 +135,7 @@ for (const w of ['Neu', 'Aktiv', 'Verlässlich', 'Bewährt', 'Vorbild']) assert.
 assert.ok(/30 Tage Schonfrist/.test(HTML) && /Nichts ist käuflich/.test(HTML), 'Regeln sichtbar');
 assert.ok(/nur öffentliche Profile/.test(HTML) && /Privatsphäre-Einstellungen/.test(HTML), 'Hinweis auf Datenschutz und Opt-out');
 assert.ok(HTML.includes('Bestenlisten starten bald'), 'leerer Zustand ohne JS');
-assert.ok(HTML.includes('<a class="nav-main" href="/abzeichen" aria-current="page">Abzeichen</a>'), 'Navigation markiert die Seite');
+assert.ok(HTML.includes('<a class="nav-main nav-end" href="/abzeichen" aria-current="page">Abzeichen</a>'), 'Navigation markiert die Seite');
 console.log('PASS: Markup passt zu den Daten');
 
 // Website-Regeln: keine Inline-Skripte (CSP script-src 'self'), nichts von außen, kein Glow

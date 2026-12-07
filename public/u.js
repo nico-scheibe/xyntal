@@ -21,7 +21,9 @@
   if (!HANDLE.test(handle) || handle === "u") handle = plain(location.hash.slice(1) || new URLSearchParams(location.search).get("name") || "");
   if (!domainHandle && HANDLE.test(handle) && location.pathname !== `/${encodeURIComponent(handle)}`) history.replaceState(null, "", `/${encodeURIComponent(handle)}`);
 
-  const page = (html) => { document.body.classList.remove("admin-profile"); root.innerHTML = html; };
+  // Vor jedem Neurendern die Profil-Designs lösen (Beobachter, laufender Effekt), card-cosmetics.js
+  const clearCosmetics = () => window.XyntalCardCosmetics?.clear(root);
+  const page = (html) => { clearCosmetics(); document.body.classList.remove("admin-profile"); root.innerHTML = html; };
   root.addEventListener("click", (e) => { if (e.target.closest("[data-reload]")) location.reload(); });
   // Angemeldete sind schon dabei: statt Warteliste zu den Projekten
   let member = false, me = null, staleSession = false;
@@ -100,13 +102,27 @@
     const own = !!(me && c.user_id && c.user_id === me.id);
     if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {});
     if (window.XyntalCardWaitlist) window.XyntalCardWaitlist.render(root, c, c.look || {}, { own });
+    applyCosmetics(c);
   }
+  // Profil-Designs (Rahmen, Avatar-Deko, Namensschild, Banner, Farbthema, Effekt): Seite = publicPage,
+  // Profil-Kopf = profile, Karte über ihre eigenen Haken (xcard.js). Ohne Designs lädt nichts nach.
+  function applyCosmetics(c) {
+    const C = window.XyntalCardCosmetics;
+    if (!C || !C.has(c.look)) return;
+    root.querySelector(".pf")?.setAttribute("data-cx", "publicPage");
+    root.querySelector(".pf-head")?.setAttribute("data-cx", "profile");
+    C.apply(root, c.look, { key: c.handle });
+  }
+  // Verlassen: Ebenen lösen; aus dem Zurück-Cache wieder anzeigen (Effekt dann ruhig)
+  window.addEventListener("pagehide", clearCosmetics);
+  window.addEventListener("pageshow", (e) => { if (e.persisted && shown && !editing) applyCosmetics(shown); });
   async function startEditor() {
     if (window.XyntalLook) window.XyntalLook.stopCursor();
     if (editing) return;
+    clearCosmetics();
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
+      const css = loadAsset("link", "href", "/page-canvas.css?v=25"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
       await loadAsset("script", "src", "/page-editor.js?v=29");
@@ -159,14 +175,15 @@
   async function startKit() {
     if (window.XyntalLook) window.XyntalLook.stopCursor();
     if (editing) return;
+    clearCosmetics();
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/profile-builder.css?v=3");
+      const css = loadAsset("link", "href", "/profile-builder.css?v=5");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
       // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
-      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=1")]).catch(() => {});
-      await loadAsset("script", "src", "/profile-builder.js?v=6");
+      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=4")]).catch(() => {});
+      await loadAsset("script", "src", "/profile-builder.js?v=9");
       document.body.classList.remove("admin-profile");
       window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
     } catch { editing = false; location.assign(location.pathname); }

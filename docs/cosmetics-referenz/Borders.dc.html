@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Custom Kartenränder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;family=Silkscreen&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C9A6FF}a:hover{color:#E2D2FF}
+@keyframes xy-spin{to{transform:rotate(360deg)}}
+@keyframes xy-pulse{0%,100%{box-shadow:0 0 10px rgba(34,211,238,0.35)}50%{box-shadow:0 0 30px rgba(34,211,238,0.85)}}
+@keyframes xy-flicker{0%,100%{box-shadow:0 0 18px rgba(255,120,0,0.45)}30%{box-shadow:0 0 34px rgba(255,90,0,0.75)}60%{box-shadow:0 0 22px rgba(255,170,40,0.55)}}
+@media (prefers-reduced-motion: reduce){.xy-anim{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 1168px; height: 1280px; box-sizing: border-box; padding: 64px; background: #0A0815; color: #F5F3FF; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #C9A6FF">Design-Paket · Kartenränder</span>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">Custom Xyntal-Kartenränder</h1>
+<p style="margin: 0; font-size: 17px; color: #B9B3D9">Sechs Rahmen für deine Karte – sichtbar in Suche, Entdecken und auf deinem Profil.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px">
+
+<!-- 1 Aurora Glow -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Aurora Glow</span><span style="padding: 3px 10px; border-radius: 999px; background: #241D45; color: #DCCFFF; font-size: 12px; font-weight: 600">Animiert</span></div>
+<div style="padding: 28px 30px; border-radius: 20px; background: #0E0C1C; border: 1px solid #221C3D; display: flex; justify-content: center">
+<div style="position: relative; width: 260px; height: 320px; padding: 3px; box-sizing: border-box; border-radius: 22px; overflow: hidden; box-shadow: 0 0 40px rgba(124,92,255,0.45)">
+<div class="xy-anim" style="position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, #B44CFF, #5B6CFF, #22D3EE, #5B6CFF, #B44CFF); animation: xy-spin 4s linear infinite"></div>
+<div style="position: relative; height: 100%; border-radius: 19px; background: #151228; padding: 28px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="width: 80px; height: 80px; border-radius: 50%; background: #241D45; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">N</div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Nico</span>
+<span style="font-size: 13px; color: #B9B3D9">Gründer · Xyntal</span>
+<span style="margin-top: auto; width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(120deg,#B44CFF,#5B6CFF); color: #FFFFFF; font-size: 14px; font-weight: 600">Connecten</span>
+</div>
+</div>
+</div>
+<span style="font-size: 14px; color: #B9B3D9">Der Verlauf läuft langsam um die Karte herum.</span>
+</div>
+
+<!-- 2 Gold-Filigran -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Gold-Filigran</span><span style="padding: 3px 10px; border-radius: 999px; background: #241D45; color: #DCCFFF; font-size: 12px; font-weight: 600">Statisch</span></div>
+<div style="padding: 28px 30px; border-radius: 20px; background: #0E0C1C; border: 1px solid #221C3D; display: flex; justify-content: center">
+<div style="position: relative; width: 260px; height: 320px; padding: 6px; box-sizing: border-box; border-radius: 8px; background: #0A0A0A; border: 1px solid #E8C27A">
+<span style="position: absolute; left: -1px; top: -1px; width: 22px; height: 22px; border-left: 3px solid #E8C27A; border-top: 3px solid #E8C27A"></span>
+<span style="position: absolute; right: -1px; top: -1px; width: 22px; height: 22px; border-right: 3px solid #E8C27A; border-top: 3px solid #E8C27A"></span>
+<span style="position: absolute; left: -1px; bottom: -1px; width: 22px; height: 22px; border-left: 3px solid #E8C27A; border-bottom: 3px solid #E8C27A"></span>
+<span style="position: absolute; right: -1px; bottom: -1px; width: 22px; height: 22px; border-right: 3px solid #E8C27A; border-bottom: 3px solid #E8C27A"></span>
+<div style="height: 100%; border: 1px solid rgba(232,194,122,0.45); border-radius: 4px; background: radial-gradient(120% 80% at 50% 0%, #2A2214 0%, #121212 60%); padding: 22px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="width: 80px; height: 80px; border-radius: 50%; background: #1F1A10; border: 2px solid #E8C27A; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: #F5EFE3">N</div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: #F5EFE3">Nico</span>
+<span style="font-size: 13px; color: #BBAF99">Gründer · Xyntal</span>
+<span style="margin-top: auto; width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: #E8C27A; color: #1A1408; font-size: 14px; font-weight: 600">Connecten</span>
+</div>
+</div>
+</div>
+<span style="font-size: 14px; color: #B9B3D9">Doppelte Goldlinie mit Eckbeschlägen.</span>
+</div>
+
+<!-- 3 Neon Circuit -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Neon Circuit</span><span style="padding: 3px 10px; border-radius: 999px; background: #241D45; color: #DCCFFF; font-size: 12px; font-weight: 600">Animiert</span></div>
+<div style="padding: 28px 30px; border-radius: 20px; background: #0E0C1C; border: 1px solid #221C3D; display: flex; justify-content: center">
+<div class="xy-anim" style="position: relative; width: 260px; height: 320px; box-sizing: border-box; border-radius: 6px; border: 2px solid #22D3EE; animation: xy-pulse 2.4s ease-in-out infinite">
+<span style="position: absolute; left: -6px; top: -6px; width: 10px; height: 10px; background: #22D3EE"></span>
+<span style="position: absolute; right: -6px; top: -6px; width: 10px; height: 10px; background: #22D3EE"></span>
+<span style="position: absolute; left: -6px; bottom: -6px; width: 10px; height: 10px; background: #22D3EE"></span>
+<span style="position: absolute; right: -6px; bottom: -6px; width: 10px; height: 10px; background: #22D3EE"></span>
+<span style="position: absolute; left: 40px; top: -2px; width: 60px; height: 2px; background: #A5EEFA"></span>
+<span style="position: absolute; right: -2px; top: 120px; width: 2px; height: 50px; background: #A5EEFA"></span>
+<div style="height: 100%; background: repeating-linear-gradient(0deg, rgba(34,211,238,0.08) 0 1px, transparent 1px 16px), repeating-linear-gradient(90deg, rgba(34,211,238,0.08) 0 1px, transparent 1px 16px), #081B26; padding: 26px 18px 18px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="width: 80px; height: 80px; border-radius: 8px; background: #0B2B3A; border: 2px solid #22D3EE; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: #E6FBFF">N</div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: #E6FBFF">Nico</span>
+<span style="font-size: 13px; color: #93C4D1">Gründer · Xyntal</span>
+<span style="margin-top: auto; width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #22D3EE; color: #031016; font-size: 14px; font-weight: 600">Connecten</span>
+</div>
+</div>
+</div>
+<span style="font-size: 14px; color: #B9B3D9">Leiterbahnen, Eck-Knoten und pulsierendes Leuchten.</span>
+</div>
+
+<!-- 4 Prisma -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Prisma</span><span style="padding: 3px 10px; border-radius: 999px; background: #241D45; color: #DCCFFF; font-size: 12px; font-weight: 600">Animiert</span></div>
+<div style="padding: 28px 30px; border-radius: 20px; background: #0E0C1C; border: 1px solid #221C3D; display: flex; justify-content: center">
+<div style="position: relative; width: 260px; height: 320px; padding: 3px; box-sizing: border-box; border-radius: 22px; overflow: hidden">
+<div class="xy-anim" style="position: absolute; left: -50%; top: -50%; width: 200%; height: 200%; background: conic-gradient(from 0deg, #FF5C8A, #FFB84D, #F9F871, #4DFFB0, #4DB8FF, #B44CFF, #FF5C8A); animation: xy-spin 6s linear infinite"></div>
+<div style="position: relative; height: 100%; border-radius: 19px; background: #14121F; padding: 28px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="width: 80px; height: 80px; border-radius: 50%; background: conic-gradient(from 90deg, #FF5C8A, #FFB84D, #4DFFB0, #4DB8FF, #B44CFF, #FF5C8A); padding: 3px; box-sizing: border-box"><div style="width: 100%; height: 100%; border-radius: 50%; background: #14121F; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700">N</div></div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700">Nico</span>
+<span style="font-size: 13px; color: #BDB8D0">Gründer · Xyntal</span>
+<span style="margin-top: auto; width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: #F5F3FF; color: #14121F; font-size: 14px; font-weight: 600">Connecten</span>
+</div>
+</div>
+</div>
+<span style="font-size: 14px; color: #B9B3D9">Regenbogen-Schimmer, der sich langsam dreht.</span>
+</div>
+
+<!-- 5 Magma -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">Magma</span><span style="padding: 3px 10px; border-radius: 999px; background: #241D45; color: #DCCFFF; font-size: 12px; font-weight: 600">Animiert</span></div>
+<div style="padding: 28px 30px; border-radius: 20px; background: #0E0C1C; border: 1px solid #221C3D; display: flex; justify-content: center">
+<div class="xy-anim" style="width: 260px; height: 320px; padding: 3px; box-sizing: border-box; border-radius: 22px; background: linear-gradient(170deg, #FFD54F 0%, #FF9100 35%, #FF3D00 75%, #8A1C00 100%); animation: xy-flicker 1.8s ease-in-out infinite">
+<div style="height: 100%; border-radius: 19px; background: radial-gradient(120% 70% at 50% 110%, #3A1206 0%, #140A08 60%); padding: 28px 20px 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 10px">
+<div style="width: 80px; height: 80px; border-radius: 50%; background: #2A1008; border: 3px solid #FF9100; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 30px; font-weight: 700; color: #FFF1E6">N</div>
+<span style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; color: #FFF1E6">Nico</span>
+<span style="font-size: 13px; color: #E0B9A3">Gründer · Xyntal</span>
+<span style="margin-top: auto; width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(120deg, #FF9100, #FF3D00); color: #1A0600; font-size: 14px; font-weight: 700">Connecten</span>
+</div>
+</div>
+</div>
+<span style="font-size: 14px; color: #B9B3D9">Glühender Rand, der leicht flackert.</span>
+</div>
+
+<!-- 6 Pixel -->
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600">8-Bit</span><span style="padding: 3px 10px; border-radius: 999px; background: #241D45; color: #DCCFFF; font-size: 12px; font-weight: 600">Statisch</span></div>
+<div style="padding: 28px 30px; border-radius: 20px; background: #0E0C1C; border: 1px solid #221C3D; display: flex; justify-content: center">
+<div style="width: 260px; height: 320px; padding: 6px; box-sizing: border-box; background: #7CFF6B; clip-path: polygon(0 12px, 6px 12px, 6px 6px, 12px 6px, 12px 0, calc(100% - 12px) 0, calc(100% - 12px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 6px) calc(100% - 12px), calc(100% - 6px) calc(100% - 6px), calc(100% - 12px) calc(100% - 6px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 12px), 0 calc(100% - 12px))">
+<div style="height: 100%; background: #0B1A0B; padding: 24px 16px 16px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div style="width: 80px; height: 80px; background: #163316; border: 4px solid #7CFF6B; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: 'Silkscreen', monospace; font-size: 30px; color: #DFFFD9">N</div>
+<span style="font-family: 'Silkscreen', monospace; font-size: 20px; color: #DFFFD9">NICO</span>
+<span style="font-family: 'Silkscreen', monospace; font-size: 12px; color: #9FD69A">GRÜNDER · XYNTAL</span>
+<span style="margin-top: auto; width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; background: #7CFF6B; color: #0B1A0B; font-family: 'Silkscreen', monospace; font-size: 14px">CONNECTEN</span>
+</div>
+</div>
+</div>
+<span style="font-size: 14px; color: #B9B3D9">Pixel-Ecken und Retro-Schrift.</span>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1168,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

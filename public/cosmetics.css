@@ -1,0 +1,166 @@
+/* Xyntal Cosmetics – Ebenen der Rahmen-Engine (cosmetics.js). Präfix cx-.
+   Alle Ebenen sind aria-hidden und pointer-events:none; Animationen nur transform/opacity. */
+
+.cx-iso { isolation: isolate; }
+:where(.cx-host) { position: relative; }
+
+/* ---------- Rahmen ---------- */
+.cx-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.cx-frame.is-mirror { transform: scaleX(-1); }
+.cx-frame > i {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+.cx-f-fit { inset: 0; }
+.cx-f-nine {
+  inset: 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+}
+.cx-f-tl { top: 0; left: 0; }
+.cx-f-tr { top: 0; right: 0; }
+.cx-f-bl { bottom: 0; left: 0; }
+.cx-f-br { bottom: 0; right: 0; }
+.cx-frame > .cx-f-l { opacity: .9; border-radius: 2px; }
+.cx-frame > .cx-f-orn { z-index: 1; }
+
+/* ---------- Avatar-Deko (Avatar × 1,57, darf überstehen) ---------- */
+.cx-deco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.cx-deco-art {
+  position: absolute;
+  inset: 0;
+  background: no-repeat center / contain;
+}
+.cx-breathe { animation: cx-breathe 4.8s ease-in-out infinite alternate; }
+@keyframes cx-breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.02); }
+}
+
+/* ---------- Profil-Effekt (über der Karte, einmal einblenden, dann dezent) ----------
+   Beim Öffnen ~1,5 s voll einblenden und hochschweben, kurz halten, dann auf eine Spur abblenden:
+   Ruhe-Deckkraft 0,12, damit Name und Text darunter klar lesbar bleiben (Kontrast ≥ 4,5:1).
+   Ruhig (is-static, Ohne Bewegung, weniger Bewegung): gleich die Spur. */
+.cx-effect {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cx-effect-art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: no-repeat 50% 100% / contain;
+  opacity: var(--cx-fx-rest, .12);
+}
+.cx-effect.is-live .cx-effect-art {
+  animation: cx-fx-in 2.6s cubic-bezier(.2, .7, .2, 1) both, cx-fx-float 6s ease-in-out 2.6s infinite alternate;
+}
+.cx-effect.is-live.is-replay .cx-effect-art { animation: cx-fx-float 6s ease-in-out infinite alternate; }
+@keyframes cx-fx-in {
+  0% { opacity: 0; transform: translateY(14%); }
+  58% { opacity: 1; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(0); }
+  100% { opacity: var(--cx-fx-rest, .12); transform: translateY(0); }
+}
+@keyframes cx-fx-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6%); }
+}
+
+/* ---------- Namensschild (Motiv rechts, gleitet beim Hover nach links) ---------- */
+.cx-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.cx-plate-art {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -14px;
+  right: 0;
+  display: block;
+  background: no-repeat right center / auto 125%;
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1);
+}
+.cx-has-plate:hover .cx-plate-art,
+.cx-has-plate:focus-within .cx-plate-art { transform: translateX(-10px); }
+
+/* ---------- Sprechblase (ruhige, abgedunkelte Textfläche) ---------- */
+.cx-bubble {
+  color: #f4f3f7;
+  padding: calc(var(--cx-pad-t, 10px) + 6px) calc(var(--cx-pad-r, 12px) + 10px) calc(var(--cx-pad-b, 10px) + 6px) calc(var(--cx-pad-l, 12px) + 10px);
+  box-sizing: border-box;
+}
+.cx-bubble-bg {
+  position: absolute;
+  z-index: -1;
+  display: block;
+  top: var(--cx-pad-t, 0);
+  right: var(--cx-pad-r, 0);
+  bottom: var(--cx-pad-b, 0);
+  left: var(--cx-pad-l, 0);
+  border-radius: 12px;
+  background: rgba(10, 10, 14, .88);
+  pointer-events: none;
+}
+
+/* ---------- Banner ---------- */
+.cx-banner {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: no-repeat center / cover;
+  pointer-events: none;
+}
+
+/* ---------- Ohne Bewegung (look.still, Listen): wie „weniger Bewegung“, nur für diese Flächen ----------
+   apply() setzt cx-still auf die data-cx-Flächen; die Deko trägt es selbst (sie liegt evtl. neben dem Avatar). */
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner, .cx-bubble-bg),
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner) *,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner)::before,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner)::after,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner) *::before,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner) *::after,
+.cx-deco.cx-still, .cx-deco.cx-still *, .cx-deco.cx-still *::before, .cx-deco.cx-still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.cx-still .cx-plate-art { transform: none !important; }
+
+/* ---------- Weniger Bewegung: alles stoppen (auch Code-Teile mit cx-Klassen) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  [class*="cx-"],
+  [class*="cx-"]::before,
+  [class*="cx-"]::after,
+  .cx-frame *, .cx-deco *, .cx-effect *, .cx-plate *, .cx-banner * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

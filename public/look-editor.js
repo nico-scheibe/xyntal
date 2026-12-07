@@ -2,9 +2,65 @@
 // RPCs get_my_card_look / save_my_card_look / get_my_card_waitlist / delete_my_card_waitlist_entry
 // (Migrationen 20261228120000 und 20261229120000), Eimer card-audio für die Musik.
 // Ohne Freischaltung lässt sich das Gestaltungspaket kaufen (App-Server, POST /billing/design-pack/checkout).
+// window.XyntalDesignPack: Paket-Box (Kauf mit Preis, Gutschein) für alle, die das Gestaltungspaket anbieten –
+// hier im Aussehen und in den Profil-Designs (designs-shop.js). Ein Kaufweg, ein Gutscheinweg.
+(() => {
+  if (window.XyntalDesignPack) return;
+  const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TEXT = "Alle Schriften, Effekte, Formen und Mauszeiger, eigene Musik, alle Profil-Designs und die Premium-Designs im Baukasten. Einmal zahlen, für immer behalten.";
+  const ACTIVE = "Gestaltungspaket aktiv: alle Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs.";
+  const VOUCHER_MSG = { invalid: "Diesen Gutschein gibt es nicht, oder er ist abgelaufen.", used: "Dieser Gutschein wurde schon eingelöst.", too_many: "Zu viele Versuche. Bitte warte eine Stunde." };
+  const boxHtml = () => `<div class="lk-pack">
+      <p><b>${esc(t("Gestaltungspaket"))}</b> · ${esc(t(TEXT))}</p>
+      <button class="btn" type="button" data-buy-pack>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price data-no-i18n></span></button>
+      <form class="lk-voucher" data-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button class="btn" type="submit">${esc(t("Gutschein einlösen"))}</button></form>
+    </div>`;
+  // Preis des Pakets vom App-Server (still; ohne Antwort bleibt der Knopf ohne Preis)
+  let price = null, asking = null;
+  function loadPrice(root) {
+    const fill = () => { if (price && root) root.querySelectorAll("[data-pack-price]").forEach((s) => { s.textContent = ` · ${price}`; }); };
+    if (price) { fill(); return; }
+    if (!asking) {
+      asking = fetch(((window.XyntalApp && window.XyntalApp.API) || (window.XYNTAL_CONFIG || {}).appApiUrl || "https://api.xyntal.de") + "/billing/design-pack")
+        .then((res) => res.json())
+        .then((json) => {
+          const d = json && json.data;
+          if (d && d.cents) price = (d.cents / 100).toLocaleString(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { style: "currency", currency: d.currency || "EUR" });
+        })
+        .catch(() => { asking = null; /* ohne Preis */ });
+    }
+    if (asking) asking.then(fill);
+  }
+  // Kauf über Stripe. flag landet in sessionStorage „xy-pack-buy“ (Stripe hängt nur ?checkout=… an): daran
+  // erkennt die Seite nach der Rückkehr, wer den Kauf gestartet hat. Rückgabe: Fehlermeldung oder "" (weitergeleitet).
+  async function buy(returnTo, flag) {
+    if (!window.XyntalApp) return t("Das hat nicht geklappt. Versuch es gleich noch einmal.");
+    try {
+      try { sessionStorage.setItem("xy-pack-buy", flag || "1"); } catch { /* egal */ }
+      const r = await window.XyntalApp.api("POST", "/billing/design-pack/checkout", { returnTo }, { websiteToken: true });
+      if (r && r.url) { location.href = r.url; return ""; }
+      return t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal.");
+    } catch (err) {
+      return (err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal.");
+    }
+  }
+  // Gutschein (Admins erstellen ihn in der Konsole): { ok: true, already } oder { ok: false, message }
+  async function redeem(code) {
+    let res;
+    try {
+      const { data, error } = await sb.rpc("redeem_design_voucher", { p_code: code });
+      res = error ? { ok: false } : data || {};
+    } catch { res = { ok: false }; }
+    if (res.ok) return { ok: true, already: !!res.already };
+    return { ok: false, message: t(VOUCHER_MSG[res.error] || "Einlösen hat nicht geklappt. Versuch es gleich noch einmal.") };
+  }
+  window.XyntalDesignPack = Object.freeze({ TEXT, ACTIVE, boxHtml, loadPrice, buy, redeem });
+})();
+
 (() => {
   const box = document.querySelector("[data-look]");
-  const L = window.XyntalLook;
+  const L = window.XyntalLook, P = window.XyntalDesignPack;
   if (!box || !L || typeof sb === "undefined" || !sb) return;
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -14,6 +70,7 @@
   const LABELS = { font: "Schrift", fx: "Effekt für deinen Namen", avatar: "Form des Profilbilds", cursor: "Mauszeiger" };
   const AUDIO_EXT = { "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "m4a", "audio/ogg": "ogg", "audio/webm": "webm" };
   const MAX_AUDIO = 10 * 1024 * 1024;
+  const DESIGN_KEYS = ["deco", "frame", "plate", "effect", "bubble", "banner", "theme", "frames", "still"];
   let state = { look: {}, allowed: false, pack: false }, uid = "", busy = false, waitlist = null;
 
   function selects() {
@@ -26,11 +83,8 @@
   }
 
   function packHtml() {
-    if (state.allowed) return state.pack ? `<p class="hint">${esc(t("Gestaltungspaket aktiv: alle Schriften, Effekte, Formen, Mauszeiger und eigene Musik."))}</p>` : "";
-    return `<div class="lk-pack">
-      <p><b>${esc(t("Gestaltungspaket"))}</b> · ${esc(t("Alle Schriften, Effekte, Formen und Mauszeiger, dazu eigene Musik. Einmal zahlen, für immer behalten. Mit Plus oder höher ist alles schon enthalten."))}</p>
-      <button class="btn" type="button" data-buy-pack>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price data-no-i18n></span></button>
-    </div>`;
+    if (state.allowed) return state.pack ? `<p class="hint">${esc(t(P.ACTIVE))}</p>` : "";
+    return P.boxHtml();
   }
 
   function musicHtml() {
@@ -63,23 +117,7 @@
     loadPrice();
   }
 
-  // Preis des Pakets vom App-Server (still; ohne Antwort bleibt der Knopf ohne Preis)
-  let price = null;
-  async function loadPrice() {
-    const slot = $("[data-pack-price]");
-    if (!slot) return;
-    if (price) { slot.textContent = ` · ${price}`; return; }
-    try {
-      const res = await fetch(((window.XyntalApp && window.XyntalApp.API) || (window.XYNTAL_CONFIG || {}).appApiUrl || "https://api.xyntal.de") + "/billing/design-pack");
-      const json = await res.json();
-      const d = json && json.data;
-      if (d && d.cents) {
-        price = (d.cents / 100).toLocaleString(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { style: "currency", currency: d.currency || "EUR" });
-        const s = $("[data-pack-price]");
-        if (s) s.textContent = ` · ${price}`;
-      }
-    } catch { /* ohne Preis */ }
-  }
+  const loadPrice = () => P.loadPrice(box);
 
   function collect() {
     const look = {};
@@ -92,7 +130,25 @@
     }
     const wl = $("[data-wl-on]"), wlText = $("[data-wl-text]");
     if (wl && wl.checked) { look.wl = true; look.wl_text = wlText ? wlText.value.trim() : ""; }
+    // Profil-Designs (designs-shop.js) gehören nicht zu diesem Formular: unverändert mitschicken
+    for (const k of DESIGN_KEYS) if (state.look[k] !== undefined) look[k] = state.look[k];
     return look;
+  }
+
+  // Hat der Server übernommen, was gesendet wurde? Auswahlfelder (Standard = erste Option), Musik und Designs
+  function kept(sent, got) {
+    const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    for (const key of Object.keys(LABELS)) {
+      const def = L.OPTIONS[key][0][0];
+      if ((sent[key] || def) !== (got[key] || def)) return false;
+    }
+    if ((sent.music || "") !== (got.music || "")) return false;
+    for (const k of DESIGN_KEYS) {
+      if (k !== "frames") { if (!same(sent[k], got[k])) return false; continue; }
+      const a = sent.frames || {}, b = got.frames || {};
+      if (Object.keys({ ...a, ...b }).some((x) => !same(a[x], b[x]))) return false;
+    }
+    return true;
   }
 
   async function uploadMusic(file) {
@@ -126,9 +182,18 @@
       const { data, error } = await sb.rpc("save_my_card_look", { p_look: look });
       if (error) throw error;
       state = data;
+      announce();
       if (uploaded && before && before !== uploaded) removeAudio(before);
-      say(t("Aussehen gespeichert."), "ok");
       render();
+      // Erfolg nur, wenn das Gewünschte gespeichert ist; ohne Paket lässt der Server Paket-Teile weg
+      if (!kept(look, data.look || {})) {
+        say(data.allowed ? t("Das Aussehen konnte nicht gespeichert werden. Bitte versuche es erneut.")
+          : t("Gespeichert – außer den Designs aus dem Gestaltungspaket. Die brauchen das Paket: Kauf es oder löse einen Gutschein ein."), "error");
+        const buy = !data.allowed && $("[data-buy-pack]");
+        if (buy) { buy.scrollIntoView({ block: "center" }); buy.focus({ preventScroll: true }); }
+        return;
+      }
+      say(t("Aussehen gespeichert."), "ok");
     } catch (err) {
       if (uploaded) removeAudio(uploaded);
       const msg = String((err && err.message) || "");
@@ -145,7 +210,7 @@
     try {
       const { data, error } = await sb.rpc("save_my_card_look", { p_look: look });
       if (error) throw error;
-      state = data; removeAudio(path); render(); say(t("Musik entfernt."), "ok");
+      state = data; announce(); removeAudio(path); render(); say(t("Musik entfernt."), "ok");
     } catch { say(t("Das hat nicht geklappt. Versuch es gleich noch einmal."), "error"); }
     finally { busy = false; }
   }
@@ -170,18 +235,32 @@
   async function buyPack(button) {
     if (!window.XyntalApp) return;
     button.disabled = true; button.textContent = t("Weiter zu Stripe …");
-    try {
-      const returnTo = location.origin + location.pathname;
-      // Stripe hängt nur ?checkout=… an: merken, dass der Kauf von hier kam
-      try { sessionStorage.setItem("xy-pack-buy", "1"); } catch { /* egal */ }
-      const r = await window.XyntalApp.api("POST", "/billing/design-pack/checkout", { returnTo }, { websiteToken: true });
-      if (r && r.url) { location.href = r.url; return; }
-      say(t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal."), "error");
-    } catch (err) {
-      say((err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal."), "error");
-    }
+    const err = await P.buy(location.origin + location.pathname, "1");
+    if (!err) return;
+    say(err, "error");
     button.disabled = false; render();
   }
+
+  // Gutschein (Admins erstellen ihn in der Konsole): schaltet das Gestaltungspaket frei
+  box.addEventListener("submit", async (e) => {
+    const f = e.target.closest("[data-voucher]");
+    if (!f) return;
+    e.preventDefault();
+    const code = f.code.value.trim();
+    if (!code || busy) return;
+    busy = true;
+    const res = await P.redeem(code);
+    busy = false;
+    if (res.ok) {
+      const r = await sb.rpc("get_my_card_look");
+      if (!r.error && r.data) state = r.data;
+      render();
+      say(t("Gutschein eingelöst – das Gestaltungspaket ist freigeschaltet ✓"), "ok");
+      announce();
+      return;
+    }
+    say(res.message, "error");
+  });
 
   box.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
@@ -198,6 +277,18 @@
     }
   });
 
+  // Gespeichert oder freigeschaltet: die Profil-Designs (designs-shop.js) übernehmen den Stand
+  const announce = () => document.dispatchEvent(new CustomEvent("xyntal:look-saved", { detail: { source: "look", state } }));
+  // Die Profil-Designs haben gespeichert oder freigeschaltet: Stand übernehmen, damit „Aussehen speichern“
+  // die neuen Designs mitschickt. Ändert sich die Freischaltung, Formular neu zeichnen (sonst bleiben Eingaben).
+  document.addEventListener("xyntal:look-saved", (e) => {
+    const next = e.detail && e.detail.state;
+    if (!next || e.detail.source === "look" || box.hidden) return;
+    const unlocked = next.allowed !== state.allowed || next.pack !== state.pack;
+    state = next;
+    if (unlocked) render();
+  });
+
   (async () => {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return;
@@ -210,7 +301,8 @@
       render();
       const outcome = new URLSearchParams(location.search).get("checkout");
       let fromPack = false;
-      try { fromPack = sessionStorage.getItem("xy-pack-buy") === "1"; sessionStorage.removeItem("xy-pack-buy"); } catch { /* egal */ }
+      // Nur den eigenen Kauf (Wert „1“) auswerten; Käufe aus den Profil-Designs („designs“) wertet designs-shop.js aus
+      try { fromPack = sessionStorage.getItem("xy-pack-buy") === "1"; if (fromPack) sessionStorage.removeItem("xy-pack-buy"); } catch { /* egal */ }
       if (outcome && fromPack) {
         box.scrollIntoView({ block: "start" });
         say(outcome === "success" ? t("Danke! Das Gestaltungspaket wird gleich freigeschaltet. Lade die Seite in einer Minute neu.") : t("Bezahlung abgebrochen – es wurde nichts berechnet."), outcome === "success" ? "ok" : "");

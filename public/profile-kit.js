@@ -18,12 +18,34 @@
   const LIMITS = { sections: 40, items: 12, stats: 6, css: 12000, code: 16000, codeSections: 3, text: 2000 };
 
   // ---- Design-Grundwerte ----
+  // Schriften: [Name, CSS-Schriftkette]. IBM Plex, Archivo und JetBrains Mono kommen aus fonts/fonts.css, die übrigen aus
+  // fonts/kit-fonts.css (eigene Familiennamen „Xp …“, damit fremde Fallback-Ketten sie nie anfordern). Der Browser lädt
+  // nur Dateien von Familien, die auf der Seite wirklich vorkommen. Neue Schrift: Datei + @font-face + Eintrag hier
+  // (und in page_check); Paare in FONT_PAIRS.
   const FONTS = {
     plex: ["IBM Plex", '"IBM Plex Sans", system-ui, sans-serif'],
     archivo: ["Archivo", '"Archivo", "IBM Plex Sans", system-ui, sans-serif'],
-    serif: ["Serif", '"Iowan Old Style", "Source Serif 4", Georgia, "Times New Roman", serif'],
-    mono: ["Mono", '"JetBrains Mono", ui-monospace, monospace'],
+    serif: ["Source Serif", '"Xp Source Serif", "Iowan Old Style", "Source Serif 4", Georgia, "Times New Roman", serif'],
+    mono: ["JetBrains Mono", '"JetBrains Mono", ui-monospace, monospace'],
+    manrope: ["Manrope", '"Xp Manrope", "Manrope", system-ui, sans-serif'],
+    inter: ["Inter", '"Xp Inter", system-ui, sans-serif'],
+    grotesk: ["Space Grotesk", '"Xp Space Grotesk", system-ui, sans-serif'],
+    bricolage: ["Bricolage", '"Xp Bricolage", system-ui, sans-serif'],
   };
+  // Schriftpaare (Überschrift / Text): gratis, ebenso jede Einzelschrift für beides. Andere Mischungen gehören zu Plus
+  // (page_check kennt dieselben Paare).
+  const FONT_PAIRS = {
+    klar: { label: "Klar", head: "plex", text: "plex" },
+    startup: { label: "Startup", head: "grotesk", text: "manrope" },
+    kraeftig: { label: "Kräftig", head: "archivo", text: "plex" },
+    magazin: { label: "Magazin", head: "serif", text: "manrope" },
+    buch: { label: "Buch", head: "serif", text: "serif" },
+    plakat: { label: "Plakat", head: "bricolage", text: "inter" },
+    code: { label: "Code", head: "mono", text: "plex" },
+    modern: { label: "Modern", head: "manrope", text: "inter" },
+  };
+  // Theme-Wahl im Editor: Schrift des Themes → Paar
+  const PRESET_PAIR = { plex: "klar", serif: "buch", mono: "code", archivo: "kraeftig" };
   const RADII = { sharp: ["Eckig", 4], soft: ["Weich", 16], round: ["Rund", 28] };
   const DENSITY = { compact: ["Kompakt", 40], normal: ["Normal", 64], airy: ["Luftig", 96] };
   const WIDTHS = { narrow: ["Schmal", 760], normal: ["Normal", 1040], wide: ["Breit", 1240] };
@@ -39,7 +61,15 @@
     nature: { label: "Natur", bg: "#0f1612", surface: "#18231c", text: "#e8efe6", accent: "#7fd49b", accent2: "#e3c26b", font: "plex", radius: "round" },
     space: { label: "Weltraum", bg: "#05060f", surface: "#101228", text: "#e9e8ff", accent: "#8b7cff", accent2: "#ff7ce0", font: "archivo", radius: "soft" },
     minimal: { label: "Minimal", bg: "#0e0e0e", surface: "#181818", text: "#f5f5f5", accent: "#f5f5f5", accent2: "#9a9a9a", font: "plex", radius: "sharp" },
+    // Gestaltungspaket (pack): nur mit Paket, Plus oder als Admin veröffentlichbar (page_check)
+    luxe: { label: "Gold", pack: true, bg: "#0c0a07", surface: "#17130d", text: "#f3ead8", accent: "#d9b26a", accent2: "#f6dea6", font: "serif", radius: "sharp" },
+    aurora: { label: "Aurora", pack: true, bg: "#060a13", surface: "#0e1524", text: "#eaf2ff", accent: "#5eead4", accent2: "#a78bfa", font: "archivo", radius: "round" },
+    holo: { label: "Holo", pack: true, bg: "#f6f4fb", surface: "#ffffff", text: "#17142a", accent: "#6d4aff", accent2: "#ff4f9a", font: "archivo", radius: "round" },
+    noir: { label: "Noir", pack: true, bg: "#050505", surface: "#111111", text: "#f7f7f7", accent: "#ff3b30", accent2: "#ffd60a", font: "archivo", radius: "sharp" },
   };
+  // Hintergrund-Effekte der ganzen Seite: gehören zum Gestaltungspaket
+  const FX = { none: "Ohne", aurora: "Aurora", mesh: "Farbverlauf", spotlight: "Lichtkegel", grid: "Raster 3D", beams: "Lichtstrahlen" };
+  const isPackTheme = (theme) => !!(theme && ((THEMES[theme.preset] && THEMES[theme.preset].pack) || (theme.fx && theme.fx !== "none")));
   const COLOR_KEYS = ["bg", "surface", "text", "accent", "accent2"];
 
   // Farben rechnen: Mischung, Helligkeit, Kontrast nach WCAG 2.1
@@ -56,10 +86,13 @@
     const out = { preset: THEMES[th.preset] ? th.preset : "xyntal" };
     COLOR_KEYS.forEach((k) => { out[k] = hex(th[k], base[k]); });
     out.font = pick(th.font, Object.keys(FONTS), base.font);
+    // Überschrift: fehlt sie, gilt die Textschrift (ältere Seiten bleiben unverändert)
+    out.fontHead = pick(th.fontHead, Object.keys(FONTS), out.font);
     out.radius = pick(th.radius, Object.keys(RADII), base.radius);
     out.density = pick(th.density, Object.keys(DENSITY), "normal");
     out.width = pick(th.width, Object.keys(WIDTHS), "normal");
     out.motion = pick(th.motion, Object.keys(MOTION), "subtle");
+    out.fx = pick(th.fx, Object.keys(FX), "none");
     return out;
   }
   function themeVars(theme) {
@@ -71,7 +104,7 @@
       "--xp-line": mix(r.text, r.bg, 0.16), "--xp-line-2": mix(r.text, r.bg, 0.3),
       "--xp-accent": r.accent, "--xp-accent-2": r.accent2, "--xp-on-accent": onAccent,
       "--xp-soft": mix(r.accent, r.bg, 0.12),
-      "--xp-font": FONTS[r.font][1], "--xp-radius": `${RADII[r.radius][1]}px`,
+      "--xp-font": FONTS[r.font][1], "--xp-font-head": FONTS[r.fontHead][1], "--xp-radius": `${RADII[r.radius][1]}px`,
       "--xp-space": `${DENSITY[r.density][1]}px`, "--xp-width": `${WIDTHS[r.width][1]}px`,
     };
   }
@@ -82,6 +115,79 @@
     if (contrast(r.text, r.surface) < 4.5) out.push("Text auf Flächen ist schwer lesbar.");
     if (contrast(r.accent, r.bg) < 3) out.push("Die Akzentfarbe hebt sich kaum vom Hintergrund ab.");
     if (contrast(mix(r.text, r.bg, 0.66), r.bg) < 3) out.push("Gedämpfter Text wird schwer lesbar.");
+    return out;
+  }
+
+  // Paar zu Überschrift/Text (Schlüssel oder ""); Mischung ohne Paar und mit zwei Schriften gehört zu Plus
+  function pairOf(theme) {
+    const r = resolveTheme(theme);
+    return Object.keys(FONT_PAIRS).find((k) => FONT_PAIRS[k].head === r.fontHead && FONT_PAIRS[k].text === r.font) || "";
+  }
+  function fontNeedsPlus(theme) {
+    const r = resolveTheme(theme);
+    return r.fontHead !== r.font && !pairOf(theme);
+  }
+
+  // ---- Overlays je Abschnitt ----
+  // Ein Abschnitt hat ov = [{ k, c, o, d, m }]: k Schlüssel, c Farbe ("accent", "accent2", "text" oder #rrggbb),
+  // o Deckkraft 10–100 in 5er-Schritten (Lage „top“ höchstens 60), d Dichte 1–5, m bewegt. Gratis 1, Plus bis 3
+  // (page_check prüft dieselben Werte). pos: hinter dem Inhalt (back) oder darüber (top, klickt nicht mit);
+  // move: kann sich bewegen; c/d: Farbe bzw. Dichte einstellbar; o: Grund-Deckkraft; c0: Grundfarbe.
+  const OVERLAYS = {
+    particles: { label: "Partikel", pos: "back", move: true, c: true, d: true, o: 60 },
+    network: { label: "Netz", pos: "back", move: true, c: true, d: true, o: 50 },
+    aurora: { label: "Aurora", pos: "back", move: true, c: true, d: false, o: 50 },
+    stars: { label: "Sterne", pos: "back", move: true, c: true, d: true, o: 70 },
+    glow: { label: "Leuchten", pos: "back", move: true, c: true, d: true, o: 40 },
+    waves: { label: "Wellen", pos: "back", move: true, c: true, d: true, o: 35 },
+    grid: { label: "Raster", pos: "back", move: false, c: true, d: true, o: 20 },
+    dots: { label: "Punkte", pos: "back", move: false, c: true, d: true, o: 30 },
+    grain: { label: "Körnung", pos: "top", move: false, c: false, d: false, o: 20 },
+    vignette: { label: "Vignette", pos: "top", move: false, c: true, d: false, o: 50, c0: "#000000" },
+    scan: { label: "Scanlines", pos: "top", move: false, c: true, d: true, o: 25, c0: "#000000" },
+  };
+  const OV_COLORS = { accent: "Akzent", accent2: "Akzent 2", text: "Text" };
+  // Höchstens 3 Overlays je Abschnitt, höchstens 2 bewegte auf der ganzen Seite (auch die der Freien Fläche)
+  const OV_LIMITS = { perSection: 3, free: 1, moving: 2 };
+  // Bewegte Overlays der Freien Fläche (page-canvas.js OVERLAYS)
+  const CANVAS_MOVING = ["particles", "network", "aurora", "stars", "glow", "waves", "snow"];
+  function cleanOv(list) {
+    const out = [], seen = new Set();
+    (Array.isArray(list) ? list : []).forEach((x) => {
+      if (out.length >= OV_LIMITS.perSection || !x || typeof x !== "object" || !OVERLAYS[x.k] || seen.has(x.k)) return;
+      seen.add(x.k);
+      const def = OVERLAYS[x.k];
+      const c = Object.prototype.hasOwnProperty.call(OV_COLORS, x.c) ? x.c : hex(x.c, "accent");
+      const on = Number(x.o), dn = Number(x.d);
+      const o = Math.max(10, Math.min(def.pos === "top" ? 60 : 100, Number.isFinite(on) && x.o !== null && x.o !== "" ? Math.round(on / 5) * 5 : def.o));
+      const d = Math.max(1, Math.min(5, Number.isFinite(dn) && x.d !== null && x.d !== "" ? Math.round(dn) : 3));
+      out.push({ k: x.k, c, o, d, m: def.move && x.m === true });
+    });
+    return out;
+  }
+  // Bewegte Overlays einer Seite (Editor: alle Abschnitte, auch ausgeblendete); skip = { id, i } zählt nicht mit
+  function movingOverlays(page, skip) {
+    let n = 0;
+    ((page && page.sections) || []).forEach((s) => {
+      if (!s) return;
+      if (s.type === "canvas" && s.props && s.props.page) n += (Array.isArray(s.props.page.ov) ? s.props.page.ov : []).filter((k) => CANVAS_MOVING.includes(k)).length;
+      (Array.isArray(s.ov) ? s.ov : []).forEach((e, i) => { if (e && e.m && !(skip && skip.id === s.id && skip.i === i)) n++; });
+    });
+    return n;
+  }
+  // Farbe eines Overlays als #rrggbb
+  const ovColor = (e, th) => (e.c === "accent" ? th.accent : e.c === "accent2" ? th.accent2 : e.c === "text" ? th.text : e.c);
+  // HTML der Overlays eines Abschnitts; run(e) sagt, ob sich dieses bewegen darf (Grenze der Seite, Bewegung „Aus“)
+  function ovHtml(s, th, run) {
+    const out = { back: "", top: "" };
+    (s.ov || []).forEach((e) => {
+      const def = OVERLAYS[e.k], col = ovColor(e, th), m = def.move && e.m && run();
+      const col2 = e.c === "accent2" ? th.accent : th.accent2;
+      // Leuchten/Wellen: so viele Flecken bzw. Wellen wie die Dichte; am Handy (< 600 px) nur die Hälfte (xp-ov-x)
+      const half = Math.ceil(e.d / 2);
+      const kids = e.k === "glow" || e.k === "waves" ? Array.from({ length: e.d }, (_, i) => `<i style="--i:${i}"${i >= half ? ' class="xp-ov-x"' : ""}></i>`).join("") : "";
+      out[def.pos] += `<div class="xp-ov xp-ov-${e.k}" data-pos="${def.pos}" data-d="${e.d}"${m ? " data-m" : ""} data-rgb="${rgb(col).join(",")}" style="--ov-c:${col};--ov-c2:${col2};opacity:${e.o / 100}" aria-hidden="true">${kids}</div>`;
+    });
     return out;
   }
 
@@ -104,7 +210,49 @@
   const prose = (v, cls = "xp-prose") => `<p class="${cls}" data-no-i18n>${esc(v)}</p>`;
   const clean = (v) => (v && String(v).trim() ? String(v).trim() : "");
   const prof = (ctx) => (ctx.card && ctx.card.profile) || {};
+  const initials = (name, n = 2) => String(name || "").trim().split(/[\s.\-_/]+/).filter(Boolean).slice(0, n).map((w) => w.charAt(0).toUpperCase()).join("") || "?";
+  // Farben bekannter Technologien (sonst eine feste Farbe aus dem Namen)
+  const TECH = { javascript: "#f7df1e", js: "#f7df1e", typescript: "#3178c6", ts: "#3178c6", react: "#61dafb", "react native": "#61dafb", vue: "#42b883", svelte: "#ff3e00", angular: "#dd0031",
+    "node.js": "#5fa04e", node: "#5fa04e", deno: "#70ffaf", bun: "#fbf0df", python: "#3776ab", rust: "#dea584", go: "#00add8", java: "#e76f00", kotlin: "#7f52ff", swift: "#f05138",
+    "c++": "#00599c", c: "#a8b9cc", "c#": "#9b4f96", php: "#777bb4", ruby: "#cc342d", html: "#e34f26", css: "#1572b6", tailwind: "#38bdf8", sass: "#cc6699",
+    docker: "#2496ed", kubernetes: "#326ce5", aws: "#ff9900", azure: "#0078d4", gcp: "#4285f4", postgresql: "#336791", postgres: "#336791", mysql: "#4479a1", mongodb: "#47a248",
+    redis: "#dc382d", supabase: "#3ecf8e", firebase: "#ffca28", "next.js": "#a3a3a3", nuxt: "#00dc82", qt: "#41cd52", qml: "#41cd52", linux: "#fcc624", git: "#f05032",
+    graphql: "#e10098", solidity: "#8a92b2", flutter: "#02569b", dart: "#0175c2", unity: "#a3a3a3", unreal: "#a3a3a3", blender: "#f5792a", figma: "#f24e1e",
+    photoshop: "#31a8ff", illustrator: "#ff9a00", "after effects": "#9999ff", "premiere pro": "#9999ff", premiere: "#9999ff", "davinci resolve": "#ffb800", "final cut": "#c0c0c0",
+    notion: "#a3a3a3", openai: "#10a37f", "machine learning": "#ff6f00", pytorch: "#ee4c2c", tensorflow: "#ff6f00" };
+  const techColor = (name) => {
+    const k = String(name || "").trim().toLowerCase();
+    if (TECH[k]) return TECH[k];
+    let h = 0; for (const ch of k) h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return `hsl(${h} 70% 62%)`;
+  };
+  const timerParts = (ms) => { const s = Math.floor(ms / 1000); return { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60, s: s % 60 }; };
 
+  // ---- Hilfen der Abschnitte Galerie, Stimmen, Kunden & Partner, Gerade dran, Leitsatz, Xyntal-Club ----
+  const STAMP = /^\d{4}-(0[1-9]|1[0-2])$/;
+  // „YYYY-MM“ → „Dez. 2026“ (Sprache der Seite)
+  const monthLabel = (ym) => {
+    if (!STAMP.test(ym || "")) return "";
+    const [y, m] = ym.split("-").map(Number);
+    try { return new Intl.DateTimeFormat(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { month: "short", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, 15)); } catch { return ym; }
+  };
+  const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  // Stand älter als drei Monate (für den Editor)
+  const stale = (ym) => {
+    if (!STAMP.test(ym || "")) return false;
+    const [y, m] = ym.split("-").map(Number), d = new Date();
+    return (d.getFullYear() - y) * 12 + (d.getMonth() + 1 - m) >= 3;
+  };
+  const extLink = (url, inner, cls = "") => `<a${cls ? ` class="${cls}"` : ""} href="${esc(url)}" target="_blank" rel="nofollow noopener noreferrer">${inner}</a>`;
+  const empty = (ctx, s) => (ctx.editing ? `<p class="xp-empty">${T(ctx, s)}</p>` : "");
+  // Bestätigung fehlt: Besucher sehen nichts, im Editor Hinweis über dem (blassen) Inhalt
+  const pending = (ctx, ok, note, inner) => (ok ? inner : ctx.editing ? `<p class="xp-pending" role="note">${T(ctx, note)}</p><div class="xp-pending-body">${inner}</div>` : "");
+  const MARK = '<svg class="xp-club-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" opacity=".55"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>';
+  const NOW_STATUS = { open: "Offen für Projekte", building: "Baue gerade", hiring: "Suche Leute fürs Team", learning: "Lerne gerade", busy: "Gerade ausgelastet", none: "Kein Status" };
+
+  // Knöpfe-Abschnitt (buttons): Aussehen und Effekte, gleiche Listen in page_check und im App-Leitfaden (server/src/supabase/pageGuide.ts)
+  const BUTTON_LOOKS = { fill: "Gefüllt", outline: "Umriss", glass: "Glas", glow: "Leuchten", gradient: "Verlauf", soft: "Sanft" };
+  const BUTTON_FX = { lift: "Anheben", none: "Ohne", glow: "Glühen", shine: "Glanz", pulse: "Pulsieren" };
   const SECTIONS = {
     hero: {
       label: "Kopfbereich", group: "Person", desc: "Name, Überschrift, Steckbrief und deine Karte",
@@ -295,7 +443,7 @@
     },
     embed: {
       label: "Video & Musik", group: "Inhalt", desc: "YouTube, Vimeo oder Spotify – nur eigene Inhalte",
-      variants: { wide: "Breit" },
+      variants: { wide: "Breit", cinema: "Kino" },
       fields: [
         { k: "title", label: "Überschrift", type: "text", max: 80 },
         { k: "embed", label: "Adresse", type: "embed" },
@@ -314,6 +462,239 @@
       fields: [],
       render(s) { return s.variant === "line" ? '<hr class="xp-rule">' : '<div class="xp-gap"></div>'; },
     },
+    // ---- Widgets für jede Richtung (Shop, Business, Tech, Medien) ----
+    timer: {
+      label: "Countdown", group: "Inhalt", desc: "Timer bis zu deinem Launch, Drop, Event oder Sale",
+      variants: { big: "Groß", cards: "Kacheln", bar: "Leiste" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 120, ph: "Launch in" },
+        { k: "text", label: "Text", type: "textarea", max: 400 },
+        { k: "until", label: "Endet am", type: "datetime" },
+        { k: "done", label: "Text danach", type: "text", max: 120, ph: "Es ist so weit!" },
+        { k: "label", label: "Knopf", type: "text", max: 40 },
+        { k: "url", label: "Link des Knopfs", type: "url" },
+      ],
+      defaults: { title: "Launch in", text: "", until: "", done: "Es ist so weit!", label: "", url: "" },
+      render(s, ctx) {
+        const p = s.props, until = Date.parse(p.until || "");
+        if (!Number.isFinite(until)) return ctx.editing ? `${title(s, ctx, "")}<p class="xp-empty">${T(ctx, "Wähle links, wann der Countdown endet.")}</p>` : "";
+        const left = Math.max(0, until - Date.now());
+        const parts = timerParts(left);
+        const cell = (k, l) => `<div class="xp-tm-cell"><b data-tm="${k}">${String(parts[k]).padStart(2, "0")}</b><small>${T(ctx, l)}</small></div>`;
+        const btn = p.label && p.url ? `<a class="xp-btn" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>${esc(p.label)}</a>` : "";
+        return `${title(s, ctx, "")}${p.text ? prose(p.text) : ""}
+          <div class="xp-timer${left ? "" : " is-done"}" data-xp-until="${until}">
+            <div class="xp-tm-row">${cell("d", "Tage")}${cell("h", "Stunden")}${cell("m", "Minuten")}${cell("s", "Sekunden")}</div>
+            <p class="xp-tm-done" data-no-i18n>${esc(p.done || ctx.t("Es ist so weit!"))}</p>
+          </div>${btn ? `<div class="xp-cta-row">${btn}</div>` : ""}`;
+      },
+    },
+    products: {
+      label: "Produkte", group: "Business", desc: "Shop-Kacheln mit Bild, Preis, Badge und Kaufen-Link",
+      variants: { grid: "Raster", spotlight: "Highlight", list: "Liste" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Shop" },
+        { k: "label", label: "Knopf", type: "text", max: 30, ph: "Ansehen" },
+        { k: "items", label: "Produkte", type: "items", max: LIMITS.items, add: "Produkt", fields: [
+          { k: "src", label: "Bild", type: "image" },
+          { k: "title", label: "Name", type: "text", max: 120 },
+          { k: "text", label: "Beschreibung", type: "textarea", max: 400 },
+          { k: "price", label: "Preis", type: "text", max: 24 },
+          { k: "old", label: "Alter Preis", type: "text", max: 24 },
+          { k: "badge", label: "Badge", type: "text", max: 24 },
+          { k: "url", label: "Link zum Shop", type: "url" },
+        ] },
+      ],
+      defaults: { title: "Shop", label: "Ansehen", items: [
+        { src: "", title: "Mein Produkt", text: "Kurz und klar: was es ist und warum man es will.", price: "29 €", old: "", badge: "Neu", url: "" },
+        { src: "", title: "Bestseller", text: "Das, was alle zuerst kaufen.", price: "49 €", old: "59 €", badge: "-17 %", url: "" },
+        { src: "", title: "Bundle", text: "Alles zusammen, günstiger.", price: "89 €", old: "", badge: "", url: "" },
+      ] },
+      render(s, ctx) {
+        const list = s.props.items || [];
+        if (!list.length) return ctx.editing ? `<p class="xp-empty">${T(ctx, "Füge dein erstes Produkt hinzu.")}</p>` : "";
+        const label = s.props.label || ctx.t("Ansehen");
+        const card = (it, i) => {
+          const img = it.src && ctx.media ? `<img src="${esc(ctx.media(it.src))}" alt="" loading="lazy" decoding="async">` : `<span class="xp-pd-ph" aria-hidden="true">${esc((it.title || "?").trim().charAt(0).toUpperCase())}</span>`;
+          const body = `<span class="xp-pd-img">${img}${it.badge ? `<em class="xp-pd-badge" data-no-i18n>${esc(it.badge)}</em>` : ""}</span>
+            <span class="xp-pd-body">${it.title ? `<h3 class="xp-h3" data-no-i18n>${esc(it.title)}</h3>` : ""}${it.text ? prose(it.text, "xp-small") : ""}
+              <span class="xp-pd-foot"><span class="xp-pd-price" data-no-i18n>${it.old ? `<s>${esc(it.old)}</s> ` : ""}${esc(it.price || "")}</span>${it.url ? `<span class="xp-pd-btn"${s.props.label ? " data-no-i18n" : ""}>${esc(label)}</span>` : ""}</span></span>`;
+          return it.url ? `<a class="xp-pd${i === 0 ? " is-first" : ""}" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">${body}</a>` : `<div class="xp-pd${i === 0 ? " is-first" : ""}">${body}</div>`;
+        };
+        return `${title(s, ctx, "")}<div class="xp-pds">${list.map(card).join("")}</div>`;
+      },
+    },
+    pricing: {
+      label: "Preise & Pakete", group: "Business", desc: "Angebote nebeneinander, eins hervorgehoben",
+      variants: { cards: "Karten", rows: "Zeilen" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Pakete" },
+        { k: "items", label: "Pakete", type: "items", max: 6, add: "Paket", fields: [
+          { k: "title", label: "Name", type: "text", max: 60 },
+          { k: "price", label: "Preis", type: "text", max: 24 },
+          { k: "period", label: "Zusatz", type: "text", max: 30, ph: "/ Monat" },
+          { k: "text", label: "Leistungen (eine pro Zeile)", type: "textarea", max: 800 },
+          { k: "label", label: "Knopf", type: "text", max: 30 },
+          { k: "url", label: "Link", type: "url" },
+          { k: "hot", label: "Hervorheben", type: "toggle" },
+        ] },
+      ],
+      defaults: { title: "Pakete", items: [
+        { title: "Start", price: "490 €", period: "einmalig", text: "Erstgespräch\nKonzept\n1 Korrekturrunde", label: "Anfragen", url: "", hot: false },
+        { title: "Pro", price: "1.290 €", period: "einmalig", text: "Alles aus Start\nUmsetzung\n3 Korrekturrunden\nSupport 30 Tage", label: "Anfragen", url: "", hot: true },
+        { title: "Partner", price: "Auf Anfrage", period: "", text: "Laufende Zusammenarbeit\nFester Ansprechpartner", label: "Anfragen", url: "", hot: false },
+      ] },
+      render(s, ctx) {
+        const list = s.props.items || [];
+        if (!list.length) return "";
+        const card = (it) => {
+          const feats = String(it.text || "").split("\n").map(clean).filter(Boolean);
+          const href = it.url || ctx.contact || "";
+          return `<div class="xp-pr${it.hot ? " is-hot" : ""}">
+              ${it.hot ? `<em class="xp-pr-hot">${T(ctx, "Beliebt")}</em>` : ""}
+              <h3 class="xp-h3" data-no-i18n>${esc(it.title)}</h3>
+              <p class="xp-pr-price" data-no-i18n>${esc(it.price)}${it.period ? ` <small>${esc(it.period)}</small>` : ""}</p>
+              ${feats.length ? `<ul class="xp-pr-list" data-no-i18n>${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+              ${it.label && href ? `<a class="xp-btn" href="${esc(href)}"${it.url ? ' target="_blank" rel="noopener noreferrer nofollow"' : ""} data-no-i18n>${esc(it.label)}</a>` : ""}
+            </div>`;
+        };
+        return `${title(s, ctx, "")}<div class="xp-prs">${list.map(card).join("")}</div>`;
+      },
+    },
+    booking: {
+      label: "Termin buchen", group: "Business", desc: "Freie Zeiten zeigen, ein Klick führt zur Anfrage",
+      variants: { card: "Karte", split: "Geteilt" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 120 },
+        { k: "text", label: "Text", type: "textarea", max: 600 },
+        { k: "length", label: "Dauer", type: "text", max: 30, ph: "30 Minuten" },
+        { k: "price", label: "Preis", type: "text", max: 30, ph: "Kostenlos" },
+        { k: "items", label: "Zeiten", type: "items", max: LIMITS.items, add: "Zeit", fields: [
+          { k: "when", label: "Wann", type: "text", max: 40 },
+          { k: "note", label: "Hinweis", type: "text", max: 60 },
+        ] },
+        { k: "action", label: "Ein Klick führt zu", type: "select", options: { message: "Nachricht an mich", url: "Eigener Link (z. B. Calendly)" } },
+        { k: "url", label: "Link", type: "url", when: (p) => p.action === "url" },
+      ],
+      defaults: { title: "Lass uns sprechen", text: "Kostenloses Erstgespräch: wir schauen gemeinsam, ob und wie ich helfen kann.", length: "30 Minuten", price: "Kostenlos",
+        items: [{ when: "Mo 10:00", note: "" }, { when: "Di 14:30", note: "" }, { when: "Do 09:00", note: "" }, { when: "Fr 16:00", note: "" }], action: "message", url: "" },
+      render(s, ctx) {
+        const p = s.props, href = p.action === "url" ? p.url : ctx.contact || "";
+        const ext = p.action === "url" ? ' target="_blank" rel="noopener noreferrer nofollow"' : "";
+        const slots = (p.items || []).filter((x) => x.when).map((x) => href
+          ? `<a class="xp-slot" href="${esc(href)}"${ext}><b data-no-i18n>${esc(x.when)}</b>${x.note ? `<small data-no-i18n>${esc(x.note)}</small>` : ""}</a>`
+          : `<span class="xp-slot"><b data-no-i18n>${esc(x.when)}</b>${x.note ? `<small data-no-i18n>${esc(x.note)}</small>` : ""}</span>`).join("");
+        const meta = [p.length, p.price].filter(Boolean).map((x) => `<span data-no-i18n>${esc(x)}</span>`).join("");
+        return `<div class="xp-book">
+            <div class="xp-book-info">${p.title ? `<h2 class="xp-h2" data-no-i18n>${esc(p.title)}</h2>` : ""}${p.text ? prose(p.text, "xp-small") : ""}${meta ? `<p class="xp-book-meta">${meta}</p>` : ""}</div>
+            <div class="xp-book-slots">${slots || (ctx.editing ? `<p class="xp-empty">${T(ctx, "Trag links freie Zeiten ein.")}</p>` : "")}
+              ${href ? `<a class="xp-btn" href="${esc(href)}"${ext}>${T(ctx, "Termin anfragen")}</a>` : ""}</div>
+          </div>`;
+      },
+    },
+    team: {
+      label: "Team", group: "Business", desc: "Die Menschen hinter deinem Projekt",
+      variants: { grid: "Raster", row: "Reihe" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Team" },
+        { k: "items", label: "Personen", type: "items", max: LIMITS.items, add: "Person", fields: [
+          { k: "src", label: "Foto", type: "image" },
+          { k: "name", label: "Name", type: "text", max: 60 },
+          { k: "role", label: "Rolle", type: "text", max: 80 },
+          { k: "url", label: "Link", type: "url" },
+        ] },
+      ],
+      defaults: { title: "Team", items: [{ src: "", name: "Alex", role: "Gründer & CEO", url: "" }, { src: "", name: "Sam", role: "Technik", url: "" }, { src: "", name: "Kim", role: "Design", url: "" }] },
+      render(s, ctx) {
+        const list = (s.props.items || []).filter((x) => x.name);
+        if (!list.length) return "";
+        const one = (it) => {
+          const face = it.src && ctx.media ? `<img src="${esc(ctx.media(it.src))}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(initials(it.name))}</span>`;
+          const body = `<span class="xp-tm-face">${face}</span><b data-no-i18n>${esc(it.name)}</b>${it.role ? `<small data-no-i18n>${esc(it.role)}</small>` : ""}`;
+          return it.url ? `<a class="xp-mate" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">${body}</a>` : `<div class="xp-mate">${body}</div>`;
+        };
+        return `${title(s, ctx, "Team")}<div class="xp-team">${list.map(one).join("")}</div>`;
+      },
+    },
+    stack: {
+      label: "Tech-Stack", group: "Tech", desc: "Sprachen, Frameworks und Tools mit Farben",
+      variants: { chips: "Chips", grid: "Kacheln" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Tech-Stack" },
+        { k: "items", label: "Technologien", type: "items", max: 24, add: "Technologie", fields: [
+          { k: "name", label: "Name", type: "text", max: 30 },
+          { k: "note", label: "Zusatz", type: "text", max: 40, ph: "z. B. 5 Jahre" },
+        ] },
+      ],
+      defaults: { title: "Tech-Stack", items: [{ name: "TypeScript", note: "" }, { name: "React", note: "" }, { name: "Node.js", note: "" }, { name: "PostgreSQL", note: "" }, { name: "Docker", note: "" }, { name: "Figma", note: "" }] },
+      render(s, ctx) {
+        const list = (s.props.items || []).filter((x) => x.name);
+        if (!list.length) return "";
+        return `${title(s, ctx, "Tech-Stack")}<ul class="xp-stack" data-no-i18n>${list.map((x) => `<li style="--c:${techColor(x.name)}"><i aria-hidden="true">${esc(initials(x.name, 2))}</i><b>${esc(x.name)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ""}</li>`).join("")}</ul>`;
+      },
+    },
+    repos: {
+      label: "GitHub-Projekte", group: "Tech", desc: "Repositories mit Sprache, Sternen und Link",
+      variants: { grid: "Raster", list: "Liste" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Open Source" },
+        { k: "items", label: "Repositories", type: "items", max: LIMITS.items, add: "Repository", fields: [
+          { k: "title", label: "Name", type: "text", max: 80, ph: "name/repo" },
+          { k: "text", label: "Beschreibung", type: "textarea", max: 300 },
+          { k: "lang", label: "Sprache", type: "text", max: 30 },
+          { k: "stars", label: "Sterne", type: "text", max: 10 },
+          { k: "url", label: "Link", type: "url" },
+        ] },
+      ],
+      defaults: { title: "Open Source", items: [{ title: "mein-projekt", text: "Was das Projekt macht, in einem Satz.", lang: "TypeScript", stars: "128", url: "" }, { title: "tools", text: "Kleine Helfer für den Alltag.", lang: "Python", stars: "42", url: "" }] },
+      render(s, ctx) {
+        const list = (s.props.items || []).filter((x) => x.title);
+        if (!list.length) return "";
+        const one = (it) => {
+          const body = `<span class="xp-repo-top"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.71 1.71.75.75 0 0 1-1.06 1.06A2.5 2.5 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.71A2.5 2.5 0 0 1 4.5 9h8Z"/></svg><b data-no-i18n>${esc(it.title)}</b></span>
+            ${it.text ? prose(it.text, "xp-small") : ""}
+            <span class="xp-repo-meta">${it.lang ? `<span data-no-i18n><i style="background:${techColor(it.lang)}"></i>${esc(it.lang)}</span>` : ""}${it.stars ? `<span data-no-i18n>★ ${esc(it.stars)}</span>` : ""}</span>`;
+          return it.url ? `<a class="xp-repo" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer nofollow">${body}</a>` : `<div class="xp-repo">${body}</div>`;
+        };
+        return `${title(s, ctx, "")}<div class="xp-repos">${list.map(one).join("")}</div>`;
+      },
+    },
+    terminal: {
+      label: "Terminal", group: "Tech", desc: "Ein Konsolenfenster, das sich selbst tippt",
+      variants: { mac: "Fenster", bare: "Schlicht" },
+      fields: [
+        { k: "title", label: "Fenstertitel", type: "text", max: 60, ph: "~/about" },
+        { k: "text", label: "Zeilen (Befehle mit $ am Anfang)", type: "textarea", max: 1200 },
+      ],
+      defaults: { title: "~/about", text: "$ whoami\nBuilder, Entwickler, immer am Basteln\n$ cat skills.txt\nTypeScript · Rust · Cloud\n$ ./kontakt --jetzt\nSchreib mir einfach eine Nachricht ✨" },
+      render(s, ctx) {
+        const lines = String(s.props.text || "").split("\n").slice(0, 30);
+        if (!lines.join("").trim()) return "";
+        return `<div class="xp-term"><div class="xp-term-bar"><i></i><i></i><i></i><span data-no-i18n>${esc(s.props.title || "")}</span></div>
+          <pre class="xp-term-body" data-no-i18n>${lines.map((l, i) => {
+            const cmd = /^\$\s?/.test(l);
+            return `<span class="xp-term-l${cmd ? " is-cmd" : ""}" style="--i:${i}">${cmd ? `<em>$</em> ${esc(l.replace(/^\$\s?/, ""))}` : esc(l) || " "}</span>`;
+          }).join("")}<span class="xp-term-cur" style="--i:${lines.length}"></span></pre></div>`;
+      },
+    },
+    bars: {
+      label: "Können", group: "Person", desc: "Fähigkeiten als Balken oder Ringe mit Prozent",
+      variants: { bars: "Balken", rings: "Ringe" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Was ich kann" },
+        { k: "items", label: "Fähigkeiten", type: "items", max: LIMITS.items, add: "Fähigkeit", fields: [
+          { k: "label", label: "Fähigkeit", type: "text", max: 40 },
+          { k: "value", label: "Stand", type: "range", min: 0, max: 100, step: 5, def: 80 },
+        ] },
+      ],
+      defaults: { title: "Was ich kann", items: [{ label: "Konzept", value: 90 }, { label: "Umsetzung", value: 85 }, { label: "Kommunikation", value: 95 }] },
+      render(s, ctx) {
+        const list = (s.props.items || []).filter((x) => x.label);
+        if (!list.length) return "";
+        if (s.variant === "rings") return `${title(s, ctx, "")}<div class="xp-rings">${list.map((x) => `<div class="xp-ring" style="--v:${x.value}"><span><b>${x.value}%</b></span><small data-no-i18n>${esc(x.label)}</small></div>`).join("")}</div>`;
+        return `${title(s, ctx, "")}<div class="xp-bars">${list.map((x) => `<div class="xp-bar"><span class="xp-bar-l"><b data-no-i18n>${esc(x.label)}</b><small>${x.value}%</small></span><span class="xp-bar-t"><i style="--v:${x.value}%"></i></span></div>`).join("")}</div>`;
+      },
+    },
     canvas: {
       label: "Freie Fläche", group: "Frei", desc: "Bilder, Texte, Grafiken und Animationen frei platzieren",
       variants: { free: "Frei" },
@@ -325,7 +706,9 @@
         if (!ctx.editing && !(Array.isArray(pg.items) && pg.items.length)) return "";
         // Hintergrund wie die Seite: ohne Rahmen, die Elemente liegen direkt auf der Seite
         const bg = pg.bg || {}, seamless = ctx.themeBg && !bg.color2 && bg.color === ctx.themeBg && !pg.bgv;
-        return `<div class="xp-canvas${seamless ? " is-seamless" : ""}">${C.html(pg, ctx.canvasOpts || { links: [], base: ctx.base, t: ctx.t })}</div>`;
+        // still: bewegte Overlays der Fläche über der Grenze der Seite (html() unten) stehen still
+        const still = ctx.canvasStill && ctx.canvasStill[s.id];
+        return `<div class="xp-canvas${seamless ? " is-seamless" : ""}">${C.html(pg, { ...(ctx.canvasOpts || { links: [], base: ctx.base, t: ctx.t }), still })}</div>`;
       },
     },
     code: {
@@ -338,12 +721,204 @@
       defaults: { html: '<div class="hello">Hallo von meinem Widget 👋</div>\n<style>\n  .hello { padding: 24px; border-radius: var(--xp-radius); background: var(--xp-surface); color: var(--xp-text); font: 600 20px var(--xp-font); }\n</style>\n<script>\n  document.querySelector(".hello").addEventListener("click", (e) => { e.target.textContent = "Klick! ✨"; });\n</script>' },
       render(s, ctx) {
         if (!s.props.html) return ctx.editing ? `<p class="xp-empty">${T(ctx, "Schreib dein Widget im Feld links.")}</p>` : "";
-        return `${title(s, ctx, "")}<iframe class="xp-widget" src="/xp-widget" sandbox="allow-scripts" title="${esc(s.props.title || ctx.t("Widget"))}" data-xp-widget="${esc(s.id)}" referrerpolicy="no-referrer"></iframe>`;
+        return `${title(s, ctx, "")}<iframe class="xp-widget" src="/xp-widget" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="${esc(s.props.title || ctx.t("Widget"))}" data-xp-widget="${esc(s.id)}" referrerpolicy="no-referrer"></iframe>`;
+      },
+    },
+    // ---- Release 1: sechs weitere Abschnitte (Felder und Grenzen wie page_check, Migration 20261231150000_baukasten_ausbau.sql) ----
+    gallery: {
+      label: "Galerie", group: "Inhalt", desc: "Bilder im Raster – Fotos, Screenshots, Momente",
+      variants: { grid: "Raster", mosaic: "Mosaik", row: "Leiste" },
+      hint: "Nur eigene Bilder oder solche, die du zeigen darfst.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Galerie" },
+        { k: "ratio", label: "Bildformat", type: "select", options: { square: "Quadratisch", landscape: "Quer (4:3)", portrait: "Hoch (4:5)" } },
+        { k: "items", label: "Bilder", type: "items", max: LIMITS.items, add: "Bild", fields: [
+          { k: "src", label: "Bild", type: "image" },
+          { k: "alt", label: "Bildbeschreibung", type: "text", max: 120, ph: "Was ist zu sehen? (für Screenreader)" },
+          { k: "caption", label: "Bildunterschrift (optional)", type: "text", max: 120 },
+        ] },
+      ],
+      defaults: { items: [] },
+      render(s, ctx) {
+        const items = (s.props.items || []).filter((it) => it.src && ctx.media);
+        if (!items.length) return empty(ctx, "Füge dein erstes Bild hinzu.");
+        const fig = (it, i) => `<li><figure class="xp-gal-fig">
+            <button type="button" class="xp-gal-open" data-xp-lb="${i}" aria-label="${esc(ctx.t("Bild vergrößern"))}${it.alt ? `: ${esc(it.alt)}` : ""}" aria-haspopup="dialog">
+              <img src="${esc(ctx.media(it.src))}" alt="${esc(it.alt)}" loading="lazy" decoding="async" data-no-i18n></button>
+            ${it.caption ? `<figcaption data-no-i18n>${esc(it.caption)}</figcaption>` : ""}</figure></li>`;
+        return `${title(s, ctx, "")}<ul class="xp-gal" data-ratio="${s.props.ratio}">${items.map(fig).join("")}</ul>`;
+      },
+    },
+    voices: {
+      label: "Stimmen", group: "Arbeit", desc: "Was andere über die Zusammenarbeit mit dir sagen",
+      variants: { cards: "Karten", big: "Groß" },
+      hint: "Nur echte Stimmen, mit Erlaubnis der Person. Erfundene Empfehlungen verstoßen gegen die Community-Richtlinien.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Das sagen andere" },
+        { k: "ok", label: "Die genannten Personen sind einverstanden, hier zu stehen", type: "toggle" },
+        { k: "items", label: "Stimmen", type: "items", max: 6, add: "Stimme", fields: [
+          { k: "text", label: "Was die Person sagt", type: "textarea", max: 400 },
+          { k: "name", label: "Name", type: "text", max: 60 },
+          { k: "role", label: "Rolle", type: "text", max: 80, ph: "z. B. Gründerin, Studio Nord" },
+          { k: "src", label: "Foto (optional)", type: "image" },
+          { k: "url", label: "Link zur Person (optional)", type: "url" },
+        ] },
+      ],
+      defaults: { ok: false, items: [] },
+      render(s, ctx) {
+        const items = (s.props.items || []).filter((it) => clean(it.text) && clean(it.name));
+        if (!items.length) return empty(ctx, "Füge die erste Stimme hinzu.");
+        const first = clean(ctx.card && ctx.card.name).split(/\s+/)[0] || "";
+        const by = first ? `<small class="xp-voice-by">${esc(ctx.t("eingetragen von {n}")).replace("{n}", `<span data-no-i18n>${esc(first)}</span>`)}</small>` : "";
+        const voice = (it) => {
+          const face = it.src && ctx.media ? `<img class="xp-voice-face" src="${esc(ctx.media(it.src))}" alt="" loading="lazy" decoding="async">`
+            : `<span class="xp-voice-face xp-voice-ini" aria-hidden="true" data-no-i18n>${esc(initials(it.name))}</span>`;
+          const name = it.url ? extLink(it.url, esc(it.name)) : esc(it.name);
+          return `<figure class="xp-voice">
+              <blockquote data-no-i18n><p>${esc(it.text)}</p></blockquote>
+              <figcaption>${face}<span class="xp-voice-who"><b data-no-i18n>${name}</b>${it.role ? `<small data-no-i18n>${esc(it.role)}</small>` : ""}</span></figcaption>
+              ${by}</figure>`;
+        };
+        return pending(ctx, s.props.ok, "Ausgeblendet, bis du bestätigst, dass die Personen einverstanden sind.",
+          `${title(s, ctx, "")}<div class="xp-voices">${items.map(voice).join("")}</div>`);
+      },
+    },
+    logos: {
+      label: "Kunden & Partner", group: "Arbeit", desc: "Logos von Firmen, mit denen du gearbeitet hast",
+      variants: { row: "Leiste", grid: "Raster", marquee: "Laufband" },
+      note: "Logos sind meist als Marke geschützt. Zeig nur Firmen, für die du wirklich gearbeitet hast, und frag im Zweifel vorher – verantwortlich bist du.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Kunden & Partner" },
+        { k: "mono", label: "Einfarbig (passt sich dem Design an)", type: "toggle" },
+        { k: "ok", label: "Ich habe mit diesen Firmen gearbeitet und darf ihre Logos zeigen", type: "toggle" },
+        { k: "items", label: "Logos", type: "items", max: LIMITS.items, add: "Logo", fields: [
+          { k: "src", label: "Logo", type: "image", hint: "Am besten PNG mit transparentem Hintergrund." },
+          { k: "name", label: "Firmenname", type: "text", max: 60 },
+          { k: "url", label: "Link (optional)", type: "url" },
+        ] },
+      ],
+      defaults: { mono: true, ok: false, items: [] },
+      render(s, ctx) {
+        const items = (s.props.items || []).filter((it) => clean(it.name));
+        if (!items.length) return empty(ctx, "Füge das erste Logo hinzu.");
+        const logo = (it) => {
+          const inner = it.src && ctx.media ? `<img src="${esc(ctx.media(it.src))}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-no-i18n>`
+            : `<span class="xp-logo-name" data-no-i18n>${esc(it.name)}</span>`;
+          return `<li>${it.url ? extLink(it.url, inner, "xp-logo") : `<span class="xp-logo" tabindex="0">${inner}</span>`}</li>`;
+        };
+        const list = items.map(logo).join("");
+        // Laufband: zweiter Durchgang nur für die Bewegung, für Screenreader und Tastatur unsichtbar
+        const twin = s.variant === "marquee" ? `<ul class="xp-logos-list xp-logos-twin" aria-hidden="true" inert>${list}</ul>` : "";
+        return pending(ctx, s.props.ok, "Ausgeblendet, bis du bestätigst, dass du die Logos zeigen darfst.",
+          `${title(s, ctx, "")}<div class="xp-logos${s.props.mono ? " is-mono" : ""}"><div class="xp-logos-track"><ul class="xp-logos-list">${list}</ul>${twin}</div></div>`);
+      },
+    },
+    now: {
+      label: "Gerade dran", group: "Person", desc: "Woran du gerade arbeitest und wofür du offen bist",
+      variants: { card: "Karte", line: "Zeile" },
+      fields: [
+        { k: "status", label: "Status", type: "select", options: NOW_STATUS },
+        { k: "title", label: "Projekt", type: "text", max: 80, ph: "z. B. Lernplattform für Azubis" },
+        { k: "text", label: "Worum es geht", type: "textarea", max: 400 },
+        { k: "url", label: "Link (optional)", type: "url" },
+        // Stand („YYYY-MM“): kein Eingabefeld, der Editor setzt ihn bei jeder Änderung
+        { k: "stamp", type: "stamp" },
+      ],
+      render(s, ctx) {
+        const p = s.props, st = p.status !== "none" ? p.status : "";
+        if (!st && !clean(p.title) && !clean(p.text)) return empty(ctx, "Schreib, woran du gerade arbeitest – ein Satz reicht.");
+        const head = p.title ? (p.url ? extLink(p.url, esc(p.title)) : esc(p.title)) : p.url ? extLink(p.url, `${T(ctx, "Link ansehen")} ↗`) : "";
+        const when = monthLabel(p.stamp);
+        const tone = st === "open" || st === "hiring" ? "accent" : st === "busy" ? "muted" : "accent2";
+        const badge = st ? `<p class="xp-now-status" data-tone="${tone}"><i aria-hidden="true"></i>${T(ctx, NOW_STATUS[st])}</p>` : "";
+        return `<div class="xp-now">${badge}
+            ${head ? `<h3 class="xp-h3 xp-now-title" data-no-i18n>${head}</h3>` : ""}
+            ${p.text ? prose(p.text, "xp-small xp-now-text") : ""}
+            ${when ? `<p class="xp-now-stamp">${T(ctx, "Stand:")} <span data-no-i18n>${esc(when)}</span></p>` : ""}</div>`;
+      },
+    },
+    motto: {
+      label: "Leitsatz", group: "Person", desc: "Ein Satz, der zeigt, wofür du stehst",
+      variants: { big: "Groß", quote: "Zitat" },
+      fields: [
+        { k: "text", label: "Leitsatz", type: "textarea", max: 200, ph: "z. B. Erst machen, dann reden." },
+        { k: "author", label: "Von wem? (leer lassen, wenn er von dir ist)", type: "text", max: 80 },
+      ],
+      render(s, ctx) {
+        const v = clean(s.props.text);
+        if (!v) return empty(ctx, "Schreib deinen Leitsatz – ein Satz reicht.");
+        return `<figure class="xp-motto"><blockquote data-no-i18n><p>${esc(v)}</p></blockquote>${clean(s.props.author) ? `<figcaption data-no-i18n>${esc(s.props.author)}</figcaption>` : ""}</figure>`;
+      },
+    },
+    club: {
+      label: "Xyntal-Club", group: "Person", desc: "Deine Mitgliedschaft und Abzeichen – von Xyntal bestätigt", max: 1,
+      variants: { badge: "Plakette", card: "Karte" },
+      hint: "Mitgliedschaft und Abzeichen kommen direkt von Xyntal – du kannst sie nicht selbst eintragen. Genau deshalb vertrauen Besucher ihnen.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Xyntal-Club" },
+        { k: "since", label: "„Mitglied seit“ zeigen", type: "toggle" },
+        { k: "join", label: "Link „Was ist Xyntal?“ zeigen", type: "toggle" },
+      ],
+      defaults: { since: true, join: true },
+      render(s, ctx) {
+        const c = ctx.card || {}, p = s.props;
+        // Nur, was get_public_card liefert; nie Plus oder Level
+        const chips = [];
+        if (c.is_admin === true) chips.push(["is-admin", "Offizielles Konto"]);
+        if (c.is_verified === true) chips.push(["is-verified", "Verifiziert"]);
+        if (c.is_creator === true) chips.push(["is-creator", "Creator"]);
+        if (c.is_beta_tester === true && c.is_admin !== true) chips.push(["is-beta", "Beta-Tester"]);
+        const check = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const since = p.since ? monthLabel(c.member_since) : "";
+        const list = chips.length ? `<ul class="xp-club-chips">${chips.map(([cls, l]) => `<li class="${cls}">${cls === "is-verified" ? check : ""}${cls === "is-creator" ? "Creator" : T(ctx, l)}</li>`).join("")}</ul>`
+          : ctx.editing ? `<p class="xp-club-none">${T(ctx, "Sobald du Abzeichen bekommst, erscheinen sie hier automatisch.")}</p>` : "";
+        const body = `<div class="xp-club">
+            <p class="xp-club-head">${MARK}<b>${T(ctx, "Mitglied im Xyntal-Club")}</b></p>
+            ${since ? `<p class="xp-club-since">${T(ctx, "Mitglied seit")} <span data-no-i18n>${esc(since)}</span></p>` : ""}
+            ${list}
+            ${p.join ? `<a class="xp-club-join" href="https://xyntal.com/">${T(ctx, "Was ist Xyntal?")}</a>` : ""}</div>`;
+        return `${s.variant === "card" ? title(s, ctx, "Xyntal-Club") : ""}${body}`;
+      },
+    },
+    // ---- Eigene Knöpfe ohne Code (für alle, auch per Xyntal-KI und Claude). Felder und Werte wie page_check
+    // (Migration 20270104120000_baukasten_knoepfe.sql); Aussehen und Effekte nur aus festen Listen, Links nur http(s).
+    buttons: {
+      label: "Knöpfe", group: "Kontakt", desc: "Eigene Knöpfe mit Link – Farbe, Form und Effekt wählbar",
+      variants: { row: "Reihe", stack: "Untereinander", grid: "Raster" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80 },
+        { k: "text", label: "Text darüber", type: "textarea", max: 300 },
+        { k: "size", label: "Größe", type: "select", options: { m: "Mittel", s: "Klein", l: "Groß" } },
+        { k: "shape", label: "Form", type: "select", options: { pill: "Rund", soft: "Weich", sharp: "Eckig" } },
+        { k: "items", label: "Knöpfe", type: "items", max: 6, add: "Knopf", fields: [
+          { k: "label", label: "Beschriftung", type: "text", max: 40, ph: "z. B. Jetzt laden" },
+          { k: "url", label: "Link", type: "url" },
+          { k: "icon", label: "Zeichen davor (Emoji, optional)", type: "text", max: 4 },
+          { k: "look", label: "Aussehen", type: "select", options: BUTTON_LOOKS },
+          { k: "fx", label: "Effekt", type: "select", options: BUTTON_FX },
+          { k: "c", label: "Farbe", type: "select", options: { accent: "Akzent", accent2: "Zweite Farbe", text: "Textfarbe" } },
+        ] },
+      ],
+      defaults: { title: "", text: "", size: "m", shape: "pill", items: [
+        { label: "Mein Projekt", url: "", icon: "", look: "fill", fx: "lift", c: "accent" },
+        { label: "Kontakt", url: "", icon: "", look: "outline", fx: "lift", c: "text" },
+      ] },
+      render(s, ctx) {
+        const p = s.props, list = (p.items || []).filter((x) => clean(x.label));
+        if (!list.length) return empty(ctx, "Füge links einen Knopf mit Beschriftung und Link hinzu.");
+        const btn = (x) => {
+          const cls = `xp-kb is-${x.look || "fill"} fx-${x.fx || "none"} c-${x.c || "accent"}`;
+          const inner = `${clean(x.icon) ? `<i aria-hidden="true">${esc(x.icon)}</i>` : ""}<span>${esc(x.label)}</span>`;
+          // Ohne Link nur im Editor sichtbar als Knopf; Besucher sehen keinen toten Knopf
+          if (!x.url) return ctx.editing ? `<span class="${cls} is-nolink" data-no-i18n>${inner}</span>` : "";
+          return `<a class="${cls}" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer nofollow" data-no-i18n>${inner}</a>`;
+        };
+        return `${title(s, ctx, "")}${clean(p.text) ? prose(p.text, "xp-kb-text") : ""}<div class="xp-kbs is-${s.variant} sz-${p.size || "m"} sh-${p.shape || "pill"}">${list.map(btn).join("")}</div>`;
       },
     },
   };
   const TYPES = Object.keys(SECTIONS);
-  const GROUPS = ["Person", "Arbeit", "Inhalt", "Kontakt", "Frei"];
+  const GROUPS = ["Person", "Arbeit", "Business", "Tech", "Medien", "Inhalt", "Kontakt", "Frei"];
 
   // ---- Prüfen und bereinigen (wie page_check in der Datenbank) ----
   function cleanField(f, v) {
@@ -353,6 +928,10 @@
       case "url": return safeUrl(v);
       case "image": return typeof v === "string" && MEDIA.test(v) ? v : "";
       case "embed": return null;
+      // Zeitpunkt als ISO in UTC (der Editor rechnet aus der Ortszeit um)
+      case "datetime": return typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/.test(v) && Number.isFinite(Date.parse(v)) ? v : "";
+      case "range": { const n = Math.round(Number(v)); return Number.isFinite(n) && v !== "" && v !== null ? Math.max(f.min, Math.min(f.max, n)) : f.def; }
+      case "stamp": return typeof v === "string" && STAMP.test(v) ? v : "";
       case "items": return (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object").slice(0, f.max).map((x) => {
         const o = {}; f.fields.forEach((g) => { o[g.k] = cleanField(g, x[g.k]); }); return o;
       });
@@ -388,22 +967,28 @@
       anim: pick(raw.anim, Object.keys(STYLE.anim), "none"),
       name: NAME.test(raw.name || "") ? raw.name : "",
       props: cleanProps(raw.type, raw.props),
+      // Overlays nur, wenn es welche gibt (ältere Seiten behalten ihre Form)
+      ...((ov) => (ov.length ? { ov } : {}))(cleanOv(raw.ov)),
     };
   }
   function normalize(page) {
     const p = page && typeof page === "object" && page.v === 2 ? page : {};
     const seen = new Set();
     let canvas = 0, code = 0;
+    const per = {};
     const sections = (Array.isArray(p.sections) ? p.sections : []).map((s) => cleanSection(s, seen)).filter((s) => {
       if (!s) return false;
       if (s.type === "canvas" && (++canvas > 1 || !s.props.page)) return false;
       if (s.type === "code" && ++code > LIMITS.codeSections) return false;
+      // Abschnitte mit Höchstzahl pro Seite (Xyntal-Club: einmal)
+      if (SECTIONS[s.type].max && (per[s.type] = (per[s.type] || 0) + 1) > SECTIONS[s.type].max) return false;
       return true;
     }).slice(0, LIMITS.sections);
     const th = p.theme && typeof p.theme === "object" ? p.theme : {};
     const theme = { preset: THEMES[th.preset] ? th.preset : "xyntal" };
     COLOR_KEYS.forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(th[k] || "")) theme[k] = th[k].toLowerCase(); });
-    [["font", FONTS], ["radius", RADII], ["density", DENSITY], ["width", WIDTHS], ["motion", MOTION]].forEach(([k, m]) => { if (Object.prototype.hasOwnProperty.call(m, th[k])) theme[k] = th[k]; });
+    [["font", FONTS], ["fontHead", FONTS], ["radius", RADII], ["density", DENSITY], ["width", WIDTHS], ["motion", MOTION]].forEach(([k, m]) => { if (Object.prototype.hasOwnProperty.call(m, th[k])) theme[k] = th[k]; });
+    if (Object.prototype.hasOwnProperty.call(FX, th.fx) && th.fx !== "none") theme.fx = th.fx;
     return { v: 2, theme, sections, css: str(p.css, LIMITS.css) };
   }
   function section(type, extra) {
@@ -504,15 +1089,30 @@
     const pg = normalize(page);
     const vars = themeVars(pg.theme), th = resolveTheme(pg.theme);
     const style = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
-    ctx = { ...ctx, themeBg: th.bg };
+    // Bewegte Overlays: höchstens 2 auf der ganzen Seite. Die der Freien Fläche zählen zuerst (in ihrer Reihenfolge),
+    // danach die Overlays der Abschnitte in Seitenreihenfolge; alles darüber steht still (Fläche: canvasStill).
+    let moving = 0;
+    const canvasStill = {};
+    pg.sections.forEach((s) => {
+      if (s.type !== "canvas" || (s.hidden && !ctx.editing) || !s.props.page) return;
+      [...new Set(Array.isArray(s.props.page.ov) ? s.props.page.ov : [])].forEach((k) => {
+        if (!CANVAS_MOVING.includes(k)) return;
+        if (moving < OV_LIMITS.moving) moving++;
+        else (canvasStill[s.id] = canvasStill[s.id] || []).push(k);
+      });
+    });
+    ctx = { ...ctx, themeBg: th.bg, canvasStill };
+    const run = () => { if (th.motion === "none" || moving >= OV_LIMITS.moving) return false; moving++; return true; };
     const body = pg.sections.map((s) => {
       if (s.hidden && !ctx.editing) return "";
       const inner = SECTIONS[s.type].render(s, ctx);
       if (!inner && !ctx.editing) return "";
-      const cls = `xp-sec xp-s-${s.type} xp-v-${s.variant}${s.name ? ` xp-u-${s.name}` : ""}${s.hidden ? " is-hidden" : ""}`;
-      return `<section class="${cls}" id="xp-${esc(s.id)}" data-sec="${esc(s.id)}" data-bg="${s.bg}" data-pad="${s.pad}" data-align="${s.align}" data-anim="${s.anim}"><div class="xp-in">${inner}</div></section>`;
+      const ov = s.ov ? ovHtml(s, th, run) : { back: "", top: "" };
+      const cls = `xp-sec xp-s-${s.type} xp-v-${s.variant}${s.name ? ` xp-u-${s.name}` : ""}${s.hidden ? " is-hidden" : ""}${s.ov ? " has-ov" : ""}`;
+      return `<section class="${cls}" id="xp-${esc(s.id)}" data-sec="${esc(s.id)}" data-bg="${s.bg}" data-pad="${s.pad}" data-align="${s.align}" data-anim="${s.anim}">${ov.back}<div class="xp-in">${inner}</div>${ov.top}</section>`;
     }).join("");
-    return `<div class="xp-page" data-xp data-motion="${th.motion}" data-font="${th.font}" style="${esc(style)}"><div class="xp-flow">${body}</div></div>`;
+    const fx = th.fx !== "none" ? `<div class="xp-fx" aria-hidden="true"><i></i><i></i><i></i></div>` : "";
+    return `<div class="xp-page" data-xp data-motion="${th.motion}" data-font="${th.font}"${th.fontHead !== th.font ? ` data-font-head="${th.fontHead}"` : ""} data-fx="${th.fx}" data-preset="${th.preset}" style="${esc(style)}">${fx}<div class="xp-flow">${body}</div></div>`;
   }
 
   // Nach dem Einfügen: eigenes CSS, Widgets, freie Fläche, Einblenden beim Scrollen
@@ -529,6 +1129,99 @@
   function sendWidget(frame) {
     const w = widgetCode.get(frame);
     if (w && frame.contentWindow) frame.contentWindow.postMessage({ type: "xp-widget", html: w.html, vars: w.vars }, "*");
+  }
+  let timerTick = 0;
+  function tickTimers() {
+    const all = document.querySelectorAll("[data-xp-until]");
+    if (!all.length) { clearInterval(timerTick); timerTick = 0; return; }
+    all.forEach((box) => {
+      const left = Math.max(0, Number(box.dataset.xpUntil) - Date.now()), p = timerParts(left);
+      box.querySelectorAll("[data-tm]").forEach((b) => { const v = String(p[b.dataset.tm]).padStart(2, "0"); if (b.textContent !== v) b.textContent = v; });
+      box.classList.toggle("is-done", !left);
+    });
+  }
+  function startTimers() { if (!timerTick) timerTick = setInterval(tickTimers, 1000); tickTimers(); }
+  // ---- Galerie: Lightbox (Vollbild dunkel, Pfeile/Wischen, × und Esc, Fokus bleibt im Dialog und kehrt zurück) ----
+  function lightbox(list, start, opener, t) {
+    const tr = (s) => esc(t ? t(s) : s);
+    const box = document.createElement("div");
+    box.className = "xp-lb";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", t ? t("Galerie") : "Galerie");
+    box.innerHTML = `<figure class="xp-lb-fig"><img alt="" data-no-i18n><figcaption data-no-i18n></figcaption></figure>
+      <p class="xp-lb-count" aria-live="polite"></p>
+      <button type="button" class="xp-lb-btn xp-lb-close" aria-label="${tr("Schließen")}">×</button>
+      <button type="button" class="xp-lb-btn xp-lb-prev" aria-label="${tr("Vorheriges Bild")}">‹</button>
+      <button type="button" class="xp-lb-btn xp-lb-next" aria-label="${tr("Nächstes Bild")}">›</button>`;
+    const img = box.querySelector("img"), cap = box.querySelector("figcaption"), count = box.querySelector(".xp-lb-count");
+    const prev = box.querySelector(".xp-lb-prev"), next = box.querySelector(".xp-lb-next"), close = box.querySelector(".xp-lb-close");
+    let i = start;
+    const show = () => {
+      const it = list[i];
+      img.src = it.src; img.alt = it.alt; cap.textContent = it.caption; cap.hidden = !it.caption;
+      count.textContent = (t ? t("Bild {i} von {n}") : "Bild {i} von {n}").replace("{i}", i + 1).replace("{n}", list.length);
+      prev.hidden = next.hidden = list.length < 2;
+    };
+    const go = (d) => { if (list.length > 1) { i = (i + d + list.length) % list.length; show(); } };
+    const doc = document.documentElement, overflow = doc.style.overflow;
+    const end = () => {
+      box.remove(); doc.style.overflow = overflow;
+      document.removeEventListener("keydown", key, true);
+      if (opener && opener.isConnected) opener.focus();
+    };
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); end(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      else if (e.key === "Tab") {
+        // Fokus bleibt in der Lightbox
+        const f = [...box.querySelectorAll("button")].filter((b) => !b.hidden);
+        const at = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    };
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    close.addEventListener("click", end);
+    // Wischen; danach zählt das Loslassen nicht als Klick
+    let x0 = null, swiped = false;
+    box.addEventListener("pointerdown", (e) => { x0 = e.clientX; swiped = false; });
+    box.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { swiped = true; go(e.clientX < x0 ? 1 : -1); } x0 = null; });
+    // Klick neben das Bild schließt
+    box.addEventListener("click", (e) => { if (swiped) { swiped = false; return; } if (e.target === box || e.target.classList.contains("xp-lb-fig")) end(); });
+    document.addEventListener("keydown", key, true);
+    doc.style.overflow = "hidden";
+    show();
+    document.body.append(box);
+    close.focus();
+  }
+  function galleries(el, t) {
+    el.querySelectorAll(".xp-s-gallery .xp-gal").forEach((ul) => ul.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-xp-lb]");
+      if (!b) return;
+      const list = [...ul.querySelectorAll("[data-xp-lb]")].map((x) => {
+        const im = x.querySelector("img"), fc = x.parentElement.querySelector("figcaption");
+        return { src: im.currentSrc || im.src, alt: im.alt, caption: fc ? fc.textContent : "" };
+      });
+      lightbox(list, Number(b.dataset.xpLb) || 0, b, t);
+    }));
+  }
+
+
+  // Overlays der Abschnitte: CSS-Bewegung läuft nur im Bild (.is-run), Partikel/Netz zeichnet page-canvas.js
+  // (eigene Farbe, Dichte, still oder bewegt). prefers-reduced-motion hält alles an (profile-kit.css, page-canvas.js).
+  function startOverlays(host, el) {
+    if (host._xpOvIo) { host._xpOvIo.disconnect(); host._xpOvIo = null; }
+    const moving = el.querySelectorAll(".xp-ov[data-m]");
+    if (moving.length && typeof IntersectionObserver === "function") {
+      const io = new IntersectionObserver((list) => list.forEach((en) => en.target.classList.toggle("is-run", en.isIntersecting)));
+      moving.forEach((o) => io.observe(o));
+      host._xpOvIo = io;
+    } else moving.forEach((o) => o.classList.add("is-run"));
+    const C = window.XyntalPageCanvas;
+    if (C && C.startParticles && el.querySelector(".xp-ov-particles, .xp-ov-network")) C.startParticles(el);
   }
   function mount(host, page, ctx = {}) {
     const pg = normalize(page);
@@ -555,6 +1248,14 @@
     });
     if (!widgetListener) { window.addEventListener("message", onWidgetMessage); widgetListener = true; }
     if (window.XyntalPageCanvas && el.querySelector(".pc")) window.XyntalPageCanvas.mount(el);
+    // Countdown: ein gemeinsamer Takt für alle Timer der Seite
+    if (el.querySelector("[data-xp-until]")) startTimers();
+    // Lichtkegel folgt der Maus
+    if (el.dataset.fx === "spotlight" && !el.dataset.spot) {
+      el.dataset.spot = "1";
+      el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); el.style.setProperty("--xp-mx", `${e.clientX - r.left}px`); el.style.setProperty("--xp-my", `${e.clientY - r.top}px`); });
+    }
+    startOverlays(host, el);
     // Einblenden: nur mit Bewegung; ohne IntersectionObserver gleich sichtbar
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || el.dataset.motion === "none";
     const anim = el.querySelectorAll('.xp-sec:not([data-anim="none"])');
@@ -563,12 +1264,16 @@
       const io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
       anim.forEach((s) => io.observe(s));
     }
+    // Galerie: im Editor wählt ein Klick den Abschnitt, für Besucher öffnet er die Lightbox
+    if (!ctx.editing) galleries(el, ctx.t);
     return { dropped };
   }
 
   window.XyntalProfileKit = {
-    VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, RADII, DENSITY, WIDTHS, MOTION, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
+    VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, FONT_PAIRS, PRESET_PAIR, pairOf, fontNeedsPlus,
+    OVERLAYS, OV_COLORS, OV_LIMITS, CANVAS_MOVING, cleanOv, movingOverlays, RADII, DENSITY, WIDTHS, MOTION, FX, isPackTheme, techColor, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
     normalize, starter, fromLegacy, freeCanvas, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
+    thisMonth, stale,
     isKit: (page) => !!(page && typeof page === "object" && page.v === 2 && Array.isArray(page.sections)),
   };
 })();

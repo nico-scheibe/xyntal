@@ -1,0 +1,777 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "id": "noir.rabenschwinge.deko",
+   "packId": "noir.rabenschwinge",
+   "type": "avatarDecoration",
+   "name": "Rabenschwinge – Avatar-Deko",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/rabenschwinge/avatar-deko.webp",
+   "areas": [
+    "avatar"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.rabenschwinge.rahmen",
+   "packId": "noir.rabenschwinge",
+   "type": "frame",
+   "name": "Rabenschwinge – Rahmen",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/rabenschwinge/rahmen.webp",
+   "areas": [
+    "card",
+    "profile",
+    "nameplate",
+    "message",
+    "banner",
+    "publicPage"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     382,
+     215,
+     132,
+     202
+    ],
+    "size": [
+     880,
+     1168
+    ],
+    "hole": [
+     150,
+     182,
+     705,
+     1077
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/rabenschwinge/ecken/tl.webp",
+     "/assets/cosmetics/noir/rabenschwinge/ecken/tr.webp",
+     "/assets/cosmetics/noir/rabenschwinge/ecken/bl.webp",
+     "/assets/cosmetics/noir/rabenschwinge/ecken/br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/rabenschwinge/rahmen-slice.webp",
+    "repeat": [
+     "stretch",
+     "round"
+    ],
+    "line": {
+     "color": "#949494",
+     "offset": [
+      98,
+      85,
+      39,
+      78
+     ],
+     "width": 57.5
+    },
+    "ornaments": [
+     {
+      "edge": "top",
+      "asset": "/assets/cosmetics/noir/rabenschwinge/ecken/mitte-oben.webp",
+      "box": [
+       345,
+       0,
+       200,
+       382
+      ],
+      "core": [
+       40,
+       120
+      ],
+      "at": 0.5351
+     }
+    ]
+   }
+  },
+  {
+   "id": "noir.rabenschwinge.schild",
+   "packId": "noir.rabenschwinge",
+   "type": "nameplate",
+   "name": "Rabenschwinge – Namensschild",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/rabenschwinge/namensschild.webp",
+   "areas": [
+    "nameplate",
+    "profile"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.rabenschwinge.effekt",
+   "packId": "noir.rabenschwinge",
+   "type": "profileEffect",
+   "name": "Rabenschwinge – Profil-Effekt",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/rabenschwinge/effekt.webp",
+   "areas": [
+    "card",
+    "profile",
+    "publicPage"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.rabenschwinge.nachricht",
+   "packId": "noir.rabenschwinge",
+   "type": "messageStyle",
+   "name": "Rabenschwinge – Nachrichten-Design",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/rabenschwinge/nachricht.webp",
+   "areas": [
+    "message",
+    "card"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     213,
+     554,
+     184,
+     420
+    ],
+    "size": [
+     1344,
+     576
+    ],
+    "hole": [
+     143,
+     128,
+     1126,
+     460
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/rabenschwinge/ecken/nachricht-tl.webp",
+     "/assets/cosmetics/noir/rabenschwinge/ecken/nachricht-tr.webp",
+     "/assets/cosmetics/noir/rabenschwinge/ecken/nachricht-bl.webp",
+     "/assets/cosmetics/noir/rabenschwinge/ecken/nachricht-br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/rabenschwinge/nachricht.webp",
+    "repeat": [
+     "round",
+     "round"
+    ],
+    "line": {
+     "color": "#414141",
+     "offset": [
+      117,
+      102,
+      106,
+      72
+     ],
+     "width": 20.8
+    }
+   }
+  },
+  {
+   "id": "noir.dornenrose.deko",
+   "packId": "noir.dornenrose",
+   "type": "avatarDecoration",
+   "name": "Dornenrose – Avatar-Deko",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/dornenrose/avatar-deko.webp",
+   "areas": [
+    "avatar"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.dornenrose.rahmen",
+   "packId": "noir.dornenrose",
+   "type": "frame",
+   "name": "Dornenrose – Rahmen",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/dornenrose/rahmen.webp",
+   "areas": [
+    "card",
+    "profile",
+    "nameplate",
+    "message",
+    "banner",
+    "publicPage"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     221,
+     270,
+     266,
+     286
+    ],
+    "size": [
+     880,
+     1168
+    ],
+    "hole": [
+     150,
+     170,
+     729,
+     1059
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/dornenrose/ecken/tl.webp",
+     "/assets/cosmetics/noir/dornenrose/ecken/tr.webp",
+     "/assets/cosmetics/noir/dornenrose/ecken/bl.webp",
+     "/assets/cosmetics/noir/dornenrose/ecken/br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/dornenrose/rahmen.webp",
+    "repeat": [
+     "round",
+     "round"
+    ],
+    "line": {
+     "color": "#767675",
+     "offset": [
+      72,
+      63,
+      66,
+      70
+     ],
+     "width": 33.5
+    }
+   }
+  },
+  {
+   "id": "noir.dornenrose.schild",
+   "packId": "noir.dornenrose",
+   "type": "nameplate",
+   "name": "Dornenrose – Namensschild",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/dornenrose/namensschild.webp",
+   "areas": [
+    "nameplate",
+    "profile"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.dornenrose.effekt",
+   "packId": "noir.dornenrose",
+   "type": "profileEffect",
+   "name": "Dornenrose – Profil-Effekt",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/dornenrose/effekt.webp",
+   "areas": [
+    "card",
+    "profile",
+    "publicPage"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.dornenrose.nachricht",
+   "packId": "noir.dornenrose",
+   "type": "messageStyle",
+   "name": "Dornenrose – Nachrichten-Design",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/dornenrose/nachricht.webp",
+   "areas": [
+    "message",
+    "card"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     241,
+     405,
+     290,
+     391
+    ],
+    "size": [
+     1344,
+     576
+    ],
+    "hole": [
+     101,
+     127,
+     1210,
+     428
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/dornenrose/ecken/nachricht-tl.webp",
+     "/assets/cosmetics/noir/dornenrose/ecken/nachricht-tr.webp",
+     "/assets/cosmetics/noir/dornenrose/ecken/nachricht-bl.webp",
+     "/assets/cosmetics/noir/dornenrose/ecken/nachricht-br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/dornenrose/nachricht.webp",
+    "repeat": [
+     "round",
+     "round"
+    ],
+    "line": {
+     "color": "#6f6e6e",
+     "offset": [
+      98,
+      53,
+      116,
+      46
+     ],
+     "width": 17.0
+    }
+   }
+  },
+  {
+   "id": "noir.mondsichel.deko",
+   "packId": "noir.mondsichel",
+   "type": "avatarDecoration",
+   "name": "Mondsichel – Avatar-Deko",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/mondsichel/avatar-deko.webp",
+   "areas": [
+    "avatar"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.mondsichel.rahmen",
+   "packId": "noir.mondsichel",
+   "type": "frame",
+   "name": "Mondsichel – Rahmen",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/mondsichel/rahmen.webp",
+   "areas": [
+    "card",
+    "profile",
+    "nameplate",
+    "message",
+    "banner",
+    "publicPage"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     272,
+     259,
+     318,
+     258
+    ],
+    "size": [
+     880,
+     1168
+    ],
+    "hole": [
+     157,
+     133,
+     734,
+     1050
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/mondsichel/ecken/tl.webp",
+     "/assets/cosmetics/noir/mondsichel/ecken/tr.webp",
+     "/assets/cosmetics/noir/mondsichel/ecken/bl.webp",
+     "/assets/cosmetics/noir/mondsichel/ecken/br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/mondsichel/rahmen-slice.webp",
+    "repeat": [
+     "round",
+     "round"
+    ],
+    "line": {
+     "color": "#dddcdb",
+     "offset": [
+      70,
+      58,
+      44,
+      58
+     ],
+     "width": 49.8
+    }
+   }
+  },
+  {
+   "id": "noir.mondsichel.schild",
+   "packId": "noir.mondsichel",
+   "type": "nameplate",
+   "name": "Mondsichel – Namensschild",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/mondsichel/namensschild.webp",
+   "areas": [
+    "nameplate",
+    "profile"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.mondsichel.effekt",
+   "packId": "noir.mondsichel",
+   "type": "profileEffect",
+   "name": "Mondsichel – Profil-Effekt",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/mondsichel/effekt.webp",
+   "areas": [
+    "card",
+    "profile",
+    "publicPage"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.mondsichel.nachricht",
+   "packId": "noir.mondsichel",
+   "type": "messageStyle",
+   "name": "Mondsichel – Nachrichten-Design",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/mondsichel/nachricht.webp",
+   "areas": [
+    "message",
+    "card"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     216,
+     441,
+     210,
+     301
+    ],
+    "size": [
+     1344,
+     576
+    ],
+    "hole": [
+     127,
+     183,
+     1225,
+     426
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/mondsichel/ecken/nachricht-tl.webp",
+     "/assets/cosmetics/noir/mondsichel/ecken/nachricht-tr.webp",
+     "/assets/cosmetics/noir/mondsichel/ecken/nachricht-bl.webp",
+     "/assets/cosmetics/noir/mondsichel/ecken/nachricht-br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/mondsichel/nachricht.webp",
+    "repeat": [
+     "round",
+     "round"
+    ],
+    "line": {
+     "color": "#8b8b8b",
+     "offset": [
+      144,
+      43,
+      96,
+      52
+     ],
+     "width": 36.5
+    }
+   }
+  },
+  {
+   "id": "noir.x-siegel.deko",
+   "packId": "noir.x-siegel",
+   "type": "avatarDecoration",
+   "name": "X-Siegel – Avatar-Deko",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/x-siegel/avatar-deko.webp",
+   "areas": [
+    "avatar"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.x-siegel.rahmen",
+   "packId": "noir.x-siegel",
+   "type": "frame",
+   "name": "X-Siegel – Rahmen",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/x-siegel/rahmen.webp",
+   "areas": [
+    "card",
+    "profile",
+    "nameplate",
+    "message",
+    "banner",
+    "publicPage"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     295,
+     233,
+     239,
+     229
+    ],
+    "size": [
+     880,
+     1168
+    ],
+    "hole": [
+     174,
+     289,
+     707,
+     935
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/x-siegel/ecken/tl.webp",
+     "/assets/cosmetics/noir/x-siegel/ecken/tr.webp",
+     "/assets/cosmetics/noir/x-siegel/ecken/bl.webp",
+     "/assets/cosmetics/noir/x-siegel/ecken/br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/x-siegel/rahmen-slice.webp",
+    "repeat": [
+     "stretch",
+     "round"
+    ],
+    "line": {
+     "color": "#797979",
+     "offset": [
+      150,
+      101,
+      154,
+      102
+     ],
+     "width": 56.2
+    },
+    "ornaments": [
+     {
+      "edge": "top",
+      "asset": "/assets/cosmetics/noir/x-siegel/ecken/mitte-oben.webp",
+      "box": [
+       256,
+       0,
+       368,
+       295
+      ],
+      "core": [
+       40,
+       288
+      ],
+      "at": 0.5194
+     }
+    ]
+   }
+  },
+  {
+   "id": "noir.x-siegel.schild",
+   "packId": "noir.x-siegel",
+   "type": "nameplate",
+   "name": "X-Siegel – Namensschild",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/x-siegel/namensschild.webp",
+   "areas": [
+    "nameplate",
+    "profile"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.x-siegel.effekt",
+   "packId": "noir.x-siegel",
+   "type": "profileEffect",
+   "name": "X-Siegel – Profil-Effekt",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/x-siegel/effekt.webp",
+   "areas": [
+    "card",
+    "profile",
+    "publicPage"
+   ],
+   "animated": true,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.x-siegel.nachricht",
+   "packId": "noir.x-siegel",
+   "type": "messageStyle",
+   "name": "X-Siegel – Nachrichten-Design",
+   "source": "image",
+   "asset": "/assets/cosmetics/noir/x-siegel/nachricht.webp",
+   "areas": [
+    "message",
+    "card"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket",
+   "frame": {
+    "mode": "nineSlice",
+    "insets": [
+     243,
+     330,
+     237,
+     211
+    ],
+    "size": [
+     1344,
+     576
+    ],
+    "hole": [
+     72,
+     214,
+     1272,
+     365
+    ],
+    "corners": [
+     "/assets/cosmetics/noir/x-siegel/ecken/nachricht-tl.webp",
+     "/assets/cosmetics/noir/x-siegel/ecken/nachricht-tr.webp",
+     "/assets/cosmetics/noir/x-siegel/ecken/nachricht-bl.webp",
+     "/assets/cosmetics/noir/x-siegel/ecken/nachricht-br.webp"
+    ],
+    "slice": "/assets/cosmetics/noir/x-siegel/nachricht-slice.webp",
+    "repeat": [
+     "stretch",
+     "round"
+    ],
+    "line": {
+     "color": "#787777",
+     "offset": [
+      137,
+      28,
+      165,
+      28
+     ],
+     "width": 37.2
+    },
+    "ornaments": [
+     {
+      "edge": "top",
+      "asset": "/assets/cosmetics/noir/x-siegel/ecken/nachricht-mitte-oben.webp",
+      "box": [
+       557,
+       0,
+       229,
+       243
+      ],
+      "core": [
+       40,
+       149
+      ],
+      "at": 0.5911
+     }
+    ]
+   }
+  },
+  {
+   "id": "banner.nordlicht",
+   "packId": "banner.bilder",
+   "type": "banner",
+   "name": "Bild-Banner – Nordlicht",
+   "source": "image",
+   "asset": "/assets/cosmetics/banner/nordlicht.webp",
+   "areas": [
+    "banner",
+    "publicPage",
+    "nameplate"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "banner.neon-city",
+   "packId": "banner.bilder",
+   "type": "banner",
+   "name": "Bild-Banner – Neon City",
+   "source": "image",
+   "asset": "/assets/cosmetics/banner/neon-city.webp",
+   "areas": [
+    "banner",
+    "publicPage",
+    "nameplate"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "banner.glut",
+   "packId": "banner.bilder",
+   "type": "banner",
+   "name": "Bild-Banner – Glut",
+   "source": "image",
+   "asset": "/assets/cosmetics/banner/glut.webp",
+   "areas": [
+    "banner",
+    "publicPage",
+    "nameplate"
+   ],
+   "animated": false,
+   "price": "Gestaltungspaket"
+  }
+ ],
+ "packs": [
+  {
+   "id": "noir.rabenschwinge",
+   "name": "Rabenschwinge",
+   "items": [
+    "noir.rabenschwinge.deko",
+    "noir.rabenschwinge.rahmen",
+    "noir.rabenschwinge.schild",
+    "noir.rabenschwinge.effekt",
+    "noir.rabenschwinge.nachricht"
+   ],
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.dornenrose",
+   "name": "Dornenrose",
+   "items": [
+    "noir.dornenrose.deko",
+    "noir.dornenrose.rahmen",
+    "noir.dornenrose.schild",
+    "noir.dornenrose.effekt",
+    "noir.dornenrose.nachricht"
+   ],
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.mondsichel",
+   "name": "Mondsichel",
+   "items": [
+    "noir.mondsichel.deko",
+    "noir.mondsichel.rahmen",
+    "noir.mondsichel.schild",
+    "noir.mondsichel.effekt",
+    "noir.mondsichel.nachricht"
+   ],
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "noir.x-siegel",
+   "name": "X-Siegel",
+   "items": [
+    "noir.x-siegel.deko",
+    "noir.x-siegel.rahmen",
+    "noir.x-siegel.schild",
+    "noir.x-siegel.effekt",
+    "noir.x-siegel.nachricht"
+   ],
+   "price": "Gestaltungspaket"
+  },
+  {
+   "id": "banner.bilder",
+   "name": "Bild-Banner",
+   "items": [
+    "banner.nordlicht",
+    "banner.neon-city",
+    "banner.glut"
+   ],
+   "price": "Gestaltungspaket"
+  }
+ ]
+}
