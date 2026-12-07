@@ -687,6 +687,7 @@ window.XYNTAL_EN = {
   "Kostenlos starten": "Free to start",
   "Claude per MCP verbindbar": "Connect Claude via MCP",
   "Demo im Browser ansehen": "Try the demo in your browser",
+  "So berechnet das Matching, wer zu dir passt": "How matching works out who fits you",
   "Das Wichtigste": "Key facts",
   "Xyntal in 30 Sekunden": "Xyntal in 30 seconds",
   "Was ist Xyntal?": "What is Xyntal?",
