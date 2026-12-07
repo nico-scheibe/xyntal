@@ -584,7 +584,9 @@ const SECURITY_HEADERS = {
 // deshalb eigene Regeln. sandbox gibt der Seite eine eigene, leere Herkunft (kein Zugriff auf Anmeldung und Speicher
 // von xyntal.com), connect-src 'none' verbietet fetch/WebSocket, form-action 'none' Formulare; Bilder nur von Xyntal.
 // Inline-Skripte sind hier nötig (der Code der Person), sonst nirgends. Gleiche Zeile in server.py (WIDGET_CSP).
-const WIDGET_CSP = "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://xyntal.com https://db.xyntal.de; media-src data: blob: https://db.xyntal.de; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
+// allow-popups(-to-escape-sandbox): Links im Widget öffnen in einem neuen Tab (nur nach Klick, xp-widget.html lässt nur
+// http(s) und mailto zu). Nie allow-same-origin, allow-top-navigation oder allow-forms.
+const WIDGET_CSP = "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://xyntal.com https://db.xyntal.de; media-src data: blob: https://db.xyntal.de; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'";
 // Bot-Schutz: höchstens so viele Anfragen pro IP und Minute. Eine Seite lädt rund 30 Dateien,
 // 600 reichen also für etwa 20 Seiten pro Minute; Profilseiten (fragen Supabase) und
 // Schnittstellen sind enger begrenzt. Zahlen per Umgebung änderbar, 0 schaltet ab.

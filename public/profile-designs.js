@@ -296,18 +296,18 @@
 
   // Richtungen: passende Vorlagen und Widgets zuerst
   const PERSONAS = [
-    { key: "general", label: "Allgemein", icon: "✦", types: ["about", "links", "skills", "text", "faq", "cta"] },
-    { key: "creator", label: "Creator", icon: "✨", types: ["canvas", "gallery", "embed", "timer", "stats", "links", "voices"] },
+    { key: "general", label: "Allgemein", icon: "✦", types: ["about", "links", "skills", "text", "buttons", "faq", "cta"] },
+    { key: "creator", label: "Creator", icon: "✨", types: ["canvas", "gallery", "embed", "timer", "stats", "links", "buttons", "voices"] },
     { key: "business", label: "Unternehmer", icon: "◆", types: ["stats", "team", "logos", "pricing", "booking", "voices", "faq"] },
-    { key: "shop", label: "E-Commerce", icon: "🛍", types: ["products", "timer", "voices", "pricing", "faq", "logos"] },
-    { key: "dev", label: "Developer", icon: "⌘", types: ["terminal", "stack", "repos", "timeline", "bars", "code"] },
+    { key: "shop", label: "E-Commerce", icon: "🛍", types: ["products", "timer", "voices", "pricing", "buttons", "faq", "logos"] },
+    { key: "dev", label: "Developer", icon: "⌘", types: ["terminal", "stack", "repos", "timeline", "bars", "buttons", "code"] },
     { key: "designer", label: "Designer", icon: "◐", types: ["gallery", "showcase", "logos", "voices", "pricing", "canvas"] },
     { key: "video", label: "Video-Editor", icon: "▶", types: ["embed", "gallery", "logos", "stack", "booking", "voices"] },
     { key: "student", label: "Student", icon: "🎓", types: ["timeline", "bars", "showcase", "stack", "skills", "cta"] },
   ];
 
   // Abschnitte mit eigenem Inhalt der Person: beim Wechsel des Designs bleiben sie erhalten
-  const CARRY = ["text", "showcase", "timeline", "stats", "faq", "embed", "code", "gallery", "voices", "logos", "now", "motto", "club",
+  const CARRY = ["text", "buttons", "showcase", "timeline", "stats", "faq", "embed", "code", "gallery", "voices", "logos", "now", "motto", "club",
     "products", "pricing", "booking", "team", "stack", "repos", "terminal", "bars", "timer"];
   const newId = () => `e${Math.random().toString(36).slice(2, 9)}`;
   const blank = { bg: "", surface: "", text: "", accent: "", accent2: "", soft: "", onAccent: "" }, nobody = { name: "", first: "", handle: "", headline: "", links: [] };

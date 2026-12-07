@@ -6,9 +6,12 @@
 <title>Widget</title>
 <!--
   Rahmen für „Eigener Code“ im Baukasten der Profilseite (profile-kit.js). Läuft immer abgeschottet:
-  iframe mit sandbox="allow-scripts" (keine eigene Herkunft, kein Zugriff auf Anmeldung oder Speicher von xyntal.com),
-  dazu ein eigener CSP-Header vom Server (hosting/daki/server.cjs, server.py: WIDGET_CSP) mit „sandbox allow-scripts“,
+  iframe mit sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" (keine eigene Herkunft, kein Zugriff auf Anmeldung oder Speicher von xyntal.com),
+  dazu ein eigener CSP-Header vom Server (hosting/daki/server.cjs, server.py: WIDGET_CSP) mit derselben sandbox-Regel,
   connect-src 'none' (kein fetch, kein WebSocket), form-action 'none' und Bildern nur von Xyntal.
+  Links (eigene Knöpfe): ein Klick öffnet http(s)- und mailto-Links in einem neuen Tab ohne Verbindung zurück
+  (noopener, kein Referrer); alles andere (javascript:, data:, Seiten-Wechsel im Rahmen) wird verworfen. Die Seite
+  selbst kann das Widget nie umleiten (kein allow-top-navigation), Formulare bleiben aus (form-action 'none').
   Der Code kommt per postMessage von der Seite, die das Widget zeigt; die Höhe meldet das Widget zurück.
 -->
 <script>
@@ -24,12 +27,16 @@
         if (/^--xp-[a-z0-9-]+$/.test(k) && !/[;{}<>]/.test(v)) vars += k + ":" + v + ";";
       });
     }
+    // Links: nur http(s) und mailto, immer in neuem Tab, ohne opener/Referrer (läuft vor dem Code der Person, Capture-Phase)
+    var links = "<scr" + "ipt>document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(!a)return;"
+      + "var h=a.getAttribute('href')||'';if(h.charAt(0)==='#')return;e.preventDefault();var u;try{u=new URL(h,'https://xyntal.com/')}catch(x){return}"
+      + "if(u.protocol==='https:'||u.protocol==='http:'||u.protocol==='mailto:')window.open(u.href,'_blank','noopener,noreferrer');},true);</scr" + "ipt>";
     var report = "<scr" + "ipt>(function(){var last=0;function s(){var h=Math.ceil(document.documentElement.getBoundingClientRect().height);if(h!==last){last=h;parent.postMessage({type:'xp-h',h:h},'*');}}"
       + "if(window.ResizeObserver)new ResizeObserver(s).observe(document.documentElement);addEventListener('load',s);setTimeout(s,50);s();})();</scr" + "ipt>";
     document.open();
     document.write("<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
       + "<style>:root{" + vars + "color-scheme:dark light}html,body{margin:0;background:transparent;color:var(--xp-text,#ede8dd);font:15px/1.5 var(--xp-font,system-ui,sans-serif)}*{box-sizing:border-box}img{max-width:100%}</style>"
-      + "</head><body>" + d.html + report + "</body></html>");
+      + links + "</head><body>" + d.html + report + "</body></html>");
     document.close();
   }
   addEventListener("message", start);

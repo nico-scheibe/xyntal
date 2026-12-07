@@ -96,7 +96,8 @@ const stub = `window.supabase = { createClient: () => ({
     assert.equal(await pg.locator('[data-edit-kit]').count(), 0, 'Gestalten nur für die eigene Seite');
     // Widget: läuft, aber abgeschottet (kein Speicher, keine Elternseite, kein Netz) und meldet seine Höhe
     const frameEl = pg.locator('iframe.xp-widget');
-    assert.equal(await frameEl.getAttribute('sandbox'), 'allow-scripts');
+    // Links öffnen in neuem Tab (allow-popups…); nie eigene Herkunft, Umleiten der Seite oder Formulare
+    assert.equal(await frameEl.getAttribute('sandbox'), 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
     let text = '';
     for (let i = 0; i < 50 && !/fetch:/.test(text); i++) {
       const fr = pg.frames().find((f) => /\/xp-widget$/.test(f.url()));

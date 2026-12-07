@@ -17,7 +17,7 @@ from urllib.parse import unquote, urlparse
 
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 # Umgezogene Seiten wie in hosting/daki/server.cjs (MOVED_PAGES)
-WIDGET_CSP = ("sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+WIDGET_CSP = ("sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
               "img-src data: blob: https://xyntal.com https://db.xyntal.de; media-src data: blob: https://db.xyntal.de; font-src data:; "
               "connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'")
 MOVED_PAGES = {"/brief": "/ueber-uns", "/partner": "/kooperationen"}
