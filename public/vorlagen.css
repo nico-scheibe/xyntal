@@ -275,3 +275,54 @@
 .tpl-topics span { font-size: 12.5px; }
 .tpl-tagline .is-topic, .chip.is-topic { border-color: rgba(140, 207, 198, .35); color: var(--text); }
 .tpl-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface, rgba(255,255,255,.04)); color: var(--text); font: inherit; }
+
+/* ---------- Flüssig auf jedem Gerät (Handy, Tablet, schwache Rechner) ----------
+   Gemessen auf einem gedrosselten Handy: Unschärfe hinter dem Abzeichen jeder Karte, laufende Banner auf ruhenden Kacheln
+   und Karten außerhalb des Bildschirms kosteten die meiste Zeit. Optisch fast gleich, aber deutlich weniger Arbeit. */
+.tpl-card .mc-badge, .tpl-ring-face .mc-badge { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .5); }
+.tpl-card .my-card[data-still="true"] .mc-cover, .tpl-card .my-card[data-still="true"] .mc-cover::before, .tpl-card .my-card[data-still="true"] .mc-cover::after,
+.tpl-card .my-card[data-still="true"] .mc-cover *,
+.tpl-ring-face .my-card[data-still="true"] .mc-cover, .tpl-ring-face .my-card[data-still="true"] .mc-cover::before, .tpl-ring-face .my-card[data-still="true"] .mc-cover::after,
+.tpl-ring-face .my-card[data-still="true"] .mc-cover * { animation: none !important; }
+/* Kacheln außerhalb des Bildschirms zeichnet der Browser gar nicht erst (merkt sich ihre Höhe) */
+.tpl-tile { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+/* Karte passt sich immer der Spalte an (sonst schiebt die ungezoomte Breite die Spalte auf) */
+.tpl-tile { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.tpl-card { min-width: 0; }
+@media (max-width: 720px) { .tpl-tile { contain-intrinsic-size: auto 470px; } }
+/* Spiegelung unter den Karussell-Karten weg: in 3D die teuerste Einzelsache (halbierte die Bildrate auch am Rechner);
+   der weiche Lichtschein am Boden (.tpl-ring-view::after) bleibt */
+.tpl-ring-face { -webkit-box-reflect: unset; }
+@media (max-width: 1024px), (pointer: coarse) {
+  .tpl-ring-item:not(.is-front) .tpl-ring-face { filter: none; opacity: .78; transition: none; }
+}
+/* Seite dahinter scrollt nicht mit, solange ein Fenster offen ist (iOS, Android) */
+html:has(.tpl-modal[open]), html:has(.tpl-dialog[open]) { overflow: hidden; }
+
+/* Handy: zwei Karten pro Reihe statt einer riesigen, Hinweis „Ziehen zum Drehen“ unter den Knöpfen statt darüber */
+@media (max-width: 720px) {
+  .tpl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .tpl-card, .tpl-card .my-card { border-radius: 18px; }
+  .tpl-tile { gap: 10px; }
+  .tpl-meta { padding: 0 2px; gap: 5px; }
+  .tpl-name { font-size: 14.5px; line-height: 1.25; }
+  .tpl-meta-row { align-items: flex-start; gap: 6px; }
+  .tpl-line { font-size: 12px; }
+  .tpl-tagline > * { height: 22px; padding: 0 8px !important; font-size: 11px !important; }
+  .tpl-lock { font-size: 11.5px; }
+}
+@media (max-width: 330px) { .tpl-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .tpl-ring-wrap { display: flex; flex-direction: column; }
+  .tpl-ring-hint { position: static; order: 3; transform: none; justify-content: center; margin: 10px 0 0; }
+  .tpl-ring-view { height: calc(var(--ch, 279px) + 96px); }
+  .tpl-ring { top: 48px; }
+}
+/* Handy: Karte im Fenster und auf der Seite einer Vorlage verkleinert wie in der Galerie (gleicher Aufbau, nichts ragt
+   über den Rand), damit Name, Freischalten und „Übernehmen“ ohne langes Scrollen sichtbar sind */
+@media (max-width: 760px) {
+  .tpl-stage-card, .tpl-modal-grid .tpl-stage-card { max-width: none; display: flex; justify-content: center; }
+  .tpl-stage-card .my-card { width: 340px; zoom: .62; }
+  .tpl-modal-grid .tpl-stage { padding: 52px 20px 14px; }
+}
+@media (max-width: 360px) { .tpl-stage-card .my-card { zoom: .54; } }
