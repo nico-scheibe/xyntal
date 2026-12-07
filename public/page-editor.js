@@ -1,4 +1,4 @@
-// Editor der freien Seite, läuft direkt auf xyntal.com/name (u.js öffnet ihn über #gestalten): Text, Links und Bilder ohne Raster platzieren, Farben wählen, speichern (RPC save_my_page).
+// Editor der freien Seite, läuft direkt auf xyntal.com/name (u.js öffnet ihn über #frei): Text, Links und Bilder ohne Raster platzieren, Farben wählen, speichern (RPC save_my_page).
 // Darstellung kommt aus page-canvas.js – der Editor zeigt exakt, was Besucher unter xyntal.com/name sehen.
 (() => {
   const C = window.XyntalPageCanvas, I = window.XyntalLinkIcons, cfg = window.XYNTAL_CONFIG;
@@ -62,6 +62,22 @@
     const safeRpc = async (name, args) => { try { return await sb.rpc(name, args); } catch { return { data: null, error: true }; } };
     const say = (text, kind = "") => { statusEl.textContent = text; statusEl.className = "pe-status" + (kind ? ` is-${kind}` : ""); };
     const uid8 = () => Math.random().toString(36).slice(2, 10);
+    // Baukasten-Modus: Ist die Seite eine Baukasten-Seite (Version 2) mit „Freier Fläche“, bearbeitet der Editor nur diese
+    // Fläche. kit = Grundlage (Entwurf vor veröffentlicht), kitSec = Abschnitt; gespeichert wird immer die ganze Seite,
+    // in der nur props.page dieses Abschnitts ersetzt ist. Welche Fläche, merkt sich der Baukasten (profile-builder.js).
+    const K = window.XyntalProfileKit;
+    const isKit = (x) => !!(x && typeof x === "object" && (K ? K.isKit(x) : x.v === 2 && Array.isArray(x.sections)));
+    const canvasOf = (x, id) => { const list = isKit(x) ? x.sections.filter((s) => s && s.type === "canvas" && s.props && s.props.page) : []; return list.find((s) => s.id === id) || list[0] || null; };
+    let kit = null, kitSec = "", kitHidden = false;
+    function outgoing() {
+      if (!kit) return page;
+      const next = JSON.parse(JSON.stringify(kit)), sec = canvasOf(next, kitSec);
+      sec.props.page = page;
+      const out = K ? K.normalize(next) : next;
+      // Ohne Plus kein eigenes CSS und keine Code-Abschnitte (wie im Baukasten), sonst lehnt die Datenbank die Seite ab
+      if (!paid) { out.css = ""; out.sections = out.sections.filter((x) => x.type !== "code"); }
+      return out;
+    }
     const byId = (id) => page.items.find((i) => i.id === id);
     const current = () => byId(sel);
 
@@ -89,7 +105,7 @@
       if (page.items.some((i) => i.type === "embed" && !i.own)) return;
       const snapshot = snap();
       try {
-        const { error } = await sb.rpc("save_my_page_draft", { p_page: page });
+        const { error } = await sb.rpc("save_my_page_draft", { p_page: outgoing() });
         if (error) throw error;
         if (snap() === snapshot) { draftSaved = true; if (!statusEl.classList.contains("is-error")) say(t("Entwurf gespeichert – noch nicht veröffentlicht.")); }
       } catch (err) { say(saveError(err), "error"); }
@@ -174,7 +190,7 @@
       ${page.bgv ? `<p class="pe-hint">${esc(t("Eigenes Video läuft stumm im Hintergrund."))}</p><button type="button" class="pe-btn pe-danger" data-bgv-del>${esc(t("Video entfernen"))}</button>`
         : `${ownCheck("data-bgv-own", false)}<label class="pe-btn" data-bgv-label>+ ${esc(t(admin ? "Video hochladen (MP4/WebM, bis 5 GB)" : "Video hochladen (MP4/WebM, max. 15 MB)"))}<input type="file" accept="video/mp4,video/webm" data-bgv-file hidden></label>`}
       <p class="pe-count">${page.items.length} / ${limit()} ${esc(t("Elemente"))}</p>
-      <button type="button" class="pe-btn pe-danger" data-reset>${esc(t("Auf Standardseite zurücksetzen"))}</button>`;
+      ${kit ? "" : `<button type="button" class="pe-btn pe-danger" data-reset>${esc(t("Auf Standardseite zurücksetzen"))}</button>`}`;
     // Vorlagen im Menü „+ Mehr“: Typ und Startwerte
     const MAKE = [
       { key: "heading", group: "text", icon: "H", label: "Überschrift", type: "text", v: { text: "Große Überschrift", w: 520, h: 76, size: 56, weight: 700, font: "serif" } },
@@ -799,7 +815,10 @@
     $("[data-done]").addEventListener("click", async () => {
       if (dirty && canDraft && !draftSaved) { say(t("Entwurf wird gespeichert …")); await saveDraft(); }
       if (dirty && !draftSaved && !confirm(t("Ungespeicherte Änderungen verwerfen?"))) return;
-      dirty = false; location.assign(location.pathname);
+      dirty = false;
+      // Aus dem Baukasten gekommen: dorthin zurück
+      if (kit) { location.assign(`${location.pathname}#baukasten`); location.reload(); }
+      else location.assign(location.pathname);
     });
     $("[data-upload-label]").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("[data-upload]").click(); } });
 
@@ -914,10 +933,13 @@
         sel = page.items.find((i) => i.type === "embed" && !i.own).id; drawAll();
         say(t("Bitte bestätige beim Video / bei der Musik, dass es dein eigenes Projekt ist – oder entferne es."), "error"); return;
       }
+      // Baukasten-Seite ohne Plus: eigenes CSS und Widgets fallen weg – gleiche Rückfrage wie im Baukasten
+      if (kit && !paid && ((kit.css || "").trim() || (kit.sections || []).some((x) => x && x.type === "code"))
+        && !confirm(t("Eigenes CSS und Widgets gehören zu Plus und werden nicht veröffentlicht. Trotzdem veröffentlichen?"))) return;
       busy = true; saveBtn.disabled = true; say(t("Wird veröffentlicht …"));
       clearTimeout(draftTimer);
       try {
-        const { error } = await sb.rpc("save_my_page", { p_page: page });
+        const { error } = await sb.rpc("save_my_page", { p_page: outgoing() });
         if (error) throw error;
         dirty = false; draftSaved = true; hasSaved = true; say(t("Veröffentlicht – deine Seite ist jetzt so online."), "ok");
         cleanupMedia();
@@ -945,7 +967,8 @@
       try {
         if (!uid) return;
         const keep = new Set();
-        (snap().match(/(?:s\/)?[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif|mp4|webm)/g) || []).forEach((m) => keep.add(m));
+        // Baukasten-Modus: Bilder der übrigen Abschnitte (z. B. Showcase) gehören auch zur Seite
+        (JSON.stringify(outgoing()).match(/(?:s\/)?[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp|gif|mp4|webm)/g) || []).forEach((m) => keep.add(m));
         const recent = Date.now() - 6e5;
         const old = (path, created) => uploadedHere.has(path) || new Date(created || Date.now()).getTime() < recent;
         // Eigener Server (nur Admins laden dorthin hoch)
@@ -1069,7 +1092,10 @@
         <h2>${esc(t("Versionen"))}</h2>
         <div data-versions><p class="pe-hint">${esc(t("Wird geladen …"))}</p></div>
         <h2>${esc(t("Tastenkürzel"))}</h2>
-        <p class="pe-help">${esc(t("Strg+Z / Strg+Umschalt+Z rückgängig / wiederholen · Strg+C, Strg+X, Strg+V kopieren, ausschneiden, einfügen · Strg+D duplizieren · Pfeile verschieben (Umschalt = 10) · Tab wählt Elemente der Reihe nach · Entf löscht · Umschalt+Klick wählt mehrere · Alt beim Ziehen = ohne Magnet · Strg+S veröffentlicht"))}</p>`;
+        <p class="pe-help">${esc(t("Strg+Z / Strg+Umschalt+Z rückgängig / wiederholen · Strg+C, Strg+X, Strg+V kopieren, ausschneiden, einfügen · Strg+D duplizieren · Pfeile verschieben (Umschalt = 10) · Tab wählt Elemente der Reihe nach · Entf löscht · Umschalt+Klick wählt mehrere · Alt beim Ziehen = ohne Magnet · Strg+S veröffentlicht"))}</p>
+        <h2>${esc(t("Baukasten"))}</h2>
+        <p class="pe-hint">${esc(t("Lieber mit fertigen Abschnitten statt frei? Der Baukasten übernimmt deine Seite als „Freie Fläche“."))}</p>
+        <button type="button" class="pe-btn" data-to-kit>${esc(t("Zum Baukasten"))}</button>`;
     }
     let community = [];
     async function loadExtras() {
@@ -1157,6 +1183,13 @@
       if (tpl) applyTemplate(tpl.dataset.tpl);
       else if (ct) applyCommunity(ct.dataset.ctpl);
       else if (e.target.closest("[data-share]")) shareTemplate();
+      else if (e.target.closest("[data-to-kit]")) {
+        // Der Baukasten startet mit der veröffentlichten Seite: nicht Veröffentlichtes nur nach Rückfrage liegen lassen
+        if (dirty && !confirm(t("Zum Baukasten wechseln? Änderungen, die du hier noch nicht veröffentlicht hast, übernimmt er nicht."))) return;
+        clearTimeout(draftTimer); dirty = false; draftSaved = true;
+        location.assign(`${location.pathname}#baukasten`);
+        location.reload();
+      }
       else if (del) {
         if (!confirm(t("Diese Vorlage löschen?"))) return;
         const { error } = await sb.rpc("delete_my_page_template", { p_id: del.dataset.ctplDel });
@@ -1164,11 +1197,14 @@
       } else if (ver) {
         const { data, error } = await sb.rpc("get_my_page_version", { p_id: Number(ver.dataset.version) });
         if (error || !data) { say(t("Diese Version lässt sich gerade nicht laden."), "error"); return; }
-        touch(); page = C.normalize(data);
+        // Fassung einer Baukasten-Seite: nur ihre Freie Fläche übernehmen
+        const vSec = isKit(data) ? canvasOf(data, kitSec) : null;
+        if (isKit(data) && !vSec) { say(t("Diese Version hat keine Freie Fläche."), "error"); return; }
+        touch(); page = C.normalize(vSec ? vSec.props.page : data);
         // Gesperrte exklusive Designs gleich entfernen, sonst scheitert das nächste Speichern
         page.ov = page.ov.filter((k) => !locked(k));
         sel = null; group.clear(); drawAll();
-        say(t("Version geladen – „Veröffentlichen“ macht sie wieder öffentlich."), "ok");
+        say(t(vSec ? "Fläche aus dieser Version geladen – „Veröffentlichen“ macht sie wieder öffentlich." : "Version geladen – „Veröffentlichen“ macht sie wieder öffentlich."), "ok");
       }
     });
 
@@ -1349,6 +1385,15 @@
         links = Array.isArray(l.data) ? l.data : [];
         paid = !!(pr.data && (pr.data.is_premium || pr.data.is_admin));
         admin = !!(pr.data && pr.data.is_admin);
+        // Baukasten-Seite mit Freier Fläche: Entwurf vor veröffentlicht, wie bei der freien Seite
+        try { kitSec = sessionStorage.getItem("xyntal-kit-canvas") || ""; } catch { kitSec = ""; }
+        // Regel wie im Baukasten (profile-kit.js freeCanvas): gibt es einen Entwurf, zählt nur er
+        const target = K && K.freeCanvas ? K.freeCanvas(p.data, draft, kitSec) : null;
+        if (target) {
+          const fromDraft = target.kit === draft;
+          kit = target.kit; kitSec = target.sec.id; kitHidden = target.sec.hidden === true;
+          p = { data: target.sec.props.page }; draft = fromDraft ? p.data : null;
+        }
         hasSaved = !!(p.data && Array.isArray(p.data.items) && p.data.items.length);
         const hasDraft = !!(draft && typeof draft === "object" && Array.isArray(draft.items));
         // Exklusive Designs: freigeschaltete (designs) und einmalig gemeldete Entzüge (revoked); ohne RPC: nichts freigeschaltet
@@ -1358,6 +1403,12 @@
         page = hasDraft ? C.normalize(draft) : hasSaved ? C.normalize(p.data) : starter();
         loading.hidden = true; editor.hidden = false;
         drawAll();
+        if (kit) {
+          const note = document.createElement("div");
+          note.className = "pe-notice"; note.setAttribute("role", "status"); note.dataset.kitNote = "";
+          note.innerHTML = `<p>${esc(t("Du bearbeitest die Freie Fläche deiner Baukasten-Seite."))}${kitHidden ? ` ${esc(t("Diese Fläche ist für Besucher ausgeblendet."))}` : ""}</p>`;
+          editor.prepend(note);
+        }
         // Hinweis bei Entzug: schließbar, Schließen bestätigt dem Server (ack_design_revoked); die Farben der Seite bleiben
         revoked.forEach((k) => {
           const note = document.createElement("div");

@@ -69,7 +69,7 @@
           <div class="bp-stage${admin ? " pf-admin-stage" : ""}">${window.XyntalCardHtml(c, { t, heading: "h1", avatarAttrs: "data-pub-avatar" })}</div>
           <div class="pf-actions">
             ${primary}
-            ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${esc(t("Seite gestalten"))}</a><a class="text-link pf-free" href="#gestalten" data-edit-page>${esc(t("oder frei gestalten, ohne Raster"))}</a>` : ""}
+            ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${esc(t("Seite gestalten"))}</a><a class="text-link pf-free" href="#frei" data-edit-page>${esc(t("oder frei gestalten, ohne Raster"))}</a>` : ""}
             ${!member && !own ? `<p class="pf-invited">${esc(t("Du wurdest eingeladen: Mit einem Konto bekommst du 7 Tage Plus gratis – und die Person, die dich eingeladen hat, auch."))} <a class="text-link" href="/login#registrieren">${esc(t("Konto anlegen"))}</a></p>` : ""}
             ${own ? `<div class="pf-share"><button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>${storyButton()}</div>`
               : `<button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Profil teilen" : "Link kopieren"))}</button>`}
@@ -92,7 +92,7 @@
     else linkGlow();
     if (own) setupStory(c);
   }
-  // Editor: öffnet sich direkt auf der eigenen Seite (xyntal.com/name#gestalten) und ersetzt sie, bis „Fertig“ gedrückt wird
+  // Freier Editor: öffnet sich direkt auf der eigenen Seite (xyntal.com/name#frei) und ersetzt sie, bis „Fertig“ gedrückt wird
   const loadAsset = (tag, attr, url) => new Promise((ok, fail) => { const el = document.createElement(tag); if (tag === "link") el.rel = "stylesheet"; el[attr] = url; el.onload = ok; el.onerror = fail; document.head.append(el); });
   let editing = false;
   // Aussehen der Seite und Warteliste anwenden (nicht im Editor)
@@ -109,12 +109,14 @@
       const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
-      await loadAsset("script", "src", "/page-editor.js?v=26");
+      await loadAsset("script", "src", "/page-editor.js?v=29");
       document.body.classList.remove("admin-profile");
       window.XyntalPageEditor.open(root, { card: shown, blocks: blockMap(shown), after: (host) => afterBlocks(host, shown), cardInfo: shown });
     } catch { editing = false; location.assign(location.pathname); }
   }
-  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-page]")) { e.preventDefault(); history.replaceState(null, "", "#gestalten"); startEditor(); } });
+  // Editoren nur für die eigene Seite
+  const ownShown = () => !!(me && shown && shown.user_id && shown.user_id === me.id);
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-page]") && ownShown()) { e.preventDefault(); history.replaceState(null, "", "#frei"); startEditor(); } });
   // Baukasten (Seite Version 2, profile-kit.js): Abschnitte untereinander, Theme, eigenes CSS, Widgets.
   // Die Plattform-Leiste (Teilen, Melden, Aufrufe, Gestalten) liegt immer außerhalb der gestalteten Fläche.
   const kitPage = (c) => !!(window.XyntalProfileKit && window.XyntalProfileKit.isKit(c.page));
@@ -159,17 +161,17 @@
     if (editing) return;
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/profile-builder.css?v=2");
+      const css = loadAsset("link", "href", "/profile-builder.css?v=3");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
       // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
       await Promise.all([loadAsset("script", "src", "/profile-free.js?v=1"), loadAsset("script", "src", "/profile-designs.js?v=1")]).catch(() => {});
-      await loadAsset("script", "src", "/profile-builder.js?v=2");
+      await loadAsset("script", "src", "/profile-builder.js?v=6");
       document.body.classList.remove("admin-profile");
       window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
     } catch { editing = false; location.assign(location.pathname); }
   }
-  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]")) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]") && ownShown()) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });
   // Freie Seite (Editor): nur wenn die Person Elemente platziert hat, sonst bleibt die Standardseite
   const customPage = (c) => !!(window.XyntalPageCanvas && c.page && Array.isArray(c.page.items) && window.XyntalPageCanvas.normalize(c.page).items.length);
   function renderCustom(c, primary) {
@@ -184,10 +186,9 @@
         ${window.XyntalPageCanvas.html(c.page, { links: Array.isArray(c.links) ? c.links : [], base: SUPA, t, views: c.views, contact, block: (kind) => blocks[kind] || "" })}
         <div class="pf-actions">
           ${primary}
-          ${own ? `<a class="btn btn-glass" href="#gestalten" data-edit-page><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>${esc(t("Gestalten"))}</a>` : ""}
+          ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${PEN}${esc(t("Gestalten"))}</a>` : ""}
           <button class="btn btn-glass" type="button" data-copy-link><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>
           ${own ? storyButton() : ""}
-          ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${esc(t("Baukasten"))}</a>` : ""}
           ${own ? viewsHtml(c) : reportLink(c, true)}
           <p class="pf-copied" role="status" data-copy-status></p>
         </div>
@@ -565,10 +566,10 @@
       if (card && card.name) { card.extras = await extras; card.look = await look; }
       if (card && card.name && !editing) { renderCard(card); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (me && card.user_id === me.id) {
-          // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) öffnet den Baukasten. Nur wer schon eine
-          // frei gestaltete Seite mit Inhalt hat, landet in deren Editor (dort führt „Baukasten“ weiter); #frei immer dorthin.
-          if (location.hash === "#baukasten" || (location.hash === "#gestalten" && !(customPage(card) && !kitPage(card)))) startKit();
-          else if (location.hash === "#gestalten" || location.hash === "#frei") startEditor();
+          // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) und #baukasten öffnen immer den Baukasten –
+          // eine bisherige freie Seite übernimmt er als „Freie Fläche“. Nur #frei öffnet den freien Editor.
+          if (location.hash === "#baukasten" || location.hash === "#gestalten") startKit();
+          else if (location.hash === "#frei") startEditor();
         }
         return; }
       if (card && card.name && editing) return;

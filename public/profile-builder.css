@@ -53,6 +53,10 @@ body.xb-active { overflow: hidden; }
 .xb-empty { color: #8e8c86; }
 .xb-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(230, 190, 120, .1); color: #e6be78; font-size: 13px; }
 .xb-note svg { width: 15px; height: 15px; }
+/* Hinweis bei einer Seite nur aus „Freier Fläche“: gut sichtbar über der Abschnittsliste */
+.xb-legacy { display: grid; gap: 10px; margin: 0; padding: 14px; border: 1px solid rgba(140, 207, 198, .45); border-radius: 12px; background: rgba(140, 207, 198, .1); }
+.xb-legacy p { margin: 0; color: #ede8dd; font-size: 13.5px; line-height: 1.45; }
+.xb-legacy .xb-btn { justify-self: start; }
 .xb-warn { margin: 0; color: #ffb59f; font-size: 12.5px; }
 .xb-warn:empty { display: none; }
 .xb-ok { margin: 0; color: #8ccfc6; font-size: 12.5px; }
