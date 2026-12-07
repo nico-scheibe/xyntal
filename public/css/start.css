@@ -49,6 +49,8 @@
 .st-list, .st-steps { display: grid; gap: 12px; list-style: none; margin: 6px 0 0; padding: 0; color: var(--t-1); line-height: 1.45; }
 .st-steps li { display: flex; align-items: flex-start; gap: 12px; }
 .st-steps__n { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--t-1); font-size: .72rem; margin-top: -.05em; }
+.st-card__more { justify-self: start; margin-top: 4px; color: var(--ac); font-weight: 600; text-decoration: none; }
+.st-card__more:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 960px) { .st-over__grid { grid-template-columns: 1fr; } }
 
 /* ---------- Claude per MCP ---------- */
