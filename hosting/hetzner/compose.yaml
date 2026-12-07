@@ -17,6 +17,8 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - /opt/xyntal/downloads:/srv/downloads:ro
+      # Shop-Seite xyntal.store: statische Dateien aus store/ in diesem Repo
+      - ../../store:/srv/store:ro
       - caddy_data:/data
       - caddy_config:/config
     # Bewusst kein depends_on: sonst startet Compose Caddy bei jedem neuen

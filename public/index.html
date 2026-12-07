@@ -27,10 +27,10 @@
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plexsans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/neu.css?v=43">
-  <link rel="stylesheet" href="/site-search.css?v=7-fx1">
-  <link rel="stylesheet" href="/site-header.css?v=25-fx1">
+  <link rel="stylesheet" href="/site-search.css?v=8">
+  <link rel="stylesheet" href="/site-header.css?v=26">
   <link rel="stylesheet" href="/winter.css?v=1">
-  <link rel="stylesheet" href="css/start.css?v=3">
+  <link rel="stylesheet" href="css/start.css?v=4">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=7"></script>
@@ -78,12 +78,11 @@
     <a class="logo" href="/" aria-label="Xyntal – Startseite"><svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="xm-a1" x1="3" y1="21" x2="21" y2="3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient><linearGradient id="xm-b1" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient><mask id="xm-g1" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="#000" stroke-width="7.4" stroke-linecap="round"/></mask></defs><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="url(#xm-b1)" stroke-width="4.6" stroke-linecap="round" mask="url(#xm-g1)"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="url(#xm-a1)" stroke-width="4.6" stroke-linecap="round"/></svg>xyntal</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menü</button>
     <nav class="nav-links" id="main-nav" aria-label="Hauptnavigation">
-      <a class="nav-main" href="/demo">App-Demo</a>
-      <a class="nav-main" href="/matching">Matching</a>
       <a class="nav-main" href="/preise">Preise</a>
       <a class="nav-main" href="/xchange">Xchange</a>
       <a class="nav-main" href="/mitglieder">Mitglieder</a>
       <a class="nav-main" href="/vorlagen">Marketplace</a>
+      <a class="nav-main" href="/blog">Blog</a>
       <a class="nav-main nav-end" href="/abzeichen">Abzeichen</a>
       <a class="hide-sm" href="/nachrichten" data-messages hidden>Nachrichten</a>
       <a class="hide-sm" href="/login" data-account>Login</a>
@@ -165,8 +164,9 @@
   </section>
 
   <!-- ============ DIE APP ============ -->
-  <!-- Bereiche der App als Reiter: links die Liste, rechts das Bild (immer englisch, wie bisher). Umschalten in js/start.js. -->
-  <section class="st-app" id="funktionen" aria-labelledby="feat-title">
+  <!-- Bereiche der App: links die Liste, rechts das Bild. Auf dem Desktop schaltet Scrollen weiter (js/start.js), auf dem Handy stehen alle Bilder untereinander. -->
+  <section class="st-app" id="funktionen" aria-labelledby="feat-title" data-app-scroll>
+    <div class="st-app__pin">
     <div class="st-app__side">
       <p class="mono label" data-rv>Die App</p>
       <h2 class="sec-title" data-rv data-words id="feat-title">Alles an einem Ort.</h2>
@@ -185,37 +185,38 @@
     </div>
     <div class="st-app__stage" data-rv="fade">
         <figure class="st-pane" role="tabpanel" id="pane-discover" aria-labelledby="tab-discover">
-          <div class="win"><img src="assets/img/en/app-discover-960.webp" srcset="assets/img/en/app-discover-960.webp 960w, assets/img/en/app-discover-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung."></div>
+          <div class="win"><img src="assets/img/app-discover-960.webp?v=2" srcset="assets/img/app-discover-960.webp?v=2 960w, assets/img/app-discover-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Entdecken</strong><span class="st-pane__d">Vorschläge ab 65 Punkten Passung, gewichtet über zehn Bereiche. Bei jedem steht, warum er passt.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-workspaces" aria-labelledby="tab-workspaces" hidden>
-          <div class="win"><img src="assets/img/en/app-workspaces-960.webp" srcset="assets/img/en/app-workspaces-960.webp 960w, assets/img/en/app-workspaces-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Arbeitsbereiche: Arbeitsbereiche mit ihren Projekten und dem Fortschritt."></div>
+          <div class="win"><img src="assets/img/app-workspaces-960.webp?v=2" srcset="assets/img/app-workspaces-960.webp?v=2 960w, assets/img/app-workspaces-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Arbeitsbereiche: Übersicht eines Arbeitsbereichs mit Fortschritt, Projekten und Meilensteinen."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Arbeitsbereiche</strong><span class="st-pane__d">Projekte, Aufgaben und Meilensteine. Ändert jemand etwas, sehen es alle im Team sofort.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-messages" aria-labelledby="tab-messages" hidden>
-          <div class="win"><img src="assets/img/en/app-messages-960.webp" srcset="assets/img/en/app-messages-960.webp 960w, assets/img/en/app-messages-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Nachrichten: Liste der Gespräche links, daneben ein Chat."></div>
+          <div class="win"><img src="assets/img/app-messages-960.webp?v=2" srcset="assets/img/app-messages-960.webp?v=2 960w, assets/img/app-messages-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Nachrichten: Liste der Gespräche links, daneben ein Chat."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Nachrichten</strong><span class="st-pane__d">Privat und im Team, mit Threads, Reaktionen und Dateianhängen.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-files" aria-labelledby="tab-files" hidden>
-          <div class="win"><img src="assets/img/en/app-files-960.webp" srcset="assets/img/en/app-files-960.webp 960w, assets/img/en/app-files-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Dateien: Dateiliste mit Typ, Status und Projekt."></div>
+          <div class="win"><img src="assets/img/app-files-960.webp?v=2" srcset="assets/img/app-files-960.webp?v=2 960w, assets/img/app-files-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Dateien: Dateiliste mit Ordnern, Arbeitsbereich, Größe und Version."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Dateien</strong><span class="st-pane__d">Alles zum Projekt an einem Ort, mit Typ und Status.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-calendar" aria-labelledby="tab-calendar" hidden>
-          <div class="win"><img src="assets/img/en/app-calendar-960.webp" srcset="assets/img/en/app-calendar-960.webp 960w, assets/img/en/app-calendar-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Kalender: Wochenansicht mit Terminen und Fokusblöcken, rechts das Tagesbriefing."></div>
+          <div class="win"><img src="assets/img/app-calendar-960.webp?v=2" srcset="assets/img/app-calendar-960.webp?v=2 960w, assets/img/app-calendar-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Kalender: Wochenansicht mit Terminen und Fokusblöcken, rechts das Tagesbriefing."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Kalender</strong><span class="st-pane__d">Termine und Fokusblöcke in einer Wochenansicht, dazu ein Briefing für den Tag.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-ai-center" aria-labelledby="tab-ai-center" hidden>
-          <div class="win"><img src="assets/img/en/app-ai-center-960.webp" srcset="assets/img/en/app-ai-center-960.webp 960w, assets/img/en/app-ai-center-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich KI-Center: Übersicht der KI-Funktionen und was Xyntal sich gemerkt hat."></div>
+          <div class="win"><img src="assets/img/app-ai-center-960.webp?v=2" srcset="assets/img/app-ai-center-960.webp?v=2 960w, assets/img/app-ai-center-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich KI-Center: Die KI beantwortet Fragen zum Projekt, daneben die passenden Dateien."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">KI-Center</strong><span class="st-pane__d">Frag Xyntal zu deinen Projekten. Du siehst, was die KI vorschlägt und was sie sich gemerkt hat.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-automation" aria-labelledby="tab-automation" hidden>
-          <div class="win"><img src="assets/img/en/app-automation-960.webp" srcset="assets/img/en/app-automation-960.webp 960w, assets/img/en/app-automation-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Automationen: Vier Automationen mit Schaltern, darunter Vorlagen für den Schnellstart."></div>
+          <div class="win"><img src="assets/img/app-automation-960.webp?v=2" srcset="assets/img/app-automation-960.webp?v=2 960w, assets/img/app-automation-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Automationen: Ein Wochenbericht als Automation mit Auslöser, Bedingung und Schritten."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Automationen</strong><span class="st-pane__d">Routine läuft von allein. Vorlagen helfen beim Start.</span></figcaption>
         </figure>
         <figure class="st-pane" role="tabpanel" id="pane-focus" aria-labelledby="tab-focus" hidden>
-          <div class="win"><img src="assets/img/en/app-focus-960.webp" srcset="assets/img/en/app-focus-960.webp 960w, assets/img/en/app-focus-1920.webp 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt."></div>
+          <div class="win"><img src="assets/img/app-focus-960.webp?v=2" srcset="assets/img/app-focus-960.webp?v=2 960w, assets/img/app-focus-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt."></div>
           <figcaption class="st-pane__cap"><strong class="st-pane__h">Fokus</strong><span class="st-pane__d">Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</span></figcaption>
         </figure>
+    </div>
     </div>
   </section>
 
@@ -641,15 +642,15 @@
 
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/hero-gl.js?v=16" defer></script>
-<script src="/i18n-en.js?v=216" defer></script>
+<script src="/i18n-en.js?v=217" defer></script>
 <script src="/i18n.js?v=36" defer></script>
-<script src="js/neu.js?v=18-fx1" defer></script>
-<script src="js/start.js?v=3" defer></script>
+<script src="js/neu.js?v=19" defer></script>
+<script src="js/start.js?v=4" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
 <script src="invite.js?v=5" defer></script>
-<script src="/account-menu.js?v=62" defer></script>
+<script src="/account-menu.js?v=64" defer></script>
 <script src="/site-search.js?v=8" defer></script>
 </body>
 </html>

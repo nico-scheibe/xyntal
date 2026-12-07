@@ -179,7 +179,21 @@ a.pc-ib:hover, button.pc-ib:hover { transform: translateY(-2px); filter: brightn
 .pc-ov-grain { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 160px 160px; opacity: .14; mix-blend-mode: overlay; }
 .pc-ov-vignette { background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, .7) 100%); }
 .pc-ov-scan { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .28) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
-@media (prefers-reduced-motion: reduce) { .pc-ov-stars::after, .pc-ov-aurora::before, .pc-ov-aurora::after { animation: none; } }
+/* Leuchten: zwei weiche Flecken in den Xyntal-Farben wandern langsam (20 s); Wellen: zwei helle Wellen fließen unten entlang */
+.pc-ov-glow::before, .pc-ov-glow::after { content: ""; position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; filter: blur(calc(40px * var(--k, 1))); opacity: .5; }
+.pc-ov-glow::before { left: 6%; top: 8%; background: radial-gradient(circle, #8ccfc6, transparent 68%); animation: pc-wander-a 20s ease-in-out infinite alternate; }
+.pc-ov-glow::after { right: 4%; bottom: 2%; background: radial-gradient(circle, #e6be78, transparent 68%); animation: pc-wander-b 20s ease-in-out -7s infinite alternate; }
+@keyframes pc-wander-a { 50% { transform: translate(40%, 30%); } to { transform: translate(10%, 60%); } }
+@keyframes pc-wander-b { 50% { transform: translate(-35%, -25%); } to { transform: translate(-60%, 5%); } }
+.pc-ov-waves::before, .pc-ov-waves::after { content: ""; position: absolute; left: 0; bottom: 0; width: 200%; height: 34%; background: rgba(255, 255, 255, .07);
+  -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q25 4 50 20T100 20T150 20T200 20V40H0Z'/%3E%3C/svg%3E") 0 100% / 50% 100% repeat-x;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 20Q25 4 50 20T100 20T150 20T200 20V40H0Z'/%3E%3C/svg%3E") 0 100% / 50% 100% repeat-x;
+  animation: pc-waves 18s linear infinite; }
+.pc-ov-waves::after { height: 24%; background: rgba(255, 255, 255, .05); animation-duration: 26s; animation-direction: reverse; }
+@keyframes pc-waves { to { transform: translateX(-50%); } }
+/* Overlays über der Grenze bewegter Overlays (Baukasten, profile-kit.js): stehen still */
+.pc-ov.is-still, .pc-ov.is-still::before, .pc-ov.is-still::after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pc-ov-stars::after, .pc-ov-aurora::before, .pc-ov-aurora::after, .pc-ov-glow::before, .pc-ov-glow::after, .pc-ov-waves::before, .pc-ov-waves::after { animation: none; } }
 
 /* Weitere Hover-Effekte (englische Namen in page-canvas.js HOVERS) */
 .pc-item[data-hover="pulse"] :is(.pc-l, .pc-t, .pc-ib, .pc-shape, img, .pc-blk):hover, .pc-item[data-hover="pulse"].is-hover :is(.pc-l, .pc-t, .pc-ib, .pc-shape, img, .pc-blk) { animation: pc-hover-pulse .9s ease-in-out infinite; }
@@ -255,7 +269,8 @@ a.pc-ib:hover, button.pc-ib:hover { transform: translateY(-2px); filter: brightn
 .pc.is-flow { background: linear-gradient(120deg, var(--bg1), var(--bg2), var(--bg1), var(--bg2)) 0 0 / 300% 300% !important; animation: pc-bgflow 16s ease-in-out infinite alternate; }
 @keyframes pc-bgflow { to { background-position: 100% 100%; } }
 /* Sparmodus (page-canvas.js watchPerf): Seite ruckelt – Hintergründe bleiben stehen, statt den Browser auszubremsen */
-.pc.is-lite, .pc.is-lite .pc-ov-stars::after, .pc.is-lite .pc-ov-aurora::before, .pc.is-lite .pc-ov-aurora::after { animation: none !important; }
+.pc.is-lite, .pc.is-lite .pc-ov-stars::after, .pc.is-lite .pc-ov-aurora::before, .pc.is-lite .pc-ov-aurora::after,
+.pc.is-lite .pc-ov-glow::before, .pc.is-lite .pc-ov-glow::after, .pc.is-lite .pc-ov-waves::before, .pc.is-lite .pc-ov-waves::after { animation: none !important; }
 .pc-bgv { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
 /* ---- Partikel / Netz ---- */

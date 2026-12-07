@@ -55,14 +55,14 @@
 .site-search .site-search__item[aria-selected="true"] { background: rgba(236, 234, 228, .09); color: var(--ss-1); }
 .site-search__empty { padding: 22px 12px; text-align: center; font-size: 14px; color: var(--ss-3); }
 
-/* Zwischen 1151 und 1310 px wird es neben den sieben Links eng: schmalere Leiste */
-@media (max-width: 1310px) { .site-search:focus-within { width: 170px; } .nav .wrap > .site-search { margin-left: 16px; } }
+/* Zwischen 1051 und 1170 px wird es neben den sechs Links eng: schmalere Leiste */
+@media (max-width: 1170px) { .site-search:focus-within { width: 170px; } .nav .wrap > .site-search { margin-left: 16px; } }
 
-/* Volle Linkleiste (ab 1151 px): Die Lupe behält ihren Platz in der Zeile, die offene Leiste wächst darüber
+/* Volle Linkleiste (ab 1051 px): Die Lupe behält ihren Platz in der Zeile, die offene Leiste wächst darüber
    nach links über die Links, statt die Zeile zu verbreitern. So ragt nichts über den Rand, egal wie lang die
    Links in der jeweiligen Sprache sind und ob die Glocke dabei ist. Die Fläche in der Farbe der Kopfzeile
    (mit weichem Rand nach links) verdeckt die Links darunter, damit sich keine Schrift überlagert. */
-@media (min-width: 1151px) {
+@media (min-width: 1051px) {
   .nav .wrap > .site-search, .nav .wrap > .site-search:focus-within { width: 40px; height: 40px; }
   .nav .wrap > .site-search .site-search__bar {
     position: absolute; top: 0; right: 0; z-index: 1; width: 100%;
@@ -73,10 +73,10 @@
     box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .46), -14px 0 12px -2px rgb(var(--nh-bg, 18, 18, 17));
   }
 }
-@media (min-width: 1151px) and (max-width: 1310px) { .nav .wrap > .site-search:focus-within .site-search__bar { width: 170px; } }
+@media (min-width: 1051px) and (max-width: 1170px) { .nav .wrap > .site-search:focus-within .site-search__bar { width: 170px; } }
 
 /* Schmal: beim Antippen legt sich die Leiste über die ganze Kopfzeile. */
-@media (max-width: 1150px) {
+@media (max-width: 1050px) {
   .site-search { transition: none; }
   .nav .wrap > .site-search { margin-left: 12px; }
   .site-search:focus-within { position: absolute; left: var(--nh-pad, var(--pad, 20px)); right: var(--nh-pad, var(--pad, 20px)); top: 50%; width: auto; margin: 0 !important; transform: translateY(-50%); }

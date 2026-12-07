@@ -199,6 +199,7 @@
   if (!calm && fine && !mqSmall.matches && window.Lenis) {
     // Im Fenster der Xyntal KI scrollt das Mausrad den Chat, nicht die Seite
     lenis = new window.Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, prevent: function (node) { return !!(node.closest && node.closest('.sc')); } });
+    window.__lenis = lenis; // für js/start.js (Klick auf einen App-Bereich scrollt dorthin)
   }
 
   // ---------- 3b Überschriften in Wörtern ----------
