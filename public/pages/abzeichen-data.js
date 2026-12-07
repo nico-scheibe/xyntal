@@ -1,4 +1,4 @@
-// Abzeichen (/abzeichen): Stufen, die 12 Abzeichen (Anzeige-Namen seit 07.12.2026: Kultstatus, Chronomeister, Titan …; die Schlüssel bleiben), Punkte und Sortierung der Bestenlisten.
+// Abzeichen (/abzeichen): Stufen, die 12 Abzeichen (Anzeige-Namen seit 07.12.2026: Cult Status, Chronomaster, Titan …; die Schlüssel bleiben), Punkte und Sortierung der Bestenlisten.
 // Ohne DOM, damit tests/abzeichen.cjs es ohne Browser prüfen kann. Dieselben Regeln stehen in
 // supabase/migrations/20261217120000_abzeichen_bestenlisten.sql (badge_board_rows).
 (function (root) {
@@ -17,14 +17,14 @@
   // Vertrauensstufen 0–4
   var TRUST = ['Neu', 'Aktiv', 'Verlässlich', 'Bewährt', 'Vorbild'];
 
-  // dir: 1 = mehr ist besser, -1 = weniger ist besser (Hyperschall in Minuten, Schwelle „unter“)
+  // dir: 1 = mehr ist besser, -1 = weniger ist besser (Hypersonic in Minuten, Schwelle „unter“)
   var BADGES = [
-    { key: 'fan-liebling', name: 'Kultstatus', motto: 'Wer mit ihm arbeitet, kommt wieder.', kind: 'live', icon: 'herz',
+    { key: 'fan-liebling', name: 'Cult Status', motto: 'Wer mit ihm arbeitet, kommt wieder.', kind: 'live', icon: 'herz',
       measure: 'Ø Bewertung der letzten 12 Monate', thresholds: [4.0, 4.3, 4.5, 4.7, 4.9], dir: 1, unit: 'stars', minSample: 5, sampleLabel: 'Bewertungen',
       stands: 'Qualität der Arbeit: Wer mit dir zusammengearbeitet hat, war zufrieden.',
       brings: 'Ab Gold erscheinst du im Filter „Top bewertet“ in Entdecken.',
       sinks: 'deine Ø Bewertung der letzten 12 Monate unter die Schwelle fällt, etwa weil gute Bewertungen älter als ein Jahr werden.' },
-    { key: 'uhrwerk', name: 'Chronomeister', motto: 'Deadlines sind Versprechen.', kind: 'live', icon: 'uhr',
+    { key: 'uhrwerk', name: 'Chronomaster', motto: 'Deadlines sind Versprechen.', kind: 'live', icon: 'uhr',
       measure: 'Anteil rechtzeitig erledigter Aufgaben, letzte 30 Aufgaben', thresholds: [75, 85, 90, 95, 98], dir: 1, unit: 'pct', minSample: 10, sampleLabel: 'Aufgaben',
       stands: 'Pünktlichkeit: Auf deine Termine kann man planen.',
       brings: 'Ab Gold steht der Hinweis „pünktlich“ an deinen Bewerbungen auf Ausschreibungen.',
@@ -34,21 +34,21 @@
       stands: 'Verlässlichkeit: Was du übernimmst, bringst du zu Ende.',
       brings: 'Zählt am stärksten in deine Vertrauensstufe.',
       sinks: 'du in den letzten 90 Tagen zugesagte Aufgaben liegen gelassen oder abgegeben hast.' },
-    { key: 'blitzantwort', name: 'Hyperschall', motto: 'Keine Nachricht bleibt liegen.', kind: 'live', icon: 'blitz',
+    { key: 'blitzantwort', name: 'Hypersonic', motto: 'Keine Nachricht bleibt liegen.', kind: 'live', icon: 'blitz',
       measure: 'Ø Antwortzeit, letzte 30 Tage', thresholds: [1440, 480, 240, 120, 30], dir: -1, unit: 'minutes',
       stands: 'Erreichbarkeit: Mit dir geht es zügig voran.',
       brings: 'Im Profil steht der Hinweis „antwortet meist in …“.',
       sinks: 'deine Ø Antwortzeit der letzten 30 Tage länger wird.' },
-    { key: 'unaufhaltsam', name: 'Ewige Flamme', motto: 'Woche für Woche am Ball.', kind: 'live', icon: 'serie',
+    { key: 'unaufhaltsam', name: 'Eternal Flame', motto: 'Woche für Woche am Ball.', kind: 'live', icon: 'serie',
       measure: 'Wochen in Folge aktiv', thresholds: [4, 12, 26, 52, 104], dir: 1, unit: 'weeks',
       stands: 'Ausdauer: Du bleibst dran, auch wenn es zäh wird.',
       brings: 'In der Suche trägst du die Markierung „aktiv“.',
       sinks: 'du eine Woche lang nicht aktiv warst. Dann endet die Serie und zählt neu.' },
-    { key: 'finisher', name: 'Endboss', motto: 'Bringt Projekte über die Ziellinie.', kind: 'count', icon: 'flagge',
+    { key: 'finisher', name: 'Final Boss', motto: 'Bringt Projekte über die Ziellinie.', kind: 'count', icon: 'flagge',
       measure: 'Abgeschlossene Projekte', thresholds: [1, 5, 10, 25, 50], dir: 1, unit: 'count',
       stands: 'Erfahrung: Du hast Projekte wirklich fertig gemacht.',
       brings: 'Projektgründer bekommen dich bevorzugt vorgeschlagen.' },
-    { key: 'crew-magnet', name: 'Schwerkraft', motto: 'Teams wollen ihn zurück.', kind: 'count', icon: 'magnet',
+    { key: 'crew-magnet', name: 'Gravity', motto: 'Teams wollen ihn zurück.', kind: 'count', icon: 'magnet',
       measure: 'Wie oft „würde wieder zusammenarbeiten“ angekreuzt wurde', thresholds: [3, 10, 25, 50, 100], dir: 1, unit: 'count',
       stands: 'Teamgeist: Mit dir arbeitet man gern.',
       brings: 'Mehr Gewicht beim KI-Rollenvorschlag.' },
@@ -56,20 +56,20 @@
       measure: 'Erhaltene Bewertungen', thresholds: [5, 10, 25, 50, 100], dir: 1, unit: 'count',
       stands: 'Gefragtheit: Viele haben schon mit dir gearbeitet.',
       brings: 'Markierung „gefragt“ in Entdecken.' },
-    { key: 'chamaeleon', name: 'Gestaltwandler', motto: 'Passt sich jeder Rolle an.', kind: 'count', icon: 'ebenen',
+    { key: 'chamaeleon', name: 'Shapeshifter', motto: 'Passt sich jeder Rolle an.', kind: 'count', icon: 'ebenen',
       measure: 'Projekte in verschiedenen Rollen', thresholds: [2, 3, 4, 5, 6], dir: 1, unit: 'roles',
       stands: 'Vielseitigkeit: Du kannst mehr als eine Rolle ausfüllen.',
       brings: 'Die KI schlägt dich für mehr Rollen vor.' },
-    { key: 'echtheitssiegel', name: 'Unfälschbar', motto: 'Nachweislich echt.', kind: 'count', icon: 'haken',
+    { key: 'echtheitssiegel', name: 'Unforgeable', motto: 'Nachweislich echt.', kind: 'count', icon: 'haken',
       measure: 'Geprüfte Nachweise', thresholds: [1, 2, 3, 4, 5], dir: 1, unit: 'level',
       levels: ['E-Mail', 'Telefon', 'Ausweis', 'Firma', 'Bewährt verifiziert'],
       stands: 'Echtheit: Hinter deinem Profil steht nachweislich ein echter Mensch, ab Platin auch eine echte Firma.',
       brings: 'Ab Gold das blaue Siegel am Namen, ab Platin der Firmen-Chip, als Mythisch der Chip „Bewährt“.' },
-    { key: 'wegbereiter', name: 'Rudelführer', motto: 'Holt neue Leute ins Spiel.', kind: 'count', icon: 'einladen',
+    { key: 'wegbereiter', name: 'Pack Leader', motto: 'Holt neue Leute ins Spiel.', kind: 'count', icon: 'einladen',
       measure: 'Eingeladene Mitglieder, die ein Projekt abschließen', thresholds: [1, 3, 10, 25, 50], dir: 1, unit: 'count',
       stands: 'Netzwerk: Du bringst gute Leute zu Xyntal.',
       brings: 'Einlade-Bonus: zusätzliche KI-Nutzung für dich.' },
-    { key: 'kritikerstimme', name: 'Richterspruch', motto: 'Gibt ehrliches Feedback zurück.', kind: 'count', icon: 'sprechblase',
+    { key: 'kritikerstimme', name: 'Verdict', motto: 'Gibt ehrliches Feedback zurück.', kind: 'count', icon: 'sprechblase',
       measure: 'Selbst geschriebene Bewertungen', thresholds: [3, 10, 25, 50, 100], dir: 1, unit: 'count',
       stands: 'Fairness: Du gibst anderen ehrliche Rückmeldung.',
       brings: 'Deine Bewertungen tragen die Kennzeichnung „Erfahrene Stimme“.' }
@@ -89,7 +89,7 @@
     return s;
   }
 
-  // Stufe 0–5 zu einem Messwert. Hyperschall: Schwelle ist „unter“, also strikt kleiner.
+  // Stufe 0–5 zu einem Messwert. Hypersonic: Schwelle ist „unter“, also strikt kleiner.
   // sample: Anzahl Bewertungen bzw. Aufgaben; unter dem Mindestwert gibt es (noch) keine Stufe.
   function tierFor(key, value, sample) {
     var b = byKey[key];
@@ -139,7 +139,7 @@
     }
   }
 
-  // Sortierung wie in der Datenbank: Stufe, Messwert (Hyperschall: kleiner ist besser), Vertrauensstufe, Ø Bewertung.
+  // Sortierung wie in der Datenbank: Stufe, Messwert (Hypersonic: kleiner ist besser), Vertrauensstufe, Ø Bewertung.
   // Gesamt: Punkte, Vertrauensstufe, Ø Bewertung.
   function compare(key, a, b) {
     if (key === 'gesamt') return (b.points - a.points) || (b.trust - a.trust) || (b.avgRating - a.avgRating);
