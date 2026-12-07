@@ -87,7 +87,7 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     const { ctx, pg, errors, s } = await open(browser, {});
     assert.equal(await pg.locator('#tab-designs').getAttribute('aria-selected'), 'true', 'Reiter #designs offen');
     assert.equal(await pg.locator('#panel-title').innerText(), 'Profil-Designs', 'h1 Profil-Designs');
-    assert.equal(await pg.locator('[data-ds-pack]').count(), 8, 'vier Farb- und vier Noir-Pakete');
+    assert.equal(await pg.locator('[data-ds-pack]').count(), 13, 'neun Farb- und vier Noir-Pakete');
     assert.ok(await pg.locator('[data-ds-item]').count() >= 20, 'Einzelteile');
     assert.ok(await pg.locator('.ds-packbox [data-buy-pack]').isVisible(), 'ohne Paket: Kauf-Box');
     assert.match(await pg.locator('[data-ds-pack="noir.x-siegel"]').getAttribute('aria-label'), /^X-Siegel, Paket mit 5 Teilen, im Gestaltungspaket – anprobieren$/);

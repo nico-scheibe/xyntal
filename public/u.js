@@ -100,10 +100,28 @@
   // Aussehen der Seite und Warteliste anwenden (nicht im Editor)
   function applyLook(c) {
     const own = !!(me && c.user_id && c.user_id === me.id);
-    if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {});
+    if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {}, { visitor: !own });
     if (window.XyntalCardWaitlist) window.XyntalCardWaitlist.render(root, c, c.look || {}, { own });
     applyCosmetics(c);
+    if (!own) fxToggle(c);
   }
+  // Besucher fremder Seiten mit Overlay: kleiner Schalter „Effekte aus/an“ in der Aktionsleiste.
+  // Die Wahl gilt für alle Profile (localStorage, card-look.js).
+  function fxToggle(c) {
+    const L = window.XyntalLook, bar = root.querySelector(".pf-actions");
+    if (!L || !L.hasOverlay || !bar || !L.hasOverlay((c.look || {}).overlay)) return;
+    const off = L.effectsOff();
+    bar.querySelector("[data-lk-fx]")?.remove();
+    bar.insertAdjacentHTML("beforeend", `<button class="pf-fx-toggle" type="button" data-lk-fx aria-pressed="${off}">${esc(t(off ? "Effekte an" : "Effekte aus"))}</button>`);
+  }
+  root.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-lk-fx]"), L = window.XyntalLook;
+    if (!btn || !L || !shown || editing) return;
+    L.setEffectsOff(!L.effectsOff());
+    L.setOverlay(root, shown.look || {}, { visitor: true });
+    fxToggle(shown);
+    root.querySelector("[data-lk-fx]")?.focus();
+  });
   // Profil-Designs (Rahmen, Avatar-Deko, Namensschild, Banner, Farbthema, Effekt): Seite = publicPage,
   // Profil-Kopf = profile, Karte über ihre eigenen Haken (xcard.js). Ohne Designs lädt nichts nach.
   function applyCosmetics(c) {
@@ -114,12 +132,20 @@
     C.apply(root, c.look, { key: c.handle });
   }
   // Verlassen: Ebenen lösen; aus dem Zurück-Cache wieder anzeigen (Effekt dann ruhig)
-  window.addEventListener("pagehide", clearCosmetics);
-  window.addEventListener("pageshow", (e) => { if (e.persisted && shown && !editing) applyCosmetics(shown); });
+  // Overlay der Seite (card-look.js) ebenso
+  const clearOverlay = () => window.XyntalLook?.clearOverlay?.(root);
+  window.addEventListener("pagehide", () => { clearCosmetics(); clearOverlay(); });
+  window.addEventListener("pageshow", (e) => {
+    if (!e.persisted || !shown || editing) return;
+    applyCosmetics(shown);
+    window.XyntalLook?.setOverlay?.(root, shown.look || {}, { visitor: !(me && shown.user_id === me.id) });
+  });
   async function startEditor() {
     if (window.XyntalLook) window.XyntalLook.stopCursor();
     if (editing) return;
     clearCosmetics();
+    clearOverlay();
+    delete root.dataset.lookLayout;
     editing = true;
     try {
       const css = loadAsset("link", "href", "/page-canvas.css?v=25"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
@@ -176,6 +202,8 @@
     if (window.XyntalLook) window.XyntalLook.stopCursor();
     if (editing) return;
     clearCosmetics();
+    clearOverlay();
+    delete root.dataset.lookLayout;
     editing = true;
     try {
       const css = loadAsset("link", "href", "/profile-builder.css?v=5");

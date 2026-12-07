@@ -43,7 +43,7 @@
   // genau wie die echte Anzeige (card-cosmetics.js). draft.frames.card bleibt darum immer leer.
   const AREAS = [["card", "Karte"], ["profile", "Profil"], ["nameplate", "Namensschild"], ["message", "Nachrichten"], ["banner", "Banner"], ["page", "Öffentliche Seite"]];
   const DESIGN_KEYS = [...SLOTS.map((s) => s.key), "frames", "still"];
-  const COLOR_PACKS = ["pack.aurora", "pack.nordlicht", "pack.neon-city", "pack.glut"];
+  const COLOR_PACKS = ["pack.aurora", "pack.nordlicht", "pack.neon-city", "pack.glut", "pack.schiefer", "pack.papier", "pack.kirschbluete", "pack.goldader", "pack.tiefsee"];
   const NOIR_PACKS = ["noir.x-siegel", "noir.mondsichel", "noir.rabenschwinge", "noir.dornenrose"];
 
   let X = null, phase = "idle";

@@ -424,6 +424,283 @@
     return '<div class="cx-c-banner cx-c-banner-aurora' + (ctx && ctx.reduced ? ' cx-c-still' : '') + '" aria-hidden="true"></div>';
   }
 
+  /* ------------------------------------------------------------------ Pakete Schiefer, Papier, Kirschblüte, Goldader, Tiefsee */
+
+  // Schiefer: gebürsteter Metallring mit feinen Stundenmarken (statisch, seriös)
+  function renderSchieferDeko(ctx) {
+    var p = uid();
+    var defs = '<defs>' + lin(p + 'sl', 0, 0, 1, 1, [[0, '#E1E4E8'], [0.3, '#8C939C'], [0.55, '#3E4146'], [0.8, '#9AA1A9'], [1, '#D5D9DE']]) + '</defs>';
+    if (ctx && ctx.small) {
+      return decoSvg('schiefer', ctx, defs + '<circle cx="110" cy="110" r="78" fill="none" stroke="url(#' + p + 'sl)" stroke-width="10"></circle>');
+    }
+    var ticks = '';
+    for (var i = 0; i < 12; i++) {
+      var a = i * 30 * Math.PI / 180, major = i % 3 === 0, ro = i === 0 ? 96 : (major ? 94 : 92);
+      ticks += '<line x1="' + r1(110 + 88 * Math.sin(a)) + '" y1="' + r1(110 - 88 * Math.cos(a)) + '" x2="' + r1(110 + ro * Math.sin(a)) + '" y2="' + r1(110 - ro * Math.cos(a)) +
+        '" stroke="#C3C8CE" stroke-opacity="' + (major ? 0.8 : 0.4) + '" stroke-width="' + (i === 0 ? 1.8 : 1) + '" stroke-linecap="round"></line>';
+    }
+    return decoSvg('schiefer', ctx, defs +
+      '<circle cx="110" cy="110" r="76" fill="none" stroke="url(#' + p + 'sl)" stroke-width="3"></circle>' +
+      '<circle cx="110" cy="110" r="73" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="0.8"></circle>' +
+      '<circle cx="110" cy="110" r="83" fill="none" stroke="#8C939C" stroke-opacity="0.35" stroke-width="0.8"></circle>' + ticks);
+  }
+
+  // Papier: Passepartout – heller Kartonring mit feinen Linien und Rautenzier (statisch)
+  function renderPapierDeko(ctx) {
+    if (ctx && ctx.small) {
+      return decoSvg('papier', ctx, '<circle cx="110" cy="110" r="78" fill="none" stroke="#F4F0E6" stroke-width="10"></circle>' +
+        '<circle cx="110" cy="110" r="83.5" fill="none" stroke="#8C877C" stroke-width="2"></circle>');
+    }
+    var diamond = function (y, s) {
+      return '<g transform="translate(110 ' + y + ') rotate(45) scale(' + s + ')"><rect x="-4.5" y="-4.5" width="9" height="9" fill="#F4F0E6" stroke="#8C877C" stroke-width="1"></rect>' +
+        '<rect x="-1.6" y="-1.6" width="3.2" height="3.2" fill="#8C877C"></rect></g>';
+    };
+    return decoSvg('papier', ctx,
+      '<circle cx="110" cy="110" r="79" fill="none" stroke="#F4F0E6" stroke-width="7"></circle>' +
+      '<circle cx="110" cy="110" r="75.5" fill="none" stroke="#8C877C" stroke-width="1"></circle>' +
+      '<circle cx="110" cy="110" r="82.5" fill="none" stroke="#B5AFA2" stroke-width="0.8"></circle>' +
+      '<circle cx="110" cy="110" r="89" fill="none" stroke="#CFC9BC" stroke-opacity="0.85" stroke-width="1" stroke-dasharray="0.6 5.2" stroke-linecap="round"></circle>' +
+      diamond(31, 1) + diamond(189, 0.7));
+  }
+
+  // Goldader: Kintsugi – feiner Goldriss in einem schwarzen Band, ein Glanzlicht wandert langsam herum
+  var KINTSUGI = [-3.5, 2, -1, 3.5, -2.5, 1, 4, -3, 0.5, -4, 2.5, -1.5];
+  function renderGoldaderDeko(ctx) {
+    var p = uid();
+    var defs = '<defs>' + lin(p + 'gd', 0, 0, 1, 1, [[0, '#6B5A2A'], [0.35, '#E9CF8A'], [0.5, '#FFF4D2'], [0.7, '#C9A54E'], [1, '#6B5A2A']]) + '</defs>';
+    if (ctx && ctx.small) {
+      return decoSvg('goldader', ctx, defs + '<circle cx="110" cy="110" r="80" fill="none" stroke="url(#' + p + 'gd)" stroke-width="10"></circle>');
+    }
+    // drei Risse (Bogenstücke von–bis in Grad), nicht rundum: wirkt wie gekittetes Porzellan
+    var cracks = [[18, 142], [196, 262], [292, 336]].map(function (c) {
+      var pts = [];
+      for (var d = c[0], i = 0; d <= c[1]; d += 9, i++) {
+        var a = d * Math.PI / 180, rr = 80 + KINTSUGI[(i + c[0]) % KINTSUGI.length] * 0.8;
+        pts.push(r1(110 + rr * Math.sin(a)) + ',' + r1(110 - rr * Math.cos(a)));
+      }
+      return '<path d="M' + pts.join(' L') + '" fill="none" stroke="url(#' + p + 'gd)" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"></path>';
+    }).join('');
+    var branches = [54, 108, 225, 315].map(function (deg, k) {
+      var a = deg * Math.PI / 180, r0 = 80 + KINTSUGI[Math.round(deg / 9) % KINTSUGI.length], r2 = k % 2 ? 74 : 86;
+      return '<line x1="' + r1(110 + r0 * Math.sin(a)) + '" y1="' + r1(110 - r0 * Math.cos(a)) + '" x2="' + r1(110 + r2 * Math.sin(a + 0.06)) + '" y2="' + r1(110 - r2 * Math.cos(a + 0.06)) + '" stroke="#C9A54E" stroke-width="0.8"></line>';
+    }).join('');
+    return decoSvg('goldader', ctx, defs +
+      '<circle cx="110" cy="110" r="80" fill="none" stroke="#16120A" stroke-width="12"></circle>' +
+      '<circle cx="110" cy="110" r="74" fill="none" stroke="url(#' + p + 'gd)" stroke-width="1.2"></circle>' +
+      '<circle cx="110" cy="110" r="86" fill="none" stroke="url(#' + p + 'gd)" stroke-opacity="0.8" stroke-width="1.2"></circle>' +
+      cracks + branches +
+      '<g class="cx-c-a cx-c-o110" style="' + anim('spin', 12, 'linear', 0) + '">' +
+        '<path d="M96.1,31.2 A80,80 0 0 1 123.9,31.2" fill="none" stroke="#FFE7A8" stroke-width="5" stroke-linecap="round" opacity="0.5" class="cx-c-blur3"></path>' +
+        '<path d="M100.3,30.6 A80,80 0 0 1 119.7,30.6" fill="none" stroke="#FFF8E6" stroke-width="1.4" stroke-linecap="round"></path></g>' +
+      '<g transform="translate(110 24) scale(0.55)">' + twinkleStar('#FFF4D2', 2.6, 0) + '</g>');
+  }
+
+  // Tiefsee: Qualle mit Schirm, Mundarmen und Tentakeln; schwebt (bob) und lässt die Tentakel schwingen
+  function jelly(grad, glow, bob, delay) {
+    var tent = ['M-16,1 C-18,14 -12,24 -16,40', 'M-8,3 C-10,16 -4,26 -8,44', 'M8,3 C10,16 4,26 8,44', 'M16,1 C18,14 12,24 16,40'].map(function (d) {
+      return '<path d="' + d + '" fill="none" stroke="#9BE7F0" stroke-opacity="0.5" stroke-width="0.8" stroke-linecap="round"></path>';
+    }).join('');
+    return '<g class="cx-c-a" style="' + anim('bob', bob, 'ease-in-out', delay) + '">' +
+      '<circle cy="-6" r="26" fill="' + glow + '" opacity="0.28" class="cx-c-blur6"></circle>' +
+      '<g class="cx-c-a cx-c-ftop" style="' + anim('tent', (bob * 0.55).toFixed(2), 'ease-in-out', delay) + '">' + tent +
+        '<path d="M-3,3 C-7,12 0,18 -4,30" fill="none" stroke="#E6FCFF" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"></path>' +
+        '<path d="M3,3 C7,13 1,20 5,32" fill="none" stroke="#E6FCFF" stroke-opacity="0.6" stroke-width="1.6" stroke-linecap="round"></path></g>' +
+      '<path d="M-20,0 C-20,-26 20,-26 20,0 C15,3.5 10,-0.5 5,2.5 C0,5 -5,0.5 -10,3 C-14,4.5 -17,1.5 -20,0Z" fill="url(#' + grad + ')"></path>' +
+      '<path d="M-13,-2 C-12,-16 12,-16 13,-2" fill="none" stroke="#E6FCFF" stroke-opacity="0.45" stroke-width="0.8"></path>' +
+      '<ellipse cx="-6" cy="-12" rx="5" ry="2.6" fill="#FFFFFF" opacity="0.35" transform="rotate(-24 -6 -12)"></ellipse></g>';
+  }
+  function jellyDefs(p) {
+    return rad(p + 'jb', 0.5, 0.25, 0.8, [[0, '#F2FEFF', 0.95], [0.35, '#9BE7F0', 0.8], [1, '#2E8BA6', 0.35]]) +
+      rad(p + 'jv', 0.5, 0.25, 0.8, [[0, '#F6F0FF', 0.95], [0.35, '#B9A6FF', 0.75], [1, '#4B3FA6', 0.3]]);
+  }
+  function renderTiefseeDeko(ctx) {
+    var p = uid();
+    var defs = '<defs>' + lin(p + 'tr', 0, 0, 1, 1, [[0, '#B4F5FA'], [0.4, '#3FB6C9'], [1, '#1F4A5A']]) + jellyDefs(p) + '</defs>';
+    if (ctx && ctx.small) {
+      return decoSvg('tiefsee', ctx, defs + '<circle cx="110" cy="110" r="78" fill="none" stroke="url(#' + p + 'tr)" stroke-width="10"></circle>');
+    }
+    var bubbles = [[40, 168, 2.4, 2.6, 0], [30, 150, 1.6, 2.2, 0.9], [50, 186, 1.8, 3.0, 1.6], [186, 176, 1.6, 2.8, 1.2]].map(function (b) {
+      return '<circle class="cx-c-a cx-c-hide" cx="' + b[0] + '" cy="' + b[1] + '" r="' + b[2] + '" fill="none" stroke="#B4F5FA" stroke-width="0.8" style="' + anim('spark', b[3], 'ease-out', b[4]) + '"></circle>';
+    }).join('');
+    return decoSvg('tiefsee', ctx, defs +
+      '<circle cx="110" cy="110" r="78" fill="none" stroke="#3FB6C9" stroke-width="10" opacity="0.22" class="cx-c-blur6"></circle>' +
+      '<circle cx="110" cy="110" r="78" fill="none" stroke="url(#' + p + 'tr)" stroke-width="2.5"></circle>' +
+      '<circle cx="110" cy="110" r="85" fill="none" stroke="#5FE3F2" stroke-opacity="0.3" stroke-width="0.8" stroke-dasharray="2 6"></circle>' +
+      '<g transform="translate(178 40) scale(0.62)">' + jelly(p + 'jb', '#5FE3F2', 5.5, 0) + '</g>' + bubbles);
+  }
+
+  // Effekte der neuen Pakete: alle einmalig oder ruhig; bei reduzierter Bewegung leer (fxWrap)
+  function renderSchieferFx(ctx) {
+    return fxWrap('schiefer', ctx, '<div class="cx-c-a cx-c-sheen" style="' + anim('sheen', 2.6, 'ease-in-out', 0.2, 1, 'both') + '"></div>');
+  }
+  function renderPapierFx(ctx) {
+    return fxWrap('papier', ctx,
+      '<span class="cx-c-a cx-c-rule cx-c-rule-top" style="' + anim('rule', 2.6, 'ease-out', 0.1, 1, 'both') + '"></span>' +
+      '<span class="cx-c-a cx-c-rule cx-c-rule-bottom" style="' + anim('rule', 2.6, 'ease-out', 0.4, 1, 'both') + '"></span>');
+  }
+  var PETAL_S = 'M0,-6 C4,-6 6,-1 1.5,6 L0,4.5 L-1.5,6 C-6,-1 -4,-6 0,-6Z';
+  // Blütenregen: left %, Größe px, Farbe, Dauer, Verzögerung
+  var BLOSSOM_FX = parse('6,22,FBD9E4,4.6,0.0 18,18,F4B6CA,5.2,0.9 29,26,FBD9E4,4.2,0.4 41,19,EFA3BC,5.0,1.5 52,24,F4B6CA,4.4,0.2 63,18,FBD9E4,5.4,1.1 74,22,EFA3BC,4.8,0.6 85,19,FBD9E4,4.3,1.8 94,24,F4B6CA,5.1,0.3 12,16,F4B6CA,4.9,2.2 36,21,FBD9E4,4.5,2.6 58,16,EFA3BC,5.3,2.0 80,21,F4B6CA,4.7,2.4 47,14,FBD9E4,5.0,3.0');
+  function renderKirschblueteFx(ctx) {
+    var s = BLOSSOM_FX.map(function (b) {
+      return '<span class="cx-c-a cx-c-lane cx-c-hide" style="' + anim('petalfx', b[3], 'linear', b[4], 1, 'both') + '">' +
+        '<svg viewBox="-8 -8 16 16" width="' + b[1] + '" height="' + b[1] + '" aria-hidden="true" focusable="false" class="cx-c-petal" style="left:' + b[0] + '%">' +
+        '<path class="cx-c-a cx-c-fb" d="' + PETAL_S + '" fill="#' + b[2] + '" style="' + anim('sway', 2.4, 'ease-in-out', b[4], 3) + '"></path></svg></span>';
+    }).join('');
+    return fxWrap('kirschbluete', ctx, s);
+  }
+  // Goldglanz: Glanzstreif plus Funkeln an festen Punkten (left %, top %, Größe px, Verzögerung)
+  var GOLD_FX = parse('14,22,16,0.4 82,14,12,0.9 66,48,18,1.3 24,70,12,1.7 88,78,16,2.0 44,34,10,2.4');
+  function renderGoldaderFx(ctx) {
+    var s = GOLD_FX.map(function (g) {
+      return '<svg viewBox="-12 -12 24 24" width="' + g[2] + '" height="' + g[2] + '" aria-hidden="true" focusable="false" class="cx-c-spark" style="left:' + g[0] + '%;top:' + g[1] + '%">' +
+        '<g class="cx-c-a cx-c-hide" style="' + anim('pulse', 1.4, 'ease-in-out', g[3], 2, 'both') + '"><circle r="6" fill="#E9CF8A" opacity="0.4" class="cx-c-blur3"></circle>' +
+        '<path d="' + STAR + '" fill="#FFF4D2"></path></g></svg>';
+    }).join('');
+    return fxWrap('goldader', ctx, '<div class="cx-c-a cx-c-sheen cx-c-sheen-gold" style="' + anim('sheen', 2.8, 'ease-in-out', 0.2, 1, 'both') + '"></div>' + s);
+  }
+  // Leuchtplankton: left %, Größe px, Farbe, Dauer, Verzögerung
+  var PLANKTON = parse('8,4,9BE7F0,7.2,0.0 19,3,5FE3F2,8.4,2.1 27,5,B9C7FF,6.6,4.0 38,3,9BE7F0,7.8,1.2 46,4,5FE3F2,9.0,3.3 55,3,B4F5FA,7.0,0.6 63,5,9BE7F0,8.2,4.6 71,3,B9C7FF,7.4,2.7 79,4,5FE3F2,8.8,1.6 88,3,9BE7F0,6.8,3.8 94,5,B4F5FA,7.6,0.9 33,2,B4F5FA,8.0,5.2 59,2,5FE3F2,7.2,5.8 84,2,B9C7FF,8.6,6.1');
+  function renderTiefseeFx(ctx) {
+    var s = PLANKTON.map(function (q) {
+      return '<span class="cx-c-a cx-c-lane cx-c-hide" style="' + anim('plankton', q[3], 'ease-in-out', q[4]) + '"><span class="cx-c-plankton" style="left:' + q[0] + '%;width:' + q[1] + 'px;height:' + q[1] + 'px;background:#' + q[2] + ';box-shadow:0 0 6px #' + q[2] + ',0 0 14px rgba(63,182,201,0.55)"></span></span>';
+    }).join('');
+    return fxWrap('tiefsee', ctx, s);
+  }
+
+  // Schiefer-Banner: geschichtete Schieferplatten mit feinen Lichtkanten (statisch)
+  function renderSchieferBanner(ctx) {
+    var p = uid();
+    var edge = function (d, op, w) { return '<path d="' + d + '" fill="none" stroke="url(#' + p + 'ln)" stroke-opacity="' + op + '" stroke-width="' + w + '"></path>'; };
+    return bannerWrap('schiefer', ctx, '<defs>' +
+      lin(p + 'sk', 0, 0, 0, 1, [[0, '#33363B'], [1, '#1E2023']]) +
+      rad(p + 'gl', 0.82, 0.05, 0.75, [[0, '#B9C0C8', 0.2], [1, '#B9C0C8', 0]]) +
+      lin(p + 's1', 0, 0, 1, 0, [[0, '#3E4146'], [1, '#2A2D31']]) +
+      lin(p + 's2', 0, 0, 1, 0, [[0, '#25272B'], [1, '#33363B']]) +
+      lin(p + 's3', 0, 0, 1, 0, [[0, '#1A1C1F'], [1, '#212327']]) +
+      lin(p + 'ln', 0, 0, 1, 0, [[0, '#DDE1E6', 0], [0.3, '#DDE1E6', 0.6], [0.75, '#DDE1E6', 0.25], [1, '#DDE1E6', 0]]) +
+      '<pattern id="' + p + 'st" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><line x1="0" y1="0.5" x2="5" y2="0.5" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="0.6"></line></pattern></defs>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'sk)"></rect>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'gl)"></rect>' +
+      '<path d="M0,92 L400,58 L400,170 L0,170Z" fill="url(#' + p + 's1)"></path>' +
+      '<path d="M228,72.6 L400,58 L400,112Z" fill="#000000" opacity="0.14"></path>' + edge('M0,92 L400,58', 1, 0.9) +
+      '<path d="M0,124 L400,100 L400,170 L0,170Z" fill="url(#' + p + 's2)"></path>' + edge('M0,124 L400,100', 0.7, 0.7) +
+      '<path d="M0,148 L400,136 L400,170 L0,170Z" fill="url(#' + p + 's3)"></path>' + edge('M0,148 L400,136', 0.45, 0.6) +
+      '<rect width="400" height="170" fill="url(#' + p + 'st)"></rect>');
+  }
+
+  // Papier-Banner: geripptes Büttenpapier mit Wasserzeichen-Rosette und doppelter Linie (statisch)
+  function renderPapierBanner(ctx) {
+    var p = uid();
+    var rosette = '';
+    for (var i = 0; i < 12; i++) rosette += '<ellipse cx="0" cy="0" rx="26" ry="9" fill="none" stroke="#8C877C" stroke-opacity="0.16" stroke-width="0.6" transform="rotate(' + (i * 15) + ')"></ellipse>';
+    return bannerWrap('papier', ctx, '<defs>' +
+      lin(p + 'pp', 0, 0, 0, 1, [[0, '#FBF8F2'], [1, '#EEE8DB']]) +
+      lin(p + 'li', 0, 0, 1, 1, [[0, '#FFFFFF', 0.55], [0.5, '#FFFFFF', 0], [1, '#8C877C', 0.06]]) +
+      '<pattern id="' + p + 'lp" width="6" height="2.6" patternUnits="userSpaceOnUse"><line x1="0" y1="0.4" x2="6" y2="0.4" stroke="#8C877C" stroke-opacity="0.08" stroke-width="0.45"></line></pattern>' +
+      '<pattern id="' + p + 'ch" width="36" height="170" patternUnits="userSpaceOnUse"><line x1="18" y1="0" x2="18" y2="170" stroke="#8C877C" stroke-opacity="0.07" stroke-width="0.7"></line></pattern></defs>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'pp)"></rect>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'lp)"></rect>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'ch)"></rect>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'li)"></rect>' +
+      '<g transform="translate(318 70)">' + rosette +
+        '<circle r="34" fill="none" stroke="#8C877C" stroke-opacity="0.18" stroke-width="0.7"></circle>' +
+        '<circle r="37" fill="none" stroke="#8C877C" stroke-opacity="0.12" stroke-width="0.5"></circle></g>' +
+      '<line x1="28" y1="140" x2="372" y2="140" stroke="#8C877C" stroke-opacity="0.6" stroke-width="0.8"></line>' +
+      '<line x1="28" y1="143.5" x2="372" y2="143.5" stroke="#8C877C" stroke-opacity="0.32" stroke-width="0.45"></line>' +
+      '<g transform="translate(200 140) rotate(45)"><rect x="-2.6" y="-2.6" width="5.2" height="5.2" fill="#FBF8F2" stroke="#8C877C" stroke-width="0.7"></rect></g>');
+  }
+
+  // Kirschblüte-Banner: Abenddämmerung, blühender Zweig, Blütenblätter fallen über das Banner
+  function flower(p, x, y, s, rot) {
+    var f = '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ') scale(' + s + ')">';
+    for (var k = 0; k < 5; k++) f += '<path d="' + PETAL + '" fill="url(#' + p + 'pe)" transform="rotate(' + (k * 72) + ')"></path>';
+    return f + '<circle r="3.2" fill="#C2557E"></circle><circle r="1.4" fill="#FFE2EC"></circle></g>';
+  }
+  var KB_FLOWERS = parse('40,18,0.55,10 70,30,0.45,40 88,47,0.6,5 118,30,0.5,30 146,11,0.42,60 160,53,0.5,15 180,64,0.58,50 205,38,0.48,20 230,22,0.5,45 244,47,0.42,0 346,40,0.5,25 334,24,0.4,55 368,19,0.45,35');
+  var KB_BUDS = parse('56,26 100,40 134,42 194,46 252,40 356,30');
+  // fallende Blütenblätter: x, y, Größe, Dauer, Verzögerung (negativ: schon unterwegs)
+  var KB_FALL = parse('30,60,1.0,9.0,-1.0 70,90,0.8,10.5,-6.0 110,70,1.1,8.5,-3.2 150,110,0.9,11.0,-8.0 190,80,1.0,9.5,-4.4 230,120,0.8,10.0,-2.0 270,66,1.1,8.8,-7.1 300,104,0.9,10.8,-0.6 340,76,1.0,9.2,-5.3 380,116,0.8,11.4,-9.0 210,40,0.7,10.2,-3.8 60,130,0.9,9.6,-6.6 250,150,0.7,10.6,-1.8 130,146,0.8,9.9,-4.9');
+  function renderKirschblueteBanner(ctx) {
+    var p = uid();
+    var branch = [['M-8,14 C40,22 76,18 112,34', 4.5], ['M112,34 C140,46 168,46 196,40 C214,36 226,38 242,46', 2.8], ['M58,20 C64,32 72,40 86,46', 1.6],
+      ['M150,44 C156,56 166,62 180,64', 1.5], ['M112,34 C118,20 132,12 148,9', 1.6], ['M196,40 C204,28 214,22 230,20', 1.4],
+      ['M408,4 C380,14 360,24 334,26', 3], ['M372,16 C366,28 356,36 344,40', 1.4]].map(function (b) {
+      return '<path d="' + b[0] + '" fill="none" stroke="#2A141D" stroke-width="' + b[1] + '" stroke-linecap="round"></path>';
+    }).join('');
+    var buds = KB_BUDS.map(function (b) { return '<circle cx="' + b[0] + '" cy="' + b[1] + '" r="2.3" fill="#F5B8CB"></circle>'; }).join('');
+    var fall = KB_FALL.map(function (f) {
+      return '<g transform="translate(' + f[0] + ' ' + f[1] + ') scale(' + f[2] + ')"><g class="cx-c-a" style="' + anim('petal', f[3], 'linear', f[4]) + '">' +
+        '<path class="cx-c-a cx-c-fb" d="' + PETAL_S + '" fill="url(#' + p + 'pe)" style="' + anim('sway', 2.6, 'ease-in-out', f[4]) + '"></path></g></g>';
+    }).join('');
+    return bannerWrap('kirschbluete', ctx, '<defs>' +
+      lin(p + 'ks', 0, 0, 0, 1, [[0, '#2A1820'], [0.45, '#6B3F55'], [0.8, '#B9798F'], [1, '#E3B3C2']]) +
+      rad(p + 'mo', 0.4, 0.35, 0.7, [[0, '#FFF6F9', 0.85], [0.7, '#F6D3DF', 0.55], [1, '#E9B3C6', 0.25]]) +
+      rad(p + 'pe', 0.5, 0.8, 0.9, [[0, '#FFFFFF'], [0.5, '#FBD3E0'], [1, '#E48AAA']]) +
+      lin(p + 'h1', 0, 0, 0, 1, [[0, '#5A3247'], [1, '#3A2030']]) +
+      lin(p + 'h2', 0, 0, 0, 1, [[0, '#341C28'], [1, '#1E1016']]) + '</defs>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'ks)"></rect>' +
+      '<circle cx="312" cy="50" r="34" fill="#FFE9F0" opacity="0.22" class="cx-c-blur9"></circle>' +
+      '<circle cx="312" cy="50" r="15" fill="url(#' + p + 'mo)"></circle>' +
+      '<path d="M0,170 L0,128 C50,116 96,134 150,124 C210,112 262,132 320,118 C356,110 380,116 400,112 L400,170Z" fill="url(#' + p + 'h1)" opacity="0.9"></path>' +
+      '<path d="M0,170 L0,150 C70,138 120,156 190,146 C260,136 320,154 400,142 L400,170Z" fill="url(#' + p + 'h2)"></path>' +
+      branch + buds + KB_FLOWERS.map(function (f) { return flower(p, f[0], f[1], f[2], f[3]); }).join('') + fall);
+  }
+
+  // Goldader-Banner: Goldrisse auf tiefem Schwarz; ein Glanzlicht läuft die Adern entlang (Maske)
+  var VEINS = [['M-6,104 L26,98 L48,108 L80,94 L112,101 L138,86 L170,92 L198,78 L230,84 L262,70 L296,76 L330,62 L366,68 L406,56', 1.5],
+    ['M-6,40 L22,46 L50,38 L76,48 L104,42 L122,50', 0.9], ['M80,94 L74,116 L86,136 L78,160 L84,176', 1], ['M198,78 L206,58 L198,40 L212,20 L206,-4', 1],
+    ['M296,76 L314,96 L308,120 L330,142 L324,176', 1.2], ['M138,86 L130,66 L142,50 L134,34', 0.7], ['M262,70 L276,52 L270,34', 0.7],
+    ['M48,108 L40,128 L52,150', 0.7], ['M366,68 L374,90 L364,108', 0.7], ['M150,176 L160,156 L184,150 L210,158 L236,146 L262,152', 0.8]];
+  var VEIN_NODES = parse('80,94 198,78 296,76 138,86 262,70 48,108 366,68');
+  var GOLD_DUST = parse('34,22,0.6,0.35 88,64,0.5,0.25 152,20,0.7,0.4 176,128,0.5,0.3 240,112,0.6,0.35 288,30,0.5,0.3 338,120,0.7,0.4 380,30,0.5,0.25 120,148,0.5,0.3 20,140,0.6,0.3');
+  function renderGoldaderBanner(ctx) {
+    var p = uid();
+    var veins = function (stroke, extra) {
+      return VEINS.map(function (v) { return '<path d="' + v[0] + '" fill="none" stroke="' + stroke + '" stroke-width="' + (extra ? v[1] + extra : v[1]) + '" stroke-linejoin="round" stroke-linecap="round"></path>'; }).join('');
+    };
+    var nodes = VEIN_NODES.map(function (n, i) {
+      return '<circle class="cx-c-a" cx="' + n[0] + '" cy="' + n[1] + '" r="1.6" fill="#FFF4D2" style="filter:drop-shadow(0 0 3px #E9CF8A);' + anim('glow', (2.4 + (i % 3) * 0.6).toFixed(1), 'ease-in-out', +(0.4 * i).toFixed(1)) + '"></circle>';
+    }).join('');
+    var dust = GOLD_DUST.map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="' + d[2] + '" fill="#E9CF8A" opacity="' + d[3] + '"></circle>'; }).join('');
+    return bannerWrap('goldader', ctx, '<defs>' +
+      rad(p + 'bg', 0.5, 0.55, 0.75, [[0, '#2A2312'], [0.55, '#14110A'], [1, '#070604']]) +
+      lin(p + 'gv', 0, 0, 1, 0, [[0, '#6B5A2A'], [0.3, '#C9A54E'], [0.5, '#F6E3A6'], [0.7, '#C9A54E'], [1, '#6B5A2A']]) +
+      lin(p + 'gl', 0, 0, 1, 0, [[0, '#FFF4D2', 0], [0.5, '#FFFAEC', 1], [1, '#FFF4D2', 0]]) +
+      '<mask id="' + p + 'mk"><rect width="400" height="170" fill="#000000"></rect>' + veins('#FFFFFF', 1.6) + '</mask></defs>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'bg)"></rect>' + dust +
+      '<g class="cx-c-blur3" opacity="0.5">' + veins('#C9A54E', 2) + '</g>' +
+      veins('url(#' + p + 'gv)') +
+      '<g mask="url(#' + p + 'mk)"><g transform="skewX(-20)"><rect class="cx-c-a" x="-190" y="0" width="110" height="170" fill="url(#' + p + 'gl)" style="' + anim('glint', 8, 'ease-in-out', 1) + '"></rect></g></g>' +
+      nodes);
+  }
+
+  // Tiefsee-Banner: Lichtstrahlen von oben, schwebende Quallen, Leuchtpartikel, dunkler Grund
+  var DEEP_DOTS = parse('20,30,0.8,0.5 54,96,0.6,0.4 140,24,0.7,0.45 168,88,0.5,0.35 196,30,0.9,0.5 262,82,0.6,0.4 342,104,0.8,0.45 376,40,0.6,0.35 120,124,0.7,0.4 360,140,0.5,0.3 250,20,0.5,0.35 310,120,0.6,0.4');
+  var DEEP_FLOAT = parse('66,40,1.2,6.0,-1.0 236,58,1.0,7.0,-3.0 330,90,1.1,6.5,-5.0 150,70,0.9,7.5,-2.0 384,74,1.0,6.8,-4.0');
+  function renderTiefseeBanner(ctx) {
+    var p = uid();
+    var rays = [['M120,-10 L150,-10 L214,170 L152,170Z', 7, 0], ['M204,-10 L220,-10 L262,170 L226,170Z', 8.5, -3], ['M290,-10 L326,-10 L356,170 L298,170Z', 9.5, -6]].map(function (r) {
+      return '<path class="cx-c-a" d="' + r[0] + '" fill="url(#' + p + 'ry)" style="' + anim('glow', r[1], 'ease-in-out', r[2]) + '"></path>';
+    }).join('');
+    var dots = DEEP_DOTS.map(function (d) { return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="' + d[2] + '" fill="#9BE7F0" opacity="' + d[3] + '"></circle>'; }).join('');
+    var floaters = DEEP_FLOAT.map(function (f) {
+      return '<circle class="cx-c-a" cx="' + f[0] + '" cy="' + f[1] + '" r="' + f[2] + '" fill="#B4F5FA" style="filter:drop-shadow(0 0 3px #5FE3F2);' + anim('float', f[3], 'ease-in-out', f[4]) + '"></circle>';
+    }).join('');
+    var weed = ['M24,170 C20,156 30,148 24,132 C20,122 26,116 24,108', 'M34,170 C38,158 30,150 36,138', 'M368,170 C372,154 362,146 368,128 C372,118 366,112 368,104', 'M380,170 C376,160 384,152 380,142'].map(function (d, i) {
+      return '<path class="cx-c-a cx-c-fbb" d="' + d + '" fill="none" stroke="#0E2129" stroke-width="' + (i % 2 ? 2 : 2.6) + '" stroke-linecap="round" style="' + anim('tent', (4 + i * 0.7).toFixed(1), 'ease-in-out', -i) + '"></path>';
+    }).join('');
+    var jellies = [[96, 64, 1.1, 'jb', '#5FE3F2', 6, -1], [300, 46, 0.8, 'jv', '#9B8CFF', 7.5, -3], [232, 112, 0.5, 'jb', '#5FE3F2', 5.5, -2], [40, 118, 0.38, 'jv', '#9B8CFF', 6.5, -4]].map(function (j) {
+      return '<g transform="translate(' + j[0] + ' ' + j[1] + ') scale(' + j[2] + ')">' + jelly(p + j[3], j[4], j[5], j[6]) + '</g>';
+    }).join('');
+    return bannerWrap('tiefsee', ctx, '<defs>' +
+      lin(p + 'ds', 0, 0, 0, 1, [[0, '#1F4A5A'], [0.45, '#12303C'], [1, '#071118']]) +
+      lin(p + 'ry', 0, 0, 0, 1, [[0, '#BFF6FF', 0.2], [1, '#BFF6FF', 0]]) + jellyDefs(p) + '</defs>' +
+      '<rect width="400" height="170" fill="url(#' + p + 'ds)"></rect>' +
+      '<g class="cx-c-blur5">' + rays + '</g>' + dots + jellies + floaters +
+      '<path d="M0,170 L0,152 C30,146 60,156 96,150 C140,143 170,158 214,152 C260,146 300,158 340,150 C366,145 386,150 400,148 L400,170Z" fill="#050C10"></path>' + weed);
+  }
+
   /* ------------------------------------------------------------------ Registrierung */
 
   var items = [];
@@ -450,6 +727,10 @@
   deco('kirschbluete', 'Kirschblüte', renderKirschbluete);
   deco('goldlorbeer', 'Goldlorbeer', renderGoldlorbeer);
   deco('aurora-ring', 'Aurora-Ring', renderAuroraRing, false);
+  deco('schiefer', 'Schieferring', renderSchieferDeko, false);
+  deco('papier', 'Passepartout', renderPapierDeko, false);
+  deco('goldader', 'Kintsugi-Ring', renderGoldaderDeko);
+  deco('tiefsee', 'Qualle', renderTiefseeDeko);
 
   frame('aurora-glow', 'Aurora Glow', true);
   frame('gold-filigran', 'Gold-Filigran', false);
@@ -460,6 +741,11 @@
   frame('nordlicht', 'Nordlicht – Rahmen', true);
   frame('neon-city', 'Neon City – Rahmen', true);
   frame('glut', 'Glut – Rahmen', true);
+  frame('schiefer', 'Schiefer – Rahmen', false);
+  frame('papier', 'Papier – Rahmen', false);
+  frame('kirschbluete', 'Kirschblüte – Rahmen', true);
+  frame('goldader', 'Goldader – Rahmen', true);
+  frame('tiefsee', 'Tiefsee – Rahmen', true);
 
   effect('aurora-welle', 'Aurora-Welle', renderAuroraWelle);
   effect('sternenregen', 'Sternenregen', renderSternenregen);
@@ -468,11 +754,21 @@
   effect('nordlicht', 'Nordlicht – Sternenfunkeln', renderNordlichtFx);
   effect('neon-city', 'Neon City – Datenregen', renderNeonCityFx);
   effect('glut', 'Glut – Funkenflug', renderGlutFx);
+  effect('schiefer', 'Schiefer – Lichtkante', renderSchieferFx);
+  effect('papier', 'Papier – Federstrich', renderPapierFx);
+  effect('kirschbluete', 'Kirschblüte – Blütenregen', renderKirschblueteFx);
+  effect('goldader', 'Goldader – Goldglanz', renderGoldaderFx);
+  effect('tiefsee', 'Tiefsee – Leuchtplankton', renderTiefseeFx);
 
   banner('aurora', 'Aurora – Banner', renderAuroraBanner, false);
   banner('nordlicht', 'Nordlicht – Banner', renderNordlichtBanner, true);
   banner('neon-city', 'Neon City – Banner', renderNeonCityBanner, true);
   banner('glut', 'Glut – Banner', renderGlutBanner, true);
+  banner('schiefer', 'Schiefer – Banner', renderSchieferBanner, false);
+  banner('papier', 'Papier – Banner', renderPapierBanner, false);
+  banner('kirschbluete', 'Kirschblüte – Banner', renderKirschblueteBanner, true);
+  banner('goldader', 'Goldader – Banner', renderGoldaderBanner, true);
+  banner('tiefsee', 'Tiefsee – Banner', renderTiefseeBanner, true);
 
   theme('aurora', 'Aurora', {
     '--cx-bg': '#0D0B1A', '--cx-surface': '#151228', '--cx-accent': '#B44CFF', '--cx-accent2': '#22D3EE',
@@ -494,12 +790,45 @@
     '--cx-name-shimmer': 'linear-gradient(90deg,#FFFBEA 0%,#FFD27A 25%,#FF8A00 50%,#FFD27A 75%,#FFFBEA 100%)',
     '--cx-surface-gradient': 'linear-gradient(180deg,rgba(200,80,10,0.5) 0%,rgba(120,20,5,0.55) 50%,rgba(40,5,3,0.7) 100%)'
   });
+  theme('schiefer', 'Schiefer', {
+    '--cx-bg': '#141517', '--cx-surface': '#1E2023', '--cx-accent': '#A3AAB2', '--cx-accent2': '#5C6168',
+    '--cx-name-shimmer': 'linear-gradient(90deg,#FFFFFF 0%,#D9DDE2 25%,#A9B0B8 50%,#D9DDE2 75%,#FFFFFF 100%)',
+    '--cx-surface-gradient': 'linear-gradient(180deg,rgba(74,77,82,0.55) 0%,rgba(42,45,49,0.35) 45%,rgba(20,21,23,0.6) 100%)'
+  });
+  // Helles Thema: eigene Textfarben (Kontrast WCAG AA auf #FAF7F0 … #EDE7DA), überschreiben die dunklen der Karte
+  theme('papier', 'Papier', {
+    '--cx-bg': '#EDE7DA', '--cx-surface': '#FAF7F0', '--cx-accent': '#6F6A60', '--cx-accent2': '#3A3833',
+    '--cx-name-shimmer': 'linear-gradient(90deg,#1F1D1A 0%,#3A3833 25%,#5E594F 50%,#3A3833 75%,#1F1D1A 100%)',
+    '--cx-surface-gradient': 'linear-gradient(180deg,rgba(255,255,255,0.7) 0%,rgba(250,247,240,0) 55%,rgba(140,135,124,0.1) 100%)',
+    '--mc-text': '#1F1D1A', '--mc-text2': '#3A3833', '--mc-text3': '#5A554B',
+    '--mc-chip': 'rgba(58,56,51,0.07)', '--mc-panel': 'rgba(58,56,51,0.05)', '--mc-line': 'rgba(58,56,51,0.14)', '--mc-track': 'rgba(58,56,51,0.12)'
+  });
+  theme('kirschbluete', 'Kirschblüte', {
+    '--cx-bg': '#120A0E', '--cx-surface': '#2A1820', '--cx-accent': '#F2A7C0', '--cx-accent2': '#B5678A',
+    '--cx-name-shimmer': 'linear-gradient(90deg,#FFFFFF 0%,#FBD9E4 25%,#F2A7C0 50%,#FBD9E4 75%,#FFFFFF 100%)',
+    '--cx-surface-gradient': 'linear-gradient(180deg,rgba(107,63,85,0.6) 0%,rgba(60,32,46,0.45) 50%,rgba(26,14,20,0.7) 100%)'
+  });
+  theme('goldader', 'Goldader', {
+    '--cx-bg': '#0A0805', '--cx-surface': '#14110A', '--cx-accent': '#E9CF8A', '--cx-accent2': '#8C7432',
+    '--cx-name-shimmer': 'linear-gradient(90deg,#FFF8E6 0%,#F6E3A6 25%,#C9A54E 50%,#F6E3A6 75%,#FFF8E6 100%)',
+    '--cx-surface-gradient': 'linear-gradient(180deg,rgba(107,90,42,0.35) 0%,rgba(34,29,16,0.4) 45%,rgba(8,7,4,0.7) 100%)'
+  });
+  theme('tiefsee', 'Tiefsee', {
+    '--cx-bg': '#060D11', '--cx-surface': '#0F1E26', '--cx-accent': '#5FE3F2', '--cx-accent2': '#2E6FA6',
+    '--cx-name-shimmer': 'linear-gradient(90deg,#F2FEFF 0%,#B4F5FA 25%,#5FE3F2 50%,#B4F5FA 75%,#F2FEFF 100%)',
+    '--cx-surface-gradient': 'linear-gradient(180deg,rgba(31,74,90,0.6) 0%,rgba(18,48,60,0.5) 50%,rgba(6,13,17,0.7) 100%)'
+  });
 
   var packs = [
     { id: 'pack.aurora', name: 'Aurora', items: ['theme.aurora', 'code.rahmen.aurora-glow', 'code.effekt.aurora-welle', 'code.deko.aurora-ring', 'code.banner.aurora'], price: PRICE },
     { id: 'pack.nordlicht', name: 'Nordlicht', items: ['theme.nordlicht', 'code.rahmen.nordlicht', 'code.effekt.nordlicht', 'code.deko.orbit', 'code.banner.nordlicht'], price: PRICE },
     { id: 'pack.neon-city', name: 'Neon City', items: ['theme.neon-city', 'code.rahmen.neon-city', 'code.effekt.neon-city', 'code.deko.cyber-halo', 'code.banner.neon-city'], price: PRICE },
-    { id: 'pack.glut', name: 'Glut', items: ['theme.glut', 'code.rahmen.glut', 'code.effekt.glut', 'code.deko.flammenring', 'code.banner.glut'], price: PRICE }
+    { id: 'pack.glut', name: 'Glut', items: ['theme.glut', 'code.rahmen.glut', 'code.effekt.glut', 'code.deko.flammenring', 'code.banner.glut'], price: PRICE },
+    { id: 'pack.schiefer', name: 'Schiefer', items: ['theme.schiefer', 'code.rahmen.schiefer', 'code.effekt.schiefer', 'code.deko.schiefer', 'code.banner.schiefer'], price: PRICE },
+    { id: 'pack.papier', name: 'Papier', items: ['theme.papier', 'code.rahmen.papier', 'code.effekt.papier', 'code.deko.papier', 'code.banner.papier'], price: PRICE },
+    { id: 'pack.kirschbluete', name: 'Kirschblüte', items: ['theme.kirschbluete', 'code.rahmen.kirschbluete', 'code.effekt.kirschbluete', 'code.deko.kirschbluete', 'code.banner.kirschbluete'], price: PRICE },
+    { id: 'pack.goldader', name: 'Goldader', items: ['theme.goldader', 'code.rahmen.goldader', 'code.effekt.goldader', 'code.deko.goldader', 'code.banner.goldader'], price: PRICE },
+    { id: 'pack.tiefsee', name: 'Tiefsee', items: ['theme.tiefsee', 'code.rahmen.tiefsee', 'code.effekt.tiefsee', 'code.deko.tiefsee', 'code.banner.tiefsee'], price: PRICE }
   ];
   // Teile aus einem Paket bekommen dessen packId; reine Einzelteile behalten packId null.
   packs.forEach(function (pk) {

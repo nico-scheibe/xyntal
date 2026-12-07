@@ -13,13 +13,13 @@ const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const IDS = {
-  avatarDecoration: ['code.deko.orbit', 'code.deko.sternenkrone', 'code.deko.flammenring', 'code.deko.cyber-halo', 'code.deko.kirschbluete', 'code.deko.goldlorbeer', 'code.deko.aurora-ring'],
-  frame: ['code.rahmen.aurora-glow', 'code.rahmen.gold-filigran', 'code.rahmen.neon-circuit', 'code.rahmen.prisma', 'code.rahmen.magma', 'code.rahmen.8-bit', 'code.rahmen.nordlicht', 'code.rahmen.neon-city', 'code.rahmen.glut'],
-  profileEffect: ['code.effekt.aurora-welle', 'code.effekt.sternenregen', 'code.effekt.glitch-scan', 'code.effekt.goldstaub', 'code.effekt.nordlicht', 'code.effekt.neon-city', 'code.effekt.glut'],
-  banner: ['code.banner.aurora', 'code.banner.nordlicht', 'code.banner.neon-city', 'code.banner.glut'],
-  theme: ['theme.aurora', 'theme.nordlicht', 'theme.neon-city', 'theme.glut'],
+  avatarDecoration: ['code.deko.orbit', 'code.deko.sternenkrone', 'code.deko.flammenring', 'code.deko.cyber-halo', 'code.deko.kirschbluete', 'code.deko.goldlorbeer', 'code.deko.aurora-ring', 'code.deko.schiefer', 'code.deko.papier', 'code.deko.goldader', 'code.deko.tiefsee'],
+  frame: ['code.rahmen.aurora-glow', 'code.rahmen.gold-filigran', 'code.rahmen.neon-circuit', 'code.rahmen.prisma', 'code.rahmen.magma', 'code.rahmen.8-bit', 'code.rahmen.nordlicht', 'code.rahmen.neon-city', 'code.rahmen.glut', 'code.rahmen.schiefer', 'code.rahmen.papier', 'code.rahmen.kirschbluete', 'code.rahmen.goldader', 'code.rahmen.tiefsee'],
+  profileEffect: ['code.effekt.aurora-welle', 'code.effekt.sternenregen', 'code.effekt.glitch-scan', 'code.effekt.goldstaub', 'code.effekt.nordlicht', 'code.effekt.neon-city', 'code.effekt.glut', 'code.effekt.schiefer', 'code.effekt.papier', 'code.effekt.kirschbluete', 'code.effekt.goldader', 'code.effekt.tiefsee'],
+  banner: ['code.banner.aurora', 'code.banner.nordlicht', 'code.banner.neon-city', 'code.banner.glut', 'code.banner.schiefer', 'code.banner.papier', 'code.banner.kirschbluete', 'code.banner.goldader', 'code.banner.tiefsee'],
+  theme: ['theme.aurora', 'theme.nordlicht', 'theme.neon-city', 'theme.glut', 'theme.schiefer', 'theme.papier', 'theme.kirschbluete', 'theme.goldader', 'theme.tiefsee'],
 };
-const PACKS = ['pack.aurora', 'pack.nordlicht', 'pack.neon-city', 'pack.glut'];
+const PACKS = ['pack.aurora', 'pack.nordlicht', 'pack.neon-city', 'pack.glut', 'pack.schiefer', 'pack.papier', 'pack.kirschbluete', 'pack.goldader', 'pack.tiefsee'];
 const SURFACES = [
   { name: 'karte', w: 260, h: 320, r: 22 },
   { name: 'profil', w: 720, h: 240, r: 24 },
@@ -148,7 +148,7 @@ const mountAll = (pg, opts) => pg.evaluate(({ surfaces, reduced, sizes }) => {
       assert.match(it.vars['--cx-name-shimmer'], /^linear-gradient\(/);
     }
   }
-  assert.deepEqual(reg.packs.map((p) => p.id).sort(), [...PACKS].sort(), 'vier Pakete');
+  assert.deepEqual(reg.packs.map((p) => p.id).sort(), [...PACKS].sort(), 'alle Pakete');
   for (const p of reg.packs) {
     assert.equal(p.price, 'Gestaltungspaket');
     assert.equal(p.items.length, 5, p.id + ' hat 5 Teile');

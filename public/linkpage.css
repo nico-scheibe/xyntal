@@ -199,7 +199,7 @@ body:not(.admin-profile) .pf-side .lp-link:hover .lp-arrow { color: var(--lp-acc
 .lk-field { display: grid; gap: 5px; font: 500 12.5px/1.3 var(--f-text); color: var(--text-2); }
 .lk-field select, .lk-field input[type="text"], .lk-field input[type="file"] { min-width: 0; padding: 9px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent; color: var(--text); font: 400 14px/1.3 var(--f-text); color-scheme: dark; }
 .lk-field select option:disabled { color: var(--text-3); }
-.lk-set { display: grid; gap: 10px; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.lk-set { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
 .lk-set legend { padding: 0 6px; font: 600 14px/1.3 var(--f-text); color: var(--text); }
 .lk-own { display: grid; grid-template-columns: 18px 1fr; gap: 8px; font-size: 13px; line-height: 1.5; color: var(--text-2); }
 .lk-own input { margin: 3px 0 0; }
@@ -220,3 +220,80 @@ body:not(.admin-profile) .pf-side .lp-link:hover .lp-arrow { color: var(--lp-acc
 .lk-dns th, .lk-dns td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .lk-dns th { font-weight: 600; color: var(--text-2); }
 .lk-dns code { word-break: break-all; font-size: 12.5px; }
+
+/* Aussehen (/profil#aussehen, look-editor.js): Fertige Looks, Aufbau der Seite, Ebene über der Seite.
+   Kacheln mit kleiner, unbewegter Vorschau (Optik wie die Galerie der Profil-Designs). */
+.lk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 720px) {
+  .lk-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .lk-tiles--looks { grid-template-columns: repeat(3, minmax(0, 260px)); }
+}
+@media (max-width: 480px) { .lk-set:has(.lk-tiles) { padding: 12px 10px; } .lk-tiles { gap: 8px; } .lk-tile { padding: 5px 5px 8px; }
+  /* Schmale Kacheln: nur das Schloss, der Text bleibt für Screenreader */
+  .lk-lock-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (min-width: 1100px) { .lk-tiles--7 { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.lk-tile { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 7px; min-width: 0; overflow: hidden; min-height: 44px; margin: 0; padding: 6px 6px 9px;
+  border: 1px solid var(--line); border-radius: 13px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.lk-tile:hover { border-color: var(--line-2); background: rgba(237, 232, 221, .04); }
+.lk-tile:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 2px; }
+.lk-tile[aria-checked="true"] { border-color: #8CCFC6; box-shadow: 0 0 0 1px #8CCFC6; }
+.lk-tile[aria-checked="true"]::after { content: "✓"; position: absolute; top: 11px; right: 11px; display: grid; place-items: center; width: 20px; height: 20px;
+  border-radius: 50%; background: #8CCFC6; color: #121211; font: 800 12px/1 var(--f-text); }
+.lk-tile.is-locked .lk-art { opacity: .55; }
+.lk-tile-text { display: grid; gap: 2px; padding: 0 3px; min-width: 0; }
+.lk-tile-text b { font-size: 13.5px; font-weight: 650; line-height: 1.25; overflow-wrap: break-word; hyphens: auto; }
+.lk-tile-text small { color: var(--text-2); font-size: 12px; line-height: 1.3; overflow-wrap: break-word; }
+.lk-tile-state { padding: 0 3px; font-size: 11.5px; font-weight: 600; line-height: 1.3; color: var(--text-2); }
+.lk-tile-state.is-on { color: var(--green, #3CCF8E); }
+.lk-tile-state.is-lock::before { content: ""; display: inline-block; width: 9px; height: 11px; margin-right: 5px; vertical-align: -1px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M1.5 4.5V3a3 3 0 0 1 6 0v1.5h.5a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zm1.3 0h3.4V3a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11'%3E%3Cpath d='M1.5 4.5V3a3 3 0 0 1 6 0v1.5h.5a1 1 0 0 1 1 1V10a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1zm1.3 0h3.4V3a1.7 1.7 0 0 0-3.4 0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.lk-art { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 9px; background: radial-gradient(120% 90% at 30% 20%, #23231F, #121211 70%); background-repeat: no-repeat; }
+.lk-art i { position: absolute; display: block; }
+
+/* Aufbau: Skizze der Seite (Banner, Profilbild, Zeilen) */
+.lk-art--layout { background-color: #121211; box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .16); }
+.lk-art--layout-standard { background-image: radial-gradient(circle closest-side, #8CCFC6 90%, transparent 100%), linear-gradient(#ECEAE4, #ECEAE4), linear-gradient(#55534E, #55534E), linear-gradient(#55534E, #55534E), linear-gradient(135deg, #2F3A38, #1C1C1A);
+  background-size: 22% 30%, 44% 7%, 70% 4%, 56% 4%, 100% 34%; background-position: 12% 34%, 14% 64%, 14% 77%, 14% 87%, 0 0; }
+.lk-art--layout-karte { background-image: radial-gradient(circle closest-side, #8CCFC6 90%, transparent 100%), linear-gradient(#ECEAE4, #ECEAE4), linear-gradient(#55534E, #55534E), linear-gradient(#55534E, #55534E), linear-gradient(rgba(236, 234, 228, .08), rgba(236, 234, 228, .08));
+  background-size: 20% 27%, 42% 7%, 54% 4%, 46% 4%, 64% 84%; background-position: 50% 20%, 50% 55%, 50% 68%, 50% 78%, 50% 50%; }
+.lk-art--layout-portfolio { background-image: linear-gradient(#ECEAE4, #ECEAE4), linear-gradient(#2F5A55, #2F5A55), linear-gradient(#4A3A5A, #4A3A5A), linear-gradient(#5A3A2F, #5A3A2F), linear-gradient(#2D4A6B, #2D4A6B), linear-gradient(#55534E, #55534E);
+  background-size: 40% 7%, 40% 28%, 40% 28%, 40% 28%, 40% 28%, 30% 4%; background-position: 12% 10%, 12% 46%, 88% 46%, 12% 88%, 88% 88%, 88% 10%; }
+.lk-art--layout-magazin { background-image: linear-gradient(#ECEAE4, #ECEAE4), linear-gradient(#ECEAE4, #ECEAE4), linear-gradient(#55534E, #55534E), linear-gradient(#55534E, #55534E), linear-gradient(#55534E, #55534E), linear-gradient(#55534E, #55534E);
+  background-size: 80% 10%, 56% 10%, 80% 3.5%, 80% 3.5%, 80% 3.5%, 60% 3.5%; background-position: 50% 13%, 20% 30%, 50% 58%, 50% 69%, 50% 80%, 20% 91%; }
+.lk-art--layout-buehne { background-image: linear-gradient(#ECEAE4, #ECEAE4), linear-gradient(#55534E, #55534E), linear-gradient(135deg, #5A2F6B, #2F5A55);
+  background-size: 50% 9%, 34% 4%, 100% 100%; background-position: 50% 46%, 50% 60%, 0 0; }
+
+/* Ebene: Muster über dunklem Grund (unbewegt) */
+.lk-art--overlay { background-repeat: repeat; }
+.lk-art--overlay-none { background: #1C1C1A; background-image: linear-gradient(135deg, transparent 48.5%, rgba(236, 234, 228, .22) 49.5% 50.5%, transparent 51.5%); }
+.lk-art--overlay-snow { background-image: radial-gradient(circle, rgba(255, 255, 255, .9) 1.5px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .6) 1px, transparent 1.5px), radial-gradient(120% 120% at 30% 10%, #2D4A6B, #151F2B 60%);
+  background-size: 22px 22px, 14px 14px, 100% 100%; background-position: 0 0, 6px 9px, 0 0; }
+.lk-art--overlay-stardust { background-image: radial-gradient(circle, #FFFFFF 1px, transparent 1.6px), radial-gradient(circle, rgba(185, 166, 240, .9) 1.2px, transparent 2px), radial-gradient(120% 120% at 30% 10%, #2A2A45, #14141F 60%);
+  background-size: 31px 26px, 19px 35px, 100% 100%; background-position: 5px 7px, 11px 14px, 0 0; }
+.lk-art--overlay-grain { background-image: radial-gradient(circle, rgba(255, 255, 255, .18) .6px, transparent 1px), radial-gradient(circle, rgba(0, 0, 0, .35) .6px, transparent 1px), radial-gradient(120% 120% at 30% 10%, #44443F, #1C1C1A 60%);
+  background-size: 3px 3px, 4px 5px, 100% 100%; }
+.lk-art--overlay-rain { background-image: repeating-linear-gradient(105deg, transparent 0 10px, rgba(200, 220, 240, .35) 10px 11px, transparent 11px 22px), radial-gradient(120% 120% at 30% 10%, #2D3A4A, #151A20 60%); }
+.lk-art--overlay-fireflies { background-image: radial-gradient(circle, rgba(255, 200, 110, .95) 2px, rgba(255, 200, 110, .25) 4px, transparent 6px), radial-gradient(120% 120% at 30% 10%, #4A3A1F, #1F1A10 60%);
+  background-size: 36px 30px, 100% 100%; background-position: 8px 5px, 0 0; }
+.lk-art--overlay-scanlines { background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, .4) 0 2px, transparent 2px 4px), radial-gradient(120% 120% at 30% 10%, #2F5A55, #16232A 60%); }
+
+/* Fertige Looks: Mini-Seite aus Banner, Ebene, Profilbild und Name */
+.lk-art--look { background: #161614; }
+.lk-a-bn { inset: 0 0 52% 0; }
+.lk-a-ov { inset: 0; }
+.lk-a-av { left: 12%; top: 30%; width: 24%; aspect-ratio: 1; box-shadow: 0 0 0 3px #161614; }
+.lk-a-nm { left: 12%; top: 66%; width: 50%; height: 9%; border-radius: 3px; }
+.lk-a-ln { left: 12%; top: 81%; width: 66%; height: 5%; border-radius: 3px; background: #55534E; }
+.lk-art--look-nordlicht .lk-a-bn { background: radial-gradient(120% 140% at 20% 0%, #3E8C7A, #2F5A55 35%, #16232A 80%); }
+.lk-art--look-nordlicht .lk-a-ov { background: radial-gradient(circle, #FFFFFF 1px, transparent 1.6px) 5px 7px / 31px 26px, radial-gradient(circle, rgba(185, 166, 240, .9) 1.2px, transparent 2px) 11px 14px / 19px 35px; }
+.lk-art--look-nordlicht .lk-a-av { background: #2F5A55; clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
+.lk-art--look-nordlicht .lk-a-nm { background: linear-gradient(90deg, #ECEAE4 30%, #FFFFFF 50%, #8CCFC6 70%); }
+.lk-art--look-klar .lk-a-bn { inset: 8% 18% auto 18%; height: 84%; border-radius: 8px; background: linear-gradient(160deg, #4A4D52, #1E2023); }
+.lk-art--look-klar .lk-a-av { left: 41%; top: 18%; width: 18%; border-radius: 50%; background: #8E9399; box-shadow: none; }
+.lk-art--look-klar .lk-a-nm { left: 30%; top: 50%; width: 40%; height: 7%; background: #ECEAE4; }
+.lk-art--look-klar .lk-a-ln { left: 26%; top: 65%; width: 48%; height: 4%; }
+.lk-art--look-neon .lk-a-bn { background: radial-gradient(120% 140% at 20% 0%, #8A3FA8, #5A2F6B 35%, #1E1428 80%); }
+.lk-art--look-neon .lk-a-ov { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .4) 0 2px, transparent 2px 4px); }
+.lk-art--look-neon .lk-a-av { background: #B44CFF; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); box-shadow: none; }
+.lk-art--look-neon .lk-a-nm { background: #8CCFC6; box-shadow: 0 0 10px #8CCFC6; }
