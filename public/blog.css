@@ -13,6 +13,9 @@
   --bl-mint: #8CCFC6;
   --bl-mint-2: #5FB3A9;
   --bl-cream: #EDE8DD;
+  --bl-teal: #5FB3A9;
+  --bl-sand: #C9BFA9;
+  --bl-grey: #A09E98;
   --bl-hair: var(--fx-hair, rgba(237, 232, 221, .07));
   --bl-hair-2: var(--fx-hair-2, rgba(237, 232, 221, .14));
   --bl-ease: var(--fx-ease, cubic-bezier(.25, .8, .25, 1));
@@ -30,15 +33,18 @@
 .bl-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink); flex: none; }
 .bl-dot--mint { background: var(--bl-mint); box-shadow: 0 0 10px rgba(140, 207, 198, .55); }
 .bl-dot--cream { background: var(--bl-cream); }
+.bl-dot--teal { background: var(--bl-teal); box-shadow: 0 0 10px rgba(95, 179, 169, .5); }
+.bl-dot--sand { background: var(--bl-sand); }
+.bl-dot--cream2 { background: var(--bl-grey); }
 
 /* ---------- Bühne oben: Regal mit Buchrücken ---------- */
 .bl-hero { position: relative; display: grid; padding-top: clamp(20px, 3vw, 40px); }
-.bl-stats { position: absolute; right: 0; top: clamp(20px, 3vw, 40px); z-index: 1; justify-self: end; text-align: right; display: grid; gap: 0; font: 600 clamp(17px, 1.7vw, 22px)/1.18 var(--f-sans); letter-spacing: -.03em; color: var(--ink); }
+.bl-stats { position: relative; z-index: 1; justify-self: end; text-align: right; display: grid; gap: 0; font: 600 clamp(17px, 1.7vw, 22px)/1.18 var(--f-sans); letter-spacing: -.03em; color: var(--ink); }
 .bl-stats li:nth-child(2) { padding-right: .6em; }
 .bl-stats li:nth-child(3) { padding-right: 1.4em; }
 .bl-stats li:nth-child(5) { color: var(--bl-mint); }
 
-.bl-stage { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: end; column-gap: clamp(12px, 3vw, 40px); row-gap: 0; padding: clamp(56px, 6vw, 90px) 0 0; isolation: isolate; }
+.bl-stage { position: relative; display: grid; grid-template-columns: auto 1fr auto; align-items: end; column-gap: clamp(12px, 3vw, 40px); row-gap: 0; padding: clamp(8px, 1.5vw, 20px) 0 0; isolation: isolate; }
 .bl-stage::before { /* sanfter Lichtkegel hinter dem Regal */
   content: ""; position: absolute; inset: -10% 10% 0; z-index: -1; pointer-events: none;
   background: radial-gradient(60% 55% at 50% 70%, rgba(140, 207, 198, .09), transparent 70%);
@@ -46,14 +52,18 @@
 .bl-stage__side { align-self: center; font: 600 clamp(15px, 1.4vw, 18px)/1 var(--f-sans); letter-spacing: -.02em; color: var(--ink-2); }
 .bl-stage__side--r { font-family: var(--f-mono); font-weight: 500; letter-spacing: 0; color: var(--ink-3); }
 
-.bl-books { display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 1.6vw, 22px); perspective: 1600px; padding: 0 clamp(0px, 2vw, 24px); }
-.bl-book { --tone: var(--bl-mint); --w: clamp(60px, 7vw, 100px); position: relative; width: var(--w); height: var(--h, 300px); transform-style: preserve-3d;
+.bl-books { display: flex; align-items: flex-end; justify-content: center; gap: clamp(4px, .7vw, 10px); perspective: 1600px; padding: 0 clamp(0px, 2vw, 24px); }
+.bl-book { --tone: var(--bl-mint); --w: clamp(34px, 3.3vw, 52px); position: relative; width: var(--w); height: var(--h, 300px); transform-style: preserve-3d;
   animation: bl-rise .9s var(--bl-ease-in) both; animation-delay: calc(var(--i, 0) * 70ms + 120ms); }
 .bl-book--cream { --tone: var(--bl-cream); }
-.bl-book:nth-child(even) { --w: clamp(54px, 6.2vw, 88px); }
+.bl-book--teal { --tone: var(--bl-teal); }
+.bl-book--sand { --tone: var(--bl-sand); }
+.bl-book--cream2 { --tone: var(--bl-grey); }
+.bl-book:nth-child(even) { --w: clamp(30px, 2.9vw, 46px); }
+.bl-book:nth-child(3n) { --w: clamp(38px, 3.8vw, 58px); }
 .bl-book a {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-  padding: 26px 0 14px; border-radius: 6px 6px 4px 4px; text-decoration: none; color: var(--ink);
+  padding: 24px 0 12px; border-radius: 5px 5px 3px 3px; text-decoration: none; color: var(--ink);
   background:
     linear-gradient(90deg, rgba(255, 255, 255, .06), transparent 22%, transparent 78%, rgba(0, 0, 0, .35)),
     linear-gradient(180deg, #232321, #191918 60%, #151514);
@@ -63,7 +73,7 @@
 }
 html.xmas-night .bl-book a { background: linear-gradient(90deg, rgba(255, 255, 255, .06), transparent 22%, transparent 78%, rgba(0, 0, 0, .35)), linear-gradient(180deg, #1C293A, #131E2D 60%, #0F1928); }
 .bl-book a::before { /* Kopfband in der Regalfarbe */
-  content: ""; position: absolute; left: 8px; right: 8px; top: 8px; height: 6px; border-radius: 999px; background: var(--tone); opacity: .85;
+  content: ""; position: absolute; left: 6px; right: 6px; top: 7px; height: 5px; border-radius: 999px; background: var(--tone); opacity: .85;
 }
 .bl-book a::after { /* Seitenkante (Papier) rechts, in 3D nach hinten geklappt */
   content: ""; position: absolute; top: 4px; bottom: 4px; right: 0; width: 22px; border-radius: 0 3px 3px 0;
@@ -74,9 +84,9 @@ html.xmas-night .bl-book a { background: linear-gradient(90deg, rgba(255, 255, 2
 .bl-book__t {
   writing-mode: vertical-rl; transform: rotate(180deg);
   max-height: calc(var(--h, 300px) - 92px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 600 clamp(13px, 1.3vw, 18px)/1 var(--f-sans); letter-spacing: -.015em;
+  font: 600 clamp(11px, .95vw, 14px)/1 var(--f-sans); letter-spacing: -.015em;
 }
-.bl-book__min { font: 500 10px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.bl-book__min { white-space: nowrap; font: 500 8.5px/1 var(--f-mono); letter-spacing: .02em; text-transform: uppercase; color: var(--ink-3); }
 .bl-book a:hover, .bl-book a:focus-visible {
   transform: translateY(-22px) rotateY(32deg);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 55%, transparent), 0 30px 40px -20px rgba(0, 0, 0, .95), 0 0 36px -8px color-mix(in srgb, var(--tone) 35%, transparent);
@@ -120,6 +130,12 @@ html.xmas-night .bl-plank { background: linear-gradient(180deg, #2A394C, #182538
 .bl-row__lbl { margin: 22px 0 8px; font: 500 10.5px/1.6 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bl-mint); }
 .bl-row__short { max-width: 44rem; padding-left: 16px; border-left: 2px solid var(--bl-mint); font-size: 15.5px; line-height: 1.65; color: var(--ink-2); }
 .bl-shelf--cream .bl-row__lbl { color: var(--bl-cream); }
+.bl-shelf--teal .bl-row__lbl { color: var(--bl-teal); }
+.bl-shelf--teal .bl-row__short { border-left-color: var(--bl-teal); }
+.bl-shelf--sand .bl-row__lbl { color: var(--bl-sand); }
+.bl-shelf--sand .bl-row__short { border-left-color: var(--bl-sand); }
+.bl-shelf--cream2 .bl-row__lbl { color: var(--bl-grey); }
+.bl-shelf--cream2 .bl-row__short { border-left-color: var(--bl-grey); }
 .bl-shelf--cream .bl-row__short { border-left-color: var(--bl-cream); }
 .bl-row:hover .bl-row__t, .bl-row:focus-visible .bl-row__t { color: var(--ink); }
 .bl-row:hover .bl-row__d, .bl-row:focus-visible .bl-row__d { color: var(--ink-2); }
@@ -153,6 +169,9 @@ html.xmas-night .bl-plank { background: linear-gradient(180deg, #2A394C, #182538
 .bl-meta__min { font: 500 10.5px/1.6 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; }
 .bl-short { display: grid; gap: 14px; max-width: 46rem; margin-top: 10px; padding: clamp(22px, 3vw, 36px); border-radius: 20px; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--bl-hair-2); }
 .bl-short__lbl { font: 500 10.5px/1.6 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bl-mint); }
+.bl-short--teal .bl-short__lbl { color: var(--bl-teal); }
+.bl-short--cream .bl-short__lbl { color: var(--bl-cream); }
+.bl-short--sand .bl-short__lbl { color: var(--bl-sand); }
 .bl-short p:last-child { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.55; color: var(--ink); }
 
 .bl-art__body { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.6fr); gap: clamp(24px, 6vw, 110px); padding-top: clamp(36px, 5vw, 64px); border-top: 1px solid var(--bl-hair); }
@@ -163,11 +182,14 @@ html.xmas-night .bl-plank { background: linear-gradient(180deg, #2A394C, #182538
 .bl-toc a:hover { color: var(--ink); }
 .bl-toc a[aria-current="true"] { color: var(--ink); border-left-color: var(--bl-mint); }
 
-.bl-prose { display: grid; gap: clamp(36px, 4vw, 56px); max-width: 42rem; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
+.bl-prose { font-variant-ligatures: none; display: grid; gap: clamp(36px, 4vw, 56px); max-width: 42rem; font-size: 17px; line-height: 1.75; color: var(--ink-2); }
 .bl-prose__lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.6; color: var(--ink); }
 .bl-prose section { display: grid; gap: 14px; scroll-margin-top: 96px; }
 .bl-prose h2 { font: 600 clamp(24px, 2.4vw, 32px)/1.15 var(--f-sans); letter-spacing: -.035em; }
 .bl-prose ul.rg-links { display: grid; gap: 8px; }
+.bl-prose ul.bl-list { display: grid; gap: 10px; padding-left: 0; }
+.bl-prose ul.bl-list li { position: relative; padding-left: 22px; }
+.bl-prose ul.bl-list li::before { content: ""; position: absolute; left: 4px; top: .72em; width: 6px; height: 6px; border-radius: 50%; background: var(--bl-mint); }
 .bl-prose ul.rg-links a { color: var(--ink); text-decoration-color: var(--bl-mint); text-decoration-thickness: 1.5px; }
 .bl-prose ul.rg-links li::before { content: "→"; margin-right: .6em; color: var(--bl-mint); }
 
@@ -191,8 +213,9 @@ html.xmas-night .bl-plank { background: linear-gradient(180deg, #2A394C, #182538
   .bl-stage .bl-books { grid-column: 1; }
   .bl-books { justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 30px 4px 0; margin: 0 calc(-1 * var(--bl-gut)); padding-inline: var(--bl-gut); min-height: 0; perspective: none; }
   .bl-books::-webkit-scrollbar { display: none; }
-  .bl-book { flex: none; --w: 58px; height: calc(var(--h, 300px) * .78); }
-  .bl-book:nth-child(even) { --w: 52px; }
+  .bl-book { flex: none; --w: 50px; height: calc(var(--h, 300px) * .78); }
+  .bl-book:nth-child(even) { --w: 44px; }
+  .bl-book:nth-child(3n) { --w: 54px; }
   .bl-book__t { max-height: calc(var(--h, 300px) * .78 - 86px); font-size: 13px; }
   .bl-intro, .bl-shelf, .bl-art__body { grid-template-columns: 1fr; }
   .bl-intro p { justify-self: start; }

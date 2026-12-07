@@ -19,7 +19,7 @@
   // Englische Seiten (/en, /en/preise): Rücksprungziel „en“ bzw. „en/<seite>“ für /login?next= (pages/login.js
   // nextTarget). Nur Seiten mit englischer Fassung (wie EN_PAGES in hosting/daki/server.cjs), sonst null.
   // Das Ziel kommt allein aus dem geprüften Pfad der Seite, nie aus Eingaben.
-  const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren"]);
+  const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren", "xyntal-karte-erstellen-anleitung", "xyntal-karte-design-anleitung", "karten-vorlagen-nutzen-anleitung", "profilseite-gestalten-baukasten", "profilseite-elemente-frei-platzieren", "warteliste-domain-statistik-seite", "so-funktioniert-das-matching", "abzeichen-und-vertrauensstufe", "xchange-discord-community-anleitung", "claude-mit-xyntal-verbinden-mcp", "xyntal-app-installieren-mac-windows", "leute-einladen-und-praemien-bekommen"]);
   function enNext(pathname) {
     const m = /^en(?:\/([a-z-]{2,30}))?$/.exec(String(pathname || "").replace(/^\/|\.html$|\/$/g, ""));
     if (!m || !EN_NEXT_PAGES.has(m[1] || "index")) return null;
