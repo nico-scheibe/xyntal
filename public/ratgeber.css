@@ -1,0 +1,24 @@
+/* =====================================================================
+   Xyntal – Zielgruppen-Seiten (/entwickler, /designer, /gruender), Blog (/blog)
+   und Artikel. Baut auf ueber-uns.css auf (gleiche Textspalte, Farben, Knöpfe)
+   und ergänzt nur: Knopfreihe, Fragen und Antworten, Link-Listen, Artikelliste.
+   ===================================================================== */
+.rg-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.rg-faq { margin: 0; display: grid; gap: 1.4em; }
+.rg-faq dt { font-weight: 600; color: var(--ink); }
+.rg-faq dd { margin: 0.35em 0 0; color: var(--ink-2); }
+
+.about-page ul.rg-links { padding-left: 0; gap: 0.7em; }
+.about-page ul.rg-links li::before { content: "→"; position: static; margin-right: 0.6em; color: var(--ink-3); }
+
+.rg-posts { margin: 0; padding: 0; list-style: none; display: grid; gap: 2em; }
+.rg-posts h3 { margin: 0 0 0.35em; font: 500 1.15em/1.35 var(--f-serif); }
+.rg-posts h3 a { text-decoration: none; }
+.rg-posts h3 a:hover { text-decoration: underline; }
+.rg-posts p { color: var(--ink-2); }
+.rg-meta { margin-top: 0.4em; font: 500 12.5px/1.6 var(--f-mono); color: var(--ink-3); }
+
+.rg-article article { display: grid; gap: clamp(36px, 5vw, 52px); }
+.rg-article .about-kicker a { color: inherit; }
+.rg-article section h2 { font: 500 1.2em/1.35 var(--f-serif); letter-spacing: 0; text-transform: none; color: var(--ink); }

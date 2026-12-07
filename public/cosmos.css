@@ -1,7 +1,7 @@
 /* =====================================================================
    Xyntal – gemeinsame Ebene für die Unterseiten (lädt nach style.css)
    Gleicher Look wie die Startseite („Bauplan“, start.css): Archivo für
-   Überschriften, IBM Plex Sans für Text, Cyan als einzige Signalfarbe, harte Kanten,
+   Überschriften, IBM Plex Sans für Text, Cyan als einzige Signalfarbe, weiche Ecken (seit 12/2026, flow.css),
    keine Verläufe, kein Glas, keine Effekte im Hintergrund.
    ===================================================================== */
 :root {
@@ -28,9 +28,9 @@
   --on-bright: #121211;
   --x-violet: #ECEAE4; --x-pink: #ECEAE4; --x-blue: #ECEAE4; --x-cyan: #ECEAE4;
   --x-grad: var(--grad);
-  --r-card: 2px; --r-ctl: 2px; --r-modal: 2px;
-  --f: "Archivo", "Arial Narrow", Arial, sans-serif;
-  --f-text: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r-card: 16px; --r-ctl: 12px; --r-modal: 20px;
+  --f: "Manrope", sans-serif;
+  --f-text: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace;
   --f-hack: var(--f);
 }
@@ -70,13 +70,13 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
 .nav-links a:not(.btn) { font-family: var(--f-text); font-size: 14.5px; font-weight: 500; }
 
 /* Sprachumschalter */
-.lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 2px; border-radius: 2px; background: transparent; border: 1px solid var(--border-2); margin-left: auto; margin-right: 8px; }
-.lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 1px; background: transparent; color: var(--text-2); font: 500 12px/1 var(--mono); cursor: pointer; }
+.lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 2px; border-radius: 999px; background: transparent; border: 1px solid var(--border-2); margin-left: auto; margin-right: 8px; }
+.lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 12px/1 var(--mono); cursor: pointer; }
 .lang-switch button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
 /* Buttons */
 .btn, .btn-small {
-  border-radius: 2px !important;
+  border-radius: 999px !important;
   font-family: var(--f) !important; font-weight: 600 !important; letter-spacing: 0;
   background: var(--accent-fill) !important; color: var(--on-accent) !important; border: 1px solid var(--accent-edge) !important;
   box-shadow: none;
@@ -93,14 +93,14 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
 .inbox, .card-form, .join-main #register, .table-wrap, .avatar-editor, .phone-login, .event-admin {
   background: var(--panel) !important;
   border: 1px solid var(--border) !important;
-  border-radius: 2px;
+  border-radius: var(--r-card);
   box-shadow: none;
 }
 .alt { background: var(--bg) !important; border-color: var(--border) !important; }
-input, select, textarea { font-family: var(--f-text); font-size: 16px; border-radius: 2px; }  /* 16px: kein Zoom auf dem iPhone */
+input, select, textarea { font-family: var(--f-text); font-size: 16px; border-radius: var(--r-ctl); }  /* 16px: kein Zoom auf dem iPhone */
 
 /* Terminal-Kasten der Beta-Seite ruhiger */
-.beta-term { border-radius: 2px !important; border-color: var(--border) !important; background: var(--panel) !important; box-shadow: none !important; }
+.beta-term { border-radius: var(--r-card) !important; border-color: var(--border) !important; background: var(--panel) !important; box-shadow: none !important; }
 .beta-term pre { font-family: var(--mono) !important; }
 .caret { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 3px; vertical-align: -0.2em; background: var(--text-2); animation: caret 1.05s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
@@ -115,14 +115,14 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 
 /* Profilbereich: Registerkarten Profil · Xyntal-Karte · Sicherheit */
 .ptabs {
-  display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 2px;
+  display: flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 999px;
   background: var(--bg); position: sticky; top: 72px; z-index: 5; box-shadow: none;
   overflow-x: auto; scrollbar-width: none;
 }
 .ptabs::-webkit-scrollbar { display: none; }
 .ptabs button {
   flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  font: 600 14px/1 var(--f); color: var(--text-2); background: transparent; border: 0; border-radius: 2px;
+  font: 600 14px/1 var(--f); color: var(--text-2); background: transparent; border: 0; border-radius: 999px;
   padding: 11px 16px; cursor: pointer; white-space: nowrap; transition: color .2s, background .2s;
 }
 .ptabs button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -137,17 +137,17 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 .sec-current b { color: var(--text); font-weight: 600; word-break: break-all; }
 .sec-box .notice { margin: 0; }
 .sec-state { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--text-2); }
-.sec-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 2px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--border-2); }
+.sec-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--border-2); }
 .sec-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
 .sec-badge.on { color: #34D399; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); }
 .sec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.sec-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 14px; border-radius: 2px; background: var(--panel); border: 1px solid var(--border); }
+.sec-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--panel); border: 1px solid var(--border); }
 .sec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); flex: none; }
 .mfa-setup { display: grid; gap: 16px; padding-top: 6px; border-top: 1px solid var(--border); }
 .sec-steps { margin: 0; padding-left: 20px; color: var(--text-2); display: grid; gap: 4px; }
-.mfa-qr { justify-self: start; padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: 2px; line-height: 0; }
+.mfa-qr { justify-self: start; padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-ctl); line-height: 0; }
 .mfa-qr img { width: 176px; height: 176px; display: block; }
-.mfa-secret { font-family: var(--mono); font-size: 13px; color: var(--text); background: var(--panel-2); padding: 2px 6px; border-radius: 2px; word-break: break-all; }
+.mfa-secret { font-family: var(--mono); font-size: 13px; color: var(--text); background: var(--panel-2); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
 .sec-danger { border-color: rgba(248, 113, 113, 0.28) !important; }
 .sec-danger h2 { color: #FCA5A5; }
 .xcard-frame { width: 100%; min-height: 480px; border: 0; display: block; background: transparent; color-scheme: dark; }

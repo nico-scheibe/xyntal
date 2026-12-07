@@ -10,20 +10,23 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
-  <link rel="stylesheet" href="home.css?v=49">
+  <link rel="stylesheet" href="home.css?v=51-fx1">
   <link rel="stylesheet" href="banners.css?v=3">
-  <link rel="stylesheet" href="home-app.css?v=6">
+  <link rel="stylesheet" href="home-app.css?v=6-fx1">
   <link rel="stylesheet" href="card-fx.css?v=3">
+  <link rel="stylesheet" href="card-bg.css?v=5-fx1">
   <link rel="stylesheet" href="card-extras.css?v=1">
-  <script src="/pages/meine-karte.js?v=7"></script>
-  <script src="i18n-en.js?v=197" defer></script>
+  <script src="/pages/meine-karte.js?v=8"></script>
+  <script src="i18n-en.js?v=216" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
-  <link rel="stylesheet" href="/site-footer.css?v=6">
-  <link rel="stylesheet" href="/site-header.css?v=23">
+  <link rel="stylesheet" href="/site-footer.css?v=6-fx1">
+  <link rel="stylesheet" href="/site-header.css?v=25-fx1">
   <link rel="stylesheet" href="/winter.css?v=1">
-  <link rel="stylesheet" href="/site-search.css?v=4">
-  <link rel="stylesheet" href="/footer-home.css?v=11">
+  <link rel="stylesheet" href="/site-search.css?v=7-fx1">
+  <link rel="stylesheet" href="/footer-home.css?v=11-fx1">
+  <link rel="stylesheet" href="/flow.css?v=1-fx1">
+  <script src="/flow.js?v=1-fx1" defer></script>
 </head>
 <body class="home">
 <div class="xy-bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="xy-grid"></span><span class="xy-stars"></span><span class="xy-stars"></span></div>
@@ -35,10 +38,10 @@
       <a class="nav-main" href="/demo">App-Demo</a>
       <a class="nav-main" href="/matching">Matching</a>
       <a class="nav-main" href="/preise">Preise</a>
-      <a class="nav-main" href="/unternehmen">Für Firmen</a>
       <a class="nav-main" href="/xchange">Xchange</a>
-      <a class="nav-main" href="/abzeichen">Abzeichen</a>
-      <a class="nav-main nav-end" href="/ueber-uns">Über uns</a>
+      <a class="nav-main" href="/mitglieder">Mitglieder</a>
+      <a class="nav-main" href="/vorlagen">Marketplace</a>
+      <a class="nav-main nav-end" href="/abzeichen">Abzeichen</a>
       <a class="hide-sm" href="/nachrichten" data-messages hidden>Nachrichten</a>
       <a class="hide-sm" href="/login" data-account>Login</a>
       <a class="nav-cta" href="/login#registrieren" data-apply>Konto anlegen</a>
@@ -254,6 +257,12 @@
                 </div>
               </fieldset>
             </div>
+            <fieldset class="bf-field">
+              <legend>Hintergrund</legend>
+              <div class="bf-banners bf-effects" data-bf-bg data-no-i18n></div>
+              <p class="bf-hint"><a class="text-link" href="/vorlagen">Fertige Looks für deine Karte findest du in den Vorlagen.</a></p>
+              <p class="bf-hint" data-bf-bg-hint hidden>Nur eine Vorschau: Gespeichert wird dein bisheriger Hintergrund, bis du diesen freigeschaltet hast.</p>
+            </fieldset>
             <p class="bf-hint">Bei „Aus“ zeigt deine Karte ein ruhiges Standbild. Wer auf seinem Gerät weniger Bewegung eingestellt hat, sieht immer das Standbild.</p>
             <div class="bf-unlock" data-bf-unlock data-no-i18n hidden></div>
             <p class="bf-hint bf-fx-plus" data-bf-fx-plus hidden>Mit Plus sind alle Effekte frei.</p>
@@ -369,11 +378,11 @@
     <div class="foot__cols">
       <nav aria-labelledby="foot-h-1">
         <p class="foot__h mono" id="foot-h-1">Plattform</p>
-        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a>
+        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a><a href="/blog">Blog</a><a href="/ueber-uns">Über uns</a>
       </nav>
       <nav aria-labelledby="foot-h-2">
         <p class="foot__h mono" id="foot-h-2">Angebot</p>
-        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
+        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/gruender">Für Gründer:innen</a><a href="/entwickler">Für Entwickler:innen</a><a href="/designer">Für Designer:innen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
       </nav>
       <nav class="foot__legal" aria-labelledby="foot-h-3">
         <p class="foot__h mono" id="foot-h-3">Rechtliches</p>
@@ -394,13 +403,14 @@
 <script src="banners.js?v=8"></script>
 <script src="link-icons.js?v=1"></script>
 <script src="card-extras.js?v=1"></script>
-<script src="card-builder.js?v=21"></script>
+<script src="card-bg.js?v=7"></script>
+<script src="card-builder.js?v=23"></script>
 <script src="card-fx.js?v=2"></script>
-<script src="card-story.js?v=6"></script>
-<script src="meine-karte.js?v=19"></script>
+<script src="card-story.js?v=8"></script>
+<script src="meine-karte.js?v=21"></script>
 <script src="effects.js?v=40"></script>
-<script src="/account-menu.js?v=59" defer></script>
-<script src="/site-search.js?v=6" defer></script>
+<script src="/account-menu.js?v=62" defer></script>
+<script src="/site-search.js?v=8" defer></script>
 <script src="/site-chat.js?v=24" defer></script>
 </body>
 </html>

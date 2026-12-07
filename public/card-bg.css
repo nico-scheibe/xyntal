@@ -1,0 +1,262 @@
+/* Xyntal-Karte: Hintergrund der ganzen Karte (design.bg), angelegt von card-bg.js als erstes Kind .cbg mit <i>-Ebenen.
+   Liegt über dem Kartengrund und unter allem Inhalt (isolation + z-index -1). Farben: --t1 (erste Farbe der Karte),
+   --cbg-c2 (letzte Farbe, setzt card-bg.js). Ruhig gehalten: niedrige Deckkraft, lange Laufzeiten.
+   Bewegung aus (data-still) oder prefers-reduced-motion: Standbild. Außerhalb des Bildschirms pausiert (.cbg-run). */
+.my-card[data-bg]:not([data-bg="none"]) { isolation: isolate; }
+.cbg, .cbg i { position: absolute; inset: 0; pointer-events: none; display: block; }
+.cbg { z-index: -1; overflow: hidden; border-radius: inherit; --c2: var(--cbg-c2, var(--t1)); --cream: 237, 232, 221; }
+.cbg i { will-change: transform; }
+.my-card:not(.cbg-run) .cbg i,
+.my-card[data-still="true"] .cbg i { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .cbg i { animation: none !important; } }
+
+/* ---------- Körnung (fest) ---------- */
+.cbg[data-kind="grain"] i {
+  opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.my-card[data-surface="light"] .cbg[data-kind="grain"] i { mix-blend-mode: multiply; opacity: .35; filter: invert(1); }
+
+/* ---------- Dämmerung: zwei Farbflächen wandern langsam ---------- */
+.cbg[data-kind="dusk"] i { inset: -30%; opacity: .38; filter: blur(30px); }
+.cbg[data-kind="dusk"] i:nth-child(1) { background: radial-gradient(40% 35% at 25% 80%, var(--t1), transparent 70%); animation: cbg-drift-a 22s ease-in-out infinite alternate; }
+.cbg[data-kind="dusk"] i:nth-child(2) { background: radial-gradient(38% 32% at 80% 30%, var(--c2), transparent 70%); animation: cbg-drift-b 26s ease-in-out infinite alternate; }
+
+/* ---------- Sternenstaub: zwei Lagen feiner Punkte ziehen nach oben ---------- */
+.cbg[data-kind="stardust"]::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(90% 50% at 50% 110%, color-mix(in srgb, var(--t1) 22%, transparent), transparent 70%);
+}
+.cbg[data-kind="stardust"] i { bottom: -100%; background-repeat: repeat; }
+.cbg[data-kind="stardust"] i:nth-child(1) {
+  opacity: .55; background-size: 90px 110px;
+  background-image:
+    radial-gradient(1px 1px at 12px 18px, rgba(var(--cream), .9), transparent 1.5px),
+    radial-gradient(1px 1px at 58px 72px, rgba(var(--cream), .7), transparent 1.5px),
+    radial-gradient(1.2px 1.2px at 77px 31px, rgba(var(--cream), .8), transparent 1.8px),
+    radial-gradient(1px 1px at 34px 95px, rgba(var(--cream), .6), transparent 1.5px);
+  animation: cbg-rise-110 38s linear infinite;
+}
+.cbg[data-kind="stardust"] i:nth-child(2) {
+  opacity: .4; background-size: 140px 130px;
+  background-image:
+    radial-gradient(1.6px 1.6px at 40px 40px, var(--t1), transparent 2.2px),
+    radial-gradient(1.3px 1.3px at 110px 90px, rgba(var(--cream), .9), transparent 2px),
+    radial-gradient(1.4px 1.4px at 85px 12px, var(--c2), transparent 2px);
+  animation: cbg-rise-130 64s linear infinite, cbg-twinkle 5s ease-in-out infinite alternate;
+}
+.my-card[data-surface="light"] .cbg[data-kind="stardust"] i { filter: invert(.85); }
+
+/* ---------- Gitterlicht: ruhiges Gitter, ein Lichtfleck läuft darüber ---------- */
+.cbg[data-kind="gridlight"] i {
+  background-image:
+    linear-gradient(rgba(var(--cream), .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--cream), .05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.cbg[data-kind="gridlight"] i:nth-child(2) {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--t1) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--t1) 70%, transparent) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(140px 140px at var(--cbg-x, 20%) var(--cbg-y, 70%), #000, transparent 70%);
+  mask-image: radial-gradient(140px 140px at var(--cbg-x, 20%) var(--cbg-y, 70%), #000, transparent 70%);
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; opacity: .5;
+  animation: cbg-scan 14s ease-in-out infinite;
+}
+.my-card[data-surface="light"] .cbg[data-kind="gridlight"] i:nth-child(1) {
+  background-image: linear-gradient(rgba(0, 0, 0, .06) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 0, 0, .06) 1px, transparent 1px);
+}
+
+/* ---------- Schleier: weiche Farbschleier drehen sich kaum merklich ---------- */
+.cbg[data-kind="veil"] i { inset: -40%; filter: blur(40px); opacity: .22; }
+.cbg[data-kind="veil"] i:nth-child(1) { background: conic-gradient(from 0deg at 40% 45%, var(--t1), transparent 30%, var(--c2) 55%, transparent 80%, var(--t1)); animation: cbg-spin 48s linear infinite; }
+.cbg[data-kind="veil"] i:nth-child(2) { background: radial-gradient(35% 30% at 70% 70%, var(--c2), transparent 70%); animation: cbg-drift-b 30s ease-in-out infinite alternate; }
+.cbg[data-kind="veil"] i:nth-child(3) { background: radial-gradient(30% 25% at 30% 25%, rgba(var(--cream), .5), transparent 70%); opacity: .08; animation: cbg-drift-a 36s ease-in-out infinite alternate; }
+
+/* ---------- Wellenlinien: feine Ringe von unten links ---------- */
+.cbg[data-kind="ripple"] i {
+  inset: auto; left: -60%; bottom: -60%; width: 220%; aspect-ratio: 1; transform-origin: 27% 73%;
+  background: repeating-radial-gradient(circle at 27% 73%, transparent 0 24px, color-mix(in srgb, var(--t1) 55%, transparent) 24px 25.5px);
+  -webkit-mask-image: radial-gradient(circle at 27% 73%, #000 18%, transparent 62%); mask-image: radial-gradient(circle at 27% 73%, #000 18%, transparent 62%);
+  opacity: .7; animation: cbg-ripple 12s ease-in-out infinite alternate;
+}
+.cbg[data-kind="ripple"] i:nth-child(2) {
+  background: repeating-radial-gradient(circle at 27% 73%, transparent 0 37px, color-mix(in srgb, var(--c2) 45%, transparent) 37px 38.5px);
+  animation-duration: 18s; animation-delay: -6s;
+}
+
+/* ---------- Prisma (Vorbild): Licht bricht sich, ein Glanzband zieht vorbei ---------- */
+.cbg[data-kind="prism"] i:nth-child(1) {
+  inset: -50%; opacity: .2; filter: blur(24px);
+  background: conic-gradient(from 0deg, var(--t1), rgba(var(--cream), .9), var(--c2), #7AE1FF, var(--t1));
+  animation: cbg-spin 40s linear infinite;
+}
+.cbg[data-kind="prism"] i:nth-child(2) {
+  inset: -20% -60%;
+  background: linear-gradient(115deg, transparent 40%, rgba(var(--cream), .14) 48%, rgba(var(--cream), .02) 52%, transparent 60%);
+  animation: cbg-sweep 9s ease-in-out infinite;
+}
+
+/* ---------- Mythos (mythisches Abzeichen): goldene Funken steigen aus einem Glühen ---------- */
+.cbg[data-kind="mythos"] i:nth-child(1) {
+  background: radial-gradient(80% 45% at 50% 108%, rgba(232, 196, 106, .45), transparent 70%),
+              radial-gradient(60% 40% at 50% 10%, color-mix(in srgb, var(--t1) 16%, transparent), transparent 70%);
+  animation: cbg-glow 6s ease-in-out infinite alternate;
+}
+.cbg[data-kind="mythos"] i:nth-child(2), .cbg[data-kind="mythos"] i:nth-child(3) { bottom: -100%; background-repeat: repeat; }
+.cbg[data-kind="mythos"] i:nth-child(2) {
+  background-size: 90px 110px; opacity: 1;
+  background-image:
+    radial-gradient(2px 2px at 30px 40px, #F3D98C, transparent 3px),
+    radial-gradient(1.4px 1.4px at 71px 88px, #E8C46A, transparent 2.2px),
+    radial-gradient(1.2px 1.2px at 12px 97px, #FFE7A8, transparent 2px);
+  -webkit-mask-image: linear-gradient(to top, #000 45%, transparent 90%); mask-image: linear-gradient(to top, #000 45%, transparent 90%);
+  animation: cbg-rise-110 16s linear infinite;
+}
+.cbg[data-kind="mythos"] i:nth-child(3) {
+  background-size: 170px 190px; opacity: .6;
+  background-image: radial-gradient(2px 2px at 70px 60px, #FFE7A8, transparent 3px);
+  -webkit-mask-image: linear-gradient(to top, #000 20%, transparent 65%); mask-image: linear-gradient(to top, #000 20%, transparent 65%);
+  animation: cbg-rise-190 24s linear infinite, cbg-twinkle 3.5s ease-in-out infinite alternate;
+}
+
+/* ---------- Schraffur (frei): feine Diagonalen gleiten, Farbfleck in der Ecke ---------- */
+.cbg[data-kind="lines"] i:nth-child(1) {
+  inset: -20% -20% -20% calc(-20% - 15.556px);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--t1) 38%, transparent) 0 1px, transparent 1px 11px);
+  -webkit-mask-image: radial-gradient(120% 90% at 100% 0%, #000 10%, transparent 70%); mask-image: radial-gradient(120% 90% at 100% 0%, #000 10%, transparent 70%);
+  opacity: .55; animation: cbg-slide-lines 7s linear infinite;
+}
+.cbg[data-kind="lines"] i:nth-child(2) { background: radial-gradient(70% 45% at 100% 0%, color-mix(in srgb, var(--c2) 22%, transparent), transparent 70%); }
+
+/* ---------- Polarlicht: Lichtvorhänge wehen über die obere Hälfte ---------- */
+.cbg[data-kind="aurora"] i:nth-child(-n+2) {
+  inset: 8% -40% 30% -40%; filter: blur(14px); transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 55%, transparent 100%);
+}
+.cbg[data-kind="aurora"] i:nth-child(1) {
+  background: repeating-linear-gradient(90deg, transparent 0 6%, color-mix(in srgb, var(--t1) 70%, transparent) 9%, transparent 13%, transparent 19%, color-mix(in srgb, var(--t1) 40%, transparent) 21%, transparent 24%);
+  opacity: .8; animation: cbg-curtain-a 16s ease-in-out infinite alternate;
+}
+.cbg[data-kind="aurora"] i:nth-child(2) {
+  background: repeating-linear-gradient(90deg, transparent 0 9%, color-mix(in srgb, var(--c2) 75%, transparent) 13%, transparent 17%, transparent 28%);
+  opacity: .7; animation: cbg-curtain-b 21s ease-in-out infinite alternate;
+}
+.cbg[data-kind="aurora"] i:nth-child(3) { background: radial-gradient(90% 35% at 50% 0%, color-mix(in srgb, var(--t1) 20%, transparent), transparent 75%); }
+
+/* ---------- Holofolie: Regenbogen-Folie, feine Rillen, ein Glanz zieht vorbei ---------- */
+.cbg[data-kind="holo"] i:nth-child(1) {
+  background: linear-gradient(115deg, #FF8ACB, #8AFFD6, #8AB6FF, #FFE58A, #C58AFF, #FF8ACB);
+  background-size: 320% 320%; opacity: .2; mix-blend-mode: screen;
+  animation: cbg-foil 14s ease-in-out infinite alternate;
+}
+.cbg[data-kind="holo"] i:nth-child(2) { background: repeating-linear-gradient(115deg, rgba(var(--cream), .07) 0 1px, transparent 1px 5px); }
+.cbg[data-kind="holo"] i:nth-child(3) {
+  inset: -20% -60%;
+  background: linear-gradient(115deg, transparent 38%, rgba(var(--cream), .2) 47%, rgba(var(--cream), .03) 53%, transparent 62%);
+  animation: cbg-sweep 7s ease-in-out infinite;
+}
+.my-card[data-surface="light"] .cbg[data-kind="holo"] i:nth-child(1) { mix-blend-mode: multiply; opacity: .28; }
+.my-card[data-surface="light"] .cbg[data-kind="holo"] i:nth-child(2) { background: repeating-linear-gradient(115deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 5px); }
+
+/* ---------- Rauch: Farbschwaden mit Rauch-Struktur treiben gegeneinander ---------- */
+.cbg[data-kind="smoke"] i:nth-child(1) {
+  inset: -40%; filter: blur(22px); opacity: .55;
+  background: radial-gradient(28% 22% at 30% 40%, var(--t1), transparent 70%), radial-gradient(30% 24% at 72% 62%, var(--c2), transparent 70%),
+              radial-gradient(22% 18% at 55% 85%, var(--t1), transparent 70%);
+  animation: cbg-smoke-a 30s ease-in-out infinite alternate;
+}
+.cbg[data-kind="smoke"] i:nth-child(2) {
+  inset: -30%; opacity: .55; mix-blend-mode: soft-light; background-size: 100% 100%; background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' preserveAspectRatio='none'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E");
+  animation: cbg-smoke-b 50s linear infinite alternate;
+}
+
+/* ---------- Horizont: Retro-Sonne über einem Gitterboden, der auf dich zufährt ---------- */
+.cbg[data-kind="horizon"] i:nth-child(1) {
+  inset: auto 26% 40% 26%; aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(to bottom, #FFD27A, var(--t1) 45%, var(--c2) 90%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 87%, transparent 87%);
+  mask-image: linear-gradient(to bottom, #000 0 52%, transparent 52% 56%, #000 56% 64%, transparent 64% 69%, #000 69% 76%, transparent 76% 82%, #000 82% 87%, transparent 87%);
+  opacity: .2; filter: blur(.4px); animation: cbg-sun 7s ease-in-out infinite alternate;
+}
+.cbg[data-kind="horizon"] i:nth-child(2) {
+  inset: 60% -60% -10% -60%; transform: perspective(180px) rotateX(62deg); transform-origin: 50% 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--t1) 70%, transparent) 1.5px, transparent 1.5px),
+    linear-gradient(90deg, color-mix(in srgb, var(--t1) 55%, transparent) 1.5px, transparent 1.5px);
+  background-size: 34px 34px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%); mask-image: linear-gradient(to bottom, transparent, #000 35%);
+  opacity: .38; animation: cbg-floor 2.4s linear infinite; will-change: background-position;
+}
+.cbg[data-kind="horizon"] i:nth-child(3) { background: radial-gradient(70% 12% at 50% 60%, color-mix(in srgb, var(--t1) 40%, transparent), transparent 70%); }
+
+/* ---------- Sternbild: verbundene Sterne ziehen langsam schräg vorbei ---------- */
+.cbg[data-kind="constellation"] i:nth-child(1) {
+  inset: -240px 0 0 -240px; opacity: .5;
+  background-size: 240px 240px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg stroke='%23EDE8DD' stroke-opacity='.22' stroke-width='.8' fill='none'%3E%3Cpath d='M18 40 L70 22 L112 64 L168 48 L214 92'/%3E%3Cpath d='M112 64 L96 132 L148 170 L200 150'/%3E%3Cpath d='M30 190 L96 132'/%3E%3C/g%3E%3Cg fill='%23EDE8DD'%3E%3Ccircle cx='18' cy='40' r='1.4'/%3E%3Ccircle cx='70' cy='22' r='1.8'/%3E%3Ccircle cx='112' cy='64' r='2.2'/%3E%3Ccircle cx='168' cy='48' r='1.4'/%3E%3Ccircle cx='214' cy='92' r='1.6'/%3E%3Ccircle cx='96' cy='132' r='1.6'/%3E%3Ccircle cx='148' cy='170' r='2'/%3E%3Ccircle cx='200' cy='150' r='1.3'/%3E%3Ccircle cx='30' cy='190' r='1.5'/%3E%3Ccircle cx='190' cy='214' r='.9'/%3E%3Ccircle cx='54' cy='98' r='.8'/%3E%3C/g%3E%3C/svg%3E");
+  animation: cbg-pan-240 70s linear infinite;
+}
+.cbg[data-kind="constellation"] i:nth-child(2) {
+  background: radial-gradient(3px 3px at 72% 22%, var(--t1), transparent 4px), radial-gradient(2.5px 2.5px at 24% 64%, var(--c2), transparent 3.5px),
+              radial-gradient(70% 50% at 70% 20%, color-mix(in srgb, var(--t1) 14%, transparent), transparent 70%);
+  animation: cbg-twinkle 4s ease-in-out infinite alternate;
+}
+.my-card[data-surface="light"] .cbg[data-kind="constellation"] i:nth-child(1) { filter: invert(.85); }
+
+/* ---------- Finsternis (Vorbild): ein leuchtender Ring dreht sich oben rechts ---------- */
+.cbg[data-kind="eclipse"] i:nth-child(-n+2) { inset: auto; width: 120%; aspect-ratio: 1; right: -62%; top: 22%; border-radius: 50%; }
+.cbg[data-kind="eclipse"] i:nth-child(1) {
+  background: conic-gradient(from 0deg, transparent 0 10%, var(--t1) 30%, rgba(var(--cream), .95) 38%, var(--c2) 52%, transparent 72%);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 74%, #000 79%, #000 82%, transparent 92%); mask-image: radial-gradient(closest-side, transparent 74%, #000 79%, #000 82%, transparent 92%);
+  filter: blur(3px); opacity: .7; animation: cbg-spin 18s linear infinite;
+}
+.cbg[data-kind="eclipse"] i:nth-child(2) {
+  background: radial-gradient(closest-side, transparent 70%, color-mix(in srgb, var(--t1) 30%, transparent) 82%, transparent 100%);
+  animation: cbg-glow 5s ease-in-out infinite alternate;
+}
+.cbg[data-kind="eclipse"] i:nth-child(3) { background: radial-gradient(60% 40% at 100% 50%, color-mix(in srgb, var(--c2) 14%, transparent), transparent 70%); }
+
+/* ---------- Bewegungen ---------- */
+@keyframes cbg-drift-a { to { transform: translate(14%, -10%) scale(1.08); } }
+@keyframes cbg-drift-b { to { transform: translate(-12%, 12%) scale(.94); } }
+@keyframes cbg-spin { to { transform: rotate(1turn); } }
+@keyframes cbg-rise-110 { to { transform: translateY(-110px); } }
+@keyframes cbg-rise-130 { to { transform: translateY(-130px); } }
+@keyframes cbg-rise-150 { to { transform: translateY(-150px); } }
+@keyframes cbg-rise-190 { to { transform: translateY(-190px); } }
+@keyframes cbg-twinkle { from { opacity: .25; } to { opacity: .6; } }
+@keyframes cbg-glow { from { opacity: .75; } to { opacity: 1; } }
+@keyframes cbg-ripple { from { transform: scale(1); } to { transform: scale(1.12); } }
+@keyframes cbg-sweep { 0%, 15% { transform: translateX(-35%); } 85%, 100% { transform: translateX(35%); } }
+@property --cbg-x { syntax: "<percentage>"; inherits: true; initial-value: 20%; }
+@property --cbg-y { syntax: "<percentage>"; inherits: true; initial-value: 70%; }
+@keyframes cbg-scan { 0% { --cbg-x: 15%; --cbg-y: 75%; } 33% { --cbg-x: 80%; --cbg-y: 55%; } 66% { --cbg-x: 45%; --cbg-y: 25%; } 100% { --cbg-x: 15%; --cbg-y: 75%; } }
+@keyframes cbg-slide-lines { to { transform: translateX(15.556px); } }
+@keyframes cbg-curtain-a { from { transform: translateX(-6%) skewX(-8deg) scaleY(.92); } to { transform: translateX(8%) skewX(6deg) scaleY(1.08); } }
+@keyframes cbg-curtain-b { from { transform: translateX(7%) skewX(7deg) scaleY(1.05); } to { transform: translateX(-9%) skewX(-6deg) scaleY(.9); } }
+@keyframes cbg-foil { from { background-position: 0% 30%; } to { background-position: 100% 70%; } }
+@keyframes cbg-smoke-a { to { transform: translate(10%, -8%) rotate(14deg) scale(1.1); } }
+@keyframes cbg-smoke-b { to { transform: translate(-14%, 10%); } }
+@keyframes cbg-sun { from { opacity: .3; } to { opacity: .42; } }
+@keyframes cbg-floor { to { background-position: 0 34px, 0 34px; } }
+@keyframes cbg-pan-240 { to { transform: translate(240px, 240px); } }
+
+/* ---------- Ruhende Karte: ein gemaltes Standbild statt der Ebenen (card-bg.js stillImage) ---------- */
+.cbg[data-mode="still"] { background: center / 100% 100% no-repeat; }
+.cbg[data-mode="still"]::before, .cbg[data-mode="still"]::after { content: none; }
+
+/* ---------- Bild-Motive (data-bg="m-…", card-bg.js motifLayer): ein Foto füllt die ganze Karte ---------- */
+.cbg-photo { background: #0d0e12 center / cover no-repeat; opacity: 0; transition: opacity .35s ease; }
+.cbg-photo.is-in { opacity: 1; }
+.cbg-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 12, .28), rgba(8, 9, 12, .5) 55%, rgba(8, 9, 12, .7)); }
+.my-card[data-surface="light"] .cbg-photo::after { background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .55)); }
+/* Das Foto ist zugleich das Banner; Flächen der Karte werden zu dunklem Glas, damit Text lesbar bleibt */
+.my-card[data-bg^="m-"]:not([data-banner="image"]) .mc-cover, .my-card[data-bg="bild"]:not([data-banner="image"]) .mc-cover { background: transparent !important; }
+.my-card[data-bg^="m-"]:not([data-banner="image"]) .mc-cover::before, .my-card[data-bg="bild"]:not([data-banner="image"]) .mc-cover::before { display: none; }
+.my-card[data-bg^="m-"], .my-card[data-bg="bild"] { --mc-panel: rgba(10, 11, 15, .5); --mc-chip: rgba(10, 11, 15, .62); --mc-line: rgba(255, 255, 255, .14); }
+.my-card[data-bg^="m-"][data-surface="light"], .my-card[data-bg="bild"][data-surface="light"] { --mc-panel: rgba(255, 255, 255, .55); --mc-chip: rgba(255, 255, 255, .6); --mc-line: rgba(0, 0, 0, .1); }
+@media (prefers-reduced-motion: reduce) { .cbg-photo { transition: none; } }
+/* Auf Fotos: Chips mit feiner Kante, damit sie auf dunklen Stellen nicht verschwinden */
+.my-card[data-bg^="m-"] .mc-skills > *, .my-card[data-bg="bild"] .mc-skills > *, .my-card.tpl-local-photo .mc-skills > * { box-shadow: inset 0 0 0 1px var(--mc-line); }

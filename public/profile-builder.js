@@ -1,0 +1,774 @@
+// Editor des Baukastens (Profilseite Version 2), läuft direkt auf xyntal.com/name (u.js öffnet ihn über #baukasten).
+// Links: Abschnitte (ordnen, hinzufügen, bearbeiten), Design (Theme, Farben, Schrift, Ecken, Dichte, Breite, Bewegung)
+// und Code (eigenes CSS, Plus). Rechts die Vorschau – gezeichnet von profile-kit.js, genau wie für Besucher.
+// Speichert automatisch als Entwurf (save_my_page_draft); öffentlich wird erst „Veröffentlichen“ (save_my_page).
+(() => {
+  const K = window.XyntalProfileKit, cfg = window.XYNTAL_CONFIG;
+  const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
+  const esc = K.esc;
+  const svg = (d, extra = "") => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"${extra}>${d}</svg>`;
+  const I = {
+    up: svg('<path d="m18 15-6-6-6 6"/>'), down: svg('<path d="m6 9 6 6 6-6"/>'), back: svg('<path d="m15 18-6-6 6-6"/>'),
+    eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>'),
+    eyeOff: svg('<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/>'),
+    copy: svg('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+    trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),
+    grip: svg('<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'),
+    undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
+    desktop: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), phone: svg('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18h3"/>'),
+    lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), more: svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
+  };
+  const markup = () => `
+    <div class="xb" data-xb>
+      <p class="xb-msg" data-loading>${esc(t("Wird geladen …"))}</p>
+      <div class="xb-app" data-app hidden>
+        <header class="xb-top">
+          <button type="button" class="xb-btn xb-ghost" data-close>${I.back}<span>${esc(t("Fertig"))}</span></button>
+          <strong class="xb-title">${esc(t("Baukasten"))}</strong>
+          <div class="xb-seg" role="group" aria-label="${esc(t("Vorschau"))}">
+            <button type="button" data-device="desktop" aria-pressed="true" title="${esc(t("Desktop"))}">${I.desktop}<span>${esc(t("Desktop"))}</span></button>
+            <button type="button" data-device="phone" aria-pressed="false" title="${esc(t("Handy"))}">${I.phone}<span>${esc(t("Handy"))}</span></button>
+          </div>
+          <div class="xb-top-r">
+            <button type="button" class="xb-icon" data-undo aria-label="${esc(t("Rückgängig"))}" title="${esc(t("Rückgängig"))}" disabled>${I.undo}</button>
+            <button type="button" class="xb-icon" data-redo aria-label="${esc(t("Wiederholen"))}" title="${esc(t("Wiederholen"))}" disabled>${I.redo}</button>
+            <span class="xb-status" data-status role="status" aria-live="polite"></span>
+            <div class="xb-more">
+              <button type="button" class="xb-icon" data-more aria-haspopup="true" aria-expanded="false" aria-label="${esc(t("Mehr"))}">${I.more}</button>
+              <div class="xb-menu" data-menu hidden>
+                <button type="button" data-starter>${esc(t("Neu beginnen mit den Standard-Abschnitten"))}</button>
+                <button type="button" data-free>${esc(t("Zur freien Seite wechseln"))}</button>
+                <button type="button" data-remove>${esc(t("Baukasten entfernen (Standardseite)"))}</button>
+              </div>
+            </div>
+            <button type="button" class="xb-btn xb-primary" data-publish>${esc(t("Veröffentlichen"))}</button>
+          </div>
+        </header>
+        <div class="xb-body">
+          <aside class="xb-side" aria-label="${esc(t("Werkzeuge"))}">
+            <nav class="xb-tabs" role="tablist">
+              <button type="button" role="tab" data-tab="designs" aria-selected="false">${esc(t("Vorlagen"))}</button>
+              <button type="button" role="tab" data-tab="sections" aria-selected="true">${esc(t("Abschnitte"))}</button>
+              <button type="button" role="tab" data-tab="elements" aria-selected="false">${esc(t("Elemente"))}</button>
+              <button type="button" role="tab" data-tab="design" aria-selected="false">${esc(t("Design"))}</button>
+              <button type="button" role="tab" data-tab="code" aria-selected="false">${esc(t("Code"))}</button>
+            </nav>
+            <div class="xb-panel" data-panel></div>
+          </aside>
+          <main class="xb-stage" data-stage>
+            <div class="xb-frame" data-frame data-device="desktop"><div data-preview></div></div>
+          </main>
+        </div>
+      </div>
+    </div>`;
+
+  function open(root, opts = {}) {
+    const $ = (s) => root.querySelector(s);
+    root.innerHTML = markup();
+    document.body.classList.add("xb-active");
+    const loading = $("[data-loading]"), app = $("[data-app]"), panel = $("[data-panel]"), preview = $("[data-preview]"), frame = $("[data-frame]");
+    const statusEl = $("[data-status]"), publishBtn = $("[data-publish]"), undoBtn = $("[data-undo]"), redoBtn = $("[data-redo]");
+    if (!window.supabase || !cfg || !K) { loading.textContent = t("Der Baukasten konnte nicht geladen werden."); return; }
+    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, window.XyntalSession ? window.XyntalSession.clientOptions : undefined);
+    const safeRpc = async (name, args) => { try { return await sb.rpc(name, args); } catch { return { data: null, error: true }; } };
+
+    let page = K.starter(), tab = "sections", view = "list", sel = null, device = "desktop";
+    let uid = "", paid = false, canDraft = false, dirty = false, draftSaved = true, draftTimer = 0, busy = false, dropped = 0;
+    const undo = [], redo = [];
+    let lastKey = "", lastAt = 0;
+    const find = (id) => page.sections.find((s) => s.id === id);
+    const C = window.XyntalPageCanvas, D = window.XyntalProfileDesigns;
+    const canvasSec = () => page.sections.find((s) => s.type === "canvas") || null;
+    // Theme mit allen Farben, die Elemente und Vorlagen brauchen (auch die gerechneten wie „soft“)
+    const fullTheme = (theme = page.theme) => {
+      const th = K.resolveTheme(theme), v = K.themeVars(theme);
+      return { ...th, soft: v["--xp-soft"], onAccent: v["--xp-on-accent"], serif: th.font === "serif" };
+    };
+    // Vorgaben neuer Abschnitte (Beispieltexte) in der Sprache der Seite; Code, Adressen und Bilder bleiben
+    const localize = (sec) => {
+      const walk = (o) => Object.keys(o).forEach((k) => {
+        if (typeof o[k] === "string" && !["html", "url", "src", "action"].includes(k)) o[k] = t(o[k]);
+        else if (o[k] && typeof o[k] === "object") walk(o[k]);
+      });
+      walk(sec.props);
+      return sec;
+    };
+    const starterPage = () => { const p = K.starter(); p.sections.forEach(localize); return p; };
+    const say = (msg, kind = "") => { statusEl.textContent = msg; statusEl.dataset.kind = kind; };
+
+    // ---- Verlauf und Änderungen ----
+    // key: gleiche Änderung kurz hintereinander (Tippen) wird ein einziger Schritt im Verlauf
+    function change(fn, key = "", opt = {}) {
+      const now = Date.now();
+      if (!key || key !== lastKey || now - lastAt > 900) { undo.push(JSON.stringify(page)); if (undo.length > 80) undo.shift(); redo.length = 0; }
+      lastKey = key; lastAt = now;
+      const thBefore = fullTheme();
+      fn();
+      if (!opt.noFollow) followTheme(thBefore);
+      dirty = true; draftSaved = false;
+      scheduleDraft();
+      drawPreview();
+      if (opt.panel) drawPanel();
+      buttons();
+    }
+    // Elemente der freien Fläche, die Farben der Seite tragen, wechseln mit dem Theme mit
+    function followTheme(before) {
+      const cs = canvasSec();
+      if (!cs || !window.XyntalFreeArea || !cs.props.page) return;
+      window.XyntalFreeArea.follow(cs.props.page, before, fullTheme());
+    }
+    // Für Ziehen in der Vorschau: Stand vorher merken, beim Loslassen als einen Schritt speichern
+    const snapshot = () => JSON.stringify(page);
+    function commitFrom(before, opt = {}) {
+      if (before === JSON.stringify(page)) { drawPreview(); return; }
+      undo.push(before); if (undo.length > 80) undo.shift(); redo.length = 0; lastKey = "";
+      dirty = true; draftSaved = false;
+      scheduleDraft(); drawPreview();
+      if (opt.panel) drawPanel();
+      buttons();
+    }
+    function restore(json) { page = JSON.parse(json); if (sel && !find(sel)) { sel = null; view = "list"; } dirty = true; draftSaved = false; scheduleDraft(); drawAll(); }
+    function doUndo() { if (!undo.length) return; redo.push(JSON.stringify(page)); restore(undo.pop()); lastKey = ""; }
+    function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(page)); restore(redo.pop()); lastKey = ""; }
+    function buttons() {
+      undoBtn.disabled = !undo.length; redoBtn.disabled = !redo.length;
+      publishBtn.disabled = busy || !dirty;
+    }
+
+    // ---- Vorschau ----
+    let previewFrame = 0, avatarHtml = "";
+    function drawPreview() {
+      cancelAnimationFrame(previewFrame);
+      previewFrame = requestAnimationFrame(() => {
+        // Profilbild nicht bei jeder Änderung neu laden: vorhandenes übernehmen
+        const slot = preview.querySelector("[data-pub-avatar]");
+        if (slot && slot.innerHTML.trim()) avatarHtml = slot.innerHTML;
+        const ctx = { ...opts.ctx(`<a class="btn btn-primary" href="#">${esc(t("Nachricht schreiben"))}</a>`), editing: true };
+        // Freie Fläche: am Desktop im Bearbeiten-Modus (Animationen ruhen, Links führen nirgendwohin), am Handy wie für Besucher
+        if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: device !== "phone" };
+        preview.innerHTML = K.html(page, ctx);
+        const r = K.mount(preview, page, { ...ctx, allowCss: paid });
+        dropped = r.dropped;
+        const fresh = preview.querySelector("[data-pub-avatar]");
+        if (fresh && avatarHtml) { fresh.innerHTML = avatarHtml; window.XyntalCardHtml && window.XyntalCardHtml.hydrate && window.XyntalCardHtml.hydrate(preview); }
+        else if (opts.after) opts.after(preview);
+        markSelected();
+        if (free) free.afterPreview();
+        const note = panel.querySelector("[data-css-dropped]");
+        if (note) note.textContent = droppedText();
+      });
+    }
+    const droppedText = () => (dropped ? t("{n} Regeln oder Angaben wurden entfernt (nicht erlaubt oder fehlerhaft).").replace("{n}", dropped) : "");
+    function markSelected() {
+      preview.querySelectorAll(".xp-sec").forEach((el) => el.classList.toggle("xb-sel", el.dataset.sec === sel));
+    }
+    // Klick in die Vorschau wählt den Abschnitt; Links und Knöpfe führen im Editor nirgendwohin
+    preview.addEventListener("click", (e) => {
+      if (e.target.closest("a, button, summary") && !e.target.closest("summary")) e.preventDefault();
+      // Klicks in die freie Fläche (Desktop) übernimmt profile-free.js
+      if (free && device !== "phone" && e.target.closest(".xp-s-canvas .pc")) return;
+      const sec = e.target.closest(".xp-sec");
+      if (!sec || !find(sec.dataset.sec)) return;
+      if (free) free.select(null);
+      sel = sec.dataset.sec; tab = "sections"; view = "section";
+      drawPanel(); markSelected(); syncTabs();
+    });
+
+    // ---- Seitenleiste ----
+    function syncTabs() { root.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab))); }
+    function drawAll() { drawPanel(); drawPreview(); buttons(); }
+    function drawPanel() {
+      syncTabs();
+      if (tab === "design") panel.innerHTML = designHtml();
+      else if (tab === "elements" && free) panel.innerHTML = free.panelHtml();
+      else if (tab === "designs") { panel.innerHTML = designsHtml(); drawThumbs(); }
+      else if (tab === "code") panel.innerHTML = codeHtml();
+      else if (view === "library") panel.innerHTML = libraryHtml();
+      else if (view === "section" && find(sel)) panel.innerHTML = sectionHtml(find(sel));
+      else { view = "list"; panel.innerHTML = listHtml(); }
+    }
+    const variantName = (s) => K.SECTIONS[s.type].variants[s.variant] || "";
+
+    function listHtml() {
+      const rows = page.sections.map((s, i) => `
+        <li class="xb-row${s.id === sel ? " is-sel" : ""}${s.hidden ? " is-off" : ""}" draggable="true" data-id="${esc(s.id)}">
+          <span class="xb-grip" aria-hidden="true">${I.grip}</span>
+          <button type="button" class="xb-row-main" data-open="${esc(s.id)}"><b>${esc(t(K.SECTIONS[s.type].label))}</b><small>${esc(t(variantName(s)))}${s.hidden ? ` · ${esc(t("ausgeblendet"))}` : ""}</small></button>
+          <button type="button" class="xb-icon" data-hide="${esc(s.id)}" aria-label="${esc(t(s.hidden ? "Einblenden" : "Ausblenden"))}" title="${esc(t(s.hidden ? "Einblenden" : "Ausblenden"))}">${s.hidden ? I.eyeOff : I.eye}</button>
+          <button type="button" class="xb-icon" data-move="-1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
+          <button type="button" class="xb-icon" data-move="1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach unten"))}" ${i === page.sections.length - 1 ? "disabled" : ""}>${I.down}</button>
+        </li>`).join("");
+      return `<div class="xb-pad">
+          <p class="xb-hint">${esc(t("Ziehe Abschnitte in die gewünschte Reihenfolge. Klick auf einen Abschnitt – hier oder in der Vorschau – um ihn zu bearbeiten."))}</p>
+          ${page.sections.length ? `<ol class="xb-list" data-list>${rows}</ol>` : `<p class="xb-empty">${esc(t("Noch keine Abschnitte."))}</p>`}
+          <button type="button" class="xb-add" data-library ${page.sections.length >= K.LIMITS.sections ? "disabled" : ""}>+ ${esc(t("Abschnitt hinzufügen"))}</button>
+        </div>`;
+    }
+    function libraryHtml() {
+      const codeCount = page.sections.filter((s) => s.type === "code").length;
+      const groups = K.GROUPS.map((g) => {
+        const items = K.TYPES.filter((k) => K.SECTIONS[k].group === g && !K.SECTIONS[k].internal).map((k) => {
+          const d = K.SECTIONS[k], locked = d.premium && !paid, full = (k === "code" && codeCount >= K.LIMITS.codeSections) || (k === "canvas" && !!canvasSec());
+          return `<button type="button" class="xb-lib-item" data-insert="${k}" ${locked || full ? "disabled" : ""}>
+              <span class="xb-lib-thumb xb-thumb-${k}" aria-hidden="true"><i></i><i></i><i></i></span>
+              <b>${esc(t(d.label))}${locked ? ` <span class="xb-badge">${I.lock} Plus</span>` : ""}</b>
+              <small>${esc(t(full ? (k === "canvas" ? "Schon auf deiner Seite – bearbeite sie unter „Elemente“." : "Höchstens 3 Widgets pro Seite.") : d.desc))}</small>
+            </button>`;
+        }).join("");
+        return items ? `<h3 class="xb-h">${esc(t(g))}</h3><div class="xb-lib">${items}</div>` : "";
+      }).join("");
+      return `<div class="xb-pad"><button type="button" class="xb-back" data-back>${I.back}${esc(t("Zurück"))}</button>
+        <h2 class="xb-h2">${esc(t("Abschnitt hinzufügen"))}</h2>${groups}</div>`;
+    }
+
+    // ---- Felder eines Abschnitts ----
+    const fieldId = (path) => `xb-f-${path.replace(/\./g, "-")}`;
+    function fieldHtml(f, value, path, s) {
+      const id = fieldId(path), label = `<label class="xb-label" for="${id}">${esc(t(f.label))}</label>`;
+      const ph = f.ph ? ` placeholder="${esc(t(f.ph))}"` : "";
+      switch (f.type) {
+        case "toggle":
+          return `<label class="xb-check"><input type="checkbox" data-f="${path}" ${value ? "checked" : ""}><span>${esc(t(f.label))}</span></label>`;
+        case "select":
+          return `<div class="xb-field">${label}<select id="${id}" data-f="${path}">${Object.entries(f.options).map(([k, v]) => `<option value="${k}"${k === value ? " selected" : ""}>${esc(t(v))}</option>`).join("")}</select></div>`;
+        case "textarea":
+          return `<div class="xb-field">${label}<textarea id="${id}" rows="4" maxlength="${f.max}" data-f="${path}"${ph}>${esc(value)}</textarea></div>`;
+        case "url": {
+          const bad = value && !K.safeUrl(value);
+          return `<div class="xb-field">${label}<input id="${id}" type="url" inputmode="url" maxlength="500" placeholder="https://" value="${esc(value)}" data-f="${path}">${bad ? `<small class="xb-warn">${esc(t("Bitte eine vollständige Adresse mit https:// eingeben."))}</small>` : ""}</div>`;
+        }
+        case "image": {
+          const img = value && opts.ctx ? opts.ctx("").media(value) : "";
+          return `<div class="xb-field"><span class="xb-label">${esc(t(f.label))}</span><div class="xb-image">
+              ${img ? `<img src="${esc(img)}" alt="">` : `<span class="xb-image-empty">${esc(t("Kein Bild"))}</span>`}
+              <label class="xb-btn xb-small" tabindex="0">${esc(t(img ? "Ersetzen" : "Hochladen"))}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload="${path}" hidden></label>
+              ${img ? `<button type="button" class="xb-btn xb-small xb-ghost" data-clear="${path}">${esc(t("Entfernen"))}</button>` : ""}
+            </div></div>`;
+        }
+        case "embed": {
+          const p = s.props, have = p.provider && p.eid;
+          return `<div class="xb-field">${label}<input id="${id}" type="url" placeholder="https://youtube.com/…" data-embed value="${have ? esc(embedUrl(p)) : ""}">
+              <small class="xb-hint" data-embed-note>${esc(t(have ? `Erkannt: ${p.provider}` : "YouTube, Vimeo oder Spotify"))}</small></div>
+            <label class="xb-check"><input type="checkbox" data-f="own" ${p.own ? "checked" : ""}><span>${esc(t("Das ist mein eigenes Projekt (Community-Richtlinien, Regel 8)"))}</span></label>`;
+        }
+        case "code":
+          return `<div class="xb-field">${label}<textarea id="${id}" class="xb-code" rows="14" spellcheck="false" maxlength="${f.max}" data-f="${path}" ${paid ? "" : "disabled"}>${esc(value)}</textarea>
+              <small class="xb-hint">${esc(t("Läuft abgeschottet: kein Zugriff auf dein Konto, keine Anfragen ins Netz, keine Formulare. Die Farben deiner Seite stehen als var(--xp-accent) usw. bereit."))}</small></div>`;
+        case "items": {
+          const list = Array.isArray(value) ? value : [];
+          const rows = list.map((it, i) => `<fieldset class="xb-item">
+              <legend>${esc(t(f.add))} ${i + 1}</legend>
+              <div class="xb-item-tools">
+                <button type="button" class="xb-icon" data-item-move="-1" data-item="${path}.${i}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
+                <button type="button" class="xb-icon" data-item-move="1" data-item="${path}.${i}" aria-label="${esc(t("Nach unten"))}" ${i === list.length - 1 ? "disabled" : ""}>${I.down}</button>
+                <button type="button" class="xb-icon" data-item-del="${path}.${i}" aria-label="${esc(t("Entfernen"))}">${I.trash}</button>
+              </div>
+              ${f.fields.map((g) => fieldHtml(g, it[g.k], `${path}.${i}.${g.k}`, s)).join("")}
+            </fieldset>`).join("");
+          return `<div class="xb-items"><span class="xb-label">${esc(t(f.label))}</span>${rows}
+              <button type="button" class="xb-add xb-small" data-item-add="${path}" ${list.length >= f.max ? "disabled" : ""}>+ ${esc(t(f.add))}</button></div>`;
+        }
+        default:
+          return `<div class="xb-field">${label}<input id="${id}" type="text" maxlength="${f.max || 200}" value="${esc(value)}" data-f="${path}"${ph}></div>`;
+      }
+    }
+    const embedUrl = (p) => (p.provider === "youtube" ? `https://youtu.be/${p.eid}` : p.provider === "vimeo" ? `https://vimeo.com/${p.eid}` : `https://open.spotify.com/${p.eid}`);
+    const seg = (name, map, value) => `<div class="xb-seg xb-seg-wide" role="group">${Object.entries(map).map(([k, v]) =>
+      `<button type="button" data-${name}="${k}" aria-pressed="${k === value}">${esc(t(Array.isArray(v) ? v[0] : v))}</button>`).join("")}</div>`;
+
+    function sectionHtml(s) {
+      const d = K.SECTIONS[s.type];
+      const fields = d.fields.filter((f) => !f.when || f.when(s.props)).map((f) => fieldHtml(f, s.props[f.k], f.k, s)).join("");
+      const variants = Object.keys(d.variants).length > 1 ? `<h3 class="xb-h">${esc(t("Variante"))}</h3>${seg("variant", d.variants, s.variant)}` : "";
+      const locked = d.premium && !paid;
+      return `<div class="xb-pad">
+          <button type="button" class="xb-back" data-back>${I.back}${esc(t("Alle Abschnitte"))}</button>
+          <div class="xb-sec-head"><h2 class="xb-h2">${esc(t(d.label))}</h2>
+            <button type="button" class="xb-icon" data-dup="${esc(s.id)}" aria-label="${esc(t("Duplizieren"))}" title="${esc(t("Duplizieren"))}" ${page.sections.length >= K.LIMITS.sections || s.type === "canvas" ? "disabled" : ""}>${I.copy}</button>
+            <button type="button" class="xb-icon xb-danger" data-del="${esc(s.id)}" aria-label="${esc(t("Löschen"))}" title="${esc(t("Löschen"))}">${I.trash}</button></div>
+          ${locked ? `<p class="xb-note">${I.lock} ${esc(t("Eigener Code gehört zu Plus. Ohne Plus wird der Abschnitt nicht veröffentlicht."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>` : ""}
+          ${s.type === "canvas" ? `<p class="xb-hint">${esc(t("Hier liegen Bilder, Texte, Grafiken, Social Links und Animationen frei platziert. Verschieben und skalieren kannst du sie direkt in der Vorschau."))}</p>
+            <button type="button" class="xb-btn xb-primary" data-goto-elements>${esc(t("Elemente bearbeiten"))}</button>` : ""}
+          ${variants}
+          ${fields ? `<h3 class="xb-h">${esc(t("Inhalt"))}</h3><div class="xb-fields">${fields}</div>` : ""}
+          <h3 class="xb-h">${esc(t("Hintergrund"))}</h3>${seg("bg", K.STYLE.bg, s.bg)}
+          <h3 class="xb-h">${esc(t("Abstand"))}</h3>${seg("pad", K.STYLE.pad, s.pad)}
+          <h3 class="xb-h">${esc(t("Ausrichtung"))}</h3>${seg("align", K.STYLE.align, s.align)}
+          <h3 class="xb-h">${esc(t("Erscheinen"))}</h3>${seg("anim", K.STYLE.anim, s.anim)}
+          <h3 class="xb-h">${esc(t("Sichtbarkeit"))}</h3>
+          <label class="xb-check"><input type="checkbox" data-hidden ${s.hidden ? "checked" : ""}><span>${esc(t("Für Besucher ausblenden"))}</span></label>
+          <details class="xb-adv"><summary>${esc(t("Für eigenes CSS"))}</summary>
+            <div class="xb-field"><label class="xb-label" for="xb-name">${esc(t("Name des Abschnitts"))}</label>
+              <input id="xb-name" type="text" maxlength="24" pattern="[a-z][a-z0-9-]*" placeholder="z. B. projekte" value="${esc(s.name)}" data-name>
+              <small class="xb-hint">${esc(t("Kleinbuchstaben, Ziffern, Bindestrich. Im CSS als .xp-u-NAME, außerdem immer #xp-ID und .xp-s-TYP.")).replace("ID", esc(s.id)).replace("TYP", esc(s.type))}</small></div>
+          </details>
+        </div>`;
+    }
+
+    // ---- Vorlagen (profile-designs.js): fertige Designs, Vorschau mit den eigenen Angaben ----
+    const designInfo = () => {
+      const c = opts.card || {}, pr = c.profile || {};
+      const name = String(c.name || "").trim();
+      return { name, first: name.split(/\s+/)[0] || "", handle: c.handle || "", headline: String(pr.headline || c.pitch || "").slice(0, 140),
+        links: (Array.isArray(c.links) ? c.links : []).filter((l) => l && l.active !== false) };
+    };
+    const designPage = (key) => D.build(key, page, fullTheme(D.DESIGNS.find((d) => d.key === key).theme), designInfo(), K);
+    function designsHtml() {
+      if (!D) return `<div class="xb-pad"><p class="xb-empty">${esc(t("Vorlagen konnten nicht geladen werden."))}</p></div>`;
+      const tiles = D.DESIGNS.map((d) => {
+        const th = K.resolveTheme(d.theme);
+        return `<button type="button" class="xb-dz" data-design="${d.key}" style="--a:${th.bg};--c:${th.accent}">
+            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true"></span>
+            <span class="xb-dz-text"><b>${esc(t(d.name))}</b><small>${esc(t(d.desc))}</small></span>
+          </button>`;
+      }).join("");
+      return `<div class="xb-pad">
+          <p class="xb-hint">${esc(t("Ein Klick setzt Design und Aufbau auf einmal. Deine Angaben aus Karte und Profil, eigene Texte, Projekte und Zahlen bleiben erhalten. Rückgängig geht jederzeit."))}</p>
+          <div class="xb-dzs">${tiles}</div>
+        </div>`;
+    }
+    // Kleine echte Vorschau jedes Designs (ohne Bewegung), erst wenn der Reiter offen ist
+    function drawThumbs() {
+      const ctx = { ...opts.ctx(`<span class="btn btn-primary">${esc(t("Nachricht schreiben"))}</span>`), editing: false };
+      if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: true };
+      panel.querySelectorAll("[data-thumb]").forEach((box, i) => setTimeout(() => {
+        if (!box.isConnected) return;
+        try {
+          const pg = designPage(box.dataset.thumb);
+          box.innerHTML = `<span class="xb-dz-scale">${K.html(pg, ctx)}</span>`;
+          box.querySelectorAll(".xp-sec").forEach((x) => x.classList.add("is-in"));
+          box.querySelectorAll("a, button, iframe, input").forEach((x) => { x.setAttribute("tabindex", "-1"); });
+          const inner = box.firstElementChild;
+          inner.style.transform = `scale(${box.clientWidth / 1280})`;
+        } catch { box.textContent = ""; }
+      }, i * 40));
+    }
+    function applyDesign(key) {
+      const d = D && D.DESIGNS.find((x) => x.key === key);
+      if (!d) return;
+      const next = designPage(key);
+      if (!next) return;
+      const mine = canvasSec(), keep = next.sections.find((s) => s.type === "canvas");
+      if (mine && keep && mine !== keep && mine.props.page && mine.props.page.items.length
+          && !confirm(t("Dieses Design bringt eine eigene freie Fläche mit und ersetzt deine. Rückgängig ist möglich. Weiter?"))) return;
+      const own = !D.hasOwnCanvas(key) && next.sections.some((s) => s.type === "canvas");
+      change(() => {
+        const before = fullTheme();
+        page = next;
+        // Eigene freie Fläche, die bleibt, nimmt die Farben des neuen Designs mit
+        if (own) followTheme(before);
+      }, "", { noFollow: true });
+      sel = null; view = "list"; tab = "sections";
+      if (free) free.select(null);
+      drawPanel();
+      say(t("Design „{n}“ übernommen – Rückgängig mit ↶.").replace("{n}", t(d.name)), "ok");
+      preview.scrollIntoView && $("[data-stage]").scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // ---- Design ----
+    function designHtml() {
+      const th = K.resolveTheme(page.theme), issues = K.themeIssues(page.theme);
+      const presets = Object.entries(K.THEMES).map(([k, v]) => `<button type="button" class="xb-theme" data-preset="${k}" aria-pressed="${page.theme.preset === k}"
+          style="--a:${v.bg};--b:${v.surface};--c:${v.accent};--d:${v.text}"><span class="xb-swatch" aria-hidden="true"><i></i><i></i><i></i></span>${esc(t(v.label))}</button>`).join("");
+      const COLORS = { bg: "Hintergrund", surface: "Flächen", text: "Text", accent: "Akzent", accent2: "Akzent 2" };
+      const colors = Object.entries(COLORS).map(([k, l]) => `<label class="xb-color"><input type="color" value="${th[k]}" data-color="${k}"><span>${esc(t(l))}</span><code>${th[k]}</code></label>`).join("");
+      const custom = ["bg", "surface", "text", "accent", "accent2"].some((k) => page.theme[k]);
+      return `<div class="xb-pad">
+          <h3 class="xb-h">${esc(t("Theme"))}</h3><div class="xb-themes">${presets}</div>
+          <h3 class="xb-h">${esc(t("Farben"))}</h3><div class="xb-colors">${colors}</div>
+          ${custom ? `<button type="button" class="xb-btn xb-small xb-ghost" data-colors-reset>${esc(t("Farben des Themes wiederherstellen"))}</button>` : ""}
+          <div class="xb-check-list" role="status">${issues.length ? issues.map((x) => `<p class="xb-warn">⚠ ${esc(t(x))}</p>`).join("") : `<p class="xb-ok">✓ ${esc(t("Gut lesbar (WCAG AA)."))}</p>`}</div>
+          <h3 class="xb-h">${esc(t("Schrift"))}</h3>${seg("font", K.FONTS, th.font)}
+          <h3 class="xb-h">${esc(t("Ecken"))}</h3>${seg("radius", K.RADII, th.radius)}
+          <h3 class="xb-h">${esc(t("Dichte"))}</h3>${seg("density", K.DENSITY, th.density)}
+          <h3 class="xb-h">${esc(t("Breite"))}</h3>${seg("width", K.WIDTHS, th.width)}
+          <h3 class="xb-h">${esc(t("Bewegung"))}</h3>${seg("motion", K.MOTION, th.motion)}
+        </div>`;
+    }
+
+    // ---- Code ----
+    const cssBad = (css) => {
+      const m = K.CSS_FORBIDDEN.exec(css || "");
+      return m ? esc(t("„{x}“ ist nicht erlaubt – so lässt sich die Seite nicht speichern.").replace("{x}", m[1].trim())) : "";
+    };
+    function codeHtml() {
+      return `<div class="xb-pad">
+          <h3 class="xb-h">${esc(t("Eigenes CSS"))}</h3>
+          ${paid ? "" : `<p class="xb-note">${I.lock} ${esc(t("Eigenes CSS und Widgets gehören zu Plus."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>`}
+          <textarea class="xb-code" rows="16" spellcheck="false" maxlength="${K.LIMITS.css}" data-css placeholder=".xp-s-hero .xp-h1 { letter-spacing: -0.05em; }" ${paid ? "" : "disabled"}>${esc(page.css)}</textarea>
+          <p class="xb-count"><span data-css-count>${page.css.length}</span> / ${K.LIMITS.css}</p>
+          <p class="xb-warn" data-css-bad>${cssBad(page.css)}</p>
+          <p class="xb-warn" data-css-dropped>${esc(droppedText())}</p>
+          <details class="xb-adv" open><summary>${esc(t("So funktioniert es"))}</summary>
+            <ul class="xb-doc">
+              <li>${esc(t("Wirkt nur auf deine Seite – nie auf Kopfzeile, Menüs oder die Knöpfe von Xyntal."))}</li>
+              <li>${esc(t(":root, html und body stehen für die Fläche deiner Seite."))}</li>
+              <li>${esc(t("Abschnitte: .xp-s-hero, .xp-s-about, .xp-s-showcase … oder dein eigener Name als .xp-u-NAME."))}</li>
+              <li>${esc(t("Variablen: --xp-bg, --xp-surface, --xp-text, --xp-muted, --xp-accent, --xp-accent-2, --xp-radius, --xp-font, --xp-space."))}</li>
+              <li>${esc(t("Nicht erlaubt: @import, @font-face und url() – Bilder lädst du über den Showcase hoch."))}</li>
+              <li>${esc(t("Eigenes HTML und JavaScript: Abschnitt „Eigener Code“ hinzufügen."))}</li>
+            </ul>
+          </details>
+        </div>`;
+    }
+
+    // ---- Werte setzen ----
+    function setPath(obj, path, value) {
+      const keys = path.split(".");
+      let o = obj;
+      for (let i = 0; i < keys.length - 1; i++) o = o[keys[i]];
+      o[keys[keys.length - 1]] = value;
+    }
+    function getPath(obj, path) { return path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj); }
+    function itemsField(s, path) { return K.SECTIONS[s.type].fields.find((f) => f.k === path.split(".")[0]); }
+
+    panel.addEventListener("input", (e) => {
+      if (tab === "elements" && free && free.onInput(e)) return;
+      const el = e.target, s = find(sel);
+      if (el.matches("[data-f]") && s && el.type !== "checkbox" && el.tagName !== "SELECT") {
+        change(() => setPath(s.props, el.dataset.f, el.value), `${s.id}:${el.dataset.f}`);
+        if (el.type === "url") { const bad = el.value && !K.safeUrl(el.value); let w = el.parentElement.querySelector(".xb-warn"); if (bad && !w) el.insertAdjacentHTML("afterend", `<small class="xb-warn">${esc(t("Bitte eine vollständige Adresse mit https:// eingeben."))}</small>`); else if (!bad && w) w.remove(); }
+      } else if (el.matches("[data-name]") && s) {
+        const v = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24);
+        change(() => { s.name = /^[a-z][a-z0-9-]*$/.test(v) ? v : ""; }, `${s.id}:name`);
+      } else if (el.matches("[data-embed]") && s) {
+        const r = window.XyntalPageCanvas && window.XyntalPageCanvas.parseEmbed(el.value);
+        const note = panel.querySelector("[data-embed-note]");
+        if (note) note.textContent = r ? `${t("Erkannt")}: ${r.provider}` : el.value ? t("Diese Adresse wird nicht erkannt.") : t("YouTube, Vimeo oder Spotify");
+        change(() => { s.props.provider = r ? r.provider : ""; s.props.eid = r ? r.id : ""; }, `${s.id}:embed`);
+      } else if (el.matches("[data-css]")) {
+        panel.querySelector("[data-css-count]").textContent = el.value.length;
+        panel.querySelector("[data-css-bad]").innerHTML = cssBad(el.value);
+        change(() => { page.css = el.value; }, "css");
+      }
+    });
+    panel.addEventListener("change", (e) => {
+      if (tab === "elements" && free && free.onChange(e)) return;
+      if (tab === "designs" && e.target.matches("[data-design-keep]")) return;
+      const el = e.target, s = find(sel);
+      if (el.matches("[data-f]") && s && (el.type === "checkbox" || el.tagName === "SELECT")) {
+        change(() => setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value), "", { panel: el.tagName === "SELECT" });
+      } else if (el.matches("[data-hidden]") && s) change(() => { s.hidden = el.checked; }, "");
+      else if (el.matches("[data-color]")) {
+        const k = el.dataset.color, v = el.value.toLowerCase();
+        change(() => { page.theme[k] = v; }, "", { panel: true });
+      } else if (el.matches("[data-upload]") && s) upload(el, s);
+    });
+    // Farbwähler: beim Ziehen nur die Vorschau, gespeichert wird bei „change“
+    panel.addEventListener("input", (e) => {
+      const el = e.target;
+      if (!el.matches("[data-color]")) return;
+      page.theme[el.dataset.color] = el.value.toLowerCase();
+      const code = el.parentElement.querySelector("code"); if (code) code.textContent = el.value.toLowerCase();
+      drawPreview();
+    });
+    // Tab in Code-Feldern rückt ein, statt das Feld zu verlassen (Escape, dann Tab verlässt es)
+    panel.addEventListener("keydown", (e) => {
+      const el = e.target;
+      if (e.key === "Tab" && !e.shiftKey && el.classList && el.classList.contains("xb-code") && !el.dataset.escaped) {
+        e.preventDefault();
+        el.setRangeText("  ", el.selectionStart, el.selectionEnd, "end");
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+      } else if (e.key === "Escape" && el.classList && el.classList.contains("xb-code")) el.dataset.escaped = "1";
+      else if (el.dataset) delete el.dataset.escaped;
+    });
+
+    panel.addEventListener("click", (e) => {
+      if (tab === "elements" && free && free.onClick(e)) return;
+      const b = e.target.closest("button");
+      if (!b || b.disabled) return;
+      if (b.dataset.design) { applyDesign(b.dataset.design); return; }
+      const s = find(sel);
+      if (b.dataset.open) { sel = b.dataset.open; view = "section"; drawPanel(); markSelected(); scrollToSel(); return; }
+      if (b.hasAttribute("data-library")) { view = "library"; drawPanel(); return; }
+      if (b.hasAttribute("data-back")) { view = "list"; drawPanel(); return; }
+      if (b.hasAttribute("data-goto-elements")) { tab = "elements"; drawPanel(); if (free) free.afterPreview(); return; }
+      if (b.dataset.insert === "canvas") {
+        change(() => ensureCanvas());
+        sel = canvasSec().id; tab = "elements"; view = "list"; drawPanel(); markSelected(); scrollToSel();
+        return;
+      }
+      if (b.dataset.insert) {
+        const type = b.dataset.insert;
+        const ns = localize(K.section(type, type === "cta" ? { bg: "soft", align: "center" } : undefined));
+        const at = sel && find(sel) ? page.sections.indexOf(find(sel)) + 1 : page.sections.length;
+        change(() => { page.sections.splice(at, 0, ns); });
+        sel = ns.id; view = "section"; drawPanel(); markSelected(); scrollToSel();
+        return;
+      }
+      if (b.dataset.hide) { const x = find(b.dataset.hide); change(() => { x.hidden = !x.hidden; }, "", { panel: true }); return; }
+      if (b.dataset.move && b.dataset.id) { move(b.dataset.id, Number(b.dataset.move)); return; }
+      if (b.dataset.dup) {
+        const x = find(b.dataset.dup), copy = JSON.parse(JSON.stringify(x));
+        copy.id = K.newId();
+        change(() => page.sections.splice(page.sections.indexOf(x) + 1, 0, copy));
+        sel = copy.id; drawPanel(); markSelected(); scrollToSel();
+        return;
+      }
+      if (b.dataset.del) {
+        const x = find(b.dataset.del);
+        if (x.type === "canvas" && !confirm(t("Die freie Fläche wirklich löschen? Ihr Inhalt ist danach nur noch über „Rückgängig“ zu holen."))) return;
+        change(() => page.sections.splice(page.sections.indexOf(x), 1));
+        sel = null; view = "list"; drawPanel();
+        return;
+      }
+      if (s && b.dataset.variant) { change(() => { s.variant = b.dataset.variant; }, "", { panel: true }); return; }
+      for (const k of ["bg", "pad", "align", "anim"]) if (s && b.dataset[k]) { change(() => { s[k] = b.dataset[k]; }, "", { panel: true }); return; }
+      if (s && b.dataset.itemAdd) {
+        const f = itemsField(s, b.dataset.itemAdd);
+        const blank = {}; f.fields.forEach((g) => { blank[g.k] = ""; });
+        change(() => { const list = getPath(s.props, b.dataset.itemAdd) || []; list.push(blank); setPath(s.props, b.dataset.itemAdd, list); }, "", { panel: true });
+        return;
+      }
+      if (s && b.dataset.itemDel) {
+        const parts = b.dataset.itemDel.split("."), i = Number(parts.pop()), list = getPath(s.props, parts.join("."));
+        change(() => list.splice(i, 1), "", { panel: true });
+        return;
+      }
+      if (s && b.dataset.itemMove) {
+        const parts = b.dataset.item.split("."), i = Number(parts.pop()), list = getPath(s.props, parts.join(".")), j = i + Number(b.dataset.itemMove);
+        if (j < 0 || j >= list.length) return;
+        change(() => { [list[i], list[j]] = [list[j], list[i]]; }, "", { panel: true });
+        return;
+      }
+      if (s && b.dataset.clear) { change(() => setPath(s.props, b.dataset.clear, ""), "", { panel: true }); return; }
+      if (b.dataset.preset) {
+        // Neues Theme: eigene Farben, Schrift und Ecken fallen weg; Dichte, Breite und Bewegung bleiben
+        const keep = { density: page.theme.density, width: page.theme.width, motion: page.theme.motion };
+        change(() => { page.theme = { preset: b.dataset.preset }; Object.entries(keep).forEach(([k, v]) => { if (v) page.theme[k] = v; }); }, "", { panel: true });
+        return;
+      }
+      if (b.hasAttribute("data-colors-reset")) { change(() => { ["bg", "surface", "text", "accent", "accent2"].forEach((k) => delete page.theme[k]); }, "", { panel: true }); return; }
+      for (const k of ["font", "radius", "density", "width", "motion"]) if (b.dataset[k]) { change(() => { page.theme[k] = b.dataset[k]; }, "", { panel: true }); return; }
+    });
+    panel.addEventListener("keydown", (e) => {
+      const lab = e.target.closest("label.xb-btn");
+      if (lab && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); lab.querySelector("input").click(); }
+    });
+    function move(id, dir) {
+      const x = find(id), i = page.sections.indexOf(x), j = i + dir;
+      if (j < 0 || j >= page.sections.length) return;
+      change(() => { page.sections.splice(i, 1); page.sections.splice(j, 0, x); }, "", { panel: true });
+      const btn = panel.querySelector(`[data-move="${dir}"][data-id="${id}"]`);
+      if (btn && !btn.disabled) btn.focus();
+    }
+    function scrollToSel() {
+      const el = preview.querySelector(`[data-sec="${sel}"]`);
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+    }
+
+    // Ziehen und Ablegen in der Liste
+    let dragId = null;
+    panel.addEventListener("dragstart", (e) => { const row = e.target.closest(".xb-row"); if (!row) return; dragId = row.dataset.id; row.classList.add("is-drag"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragId); });
+    panel.addEventListener("dragend", () => { dragId = null; panel.querySelectorAll(".is-drag, .is-over").forEach((x) => x.classList.remove("is-drag", "is-over")); });
+    panel.addEventListener("dragover", (e) => {
+      const row = e.target.closest(".xb-row"); if (!row || !dragId) return;
+      e.preventDefault();
+      panel.querySelectorAll(".is-over").forEach((x) => x.classList.remove("is-over"));
+      if (row.dataset.id !== dragId) row.classList.add("is-over");
+    });
+    panel.addEventListener("drop", (e) => {
+      const row = e.target.closest(".xb-row"); if (!row || !dragId || row.dataset.id === dragId) return;
+      e.preventDefault();
+      const x = find(dragId), target = find(row.dataset.id);
+      change(() => { page.sections.splice(page.sections.indexOf(x), 1); page.sections.splice(page.sections.indexOf(target) + (e.offsetY > row.offsetHeight / 2 ? 1 : 0), 0, x); }, "", { panel: true });
+    });
+
+    // ---- Bilder hochladen (Showcase): wie im freien Editor, Bucket page-media, als WebP auf höchstens 1600 px ----
+    async function upload(input, s) {
+      const file = input.files && input.files[0], path = input.dataset.upload;
+      input.value = "";
+      if (!file) return;
+      const name = await uploadFile(file);
+      if (name) change(() => setPath(s.props, path, name), "", { panel: true });
+    }
+    async function uploadFile(file) {
+      say(t("Bild wird hochgeladen …"));
+      try {
+        let blob = file, ext = file.type === "image/gif" ? "gif" : file.type === "image/png" ? "png" : "jpg";
+        if (file.type !== "image/gif") {
+          const bmp = await createImageBitmap(file);
+          const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+          const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+          cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+          const webp = await new Promise((ok) => cv.toBlob(ok, "image/webp", 0.86));
+          if (webp && webp.type === "image/webp") { blob = webp; ext = "webp"; }
+        }
+        if (blob.size > 3 * 1024 * 1024) throw new Error("size");
+        const name = `${uid}/${crypto.randomUUID()}.${ext}`;
+        const { error } = await sb.storage.from("page-media").upload(name, blob, { contentType: blob.type || `image/${ext}`, upsert: false });
+        if (error) throw error;
+        say("");
+        return name;
+      } catch (err) {
+        say(t(err && err.message === "size" ? "Das Bild ist größer als 3 MB." : "Das Bild konnte nicht hochgeladen werden."), "error");
+        return "";
+      }
+    }
+
+    // ---- Freie Fläche (profile-free.js) ----
+    // Legt die Fläche an, wenn es noch keine gibt: nach dem gewählten Abschnitt, sonst nach dem Kopfbereich
+    function ensureCanvas() {
+      if (canvasSec()) { canvasSec().hidden = false; return canvasSec(); }
+      const th = fullTheme();
+      const s = K.section("text");
+      Object.assign(s, { type: "canvas", variant: "free", pad: "m", props: { page: C.normalize({ w: C.WIDE, h: 560, bg: { color: th.bg }, items: [] }) } });
+      const cur = sel && find(sel);
+      const hero = page.sections.findIndex((x) => x.type === "hero");
+      const at = cur ? page.sections.indexOf(cur) + 1 : hero >= 0 ? hero + 1 : 0;
+      page.sections.splice(at, 0, s);
+      if (page.sections.length > K.LIMITS.sections) page.sections.length = K.LIMITS.sections;
+      return s;
+    }
+    let free = null;
+    if (window.XyntalFreeArea && C) {
+      free = window.XyntalFreeArea.create({
+        t, esc, panel, preview, stage: $("[data-stage]"),
+        canvas: () => { const cs = canvasSec(); return cs && cs.props.page ? cs : null; },
+        ensureCanvas, theme: () => fullTheme(), paid: () => paid, device: () => device, tab: () => tab,
+        links: () => ((opts.card && Array.isArray(opts.card.links) ? opts.card.links : []).filter((l) => l && l.active !== false && l.id)),
+        blocks: () => { const c = opts.ctx("").canvasOpts; const out = {}; Object.keys(C.BLOCKS).forEach((k) => { out[k] = c && c.block ? c.block(k) : ""; }); return out; },
+        base: () => (opts.ctx("").base || ""),
+        change, snapshot, commitFrom, restore: (json) => { page = JSON.parse(json); drawAll(); },
+        drawPanel, drawPreview, say, upload: uploadFile,
+        selectCanvas: () => { const cs = canvasSec(); if (cs) { sel = cs.id; markSelected(); } },
+        showElements: () => { tab = "elements"; drawPanel(); },
+      });
+    }
+
+    // ---- Speichern ----
+    function saveError(err) {
+      const code = err && err.code, msg = String((err && err.message) || "");
+      if (code === "54000") return t(/too large/.test(msg) ? "Die Seite ist zu groß. Kürze Texte oder Code." : "Zu viele Abschnitte oder Elemente für deinen Tarif.");
+      if (code === "P0002") return t("Lege zuerst deine Karte an.");
+      if (code === "28000") return t("Bitte melde dich neu an.");
+      if (/needs plus/.test(msg)) return t("Eigenes CSS und eigener Code gehören zu Plus. Entferne sie oder wechsle den Tarif.");
+      if (code === "42501") return t("Dein Konto ist gesperrt – Änderungen sind gerade nicht möglich.");
+      if (/XYNTAL_MODERATION:beleidigung/.test(msg)) return t("Bitte bleib respektvoll: Ein Text enthält eine Beleidigung und wurde nicht gespeichert.");
+      if (/XYNTAL_MODERATION:scam/.test(msg)) return t("Ein Text sieht nach Betrug oder Spam aus und wurde nicht gespeichert.");
+      if (/XYNTAL_MODERATION/.test(msg)) return t("Ein Text oder eine Adresse ist nicht erlaubt (z. B. Kurzlinks oder verschleierte Adressen).");
+      if (/embed not confirmed/.test(msg)) return t("Bitte bestätige beim Video / bei der Musik, dass es dein eigenes Projekt ist.");
+      if (/invalid css/.test(msg)) return t("Das CSS enthält etwas Unerlaubtes (@import, url() oder Ähnliches).");
+      if (/invalid (section|page|theme)/.test(msg) || code === "22023") return t("Die Datenbank kennt den Baukasten noch nicht oder lehnt einen Wert ab – bitte das neueste SQL ausführen.");
+      return t("Speichern hat nicht geklappt. Bitte versuch es noch einmal.");
+    }
+    // Was gespeichert wird: bereinigt; ohne Plus kein CSS und keine Code-Abschnitte
+    function outgoing() {
+      const p = K.normalize(page);
+      if (!paid) { p.css = ""; p.sections = p.sections.filter((s) => s.type !== "code"); }
+      return p;
+    }
+    function scheduleDraft() {
+      if (!canDraft) return;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(saveDraft, 1500);
+      say(t("Änderungen …"));
+    }
+    async function saveDraft() {
+      clearTimeout(draftTimer);
+      if (!canDraft || draftSaved) return true;
+      const { error } = await sb.rpc("save_my_page_draft", { p_page: outgoing() });
+      if (error) { say(saveError(error), "error"); return false; }
+      draftSaved = true;
+      say(t("Entwurf gespeichert – noch nicht veröffentlicht."));
+      return true;
+    }
+    publishBtn.addEventListener("click", async () => {
+      if (busy) return;
+      if (!paid && (page.css || page.sections.some((s) => s.type === "code")) && !confirm(t("Eigenes CSS und Widgets gehören zu Plus und werden nicht veröffentlicht. Trotzdem veröffentlichen?"))) return;
+      busy = true; buttons(); say(t("Wird veröffentlicht …"));
+      clearTimeout(draftTimer);
+      const { error } = await sb.rpc("save_my_page", { p_page: outgoing() });
+      busy = false;
+      if (error) { say(saveError(error), "error"); buttons(); return; }
+      dirty = false; draftSaved = true;
+      say(t("Veröffentlicht ✓"), "ok");
+      buttons();
+    });
+    $("[data-close]").addEventListener("click", async () => {
+      if (!draftSaved && canDraft) { say(t("Entwurf wird gespeichert …")); await saveDraft(); }
+      if (!draftSaved && !confirm(t("Ungespeicherte Änderungen verwerfen?"))) return;
+      draftSaved = true;
+      location.assign(location.pathname);
+    });
+    window.addEventListener("beforeunload", (e) => { if (!draftSaved) { e.preventDefault(); e.returnValue = ""; } });
+
+    // ---- Kopfzeile ----
+    root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; drawPanel(); }));
+    root.querySelectorAll("[data-device]").forEach((b) => b.addEventListener("click", () => {
+      device = b.dataset.device; frame.dataset.device = device;
+      root.querySelectorAll("[data-device]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      if (canvasSec()) { drawPreview(); if (tab === "elements") drawPanel(); }
+    }));
+    undoBtn.addEventListener("click", doUndo);
+    redoBtn.addEventListener("click", doRedo);
+    document.addEventListener("keydown", (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z") return;
+      if (e.target.closest && e.target.closest("input, textarea")) return;
+      e.preventDefault();
+      if (e.shiftKey) doRedo(); else doUndo();
+    });
+    const menu = $("[data-menu]"), moreBtn = $("[data-more]");
+    const toggleMenu = (on) => { menu.hidden = !on; moreBtn.setAttribute("aria-expanded", String(on)); };
+    moreBtn.addEventListener("click", () => toggleMenu(menu.hidden));
+    document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest(".xb-more")) toggleMenu(false); });
+    $("[data-starter]").addEventListener("click", () => {
+      toggleMenu(false);
+      if (!confirm(t("Mit den Standard-Abschnitten neu beginnen? Rückgängig ist möglich."))) return;
+      const theme = page.theme;
+      change(() => { page = starterPage(); page.theme = theme; });
+      sel = null; view = "list"; drawPanel();
+    });
+    $("[data-free]").addEventListener("click", async () => {
+      toggleMenu(false);
+      if (!confirm(t("Zum freien Editor wechseln? Veröffentlichst du dort, ersetzt die freie Seite deinen Baukasten."))) return;
+      if (!draftSaved) await saveDraft();
+      draftSaved = true;
+      location.assign(`${location.pathname}#frei`);
+      location.reload();
+    });
+    $("[data-remove]").addEventListener("click", async () => {
+      toggleMenu(false);
+      if (!confirm(t("Baukasten entfernen? Deine Seite zeigt dann wieder die Standardansicht. Die letzten Fassungen bleiben gespeichert."))) return;
+      const { error } = await sb.rpc("save_my_page", { p_page: null });
+      if (error) { say(saveError(error), "error"); return; }
+      draftSaved = true;
+      location.assign(location.pathname);
+    });
+
+    // is_premium / is_admin der eigenen Zeile (wie page-editor.js); Admins haben alles von Plus
+    async function ownFlags() {
+      const r = await safeRpc("get_my_profile");
+      if (r.error && (r.error.code === "PGRST202" || r.status === 404)) return sb.from("profiles").select("is_premium,is_admin").eq("id", uid).maybeSingle();
+      return { data: r.error ? null : (Array.isArray(r.data) ? r.data[0] : r.data) || null };
+    }
+
+    // ---- Start ----
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) { loading.innerHTML = `${esc(t("Melde dich an, um deine Seite zu gestalten."))} <a class="text-link" href="/login">${esc(t("Anmelden"))}</a>`; return; }
+      uid = session.user.id;
+      try {
+        const [st, pr] = await Promise.all([sb.rpc("get_my_page_state"), ownFlags()]);
+        let saved = null, draft = null;
+        if (st.error) { const p = await sb.rpc("get_my_page"); if (p.error) throw p.error; saved = p.data; }
+        else { canDraft = true; saved = st.data && st.data.page; draft = st.data && st.data.draft; }
+        paid = !!(pr && pr.data && (pr.data.is_premium || pr.data.is_admin));
+        if (K.isKit(draft)) { page = K.normalize(draft); dirty = true; say(t("Dein Entwurf ist geladen – noch nicht veröffentlicht.")); }
+        else if (K.isKit(saved)) page = K.normalize(saved);
+        else {
+          // Erster Start: bisherige freie Seite übernehmen, sonst die Standard-Abschnitte
+          page = saved && Array.isArray(saved.items) && saved.items.length ? K.fromLegacy(saved) : starterPage();
+          dirty = true; draftSaved = false;
+          say(t("Noch nicht veröffentlicht."));
+        }
+        loading.hidden = true; app.hidden = false;
+        drawAll();
+      } catch {
+        loading.textContent = t("Deine Seite lässt sich gerade nicht laden. Bitte versuch es später noch einmal.");
+      }
+    })();
+  }
+
+  window.XyntalProfileBuilder = { open };
+})();

@@ -27,8 +27,8 @@
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/plexsans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/neu.css?v=43">
-  <link rel="stylesheet" href="/site-search.css?v=4">
-  <link rel="stylesheet" href="/site-header.css?v=23">
+  <link rel="stylesheet" href="/site-search.css?v=7-fx1">
+  <link rel="stylesheet" href="/site-header.css?v=25-fx1">
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="css/start.css?v=4">
 
@@ -39,6 +39,8 @@
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
   <link rel="alternate" hreflang="x-default" href="https://xyntal.com/">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal zeigt dir Mitgründer und Projektpartner, die zu deinem Vorhaben passen, und begründet jeden Vorschlag. Danach arbeitet ihr in derselben App: Arbeitsbereiche mit Projekten und Aufgaben, Nachrichten, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Wie komme ich rein?","acceptedAnswer":{"@type":"Answer","text":"Lade die App für Windows oder Mac direkt herunter. Ohne Bewerbung."}},{"@type":"Question","name":"Worauf läuft es?","acceptedAnswer":{"@type":"Answer","text":"Auf Mac und Windows. Linux und Handy gibt es noch nicht."}},{"@type":"Question","name":"Was kann die App außer Matching?","acceptedAnswer":{"@type":"Answer","text":"Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen."}},{"@type":"Question","name":"Kann ich Claude mit Xyntal verbinden?","acceptedAnswer":{"@type":"Answer","text":"Ja. Xyntal hat einen MCP-Server für Claude Code, Claude Desktop und claude.ai. Die Anleitung steht unter xyntal.com/claude-verbinden."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Nichts für den Einstieg: Free ist dauerhaft kostenlos. Für mehr Funktionen gibt es bezahlte Tarife, siehe Preise."}}]}]}</script>
+  <link rel="stylesheet" href="/flow.css?v=1-fx1">
+  <script src="/flow.js?v=1-fx1" defer></script>
 </head>
 <body>
 
@@ -79,10 +81,10 @@
       <a class="nav-main" href="/demo">App-Demo</a>
       <a class="nav-main" href="/matching">Matching</a>
       <a class="nav-main" href="/preise">Preise</a>
-      <a class="nav-main" href="/unternehmen">Für Firmen</a>
       <a class="nav-main" href="/xchange">Xchange</a>
-      <a class="nav-main" href="/abzeichen">Abzeichen</a>
-      <a class="nav-main nav-end" href="/ueber-uns">Über uns</a>
+      <a class="nav-main" href="/mitglieder">Mitglieder</a>
+      <a class="nav-main" href="/vorlagen">Marketplace</a>
+      <a class="nav-main nav-end" href="/abzeichen">Abzeichen</a>
       <a class="hide-sm" href="/nachrichten" data-messages hidden>Nachrichten</a>
       <a class="hide-sm" href="/login" data-account>Login</a>
       <a class="nav-cta" href="/login#registrieren" data-apply>Konto anlegen</a>
@@ -620,11 +622,11 @@
     <div class="foot__cols">
       <nav aria-labelledby="foot-h-1">
         <p class="foot__h mono" id="foot-h-1">Plattform</p>
-        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a>
+        <a href="/demo">Demo</a><a href="/community">Community</a><a href="/xchange">Xchange</a><a href="/mitglieder">Mitglieder</a><a href="/abzeichen">Abzeichen</a><a href="/matching">Matching</a><a href="/blog">Blog</a><a href="/ueber-uns">Über uns</a>
       </nav>
       <nav aria-labelledby="foot-h-2">
         <p class="foot__h mono" id="foot-h-2">Angebot</p>
-        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
+        <a href="/preise">Preise</a><a href="/unternehmen">Für Firmen</a><a href="/gruender">Für Gründer:innen</a><a href="/entwickler">Für Entwickler:innen</a><a href="/designer">Für Designer:innen</a><a href="/kooperationen">Kooperationen</a><a href="/empfehlen">Empfehlen</a><a href="/login">Login</a>
       </nav>
       <nav class="foot__legal" aria-labelledby="foot-h-3">
         <p class="foot__h mono" id="foot-h-3">Rechtliches</p>
@@ -641,7 +643,7 @@
 
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/hero-gl.js?v=16" defer></script>
-<script src="/i18n-en.js?v=201" defer></script>
+<script src="/i18n-en.js?v=217" defer></script>
 <script src="/i18n.js?v=36" defer></script>
 <script src="js/neu.js?v=19" defer></script>
 <script src="js/start.js?v=4" defer></script>
@@ -649,7 +651,7 @@
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
 <script src="invite.js?v=5" defer></script>
-<script src="/account-menu.js?v=59" defer></script>
-<script src="/site-search.js?v=6" defer></script>
+<script src="/account-menu.js?v=62" defer></script>
+<script src="/site-search.js?v=8" defer></script>
 </body>
 </html>

@@ -34,9 +34,23 @@
     on: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>',
     off: '<path d="M2.5 12s3.5-6 9.5-6c1.6 0 3 .4 4.3 1M21.5 12s-3.5 6-9.5 6c-1.6 0-3-.4-4.3-1M4 4l16 16"/>',
     del: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>',
+    time: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     chev: '<path d="m7 10 5 5 5-5"/>',
     grip: '<circle cx="9" cy="6" r="1.3"/><circle cx="15" cy="6" r="1.3"/><circle cx="9" cy="12" r="1.3"/><circle cx="15" cy="12" r="1.3"/><circle cx="9" cy="18" r="1.3"/><circle cx="15" cy="18" r="1.3"/>',
   };
+  // Zeitplan: Zeitpunkte aus der Datenbank (ISO) für <input type="datetime-local"> und zurück
+  const pad = (n) => String(n).padStart(2, "0");
+  const toLocal = (iso) => { if (!iso) return ""; const d = new Date(iso); return isNaN(d) ? "" : `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const toIso = (local) => { if (!local) return null; const d = new Date(local); return isNaN(d) ? null : d.toISOString(); };
+  const short = (iso) => new Date(iso).toLocaleString(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
+  // Hinweis an der Zeile: geplant (noch nicht sichtbar), abgelaufen oder sichtbar bis …
+  function windowTag(r) {
+    const now = Date.now(), from = r.from ? Date.parse(r.from) : null, until = r.until ? Date.parse(r.until) : null;
+    if (from && from > now) return t("Ab {t} sichtbar").replace("{t}", short(r.from));
+    if (until && until <= now) return t("Abgelaufen");
+    if (until) return t("Bis {t} sichtbar").replace("{t}", short(r.until));
+    return "";
+  }
   const tool = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${TOOL[k]}</svg>`;
 
   function render() {
@@ -55,11 +69,17 @@
           <button type="button" class="le-btn le-grip" data-drag title="${esc(t("Ziehen zum Verschieben"))}" aria-label="${esc(t("Ziehen zum Verschieben"))}" tabindex="-1">${tool("grip")}</button>
           <button type="button" class="le-btn" data-act="up" title="${esc(t("Nach oben"))}" aria-label="${esc(t("Nach oben"))}"${i === 0 ? " disabled" : ""}>${tool("up")}</button>
           <button type="button" class="le-btn" data-act="down" title="${esc(t("Nach unten"))}" aria-label="${esc(t("Nach unten"))}"${i === rows.length - 1 ? " disabled" : ""}>${tool("down")}</button>
+          <button type="button" class="le-btn${r.from || r.until ? " is-on" : ""}" data-act="time" aria-expanded="${r.timeOpen ? "true" : "false"}" title="${esc(t("Zeitplan"))}" aria-label="${esc(t("Zeitplan"))}">${tool("time")}</button>
           <button type="button" class="le-btn" data-act="toggle" aria-pressed="${r.active ? "false" : "true"}" title="${esc(t(r.active ? "Ausblenden" : "Einblenden"))}" aria-label="${esc(t(r.active ? "Ausblenden" : "Einblenden"))}">${tool(r.active ? "on" : "off")}</button>
           <button type="button" class="le-btn le-btn-del" data-act="del" title="${esc(t("Löschen"))}" aria-label="${esc(t("Löschen"))}">${tool("del")}</button>
         </div>
-        ${r.active ? "" : `<span class="le-tag">${esc(t("Ausgeblendet"))}</span>`}
-        ${paid && r.clicks != null ? `<span class="le-clicks" data-no-i18n>${Number(r.clicks)} ${esc(t("Klicks"))}</span>` : ""}
+        ${r.active ? (windowTag(r) ? `<span class="le-tag" data-no-i18n>${esc(windowTag(r))}</span>` : "") : `<span class="le-tag">${esc(t("Ausgeblendet"))}</span>`}
+        ${r.clicks != null ? `<span class="le-clicks" data-no-i18n>${Number(r.clicks)} ${esc(t("Klicks"))}</span>` : ""}
+        ${r.timeOpen ? `<div class="le-time">
+          <label><span>${esc(t("Sichtbar ab"))}</span><input type="datetime-local" data-f="fromLocal" value="${esc(toLocal(r.from))}"></label>
+          <label><span>${esc(t("Sichtbar bis"))}</span><input type="datetime-local" data-f="untilLocal" value="${esc(toLocal(r.until))}"></label>
+          <p class="le-time-hint">${esc(t("Leer lassen für immer sichtbar. Die Zeit gilt in deiner Zeitzone."))}</p>
+        </div>` : ""}
       </li>`).join("");
     empty.hidden = rows.length > 0;
     addBtn.disabled = busy || rows.length >= limit();
@@ -67,16 +87,16 @@
     // Creator (Xchange-Creator-Team, nicht käuflich) hat die Grenzen von Ultra, heißt aber Creator
     const plan = admin ? t("Admin") : creator ? "Creator" : tier.name;
     const more = up ? ` · <a class="text-link" href="/preise">${esc(t("Bis zu {n} Links mit {plan}").replace("{n}", up.max).replace("{plan}", up.name))}</a>` : "";
-    const stats = paid ? "" : ` · ${esc(t("Klickstatistik ab Plus"))}`;
     const full = rows.length >= limit() ? ` <b class="le-full">${esc(t("Limit erreicht"))}</b>` : "";
-    count.innerHTML = `<span class="le-meter${rows.length >= limit() ? " is-full" : ""}" aria-hidden="true"><i style="width:${Math.min(100, (rows.length / limit()) * 100)}%"></i></span><span>${rows.length} / ${limit()} ${esc(t("Links"))} (${esc(plan)})${full}${stats}${more}</span>`;
+    count.innerHTML = `<span class="le-meter${rows.length >= limit() ? " is-full" : ""}" aria-hidden="true"><i style="width:${Math.min(100, (rows.length / limit()) * 100)}%"></i></span><span>${rows.length} / ${limit()} ${esc(t("Links"))} (${esc(plan)})${full}${more}</span>`;
   }
 
   list.addEventListener("input", (e) => {
     const row = e.target.closest("[data-i]"), f = e.target.dataset.f;
     if (!row || !f) return;
     const r = rows[Number(row.dataset.i)];
-    r[f] = e.target.value;
+    if (f === "fromLocal" || f === "untilLocal") r[f === "fromLocal" ? "from" : "until"] = toIso(e.target.value);
+    else r[f] = e.target.value;
     dirty = true;
     if (f === "icon") row.querySelector("[data-ico]").innerHTML = I.svg(r.icon);
   });
@@ -148,6 +168,7 @@
     if (a === "up" && i > 0) [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]];
     else if (a === "down" && i < rows.length - 1) [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]];
     else if (a === "toggle") rows[i].active = !rows[i].active;
+    else if (a === "time") { rows[i].timeOpen = !rows[i].timeOpen; render(); list.querySelector(`[data-i="${i}"] [data-act="time"]`)?.focus(); return; }
     else if (a === "del") rows.splice(i, 1);
     else return;
     dirty = true; render();
@@ -162,8 +183,10 @@
   });
   saveBtn.addEventListener("click", async () => {
     if (busy) return;
-    const clean = rows.map((r) => ({ id: r.id, title: String(r.title).trim(), url: normalize(r.url), icon: r.icon, active: r.active !== false }));
+    const clean = rows.map((r) => ({ id: r.id, title: String(r.title).trim(), url: normalize(r.url), icon: r.icon, active: r.active !== false, from: r.from || null, until: r.until || null }));
     const bad = clean.findIndex((r) => !r.title || !validEntry(r.url));
+    const badTime = clean.findIndex((r) => r.from && r.until && Date.parse(r.until) <= Date.parse(r.from));
+    if (badTime >= 0) { say(t("Eintrag {n}: „Sichtbar bis“ muss nach „Sichtbar ab“ liegen.").replace("{n}", badTime + 1), "error"); return; }
     if (bad >= 0) { say(t("Eintrag {n}: bitte Titel und eine Adresse oder einen Text angeben.").replace("{n}", bad + 1), "error"); list.querySelector(`[data-i="${bad}"] [data-f="${clean[bad].title ? "url" : "title"}"]`)?.focus(); return; }
     busy = true; saveBtn.disabled = true; say(t("Links werden gespeichert …"));
     try {

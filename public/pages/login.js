@@ -5,7 +5,7 @@ const status = document.getElementById("status");
 // („preise“) oder mit „en/“ davor bzw. „en“ allein die englische Fassung (/en/preise, /en). Nur Kleinbuchstaben
 // und Bindestrich: kein Punkt, kein zweiter Schrägstrich, kein Schema, kein fremder Host. Englisch nur für Seiten,
 // die es unter /en gibt (wie EN_PAGES in hosting/daki/server.cjs), sonst die deutsche Adresse. null = kein Ziel.
-const NEXT_EN_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen"]);
+const NEXT_EN_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren"]);
 function nextTarget(raw) {
   const m = /^(en\/)?([a-z-]{2,30})$/.exec(String(raw || ""));
   if (!m) return null;

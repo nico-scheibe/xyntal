@@ -17,6 +17,9 @@ from urllib.parse import unquote, urlparse
 
 PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 # Umgezogene Seiten wie in hosting/daki/server.cjs (MOVED_PAGES)
+WIDGET_CSP = ("sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+              "img-src data: blob: https://xyntal.com https://db.xyntal.de; media-src data: blob: https://db.xyntal.de; font-src data:; "
+              "connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'")
 MOVED_PAGES = {"/brief": "/ueber-uns", "/partner": "/kooperationen"}
 
 
@@ -55,6 +58,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return candidate
             # Wunsch-Links dürfen ä, ö, ü enthalten (kommen kodiert an: /j%C3%BCrgen)
             handle = unicodedata.normalize("NFC", unquote(parsed))
+            # Seite einer Karten-Vorlage: /vorlagen/<kurzname> (pages/vorlagen.js liest den Kurznamen)
+            if re.fullmatch(r"/vorlagen/[a-z0-9][a-z0-9-]{1,47}/?", parsed):
+                return os.path.join(PUBLIC, "vorlagen.html")
             if re.fullmatch(r"/[a-zA-Z0-9äöüÄÖÜ][a-zA-Z0-9äöüÄÖÜ_-]{2,19}/invite/?", handle):
                 return os.path.join(PUBLIC, "invite.html")
             if re.fullmatch(r"/[a-zA-Z0-9äöüÄÖÜ][a-zA-Z0-9äöüÄÖÜ_-]{2,19}/?", handle) and not os.environ.get("XYNTAL_NO_HANDLE_ROUTE"):
@@ -82,6 +88,9 @@ class Handler(SimpleHTTPRequestHandler):
         return None
 
     def end_headers(self):
+        # Widgets aus dem Baukasten (xp-widget.html) laufen abgeschottet wie auf Daki (WIDGET_CSP in hosting/daki/server.cjs)
+        if urlparse(self.path).path in ("/xp-widget", "/xp-widget.html"):
+            self.send_header("Content-Security-Policy", WIDGET_CSP.replace("img-src data: blob:", "img-src data: blob: 'self'"))
         self.send_header("Cache-Control", "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
         super().end_headers()

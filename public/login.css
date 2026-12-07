@@ -47,7 +47,7 @@
 .auth-switch button {
   display: grid; place-items: center; min-height: 40px; margin: 0; padding: 0 14px;
   border: 0; border-radius: 999px; background: transparent; color: #A09E98; cursor: pointer;
-  font: 600 14.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 600 14.5px/1 "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   transition: color 0.15s, background 0.15s;
 }
 .auth-switch button:hover { color: #ECEAE4; }
@@ -155,7 +155,7 @@
   background: var(--accent-fill) !important; color: var(--on-accent) !important; letter-spacing: 0.04em;
   box-shadow: inset 0 0 0 1px var(--accent-edge) !important;
   transition: transform 0.15s, box-shadow 0.2s, filter 0.2s; font-size: 16px !important;
-  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 .auth-panel .btn.auth-submit:hover { filter: brightness(1.08); }
 .auth-panel .btn.auth-submit:active { transform: translateY(1px) scale(0.99); box-shadow: none !important; }
@@ -174,7 +174,7 @@
 .auth-ghost {
   min-height: 46px; padding: 0 34px; border: 1.5px solid rgba(255, 255, 255, 0.85); border-radius: 999px;
   background: transparent; color: #fff; cursor: pointer;
-  font: 700 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
+  font: 700 13px/1 "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.08em; text-transform: uppercase;
   transition: background 0.2s, color 0.2s, transform 0.15s;
 }
 .auth-ghost:hover { background: #fff; color: #101820; }

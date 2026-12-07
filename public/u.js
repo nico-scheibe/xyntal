@@ -15,14 +15,17 @@
   // Name aus /name, /u#name oder /u?name=…
   // Umlaute kommen kodiert an (/m%C3%BCller) und manchmal zerlegt (u + Trema): dekodieren, NFC, klein
   const plain = (s) => { try { return decodeURIComponent(s).normalize("NFC").toLowerCase(); } catch { return ""; } };
-  let handle = plain(location.pathname.replace(/^\/+|\/+$/g, ""));
+  // Eigene Domain (server.cjs setzt <meta name="xyntal-handle">): die Seite liegt unter /, der Name kommt vom Server
+  const domainHandle = (document.querySelector('meta[name="xyntal-handle"]') || {}).content || "";
+  let handle = domainHandle ? plain(domainHandle) : plain(location.pathname.replace(/^\/+|\/+$/g, ""));
   if (!HANDLE.test(handle) || handle === "u") handle = plain(location.hash.slice(1) || new URLSearchParams(location.search).get("name") || "");
-  if (HANDLE.test(handle) && location.pathname !== `/${encodeURIComponent(handle)}`) history.replaceState(null, "", `/${encodeURIComponent(handle)}`);
+  if (!domainHandle && HANDLE.test(handle) && location.pathname !== `/${encodeURIComponent(handle)}`) history.replaceState(null, "", `/${encodeURIComponent(handle)}`);
 
   const page = (html) => { document.body.classList.remove("admin-profile"); root.innerHTML = html; };
   root.addEventListener("click", (e) => { if (e.target.closest("[data-reload]")) location.reload(); });
   // Angemeldete sind schon dabei: statt Warteliste zu den Projekten
   let member = false, me = null, staleSession = false;
+  let currentCard = null; // für die Klick-Statistik (trackEvent)
   // Gültiges Token mitschicken, damit die Datenbank weiß, wer fragt („Nachricht schreiben“, eigene Seite erkennen)
   const readMe = () => {
     try {
@@ -41,6 +44,7 @@
 
   let shown = null;
   function renderCard(c) {
+    currentCard = c;
     shown = c;
     const name = c.name || "?";
     const own = !!(me && c.user_id && c.user_id === me.id);
@@ -57,6 +61,7 @@
         : UUID.test(c.user_id || "")
           ? `<a class="btn btn-primary" href="/nachrichten?an=${encodeURIComponent(c.user_id)}">${esc(t("Nachricht schreiben"))}</a>`
           : "";
+    if (kitPage(c)) return renderKit(c, primary);
     if (customPage(c)) return renderCustom(c, primary);
     page(`
       <div class="pf pf--links">
@@ -64,7 +69,7 @@
           <div class="bp-stage${admin ? " pf-admin-stage" : ""}">${window.XyntalCardHtml(c, { t, heading: "h1", avatarAttrs: "data-pub-avatar" })}</div>
           <div class="pf-actions">
             ${primary}
-            ${own ? `<a class="btn btn-glass" href="#gestalten" data-edit-page>${esc(t("Seite frei gestalten"))}</a>` : ""}
+            ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${esc(t("Seite gestalten"))}</a><a class="text-link pf-free" href="#gestalten" data-edit-page>${esc(t("oder frei gestalten, ohne Raster"))}</a>` : ""}
             ${!member && !own ? `<p class="pf-invited">${esc(t("Du wurdest eingeladen: Mit einem Konto bekommst du 7 Tage Plus gratis – und die Person, die dich eingeladen hat, auch."))} <a class="text-link" href="/login#registrieren">${esc(t("Konto anlegen"))}</a></p>` : ""}
             ${own ? `<div class="pf-share"><button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>${storyButton()}</div>`
               : `<button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Profil teilen" : "Link kopieren"))}</button>`}
@@ -90,11 +95,18 @@
   // Editor: öffnet sich direkt auf der eigenen Seite (xyntal.com/name#gestalten) und ersetzt sie, bis „Fertig“ gedrückt wird
   const loadAsset = (tag, attr, url) => new Promise((ok, fail) => { const el = document.createElement(tag); if (tag === "link") el.rel = "stylesheet"; el[attr] = url; el.onload = ok; el.onerror = fail; document.head.append(el); });
   let editing = false;
+  // Aussehen der Seite und Warteliste anwenden (nicht im Editor)
+  function applyLook(c) {
+    const own = !!(me && c.user_id && c.user_id === me.id);
+    if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {});
+    if (window.XyntalCardWaitlist) window.XyntalCardWaitlist.render(root, c, c.look || {}, { own });
+  }
   async function startEditor() {
+    if (window.XyntalLook) window.XyntalLook.stopCursor();
     if (editing) return;
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18");
+      const css = loadAsset("link", "href", "/page-canvas.css?v=24"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
       await loadAsset("script", "src", "/page-editor.js?v=26");
@@ -103,6 +115,61 @@
     } catch { editing = false; location.assign(location.pathname); }
   }
   root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-page]")) { e.preventDefault(); history.replaceState(null, "", "#gestalten"); startEditor(); } });
+  // Baukasten (Seite Version 2, profile-kit.js): Abschnitte untereinander, Theme, eigenes CSS, Widgets.
+  // Die Plattform-Leiste (Teilen, Melden, Aufrufe, Gestalten) liegt immer außerhalb der gestalteten Fläche.
+  const kitPage = (c) => !!(window.XyntalProfileKit && window.XyntalProfileKit.isKit(c.page));
+  const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+  function kitCtx(c, primary) {
+    const own = !!(me && c.user_id && c.user_id === me.id);
+    const contact = !me ? "/login" : !own && UUID.test(c.user_id || "") ? `/nachrichten?an=${c.user_id}` : "/nachrichten";
+    return {
+      card: c, t, base: SUPA, editing: false, primary, contact,
+      cardHtml: () => `<div class="bp-stage">${window.XyntalCardHtml(c, { t, heading: "h2", avatarAttrs: "data-pub-avatar" })}</div>`,
+      factsHtml: () => factsHtml(c),
+      linksHtml: () => linksHtml(c),
+      media: (p) => (window.XyntalPageCanvas ? window.XyntalPageCanvas.mediaUrl(SUPA, p) : ""),
+      canvasOpts: { links: Array.isArray(c.links) ? c.links : [], base: SUPA, t, views: c.views, contact, block: (kind) => blockMap(c)[kind] || "" },
+    };
+  }
+  function renderKit(c, primary) {
+    const K = window.XyntalProfileKit, own = !!(me && c.user_id && c.user_id === me.id);
+    const pg = K.normalize(c.page), ctx = kitCtx(c, primary);
+    // Zeigt der Kopfbereich schon den Kontakt-Knopf, steht er nicht noch einmal in der Leiste
+    const heroCta = pg.sections.some((s) => s.type === "hero" && !s.hidden && s.props.cta);
+    page(`
+      <div class="pf pf--kit">
+        ${K.html(pg, ctx)}
+        <div class="pf-actions pf-actions--kit">
+          ${heroCta ? "" : primary}
+          ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${PEN}${esc(t("Gestalten"))}</a>` : ""}
+          <button class="btn btn-glass" type="button" data-copy-link>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>
+          ${own ? storyButton() : ""}
+          ${own ? viewsHtml(c) : reportLink(c, true)}
+          <p class="pf-copied" role="status" data-copy-status></p>
+        </div>
+        ${me && UUID.test(c.user_id || "") && !own && window.XyntalApp ? `<section class="xm xm-public" aria-label="${esc(t("Eure Passung"))}" data-match hidden></section>` : ""}
+        ${!member && !own ? `<p class="pf-invited">${esc(t("Du wurdest eingeladen: Mit einem Konto bekommst du 7 Tage Plus gratis – und die Person, die dich eingeladen hat, auch."))} <a class="text-link" href="/login#registrieren">${esc(t("Konto anlegen"))}</a></p>` : ""}
+      </div>`);
+    K.mount(root, pg, ctx);
+    afterBlocks(root, c);
+    if (own) setupStory(c);
+  }
+  async function startKit() {
+    if (window.XyntalLook) window.XyntalLook.stopCursor();
+    if (editing) return;
+    editing = true;
+    try {
+      const css = loadAsset("link", "href", "/profile-builder.css?v=2");
+      if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
+      await css;
+      // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
+      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=1"), loadAsset("script", "src", "/profile-designs.js?v=1")]).catch(() => {});
+      await loadAsset("script", "src", "/profile-builder.js?v=2");
+      document.body.classList.remove("admin-profile");
+      window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
+    } catch { editing = false; location.assign(location.pathname); }
+  }
+  root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]")) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });
   // Freie Seite (Editor): nur wenn die Person Elemente platziert hat, sonst bleibt die Standardseite
   const customPage = (c) => !!(window.XyntalPageCanvas && c.page && Array.isArray(c.page.items) && window.XyntalPageCanvas.normalize(c.page).items.length);
   function renderCustom(c, primary) {
@@ -120,6 +187,7 @@
           ${own ? `<a class="btn btn-glass" href="#gestalten" data-edit-page><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>${esc(t("Gestalten"))}</a>` : ""}
           <button class="btn btn-glass" type="button" data-copy-link><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>${esc(t(navigator.share ? "Teilen" : "Link kopieren"))}</button>
           ${own ? storyButton() : ""}
+          ${own ? `<a class="btn btn-glass" href="#baukasten" data-edit-kit>${esc(t("Baukasten"))}</a>` : ""}
           ${own ? viewsHtml(c) : reportLink(c, true)}
           <p class="pf-copied" role="status" data-copy-status></p>
         </div>
@@ -173,14 +241,46 @@
   }
   // Aufrufe der eigenen Seite: sieht nur, wem die Seite gehört (gezählt wird für alle öffentlichen Karten, track_page_view)
   const viewsHtml = (c) => `<p class="pf-views" title="${esc(t("Nur du siehst diese Zahl. Deine eigenen Aufrufe zählen nicht."))}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><b data-no-i18n>${esc((Number(c.views) || 0).toLocaleString("de-DE"))}</b> ${esc(t("Aufrufe"))}</p>`;
+  // Statistik ohne Cookies (RPC track_card_event): nur die Domain der Herkunft, die Geräteklasse und das
+  // Land, geschätzt aus der Zeitzone des Browsers. Keine IP, keine Kennung, nichts wird gespeichert.
+  const TZ_COUNTRY = {
+    "Europe/Berlin": "DE", "Europe/Busingen": "DE", "Europe/Vienna": "AT", "Europe/Zurich": "CH", "Europe/Vaduz": "LI", "Europe/Luxembourg": "LU",
+    "Europe/Amsterdam": "NL", "Europe/Brussels": "BE", "Europe/Paris": "FR", "Europe/Madrid": "ES", "Atlantic/Canary": "ES", "Europe/Lisbon": "PT",
+    "Europe/Rome": "IT", "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Copenhagen": "DK", "Europe/Oslo": "NO", "Europe/Stockholm": "SE",
+    "Europe/Helsinki": "FI", "Europe/Warsaw": "PL", "Europe/Prague": "CZ", "Europe/Bratislava": "SK", "Europe/Budapest": "HU", "Europe/Ljubljana": "SI",
+    "Europe/Zagreb": "HR", "Europe/Belgrade": "RS", "Europe/Bucharest": "RO", "Europe/Sofia": "BG", "Europe/Athens": "GR", "Europe/Istanbul": "TR",
+    "Europe/Kiev": "UA", "Europe/Kyiv": "UA", "Europe/Vilnius": "LT", "Europe/Riga": "LV", "Europe/Tallinn": "EE", "Europe/Moscow": "RU",
+    "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Phoenix": "US", "America/Los_Angeles": "US",
+    "America/Anchorage": "US", "Pacific/Honolulu": "US", "America/Toronto": "CA", "America/Vancouver": "CA", "America/Mexico_City": "MX",
+    "America/Sao_Paulo": "BR", "America/Argentina/Buenos_Aires": "AR", "America/Bogota": "CO", "America/Santiago": "CL", "America/Lima": "PE",
+    "Asia/Tokyo": "JP", "Asia/Seoul": "KR", "Asia/Shanghai": "CN", "Asia/Hong_Kong": "HK", "Asia/Singapore": "SG", "Asia/Kolkata": "IN",
+    "Asia/Calcutta": "IN", "Asia/Dubai": "AE", "Asia/Jerusalem": "IL", "Asia/Bangkok": "TH", "Asia/Jakarta": "ID", "Asia/Manila": "PH",
+    "Australia/Sydney": "AU", "Australia/Melbourne": "AU", "Australia/Perth": "AU", "Pacific/Auckland": "NZ", "Africa/Johannesburg": "ZA",
+    "Africa/Lagos": "NG", "Africa/Cairo": "EG", "Africa/Nairobi": "KE",
+  };
+  function visitInfo() {
+    let ref = "", country = "", device = "desktop";
+    try { if (document.referrer) ref = new URL(document.referrer).hostname; } catch { /* keine Herkunft */ }
+    try { country = TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch { /* kein Land */ }
+    const ua = navigator.userAgent || "";
+    if (/iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) device = "tablet";
+    else if (/Mobi|iPhone|Android/i.test(ua)) device = "mobil";
+    return { p_ref: ref, p_device: device, p_country: country };
+  }
+  function trackEvent(c, kind, linkId) {
+    try {
+      fetch(`${SUPA}/rest/v1/rpc/track_card_event`, { method: "POST", keepalive: true,
+        headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_handle: c.handle, p_kind: kind, p_link: linkId || null, ...visitInfo() }) }).catch(() => {});
+    } catch { /* Zählen ist optional */ }
+  }
   // Aufruf zählen: einmal je Sitzung und Seite, nie die eigene (prüft auch die Datenbank)
   function countView(c) {
     try {
       const key = `xyntal-view-${c.handle}`;
       if ((me && c.user_id === me.id) || sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, "1");
-      fetch(`${SUPA}/rest/v1/rpc/track_page_view`, { method: "POST", keepalive: true,
-        headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_handle: c.handle }) }).catch(() => {});
+      trackEvent(c, "view");
     } catch { /* Zählen ist optional */ }
   }
   // Bausteine der Profilseite als HTML (leer, wenn es nichts anzuzeigen gibt) – im freien Layout einzeln platzierbar
@@ -334,14 +434,11 @@
     clearTimeout(b._copyTimer);
     b._copyTimer = setTimeout(() => { b.classList.remove("is-copied"); note.textContent = ""; }, 1600);
   });
-  // Klick zählen (Paid-Mitglieder sehen die Zahl im Editor); darf die Navigation nie aufhalten
+  // Klick zählen (Statistik im Profil); darf die Navigation nie aufhalten
   root.addEventListener("click", (e) => {
     const a = e.target.closest("[data-link-id]");
-    if (!a) return;
-    try {
-      fetch(`${SUPA}/rest/v1/rpc/track_link_click`, { method: "POST", keepalive: true,
-        headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_id: a.dataset.linkId }) }).catch(() => {});
-    } catch { /* Zählen ist optional */ }
+    if (!a || !currentCard) return;
+    trackEvent(currentCard, "click", a.dataset.linkId);
   });
   // Steckbrief: die wichtigsten Angaben der Karte auf einen Blick (nur was ausgefüllt ist)
   function factsHtml(c) {
@@ -460,12 +557,19 @@
       });
       // Eigene Angaben (Felder, Socials, eigene Texte; card-extras.js) kommen getrennt – fehlt die Funktion, ohne sie
       const extras = rpc("get_card_extras").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      // Aussehen und Warteliste (card-look.js, card-waitlist.js) – fehlt die Funktion, ohne sie
+      const look = rpc("get_card_look").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       const res = await rpc("get_public_card");
       if (!res.ok) throw new Error(String(res.status));
       const card = await res.json();
-      if (card && card.name) card.extras = await extras;
-      if (card && card.name && !editing) { renderCard(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
-        if (location.hash === "#gestalten" && me && card.user_id === me.id) startEditor();
+      if (card && card.name) { card.extras = await extras; card.look = await look; }
+      if (card && card.name && !editing) { renderCard(card); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
+        if (me && card.user_id === me.id) {
+          // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) öffnet den Baukasten. Nur wer schon eine
+          // frei gestaltete Seite mit Inhalt hat, landet in deren Editor (dort führt „Baukasten“ weiter); #frei immer dorthin.
+          if (location.hash === "#baukasten" || (location.hash === "#gestalten" && !(customPage(card) && !kitPage(card)))) startKit();
+          else if (location.hash === "#gestalten" || location.hash === "#frei") startEditor();
+        }
         return; }
       if (card && card.name && editing) return;
       if (card && card.reserved) {
