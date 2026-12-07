@@ -355,3 +355,6 @@ html.xmas-night .bl-cover__book { background: radial-gradient(120% 70% at 85% 0%
 .bl-book__cover::before { opacity: 0; transition: opacity .35s var(--bl-ease); }
 .bl-book:hover .bl-book__cover > *, .bl-book:focus-within .bl-book__cover > *,
 .bl-book:hover .bl-book__cover::before, .bl-book:focus-within .bl-book__cover::before { opacity: 1; transition-delay: .15s; }
+
+/* Das gedrehte Cover gehört zum Link: Klick darauf öffnet den Artikel */
+.bl-book__cover { pointer-events: auto; cursor: pointer; }
