@@ -223,6 +223,7 @@
       }
     }
     if (me && me.avatar_path) loadAvatar(me.avatar_path);
+    if (card) showCosmetics();
     member = me || null;
     // Paid-Tarif schaltet animierte Banner und das eigene Banner-Bild frei (profiles.is_premium)
     B.set({ premium: !!me && me.is_premium === true });
@@ -242,6 +243,16 @@
         return d && B.validHandle(d.handle || "") ? `https://xyntal.com/${d.handle}/invite` : "";
       },
     });
+  }
+
+  // Profil-Designs der eigenen Karte (card-cosmetics.js): gespeichert im Aussehen (get_my_card_look), gezeigt nur mit
+  // Gestaltungspaket (allowed) – wie get_card_look auf xyntal.com/name. Ohne Designs lädt nichts nach.
+  function showCosmetics() {
+    const C = window.XyntalCardCosmetics, card = $("[data-my-card]");
+    if (!C || !card) return;
+    sb.rpc("get_my_card_look").then(({ data, error }) => {
+      if (!error && data && data.allowed === true && C.has(data.look)) C.apply(card, data.look, { key: "meine-karte" });
+    }).catch(() => {});
   }
 
   // ---- Story-Bild für Instagram (card-story.js): dieselbe Karte wie unter xyntal.com/name ----

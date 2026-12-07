@@ -1,0 +1,46 @@
+/* Profil-Designs auf der Xyntal-Karte (card-cosmetics.js). Lädt nur zusammen mit der Engine,
+   also nur, wenn eine Karte Designs trägt – ohne Designs bleibt die Karte unverändert. */
+
+/* Avatar schneidet ab, damit die Deko als Geschwister daneben liegt (cosmetics.js deco): sie überlebt das
+   Nachladen des Profilbilds und wird von Formen mit clip-path (card-look.css) nicht beschnitten.
+   Die Kinder liegen ohnehin innerhalb der runden Fläche, sichtbar ändert sich nichts. */
+.mc-avatar.cx-av { overflow: hidden; }
+
+/* Farbthema: Variablen der Engine (cosmetics-code.js theme.*) färben die Karte – Fläche, Verlauf, Akzent, Name */
+.my-card[data-cx-theme] {
+  --tg: linear-gradient(120deg, var(--cx-accent), var(--cx-accent2));
+  --t1: var(--cx-accent);
+  --mc-bg1: var(--cx-surface); --mc-bg2: var(--cx-bg);
+  --mc-text: #F5F5F7; --mc-text2: #C4C4CC; --mc-text3: #8A8A95;
+  --mc-chip: rgba(237, 232, 221, 0.08); --mc-panel: rgba(237, 232, 221, 0.045); --mc-line: rgba(237, 232, 221, 0.09); --mc-track: rgba(237, 232, 221, 0.1);
+  background: var(--cx-surface-gradient) padding-box, linear-gradient(180deg, var(--mc-bg1), var(--mc-bg2)) padding-box, var(--tg) border-box;
+}
+.my-card[data-cx-theme] .mc-name {
+  background: var(--cx-name-shimmer);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.my-card[data-cx-theme] .mc-name .verified-mark { color: #EDE8DD; }
+
+/* Bild-Rahmen um die Karte: Inhalt bleibt in der freien Mitte (--cx-pad-* setzt die Engine), der Banner läuft
+   weiter bis an den Rand unter den Rahmen. Code-Rahmen sind schmal und brauchen keinen Abstand. */
+.my-card:has(> .cx-frame:not(.cx-frame-code)) {
+  --cx-in-l: max(24px, var(--cx-pad-l, 0px)); --cx-in-r: max(24px, var(--cx-pad-r, 0px));
+  padding: 0 var(--cx-in-r) max(20px, var(--cx-pad-b, 0px)) var(--cx-in-l);
+}
+.my-card:has(> .cx-frame:not(.cx-frame-code)) .mc-cover {
+  margin-left: calc(-1 * var(--cx-in-l)); margin-right: calc(-1 * var(--cx-in-r));
+  padding-top: max(16px, var(--cx-pad-t, 0px)); padding-left: var(--cx-in-l); padding-right: var(--cx-in-r);
+}
+
+/* Namensschild oder Rahmen um Name und Rolle: etwas Luft, damit Motiv und Rahmen nicht am Text kleben */
+.mc-id.cx-has-plate, .mc-id:has(> .cx-frame) { margin-inline: -12px; padding: 8px 12px; border-radius: 14px; }
+.mc-id:has(> .cx-frame:not(.cx-frame-code)) {
+  margin-inline: calc(-1 * max(12px, var(--cx-pad-l, 0px))) calc(-1 * max(12px, var(--cx-pad-r, 0px)));
+  padding: max(8px, var(--cx-pad-t, 0px)) max(12px, var(--cx-pad-r, 0px)) max(8px, var(--cx-pad-b, 0px)) max(12px, var(--cx-pad-l, 0px));
+}
+
+/* Listen (static): keine laufenden Animationen */
+.cx-still .cx-deco, .cx-still .cx-deco *, .cx-still .cx-plate *, .cx-still .cx-banner *, .cx-still .cx-frame * {
+  animation: none !important;
+  transition: none !important;
+}
