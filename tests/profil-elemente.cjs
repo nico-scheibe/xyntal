@@ -184,7 +184,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR
 
   // ---- Designs: Vorschau, Übernehmen, eigener Inhalt bleibt ----
   await pg.click('[data-tab="designs"]');
-  assert.equal(await pg.locator('[data-design]').count(), 9);
+  assert.equal(await pg.locator('[data-design]').count(), 21);
   await pg.waitForSelector('[data-thumb="neon"] .xp-page');
   await pg.click('[data-design="portfolio"]');
   await pg.waitForFunction(() => /--xp-bg:#f4f1ea/.test(document.querySelector('.xb-frame .xp-page').getAttribute('style')));

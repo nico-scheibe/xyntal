@@ -28,8 +28,9 @@
   function packHtml() {
     if (state.allowed) return state.pack ? `<p class="hint">${esc(t("Gestaltungspaket aktiv: alle Schriften, Effekte, Formen, Mauszeiger und eigene Musik."))}</p>` : "";
     return `<div class="lk-pack">
-      <p><b>${esc(t("Gestaltungspaket"))}</b> · ${esc(t("Alle Schriften, Effekte, Formen und Mauszeiger, dazu eigene Musik. Einmal zahlen, für immer behalten. Mit Plus oder höher ist alles schon enthalten."))}</p>
+      <p><b>${esc(t("Gestaltungspaket"))}</b> · ${esc(t("Alle Schriften, Effekte, Formen und Mauszeiger, eigene Musik und die Premium-Designs im Baukasten. Einmal zahlen, für immer behalten."))}</p>
       <button class="btn" type="button" data-buy-pack>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price data-no-i18n></span></button>
+      <form class="lk-voucher" data-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button class="btn" type="submit">${esc(t("Gutschein einlösen"))}</button></form>
     </div>`;
   }
 
@@ -182,6 +183,28 @@
     }
     button.disabled = false; render();
   }
+
+  // Gutschein (Admins erstellen ihn in der Konsole): schaltet das Gestaltungspaket frei
+  box.addEventListener("submit", async (e) => {
+    const f = e.target.closest("[data-voucher]");
+    if (!f) return;
+    e.preventDefault();
+    const code = f.code.value.trim();
+    if (!code || busy) return;
+    busy = true;
+    const { data, error } = await sb.rpc("redeem_design_voucher", { p_code: code });
+    busy = false;
+    const res = error ? { ok: false } : data || {};
+    if (res.ok) {
+      const r = await sb.rpc("get_my_card_look");
+      if (!r.error && r.data) state = r.data;
+      render();
+      say(t("Gutschein eingelöst – das Gestaltungspaket ist freigeschaltet ✓"), "ok");
+      return;
+    }
+    const MSG = { invalid: "Diesen Gutschein gibt es nicht, oder er ist abgelaufen.", used: "Dieser Gutschein wurde schon eingelöst.", too_many: "Zu viele Versuche. Bitte warte eine Stunde." };
+    say(t(MSG[res.error] || "Einlösen hat nicht geklappt. Versuch es gleich noch einmal."), "error");
+  });
 
   box.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
