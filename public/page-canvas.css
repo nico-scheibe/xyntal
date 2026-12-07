@@ -191,6 +191,8 @@ a.pc-ib:hover, button.pc-ib:hover { transform: translateY(-2px); filter: brightn
   animation: pc-waves 18s linear infinite; }
 .pc-ov-waves::after { height: 24%; background: rgba(255, 255, 255, .05); animation-duration: 26s; animation-direction: reverse; }
 @keyframes pc-waves { to { transform: translateX(-50%); } }
+/* Overlays über der Grenze bewegter Overlays (Baukasten, profile-kit.js): stehen still */
+.pc-ov.is-still, .pc-ov.is-still::before, .pc-ov.is-still::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .pc-ov-stars::after, .pc-ov-aurora::before, .pc-ov-aurora::after, .pc-ov-glow::before, .pc-ov-glow::after, .pc-ov-waves::before, .pc-ov-waves::after { animation: none; } }
 
 /* Weitere Hover-Effekte (englische Namen in page-canvas.js HOVERS) */

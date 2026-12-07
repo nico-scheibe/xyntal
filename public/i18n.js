@@ -169,7 +169,7 @@
     document.dispatchEvent(new CustomEvent("xyntal:lang", { detail: { lang } }));
   }
 
-  window.XyntalI18n = { set, get: () => lang, t: (de) => (lang === "en" ? translate(de) : de), textFor };
+  window.XyntalI18n = { set, get: () => lang, t: (de) => (lang === "en" && typeof de === "string" ? translate(de) : de), textFor };
 
   function start() {
     mountSwitch();

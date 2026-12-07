@@ -267,7 +267,7 @@
     // ---- Felder eines Abschnitts ----
     const fieldId = (path) => `xb-f-${path.replace(/\./g, "-")}`;
     function fieldHtml(f, value, path, s) {
-      const id = fieldId(path), label = `<label class="xb-label" for="${id}">${esc(t(f.label))}</label>`;
+      const id = fieldId(path), label = f.label ? `<label class="xb-label" for="${id}">${esc(t(f.label))}</label>` : "";
       const ph = f.ph ? ` placeholder="${esc(t(f.ph))}"` : "";
       switch (f.type) {
         case "toggle":
@@ -501,7 +501,7 @@
       return { name, first: name.split(/\s+/)[0] || "", handle: c.handle || "", headline: String(pr.headline || c.pitch || "").slice(0, 140),
         links: (Array.isArray(c.links) ? c.links : []).filter((l) => l && l.active !== false) };
     };
-    const designPage = (key) => D.build(key, page, fullTheme(D.DESIGNS.find((d) => d.key === key).theme), designInfo(), K);
+    const designPage = (key) => D.build(key, page, fullTheme(D.DESIGNS.find((d) => d.key === key).theme), designInfo(), K, t);
     function designsHtml() {
       if (!D) return `<div class="xb-pad"><p class="xb-empty">${esc(t("Vorlagen konnten nicht geladen werden."))}</p></div>`;
       const tiles = D.DESIGNS.map((d) => {
@@ -919,6 +919,8 @@
       if (code === "54000") return t(/too large/.test(msg) ? "Die Seite ist zu groß. Kürze Texte oder Code." : "Zu viele Abschnitte oder Elemente für deinen Tarif.");
       if (code === "P0002") return t("Lege zuerst deine Karte an.");
       if (code === "28000") return t("Bitte melde dich neu an.");
+      if (/overlays needs plus/.test(msg)) return t("Mehrere Overlays übereinander gehören zu Plus. Lass pro Abschnitt eins stehen oder wechsle den Tarif.");
+      if (/font mix needs plus/.test(msg)) return t("Deine Schrift-Mischung gehört zu Plus. Wähl ein fertiges Schriftpaar oder wechsle den Tarif.");
       if (/needs plus/.test(msg)) return t("Eigenes CSS und eigener Code gehören zu Plus. Entferne sie oder wechsle den Tarif.");
       if (code === "42501") return t("Dein Konto ist gesperrt – Änderungen sind gerade nicht möglich.");
       if (/XYNTAL_MODERATION:beleidigung/.test(msg)) return t("Bitte bleib respektvoll: Ein Text enthält eine Beleidigung und wurde nicht gespeichert.");

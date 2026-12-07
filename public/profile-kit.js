@@ -445,7 +445,9 @@
         if (!ctx.editing && !(Array.isArray(pg.items) && pg.items.length)) return "";
         // Hintergrund wie die Seite: ohne Rahmen, die Elemente liegen direkt auf der Seite
         const bg = pg.bg || {}, seamless = ctx.themeBg && !bg.color2 && bg.color === ctx.themeBg && !pg.bgv;
-        return `<div class="xp-canvas${seamless ? " is-seamless" : ""}">${C.html(pg, ctx.canvasOpts || { links: [], base: ctx.base, t: ctx.t })}</div>`;
+        // still: bewegte Overlays der Fläche über der Grenze der Seite (html() unten) stehen still
+        const still = ctx.canvasStill && ctx.canvasStill[s.id];
+        return `<div class="xp-canvas${seamless ? " is-seamless" : ""}">${C.html(pg, { ...(ctx.canvasOpts || { links: [], base: ctx.base, t: ctx.t }), still })}</div>`;
       },
     },
     code: {
@@ -786,10 +788,19 @@
     const pg = normalize(page);
     const vars = themeVars(pg.theme), th = resolveTheme(pg.theme);
     const style = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
-    ctx = { ...ctx, themeBg: th.bg };
-    // Bewegte Overlays: höchstens 2 auf der Seite. Die der Freien Fläche zählen zuerst (sie bleiben, wie sie sind),
-    // danach bewegen sich nur die ersten Overlays der Abschnitte in Seitenreihenfolge, die übrigen bleiben still.
-    let moving = movingOverlays({ sections: pg.sections.filter((s) => s.type === "canvas" && (ctx.editing || !s.hidden)) });
+    // Bewegte Overlays: höchstens 2 auf der ganzen Seite. Die der Freien Fläche zählen zuerst (in ihrer Reihenfolge),
+    // danach die Overlays der Abschnitte in Seitenreihenfolge; alles darüber steht still (Fläche: canvasStill).
+    let moving = 0;
+    const canvasStill = {};
+    pg.sections.forEach((s) => {
+      if (s.type !== "canvas" || (s.hidden && !ctx.editing) || !s.props.page) return;
+      [...new Set(Array.isArray(s.props.page.ov) ? s.props.page.ov : [])].forEach((k) => {
+        if (!CANVAS_MOVING.includes(k)) return;
+        if (moving < OV_LIMITS.moving) moving++;
+        else (canvasStill[s.id] = canvasStill[s.id] || []).push(k);
+      });
+    });
+    ctx = { ...ctx, themeBg: th.bg, canvasStill };
     const run = () => { if (th.motion === "none" || moving >= OV_LIMITS.moving) return false; moving++; return true; };
     const body = pg.sections.map((s) => {
       if (s.hidden && !ctx.editing) return "";

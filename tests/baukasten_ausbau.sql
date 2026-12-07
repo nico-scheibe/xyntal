@@ -293,9 +293,8 @@ begin
   if v->>'is_admin' <> 'true' or v->>'is_verified' <> 'true' then raise exception 'Abzeichen fehlen: %', v; end if;
   if v::text like '%GEHEIM%' or jsonb_array_length(v->'page'->'sections') <> 1 then raise exception 'versteckter Abschnitt sichtbar: %', v->'page'; end if;
   if v->'views' <> 'null'::jsonb then raise exception 'views sichtbar ohne counter: %', v->'views'; end if;
-  -- Zeitzone Berlin: 30.11. 23:30 UTC ist schon Dezember
-  if public.get_public_card('frei')->>'member_since' is distinct from '2026-12' then raise exception 'member_since Zeitzone: %', public.get_public_card('frei')->'member_since'; end if;
-  if public.get_public_card('plus')->>'member_since' !~ '^[0-9]{4}-[0-9]{2}$' then raise exception 'member_since Format'; end if;
+  -- Seite ohne Abschnitt club: kein member_since für Besucher
+  if public.get_public_card('plus')->'member_since' <> 'null'::jsonb then raise exception 'member_since ohne club: %', public.get_public_card('plus')->'member_since'; end if;
   -- nichts Genaueres als Jahr und Monat, nie für unbekannte Handles
   if public.get_public_card('chef')::text ~ '2025-07-01' then raise exception 'Datum zu genau'; end if;
   if public.get_public_card('gibtsnicht') is not null then raise exception 'unbekanntes Handle liefert etwas'; end if;
@@ -309,7 +308,88 @@ begin
   if jsonb_array_length(v->'page'->'sections') <> 2 or v->'views' = 'null'::jsonb then raise exception 'Besitzer: Seite oder views falsch: %', v; end if;
   if v->>'member_since' <> '2025-07' then raise exception 'Besitzer: member_since fehlt'; end if;
 end $$;
+-- Besitzer bekommt member_since auch ohne club; Zeitzone Berlin: 30.11. 23:30 UTC ist schon Dezember
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000002', false);
+do $$ begin
+  if public.get_public_card('frei')->>'member_since' is distinct from '2026-12' then raise exception 'member_since Zeitzone: %', public.get_public_card('frei')->'member_since'; end if;
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', false);
+do $$ begin
+  if public.get_public_card('plus')->>'member_since' !~ '^[0-9]{4}-[0-9]{2}$' then raise exception 'member_since Format'; end if;
+end $$;
 reset role;
+
+-- ---------- 9) member_since nur mit sichtbarem club, voices/logos nur bestätigt ----------
+-- Seiten direkt setzen (ohne page_check), dann als Besucher (anon) und Besitzer abfragen
+create function xtest.card_as(p_handle text, p_sub text) returns jsonb language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_sub, true);
+  return public.get_public_card(p_handle);
+end $$;
+grant execute on function xtest.card_as(text, text) to anon, authenticated;
+do $$
+declare
+  cases jsonb := jsonb_build_array(
+    -- [Seite, member_since für Besucher sichtbar?]
+    jsonb_build_array('{"v":2,"sections":[{"id":"c1","type":"club","props":{"since":true}}]}', true),
+    jsonb_build_array('{"v":2,"sections":[{"id":"c1","type":"club","props":{}}]}', true),
+    jsonb_build_array('{"v":2,"sections":[{"id":"c1","type":"club"}]}', true),
+    jsonb_build_array('{"v":2,"sections":[{"id":"c1","type":"club","props":{"since":false}}]}', false),
+    jsonb_build_array('{"v":2,"sections":[{"id":"c1","type":"club","hidden":true,"props":{"since":true}}]}', false),
+    jsonb_build_array('{"v":2,"sections":[{"id":"t1","type":"text","props":{"text":"club"}}]}', false),
+    jsonb_build_array('{"v":1,"sections":[{"id":"c1","type":"club","props":{"since":true}}]}', false),
+    jsonb_build_array('{"v":2,"sections":{"type":"club"}}', false),
+    jsonb_build_array('{"els":[{"type":"club"}]}', false));
+  c jsonb; v jsonb;
+begin
+  for c in select * from jsonb_array_elements(cases) loop
+    update public.waitlist_cards set page = (c->>0)::jsonb where handle = 'frei';
+    set local role anon;
+    v := xtest.card_as('frei', '');
+    if (v->'member_since' <> 'null'::jsonb) <> (c->>1)::boolean then raise exception 'member_since bei %: %', c->>0, v->'member_since'; end if;
+    if (c->>1)::boolean and v->>'member_since' <> '2026-12' then raise exception 'member_since Wert: %', v->'member_since'; end if;
+    v := xtest.card_as('frei', '00000000-0000-0000-0000-000000000009');
+    if (v->'member_since' <> 'null'::jsonb) <> (c->>1)::boolean then raise exception 'member_since (fremd, angemeldet) bei %: %', c->>0, v->'member_since'; end if;
+    set local role authenticated;
+    if xtest.card_as('frei', '00000000-0000-0000-0000-000000000002')->>'member_since' is distinct from '2026-12' then raise exception 'Besitzer ohne member_since bei %', c->>0; end if;
+    reset role;
+  end loop;
+end $$;
+
+-- voices/logos: Besucher sehen nur Abschnitte mit props.ok = true (Wahrheitswert), Besitzer alle
+update public.waitlist_cards set page = '{"v":2,"sections":[
+  {"id":"v1","type":"voices","props":{"ok":true,"items":[{"text":"STIMME_OK"}]}},
+  {"id":"v2","type":"voices","props":{"ok":false,"items":[{"text":"STIMME_NEIN"}]}},
+  {"id":"v3","type":"voices","props":{"items":[{"text":"STIMME_FEHLT"}]}},
+  {"id":"v4","type":"voices","props":{"ok":"true","items":[{"text":"STIMME_TEXT"}]}},
+  {"id":"l1","type":"logos","props":{"ok":true,"items":[{"name":"LOGO_OK"}]}},
+  {"id":"l2","type":"logos","props":{"ok":null,"items":[{"name":"LOGO_NULL"}]}},
+  {"id":"l3","type":"logos","items":[{"name":"LOGO_OHNE_PROPS"}]},
+  {"id":"l4","type":"logos","hidden":true,"props":{"ok":true,"items":[{"name":"LOGO_VERSTECKT"}]}},
+  {"id":"t1","type":"text","props":{"text":"TEXT_OHNE_OK"}},
+  {"id":"x1","props":{"text":"OHNE_TYP"}}]}'::jsonb where handle = 'frei';
+do $$ declare v jsonb; ids text;
+begin
+  set local role anon;
+  v := xtest.card_as('frei', '');
+  select string_agg(s->>'id', ',' order by o) into ids from jsonb_array_elements(v->'page'->'sections') with ordinality x(s, o);
+  if ids is distinct from 'v1,l1,t1,x1' then raise exception 'voices/logos-Filter (anon): %', ids; end if;
+  if v::text ~ 'STIMME_NEIN|STIMME_FEHLT|STIMME_TEXT|LOGO_NULL|LOGO_OHNE_PROPS|LOGO_VERSTECKT' then raise exception 'unbestätigt sichtbar: %', v->'page'; end if;
+  v := xtest.card_as('frei', '00000000-0000-0000-0000-000000000009');
+  select string_agg(s->>'id', ',' order by o) into ids from jsonb_array_elements(v->'page'->'sections') with ordinality x(s, o);
+  if ids is distinct from 'v1,l1,t1,x1' then raise exception 'voices/logos-Filter (fremd): %', ids; end if;
+  set local role authenticated;
+  v := xtest.card_as('frei', '00000000-0000-0000-0000-000000000002');
+  if jsonb_array_length(v->'page'->'sections') <> 10 then raise exception 'Besitzer sieht nicht alles: %', v->'page'; end if;
+  reset role;
+end $$;
+-- Ohne bestätigte Abschnitte bleibt eine leere Liste (kein null)
+update public.waitlist_cards set page = '{"v":2,"sections":[{"id":"v2","type":"voices","props":{"ok":false}}]}'::jsonb where handle = 'frei';
+do $$ begin
+  set local role anon;
+  if xtest.card_as('frei', '')->'page'->'sections' <> '[]'::jsonb then raise exception 'leere Liste erwartet'; end if;
+  reset role;
+end $$;
 -- Gesperrt / nicht öffentlich: nur reserviert, kein member_since
 update public.waitlist_cards set is_public = false where handle = 'plus';
 do $$ begin

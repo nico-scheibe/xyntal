@@ -470,7 +470,9 @@
         .replace('style="', `style="--ad:${a.d}s;--adl:${a.dl}s;--ai:${a.loop ? "infinite" : 1}${name};`);
     }).join("");
     const style = keyframes.length ? `<style>${keyframes.join("")}</style>` : "";
-    const layer = (where) => p.ov.filter((k) => OVERLAYS[k] && OVERLAYS[k][1] === where).map((k) => `<div class="pc-ov pc-ov-${k}" aria-hidden="true"></div>`).join("");
+    // o.still: Overlays, die stillstehen sollen (Baukasten: Grenze von 2 bewegten pro Seite, profile-kit.js)
+    const still = Array.isArray(o.still) ? o.still : [];
+    const layer = (where) => p.ov.filter((k) => OVERLAYS[k] && OVERLAYS[k][1] === where).map((k) => `<div class="pc-ov pc-ov-${k}${still.includes(k) ? " is-still" : ""}" aria-hidden="true"></div>`).join("");
     const flow = p.bga === "flow" && p.bg.color2 ? " is-flow" : "";
     const video = p.bgv ? `<video class="pc-bgv" src="${esc(mediaUrl(o.base, p.bgv))}" autoplay muted loop playsinline aria-hidden="true"></video>` : "";
     const cur = p.cursor && !o.edit ? ` data-cursor="${p.cursor}" data-cemo="${esc(p.cemo)}"` : "";
@@ -604,7 +606,8 @@
       const cv = document.createElement("canvas"); ov.append(cv);
       const xp = ov.classList.contains("xp-ov");
       const net = ov.classList.contains("pc-ov-network") || ov.classList.contains("xp-ov-network");
-      const f = { ov, cv, net, pts: [], mouse: null, xp, still: xp && !ov.hasAttribute("data-m"), inView: true, drawn: "",
+      // still: Abschnitts-Overlay ohne data-m oder Overlay der Fläche mit is-still (einmal gezeichnet)
+      const f = { ov, cv, net, pts: [], mouse: null, xp, still: (xp && !ov.hasAttribute("data-m")) || ov.classList.contains("is-still"), inView: true, drawn: "",
         rgb: xp && /^\d{1,3},\d{1,3},\d{1,3}$/.test(ov.dataset.rgb || "") ? ov.dataset.rgb : "255,255,255",
         dens: xp ? FIELD_DENS[(Number(ov.dataset.d) || 3) - 1] || 1 : 1 };
       if (!f.still) {
@@ -613,7 +616,7 @@
         pc.addEventListener("pointerleave", () => { f.mouse = null; });
       }
       if (xp && !f.still && fieldIo) { f.inView = false; fieldIo.observe(ov); }
-      if (xp && f.still && fieldRo) fieldRo.observe(ov);
+      if (f.still && fieldRo) fieldRo.observe(ov);
       fields.push(f);
     });
     if (fields.length && !fieldRaf) stepFields();
@@ -630,7 +633,7 @@
       const still = calm || f.still;
       // Bewegte Abschnitts-Overlays außerhalb des Bildes: letztes Bild bleibt stehen
       if (f.xp && !still && !f.inView) continue;
-      if (!f.xp || !still) live++;
+      if (!(f.xp || f.still) || !still) live++;
       // Große Flächen in einfacher Auflösung: weiche Punkte brauchen keine 2-fache Pixeldichte, das Löschen pro Frame kostet sonst zu viel
       const w = f.ov.clientWidth, h = f.ov.clientHeight, dpr = w * h > 1.2e6 ? 1 : Math.min(2, devicePixelRatio || 1);
       if (f.cv.width !== Math.round(w * dpr) || f.cv.height !== Math.round(h * dpr)) {
@@ -639,7 +642,7 @@
         f.pts = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: f.net ? (Math.random() - 0.5) * 0.35 : -0.15 - Math.random() * 0.35, r: 0.6 + Math.random() * 1.8 }));
       }
       const key = `${w}x${h}`;
-      if (f.xp && still && f.drawn === key) continue;
+      if ((f.xp || f.still) && still && f.drawn === key) continue;
       const g = f.cv.getContext("2d");
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
       const dot = f.xp ? `rgba(${f.rgb},.9)` : "rgba(255,255,255,.7)";
@@ -751,7 +754,7 @@
       });
       s.io.observe(ov);
     }
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { s.static = true; snowStillDraw(s); return; }
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || ov.classList.contains("is-still")) { s.static = true; snowStillDraw(s); return; }
     if ((navigator.hardwareConcurrency || 8) <= 4) s.level = 1;
     s.raf = requestAnimationFrame(frame);
     function frame(now) {

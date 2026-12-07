@@ -5885,6 +5885,17 @@ window.XYNTAL_EN = {
   "Sichtbarkeit": "Visibility",
   "Für Besucher ausblenden": "Hide from visitors",
   "Für eigenes CSS": "For custom CSS",
+  // Baukasten: Bild hochladen, Grenze für Widgets, Speicherfehler ohne Plus, Beispieltexte der Designs (profile-designs.js)
+  "Hochladen": "Upload",
+  "Höchstens 3 Widgets pro Seite.": "At most 3 widgets per page.",
+  "Mehrere Overlays übereinander gehören zu Plus. Lass pro Abschnitt eins stehen oder wechsle den Tarif.": "Stacking several overlays is part of Plus. Keep one per section or switch your plan.",
+  "Deine Schrift-Mischung gehört zu Plus. Wähl ein fertiges Schriftpaar oder wechsle den Tarif.": "Your font mix is part of Plus. Pick a ready-made font pair or switch your plan.",
+  "Hi, ich bin": "Hi, I'm",
+  "Hi, schön dass du da bist": "Hi, great to have you here",
+  "Ich baue Dinge, die Menschen gern benutzen.": "I build things people enjoy using.",
+  "Ausgewählte Arbeiten": "Selected work",
+  "Builder, Träumer, Macher.": "Builder, dreamer, doer.",
+  "Code, Produkte und gute Ideen.": "Code, products and good ideas.",
   // Baukasten: Abschnitte Galerie, Stimmen, Kunden & Partner, Gerade dran, Leitsatz, Xyntal-Club
   "Galerie": "Gallery",
   "Bilder im Raster – Fotos, Screenshots, Momente": "Images in a grid – photos, screenshots, moments",

@@ -395,6 +395,7 @@ a.xp-work:focus-visible { outline: 2px solid var(--xp-accent); outline-offset: 2
 .pf--kit .xp-page { min-height: 60vh; }
 .pf--kit .pf-actions--kit { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; width: 100%; max-width: none; padding: 22px var(--gutter, 20px) 0; }
 .pf--kit .pf-actions--kit .btn { width: auto; }
+.pf--kit .pf-actions--kit .btn svg, .pf--kit .pf-actions--kit .pf-views svg { width: 14px; height: 14px; flex: none; }
 .pf--kit .pf-actions--kit .pf-copied, .pf--kit .pf-actions--kit .pf-views { flex-basis: 100%; }
 .pf--kit .xm-public { width: min(100% - 40px, 1040px); margin: 28px auto 0; }
 .pf--kit .lk-wl { width: min(100% - 40px, 560px); margin: 28px auto 0; }

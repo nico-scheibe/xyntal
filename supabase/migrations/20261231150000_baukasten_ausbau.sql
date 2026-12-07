@@ -20,7 +20,10 @@
 -- durch, page_check_v1 bleibt deshalb unverändert.
 --
 -- get_public_card() liefert zusätzlich member_since: nur Jahr und Monat der Profilanlage („YYYY-MM“, Zeitzone
--- Europe/Berlin) – für „Mitglied seit“ im Abschnitt Xyntal-Club. Sonst 1:1 aus 20261231140000 (Filter für
+-- Europe/Berlin) – für „Mitglied seit“ im Abschnitt Xyntal-Club. Nicht-Besitzer bekommen es nur, wenn die
+-- ausgelieferte Baukasten-Seite einen Abschnitt club hat, dessen props.since nicht false ist (Muster wie views).
+-- Außerdem filtert sie für Nicht-Besitzer Abschnitte voices/logos heraus, solange props.ok nicht true ist (die
+-- Person hat nicht bestätigt, dass sie Stimmen/Logos zeigen darf). Sonst 1:1 aus 20261231140000 (Filter für
 -- versteckte Abschnitte und Aufrufe unverändert).
 --
 -- Bestehende Seiten (Version 1 und 2) bestehen die Prüfung unverändert.
@@ -305,7 +308,7 @@ $$;
 revoke execute on function public.page_check(jsonb, uuid, boolean) from public, anon, authenticated;
 
 -- ---------- Öffentliche Karte ----------
--- Grundlage: get_public_card() aus 20261231140000_versteckte_abschnitte.sql; neu nur member_since.
+-- Grundlage: get_public_card() aus 20261231140000_versteckte_abschnitte.sql; neu: member_since, Filter voices/logos.
 create or replace function public.get_public_card(p_handle text)
 returns jsonb language sql stable security definer set search_path = '' as $$
   select case
@@ -318,7 +321,7 @@ returns jsonb language sql stable security definer set search_path = '' as $$
       'looking', c.looking, 'pitch', c.pitch,
       'link', case when h.hidden then '' else c.link end,
       'lang', c.lang, 'design', coalesce(c.design, '{}'::jsonb),
-      -- Versteckte Abschnitte sieht nur der Besitzer (gefilterte Seite: pg.page)
+      -- Versteckte und unbestätigte Abschnitte (voices/logos ohne ok) sieht nur der Besitzer (gefilterte Seite: pg.page)
       'page', pg.page,
       -- Aufrufe: Besitzer immer, sonst nur, wenn die ausgelieferte Seite ein Element „Aufrufe“ (counter) hat
       'views', case when pg.own or jsonb_path_exists(pg.page, 'strict $.**.type ? (@ == "counter")') then c.page_views end,
@@ -329,8 +332,12 @@ returns jsonb language sql stable security definer set search_path = '' as $$
       -- über to_jsonb: läuft auch, wo die Spalte is_creator (20261209130000_creator_abzeichen.sql) noch fehlt
       'is_creator', coalesce((to_jsonb(p)->>'is_creator')::boolean, false),
       'is_premium', coalesce(p.is_premium, false),
-      -- Mitglied seit (Abschnitt Xyntal-Club): nur Jahr und Monat der Profilanlage
-      'member_since', to_char(p.created_at at time zone 'Europe/Berlin', 'YYYY-MM'),
+      -- Mitglied seit (Abschnitt Xyntal-Club): nur Jahr und Monat der Profilanlage. Besitzer immer, sonst nur,
+      -- wenn die ausgelieferte Baukasten-Seite einen Abschnitt club hat, der „Mitglied seit“ zeigt (since ≠ false)
+      'member_since', case when pg.own or (pg.kit and exists (
+                        select 1 from jsonb_array_elements(pg.page->'sections') cs(value)
+                        where cs.value->>'type' = 'club' and (cs.value->'props'->'since') is distinct from 'false'::jsonb))
+                      then to_char(p.created_at at time zone 'Europe/Berlin', 'YYYY-MM') end,
       'banner_path', case when p.is_premium then nullif(p.banner_path, '') end,
       'links', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'title', l.title, 'url', l.url, 'icon', l.icon)
                                           order by l.position, l.created_at)
@@ -348,12 +355,16 @@ returns jsonb language sql stable security definer set search_path = '' as $$
   left join public.profiles p on p.id = c.user_id
   cross join lateral (select public.card_contact_hidden(c.user_id) as hidden) h
   cross join lateral (select auth.uid() = c.user_id as own) o
-  cross join lateral (select coalesce(o.own, false) as own, case
+  cross join lateral (select jsonb_typeof(c.page->'sections') = 'array'
+      and coalesce(case when jsonb_typeof(c.page->'v') = 'number' then (c.page->'v')::numeric end = 2, false) as kit) k
+  cross join lateral (select coalesce(o.own, false) as own, coalesce(k.kit, false) as kit, case
       when o.own then c.page
-      when jsonb_typeof(c.page->'sections') = 'array' and coalesce(case when jsonb_typeof(c.page->'v') = 'number' then (c.page->'v')::numeric end = 2, false) then
+      when k.kit then
         jsonb_set(c.page, '{sections}', coalesce((select jsonb_agg(s.value order by s.ord)
                                                    from jsonb_array_elements(c.page->'sections') with ordinality s(value, ord)
-                                                   where (s.value->'hidden') is distinct from 'true'::jsonb), '[]'::jsonb))
+                                                   where (s.value->'hidden') is distinct from 'true'::jsonb
+                                                     and not (coalesce(s.value->>'type', '') in ('voices', 'logos')
+                                                              and (s.value->'props'->'ok') is distinct from 'true'::jsonb)), '[]'::jsonb))
       else c.page end as page) pg
   where lower(trim(coalesce(p_handle, ''))) ~ '^[a-z0-9][a-z0-9_-]{2,19}$';
 $$;

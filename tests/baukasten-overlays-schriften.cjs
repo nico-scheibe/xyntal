@@ -105,6 +105,45 @@ const stub = `window.supabase = { createClient: () => ({
     await ctx.close();
   }
 
+  // ---- 1b. Freie Fläche mit 3 bewegten Overlays: sie zählt zuerst, nur 2 bewegen sich, alles darüber steht still ----
+  {
+    const busy = JSON.parse(JSON.stringify(ovPage));
+    busy.sections.find((s) => s.id === 'canv0001').props.page.ov = ['network', 'aurora', 'particles', 'grid'];
+    const { ctx, pg } = await visitor(busy);
+    await pg.waitForSelector('.xp-canvas .pc-ov-particles canvas');
+    const ov = await pg.$$eval('.xp-canvas .pc-ov', (l) => l.map((e) => [...e.classList].find((c) => /^pc-ov-/.test(c)) + (e.classList.contains('is-still') ? ':still' : '')));
+    assert.deepEqual(ov, ['pc-ov-network', 'pc-ov-aurora', 'pc-ov-particles:still', 'pc-ov-grid'], 'Fläche: die ersten 2 bewegten laufen: ' + ov);
+    assert.equal(await pg.locator('.xp-ov[data-m]').count(), 0, 'Abschnitte: kein Platz mehr für Bewegung');
+    const anim = (sel) => pg.locator(sel).evaluate((e) => getComputedStyle(e, '::before').animationName);
+    assert.notEqual(await anim('.xp-canvas .pc-ov-aurora'), 'none', 'Aurora der Fläche bewegt sich');
+    // Stilles Partikel-Feld der Fläche: gezeichnet, aber das Bild bleibt gleich
+    await pg.waitForFunction(() => { const c = document.querySelector('.xp-canvas .pc-ov-particles canvas'); return c && c.width > 0; });
+    const snap = () => pg.evaluate(() => document.querySelector('.xp-canvas .pc-ov-particles canvas').toDataURL());
+    const a = await snap(); await pg.waitForTimeout(250); assert.equal(await snap(), a, 'stilles Partikel-Feld der Fläche bewegt sich nicht');
+    // Stilles CSS-Overlay der Fläche: keine Animation
+    const quiet = JSON.parse(JSON.stringify(busy));
+    quiet.sections.find((s) => s.id === 'canv0001').props.page.ov = ['particles', 'network', 'glow', 'waves'];
+    await pg.evaluate((p) => { const host = document.querySelector('.xp-page').parentElement; const K = window.XyntalProfileKit; host.innerHTML = K.html(p, { t: (s) => s }); K.mount(host, p, {}); }, quiet);
+    assert.equal(await pg.locator('.xp-canvas .pc-ov.is-still').count(), 2);
+    assert.equal(await anim('.xp-canvas .pc-ov-glow'), 'none', 'Leuchten über der Grenze steht still');
+    assert.equal(await pg.locator('.xp-canvas .pc-ov-waves').evaluate((e) => getComputedStyle(e, '::after').animationName), 'none');
+    // Fläche mit 2 bewegten: Abschnitte bewegen sich nicht mehr, Fläche ganz
+    const two = JSON.parse(JSON.stringify(busy));
+    two.sections.find((s) => s.id === 'canv0001').props.page.ov = ['network', 'stars', 'dots'];
+    await pg.evaluate((p) => { const host = document.querySelector('.xp-page').parentElement; const K = window.XyntalProfileKit; host.innerHTML = K.html(p, { t: (s) => s }); K.mount(host, p, {}); }, two);
+    assert.equal(await pg.locator('.xp-canvas .pc-ov.is-still').count(), 0);
+    assert.equal(await pg.locator('.xp-ov[data-m]').count(), 0);
+    // Ausgeblendete Fläche zählt für Besucher nicht: dann laufen die ersten 2 Overlays der Abschnitte
+    const hid = JSON.parse(JSON.stringify(busy));
+    hid.sections.find((s) => s.id === 'canv0001').hidden = true;
+    await pg.evaluate((p) => { const host = document.querySelector('.xp-page').parentElement; const K = window.XyntalProfileKit; host.innerHTML = K.html(p, { t: (s) => s }); K.mount(host, p, {}); }, hid);
+    assert.equal(await pg.locator('.xp-ov[data-m]').count(), 2);
+    // Freie Seite ohne Baukasten: keine Grenze (unverändert)
+    const free = await pg.evaluate(() => window.XyntalPageCanvas.html({ w: 480, h: 300, ov: ['network', 'aurora', 'particles', 'glow'], items: [] }, {}));
+    assert.doesNotMatch(free, /is-still/);
+    await ctx.close();
+  }
+
   // ---- 2. Handy: halbe Dichte; reduzierte Bewegung: Standbild; Bewegung „Aus“: nichts bewegt ----
   {
     const { ctx, pg } = await visitor(ovPage, { viewport: { width: 390, height: 800 } });
