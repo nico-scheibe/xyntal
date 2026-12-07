@@ -251,6 +251,9 @@
   background: linear-gradient(120deg, #3A3833, #5A554B); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 .my-card[data-cx-theme="theme.papier"] .mc-badge:not([class*="mc-badge-"]) { background: rgba(31, 29, 26, .82); color: #FAF7F0; }
+/* Schilder mit heller Schrift auf durchscheinender Tönung: Tönung behalten, Schrift dunkel (Admin, First User, Egg, Snowman sind deckend und lesbar) */
+.my-card[data-cx-theme="theme.papier"] .mc-badge-creator { background: rgba(255, 94, 77, .16); border-color: rgba(190, 70, 50, .45); color: #7A2414; box-shadow: none; }
+.my-card[data-cx-theme="theme.papier"] .mc-badge-beta-tester { background: rgba(63, 160, 240, .16); border-color: rgba(40, 120, 200, .42); color: #0E3A5C; box-shadow: none; }
 /* Papier: heller Banner, nur ein Hauch Schatten unten */
 .cx-c-banner-papier .cx-c-banner-shade { background: linear-gradient(180deg, rgba(58, 56, 51, 0), rgba(58, 56, 51, .06)); }
 .cx-c-grid-glow { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 43, 214, .55) 0%, rgba(6, 2, 15, 0) 40%); }
