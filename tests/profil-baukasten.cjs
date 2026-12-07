@@ -217,11 +217,13 @@ const stub = `window.supabase = { createClient: () => ({
   await pg.click('[data-tab="code"]');
   assert.equal(await pg.locator('[data-css]').isDisabled(), true);
 
-  // Erster Start ohne Baukasten: Standard-Abschnitte mit den Angaben aus Karte und Profil
+  // Erster Start ohne Baukasten: Auswahl eines Designs (Startauswahl, siehe baukasten-start-handy.cjs);
+  // „Klassisch“ ergibt die Standard-Abschnitte mit den Angaben aus Karte und Profil
   saved = null; draft = null; paid = true;
   await pg.goto(`${base}/nico`);
   await pg.waitForSelector('.pf--links [data-edit-kit]');
   await pg.click('[data-edit-kit]');
+  await pg.click('[data-start-design="klassisch"]');
   await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
   assert.deepEqual(await pg.locator('.xb-row-main b').allInnerTexts(), ['Kopfbereich', 'Über mich', 'Biete & Suche', 'Skills', 'Links', 'Aufruf']);
   assert.equal(await pg.locator('[data-publish]').isDisabled(), false, 'neue Seite ist sofort veröffentlichbar');
@@ -230,8 +232,9 @@ const stub = `window.supabase = { createClient: () => ({
 
   // „Seite gestalten“ aus /profil und /meine-seite (#gestalten) öffnet ohne freie Seite den Baukasten
   await pg.goto('about:blank');
+  draft = null;
   await pg.goto(`${base}/nico#gestalten`);
-  await pg.waitForSelector('.xb-app:not([hidden]) .xb-row');
+  await pg.waitForSelector('.xb-app:not([hidden]) [data-start-design]');
   assert.equal(await pg.locator('.pe-edit:not([hidden])').count(), 0, 'kein freier Editor');
 
   // ---- 3. Bisherige freie Seite (Version 1) ----

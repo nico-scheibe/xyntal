@@ -10,7 +10,7 @@
 
   const DESIGNS = [
     {
-      key: "klassisch", name: "Klassisch", desc: "Karte neben dem Namen, darunter alles Wichtige. Ruhig und klar.",
+      key: "klassisch", name: "Klassisch", desc: "Karte neben dem Namen, darunter alles Wichtige. Seriös und klar.",
       theme: { preset: "xyntal" },
       build: () => [
         sec("hero", { variant: "split", props: { facts: true, cta: true } }),
@@ -142,6 +142,21 @@
   const CARRY = ["text", "showcase", "timeline", "stats", "faq", "embed", "code"];
   const newId = () => `e${Math.random().toString(36).slice(2, 9)}`;
 
+  // Steckt in einem Abschnitt nur der Beispielinhalt (Vorgabe aus Vorlage oder Bibliothek)? tr: optional die Übersetzung,
+  // dann zählen auch übersetzte Vorgaben (Bibliothek fügt sie in der Sprache der Seite ein) als Beispiel
+  function isSample(s, K, tr) {
+    const def = K.section(s.type), p = s.props || {};
+    if (s.type === "text") return !String(p.text || "").trim();
+    if (s.type === "embed") return !p.provider;
+    if (s.type === "code") return !p.html || p.html === def.props.html;
+    const items = JSON.stringify(K.normalize({ v: 2, sections: [{ ...s, id: "x0000000" }] }).sections[0]?.props.items || []);
+    if (items === "[]" || items === JSON.stringify(def.props.items || [])) return true;
+    if (!tr) return false;
+    const loc = (o) => (Array.isArray(o) ? o.map(loc) : o && typeof o === "object"
+      ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" && !["url", "src", "html", "action"].includes(k) ? tr(v) : loc(v)])) : o);
+    return items === JSON.stringify(loc(def.props.items || []));
+  }
+
   // Seite aus einem Design bauen. current: bisherige Seite (für eigene Inhalte), th: vollständiges Theme des Designs
   function build(key, current, th, info, K) {
     const d = DESIGNS.find((x) => x.key === key);
@@ -151,14 +166,7 @@
       return s;
     });
     // Nur echte eigene Inhalte mitnehmen, keine Beispiel-Einträge aus Vorlagen oder der Bibliothek
-    const sample = (s) => {
-      const def = K.section(s.type), p = s.props || {};
-      if (s.type === "text") return !String(p.text || "").trim();
-      if (s.type === "embed") return !p.provider;
-      if (s.type === "code") return !p.html || p.html === def.props.html;
-      const items = JSON.stringify(K.normalize({ v: 2, sections: [{ ...s, id: "x0000000" }] }).sections[0]?.props.items || []);
-      return items === "[]" || items === JSON.stringify(def.props.items || []);
-    };
+    const sample = (s) => isSample(s, K);
     const mine = ((current && current.sections) || []).filter((s) => CARRY.includes(s.type) && !sample(s));
     const theirCanvas = ((current && current.sections) || []).find((s) => s.type === "canvas" && s.props.page && s.props.page.items && s.props.page.items.length);
     const out = tpl.map((s) => {
@@ -179,5 +187,5 @@
     return K.normalize({ v: 2, theme: { ...d.theme }, sections: out, css: (current && current.css) || "" });
   }
 
-  window.XyntalProfileDesigns = { DESIGNS, build, hasOwnCanvas: (key) => { const d = DESIGNS.find((x) => x.key === key); return !!(d && d.build({ bg: "", surface: "", text: "", accent: "", accent2: "", soft: "", onAccent: "" }, { name: "", first: "", handle: "", headline: "", links: [] }).some((s) => s.type === "canvas")); } };
+  window.XyntalProfileDesigns = { DESIGNS, build, isSample, hasOwnCanvas: (key) => { const d = DESIGNS.find((x) => x.key === key); return !!(d && d.build({ bg: "", surface: "", text: "", accent: "", accent2: "", soft: "", onAccent: "" }, { name: "", first: "", handle: "", headline: "", links: [] }).some((s) => s.type === "canvas")); } };
 })();

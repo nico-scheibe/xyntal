@@ -23,7 +23,7 @@
       <p class="xb-msg" data-loading>${esc(t("Wird geladen …"))}</p>
       <div class="xb-app" data-app hidden>
         <header class="xb-top">
-          <button type="button" class="xb-btn xb-ghost" data-close>${I.back}<span>${esc(t("Fertig"))}</span></button>
+          <button type="button" class="xb-btn xb-ghost" data-close aria-label="${esc(t("Fertig"))}">${I.back}<span>${esc(t("Fertig"))}</span></button>
           <strong class="xb-title">${esc(t("Baukasten"))}</strong>
           <div class="xb-seg" role="group" aria-label="${esc(t("Vorschau"))}">
             <button type="button" data-device="desktop" aria-pressed="true" title="${esc(t("Desktop"))}">${I.desktop}<span>${esc(t("Desktop"))}</span></button>
@@ -36,7 +36,9 @@
             <div class="xb-more">
               <button type="button" class="xb-icon" data-more aria-haspopup="true" aria-expanded="false" aria-label="${esc(t("Mehr"))}">${I.more}</button>
               <div class="xb-menu" data-menu hidden>
-                <button type="button" data-starter>${esc(t("Neu beginnen mit den Standard-Abschnitten"))}</button>
+                <button type="button" class="xb-m-phone" data-redo-m disabled>${I.redo}${esc(t("Wiederholen"))}</button>
+                <p class="xb-m-phone xb-m-status" data-status-m></p>
+                <button type="button" data-starter>${esc(t("Neu beginnen mit einem Design"))}</button>
                 <button type="button" data-free>${esc(t("Zur freien Seite wechseln"))}</button>
                 <button type="button" data-remove>${esc(t("Baukasten entfernen (Standardseite)"))}</button>
               </div>
@@ -46,6 +48,7 @@
         </header>
         <div class="xb-body">
           <aside class="xb-side" aria-label="${esc(t("Werkzeuge"))}">
+            <button type="button" class="xb-sheet-grip" data-grip aria-label="${esc(t("Bereich größer oder kleiner"))}"><i></i></button>
             <nav class="xb-tabs" role="tablist">
               <button type="button" role="tab" data-tab="designs" aria-selected="false">${esc(t("Vorlagen"))}</button>
               <button type="button" role="tab" data-tab="sections" aria-selected="true">${esc(t("Abschnitte"))}</button>
@@ -56,9 +59,17 @@
             <div class="xb-panel" data-panel></div>
           </aside>
           <main class="xb-stage" data-stage>
+            <div class="xb-done" data-done role="status" hidden></div>
             <div class="xb-frame" data-frame data-device="desktop"><div data-preview></div></div>
           </main>
         </div>
+        <div class="xb-start" data-start hidden></div>
+        <nav class="xb-bar" data-bar aria-label="${esc(t("Werkzeuge"))}">
+          <button type="button" data-bar-tab="designs" aria-pressed="false">${esc(t("Vorlagen"))}</button>
+          <button type="button" data-bar-tab="sections" aria-pressed="false">${esc(t("Abschnitte"))}</button>
+          <button type="button" data-bar-tab="design" aria-pressed="false">${esc(t("Design"))}</button>
+        </nav>
+        <p class="xb-toast" data-toast role="status" aria-live="polite" hidden></p>
       </div>
     </div>`;
 
@@ -72,7 +83,10 @@
     const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, window.XyntalSession ? window.XyntalSession.clientOptions : undefined);
     const safeRpc = async (name, args) => { try { return await sb.rpc(name, args); } catch { return { data: null, error: true }; } };
 
-    let page = K.starter(), tab = "sections", view = "list", sel = null, device = "desktop";
+    // Handy (≤ 600 px): Vorschau immer Handy, Werkzeuge als Bottom-Sheet über einer unteren Leiste
+    const phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 600px)") : { matches: false };
+    const isPhone = () => !!phoneMQ.matches;
+    let page = K.starter(), tab = "sections", view = "list", sel = null, device = isPhone() ? "phone" : "desktop";
     // Stand in der Datenbank (veröffentlicht / Entwurf): entscheidet, was der freie Editor nach dem Wechsel lädt
     let srvSaved = null, srvDraft = null;
     let uid = "", paid = false, canDraft = false, dirty = false, draftSaved = true, draftTimer = 0, busy = false, dropped = 0;
@@ -96,7 +110,16 @@
       return sec;
     };
     const starterPage = () => { const p = K.starter(); p.sections.forEach(localize); return p; };
-    const say = (msg, kind = "") => { statusEl.textContent = msg; statusEl.dataset.kind = kind; };
+    // Statuszeile; am Handy steht sie im Menü ⋯ und erscheint 3 s als Toast über der unteren Leiste (quiet: nur Statuszeile)
+    let toastTimer = 0;
+    const say = (msg, kind = "", quiet = false) => {
+      statusEl.textContent = msg; statusEl.dataset.kind = kind;
+      const m = $("[data-status-m]"); if (m) { m.textContent = msg; m.dataset.kind = kind; }
+      const toast = $("[data-toast]");
+      if (!toast || quiet || !msg || !isPhone()) return;
+      toast.textContent = msg; toast.dataset.kind = kind; toast.hidden = false;
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => { toast.hidden = true; }, 3000);
+    };
 
     // ---- Verlauf und Änderungen ----
     // key: gleiche Änderung kurz hintereinander (Tippen) wird ein einziger Schritt im Verlauf
@@ -134,6 +157,7 @@
     function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(page)); restore(redo.pop()); lastKey = ""; }
     function buttons() {
       undoBtn.disabled = !undo.length; redoBtn.disabled = !redo.length;
+      const rm = $("[data-redo-m]"); if (rm) rm.disabled = !redo.length;
       publishBtn.disabled = busy || !dirty;
     }
 
@@ -174,12 +198,15 @@
       if (free) free.select(null);
       sel = sec.dataset.sec; tab = "sections"; view = "section";
       drawPanel(); markSelected(); syncTabs();
+      if (isPhone()) openSheet(Math.max(sheet, 60));
     });
 
     // ---- Seitenleiste ----
-    function syncTabs() { root.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab))); }
+    function syncTabs() { root.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab))); syncBar(); }
     function drawAll() { drawPanel(); drawPreview(); buttons(); }
     function drawPanel() {
+      // Am Handy gibt es weder Elemente noch Code (nur Hinweis-Panel der Abschnitte)
+      if (isPhone() && (tab === "elements" || tab === "code")) tab = "sections";
       syncTabs();
       if (tab === "design") panel.innerHTML = designHtml();
       else if (tab === "elements" && free) panel.innerHTML = free.panelHtml();
@@ -193,9 +220,9 @@
 
     function listHtml() {
       const rows = page.sections.map((s, i) => `
-        <li class="xb-row${s.id === sel ? " is-sel" : ""}${s.hidden ? " is-off" : ""}" draggable="true" data-id="${esc(s.id)}">
+        <li class="xb-row${s.id === sel ? " is-sel" : ""}${s.hidden ? " is-off" : ""}" draggable="${!isPhone()}" data-id="${esc(s.id)}">
           <span class="xb-grip" aria-hidden="true">${I.grip}</span>
-          <button type="button" class="xb-row-main" data-open="${esc(s.id)}"><b>${esc(t(K.SECTIONS[s.type].label))}</b><small>${esc(t(variantName(s)))}${s.hidden ? ` · ${esc(t("ausgeblendet"))}` : ""}</small></button>
+          <button type="button" class="xb-row-main" data-open="${esc(s.id)}"><b>${esc(t(K.SECTIONS[s.type].label))}</b><small>${rowNote(s)}</small></button>
           <button type="button" class="xb-icon" data-hide="${esc(s.id)}" aria-label="${esc(t(s.hidden ? "Einblenden" : "Ausblenden"))}" title="${esc(t(s.hidden ? "Einblenden" : "Ausblenden"))}">${s.hidden ? I.eyeOff : I.eye}</button>
           <button type="button" class="xb-icon" data-move="-1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
           <button type="button" class="xb-icon" data-move="1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach unten"))}" ${i === page.sections.length - 1 ? "disabled" : ""}>${I.down}</button>
@@ -205,10 +232,18 @@
       return `<div class="xb-pad">
           ${legacy ? `<div class="xb-legacy" role="note"><p>${esc(t("Deine bisherige Seite steckt in einer „Freien Fläche“. Bau sie mit Abschnitten neu auf – die alte Fläche bleibt ausgeblendet erhalten."))}</p>
             <button type="button" class="xb-btn xb-primary" data-rebuild>${esc(t("Mit Abschnitten neu aufbauen"))}</button></div>` : ""}
-          <p class="xb-hint">${esc(t("Ziehe Abschnitte in die gewünschte Reihenfolge. Klick auf einen Abschnitt – hier oder in der Vorschau – um ihn zu bearbeiten."))}</p>
+          <p class="xb-hint">${esc(t(isPhone() ? "Ordne Abschnitte mit den Pfeilen. Tipp auf einen Abschnitt, um ihn zu bearbeiten." : "Ziehe Abschnitte in die gewünschte Reihenfolge. Klick auf einen Abschnitt – hier oder in der Vorschau – um ihn zu bearbeiten."))}</p>
           ${page.sections.length ? `<ol class="xb-list" data-list>${rows}</ol>` : `<p class="xb-empty">${esc(t("Noch keine Abschnitte."))}</p>`}
           <button type="button" class="xb-add" data-library ${page.sections.length >= K.LIMITS.sections ? "disabled" : ""}>+ ${esc(t("Abschnitt hinzufügen"))}</button>
         </div>`;
+    }
+    // Zweite Zeile in der Liste: Variante, Beispiel, ausgeblendet, am Handy „am Rechner bearbeiten“
+    function rowNote(s) {
+      if (isExample(s)) return `${esc(t("Beispiel"))} · ${esc(t("ausgeblendet"))}`;
+      const parts = [esc(t(variantName(s)))];
+      if (isPhone() && deskOnly(s)) parts.push(esc(t("am Rechner bearbeiten")));
+      if (s.hidden) parts.push(esc(t("ausgeblendet")));
+      return parts.filter(Boolean).join(" · ");
     }
     function libraryHtml() {
       const codeCount = page.sections.filter((s) => s.type === "code").length;
@@ -283,6 +318,7 @@
       `<button type="button" data-${name}="${k}" aria-pressed="${k === value}">${esc(t(Array.isArray(v) ? v[0] : v))}</button>`).join("")}</div>`;
 
     function sectionHtml(s) {
+      if (isPhone() && deskOnly(s)) return phoneOnlyHtml(s);
       const d = K.SECTIONS[s.type];
       const fields = d.fields.filter((f) => !f.when || f.when(s.props)).map((f) => fieldHtml(f, s.props[f.k], f.k, s)).join("");
       const variants = Object.keys(d.variants).length > 1 ? `<h3 class="xb-h">${esc(t("Variante"))}</h3>${seg("variant", d.variants, s.variant)}` : "";
@@ -312,6 +348,45 @@
         </div>`;
     }
 
+    // Freie Fläche und Eigener Code: am Handy nur Hinweis, Sichtbarkeit, Reihenfolge, Duplizieren, Löschen
+    const deskOnly = (s) => s.type === "canvas" || s.type === "code";
+    function phoneOnlyHtml(s) {
+      const d = K.SECTIONS[s.type], i = page.sections.indexOf(s);
+      const note = s.type === "canvas" ? "Die freie Fläche bearbeitest du am Rechner – dort platzierst du Elemente frei. Hier kannst du sie verschieben, ausblenden oder löschen." : "Eigenen Code bearbeitest du am Rechner.";
+      return `<div class="xb-pad">
+          <button type="button" class="xb-back" data-back>${I.back}${esc(t("Alle Abschnitte"))}</button>
+          <div class="xb-sec-head"><h2 class="xb-h2">${esc(t(d.label))}</h2>
+            <button type="button" class="xb-icon" data-move="-1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
+            <button type="button" class="xb-icon" data-move="1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach unten"))}" ${i === page.sections.length - 1 ? "disabled" : ""}>${I.down}</button>
+            <button type="button" class="xb-icon" data-dup="${esc(s.id)}" aria-label="${esc(t("Duplizieren"))}" title="${esc(t("Duplizieren"))}" ${page.sections.length >= K.LIMITS.sections || s.type === "canvas" ? "disabled" : ""}>${I.copy}</button>
+            <button type="button" class="xb-icon xb-danger" data-del="${esc(s.id)}" aria-label="${esc(t("Löschen"))}" title="${esc(t("Löschen"))}">${I.trash}</button></div>
+          <p class="xb-note xb-desk-only">${I.desktop} ${esc(t(note))}</p>
+          <h3 class="xb-h">${esc(t("Sichtbarkeit"))}</h3>
+          <label class="xb-check"><input type="checkbox" data-hidden ${s.hidden ? "checked" : ""}><span>${esc(t("Für Besucher ausblenden"))}</span></label>
+        </div>`;
+    }
+
+    // ---- Beispielinhalte: nie öffentlich ----
+    // Abschnitte, in denen nur der Beispielinhalt eines Designs steckt, werden beim Übernehmen ausgeblendet; die erste
+    // Änderung am Inhalt blendet sie wieder ein. Erkennung wie beim Designwechsel (profile-designs.js isSample).
+    const exampleType = (s) => D && D.isSample && D.DESIGNS && (["text", "embed", "code"].includes(s.type)
+      || (K.SECTIONS[s.type].fields || []).some((f) => f.type === "items"));
+    const isSampleSec = (s) => { try { return !!exampleType(s) && D.isSample(s, K, t); } catch { return false; } };
+    const isExample = (s) => !!s.hidden && s.type !== "canvas" && isSampleSec(s);
+    function hideSamples(pg) {
+      let n = 0;
+      pg.sections.forEach((s) => { if (!s.hidden && s.type !== "canvas" && isSampleSec(s)) { s.hidden = true; n++; } });
+      return n;
+    }
+    // Änderung am Inhalt eines Abschnitts: ein ausgeblendetes Beispiel wird dabei sichtbar
+    function contentChange(s, fn, key = "", opt = {}) {
+      const ex = isExample(s);
+      change(() => { fn(); if (ex) s.hidden = false; }, key, opt);
+      if (!ex) return;
+      const cb = panel.querySelector("[data-hidden]"); if (cb) cb.checked = false;
+      say(t("Abschnitt ist jetzt für Besucher sichtbar."), "ok");
+    }
+
     // ---- Vorlagen (profile-designs.js): fertige Designs, Vorschau mit den eigenen Angaben ----
     const designInfo = () => {
       const c = opts.card || {}, pr = c.profile || {};
@@ -335,18 +410,20 @@
         </div>`;
     }
     // Kleine echte Vorschau jedes Designs (ohne Bewegung), erst wenn der Reiter offen ist
-    function drawThumbs() {
+    function drawThumbs(host = panel) {
       const ctx = { ...opts.ctx(`<span class="btn btn-primary">${esc(t("Nachricht schreiben"))}</span>`), editing: false };
       if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: true };
-      panel.querySelectorAll("[data-thumb]").forEach((box, i) => setTimeout(() => {
+      // Am Handy zeigen die Kacheln die Handy-Darstellung der Seite
+      const W = isPhone() ? 390 : 1280;
+      host.querySelectorAll("[data-thumb]").forEach((box, i) => setTimeout(() => {
         if (!box.isConnected) return;
         try {
           const pg = designPage(box.dataset.thumb);
-          box.innerHTML = `<span class="xb-dz-scale">${K.html(pg, ctx)}</span>`;
+          box.innerHTML = `<span class="xb-dz-scale" style="width:${W}px">${K.html(pg, ctx)}</span>`;
           box.querySelectorAll(".xp-sec").forEach((x) => x.classList.add("is-in"));
           box.querySelectorAll("a, button, iframe, input").forEach((x) => { x.setAttribute("tabindex", "-1"); });
           const inner = box.firstElementChild;
-          inner.style.transform = `scale(${box.clientWidth / 1280})`;
+          inner.style.transform = `scale(${box.clientWidth / W})`;
         } catch { box.textContent = ""; }
       }, i * 40));
     }
@@ -355,6 +432,7 @@
       if (!d) return;
       const next = designPage(key);
       if (!next) return;
+      hideSamples(next);
       const mine = canvasSec(), keep = next.sections.find((s) => s.type === "canvas");
       if (mine && keep && mine !== keep && mine.props.page && mine.props.page.items.length
           && !confirm(t("Dieses Design bringt eine eigene freie Fläche mit und ersetzt deine. Rückgängig ist möglich. Weiter?"))) return;
@@ -433,7 +511,7 @@
       if (tab === "elements" && free && free.onInput(e)) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && el.type !== "checkbox" && el.tagName !== "SELECT") {
-        change(() => setPath(s.props, el.dataset.f, el.value), `${s.id}:${el.dataset.f}`);
+        contentChange(s, () => setPath(s.props, el.dataset.f, el.value), `${s.id}:${el.dataset.f}`);
         if (el.type === "url") { const bad = el.value && !K.safeUrl(el.value); let w = el.parentElement.querySelector(".xb-warn"); if (bad && !w) el.insertAdjacentHTML("afterend", `<small class="xb-warn">${esc(t("Bitte eine vollständige Adresse mit https:// eingeben."))}</small>`); else if (!bad && w) w.remove(); }
       } else if (el.matches("[data-name]") && s) {
         const v = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24);
@@ -442,7 +520,7 @@
         const r = window.XyntalPageCanvas && window.XyntalPageCanvas.parseEmbed(el.value);
         const note = panel.querySelector("[data-embed-note]");
         if (note) note.textContent = r ? `${t("Erkannt")}: ${r.provider}` : el.value ? t("Diese Adresse wird nicht erkannt.") : t("YouTube, Vimeo oder Spotify");
-        change(() => { s.props.provider = r ? r.provider : ""; s.props.eid = r ? r.id : ""; }, `${s.id}:embed`);
+        contentChange(s, () => { s.props.provider = r ? r.provider : ""; s.props.eid = r ? r.id : ""; }, `${s.id}:embed`);
       } else if (el.matches("[data-css]")) {
         panel.querySelector("[data-css-count]").textContent = el.value.length;
         panel.querySelector("[data-css-bad]").innerHTML = cssBad(el.value);
@@ -454,7 +532,7 @@
       if (tab === "designs" && e.target.matches("[data-design-keep]")) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && (el.type === "checkbox" || el.tagName === "SELECT")) {
-        change(() => setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value), "", { panel: el.tagName === "SELECT" });
+        contentChange(s, () => setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value), "", { panel: el.tagName === "SELECT" });
       } else if (el.matches("[data-hidden]") && s) change(() => { s.hidden = el.checked; }, "");
       else if (el.matches("[data-color]")) {
         const k = el.dataset.color, v = el.value.toLowerCase();
@@ -500,7 +578,7 @@
       if (b.hasAttribute("data-goto-elements")) { tab = "elements"; drawPanel(); if (free) free.afterPreview(); return; }
       if (b.dataset.insert === "canvas") {
         change(() => ensureCanvas());
-        sel = canvasSec().id; tab = "elements"; view = "list"; drawPanel(); markSelected(); scrollToSel();
+        sel = canvasSec().id; tab = isPhone() ? "sections" : "elements"; view = isPhone() ? "section" : "list"; drawPanel(); markSelected(); scrollToSel();
         return;
       }
       if (b.dataset.insert) {
@@ -532,21 +610,21 @@
       if (s && b.dataset.itemAdd) {
         const f = itemsField(s, b.dataset.itemAdd);
         const blank = {}; f.fields.forEach((g) => { blank[g.k] = ""; });
-        change(() => { const list = getPath(s.props, b.dataset.itemAdd) || []; list.push(blank); setPath(s.props, b.dataset.itemAdd, list); }, "", { panel: true });
+        contentChange(s, () => { const list = getPath(s.props, b.dataset.itemAdd) || []; list.push(blank); setPath(s.props, b.dataset.itemAdd, list); }, "", { panel: true });
         return;
       }
       if (s && b.dataset.itemDel) {
         const parts = b.dataset.itemDel.split("."), i = Number(parts.pop()), list = getPath(s.props, parts.join("."));
-        change(() => list.splice(i, 1), "", { panel: true });
+        contentChange(s, () => list.splice(i, 1), "", { panel: true });
         return;
       }
       if (s && b.dataset.itemMove) {
         const parts = b.dataset.item.split("."), i = Number(parts.pop()), list = getPath(s.props, parts.join(".")), j = i + Number(b.dataset.itemMove);
         if (j < 0 || j >= list.length) return;
-        change(() => { [list[i], list[j]] = [list[j], list[i]]; }, "", { panel: true });
+        contentChange(s, () => { [list[i], list[j]] = [list[j], list[i]]; }, "", { panel: true });
         return;
       }
-      if (s && b.dataset.clear) { change(() => setPath(s.props, b.dataset.clear, ""), "", { panel: true }); return; }
+      if (s && b.dataset.clear) { contentChange(s, () => setPath(s.props, b.dataset.clear, ""), "", { panel: true }); return; }
       if (b.dataset.preset) {
         // Neues Theme: eigene Farben, Schrift und Ecken fallen weg; Dichte, Breite und Bewegung bleiben
         const keep = { density: page.theme.density, width: page.theme.width, motion: page.theme.motion };
@@ -595,7 +673,7 @@
       input.value = "";
       if (!file) return;
       const name = await uploadFile(file);
-      if (name) change(() => setPath(s.props, path, name), "", { panel: true });
+      if (name) contentChange(s, () => setPath(s.props, path, name), "", { panel: true });
     }
     async function uploadFile(file) {
       say(t("Bild wird hochgeladen …"));
@@ -677,7 +755,7 @@
       if (!canDraft) return;
       clearTimeout(draftTimer);
       draftTimer = setTimeout(saveDraft, 1500);
-      say(t("Änderungen …"));
+      say(t("Änderungen …"), "", true);
     }
     async function saveDraft() {
       clearTimeout(draftTimer);
@@ -687,7 +765,7 @@
       if (error) { say(saveError(error), "error"); return false; }
       srvDraft = out;
       draftSaved = true;
-      say(t("Entwurf gespeichert – noch nicht veröffentlicht."));
+      say(t("Entwurf gespeichert – noch nicht veröffentlicht."), "", true);
       return true;
     }
     publishBtn.addEventListener("click", async () => {
@@ -702,9 +780,11 @@
       srvSaved = out; srvDraft = null;
       dirty = false; draftSaved = true;
       say(t("Veröffentlicht ✓"), "ok");
+      hideDone();
       buttons();
     });
     $("[data-close]").addEventListener("click", async () => {
+      if (startMode === "restart") { closeStart(); return; }
       if (!draftSaved && canDraft) { say(t("Entwurf wird gespeichert …")); await saveDraft(); }
       if (!draftSaved && !confirm(t("Ungespeicherte Änderungen verwerfen?"))) return;
       draftSaved = true;
@@ -714,6 +794,7 @@
 
     // ---- Kopfzeile ----
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; drawPanel(); }));
+    $("[data-redo-m]").addEventListener("click", () => { toggleMenu(false); doRedo(); });
     root.querySelectorAll("[data-device]").forEach((b) => b.addEventListener("click", () => {
       device = b.dataset.device; frame.dataset.device = device;
       root.querySelectorAll("[data-device]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
@@ -733,10 +814,8 @@
     document.addEventListener("click", (e) => { if (!menu.hidden && !e.target.closest(".xb-more")) toggleMenu(false); });
     $("[data-starter]").addEventListener("click", () => {
       toggleMenu(false);
-      if (!confirm(t("Mit den Standard-Abschnitten neu beginnen? Rückgängig ist möglich."))) return;
-      const theme = page.theme;
-      change(() => { page = starterPage(); page.theme = theme; });
-      sel = null; view = "list"; drawPanel();
+      if (!confirm(t("Neu beginnen? Deine eigenen Texte, Projekte und Zahlen bleiben erhalten. Rückgängig ist möglich."))) return;
+      showStart("restart");
     });
     // Zum freien Editor (Menü „Zur freien Seite wechseln“ und „Im freien Editor bearbeiten“ bei der Freien Fläche)
     // Mit Freier Fläche bearbeitet der freie Editor nur diese (welche: sessionStorage), der Rest der Seite bleibt
@@ -762,6 +841,128 @@
       location.assign(location.pathname);
     });
 
+    // ---- Start in 60 Sekunden: Auswahl eines Designs, gefüllt mit den eigenen Angaben ----
+    // mode "first": erster Start (nichts angelegt, „Fertig“ schließt ohne Spuren); "restart": Menü „Neu beginnen mit einem Design“
+    let startMode = "";
+    const startEl = $("[data-start]"), doneEl = $("[data-done]");
+    function startHtml() {
+      const head = `<h2 class="xb-start-h">${esc(t("Wie soll deine Seite aussehen?"))}</h2>`;
+      if (!(opts.card && opts.card.name)) {
+        return `<div class="xb-start-in">${head}<p class="xb-start-msg">${esc(t("Deine Seite baut auf deiner Karte auf. Leg sie zuerst an – das dauert eine Minute."))}</p>
+          <a class="xb-btn xb-primary" href="/meine-karte">${esc(t("Karte anlegen"))}</a></div>`;
+      }
+      if (!D || !D.DESIGNS) {
+        return `<div class="xb-start-in">${head}<p class="xb-start-msg">${esc(t("Vorlagen konnten nicht geladen werden."))}</p>
+          <button type="button" class="xb-btn xb-primary" data-start-default>${esc(t("Mit Standard-Abschnitten starten"))}</button></div>`;
+      }
+      const tiles = D.DESIGNS.map((d) => {
+        const th = K.resolveTheme(d.theme);
+        return `<button type="button" class="xb-dz" data-start-design="${d.key}" style="--a:${th.bg};--c:${th.accent}">
+            <span class="xb-dz-thumb" data-thumb="${d.key}" aria-hidden="true"></span>
+            <span class="xb-dz-text"><b>${esc(t(d.name))}</b><small>${esc(t(d.desc))}</small></span>
+          </button>`;
+      }).join("");
+      return `<div class="xb-start-in">${head}
+          <p class="xb-start-msg">${esc(t("Wähl ein Design – wir füllen es mit deinen Angaben aus Karte und Profil. Alles lässt sich danach ändern."))}</p>
+          <div class="xb-dzs">${tiles}</div></div>`;
+    }
+    function showStart(mode) {
+      startMode = mode;
+      toggleMenu(false); hideDone(); closeSheet();
+      app.classList.add("is-start");
+      startEl.hidden = false; startEl.innerHTML = startHtml(); startEl.scrollTop = 0;
+      drawThumbs(startEl);
+      const first = startEl.querySelector("button, a"); if (first && mode === "restart") first.focus();
+    }
+    function closeStart() {
+      startMode = ""; app.classList.remove("is-start");
+      startEl.hidden = true; startEl.innerHTML = "";
+    }
+    // Erster Start: Seite direkt setzen (kein Schritt im Verlauf); nach „Neu beginnen“ wie der Reiter „Vorlagen“ (rückgängig machbar)
+    function startWith(key) {
+      const restart = startMode === "restart";
+      closeStart();
+      if (restart) applyDesign(key);
+      else {
+        const d = D.DESIGNS.find((x) => x.key === key), next = d && designPage(key);
+        if (!next) return;
+        hideSamples(next);
+        page = next; dirty = true; draftSaved = false;
+        sel = null; view = "list"; tab = "sections";
+        scheduleDraft(); drawAll();
+      }
+      showDone();
+    }
+    function startDefault() {
+      closeStart();
+      page = starterPage(); dirty = true; draftSaved = false;
+      sel = null; view = "list"; tab = "sections";
+      scheduleDraft(); drawAll();
+    }
+    startEl.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.startDesign) startWith(b.dataset.startDesign);
+      else if (b.hasAttribute("data-start-default")) startDefault();
+    });
+    // Erfolgsleiste über der Vorschau
+    function showDone() {
+      const hidden = page.sections.some(isExample);
+      doneEl.innerHTML = `<div class="xb-done-t"><b>${esc(t("Deine Seite ist fertig."))}</b>${hidden ? `<small>${esc(t("Abschnitte mit Beispieltext bleiben ausgeblendet, bis du sie bearbeitest."))}</small>` : ""}</div>
+        <div class="xb-done-b"><button type="button" class="xb-btn xb-primary" data-done-publish>${esc(t("Jetzt veröffentlichen"))}</button>
+        <button type="button" class="xb-btn xb-ghost" data-done-close>${esc(t("Erst anpassen"))}</button></div>`;
+      doneEl.hidden = false;
+    }
+    function hideDone() { doneEl.hidden = true; doneEl.innerHTML = ""; }
+    doneEl.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-done-publish")) publishBtn.click();
+      else if (b.hasAttribute("data-done-close")) hideDone();
+    });
+
+    // ---- Handy: Bottom-Sheet und untere Leiste ----
+    // sheet: 0 zu, 60 oder 92 (% der Höhe). Leiste: Tipp öffnet bei 60 %, erneuter Tipp auf denselben Reiter schließt.
+    let sheet = 0;
+    const bar = $("[data-bar]");
+    function syncBar() { root.querySelectorAll("[data-bar-tab]").forEach((b) => b.setAttribute("aria-pressed", String(!!sheet && b.dataset.barTab === tab))); }
+    function openSheet(h = 60) { sheet = h; app.dataset.sheet = String(h); syncBar(); }
+    function closeSheet() { sheet = 0; delete app.dataset.sheet; syncBar(); }
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-bar-tab]");
+      if (!b) return;
+      if (sheet && tab === b.dataset.barTab) { closeSheet(); return; }
+      tab = b.dataset.barTab;
+      if (tab === "sections") view = "list";
+      drawPanel(); openSheet(sheet || 60);
+    });
+    // Griff: Tippen wechselt 60 ↔ 92 %, Ziehen nach oben 92 %, nach unten kleiner bzw. zu
+    const grip = $("[data-grip]");
+    let gripY = null, gripMoved = false;
+    grip.addEventListener("pointerdown", (e) => { gripY = e.clientY; gripMoved = false; try { grip.setPointerCapture(e.pointerId); } catch { /* egal */ } });
+    grip.addEventListener("pointermove", (e) => { if (gripY !== null && Math.abs(e.clientY - gripY) > 12) gripMoved = true; });
+    grip.addEventListener("pointerup", (e) => {
+      if (gripY === null) return;
+      const dy = e.clientY - gripY; gripY = null;
+      if (!gripMoved) return;
+      if (dy < 0) openSheet(92); else if (sheet === 92 && dy < 220) openSheet(60); else closeSheet();
+    });
+    grip.addEventListener("pointercancel", () => { gripY = null; });
+    grip.addEventListener("click", () => { if (gripMoved) { gripMoved = false; return; } if (sheet === 92) openSheet(60); else openSheet(92); });
+    // Fokus in einem Textfeld: Sheet ganz hoch, damit die Tastatur nichts verdeckt
+    panel.addEventListener("focusin", (e) => {
+      if (isPhone() && sheet && e.target.matches("input[type=text], input[type=url], input:not([type]), textarea")) openSheet(92);
+    });
+    // Wechsel zwischen Handy und breitem Fenster: Vorschau-Gerät mitnehmen
+    const onMQ = () => {
+      device = isPhone() ? "phone" : root.querySelector('[data-device="phone"][aria-pressed="true"]') ? "phone" : "desktop";
+      frame.dataset.device = device;
+      if (!isPhone()) closeSheet();
+      if (!app.hidden) { drawPanel(); drawPreview(); }
+    };
+    if (phoneMQ.addEventListener) phoneMQ.addEventListener("change", onMQ);
+    frame.dataset.device = device;
+
     // is_premium / is_admin der eigenen Zeile (wie page-editor.js); Admins haben alles von Plus
     async function ownFlags() {
       const r = await safeRpc("get_my_profile");
@@ -781,13 +982,21 @@
         else { canDraft = true; saved = st.data && st.data.page; draft = st.data && st.data.draft; }
         paid = !!(pr && pr.data && (pr.data.is_premium || pr.data.is_admin));
         srvSaved = saved || null; srvDraft = draft || null;
+        // Ohne Karte gibt es nichts zu füllen: Hinweis und Weg zur Karte (Startauswahl im Zustand „keine Karte“)
+        if (!(opts.card && opts.card.name)) { loading.hidden = true; app.hidden = false; showStart("first"); buttons(); return; }
         if (K.isKit(draft)) { page = K.normalize(draft); dirty = true; say(t("Dein Entwurf ist geladen – noch nicht veröffentlicht.")); }
         else if (K.isKit(saved)) page = K.normalize(saved);
-        else {
-          // Erster Start: bisherige freie Seite übernehmen, sonst die Standard-Abschnitte
-          page = saved && Array.isArray(saved.items) && saved.items.length ? K.fromLegacy(saved) : starterPage();
+        else if (saved && Array.isArray(saved.items) && saved.items.length) {
+          // Erster Start mit bisheriger freier Seite: als Freie Fläche übernehmen
+          page = K.fromLegacy(saved);
           dirty = true; draftSaved = false;
           say(t("Noch nicht veröffentlicht."));
+        } else {
+          // Erster Start ohne alles: Auswahl eines Designs. Bis zur Wahl ist nichts angelegt.
+          loading.hidden = true; app.hidden = false;
+          showStart("first");
+          buttons();
+          return;
         }
         loading.hidden = true; app.hidden = false;
         drawAll();
