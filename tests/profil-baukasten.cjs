@@ -286,8 +286,12 @@ const stub = `window.supabase = { createClient: () => ({
   await pg.waitForTimeout(400);
   let fit = await fits('[data-frame]');
   assert.ok(fit.left && fit.right && fit.scroll, 'Desktop-Vorschau: Fläche im Rahmen ' + JSON.stringify(fit));
-  // Am Desktop zeigt der Baukasten die Fläche im Bearbeiten-Modus in der gespeicherten Höhe (Regler „Höhe“); Besucher und Handy-Vorschau passen sich an
+  // Am Desktop zeigt der Baukasten die Fläche im Bearbeiten-Modus; sie wächst wie für Besucher mit, die Karte ist ganz zu sehen
   assert.equal(await pg.locator('.xb-frame .pc.is-edit').count(), 1, 'Desktop-Vorschau: Fläche bearbeitbar');
+  assert.deepEqual(await inside('.xb-frame'), [], 'Desktop-Vorschau: Karte liegt in der Fläche');
+  // Höhengriff an der sichtbaren Unterkante der Fläche
+  const grip = await pg.evaluate(() => { const g = document.querySelector('[data-hgrip]'), pc = document.querySelector('.xb-frame .pc'); return g && pc ? Math.round(g.getBoundingClientRect().top + 7 - pc.getBoundingClientRect().bottom) : null; });
+  assert.ok(grip !== null && Math.abs(grip) <= 2, 'Höhengriff an der Unterkante: ' + grip);
   // Handy-Vorschau: Fläche so breit wie das Handy, Elemente gestapelt statt winzig
   await pg.click('[data-device="phone"]');
   await pg.waitForFunction(() => document.querySelector('[data-frame]').getBoundingClientRect().width <= 390);
