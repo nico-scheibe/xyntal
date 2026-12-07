@@ -315,13 +315,17 @@
       render(s) { return s.variant === "line" ? '<hr class="xp-rule">' : '<div class="xp-gap"></div>'; },
     },
     canvas: {
-      label: "Freie Fläche", group: "Frei", desc: "Deine bisherige frei gestaltete Seite", internal: true,
+      label: "Freie Fläche", group: "Frei", desc: "Bilder, Texte, Grafiken und Animationen frei platzieren",
       variants: { free: "Frei" },
       fields: [],
       render(s, ctx) {
         const C = window.XyntalPageCanvas, pg = s.props.page;
         if (!C || !pg) return "";
-        return `<div class="xp-canvas">${C.html(pg, ctx.canvasOpts || { links: [], base: ctx.base, t: ctx.t })}</div>`;
+        // Leere Fläche sehen nur Bearbeitende
+        if (!ctx.editing && !(Array.isArray(pg.items) && pg.items.length)) return "";
+        // Hintergrund wie die Seite: ohne Rahmen, die Elemente liegen direkt auf der Seite
+        const bg = pg.bg || {}, seamless = ctx.themeBg && !bg.color2 && bg.color === ctx.themeBg && !pg.bgv;
+        return `<div class="xp-canvas${seamless ? " is-seamless" : ""}">${C.html(pg, ctx.canvasOpts || { links: [], base: ctx.base, t: ctx.t })}</div>`;
       },
     },
     code: {
@@ -500,6 +504,7 @@
     const pg = normalize(page);
     const vars = themeVars(pg.theme), th = resolveTheme(pg.theme);
     const style = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
+    ctx = { ...ctx, themeBg: th.bg };
     const body = pg.sections.map((s) => {
       if (s.hidden && !ctx.editing) return "";
       const inner = SECTIONS[s.type].render(s, ctx);
