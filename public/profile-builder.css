@@ -18,7 +18,7 @@ body.xb-active { overflow: hidden; }
 .xb-btn:hover:not(:disabled) { background: rgba(237, 232, 221, .1); }
 .xb-btn svg { width: 16px; height: 16px; }
 .xb-btn:disabled { opacity: .45; cursor: default; }
-.xb-primary { border-color: transparent; background: #8ccfc6; color: #10201e; }
+.xb-primary, .xb .xb-primary { border-color: transparent; background: #8ccfc6; color: #10201e; }
 .xb-primary:hover:not(:disabled) { background: #a6ddd5; }
 .xb-ghost { background: none; border-color: transparent; }
 .xb-small { min-height: 30px; padding: 0 10px; font-size: 13px; }
