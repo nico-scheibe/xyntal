@@ -55,7 +55,10 @@
   to { transform: scale(1.02); }
 }
 
-/* ---------- Profil-Effekt (über der Karte, einmal einblenden, dann dezent) ---------- */
+/* ---------- Profil-Effekt (über der Karte, einmal einblenden, dann dezent) ----------
+   Beim Öffnen ~1,5 s voll einblenden und hochschweben, kurz halten, dann auf eine Spur abblenden:
+   Ruhe-Deckkraft 0,12, damit Name und Text darunter klar lesbar bleiben (Kontrast ≥ 4,5:1).
+   Ruhig (is-static, Ohne Bewegung, weniger Bewegung): gleich die Spur. */
 .cx-effect {
   position: absolute;
   inset: 0;
@@ -69,16 +72,17 @@
   inset: 0;
   display: block;
   background: no-repeat 50% 100% / contain;
-  opacity: var(--cx-fx-rest, .38);
+  opacity: var(--cx-fx-rest, .12);
 }
 .cx-effect.is-live .cx-effect-art {
-  animation: cx-fx-in 1.5s cubic-bezier(.2, .7, .2, 1) both, cx-fx-float 6s ease-in-out 1.5s infinite alternate;
+  animation: cx-fx-in 2.6s cubic-bezier(.2, .7, .2, 1) both, cx-fx-float 6s ease-in-out 2.6s infinite alternate;
 }
 .cx-effect.is-live.is-replay .cx-effect-art { animation: cx-fx-float 6s ease-in-out infinite alternate; }
 @keyframes cx-fx-in {
   0% { opacity: 0; transform: translateY(14%); }
-  45% { opacity: 1; transform: translateY(0); }
-  100% { opacity: var(--cx-fx-rest, .38); transform: translateY(0); }
+  58% { opacity: 1; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(0); }
+  100% { opacity: var(--cx-fx-rest, .12); transform: translateY(0); }
 }
 @keyframes cx-fx-float {
   from { transform: translateY(0); }
@@ -135,6 +139,20 @@
   background: no-repeat center / cover;
   pointer-events: none;
 }
+
+/* ---------- Ohne Bewegung (look.still, Listen): wie „weniger Bewegung“, nur für diese Flächen ----------
+   apply() setzt cx-still auf die data-cx-Flächen; die Deko trägt es selbst (sie liegt evtl. neben dem Avatar). */
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner, .cx-bubble-bg),
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner) *,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner)::before,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner)::after,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner) *::before,
+.cx-still :is(.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner) *::after,
+.cx-deco.cx-still, .cx-deco.cx-still *, .cx-deco.cx-still *::before, .cx-deco.cx-still *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.cx-still .cx-plate-art { transform: none !important; }
 
 /* ---------- Weniger Bewegung: alles stoppen (auch Code-Teile mit cx-Klassen) ---------- */
 @media (prefers-reduced-motion: reduce) {

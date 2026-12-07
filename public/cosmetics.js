@@ -8,7 +8,9 @@
 //   Vor dem Laden der Engine: window.XyntalCosmeticsQueue = [{kind:'item'|'pack', ...}] wird beim Start abgearbeitet.
 //   .frame(el, id, area)   .deco(avatarEl, id)   .effect(cardEl, id, {static})
 //   .plate(el, id)   .bubble(el, id, {mine})   .banner(el, id)   .theme(el, id)
-//   .apply(root, look, opts)   look = {deco, frame, plate, effect, bubble, banner, theme, frames:{area:id}}
+//   .apply(root, look, opts)   look = {deco, frame, plate, effect, bubble, banner, theme, frames:{area:id}, still}
+//   Ohne Bewegung (look.still === true oder opts.static): keine Animationen, Effekt nur als ruhiges Endbild;
+//   die data-cx-Flächen bekommen die Klasse cx-still (cosmetics.css).
 (() => {
   "use strict";
   if (window.XyntalCosmetics) return;
@@ -334,12 +336,13 @@
   }
 
   // ---------- Avatar-Deko ----------
-  function deco(avatarEl, id) {
+  function deco(avatarEl, id, opts) {
     if (!(avatarEl instanceof Element)) return;
     drop(avatarEl, "deco");
     const it = get(id);
     if (!it || it.type !== "avatarDecoration") return;
-    const box = layer("span", "cx-deco");
+    const still = !!(opts && opts.still);
+    const box = layer("span", still ? "cx-deco cx-still" : "cx-deco");
     const art = layer("span", "cx-deco-art");
     box.dataset.cxId = it.id;
     box.append(art);
@@ -370,11 +373,11 @@
       if (it.source === "image") {
         // klein: einfaches Bild ohne Animation
         art.style.backgroundImage = small ? img1(it.asset) : imgSet(it.asset);
-        art.classList.toggle("cx-breathe", it.animated && !small);
+        art.classList.toggle("cx-breathe", it.animated && !small && !still);
       } else {
         box.textContent = "";
         if (it.className) box.classList.add(it.className);
-        box.insertAdjacentHTML("beforeend", renderCode(it, { size: d, small, area: "avatar" }));
+        box.insertAdjacentHTML("beforeend", renderCode(it, { size: d, small, area: "avatar", reduced: still }));
       }
     };
     watch(avatarEl, part, layout);
@@ -420,7 +423,8 @@
     } else {
       if (it.className) box.classList.add(it.className);
       const { w, h } = sizeOf(cardEl);
-      box.insertAdjacentHTML("beforeend", renderCode(it, { area: "card", static: !!o.static, width: w, height: h }));
+      // ruhig (static): Code-Effekte zeigen ihr Endbild, ohne Bewegung
+      box.insertAdjacentHTML("beforeend", renderCode(it, { area: "card", static: !!o.static, reduced: !!o.static, width: w, height: h }));
     }
     cardEl.append(box);
     const part = { nodes: [box], el: cardEl, box, static: !!o.static || !it.animated, visible: false };
@@ -444,7 +448,7 @@
   }
 
   // ---------- Namensschild ----------
-  function plate(el, id) {
+  function plate(el, id, opts) {
     if (!(el instanceof Element)) return;
     drop(el, "plate");
     const it = get(id);
@@ -459,7 +463,7 @@
       box.append(art);
     } else {
       if (it.className) box.classList.add(it.className);
-      box.insertAdjacentHTML("beforeend", renderCode(it, { area: "nameplate" }));
+      box.insertAdjacentHTML("beforeend", renderCode(it, { area: "nameplate", reduced: !!(opts && opts.still) }));
     }
     el.prepend(box);
     st(el).plate = { nodes: [box], undo: () => el.classList.remove("cx-has-plate") };
@@ -502,7 +506,7 @@
   }
 
   // ---------- Banner ----------
-  function banner(el, id) {
+  function banner(el, id, opts) {
     if (!(el instanceof Element)) return;
     drop(el, "banner");
     const it = get(id);
@@ -514,7 +518,7 @@
     if (it.source === "image") box.style.backgroundImage = imgSet(it.asset);
     else {
       if (it.className) box.classList.add(it.className);
-      box.insertAdjacentHTML("beforeend", renderCode(it, { area: "banner" }));
+      box.insertAdjacentHTML("beforeend", renderCode(it, { area: "banner", reduced: !!(opts && opts.still) }));
     }
     el.prepend(box);
     st(el).banner = { nodes: [box] };
@@ -547,11 +551,13 @@
     const o = opts || {};
     const frames = lk.frames && typeof lk.frames === "object" ? lk.frames : {};
     const pick = (v) => (validId(v) && get(v) ? v : null);
+    const still = !!o.static || lk.still === true;
     const els = [...root.querySelectorAll("[data-cx]")];
     if (root instanceof Element && root.hasAttribute("data-cx")) els.unshift(root);
     for (const el of els) {
       const area = el.getAttribute("data-cx");
-      if (area === "avatar") deco(el, pick(lk.deco));
+      el.classList.toggle("cx-still", still);
+      if (area === "avatar") deco(el, pick(lk.deco), { still });
       else if (area === "message") {
         const ov = pick(frames.message);
         if (ov) {
@@ -563,15 +569,15 @@
           bubble(el, pick(lk.bubble), { mine });
         }
       } else if (area === "nameplate") {
-        plate(el, pick(lk.plate));
+        plate(el, pick(lk.plate), { still });
         frame(el, pick(frames.nameplate), "nameplate");
       } else if (area === "banner") {
-        banner(el, pick(lk.banner));
+        banner(el, pick(lk.banner), { still });
         frame(el, pick(frames.banner), "banner");
       } else if (area === "card" || area === "profile" || area === "publicPage") {
         theme(el, pick(lk.theme));
         frame(el, pick(frames[area]) || pick(lk.frame), area);
-        effect(el, pick(lk.effect), { static: !!o.static });
+        effect(el, pick(lk.effect), { static: still });
       }
     }
   }

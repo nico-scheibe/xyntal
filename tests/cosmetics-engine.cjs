@@ -213,6 +213,35 @@ async function open(browser, reducedMotion) {
   });
   assert.deepEqual(applied, { card: 'noir.dornenrose.rahmen', profile: 'noir.x-siegel.rahmen', deco: true, plate: true, bubble: true, fxStatic: true, cleared: 0 });
 
+  // ---- Ohne Bewegung (look.still): keine Animationen, Effekt ruhig; Gegenprobe ohne still ----
+  const still = await pg.evaluate(async () => {
+    const X = window.XyntalCosmetics;
+    const run = async (look) => {
+      const d = document.createElement('div');
+      d.innerHTML = '<div data-cx="card" style="width:260px;height:340px;position:relative"><div data-cx="avatar" style="width:80px;height:80px;border-radius:50%"></div>'
+        + '<div data-cx="nameplate" style="width:200px;height:50px"></div><div data-cx="banner" style="height:80px"></div></div>';
+      document.body.prepend(d);
+      d.scrollIntoView();
+      X.apply(d, look);
+      await new Promise((r) => setTimeout(r, 300));
+      const q = (sel) => d.querySelector(sel);
+      const r = {
+        still: [...d.querySelectorAll('[data-cx]')].every((e) => e.classList.contains('cx-still')),
+        fxStatic: !!q('.cx-effect.is-static'), breathe: d.querySelectorAll('.cx-breathe').length,
+        running: d.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
+      };
+      X.apply(d, {});
+      r.cleared = d.querySelectorAll('.cx-still').length;
+      d.remove();
+      return r;
+    };
+    const base = { deco: 'noir.dornenrose.deko', effect: 'code.effekt.nordlicht', frame: 'code.rahmen.aurora-glow', banner: 'code.banner.glut', frames: { nameplate: 'code.rahmen.glut' } };
+    return { on: await run({ ...base, still: true }), off: await run(base), str: await run({ ...base, still: 'true' }) };
+  });
+  assert.deepEqual(still.on, { still: true, fxStatic: true, breathe: 0, running: 0, cleared: 0 }, `still: ${JSON.stringify(still.on)}`);
+  assert.ok(!still.off.still && !still.off.fxStatic && still.off.running > 0, `ohne still läuft etwas: ${JSON.stringify(still.off)}`);
+  assert.ok(!still.str.still && still.str.running > 0, 'still nur als true');
+
   if (shots) {
     await pg.evaluate(() => window.scrollTo(0, 0));
     for (const id of ['matrix-dark', 'matrix-light', 'decos', 'effects', 'plates-dark', 'plates-light', 'bubbles-dark', 'bubbles-light', 'banners', 'themes']) {

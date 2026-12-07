@@ -23,9 +23,15 @@ alter table storage.objects enable row level security;
 grant select, insert, update, delete on storage.objects to anon, authenticated;
 grant usage on sequence storage.objects_id_seq to anon, authenticated;
 create table public.profiles(id uuid primary key, plan text default 'Free', is_premium boolean default false, is_admin boolean default false,
-  banned boolean default false, banned_until timestamptz);
-create table public.waitlist_cards(id uuid primary key default gen_random_uuid(), user_id uuid, handle text, name text, is_public boolean default true);
+  banned boolean default false, banned_until timestamptz, status text default 'approved', is_verified boolean default false,
+  is_beta_tester boolean default false, is_creator boolean default false, banner_path text, avatar_path text);
+create table public.waitlist_cards(id uuid primary key default gen_random_uuid(), user_id uuid, handle text, name text, is_public boolean default true,
+  role text, level text, skills text[], hours int, mode text, city text, looking text, pitch text, link text, design jsonb,
+  created_at timestamptz not null default now());
 create function public.ban_active(b boolean, u timestamptz) returns boolean language sql immutable as $$ select coalesce(b,false) and (u is null or u > now()) $$;
+-- für get_member_cards (20261204120000, 20261113130000)
+create function public.card_contact_hidden(u uuid) returns boolean language sql stable as $$ select false $$;
+create function public.age_ok(u uuid) returns boolean language sql stable as $$ select true $$;
 create function public.service_caller_ok() returns boolean language sql stable as $$ select coalesce(auth.role(), '') = 'service_role' $$;
 create function public.mfa_ok() returns boolean language sql stable as $$ select true $$;
 create function public.is_admin() returns boolean language sql stable security definer set search_path = '' as $$
@@ -168,6 +174,73 @@ do $$ declare v jsonb; begin
   v := public.get_card_look('plus');
   if v ?| array['deco', 'frame', 'plate', 'effect', 'bubble', 'banner', 'theme', 'frames'] then raise exception 'fremd ohne Paket: Cosmetics sichtbar: %', v; end if;
 end $$;
+-- ---------- 6b) Ohne Bewegung (still): frei, nur boolean true ----------
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$ declare v jsonb; begin
+  v := public.save_my_card_look('{"still":true,"deco":"neon-wings"}');
+  if v->'look' <> '{"still":true}'::jsonb then raise exception 'Free: still muss bleiben, deco weg: %', v->'look'; end if;
+  foreach v in array array['{"still":"true"}', '{"still":false}', '{"still":1}', '{"still":null}', '{"still":[true]}']::jsonb[] loop
+    if (public.save_my_card_look(v))->'look' <> '{}'::jsonb then raise exception 'still nur als true: %', v; end if;
+  end loop;
+end $$;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+do $$ declare v jsonb; begin
+  v := public.save_my_card_look('{"still":true,"effect":"snow-fall"}');
+  if v->'look' <> '{"still":true,"effect":"snow-fall"}'::jsonb then raise exception 'Paket: still + Effekt: %', v->'look'; end if;
+end $$;
+
+-- ---------- 6c) Mitgliederliste: look nur mit Paket, nur deco/plate/still ----------
+reset role;
+update public.waitlist_cards set look = (select l from xlook) || '{"still":true}' where handle in ('plus', 'pack', 'admin');
+update public.waitlist_cards set look = '{"still":true,"font":"serif"}' where handle = 'free';
+set role anon;
+do $$ declare v jsonb; r jsonb; begin
+  v := public.get_member_cards();
+  if jsonb_array_length(v) <> 4 then raise exception 'Mitgliederliste: 4 Karten erwartet: %', v; end if;
+  for r in select * from jsonb_array_elements(v) loop
+    if r->>'handle' in ('pack', 'admin') then
+      if r->'look' <> '{"deco":"neon-wings","plate":"x","still":true}'::jsonb then raise exception 'Liste/%: nur deco, plate, still: %', r->>'handle', r->'look'; end if;
+    elsif r ? 'look' then
+      raise exception 'Liste/% ohne Paket: kein look erwartet: %', r->>'handle', r->'look';
+    end if;
+    -- Felder wie bisher
+    if not (r ?& array['user_id','handle','name','role','level','skills','hours','mode','city','looking','pitch','link','design',
+        'is_verified','is_admin','is_beta_tester','is_creator','is_premium','banner_path','avatar_path']) then
+      raise exception 'Liste: Felder fehlen: %', r;
+    end if;
+    if (select count(*) from jsonb_object_keys(r)) > 20 + (case when r ? 'look' then 1 else 0 end) then raise exception 'Liste: zu viele Felder: %', r; end if;
+  end loop;
+end $$;
+reset role;
+-- Paket nur mit Effekt/Thema: kein look in der Liste
+update public.waitlist_cards set look = '{"effect":"snow-fall","theme":"dark.v2","frames":{"card":"holo"}}' where handle = 'pack';
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+do $$ declare r jsonb; begin
+  select x into r from jsonb_array_elements(public.get_member_cards()) x where x->>'handle' = 'pack';
+  if r ? 'look' then raise exception 'Liste/pack ohne deco/plate/still: kein look erwartet: %', r->'look'; end if;
+end $$;
+reset role;
+-- Paket zurückgenommen: kein look mehr
+update public.waitlist_cards set look = (select l from xlook) where handle = 'pack';
+update public.design_unlocks set revoked_at = now() where user_id = '00000000-0000-0000-0000-000000000003';
+set role anon;
+do $$ declare r jsonb; begin
+  select x into r from jsonb_array_elements(public.get_member_cards()) x where x->>'handle' = 'pack';
+  if r ? 'look' then raise exception 'Liste nach Rücknahme: kein look erwartet: %', r->'look'; end if;
+end $$;
+reset role;
+update public.design_unlocks set revoked_at = null where user_id = '00000000-0000-0000-0000-000000000003';
+-- Rechte wie bisher
+do $$ begin
+  if not has_function_privilege('anon', 'public.get_member_cards()', 'execute') or not has_function_privilege('authenticated', 'public.get_member_cards()', 'execute') then
+    raise exception 'get_member_cards: anon/authenticated müssen ausführen dürfen';
+  end if;
+  if (select prosecdef from pg_proc where oid = 'public.get_member_cards()'::regprocedure) is not true then raise exception 'get_member_cards: security definer erwartet'; end if;
+end $$;
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+
 -- card_look_clean bleibt intern
 do $$ begin
   begin

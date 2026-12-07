@@ -28,6 +28,14 @@ async function open(browser, width, look) {
 }
 // Abgebrochene Anfragen an die App-API sind kein Fehler der Seite
 const real = (errors) => errors.filter((e) => !/ERR_FAILED|ERR_ABORTED|Failed to load resource/.test(e));
+// Kontrast (WCAG) im schlechtesten Fall: Effekt-Pixel schwarz oder weiß mit Deckkraft a über Text und Grund
+const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+const lum = (c) => c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (x, y) => { const a = lum(x), b = lum(y); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+const mix = (c, to, a) => c.map((v) => v * (1 - a) + to * a);
+const worstContrast = (text, bgs, a) => Math.min(...bgs.flatMap((bg) => [0, 255].flatMap((t) => [0, 255].map((g) => ratio(mix(text, t, a), mix(bg, g, a))))));
+// Läuft gerade irgendeine Animation einer Design-Ebene?
+const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.target?.closest?.('[class*="cx-"]')).map((a) => a.animationName || 'x'));
 
 (async () => {
   const browser = await chromium.launch();
@@ -99,8 +107,96 @@ const real = (errors) => errors.filter((e) => !/ERR_FAILED|ERR_ABORTED|Failed to
     await ctx.close();
   }
 
+  // ---------- 2b. Bild-Effekt: einblenden, hochschweben, dann dezente Spur; Text bleibt lesbar ----------
+  {
+    const { ctx, pg, errors } = await open(browser, 1440, { effect: 'noir.dornenrose.effekt' });
+    await pg.goto(`${base}/mia`);
+    await pg.waitForSelector('.pf .my-card > .cx-effect.is-live');
+    const tl = await pg.evaluate(() => {
+      const art = document.querySelector('.cx-effect-art');
+      const a = art.getAnimations().find((x) => x.animationName === 'cx-fx-in');
+      a.pause();
+      const at = (ms) => { a.currentTime = ms; const cs = getComputedStyle(art); return { o: Number(cs.opacity), t: new DOMMatrix(cs.transform).m42 }; };
+      return { dur: a.effect.getComputedTiming().duration, start: at(0), peak: at(1500), end: at(2600) };
+    });
+    assert.ok(tl.dur >= 2000 && tl.dur <= 3500, `Einblenden + Abblenden ~2,6 s (${tl.dur})`);
+    assert.ok(tl.start.o < 0.05 && tl.start.t > 5, `Start unsichtbar und tiefer: ${JSON.stringify(tl.start)}`);
+    assert.ok(tl.peak.o > 0.95 && Math.abs(tl.peak.t) < 1, `nach ~1,5 s voll da und oben: ${JSON.stringify(tl.peak)}`);
+    assert.ok(Math.abs(tl.end.o - 0.12) < 0.01, `danach dezente Spur 0,12: ${JSON.stringify(tl.end)}`);
+    // Ruhe-Deckkraft (nach dem Einblenden) gegen Name und Rolle: Kontrast ≥ 4,5:1 auch im schlechtesten Fall
+    const c = await pg.evaluate(() => {
+      const card = document.querySelector('.pf .my-card'), cs = getComputedStyle(card);
+      // cx-fx-in steht (pausiert) am Ende: Ruhe-Deckkraft
+      document.querySelector('.cx-effect-art').getAnimations().forEach((a) => { if (a.animationName === 'cx-fx-in') a.currentTime = 2600; });
+      return {
+        rest: Number(getComputedStyle(document.querySelector('.cx-effect-art')).opacity),
+        name: getComputedStyle(card.querySelector('.mc-name')).color, role: getComputedStyle(card.querySelector('.mc-role')).color,
+        bg1: cs.getPropertyValue('--mc-bg1').trim(), bg2: cs.getPropertyValue('--mc-bg2').trim(),
+      };
+    });
+    const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const bgs = [hex(c.bg1), hex(c.bg2)];
+    assert.ok(Math.abs(c.rest - 0.12) < 0.01, `Ruhe-Deckkraft ${c.rest}`);
+    for (const k of ['name', 'role']) {
+      const r = worstContrast(rgb(c[k]), bgs, c.rest);
+      assert.ok(r >= 4.5, `${k}: Kontrast ${r.toFixed(2)} < 4,5 bei Effekt-Deckkraft ${c.rest}`);
+      // Gegenprobe: mit der alten Ruhe-Deckkraft 0,38 wäre es zu wenig
+      assert.ok(worstContrast(rgb(c[k]), bgs, 0.38) < 4.5, `${k}: Gegenprobe 0,38`);
+    }
+    if (shots) {
+      await pg.waitForTimeout(100);
+      await pg.locator('.pf .my-card').screenshot({ path: `${shots}/karte-effekt-ruhe.png` });
+    }
+    assert.deepEqual(real(errors), []);
+    await ctx.close();
+  }
+
+  // ---------- 2c. Weniger Bewegung: gleich die Spur, nichts läuft ----------
+  {
+    const { ctx, pg, errors } = await open(browser, 1440, { effect: 'noir.dornenrose.effekt', deco: 'noir.dornenrose.deko', plate: 'noir.dornenrose.schild' });
+    await pg.emulateMedia({ reducedMotion: 'reduce' });
+    await pg.goto(`${base}/mia`);
+    await pg.waitForSelector('.pf .my-card > .cx-effect');
+    await pg.waitForTimeout(300);
+    assert.ok(Math.abs(await pg.evaluate(() => Number(getComputedStyle(document.querySelector('.cx-effect-art')).opacity)) - 0.12) < 0.01, 'reduced motion: Deckkraft 0,12');
+    assert.deepEqual(await runningCx(pg), [], 'reduced motion: keine laufenden Animationen');
+    assert.deepEqual(real(errors), []);
+    await ctx.close();
+  }
+
+  // ---------- 2d. Ohne Bewegung (look.still): keine Animationen, Effekt als ruhiges Endbild ----------
+  for (const fx of ['noir.dornenrose.effekt', 'code.effekt.glut', 'code.effekt.nordlicht']) {
+    const { ctx, pg, errors } = await open(browser, 1440, { still: true, effect: fx, deco: fx.startsWith('noir.') ? 'noir.dornenrose.deko' : 'code.deko.orbit', plate: 'noir.dornenrose.schild',
+      banner: 'code.banner.glut', frame: 'code.rahmen.aurora-glow', frames: { nameplate: 'code.rahmen.glut' } });
+    await pg.goto(`${base}/mia`);
+    await pg.waitForSelector('.pf .my-card > .cx-effect');
+    await pg.waitForTimeout(400);
+    const st = await pg.evaluate(() => ({
+      card: document.querySelector('.pf .my-card').classList.contains('cx-still'),
+      fx: document.querySelector('.cx-effect').classList.contains('is-static'),
+      live: document.querySelectorAll('.cx-effect.is-live').length,
+      breathe: document.querySelectorAll('.cx-breathe').length,
+      art: document.querySelector('.cx-effect-art') ? Number(getComputedStyle(document.querySelector('.cx-effect-art')).opacity) : null,
+    }));
+    assert.ok(st.card && st.fx && st.live === 0 && st.breathe === 0, `still: ${JSON.stringify(st)}`);
+    if (st.art !== null) assert.ok(Math.abs(st.art - 0.12) < 0.01, 'still: Bild-Effekt als Spur 0,12');
+    await pg.hover('.pf .my-card .mc-id');
+    await pg.waitForTimeout(200);
+    assert.deepEqual(await runningCx(pg), [], `still (${fx}): keine laufenden Animationen`);
+    // Gegenprobe: ohne still läuft etwas
+    if (fx === 'noir.dornenrose.effekt') {
+      await pg.route('**/rest/v1/rpc/get_card_look', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ effect: fx, deco: 'noir.dornenrose.deko' }), headers: { 'access-control-allow-origin': '*' } }));
+      await pg.reload();
+      await pg.waitForSelector('.pf .my-card > .cx-effect.is-live');
+      assert.ok((await runningCx(pg)).length > 0, 'Gegenprobe: ohne still laufen Animationen');
+      assert.equal(await pg.evaluate(() => document.querySelector('.pf .my-card').classList.contains('cx-still')), false);
+    }
+    assert.deepEqual(real(errors), []);
+    await ctx.close();
+  }
+
   // ---------- 3. Ohne Designs: Engine wird gar nicht geladen ----------
-  for (const look of [{ font: 'serif' }, null, { deco: 'none', frames: {} }]) {
+  for (const look of [{ font: 'serif' }, null, { deco: 'none', frames: {} }, { still: true }]) {
     const { ctx, pg, errors, engine } = await open(browser, 1440, look);
     await pg.goto(`${base}/mia`);
     await pg.waitForSelector('.pf .my-card[data-cx="card"]');

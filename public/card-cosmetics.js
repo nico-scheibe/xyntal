@@ -6,6 +6,8 @@
 //   XyntalCardCosmetics.has(look)                  enthält der look Designs?
 //   XyntalCardCosmetics.apply(root, look, opts)    Promise; opts: key (Effekt nur beim ersten Mal abspielen),
 //                                                  static (keine Effekte, keine Animationen, z. B. für Listen)
+//                                                  look.still === true („Ohne Bewegung“): keine Animationen,
+//                                                  der Effekt steht gleich als ruhiges Endbild
 //   XyntalCardCosmetics.clear(root)                Ebenen entfernen, Beobachter lösen (vor Neurendern/Verlassen)
 (() => {
   "use strict";
@@ -76,14 +78,16 @@
       const fx = n.effect;
       delete n.frame;
       delete n.effect;
-      root.classList.toggle("cx-still", !!o.static);
+      const still = !!o.static || look.still === true;
+      root.classList.toggle("cx-still", still);
       // Die Deko liegt neben dem Avatar statt darin: überlebt das Nachladen des Profilbilds und Formen mit clip-path
       avatars(root).forEach((a) => a.classList.add("cx-av"));
-      X.apply(root, n, { static: !!o.static });
-      // Effekt nur einmal: auf der ersten Karte, beim ersten Öffnen abgespielt, danach ruhig stehend
+      X.apply(root, n, { static: still });
+      // Effekt nur einmal: auf der ersten Karte, beim ersten Öffnen abgespielt, danach ruhig stehend.
+      // Ohne Bewegung: gleich ruhig stehend.
       const card = root.matches && root.matches('[data-cx="card"]') ? root : root.querySelector('[data-cx="card"]');
       if (fx && card && !o.static) {
-        X.effect(card, fx, { static: !!(o.key && played.has(o.key)) });
+        X.effect(card, fx, { static: still || !!(o.key && played.has(o.key)) });
         if (o.key) played.add(o.key);
       }
       return true;
