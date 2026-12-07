@@ -25,6 +25,16 @@ const stub = `window.supabase = { createClient: () => ({
 // Kleines PNG (4×2) für den Bild-Upload
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR4nGM4EVABRwzIHAClGgyBf+cYuwAAAABJRU5ErkJggg==', 'base64');
 
+// Rahmen und Griffe werden nach jeder Änderung neu gezeichnet: messen, sobald das Element steht
+async function box(pg, sel) {
+  for (let i = 0; i < 40; i++) {
+    const b = await pg.locator(sel).boundingBox().catch(() => null);
+    if (b) { await pg.waitForTimeout(50); const c = await pg.locator(sel).boundingBox().catch(() => null); if (c && c.x === b.x && c.y === b.y) return c; }
+    await pg.waitForTimeout(50);
+  }
+  throw new Error('kein stabiler Rahmen: ' + sel);
+}
+
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1500 }, locale: 'de-DE' });
@@ -70,7 +80,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR
   // ---- Ziehen ----
   const id = await pg.locator('.xb-frame .pc-item.pc-text').getAttribute('data-id');
   const x0 = Number(await pg.inputValue('[data-en="x"]')), y0 = Number(await pg.inputValue('[data-en="y"]'));
-  let b = await pg.locator('[data-box]').boundingBox();
+  let b = await box(pg, '[data-box]');
   await pg.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
   await pg.mouse.down();
   await pg.mouse.move(b.x + b.width / 2 + 37, b.y + b.height / 2 + 53, { steps: 6 });
@@ -82,14 +92,14 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR
 
   // ---- Ecke ziehen: größer, Schrift wächst mit ----
   const size0 = Number(await pg.inputValue('[data-en="size"]')), w0 = Number(await pg.inputValue('[data-en="w"]'));
-  b = await pg.locator(".xb-hd-se").boundingBox();
+  b = await box(pg, ".xb-hd-se");
   await pg.mouse.move(b.x + 5, b.y + 5); await pg.mouse.down();
   await pg.mouse.move(b.x + 90, b.y + 30, { steps: 6 }); await pg.mouse.up();
   await pg.waitForFunction(([w]) => Number(document.querySelector('[data-en="w"]').value) > w, [w0]);
   assert.ok(Number(await pg.inputValue('[data-en="size"]')) > size0, 'Schrift wächst mit der Ecke');
   // Seite (Kante) ziehen: kleiner, Schrift bleibt
   const size1 = Number(await pg.inputValue('[data-en="size"]')), w1 = Number(await pg.inputValue('[data-en="w"]'));
-  b = await pg.locator('.xb-hd-e').boundingBox();
+  b = await box(pg, '.xb-hd-e');
   await pg.mouse.move(b.x + 3, b.y + 5); await pg.mouse.down();
   await pg.mouse.move(b.x - 60, b.y + 5, { steps: 6 }); await pg.mouse.up();
   await pg.waitForFunction(([w]) => Number(document.querySelector('[data-en="w"]').value) < w, [w1]);
