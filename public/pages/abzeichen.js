@@ -43,6 +43,8 @@
   })();
 
   // ---------- Tooltips: Hover und Fokus zeigen, Klick hält offen, Esc schließt ----------
+  // Auf Englisch übersetzen (Tooltips und Bildbeschriftungen entstehen erst hier, nicht im Seitentext)
+  function tr(s) { return window.XyntalI18n && typeof window.XyntalI18n.t === 'function' ? window.XyntalI18n.t(s) : s; }
   var tip = $('#abz-tip'), tipFor = null, pinned = false;
   function placeTip(el) {
     var r = el.getBoundingClientRect();
@@ -58,7 +60,7 @@
     if (!tip) return;
     if (tipFor && tipFor !== el) hideTip(true);
     tipFor = el; pinned = !!pin;
-    tip.textContent = el.dataset.tip;
+    tip.textContent = tr(el.dataset.tip);
     tip.classList.toggle('is-pinned', pinned);
     el.setAttribute('aria-describedby', 'abz-tip');
     el.setAttribute('aria-expanded', String(pinned));
@@ -160,12 +162,12 @@
     if (gesamt) {
       badges = (Array.isArray(r.top_badges) ? r.top_badges : []).slice(0, 3).map(function (x) {
         var b = A.badge(x && x.badge), T = A.TIERS[x && x.tier];
-        return b && T ? A.svg(b.key, T.n, 28, b.name + ' ' + T.name) : '';
+        return b && T ? A.svg(b.key, T.n, 28, tr(b.name) + ' ' + tr(T.name)) : '';
       }).join('');
       val = (Number(r.points) || 0) + ' P.';
     } else {
       var T = A.TIERS[r.tier], b = A.badge(state.badge);
-      badges = T ? A.svg(b.key, T.n, 28, b.name + ' ' + T.name) : '';
+      badges = T ? A.svg(b.key, T.n, 28, tr(b.name) + ' ' + tr(T.name)) : '';
       val = A.formatValue(state.badge, Number(r.value));
     }
     var cls = 'row' + (gesamt ? ' row--gesamt' : '') + (place >= 1 && place <= 3 ? ' row--p' + place : '') + (me ? ' row--me' : '');
