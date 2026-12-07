@@ -108,7 +108,7 @@ for (const b of A.BADGES) for (let i = 1; i <= 5; i++) {
   assert.ok(fs.existsSync(path.join(root, 'public', src)), 'Bild fehlt: ' + src);
 }
 assert.ok(A.svg('uhrwerk', 3).includes('src="/assets/img/abzeichen/uhrwerk-3.webp"') && A.svg('uhrwerk', 3).includes('class="bdg bdg--t3"'));
-assert.ok(A.svg('uhrwerk', 3, 20, 'Chronomeister <Gold>').includes('alt="Chronomeister &lt;Gold&gt;"'));
+assert.ok(A.svg('uhrwerk', 3, 20, 'Chronomaster <Gold>').includes('alt="Chronomaster &lt;Gold&gt;"'));
 assert.equal(A.svg('uhrwerk', 9), '');
 assert.ok(!/<use href="#i-(?!pokal|gebaeude)/.test(HTML), 'keine alten Symbol-Abzeichen mehr im Markup');
 console.log('PASS: Abzeichen-SVG');
