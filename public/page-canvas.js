@@ -83,7 +83,8 @@
   }
   // Overlays für die ganze Seite: „back“ liegt hinter allen Elementen, „top“ darüber (klickt nicht mit)
   const OVERLAYS = {
-    particles: ["Partikel", "back"], network: ["Netz", "back"], aurora: ["Aurora", "back"], stars: ["Sterne", "back"], grid: ["Raster", "back"], dots: ["Punkte", "back"],
+    particles: ["Partikel", "back"], network: ["Netz", "back"], aurora: ["Aurora", "back"], stars: ["Sterne", "back"],
+    glow: ["Leuchten", "back"], waves: ["Wellen", "back"], grid: ["Raster", "back"], dots: ["Punkte", "back"],
     grain: ["Körnung", "top"], vignette: ["Vignette", "top"], scan: ["Scanlines", "top"],
     // Exklusiv (nur freigeschaltete Konten, im Editor sonst ausgeblendet): Schneeflocken, Canvas in startSnow
     snow: ["Schnee", "back"],
@@ -586,54 +587,78 @@
   }
 
   // ---- Partikel / Netz im Hintergrund (Canvas, reagiert auf die Maus) ----
+  // Freie Fläche: .pc-ov-particles/.pc-ov-network (weiß, Dichte nach Fläche). Abschnitte des Baukastens (profile-kit.js):
+  // .xp-ov-particles/.xp-ov-network mit eigener Farbe (data-rgb) und Dichte (data-d 1–5, am Handy < 600 px die Hälfte);
+  // ohne data-m still (einmal gezeichnet), mit data-m bewegt, aber nur, solange sie im Bild sind.
   const fields = [];
   let fieldRaf = 0;
+  const FIELD_DENS = [0.35, 0.6, 1, 1.4, 1.8];
+  const fieldIo = typeof IntersectionObserver === "function"
+    ? new IntersectionObserver((list) => list.forEach((e) => { const f = fields.find((x) => x.ov === e.target); if (f) { f.inView = e.isIntersecting; if (f.inView) kickFields(); } })) : null;
+  // Stille Felder zeichnen bei Größenänderung neu (die Schleife läuft für sie nicht)
+  const fieldRo = typeof ResizeObserver === "function" ? new ResizeObserver(() => kickFields()) : null;
+  function kickFields() { if (!fieldRaf && fields.length) fieldRaf = requestAnimationFrame(stepFields); }
   function startParticles(host) {
-    host.querySelectorAll(".pc-ov-particles, .pc-ov-network").forEach((ov) => {
+    host.querySelectorAll(".pc-ov-particles, .pc-ov-network, .xp-ov-particles, .xp-ov-network").forEach((ov) => {
       if (ov.querySelector("canvas")) return;
       const cv = document.createElement("canvas"); ov.append(cv);
-      const net = ov.classList.contains("pc-ov-network");
-      const f = { ov, cv, net, pts: [], mouse: null };
-      const pc = ov.parentElement;
-      pc.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); f.mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
-      pc.addEventListener("pointerleave", () => { f.mouse = null; });
+      const xp = ov.classList.contains("xp-ov");
+      const net = ov.classList.contains("pc-ov-network") || ov.classList.contains("xp-ov-network");
+      const f = { ov, cv, net, pts: [], mouse: null, xp, still: xp && !ov.hasAttribute("data-m"), inView: true, drawn: "",
+        rgb: xp && /^\d{1,3},\d{1,3},\d{1,3}$/.test(ov.dataset.rgb || "") ? ov.dataset.rgb : "255,255,255",
+        dens: xp ? FIELD_DENS[(Number(ov.dataset.d) || 3) - 1] || 1 : 1 };
+      if (!f.still) {
+        const pc = ov.parentElement;
+        pc.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); f.mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+        pc.addEventListener("pointerleave", () => { f.mouse = null; });
+      }
+      if (xp && !f.still && fieldIo) { f.inView = false; fieldIo.observe(ov); }
+      if (xp && f.still && fieldRo) fieldRo.observe(ov);
       fields.push(f);
     });
+    if (fields.length && !fieldRaf) stepFields();
+  }
+  function stepFields() {
+    fieldRaf = 0;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const step = () => {
-      let live = 0;
-      for (let i = fields.length - 1; i >= 0; i--) {
-        const f = fields[i];
-        if (!f.ov.isConnected) { fields.splice(i, 1); continue; }
-        // Sparmodus (watchPerf): das zuletzt gezeichnete Bild bleibt stehen
-        if (f.ov.closest(".pc.is-lite")) continue;
-        live++;
-        // Große Flächen in einfacher Auflösung: weiche Punkte brauchen keine 2-fache Pixeldichte, das Löschen pro Frame kostet sonst zu viel
-        const w = f.ov.clientWidth, h = f.ov.clientHeight, dpr = w * h > 1.2e6 ? 1 : Math.min(2, devicePixelRatio || 1);
-        if (f.cv.width !== Math.round(w * dpr) || f.cv.height !== Math.round(h * dpr)) {
-          f.cv.width = Math.round(w * dpr); f.cv.height = Math.round(h * dpr);
-          const count = Math.min(140, Math.round((w * h) / (f.net ? 14000 : 9000)));
-          f.pts = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: f.net ? (Math.random() - 0.5) * 0.35 : -0.15 - Math.random() * 0.35, r: 0.6 + Math.random() * 1.8 }));
-        }
-        const g = f.cv.getContext("2d");
-        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
-        f.pts.forEach((p) => {
-          if (!calm) { p.x += p.vx; p.y += p.vy; }
-          if (f.mouse) { const dx = p.x - f.mouse.x, dy = p.y - f.mouse.y, d2 = dx * dx + dy * dy; if (d2 < 9000) { p.x += dx * 0.02; p.y += dy * 0.02; } }
-          if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10; if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10;
-          g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fillStyle = "rgba(255,255,255,.7)"; g.fill();
-        });
-        if (f.net) {
-          const pts = f.mouse ? [...f.pts, { x: f.mouse.x, y: f.mouse.y }] : f.pts;
-          for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
-            const dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y, d = Math.sqrt(dx * dx + dy * dy);
-            if (d < 120) { g.strokeStyle = `rgba(150,180,255,${(1 - d / 120) * 0.45})`; g.lineWidth = 1; g.beginPath(); g.moveTo(pts[a].x, pts[a].y); g.lineTo(pts[b].x, pts[b].y); g.stroke(); }
-          }
+    let live = 0;
+    for (let i = fields.length - 1; i >= 0; i--) {
+      const f = fields[i];
+      if (!f.ov.isConnected) { fields.splice(i, 1); if (fieldIo) fieldIo.unobserve(f.ov); if (fieldRo) fieldRo.unobserve(f.ov); continue; }
+      // Sparmodus (watchPerf): das zuletzt gezeichnete Bild bleibt stehen
+      if (f.ov.closest(".pc.is-lite")) continue;
+      const still = calm || f.still;
+      // Bewegte Abschnitts-Overlays außerhalb des Bildes: letztes Bild bleibt stehen
+      if (f.xp && !still && !f.inView) continue;
+      if (!f.xp || !still) live++;
+      // Große Flächen in einfacher Auflösung: weiche Punkte brauchen keine 2-fache Pixeldichte, das Löschen pro Frame kostet sonst zu viel
+      const w = f.ov.clientWidth, h = f.ov.clientHeight, dpr = w * h > 1.2e6 ? 1 : Math.min(2, devicePixelRatio || 1);
+      if (f.cv.width !== Math.round(w * dpr) || f.cv.height !== Math.round(h * dpr)) {
+        f.cv.width = Math.round(w * dpr); f.cv.height = Math.round(h * dpr);
+        const count = Math.min(140, Math.round(((w * h) / (f.net ? 14000 : 9000)) * f.dens * (f.xp && w < 600 ? 0.5 : 1)));
+        f.pts = Array.from({ length: count }, () => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: f.net ? (Math.random() - 0.5) * 0.35 : -0.15 - Math.random() * 0.35, r: 0.6 + Math.random() * 1.8 }));
+      }
+      const key = `${w}x${h}`;
+      if (f.xp && still && f.drawn === key) continue;
+      const g = f.cv.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+      const dot = f.xp ? `rgba(${f.rgb},.9)` : "rgba(255,255,255,.7)";
+      f.pts.forEach((p) => {
+        if (!still) { p.x += p.vx; p.y += p.vy; }
+        if (f.mouse && !still) { const dx = p.x - f.mouse.x, dy = p.y - f.mouse.y, d2 = dx * dx + dy * dy; if (d2 < 9000) { p.x += dx * 0.02; p.y += dy * 0.02; } }
+        if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10; if (p.y < -10) p.y = h + 10; if (p.y > h + 10) p.y = -10;
+        g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.283); g.fillStyle = dot; g.fill();
+      });
+      if (f.net) {
+        const pts = f.mouse && !still ? [...f.pts, { x: f.mouse.x, y: f.mouse.y }] : f.pts;
+        for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
+          const dx = pts[a].x - pts[b].x, dy = pts[a].y - pts[b].y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 120) { g.strokeStyle = f.xp ? `rgba(${f.rgb},${(1 - d / 120) * 0.6})` : `rgba(150,180,255,${(1 - d / 120) * 0.45})`; g.lineWidth = 1; g.beginPath(); g.moveTo(pts[a].x, pts[a].y); g.lineTo(pts[b].x, pts[b].y); g.stroke(); }
         }
       }
-      fieldRaf = live && !calm ? requestAnimationFrame(step) : 0;
-    };
-    if (fields.length && !fieldRaf) step();
+      if (still) f.drawn = key;
+    }
+    fieldRaf = live && !calm ? requestAnimationFrame(stepFields) : 0;
   }
 
   // ---- Schnee (exklusiv, Schlüssel snow): Flocken auf einem Canvas, eine Schleife für die ganze Seite ----
@@ -763,7 +788,7 @@
   // Hintergründe bleiben sichtbar, bewegen sich aber nicht mehr. Läuft die Seite 10 s flüssig, endet die Messung.
   function watchPerf(host) {
     host.querySelectorAll(".pc:not(.is-edit)").forEach((pc) => {
-      if (pc._perf || !(pc.classList.contains("is-flow") || pc.querySelector(".pc-ov-aurora, .pc-ov-stars, .pc-ov-particles, .pc-ov-network"))) return;
+      if (pc._perf || !(pc.classList.contains("is-flow") || pc.querySelector(".pc-ov-aurora, .pc-ov-stars, .pc-ov-glow, .pc-ov-waves, .pc-ov-particles, .pc-ov-network"))) return;
       pc._perf = true;
       let t0 = 0, n = 0, bad = 0, wins = 0, done = false;
       // Tab im Hintergrund: Messfenster verwerfen, sonst zählt die Pause als Ruckeln
@@ -822,5 +847,5 @@
   }
   function zoomOf(it, pw) { return `calc(var(--k, 1) * ${it.w} / ${natOf(it.kind, pw)})`; }
 
-  window.XyntalPageCanvas = { SLOT, mediaUrl, hoverFits, TEXT_FX, PARALLAX, CURSORS, CURSOR_EMOJI, OVERLAYS, HOVERS, HOVER_TYPES, ANIMS, TRIGGERS, cleanAnim, compileAnim, EMBEDS, parseEmbed, BLOCKS, NARROW, WIDE, FULL, WIDTHS, natOf, mount, zoomOf, W, MIN_H, MAX_H, DEFAULTS, normalize, html, itemHtml, background, hex, num, round, esc, safeUrl };
+  window.XyntalPageCanvas = { startParticles, SLOT, mediaUrl, hoverFits, TEXT_FX, PARALLAX, CURSORS, CURSOR_EMOJI, OVERLAYS, HOVERS, HOVER_TYPES, ANIMS, TRIGGERS, cleanAnim, compileAnim, EMBEDS, parseEmbed, BLOCKS, NARROW, WIDE, FULL, WIDTHS, natOf, mount, zoomOf, W, MIN_H, MAX_H, DEFAULTS, normalize, html, itemHtml, background, hex, num, round, esc, safeUrl };
 })();
