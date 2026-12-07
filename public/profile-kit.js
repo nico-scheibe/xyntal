@@ -105,6 +105,29 @@
   const clean = (v) => (v && String(v).trim() ? String(v).trim() : "");
   const prof = (ctx) => (ctx.card && ctx.card.profile) || {};
 
+  // ---- Hilfen der Abschnitte Galerie, Stimmen, Kunden & Partner, Gerade dran, Leitsatz, Xyntal-Club ----
+  const STAMP = /^\d{4}-(0[1-9]|1[0-2])$/;
+  // „YYYY-MM“ → „Dez. 2026“ (Sprache der Seite)
+  const monthLabel = (ym) => {
+    if (!STAMP.test(ym || "")) return "";
+    const [y, m] = ym.split("-").map(Number);
+    try { return new Intl.DateTimeFormat(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { month: "short", year: "numeric", timeZone: "UTC" }).format(Date.UTC(y, m - 1, 15)); } catch { return ym; }
+  };
+  const thisMonth = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  // Stand älter als drei Monate (für den Editor)
+  const stale = (ym) => {
+    if (!STAMP.test(ym || "")) return false;
+    const [y, m] = ym.split("-").map(Number), d = new Date();
+    return (d.getFullYear() - y) * 12 + (d.getMonth() + 1 - m) >= 3;
+  };
+  const initials = (name) => clean(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+  const extLink = (url, inner, cls = "") => `<a${cls ? ` class="${cls}"` : ""} href="${esc(url)}" target="_blank" rel="nofollow noopener noreferrer">${inner}</a>`;
+  const empty = (ctx, s) => (ctx.editing ? `<p class="xp-empty">${T(ctx, s)}</p>` : "");
+  // Bestätigung fehlt: Besucher sehen nichts, im Editor Hinweis über dem (blassen) Inhalt
+  const pending = (ctx, ok, note, inner) => (ok ? inner : ctx.editing ? `<p class="xp-pending" role="note">${T(ctx, note)}</p><div class="xp-pending-body">${inner}</div>` : "");
+  const MARK = '<svg class="xp-club-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 3Q15.41 8.59 21 21" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" opacity=".55"/><path d="M3 21Q8.59 8.59 21 3" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round"/></svg>';
+  const NOW_STATUS = { open: "Offen für Projekte", building: "Baue gerade", hiring: "Suche Leute fürs Team", learning: "Lerne gerade", busy: "Gerade ausgelastet", none: "Kein Status" };
+
   const SECTIONS = {
     hero: {
       label: "Kopfbereich", group: "Person", desc: "Name, Überschrift, Steckbrief und deine Karte",
@@ -341,6 +364,162 @@
         return `${title(s, ctx, "")}<iframe class="xp-widget" src="/xp-widget" sandbox="allow-scripts" title="${esc(s.props.title || ctx.t("Widget"))}" data-xp-widget="${esc(s.id)}" referrerpolicy="no-referrer"></iframe>`;
       },
     },
+    // ---- Release 1: sechs weitere Abschnitte (Felder und Grenzen wie page_check, Migration 20261231150000_baukasten_ausbau.sql) ----
+    gallery: {
+      label: "Galerie", group: "Inhalt", desc: "Bilder im Raster – Fotos, Screenshots, Momente",
+      variants: { grid: "Raster", mosaic: "Mosaik", row: "Leiste" },
+      hint: "Nur eigene Bilder oder solche, die du zeigen darfst.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Galerie" },
+        { k: "ratio", label: "Bildformat", type: "select", options: { square: "Quadratisch", landscape: "Quer (4:3)", portrait: "Hoch (4:5)" } },
+        { k: "items", label: "Bilder", type: "items", max: LIMITS.items, add: "Bild", fields: [
+          { k: "src", label: "Bild", type: "image" },
+          { k: "alt", label: "Bildbeschreibung", type: "text", max: 120, ph: "Was ist zu sehen? (für Screenreader)" },
+          { k: "caption", label: "Bildunterschrift (optional)", type: "text", max: 120 },
+        ] },
+      ],
+      defaults: { items: [] },
+      render(s, ctx) {
+        const items = (s.props.items || []).filter((it) => it.src && ctx.media);
+        if (!items.length) return empty(ctx, "Füge dein erstes Bild hinzu.");
+        const fig = (it, i) => `<li><figure class="xp-gal-fig">
+            <button type="button" class="xp-gal-open" data-xp-lb="${i}" aria-label="${esc(ctx.t("Bild vergrößern"))}${it.alt ? `: ${esc(it.alt)}` : ""}" aria-haspopup="dialog">
+              <img src="${esc(ctx.media(it.src))}" alt="${esc(it.alt)}" loading="lazy" decoding="async" data-no-i18n></button>
+            ${it.caption ? `<figcaption data-no-i18n>${esc(it.caption)}</figcaption>` : ""}</figure></li>`;
+        return `${title(s, ctx, "")}<ul class="xp-gal" data-ratio="${s.props.ratio}">${items.map(fig).join("")}</ul>`;
+      },
+    },
+    voices: {
+      label: "Stimmen", group: "Arbeit", desc: "Was andere über die Zusammenarbeit mit dir sagen",
+      variants: { cards: "Karten", big: "Groß" },
+      hint: "Nur echte Stimmen, mit Erlaubnis der Person. Erfundene Empfehlungen verstoßen gegen die Community-Richtlinien.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Das sagen andere" },
+        { k: "ok", label: "Die genannten Personen sind einverstanden, hier zu stehen", type: "toggle" },
+        { k: "items", label: "Stimmen", type: "items", max: 6, add: "Stimme", fields: [
+          { k: "text", label: "Was die Person sagt", type: "textarea", max: 400 },
+          { k: "name", label: "Name", type: "text", max: 60 },
+          { k: "role", label: "Rolle", type: "text", max: 80, ph: "z. B. Gründerin, Studio Nord" },
+          { k: "src", label: "Foto (optional)", type: "image" },
+          { k: "url", label: "Link zur Person (optional)", type: "url" },
+        ] },
+      ],
+      defaults: { ok: false, items: [] },
+      render(s, ctx) {
+        const items = (s.props.items || []).filter((it) => clean(it.text) && clean(it.name));
+        if (!items.length) return empty(ctx, "Füge die erste Stimme hinzu.");
+        const first = clean(ctx.card && ctx.card.name).split(/\s+/)[0] || "";
+        const by = first ? `<small class="xp-voice-by">${esc(ctx.t("eingetragen von {n}")).replace("{n}", `<span data-no-i18n>${esc(first)}</span>`)}</small>` : "";
+        const voice = (it) => {
+          const face = it.src && ctx.media ? `<img class="xp-voice-face" src="${esc(ctx.media(it.src))}" alt="" loading="lazy" decoding="async">`
+            : `<span class="xp-voice-face xp-voice-ini" aria-hidden="true" data-no-i18n>${esc(initials(it.name))}</span>`;
+          const name = it.url ? extLink(it.url, esc(it.name)) : esc(it.name);
+          return `<figure class="xp-voice">
+              <blockquote data-no-i18n><p>${esc(it.text)}</p></blockquote>
+              <figcaption>${face}<span class="xp-voice-who"><b data-no-i18n>${name}</b>${it.role ? `<small data-no-i18n>${esc(it.role)}</small>` : ""}</span></figcaption>
+              ${by}</figure>`;
+        };
+        return pending(ctx, s.props.ok, "Ausgeblendet, bis du bestätigst, dass die Personen einverstanden sind.",
+          `${title(s, ctx, "")}<div class="xp-voices">${items.map(voice).join("")}</div>`);
+      },
+    },
+    logos: {
+      label: "Kunden & Partner", group: "Arbeit", desc: "Logos von Firmen, mit denen du gearbeitet hast",
+      variants: { row: "Leiste", grid: "Raster", marquee: "Laufband" },
+      note: "Logos sind meist als Marke geschützt. Zeig nur Firmen, für die du wirklich gearbeitet hast, und frag im Zweifel vorher – verantwortlich bist du.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Kunden & Partner" },
+        { k: "mono", label: "Einfarbig (passt sich dem Design an)", type: "toggle" },
+        { k: "ok", label: "Ich habe mit diesen Firmen gearbeitet und darf ihre Logos zeigen", type: "toggle" },
+        { k: "items", label: "Logos", type: "items", max: LIMITS.items, add: "Logo", fields: [
+          { k: "src", label: "Logo", type: "image", hint: "Am besten PNG mit transparentem Hintergrund." },
+          { k: "name", label: "Firmenname", type: "text", max: 60 },
+          { k: "url", label: "Link (optional)", type: "url" },
+        ] },
+      ],
+      defaults: { mono: true, ok: false, items: [] },
+      render(s, ctx) {
+        const items = (s.props.items || []).filter((it) => clean(it.name));
+        if (!items.length) return empty(ctx, "Füge das erste Logo hinzu.");
+        const logo = (it) => {
+          const inner = it.src && ctx.media ? `<img src="${esc(ctx.media(it.src))}" alt="${esc(it.name)}" loading="lazy" decoding="async" data-no-i18n>`
+            : `<span class="xp-logo-name" data-no-i18n>${esc(it.name)}</span>`;
+          return `<li>${it.url ? extLink(it.url, inner, "xp-logo") : `<span class="xp-logo" tabindex="0">${inner}</span>`}</li>`;
+        };
+        const list = items.map(logo).join("");
+        // Laufband: zweiter Durchgang nur für die Bewegung, für Screenreader und Tastatur unsichtbar
+        const twin = s.variant === "marquee" ? `<ul class="xp-logos-list xp-logos-twin" aria-hidden="true" inert>${list}</ul>` : "";
+        return pending(ctx, s.props.ok, "Ausgeblendet, bis du bestätigst, dass du die Logos zeigen darfst.",
+          `${title(s, ctx, "")}<div class="xp-logos${s.props.mono ? " is-mono" : ""}"><div class="xp-logos-track"><ul class="xp-logos-list">${list}</ul>${twin}</div></div>`);
+      },
+    },
+    now: {
+      label: "Gerade dran", group: "Person", desc: "Woran du gerade arbeitest und wofür du offen bist",
+      variants: { card: "Karte", line: "Zeile" },
+      fields: [
+        { k: "status", label: "Status", type: "select", options: NOW_STATUS },
+        { k: "title", label: "Projekt", type: "text", max: 80, ph: "z. B. Lernplattform für Azubis" },
+        { k: "text", label: "Worum es geht", type: "textarea", max: 400 },
+        { k: "url", label: "Link (optional)", type: "url" },
+        // Stand („YYYY-MM“): kein Eingabefeld, der Editor setzt ihn bei jeder Änderung
+        { k: "stamp", type: "stamp" },
+      ],
+      render(s, ctx) {
+        const p = s.props, st = p.status !== "none" ? p.status : "";
+        if (!st && !clean(p.title) && !clean(p.text)) return empty(ctx, "Schreib, woran du gerade arbeitest – ein Satz reicht.");
+        const head = p.title ? (p.url ? extLink(p.url, esc(p.title)) : esc(p.title)) : p.url ? extLink(p.url, `${T(ctx, "Link ansehen")} ↗`) : "";
+        const when = monthLabel(p.stamp);
+        const tone = st === "open" || st === "hiring" ? "accent" : st === "busy" ? "muted" : "accent2";
+        const badge = st ? `<p class="xp-now-status" data-tone="${tone}"><i aria-hidden="true"></i>${T(ctx, NOW_STATUS[st])}</p>` : "";
+        return `<div class="xp-now">${badge}
+            ${head ? `<h3 class="xp-h3 xp-now-title" data-no-i18n>${head}</h3>` : ""}
+            ${p.text ? prose(p.text, "xp-small xp-now-text") : ""}
+            ${when ? `<p class="xp-now-stamp">${T(ctx, "Stand:")} <span data-no-i18n>${esc(when)}</span></p>` : ""}</div>`;
+      },
+    },
+    motto: {
+      label: "Leitsatz", group: "Person", desc: "Ein Satz, der zeigt, wofür du stehst",
+      variants: { big: "Groß", quote: "Zitat" },
+      fields: [
+        { k: "text", label: "Leitsatz", type: "textarea", max: 200, ph: "z. B. Erst machen, dann reden." },
+        { k: "author", label: "Von wem? (leer lassen, wenn er von dir ist)", type: "text", max: 80 },
+      ],
+      render(s, ctx) {
+        const v = clean(s.props.text);
+        if (!v) return empty(ctx, "Schreib deinen Leitsatz – ein Satz reicht.");
+        return `<figure class="xp-motto"><blockquote data-no-i18n><p>${esc(v)}</p></blockquote>${clean(s.props.author) ? `<figcaption data-no-i18n>${esc(s.props.author)}</figcaption>` : ""}</figure>`;
+      },
+    },
+    club: {
+      label: "Xyntal-Club", group: "Person", desc: "Deine Mitgliedschaft und Abzeichen – von Xyntal bestätigt", max: 1,
+      variants: { badge: "Plakette", card: "Karte" },
+      hint: "Mitgliedschaft und Abzeichen kommen direkt von Xyntal – du kannst sie nicht selbst eintragen. Genau deshalb vertrauen Besucher ihnen.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Xyntal-Club" },
+        { k: "since", label: "„Mitglied seit“ zeigen", type: "toggle" },
+        { k: "join", label: "Link „Was ist Xyntal?“ zeigen", type: "toggle" },
+      ],
+      defaults: { since: true, join: true },
+      render(s, ctx) {
+        const c = ctx.card || {}, p = s.props;
+        // Nur, was get_public_card liefert; nie Plus oder Level
+        const chips = [];
+        if (c.is_admin === true) chips.push(["is-admin", "Offizielles Konto"]);
+        if (c.is_verified === true) chips.push(["is-verified", "Verifiziert"]);
+        if (c.is_creator === true) chips.push(["is-creator", "Creator"]);
+        if (c.is_beta_tester === true && c.is_admin !== true) chips.push(["is-beta", "Beta-Tester"]);
+        const check = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        const since = p.since ? monthLabel(c.member_since) : "";
+        const list = chips.length ? `<ul class="xp-club-chips">${chips.map(([cls, l]) => `<li class="${cls}">${cls === "is-verified" ? check : ""}${cls === "is-creator" ? "Creator" : T(ctx, l)}</li>`).join("")}</ul>`
+          : ctx.editing ? `<p class="xp-club-none">${T(ctx, "Sobald du Abzeichen bekommst, erscheinen sie hier automatisch.")}</p>` : "";
+        const body = `<div class="xp-club">
+            <p class="xp-club-head">${MARK}<b>${T(ctx, "Mitglied im Xyntal-Club")}</b></p>
+            ${since ? `<p class="xp-club-since">${T(ctx, "Mitglied seit")} <span data-no-i18n>${esc(since)}</span></p>` : ""}
+            ${list}
+            ${p.join ? `<a class="xp-club-join" href="https://xyntal.com/">${T(ctx, "Was ist Xyntal?")}</a>` : ""}</div>`;
+        return `${s.variant === "card" ? title(s, ctx, "Xyntal-Club") : ""}${body}`;
+      },
+    },
   };
   const TYPES = Object.keys(SECTIONS);
   const GROUPS = ["Person", "Arbeit", "Inhalt", "Kontakt", "Frei"];
@@ -353,6 +532,7 @@
       case "url": return safeUrl(v);
       case "image": return typeof v === "string" && MEDIA.test(v) ? v : "";
       case "embed": return null;
+      case "stamp": return typeof v === "string" && STAMP.test(v) ? v : "";
       case "items": return (Array.isArray(v) ? v : []).filter((x) => x && typeof x === "object").slice(0, f.max).map((x) => {
         const o = {}; f.fields.forEach((g) => { o[g.k] = cleanField(g, x[g.k]); }); return o;
       });
@@ -394,10 +574,13 @@
     const p = page && typeof page === "object" && page.v === 2 ? page : {};
     const seen = new Set();
     let canvas = 0, code = 0;
+    const per = {};
     const sections = (Array.isArray(p.sections) ? p.sections : []).map((s) => cleanSection(s, seen)).filter((s) => {
       if (!s) return false;
       if (s.type === "canvas" && (++canvas > 1 || !s.props.page)) return false;
       if (s.type === "code" && ++code > LIMITS.codeSections) return false;
+      // Abschnitte mit Höchstzahl pro Seite (Xyntal-Club: einmal)
+      if (SECTIONS[s.type].max && (per[s.type] = (per[s.type] || 0) + 1) > SECTIONS[s.type].max) return false;
       return true;
     }).slice(0, LIMITS.sections);
     const th = p.theme && typeof p.theme === "object" ? p.theme : {};
@@ -530,6 +713,74 @@
     const w = widgetCode.get(frame);
     if (w && frame.contentWindow) frame.contentWindow.postMessage({ type: "xp-widget", html: w.html, vars: w.vars }, "*");
   }
+  // ---- Galerie: Lightbox (Vollbild dunkel, Pfeile/Wischen, × und Esc, Fokus bleibt im Dialog und kehrt zurück) ----
+  function lightbox(list, start, opener, t) {
+    const tr = (s) => esc(t ? t(s) : s);
+    const box = document.createElement("div");
+    box.className = "xp-lb";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", t ? t("Galerie") : "Galerie");
+    box.innerHTML = `<figure class="xp-lb-fig"><img alt="" data-no-i18n><figcaption data-no-i18n></figcaption></figure>
+      <p class="xp-lb-count" aria-live="polite"></p>
+      <button type="button" class="xp-lb-btn xp-lb-close" aria-label="${tr("Schließen")}">×</button>
+      <button type="button" class="xp-lb-btn xp-lb-prev" aria-label="${tr("Vorheriges Bild")}">‹</button>
+      <button type="button" class="xp-lb-btn xp-lb-next" aria-label="${tr("Nächstes Bild")}">›</button>`;
+    const img = box.querySelector("img"), cap = box.querySelector("figcaption"), count = box.querySelector(".xp-lb-count");
+    const prev = box.querySelector(".xp-lb-prev"), next = box.querySelector(".xp-lb-next"), close = box.querySelector(".xp-lb-close");
+    let i = start;
+    const show = () => {
+      const it = list[i];
+      img.src = it.src; img.alt = it.alt; cap.textContent = it.caption; cap.hidden = !it.caption;
+      count.textContent = (t ? t("Bild {i} von {n}") : "Bild {i} von {n}").replace("{i}", i + 1).replace("{n}", list.length);
+      prev.hidden = next.hidden = list.length < 2;
+    };
+    const go = (d) => { if (list.length > 1) { i = (i + d + list.length) % list.length; show(); } };
+    const doc = document.documentElement, overflow = doc.style.overflow;
+    const end = () => {
+      box.remove(); doc.style.overflow = overflow;
+      document.removeEventListener("keydown", key, true);
+      if (opener && opener.isConnected) opener.focus();
+    };
+    const key = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); end(); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+      else if (e.key === "Tab") {
+        // Fokus bleibt in der Lightbox
+        const f = [...box.querySelectorAll("button")].filter((b) => !b.hidden);
+        const at = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
+    };
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => go(1));
+    close.addEventListener("click", end);
+    // Wischen; danach zählt das Loslassen nicht als Klick
+    let x0 = null, swiped = false;
+    box.addEventListener("pointerdown", (e) => { x0 = e.clientX; swiped = false; });
+    box.addEventListener("pointerup", (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { swiped = true; go(e.clientX < x0 ? 1 : -1); } x0 = null; });
+    // Klick neben das Bild schließt
+    box.addEventListener("click", (e) => { if (swiped) { swiped = false; return; } if (e.target === box || e.target.classList.contains("xp-lb-fig")) end(); });
+    document.addEventListener("keydown", key, true);
+    doc.style.overflow = "hidden";
+    show();
+    document.body.append(box);
+    close.focus();
+  }
+  function galleries(el, t) {
+    el.querySelectorAll(".xp-s-gallery .xp-gal").forEach((ul) => ul.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-xp-lb]");
+      if (!b) return;
+      const list = [...ul.querySelectorAll("[data-xp-lb]")].map((x) => {
+        const im = x.querySelector("img"), fc = x.parentElement.querySelector("figcaption");
+        return { src: im.currentSrc || im.src, alt: im.alt, caption: fc ? fc.textContent : "" };
+      });
+      lightbox(list, Number(b.dataset.xpLb) || 0, b, t);
+    }));
+  }
+
   function mount(host, page, ctx = {}) {
     const pg = normalize(page);
     const el = host.querySelector(".xp-page");
@@ -563,12 +814,15 @@
       const io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" });
       anim.forEach((s) => io.observe(s));
     }
+    // Galerie: im Editor wählt ein Klick den Abschnitt, für Besucher öffnet er die Lightbox
+    if (!ctx.editing) galleries(el, ctx.t);
     return { dropped };
   }
 
   window.XyntalProfileKit = {
     VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, RADII, DENSITY, WIDTHS, MOTION, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
     normalize, starter, fromLegacy, freeCanvas, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
+    thisMonth, stale,
     isKit: (page) => !!(page && typeof page === "object" && page.v === 2 && Array.isArray(page.sections)),
   };
 })();

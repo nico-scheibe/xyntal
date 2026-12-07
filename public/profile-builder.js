@@ -195,7 +195,7 @@
       const rows = page.sections.map((s, i) => `
         <li class="xb-row${s.id === sel ? " is-sel" : ""}${s.hidden ? " is-off" : ""}" draggable="true" data-id="${esc(s.id)}">
           <span class="xb-grip" aria-hidden="true">${I.grip}</span>
-          <button type="button" class="xb-row-main" data-open="${esc(s.id)}"><b>${esc(t(K.SECTIONS[s.type].label))}</b><small>${esc(t(variantName(s)))}${s.hidden ? ` · ${esc(t("ausgeblendet"))}` : ""}</small></button>
+          <button type="button" class="xb-row-main" data-open="${esc(s.id)}"><b>${esc(t(K.SECTIONS[s.type].label))}</b><small>${esc(t(variantName(s)))}${s.hidden ? ` · ${esc(t("ausgeblendet"))}` : ""}${s.type === "now" && K.stale(s.props.stamp) ? ` · ${esc(t("seit 3 Monaten nicht aktualisiert"))}` : ""}</small></button>
           <button type="button" class="xb-icon" data-hide="${esc(s.id)}" aria-label="${esc(t(s.hidden ? "Einblenden" : "Ausblenden"))}" title="${esc(t(s.hidden ? "Einblenden" : "Ausblenden"))}">${s.hidden ? I.eyeOff : I.eye}</button>
           <button type="button" class="xb-icon" data-move="-1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
           <button type="button" class="xb-icon" data-move="1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach unten"))}" ${i === page.sections.length - 1 ? "disabled" : ""}>${I.down}</button>
@@ -214,11 +214,12 @@
       const codeCount = page.sections.filter((s) => s.type === "code").length;
       const groups = K.GROUPS.map((g) => {
         const items = K.TYPES.filter((k) => K.SECTIONS[k].group === g && !K.SECTIONS[k].internal).map((k) => {
-          const d = K.SECTIONS[k], locked = d.premium && !paid, full = (k === "code" && codeCount >= K.LIMITS.codeSections) || (k === "canvas" && !!canvasSec());
+          const d = K.SECTIONS[k], locked = d.premium && !paid, once = !!d.max && page.sections.filter((s) => s.type === k).length >= d.max;
+          const full = (k === "code" && codeCount >= K.LIMITS.codeSections) || (k === "canvas" && !!canvasSec()) || once;
           return `<button type="button" class="xb-lib-item" data-insert="${k}" ${locked || full ? "disabled" : ""}>
               <span class="xb-lib-thumb xb-thumb-${k}" aria-hidden="true"><i></i><i></i><i></i></span>
               <b>${esc(t(d.label))}${locked ? ` <span class="xb-badge">${I.lock} Plus</span>` : ""}</b>
-              <small>${esc(t(full ? (k === "canvas" ? "Schon auf deiner Seite – bearbeite sie unter „Elemente“." : "Höchstens 3 Widgets pro Seite.") : d.desc))}</small>
+              <small>${esc(t(full ? (k === "canvas" ? "Schon auf deiner Seite – bearbeite sie unter „Elemente“." : once ? "Schon auf deiner Seite" : "Höchstens 3 Widgets pro Seite.") : d.desc))}</small>
             </button>`;
         }).join("");
         return items ? `<h3 class="xb-h">${esc(t(g))}</h3><div class="xb-lib">${items}</div>` : "";
@@ -249,7 +250,7 @@
               ${img ? `<img src="${esc(img)}" alt="">` : `<span class="xb-image-empty">${esc(t("Kein Bild"))}</span>`}
               <label class="xb-btn xb-small" tabindex="0">${esc(t(img ? "Ersetzen" : "Hochladen"))}<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-upload="${path}" hidden></label>
               ${img ? `<button type="button" class="xb-btn xb-small xb-ghost" data-clear="${path}">${esc(t("Entfernen"))}</button>` : ""}
-            </div></div>`;
+            </div>${f.hint ? `<small class="xb-hint">${esc(t(f.hint))}</small>` : ""}</div>`;
         }
         case "embed": {
           const p = s.props, have = p.provider && p.eid;
@@ -257,6 +258,7 @@
               <small class="xb-hint" data-embed-note>${esc(t(have ? `Erkannt: ${p.provider}` : "YouTube, Vimeo oder Spotify"))}</small></div>
             <label class="xb-check"><input type="checkbox" data-f="own" ${p.own ? "checked" : ""}><span>${esc(t("Das ist mein eigenes Projekt (Community-Richtlinien, Regel 8)"))}</span></label>`;
         }
+        case "stamp": return "";
         case "code":
           return `<div class="xb-field">${label}<textarea id="${id}" class="xb-code" rows="14" spellcheck="false" maxlength="${f.max}" data-f="${path}" ${paid ? "" : "disabled"}>${esc(value)}</textarea>
               <small class="xb-hint">${esc(t("Läuft abgeschottet: kein Zugriff auf dein Konto, keine Anfragen ins Netz, keine Formulare. Die Farben deiner Seite stehen als var(--xp-accent) usw. bereit."))}</small></div>`;
@@ -290,13 +292,14 @@
       return `<div class="xb-pad">
           <button type="button" class="xb-back" data-back>${I.back}${esc(t("Alle Abschnitte"))}</button>
           <div class="xb-sec-head"><h2 class="xb-h2">${esc(t(d.label))}</h2>
-            <button type="button" class="xb-icon" data-dup="${esc(s.id)}" aria-label="${esc(t("Duplizieren"))}" title="${esc(t("Duplizieren"))}" ${page.sections.length >= K.LIMITS.sections || s.type === "canvas" ? "disabled" : ""}>${I.copy}</button>
+            <button type="button" class="xb-icon" data-dup="${esc(s.id)}" aria-label="${esc(t("Duplizieren"))}" title="${esc(t("Duplizieren"))}" ${page.sections.length >= K.LIMITS.sections || s.type === "canvas" || d.max === 1 ? "disabled" : ""}>${I.copy}</button>
             <button type="button" class="xb-icon xb-danger" data-del="${esc(s.id)}" aria-label="${esc(t("Löschen"))}" title="${esc(t("Löschen"))}">${I.trash}</button></div>
           ${locked ? `<p class="xb-note">${I.lock} ${esc(t("Eigener Code gehört zu Plus. Ohne Plus wird der Abschnitt nicht veröffentlicht."))} <a class="text-link" href="/preise">${esc(t("Tarife ansehen"))}</a></p>` : ""}
           ${s.type === "canvas" ? `<p class="xb-hint">${esc(t("Hier liegen Bilder, Texte, Grafiken, Social Links und Animationen frei platziert. Verschieben und skalieren kannst du sie direkt in der Vorschau."))}</p>
             <button type="button" class="xb-btn xb-primary" data-goto-elements>${esc(t("Elemente bearbeiten"))}</button>
             <button type="button" class="xb-btn xb-small" data-free-edit>${esc(t("Im freien Editor bearbeiten"))}</button>` : ""}
           ${variants}
+          ${extraHtml(s, d)}
           ${fields ? `<h3 class="xb-h">${esc(t("Inhalt"))}</h3><div class="xb-fields">${fields}</div>` : ""}
           <h3 class="xb-h">${esc(t("Hintergrund"))}</h3>${seg("bg", K.STYLE.bg, s.bg)}
           <h3 class="xb-h">${esc(t("Abstand"))}</h3>${seg("pad", K.STYLE.pad, s.pad)}
@@ -311,6 +314,23 @@
           </details>
         </div>`;
     }
+
+    // Zusätze der neuen Abschnitte über den Feldern: Hinweise, Galerie „Bilder hinzufügen“, „Gerade dran“ noch aktuell
+    function extraHtml(s, d) {
+      const out = [];
+      if (d.note) out.push(`<p class="xb-note">${esc(t(d.note))}</p>`);
+      if (d.hint) out.push(`<p class="xb-hint">${esc(t(d.hint))}</p>`);
+      if (s.type === "gallery") {
+        out.push((s.props.items || []).length >= K.LIMITS.items ? `<p class="xb-hint">${esc(t("Höchstens 12 Bilder pro Galerie."))}</p>`
+          : `<label class="xb-btn xb-small" tabindex="0">${esc(t("Bilder hinzufügen"))}<input type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif" data-upload-many hidden></label>`);
+      }
+      if (s.type === "now" && K.stale(s.props.stamp)) {
+        out.push(`<p class="xb-note">${esc(t("seit 3 Monaten nicht aktualisiert"))}</p><button type="button" class="xb-btn xb-small" data-now-fresh>${esc(t("Ist noch aktuell"))}</button>`);
+      }
+      return out.join("");
+    }
+    // „Gerade dran“: jede Änderung setzt den Stand auf den aktuellen Monat
+    const touch = (s) => { if (s && s.type === "now") s.props.stamp = K.thisMonth(); };
 
     // ---- Vorlagen (profile-designs.js): fertige Designs, Vorschau mit den eigenen Angaben ----
     const designInfo = () => {
@@ -433,7 +453,7 @@
       if (tab === "elements" && free && free.onInput(e)) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && el.type !== "checkbox" && el.tagName !== "SELECT") {
-        change(() => setPath(s.props, el.dataset.f, el.value), `${s.id}:${el.dataset.f}`);
+        change(() => { setPath(s.props, el.dataset.f, el.value); touch(s); }, `${s.id}:${el.dataset.f}`);
         if (el.type === "url") { const bad = el.value && !K.safeUrl(el.value); let w = el.parentElement.querySelector(".xb-warn"); if (bad && !w) el.insertAdjacentHTML("afterend", `<small class="xb-warn">${esc(t("Bitte eine vollständige Adresse mit https:// eingeben."))}</small>`); else if (!bad && w) w.remove(); }
       } else if (el.matches("[data-name]") && s) {
         const v = el.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24);
@@ -454,12 +474,13 @@
       if (tab === "designs" && e.target.matches("[data-design-keep]")) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && (el.type === "checkbox" || el.tagName === "SELECT")) {
-        change(() => setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value), "", { panel: el.tagName === "SELECT" });
+        change(() => { setPath(s.props, el.dataset.f, el.type === "checkbox" ? el.checked : el.value); touch(s); }, "", { panel: el.tagName === "SELECT" });
       } else if (el.matches("[data-hidden]") && s) change(() => { s.hidden = el.checked; }, "");
       else if (el.matches("[data-color]")) {
         const k = el.dataset.color, v = el.value.toLowerCase();
         change(() => { page.theme[k] = v; }, "", { panel: true });
       } else if (el.matches("[data-upload]") && s) upload(el, s);
+      else if (el.matches("[data-upload-many]") && s) uploadMany(el, s);
     });
     // Farbwähler: beim Ziehen nur die Vorschau, gespeichert wird bei „change“
     panel.addEventListener("input", (e) => {
@@ -506,6 +527,7 @@
       if (b.dataset.insert) {
         const type = b.dataset.insert;
         const ns = localize(K.section(type, type === "cta" ? { bg: "soft", align: "center" } : undefined));
+        touch(ns);
         const at = sel && find(sel) ? page.sections.indexOf(find(sel)) + 1 : page.sections.length;
         change(() => { page.sections.splice(at, 0, ns); });
         sel = ns.id; view = "section"; drawPanel(); markSelected(); scrollToSel();
@@ -546,6 +568,7 @@
         change(() => { [list[i], list[j]] = [list[j], list[i]]; }, "", { panel: true });
         return;
       }
+      if (s && b.hasAttribute("data-now-fresh")) { change(() => touch(s), "", { panel: true }); return; }
       if (s && b.dataset.clear) { change(() => setPath(s.props, b.dataset.clear, ""), "", { panel: true }); return; }
       if (b.dataset.preset) {
         // Neues Theme: eigene Farben, Schrift und Ecken fallen weg; Dichte, Breite und Bewegung bleiben
@@ -596,6 +619,18 @@
       if (!file) return;
       const name = await uploadFile(file);
       if (name) change(() => setPath(s.props, path, name), "", { panel: true });
+    }
+    // Galerie „Bilder hinzufügen“: je Datei ein Eintrag, höchstens 12 Bilder pro Galerie
+    async function uploadMany(input, s) {
+      const files = [...(input.files || [])];
+      input.value = "";
+      if (!files.length) return;
+      const room = Math.max(0, K.LIMITS.items - (s.props.items || []).length), take = files.slice(0, room), names = [];
+      for (const f of take) { const n = await uploadFile(f); if (n) names.push(n); }
+      // Während des Hochladens kann sich die Seite geändert haben (Rückgängig): den aktuellen Abschnitt nehmen
+      const cur = find(s.id);
+      if (names.length && cur) change(() => { cur.props.items = [...(cur.props.items || []), ...names.map((src) => ({ src, alt: "", caption: "" }))].slice(0, K.LIMITS.items); }, "", { panel: true });
+      if (files.length > room) say(t("Höchstens 12 Bilder pro Galerie – die übrigen wurden nicht hinzugefügt."), "error");
     }
     async function uploadFile(file) {
       say(t("Bild wird hochgeladen …"));

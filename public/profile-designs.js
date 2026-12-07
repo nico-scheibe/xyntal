@@ -139,7 +139,7 @@
   ];
 
   // Abschnitte mit eigenem Inhalt der Person: beim Wechsel des Designs bleiben sie erhalten
-  const CARRY = ["text", "showcase", "timeline", "stats", "faq", "embed", "code"];
+  const CARRY = ["text", "showcase", "timeline", "stats", "faq", "embed", "code", "gallery", "voices", "logos", "now", "motto", "club"];
   const newId = () => `e${Math.random().toString(36).slice(2, 9)}`;
 
   // Seite aus einem Design bauen. current: bisherige Seite (für eigene Inhalte), th: vollständiges Theme des Designs
@@ -156,6 +156,10 @@
       if (s.type === "text") return !String(p.text || "").trim();
       if (s.type === "embed") return !p.provider;
       if (s.type === "code") return !p.html || p.html === def.props.html;
+      // Neue Abschnitte ohne Beispielinhalt: leer = nicht mitnehmen; der Xyntal-Club hat keinen eigenen Text und bleibt immer
+      if (s.type === "now") return !String(p.title || "").trim() && !String(p.text || "").trim();
+      if (s.type === "motto") return !String(p.text || "").trim();
+      if (s.type === "club") return false;
       const items = JSON.stringify(K.normalize({ v: 2, sections: [{ ...s, id: "x0000000" }] }).sections[0]?.props.items || []);
       return items === "[]" || items === JSON.stringify(def.props.items || []);
     };
