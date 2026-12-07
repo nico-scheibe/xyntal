@@ -159,6 +159,17 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAEElEQVR
   await pg.click('[data-device="desktop"]');
   await pg.waitForSelector('.xb-frame .xp-s-canvas .pc.is-edit');
 
+  // ---- Höhe der Fläche ganz klein: Karte bleibt im Editor vollständig sichtbar, Regler zeigt die echte Höhe ----
+  const hMin = Number(await pg.getAttribute('[data-area-h]', 'min'));
+  await pg.locator('[data-area-h]').fill(String(hMin));
+  await pg.waitForTimeout(300);
+  assert.ok(Number(await pg.inputValue('[data-area-h]')) > hMin, 'Höhe nicht kleiner als die Karte');
+  const cut = await pg.evaluate(() => {
+    const pc = document.querySelector('.xb-frame .xp-s-canvas .pc'), r = pc.getBoundingClientRect(), q = pc.querySelector('.pc-block[data-kind="card"]').getBoundingClientRect();
+    return Math.round(q.bottom - r.bottom);
+  });
+  assert.ok(cut <= 1, 'Karte im Editor nicht abgeschnitten: ' + cut);
+
   // ---- Ziehen aus der Leiste in die Vorschau ----
   const n0 = await pg.locator('.xb-frame .xp-s-canvas .pc-item').count();
   await pg.dragAndDrop('[data-el="sticker"]', '.xb-frame .xp-s-canvas .pc', { targetPosition: { x: 60, y: 60 } });

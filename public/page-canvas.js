@@ -480,10 +480,11 @@
   const widthOf = (el) => Number(el.dataset.w) || NARROW;
   const ro = typeof ResizeObserver === "function" ? new ResizeObserver((list) => list.forEach((e) => e.target.style.setProperty("--k", String(e.contentRect.width / widthOf(e.target))))) : null;
   // Bausteine (Karte, Über mich …) wachsen mit ihrem Inhalt und können unten über die Fläche hinausragen; .pc schneidet
-  // ab (overflow: hidden). Außerhalb des Editors bekommt die Fläche dann so viel Mindesthöhe, dass alles hineinpasst.
-  // Gestapelt (schmale breite Seite, .pc als Flexbox) ergibt sich die Höhe ohnehin aus dem Inhalt.
+  // ab (overflow: hidden). Die Fläche bekommt dann so viel Mindesthöhe, dass alles hineinpasst – auch im Editor, damit
+  // dort dasselbe zu sehen ist wie für Besucher. Gestapelt (schmale breite Seite, .pc als Flexbox) ergibt sich die Höhe
+  // ohnehin aus dem Inhalt. Bausteine stehen in Einheiten (--k), nicht in Prozent: die Mindesthöhe verschiebt nichts.
   function fitHeight(pc) {
-    if (!pc.isConnected || pc.classList.contains("is-edit")) return;
+    if (!pc.isConnected) return;
     pc.style.minHeight = "";
     let need = 0;
     if (getComputedStyle(pc).display !== "flex" && pc.clientHeight) {
@@ -500,12 +501,18 @@
     fitQueue.add(pc);
     if (!fitFrame) fitFrame = requestAnimationFrame(() => { fitFrame = 0; const list = [...fitQueue]; fitQueue.clear(); list.forEach(fitHeight); });
   };
-  const fitRo = typeof ResizeObserver === "function" ? new ResizeObserver((list) => list.forEach((e) => { const pc = e.target.closest(".pc"); if (pc) queueFit(pc); })) : null;
+  // Ersetzte Knoten (der Editor zeichnet die Vorschau oft neu) melden sich ab, statt beobachtet zu bleiben
+  const fitRo = typeof ResizeObserver === "function" ? new ResizeObserver((list) => list.forEach((e) => {
+    if (!e.target.isConnected) { fitRo.unobserve(e.target); return; }
+    const pc = e.target.closest(".pc"); if (pc) queueFit(pc);
+  })) : null;
   function watchFit(host) {
-    host.querySelectorAll(".pc:not(.is-edit)").forEach((pc) => {
+    host.querySelectorAll(".pc").forEach((pc) => {
       const blocks = pc.querySelectorAll(":scope > .pc-block");
       if (!blocks.length) return;
       if (fitRo) { fitRo.observe(pc); blocks.forEach((b) => fitRo.observe(b)); }
+      // Gleich messen, damit Editor-Rahmen und Höhengriff nach dem Zeichnen schon an der sichtbaren Unterkante sitzen
+      fitHeight(pc);
       queueFit(pc);
     });
   }
