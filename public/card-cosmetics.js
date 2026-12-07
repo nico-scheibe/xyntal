@@ -8,6 +8,7 @@
 //                                                  static (keine Effekte, keine Animationen, z. B. für Listen)
 //                                                  look.still === true („Ohne Bewegung“): keine Animationen,
 //                                                  der Effekt steht gleich als ruhiges Endbild
+//                                                  look.frames[Bereich] === 'none': kein Rahmen in diesem Bereich
 //   XyntalCardCosmetics.clear(root)                Ebenen entfernen, Beobachter lösen (vor Neurendern/Verlassen)
 (() => {
   "use strict";
@@ -19,15 +20,22 @@
   const FRAME_AREAS = [["card", "card"], ["profile", "profile"], ["nameplate", "nameplate"], ["message", "message"], ["banner", "banner"], ["page", "publicPage"], ["publicPage", "publicPage"]];
   const id = (v) => (typeof v === "string" && v !== "none" && ID.test(v) ? v : null);
 
+  // frames[Bereich] === 'none': „Ohne Rahmen“ in diesem Bereich (auch auf der Karte, wenn 'frame' gesetzt ist).
+  // Fehlt der Bereich: Karte = 'frame', alle anderen Bereiche ohne Rahmen.
   function normalize(look) {
     const lk = look && typeof look === "object" ? look : {};
-    const out = { frames: {} };
+    const out = { frames: {}, none: new Set() };
     for (const k of KEYS) if (id(lk[k])) out[k] = lk[k];
     const fr = lk.frames && typeof lk.frames === "object" ? lk.frames : {};
-    for (const [from, to] of FRAME_AREAS) if (id(fr[from]) && !out.frames[to]) out.frames[to] = fr[from];
+    for (const [from, to] of FRAME_AREAS) {
+      if (out.frames[to] || out.none.has(to)) continue;
+      if (fr[from] === "none") out.none.add(to);
+      else if (id(fr[from])) out.frames[to] = fr[from];
+    }
+    if (out.frame && !out.frames.card && !out.none.has("card")) out.frames.card = out.frame;
     return out;
   }
-  const has = (look) => { const n = normalize(look); return KEYS.some((k) => n[k]) || Object.keys(n.frames).length > 0; };
+  const has = (look) => { const n = normalize(look); return KEYS.some((k) => k !== "frame" && n[k]) || Object.keys(n.frames).length > 0; };
 
   // Feste Pfade; Skripte in fester Reihenfolge (Engine vor Code-Teilen)
   let loading = null;
@@ -73,9 +81,10 @@
     return load().then((X) => {
       if (tokens.get(root) !== token || !root.isConnected) return false;
       const n = normalize(look);
-      // Rahmen (ohne Fläche) gehört zur Karte; Profil-Kopf und Seite nur mit eigenem Rahmen
-      if (n.frame && !n.frames.card) n.frames.card = n.frame;
+      // Rahmen (ohne Fläche) gehört nur zur Karte (in normalize schon nach frames.card übernommen);
+      // Profil-Kopf, Namensleiste, Banner, Nachrichten und Seite nur mit eigenem Rahmen
       const fx = n.effect;
+      delete n.none;
       delete n.frame;
       delete n.effect;
       const still = !!o.static || look.still === true;

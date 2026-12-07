@@ -125,12 +125,15 @@ do $$ declare v jsonb; begin
   if v->'look' <> '{}'::jsonb then raise exception 'frames als Liste muss weg: %', v->'look'; end if;
 end $$;
 
--- ---------- 4) Unbekannte frames-Schlüssel fallen weg ----------
+-- ---------- 4) Unbekannte frames-Schlüssel fallen weg, 'none' in frames bleibt („Ohne Rahmen“) ----------
 do $$ declare v jsonb; begin
   v := public.save_my_card_look('{"frames":{"card":"holo","avatar":"x","evil":"y","page":"none","message":"glass"}}');
-  if v->'look' <> '{"frames":{"card":"holo","message":"glass"}}'::jsonb then raise exception 'frames falsch: %', v->'look'; end if;
-  v := public.save_my_card_look('{"frames":{"evil":"y","page":"none"}}');
+  if v->'look' <> '{"frames":{"card":"holo","page":"none","message":"glass"}}'::jsonb then raise exception 'frames falsch: %', v->'look'; end if;
+  v := public.save_my_card_look('{"frames":{"evil":"y","avatar":"none"}}');
   if v->'look' <> '{}'::jsonb then raise exception 'leeres frames muss weg: %', v->'look'; end if;
+  -- Ohne Rahmen auf der Karte trotz Standard-Rahmen; in den Einzel-Plätzen bleibt 'none' = weglassen
+  v := public.save_my_card_look('{"frame":"holo","deco":"none","frames":{"card":"none","nameplate":"none"}}');
+  if v->'look' <> '{"frame":"holo","frames":{"card":"none","nameplate":"none"}}'::jsonb then raise exception 'frames none falsch: %', v->'look'; end if;
 end $$;
 
 -- ---------- 5) Alte Schlüssel wie vorher ----------

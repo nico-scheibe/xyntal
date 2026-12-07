@@ -195,6 +195,30 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     await ctx.close();
   }
 
+  // ---------- 2e. „Ohne Rahmen“ je Bereich: frames[Bereich] === 'none' ----------
+  {
+    const { ctx, pg, errors } = await open(browser, 1440, { frame: 'noir.dornenrose.rahmen', deco: 'code.deko.orbit',
+      frames: { card: 'none', nameplate: 'none', profile: 'code.rahmen.gold-filigran' } });
+    await pg.goto(`${base}/mia`);
+    await pg.waitForSelector('.pf-head > .cx-frame[data-cx-id="code.rahmen.gold-filigran"]');
+    await pg.waitForSelector('.cx-deco[data-cx-id="code.deko.orbit"]');
+    assert.equal(await pg.locator('.pf .my-card > .cx-frame').count(), 0, 'Karte: none schlägt den Standard-Rahmen');
+    assert.equal(await pg.locator('.pf .my-card .mc-id > .cx-frame').count(), 0, 'Namensleiste: none');
+    assert.equal(await pg.locator('.cx-frame').count(), 1, 'nur der Profil-Kopf gerahmt');
+    assert.deepEqual(real(errors), []);
+    await ctx.close();
+  }
+  // Nur Rahmen, die überall 'none' sind: keine Designs, Engine bleibt weg
+  {
+    const { ctx, pg, errors, engine } = await open(browser, 1440, { frame: 'noir.dornenrose.rahmen', frames: { card: 'none' } });
+    await pg.goto(`${base}/mia`);
+    await pg.waitForSelector('.pf .my-card[data-cx="card"]');
+    await pg.waitForTimeout(500);
+    assert.deepEqual(engine, [], 'frame + frames.card none: keine Engine');
+    assert.deepEqual(real(errors), []);
+    await ctx.close();
+  }
+
   // ---------- 3. Ohne Designs: Engine wird gar nicht geladen ----------
   for (const look of [{ font: 'serif' }, null, { deco: 'none', frames: {} }, { still: true }]) {
     const { ctx, pg, errors, engine } = await open(browser, 1440, look);

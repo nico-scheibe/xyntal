@@ -13,7 +13,7 @@ const stub = `(() => {
   const res = (v) => ({ data: v, error: null });
   const chain = () => new Proxy(function () {}, { get: (t, k) => k === 'then' ? (ok) => ok(res(null)) : chain(), apply: () => chain() });
   window.supabase = { createClient: () => ({
-    auth: { getSession: async () => res({ session: { user: { id: '${UID}', email: 'mia@example.com', email_confirmed_at: '2026-01-01' } } }),
+    auth: { getSession: async () => res({ session: localStorage.getItem('test-ohne-sitzung') ? null : { user: { id: '${UID}', email: 'mia@example.com', email_confirmed_at: '2026-01-01' } } }),
       getUser: async () => res({ user: { id: '${UID}', email: 'mia@example.com' } }),
       onAuthStateChange: () => res({ subscription: { unsubscribe() {} } }),
       mfa: { getAuthenticatorAssuranceLevel: async () => res({ currentLevel: 'aal1', nextLevel: 'aal1' }), listFactors: async () => res({ all: [], totp: [] }) } },
@@ -62,6 +62,7 @@ async function open(browser, opts) {
     await r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   });
   await pg.goto(`${base}/profil${opts.path || '#designs'}`);
+  if (opts.noWait) return { ctx, pg, errors, s };
   await pg.waitForSelector('[data-ds-pack]', { timeout: 15000 });
   return { ctx, pg, errors, s };
 }
@@ -131,10 +132,18 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     await pg.waitForSelector('[data-ds-stage] .ds-member > .cx-frame[data-cx-id="code.rahmen.gold-filigran"]');
     assert.equal(await pg.locator('.ds-mine select[data-ds-area="nameplate"]').inputValue(), 'code.rahmen.gold-filigran');
     assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="nameplate"]').getAttribute('aria-label'), 'Rahmen für Namensschild');
-    await pg.selectOption('.ds-mine select[data-ds-area="card"]', 'none');
+    // Standard-Rahmen gilt nur für die Karte: Profil-Kopf ohne eigenen Rahmen bleibt ohne (wie die echte Anzeige)
+    assert.equal(await stage(pg, '.ds-phead > .cx-frame').count(), 0, 'Profil-Kopf ohne Rahmen');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="profile"]').inputValue(), '');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="profile"] option').first().innerText(), 'Ohne Rahmen');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), 'noir.x-siegel.rahmen', 'Karten-Select = Platz „Rahmen der Karte“');
+    assert.ok((await pg.locator('.ds-mine').innerText()).includes('Rahmen der Karte'));
+    // Karte ohne Rahmen: Platz leer, Paket-Teil abgehakt
+    await pg.selectOption('.ds-mine select[data-ds-area="card"]', '');
     await pg.waitForFunction(() => !document.querySelector('[data-ds-stage] .my-card > .cx-frame'));
-    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), 'none');
-    assert.match(await pg.locator('[data-ds-stage] select[data-ds-area="profile"] option').first().innerText(), /^Wie überall \(X-Siegel – Rahmen\)$/);
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), '');
+    assert.equal(await pg.locator('[data-ds-part="noir.x-siegel.rahmen"]').isChecked(), false);
+    assert.equal(await pg.locator('[data-ds-remove="frame"]').count(), 0, 'Rahmen der Karte: Keins');
 
     // Verwerfen: alles wie gespeichert
     await pg.click('[data-ds-discard]');
@@ -211,6 +220,25 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     await pg.click('[data-ds-change="nameplate"]');
     assert.equal(await pg.evaluate(() => document.activeElement.dataset.type), 'nameplate');
     assert.deepEqual(errors, [], 'keine Konsolenfehler (Desktop)');
+    await ctx.close();
+  }
+
+  // ---------- 3b. Gespeichert mit frames.card = 'none': Bühne wie die echte Anzeige ----------
+  {
+    const look = { frame: 'noir.x-siegel.rahmen', frames: { card: 'none', nameplate: 'none', profile: 'code.rahmen.gold-filigran' } };
+    const { ctx, pg, errors, s } = await open(browser, { allowed: true, look });
+    await pg.waitForSelector('[data-ds-stage] .ds-phead > .cx-frame[data-cx-id="code.rahmen.gold-filigran"]');
+    assert.equal(await stage(pg, '.my-card > .cx-frame').count(), 0, 'Karte ohne Rahmen trotz Standard-Rahmen');
+    assert.equal(await stage(pg, '.ds-member > .cx-frame').count(), 0, 'Namensschild ohne Rahmen');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), '');
+    assert.equal(await pg.locator('[data-ds-bar]').isVisible(), false, 'keine Änderung durchs Laden');
+    await pg.check('[data-ds-still]');
+    await pg.click('[data-ds-save]');
+    await waitStatus(pg, 'Dein Design ist angelegt ✓');
+    const v = s.saves.at(-1);
+    assert.equal(v.frame, undefined, 'kein Standard-Rahmen mehr');
+    assert.deepEqual(v.frames, { profile: 'code.rahmen.gold-filigran' });
+    assert.deepEqual(errors, []);
     await ctx.close();
   }
 
@@ -292,6 +320,27 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     const running = await pg.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('[data-ds-root]')).length);
     assert.equal(running, 0, 'keine Animationen bei prefers-reduced-motion');
     assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+
+  // ---------- 8. Nicht angemeldet: Anmeldung und zurück nach /profil#designs ----------
+  {
+    const init = () => { try { if (!sessionStorage.getItem('test-angemeldet')) localStorage.setItem('test-ohne-sitzung', '1'); else localStorage.removeItem('test-ohne-sitzung'); } catch { /* egal */ } };
+    const { ctx, pg, errors } = await open(browser, { init, noWait: true });
+    await pg.waitForURL(/\/login\?next=profil$/, { timeout: 10000 });
+    assert.deepEqual(JSON.parse(await pg.evaluate(() => sessionStorage.getItem('xyntal-profil-reiter'))).tab, 'designs');
+    // angemeldet: login.js führt nach /profil (ohne Hash) – der gemerkte Reiter öffnet sich
+    await pg.evaluate(() => sessionStorage.setItem('test-angemeldet', '1'));
+    await pg.goto(`${base}/profil`);
+    await pg.waitForSelector('[data-ds-pack]', { timeout: 15000 });
+    assert.equal(new URL(pg.url()).hash, '#designs');
+    assert.equal(await pg.evaluate(() => sessionStorage.getItem('xyntal-profil-reiter')), null, 'Merker verbraucht');
+    // Fremdes im Merker wird ignoriert
+    await pg.evaluate(() => sessionStorage.setItem('xyntal-profil-reiter', JSON.stringify({ tab: '//evil.com', at: Date.now() })));
+    await pg.goto(`${base}/profil`);
+    await pg.waitForSelector('#tab-uebersicht[aria-selected="true"]');
+    assert.equal(new URL(pg.url()).hash, '', 'kein fremder Hash');
+    assert.deepEqual(errors.filter((e) => !/login/.test(e)), []);
     await ctx.close();
   }
 

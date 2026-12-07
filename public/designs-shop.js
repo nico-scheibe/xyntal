@@ -24,7 +24,7 @@
   // Plätze im look und ihre Teil-Typen im Katalog
   const SLOTS = [
     { key: "deco", type: "avatarDecoration", label: "Avatar-Deko", filter: "Avatar-Dekos" },
-    { key: "frame", type: "frame", label: "Rahmen", filter: "Rahmen" },
+    { key: "frame", type: "frame", label: "Rahmen der Karte", filter: "Rahmen" },
     { key: "plate", type: "nameplate", label: "Namensschild", filter: "Namensschilder" },
     { key: "effect", type: "profileEffect", label: "Effekt", filter: "Effekte" },
     { key: "bubble", type: "messageStyle", label: "Nachrichten-Design", filter: "Nachrichten" },
@@ -32,7 +32,9 @@
     { key: "theme", type: "theme", label: "Theme", filter: "Themes" },
   ];
   const SLOT_OF = Object.fromEntries(SLOTS.map((s) => [s.type, s]));
-  // Rahmen je Bereich (Schlüssel wie in der Datenbank: page, nicht publicPage)
+  // Rahmen je Bereich (Schlüssel wie in der Datenbank: page, nicht publicPage). Die Karte steuert der Platz
+  // „Rahmen der Karte“ (look.frame); alle anderen Bereiche haben nur einen Rahmen, wenn er hier gewählt ist –
+  // genau wie die echte Anzeige (card-cosmetics.js). draft.frames.card bleibt darum immer leer.
   const AREAS = [["card", "Karte"], ["profile", "Profil"], ["nameplate", "Namensschild"], ["message", "Nachrichten"], ["banner", "Banner"], ["page", "Öffentliche Seite"]];
   const DESIGN_KEYS = [...SLOTS.map((s) => s.key), "frames", "still"];
   const COLOR_PACKS = ["pack.aurora", "pack.nordlicht", "pack.neon-city", "pack.glut"];
@@ -61,7 +63,10 @@
     const d = empty();
     for (const s of SLOTS) if (validId(lk[s.key])) d[s.key] = lk[s.key];
     const fr = lk.frames && typeof lk.frames === "object" ? lk.frames : {};
-    for (const [a] of AREAS) d.frames[a] = fr[a] === "none" ? "none" : validId(fr[a]) ? fr[a] : "";
+    for (const [a] of AREAS) if (a !== "card") d.frames[a] = validId(fr[a]) ? fr[a] : "";
+    // Eigener Rahmen auf der Karte ersetzt den Standard-Rahmen, 'none' nimmt ihn weg: angezeigt wird dasselbe
+    if (fr.card === "none") d.frame = null;
+    else if (validId(fr.card)) d.frame = fr.card;
     d.still = lk.still === true;
     return d;
   }
@@ -102,8 +107,7 @@
   function viewLook(d) {
     const look = { frames: {} };
     for (const s of SLOTS) if (item(d[s.key])) look[s.key] = d[s.key];
-    for (const [a] of AREAS) if (item(d.frames[a])) look.frames[a] = d.frames[a];
-    if (d.frames.card === "none") delete look.frame;
+    for (const [a] of AREAS) if (a !== "card" && item(d.frames[a])) look.frames[a] = d.frames[a];
     if (d.still) look.still = true;
     return look;
   }
@@ -252,13 +256,13 @@
   }
 
   // ---------- „Dein Design“ ----------
+  // Wert eines Bereichs: Karte = Platz „Rahmen der Karte“, sonst frames[Bereich]; "" = ohne Rahmen
+  const areaValue = (d, a) => (a === "card" ? d.frame || "" : d.frames[a] || "");
   function frameOptions(area, value) {
-    const std = item(draft.frame);
     const list = X.list("frame").slice().sort((a, b) => fullName(a).localeCompare(fullName(b), "de"));
     const opt = (v, label) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(label)}</option>`;
-    const known = !value || value === "none" || list.some((it) => it.id === value);
-    return opt("", fmt("Wie überall ({name})", { name: std ? fullName(std) : t("keiner") }))
-      + opt("none", t("Ohne Rahmen"))
+    const known = !value || list.some((it) => it.id === value);
+    return opt("", t("Ohne Rahmen"))
       + list.map((it) => opt(it.id, fullName(it))).join("")
       + (known ? "" : opt(value, t("Dieses Design gibt es nicht mehr.")));
   }
@@ -285,10 +289,10 @@
     return `<h2 id="ds-mine-head">${esc(t("Dein Design"))}</h2>
       ${none ? `<p class="hint">${esc(t("Noch nichts angelegt. Tippe unten auf ein Paket oder Teil, um es an deinem Profil anzuprobieren."))}</p>` : ""}
       ${none ? "" : `<ul class="ds-rows">${rows}</ul>`}
-      <details class="ds-areas"${AREAS.some(([a]) => draft.frames[a]) ? " open" : ""}>
+      <details class="ds-areas"${AREAS.some(([a]) => a !== "card" && draft.frames[a]) ? " open" : ""}>
         <summary>${esc(t("Rahmen je Bereich"))}</summary>
         <div class="ds-area-grid">${AREAS.map(([a, label]) => `<label class="lk-field"><span>${esc(t(label))}</span>
-          <select data-ds-area="${a}"${a === "message" && item(draft.bubble) ? " disabled" : ""}>${frameOptions(a, draft.frames[a])}</select></label>`).join("")}</div>
+          <select data-ds-area="${a}"${a === "message" && item(draft.bubble) ? " disabled" : ""}>${frameOptions(a, areaValue(draft, a))}</select></label>`).join("")}</div>
         ${item(draft.bubble) ? `<p class="hint">${esc(t("Dein Nachrichten-Design bringt schon einen Rahmen mit."))}</p>` : ""}
       </details>
       <label class="lk-own ds-still"><input type="checkbox" data-ds-still${draft.still ? " checked" : ""}> <span><b>${esc(t("Ohne Bewegung"))}</b><br>${esc(t("Deine Designs bleiben überall stehen – keine Animationen, Effekte nur als ruhiges Bild. Wirkt zurückhaltender."))}</span></label>
@@ -447,7 +451,7 @@
     // Rahmen-Auswahl auf der Bühne
     root.querySelectorAll(".ds-stage select[data-ds-area]").forEach((s) => {
       const a = s.dataset.dsArea;
-      s.innerHTML = frameOptions(a, draft.frames[a]);
+      s.innerHTML = frameOptions(a, areaValue(draft, a));
       s.disabled = a === "message" && !!item(draft.bubble);
     });
     const note = $("[data-ds-msgnote]");
@@ -735,8 +739,15 @@
     const el = e.target;
     if (phase !== "ready") return;
     if (el.matches("select[data-ds-area]")) {
-      const v = el.value;
-      draft.frames[el.dataset.dsArea] = v === "" || v === "none" || item(v) ? v : "";
+      const a = el.dataset.dsArea, v = item(el.value) ? el.value : "";
+      if (a === "card") {
+        draft.frame = v || null;
+        if (tryPack) {
+          for (const pi of packItems(packOf(tryPack.id))) if (pi.type === "frame" && pi.id !== draft.frame) tryPack.on.delete(pi.id);
+          if (!tryPack.on.size) tryPack = null;
+        }
+      }
+      else if (AREAS.some(([x]) => x === a)) draft.frames[a] = v;
       sync();
     } else if (el.matches("[data-ds-still]")) {
       draft.still = el.checked; sync();

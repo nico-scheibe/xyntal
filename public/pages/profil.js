@@ -216,10 +216,29 @@ if (new URLSearchParams(location.search).get("verbinden") === "discord") {
   history.replaceState(null, "", "profil#sicherheit");
 }
 
+// Nicht angemeldet: zur Anmeldung und danach zurück auf den Reiter (profil#designs …). login.js kennt in ?next=
+// nur Seitennamen, darum merkt sich der Reiter hier (nur Namen aus TABS, höchstens 30 Minuten).
+const RETURN_KEY = "xyntal-profil-reiter";
+function toLogin() {
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* kaputter Hash */ }
+  try {
+    if (TABS.includes(id) && id !== "uebersicht") sessionStorage.setItem(RETURN_KEY, JSON.stringify({ tab: id, at: Date.now() }));
+  } catch { /* ohne Rücksprung */ }
+  location.href = "login?next=profil";
+}
+(() => {
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(RETURN_KEY) || "null"); sessionStorage.removeItem(RETURN_KEY); } catch { /* egal */ }
+  if (!location.hash && saved && TABS.includes(saved.tab) && Date.now() - Number(saved.at) < CONNECT_MAX_MS) {
+    history.replaceState(null, "", `${location.pathname}${location.search}#${saved.tab}`);
+  }
+})();
+
 // Nach dem Bestätigungslink kann die Sitzung einen Moment brauchen
 setTimeout(async () => {
   me = await currentMember();
-  if (!me) { location.href = "login"; return; }
+  if (!me) { toLogin(); return; }
   fillForm(form, me);
   render(me);
   setupAvatarEditor(me, updated => { me = updated; render(me); });

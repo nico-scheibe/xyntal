@@ -3,6 +3,8 @@
 -- • Neue Schlüssel in waitlist_cards.look: 'deco', 'frame', 'plate', 'effect', 'bubble', 'banner', 'theme'
 --   (Text, Kennung ^[a-z0-9][a-z0-9.-]{0,47}$) und 'frames' (Objekt mit den Schlüsseln card, profile,
 --   nameplate, message, banner, page; Werte als Kennung wie oben). 'none' oder fehlend = nichts.
+--   Ausnahme frames: dort bleibt 'none' stehen („Ohne Rahmen“ in diesem Bereich, auch wenn 'frame' gesetzt ist);
+--   fehlend = Standard (Karte: 'frame', übrige Bereiche: kein Rahmen).
 --   Unbekannte Schlüssel, ungültige Kennungen und Nicht-Text-Werte werden beim Säubern verworfen.
 -- • Alle diese Schlüssel gehören zum Gestaltungspaket (card_look_allowed = design_pack_ok: Kauf, Gutschein
 --   oder Admin, NICHT Plus). Ohne Freischaltung fallen sie in card_look_clean weg; gespeichert bleiben sie,
@@ -74,7 +76,8 @@ begin
       foreach v_key in array array['card', 'profile', 'nameplate', 'message', 'banner', 'page'] loop
         if jsonb_typeof(p_look->'frames'->v_key) = 'string' then
           v_val := p_look->'frames'->>v_key;
-          if v_val <> 'none' and v_val ~ '^[a-z0-9][a-z0-9.-]{0,47}$' then
+          -- 'none' bleibt: „Ohne Rahmen“ in diesem Bereich (passt auf das Muster der Kennungen)
+          if v_val ~ '^[a-z0-9][a-z0-9.-]{0,47}$' then
             v_frames := v_frames || jsonb_build_object(v_key, v_val);
           end if;
         end if;
