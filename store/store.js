@@ -426,8 +426,10 @@
     [["0", "#FFFFFF"], ["0.45", "#FFD3E4"], ["1", "#FF7FAE"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, rg));
     const lg = el("linearGradient", { id: br, x1: "0", y1: "1", x2: "1", y2: "0" }, defs);
     [["0", "#3B1D16"], ["1", "#8A5442"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, lg));
-    // Ast entlang der Kartenecke, dazu kleine Seitenzweige
-    el("path", { d: "M168,19 C130,16 96,20 62,18 C36,17 18,34 18,62 C18,96 20,130 17,168", fill: "none", stroke: "url(#" + br + ")", "stroke-width": "4.2", "stroke-linecap": "round" });
+    // Ast entlang der Kartenecke, dazu kleine Seitenzweige. Er endet innerhalb der Grafik, sonst wird er am Rand
+    // der Grafik gerade abgeschnitten und sieht aus wie ein abgebrochener Kartenrand (nico 08.12.)
+    el("path", { d: "M138,16 C116,17 90,20 62,18 C36,17 18,34 18,62 C18,90 20,116 17,138", fill: "none", stroke: "url(#" + br + ")", "stroke-width": "4.2", "stroke-linecap": "round" });
+    el("path", { d: "M152,13 C146,14 142,15 138,16 M17,138 C16,144 15,148 14,153", fill: "none", stroke: "url(#" + br + ")", "stroke-width": "2", "stroke-linecap": "round" });
     ["M110,18 C116,8 124,4 132,3", "M52,22 C44,10 36,6 28,6", "M18,72 C8,78 4,88 3,96", "M19,124 C28,132 32,140 33,150"].forEach((d) =>
       el("path", { d, fill: "none", stroke: "url(#" + br + ")", "stroke-width": "2", "stroke-linecap": "round" }));
     [["132 4", 0.75, 0], ["96 15", 1.05, 1], ["58 17", 1.35, 2], ["30 30", 1.55, 3], ["28 7", 0.8, 4], ["17 70", 1.15, 5], ["4 96", 0.7, 6], ["19 112", 0.95, 7], ["33 150", 0.8, 8]].forEach(([pos, sc, i]) => {
