@@ -881,3 +881,16 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
   85% { opacity: .75; }
   100% { opacity: 0; transform: translate(-6px, 680px) rotate(540deg); }
 }
+
+/* Rand außen: doppelte Roségold-Linie mit Schein und Kirschblüten-Zweige an zwei Ecken */
+.xc__rim { display: none; }
+.xc--sakura .xc__rim { display: block; position: absolute; inset: -12px; border-radius: 44px; pointer-events: none;
+  border: 1.5px solid rgba(247, 201, 215, .55); box-shadow: 0 0 26px -2px rgba(240, 160, 190, .45), inset 0 0 18px -6px rgba(240, 160, 190, .4); }
+.xc--sakura .xc__rim::before { content: ""; position: absolute; inset: 5px; border-radius: 38px; border: 1px dashed rgba(247, 201, 215, .28); }
+.xc__branch { display: none; }
+.xc--sakura .xc__branch { display: block; position: absolute; z-index: 8; width: 150px; height: 150px; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); }
+.xc__branch--tl { left: -26px; top: -26px; }
+.xc__branch--br { right: -26px; bottom: -26px; transform: rotate(180deg); }
+.xc__bloom { transform-box: fill-box; transform-origin: center; animation: xc-bloom 5.5s var(--d, 0s) ease-in-out infinite; }
+@keyframes xc-bloom { 50% { transform: rotate(14deg) scale(1.08); } }
+@media (max-width: 620px) { .xc--sakura .xc__branch { width: 118px; height: 118px; } .xc__branch--tl { left: -18px; top: -18px; } .xc__branch--br { right: -18px; bottom: -18px; } }
