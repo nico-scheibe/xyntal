@@ -142,6 +142,7 @@
     eye: ["M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],
     x: ["M6 6l12 12M18 6L6 18"],
     check: ["M5 12l5 5L20 7"],
+    pin: ["M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z", "M12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"],
   };
   const icon = (name, cls) => {
     const NS = "http://www.w3.org/2000/svg";
@@ -379,42 +380,101 @@
   };
 
   // ---------- Hero ----------
-  const HERO = LOOKS[0];
   const heroBox = $("hero-pv");
-  // Die Karte rechts im Hero: dasselbe Beispielprofil, aber ausgebaut wie eine echte Seite
-  // (funkelnde Sterne, Profilbild mit Ring, Kurzinfo, Schwerpunkte, Links). Sterne liegen nur über dem Banner.
-  const heroCard = (parts) => {
-    const pv = preview(parts, "l", false);
-    pv.classList.add("pv--hero");
-    const banner = pv.querySelector(".pv__banner");
-    const stars = hide(h("div", "pv__stars"));
-    [[8, 18, 1], [17, 62, 2], [26, 30, 0], [34, 78, 1], [43, 14, 2], [51, 52, 0], [58, 86, 2], [66, 24, 1], [73, 64, 0], [81, 38, 2], [88, 12, 1], [93, 72, 0], [12, 44, 2], [39, 40, 1], [62, 8, 0], [77, 90, 1], [47, 70, 2], [22, 86, 0]]
+  // Die Karte rechts im Hero: eine voll gestaltete Xyntal-Karte (Aufbau wie die echte Karte: Profilbild, Name,
+  // Rolle, Ort, Satz, Zeit/Erfahrung, Abzeichen, „Sucht“, Adresse). Rahmen mit wanderndem Lichtrand, Nordlicht als
+  // Hintergrund, Sterne, Schrift Plakativ mit Schimmer, Sechseck-Profilbild. Kippt leicht mit der Maus.
+  const HERO_PARTS = ["nord", "o-sterne", "plakativ", "schimmer", "sechseck"];
+  const NS = "http://www.w3.org/2000/svg";
+  const svgUse = (cls, ref) => {
+    const sv = document.createElementNS(NS, "svg");
+    sv.setAttribute("class", cls);
+    sv.setAttribute("aria-hidden", "true");
+    const u = document.createElementNS(NS, "use");
+    u.setAttribute("href", ref);
+    sv.append(u);
+    return sv;
+  };
+  const heroCard = () => {
+    const xc = h("div", "xc");
+    xc.setAttribute("role", "img");
+    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann mit Nordlicht-Banner, Sternenstaub, Schrift Plakativ, Schimmer und Sechseck-Profilbild");
+    const frame = h("div", "xc__frame");
+    const card = h("div", "xc__card");
+    const bg = h("div", "xc__bg");
+    bg.append(designImg(byId.nord, "xc__bgimg"));
+    const stars = h("div", "xc__stars");
+    [[8, 6, 1], [17, 22, 2], [26, 10, 0], [34, 30, 1], [43, 4, 2], [51, 18, 0], [58, 34, 2], [66, 8, 1], [73, 26, 0], [81, 14, 2], [88, 4, 1], [93, 30, 0], [12, 38, 2], [39, 16, 1], [62, 44, 0], [77, 52, 1], [47, 60, 2], [22, 70, 0], [86, 78, 1], [6, 88, 2], [55, 92, 0]]
       .forEach(([x, y, k], i) => {
-        const st = h("span", "pv__star pv__star--" + k);
+        const st = h("span", "xc__star xc__star--" + k);
         st.style.setProperty("--x", x + "%");
         st.style.setProperty("--y", y + "%");
-        st.style.setProperty("--d", (i % 6) * 0.55 + "s");
+        st.style.setProperty("--d", (i % 7) * 0.5 + "s");
         stars.append(st);
       });
-    banner.append(stars);
-    const ov = pv.querySelector(".pv__ov");
-    if (ov) ov.remove();
-    const ava = pv.querySelector(".pv__ava");
-    ava.textContent = "LH";
-    const ring = hide(h("div", "pv__ring"));
-    ava.replaceWith(ring);
-    ring.append(ava);
-    const body = pv.querySelector(".pv__body");
-    const bio = h("p", "pv__bio", "Produktdesignerin in Leipzig. Baut gerade eine App für Bergtouren und sucht eine Mitgründerin für Technik.");
-    const tags = h("ul", "pv__tags");
-    ["UI-Design", "Figma", "Fotografie"].forEach((t) => tags.append(h("li", "pv__tag", t)));
-    const links = h("div", "pv__links-row");
-    [["Portfolio", true], ["Instagram", false], ["Kontakt", false]].forEach(([t, main]) => links.append(h("span", "pv__lnk" + (main ? " pv__lnk--main" : ""), t)));
-    body.append(bio, tags, links);
-    const glow = hide(h("div", "hero__glow"));
-    return [glow, pv];
+    const sheen = h("div", "xc__sheen");
+    const top = h("div", "xc__top");
+    const live = h("span", "xc__live");
+    live.append(h("span", "xc__dot"), document.createTextNode("Offen für Projekte"));
+    top.append(live, h("span", "xc__role-badge", "Gründerin"));
+    const avaWrap = h("div", "xc__ava-wrap");
+    avaWrap.append(h("div", "xc__halo"), h("div", "xc__ring"));
+    const ava = h("div", "xc__ava", "LH");
+    avaWrap.append(ava);
+    const nameRow = h("div", "xc__name-row");
+    const ver = h("span", "xc__ver");
+    ver.append(icon("check"));
+    nameRow.append(h("span", "xc__name t-plakativ t-schimmer", "Lena Hartmann"), ver);
+    const sig = h("div", "xc__sig", "Lena");
+    const role = h("div", "xc__role", "Produktdesign · Fortgeschritten");
+    const loc = h("div", "xc__loc");
+    loc.append(icon("pin"), document.createTextNode("Leipzig · Remote"));
+    const quote = h("p", "xc__quote", "Ich baue eine App für Bergtouren, mit Karten, die auch ohne Netz funktionieren.");
+    const stats = h("div", "xc__stats");
+    const st1 = h("div", "xc__stat");
+    const bar = h("div", "xc__bar");
+    bar.append(h("span", "xc__bar-fill"));
+    st1.append(h("span", "xc__stat-k", "Zeit"), h("span", "xc__stat-v", "20 Std./Woche"), bar);
+    const st2 = h("div", "xc__stat");
+    const seg = h("div", "xc__seg");
+    for (let i = 0; i < 4; i++) seg.append(h("span", i < 3 ? "on" : ""));
+    st2.append(h("span", "xc__stat-k", "Erfahrung"), h("span", "xc__stat-v", "5 Jahre"), seg);
+    stats.append(st1, st2);
+    const medals = h("div", "xc__medals");
+    [["hot-pick-5", "Supernova"], ["wegbereiter-4", "Pack Leader"], ["uhrwerk-3", "Chronomaster"]].forEach(([f, n]) => {
+      const m = h("span", "xc__medal");
+      const im = document.createElement("img");
+      im.src = "/img/abzeichen/" + f + ".webp";
+      im.width = 64; im.height = 64; im.alt = ""; im.decoding = "async";
+      m.append(im, h("span", "xc__medal-n", n));
+      medals.append(m);
+    });
+    const seek = h("div", "xc__seek");
+    seek.append(h("span", "", "Sucht"), h("b", "", "Mitgründerin für Technik"));
+    const foot = h("div", "xc__foot");
+    foot.append(h("span", "xc__url", "xyntal.com/lena"), svgUse("xc__mark", "#mark"));
+    card.append(bg, stars, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot, sheen);
+    frame.append(card);
+    xc.append(frame);
+    // Leicht kippen und Glanz der Maus nach, nur mit Maus und ohne „weniger Bewegung“
+    if (window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
+      xc.addEventListener("pointermove", (e) => {
+        const r = xc.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        xc.style.setProperty("--ry", ((px - 0.5) * 10).toFixed(2) + "deg");
+        xc.style.setProperty("--rx", ((0.5 - py) * 8).toFixed(2) + "deg");
+        xc.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        xc.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+        xc.classList.add("is-tilt");
+      });
+      xc.addEventListener("pointerleave", () => {
+        xc.classList.remove("is-tilt");
+        ["--rx", "--ry"].forEach((k) => xc.style.setProperty(k, "0deg"));
+      });
+    }
+    return [hide(h("div", "hero__glow")), xc];
   };
-  heroBox.append(...heroCard(HERO.parts), partChips(HERO.parts));
+  heroBox.append(...heroCard(), partChips(HERO_PARTS));
 
   // ---------- Neu im Store ----------
   const newRow = $("neu-liste");
