@@ -384,7 +384,7 @@
   // Die Karte rechts im Hero: eine voll gestaltete Xyntal-Karte (Aufbau wie die echte Karte: Profilbild, Name,
   // Rolle, Ort, Satz, Zeit/Erfahrung, Abzeichen, „Sucht“, Adresse). Rahmen mit wanderndem Lichtrand, Nordlicht als
   // Hintergrund, Sterne, Schrift Plakativ mit Schimmer, Sechseck-Profilbild. Kippt leicht mit der Maus.
-  const HERO_PARTS = ["nord", "o-sterne", "schimmer", "sechseck"];
+  const HERO_PARTS = ["kirsch", "schimmer", "sechseck"];
   const NS = "http://www.w3.org/2000/svg";
   const svgUse = (cls, ref) => {
     const sv = document.createElementNS(NS, "svg");
@@ -396,33 +396,18 @@
     return sv;
   };
   const heroCard = () => {
-    const xc = h("div", "xc");
+    const xc = h("div", "xc xc--sakura");
     xc.setAttribute("role", "img");
-    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Goldrahmen mit Holo-Folie, Nordlicht-Banner, Sternenstaub, eigener Edition-Schrift, Schimmer und Sechseck-Profilbild");
+    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Design Kirschblüte: Roségold-Rahmen mit Holo-Folie, Kirschblüten-Banner, fallende Blütenblätter, eigene Edition-Schrift, Schimmer und Sechseck-Profilbild");
     const frame = h("div", "xc__frame");
     const card = h("div", "xc__card");
     const bg = h("div", "xc__bg");
-    bg.append(designImg(byId.nord, "xc__bgimg"), h("div", "xc__aur"));
+    bg.append(designImg(byId.kirsch, "xc__bgimg"), h("div", "xc__aur"));
     const stars = h("div", "xc__stars");
-    [[8, 4, 1], [17, 14, 2], [26, 7, 0], [34, 19, 1], [43, 3, 2], [51, 12, 0], [66, 5, 1], [73, 17, 0], [81, 9, 2], [88, 3, 1], [93, 19, 0], [39, 10, 1]]
-      .forEach(([x, y, k], i) => {
-        const st = h("span", "xc__star xc__star--" + k);
-        st.style.setProperty("--x", x + "%");
-        st.style.setProperty("--y", y + "%");
-        st.style.setProperty("--d", (i % 7) * 0.5 + "s");
-        stars.append(st);
-      });
-    [[78, 6, "0s"], [96, 18, "-3.4s"]].forEach(([x, y, d]) => {
-      const sh = h("span", "xc__shoot");
-      sh.style.setProperty("--x", x + "%");
-      sh.style.setProperty("--y", y + "%");
-      sh.style.setProperty("--d", d);
-      stars.append(sh);
-    });
-    // Aufsteigende Funken in Gold, Türkis und Violett
-    [[6, 9, 0], [14, 12, 3], [23, 10, 6], [31, 13, 1.5], [40, 11, 8], [49, 14, 4.5], [57, 10, 2], [66, 12, 7], [74, 9, 5], [83, 13, 0.8], [91, 11, 6.5], [36, 15, 10], [62, 14, 11.5], [19, 16, 9]]
-      .forEach(([x, t, d]) => {
-        const m = h("span", "xc__mote");
+    // Fallende Blütenblätter über die ganze Karte
+    [[4, 11, 0, 1], [12, 14, 5, 0], [21, 12, 2.5, 2], [29, 16, 8, 1], [38, 13, 1, 0], [46, 15, 6.5, 2], [55, 12, 3.5, 1], [63, 17, 9.5, 0], [71, 13, 0.5, 2], [79, 15, 7, 1], [87, 12, 4, 0], [95, 16, 10.5, 2], [17, 18, 12, 0], [59, 19, 13.5, 1]]
+      .forEach(([x, t, d, k]) => {
+        const m = h("span", "xc__petal xc__petal--" + k);
         m.style.setProperty("--x", x + "%");
         m.style.setProperty("--t", t + "s");
         m.style.setProperty("--d", -d + "s");
