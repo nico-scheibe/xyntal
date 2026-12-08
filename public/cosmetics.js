@@ -317,6 +317,9 @@
     if (it.source === "code") {
       root.classList.add("cx-frame-code");
       if (it.className) root.classList.add(it.className);
+      // Code-Rahmen mit Ornamenten (Kirschblüte kb-*): festes Markup aus cosmetics-code.js, Bewegung stoppen
+      // cx-still (cosmetics.css) und prefers-reduced-motion (cosmetics-code.css)
+      if (typeof it.render === "function") root.insertAdjacentHTML("beforeend", renderCode(it, { area }));
       el.append(root);
       return part;
     }

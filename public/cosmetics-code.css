@@ -258,6 +258,115 @@
 .cx-c-banner-papier .cx-c-banner-shade { background: linear-gradient(180deg, rgba(58, 56, 51, 0), rgba(58, 56, 51, .06)); }
 .cx-c-grid-glow { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 43, 214, .55) 0%, rgba(6, 2, 15, 0) 40%); }
 
+/* ------------------------------------------------------------------ Kirschblüte-Erweiterung (kb-*, Sakura-Set)
+ * Kartenrahmen mit Ornamenten (Markup aus cosmetics-code.js, Bilder in assets/cosmetics/kirschbluete/).
+ * Die Karte schneidet ab (overflow:hidden): alles liegt innen an der Kante. Größen in cqw = % der Kartenbreite.
+ * Bewegung nur über Klasse cx-c-a (weniger Bewegung, cx-still). */
+@keyframes cx-c-kbbreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@keyframes cx-c-kbsway { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes cx-c-kbsway-s { from { transform: rotate(-1.5deg); } to { transform: rotate(1.5deg); } }
+@keyframes cx-c-kbpulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+@keyframes cx-c-kbdrift { 0% { transform: translate(0, -10px) rotate(0deg); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(30px, 260px) rotate(260deg); opacity: 0; } }
+
+.cx-c-f-kb-goldfaden, .cx-c-f-kb-girlande, .cx-c-f-kb-eckzweige, .cx-c-f-kb-kamon, .cx-c-f-kb-bluetenkette, .cx-c-f-kb-leuchtrahmen {
+  position: absolute; inset: 0; pointer-events: none; box-sizing: border-box; border-radius: inherit; overflow: hidden; container-type: size;
+}
+.cx-c-f-kb-goldfaden::before, .cx-c-f-kb-goldfaden::after, .cx-c-f-kb-kamon::before {
+  content: ''; position: absolute; box-sizing: border-box; pointer-events: none; border-radius: inherit;
+}
+[class^="cx-c-kb-"], [class*=" cx-c-kb-"] { position: absolute; display: block; pointer-events: none; box-sizing: border-box; background-repeat: no-repeat; }
+
+/* Goldfaden: doppelte Goldlinie (Kin), an jeder Ecke eine Goldblüte, die atmet (4 s) */
+.cx-c-f-kb-goldfaden::before { inset: 6px; border: 1px solid #D9A766; }
+.cx-c-f-kb-goldfaden::after { inset: 13px; border: 1px solid rgba(217, 167, 102, .55); }
+.cx-c-kb-corner { z-index: 1; width: 26px; height: 26px; }
+.cx-c-kb-tl { left: 6px; top: 6px; }
+.cx-c-kb-tr { right: 6px; top: 6px; }
+.cx-c-kb-bl { left: 6px; bottom: 6px; }
+.cx-c-kb-br { right: 6px; bottom: 6px; }
+.cx-c-kb-corner > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cx-c-kb-breathe { transform-origin: 50% 50%; animation: cx-c-kbbreathe 4s ease-in-out infinite; }
+
+/* Girlande: Blütenzweig hängt oben links über die Kante (wie in der Vorlage nach links versetzt, oben rechts bleibt
+ * Platz für Abzeichen) und schwingt (±1,5°, 5 s hin und her), kleiner Gegenzweig unten rechts */
+.cx-c-kb-garland {
+  left: -6cqw; top: -3cqw; width: 80cqw; aspect-ratio: 900 / 192; background-size: 100% 100%;
+  background-image: url("/assets/cosmetics/kirschbluete/girlande.webp");
+  background-image: image-set(url("/assets/cosmetics/kirschbluete/girlande.webp") 1x, url("/assets/cosmetics/kirschbluete/girlande@2x.webp") 2x);
+  transform-origin: 50% 40%; animation: cx-c-kbsway-s 5s ease-in-out infinite alternate;
+}
+.cx-c-kb-garland-b {
+  right: -1cqw; bottom: -1.5cqw; width: 48cqw; aspect-ratio: 900 / 192; background-size: 100% 100%; transform: rotate(180deg);
+  background-image: url("/assets/cosmetics/kirschbluete/girlande.webp");
+  background-image: image-set(url("/assets/cosmetics/kirschbluete/girlande.webp") 1x, url("/assets/cosmetics/kirschbluete/girlande@2x.webp") 2x);
+}
+
+/* Eckzweige: zwei Zweige umfassen die Karte diagonal (oben links, unten rechts um 180° gedreht), statisch */
+.cx-c-kb-branch {
+  width: 46cqw; aspect-ratio: 1; background-size: 100% 100%;
+  background-image: url("/assets/cosmetics/kirschbluete/eckzweig.webp");
+  background-image: image-set(url("/assets/cosmetics/kirschbluete/eckzweig.webp") 1x, url("/assets/cosmetics/kirschbluete/eckzweig@2x.webp") 2x);
+}
+.cx-c-kb-branch-tl { left: -1.5cqw; top: -1.5cqw; }
+.cx-c-kb-branch-br { right: -1.5cqw; bottom: -1.5cqw; transform: rotate(180deg); }
+
+/* Kamon-Siegel: Goldlinie, oben mittig ein großes Siegel, unten ein kleines (auf Yoru-Scheibe), statisch */
+.cx-c-f-kb-kamon::before { inset: 7px; border: 1.5px solid #D9A766; }
+.cx-c-kb-seal {
+  left: 50%; z-index: 1; aspect-ratio: 1; border-radius: 50%; transform: translateX(-50%);
+  background-color: #2A1530; background-position: center; background-image: url("/assets/cosmetics/kirschbluete/kamon.webp");
+  background-image: image-set(url("/assets/cosmetics/kirschbluete/kamon.webp") 1x, url("/assets/cosmetics/kirschbluete/kamon@2x.webp") 2x);
+}
+.cx-c-kb-seal-top { top: 1px; width: clamp(32px, 20cqw, 72px); background-size: calc(100% - 8px); }
+.cx-c-kb-seal-bottom { bottom: 0; width: clamp(18px, 10cqw, 34px); background-size: calc(100% - 4px); }
+
+/* Blütenkette: Blüten groß/klein im Wechsel (Kachel 60 × 30: 26 px Sakura #F4B6C8, 18 px hell #F9D3DE, Abstand 30; hier auf 22 px Streifenhöhe verkleinert,
+ * damit der Text mit 24 px Rand frei bleibt) entlang aller Kanten, Mitte Beni #C2416B, statisch */
+.cx-c-kb-chain { background-repeat: round; }
+.cx-c-kb-chain-t, .cx-c-kb-chain-b { left: 14px; right: 14px; height: 22px; background-size: auto 100%; background-image: url("/assets/cosmetics/kirschbluete/bluetenkette-h.svg"); }
+.cx-c-kb-chain-t { top: 1px; }
+.cx-c-kb-chain-b { bottom: 1px; }
+.cx-c-kb-chain-l, .cx-c-kb-chain-r { top: 36px; bottom: 36px; width: 22px; background-size: 100% auto; background-image: url("/assets/cosmetics/kirschbluete/bluetenkette-v.svg"); }
+.cx-c-kb-chain-l { left: 1px; }
+.cx-c-kb-chain-r { right: 1px; }
+
+/* Leuchtrahmen: Farbring (5 px, Conic, eine Umdrehung in 5 s), weicher Schein nach innen, drei Blätter wehen vorbei */
+.cx-c-kb-glow { inset: 0; border-radius: inherit; box-shadow: inset 0 0 22px 8px rgba(244, 182, 200, .35); }
+.cx-c-kb-ring {
+  inset: 0; border-radius: inherit; padding: 5px; overflow: hidden;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.cx-c-kb-ring > i {
+  position: absolute; left: 50%; top: 50%; width: 150cqmax; height: 150cqmax; transform: translate(-50%, -50%);
+  background: conic-gradient(from 0deg, #F4B6C8, #C2416B, #D9A766, #F4B6C8 60%, #6E2F57, #F4B6C8);
+  animation: cx-c-spin-c 5s linear infinite;
+}
+.cx-c-kb-drift { opacity: 0; }
+.cx-c-kb-drift > svg { display: block; }
+
+/* Kleine Flächen (Vorschau-Kacheln im Shop): Ornamente und Abstände kleiner */
+@container (max-width: 200px) {
+  .cx-c-f-kb-goldfaden::before { inset: 3px; }
+  .cx-c-f-kb-goldfaden::after { inset: 6px; }
+  .cx-c-kb-corner { width: 12px; height: 12px; }
+  .cx-c-kb-tl, .cx-c-kb-tr { top: 2px; }
+  .cx-c-kb-bl, .cx-c-kb-br { bottom: 2px; }
+  .cx-c-kb-tl, .cx-c-kb-bl { left: 2px; }
+  .cx-c-kb-tr, .cx-c-kb-br { right: 2px; }
+  .cx-c-f-kb-kamon::before { inset: 3px; border-width: 1px; }
+  .cx-c-kb-seal-top { width: 28px; background-size: calc(100% - 4px); }
+  .cx-c-kb-seal-bottom { width: 14px; background-size: calc(100% - 2px); }
+  .cx-c-kb-chain-t, .cx-c-kb-chain-b { left: 6px; right: 6px; height: 13px; }
+  .cx-c-kb-chain-l, .cx-c-kb-chain-r { top: 18px; bottom: 18px; width: 13px; }
+  .cx-c-kb-ring { padding: 3px; }
+  .cx-c-kb-glow { box-shadow: inset 0 0 10px 3px rgba(244, 182, 200, .35); }
+}
+
+/* Avatar-Dekos: Zweig wiegt sich um den Stiel (unten rechts) */
+.cx-c-kb-sway { transform-box: fill-box; transform-origin: 90% 92%; }
+
 /* ------------------------------------------------------------------ Bewegung reduzieren */
 .cx-c-still .cx-c-a { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {

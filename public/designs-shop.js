@@ -287,7 +287,10 @@
   // Wert eines Bereichs: Karte = Platz „Rahmen der Karte“, sonst frames[Bereich]; "" = ohne Rahmen
   const areaValue = (d, a) => (a === "card" ? d.frame || "" : d.frames[a] || "");
   function frameOptions(area, value) {
-    const list = X.list("frame").slice().sort((a, b) => fullName(a).localeCompare(fullName(b), "de"));
+    // Nur Rahmen für diesen Bereich (Kirschblüte kb-* gibt es nur für die Karte); ohne Angabe: überall
+    const eng = area === "page" ? "publicPage" : area;
+    const list = X.list("frame").filter((it) => !it.areas.length || it.areas.includes(eng))
+      .sort((a, b) => fullName(a).localeCompare(fullName(b), "de"));
     const opt = (v, label) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(label)}</option>`;
     const known = !value || list.some((it) => it.id === value);
     return opt("", t("Ohne Rahmen"))

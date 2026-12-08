@@ -701,14 +701,126 @@
       '<path d="M0,170 L0,152 C30,146 60,156 96,150 C140,143 170,158 214,152 C260,146 300,158 340,150 C366,145 386,150 400,148 L400,170Z" fill="#050C10"></path>' + weed);
   }
 
+  /* ------------------------------------------------------------------ Kirschblüte, Erweiterung (Sakura-Set) */
+  // Vorlage: Kartenrahmen.dc.html und Rahmen.dc.html (Sakura-Set). Farben: Yoru #2A1530, Pflaume #6E2F57, Beni #C2416B,
+  // Sakura #F4B6C8, Sakura hell #F9D3DE, Kin #D9A766. Die Karte schneidet ab (overflow:hidden, Radius 30): die Rahmen
+  // zeichnen darum innen an der Kante statt außen. Bewegung: Klasse cx-c-a (prefers-reduced-motion, cx-still).
+  var KB_PETAL5 = 'M20 20C13 14 13 6 17 3L20 6L23 3C27 6 27 14 20 20Z';   // Blütenblatt im 40er-Feld, 5× um 72°
+  var KB_PETAL1 = 'M10 21C3 15 2 7 6 1L10 4L14 1C18 7 17 15 10 21Z';      // einzelnes Blatt im 20×22-Feld
+  var KB_IMG = '/assets/cosmetics/kirschbluete/';
+  // Fünfblättrige Blüte, Mitte (0,0), Durchmesser d
+  function kbBlossom(fill, core, d, coreR) {
+    var s = '<g transform="scale(' + (d / 40) + ') translate(-20 -20)"><g fill="' + fill + '">';
+    for (var k = 0; k < 5; k++) s += '<path d="' + KB_PETAL5 + '"' + (k ? ' transform="rotate(' + (k * 72) + ' 20 20)"' : '') + '></path>';
+    return s + '</g><circle cx="20" cy="20" r="' + (coreR || 3.4) + '" fill="' + core + '"></circle></g>';
+  }
+  function kbBlossomSvg(cls, fill, core) {
+    return '<svg class="' + cls + '" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">' + kbBlossom(fill, core, 40) + '</svg>';
+  }
+
+  // Rahmen: Markup in der Rahmen-Ebene (cosmetics.js attachFrame), Maße und Bewegung in cosmetics-code.css.
+  // Hülle ohne eigene Box (display:contents); ctx.reduced hält die Bewegung an wie bei den übrigen Teilen.
+  function kbFrame(fn) {
+    return function (ctx) {
+      return '<span class="cx-c-kbwrap' + (ctx && ctx.reduced ? ' cx-c-still' : '') + '" aria-hidden="true" style="display:contents">' + fn() + '</span>';
+    };
+  }
+  function renderKbGoldfaden() {
+    return ['tl', 'tr', 'bl', 'br'].map(function (c) {
+      return '<span class="cx-c-kb-corner cx-c-kb-' + c + '">' + kbBlossomSvg('cx-c-a cx-c-kb-breathe', '#D9A766', '#2A1530') + '</span>';
+    }).join('');
+  }
+  function renderKbGirlande() {
+    return '<span class="cx-c-a cx-c-kb-garland"></span><span class="cx-c-kb-garland-b"></span>';
+  }
+  function renderKbEckzweige() {
+    return '<span class="cx-c-kb-branch cx-c-kb-branch-tl"></span><span class="cx-c-kb-branch cx-c-kb-branch-br"></span>';
+  }
+  function renderKbKamon() {
+    return '<span class="cx-c-kb-seal cx-c-kb-seal-top"></span><span class="cx-c-kb-seal cx-c-kb-seal-bottom"></span>';
+  }
+  function renderKbBluetenkette() {
+    return '<span class="cx-c-kb-chain cx-c-kb-chain-t"></span><span class="cx-c-kb-chain cx-c-kb-chain-b"></span>' +
+      '<span class="cx-c-kb-chain cx-c-kb-chain-l"></span><span class="cx-c-kb-chain cx-c-kb-chain-r"></span>';
+  }
+  // Wehende Blätter: left %, top %, Breite px, Farbe, Dauer s, Verzögerung s
+  var KB_DRIFT = parse('12,4,14,F4B6C8,7,0 74,0,11,F4B6C8,9,-3 60,40,12,F9D3DE,8,-5');
+  function renderKbLeuchtrahmen() {
+    var petals = KB_DRIFT.map(function (d) {
+      return '<span class="cx-c-a cx-c-kb-drift" style="left:' + d[0] + '%;top:' + d[1] + '%;' + anim('kbdrift', d[4], 'linear', d[5]) + '">' +
+        '<svg viewBox="0 0 20 22" width="' + d[2] + '" height="' + Math.round(d[2] * 1.1) + '" aria-hidden="true" focusable="false"><path d="' + KB_PETAL1 + '" fill="#' + d[3] + '"></path></svg></span>';
+    }).join('');
+    return '<span class="cx-c-kb-glow"></span><span class="cx-c-kb-ring"><i class="cx-c-a"></i></span>' + petals;
+  }
+
+  // Avatar-Dekos: viewBox 220, Avatar-Radius 70 (Deko = Avatar × 1,57) – Maße der Vorlage (Avatar 140 px) passen 1:1
+  function kbRingBlossoms(r, n, d, fill, core) {
+    var s = '';
+    for (var i = 0; i < n; i++) {
+      var a = (-90 + i * 360 / n) * Math.PI / 180;
+      s += '<g transform="translate(' + r1(110 + r * Math.cos(a)) + ' ' + r1(110 + r * Math.sin(a)) + ')">' + kbBlossom(fill, core, d, 3.2) + '</g>';
+    }
+    return s;
+  }
+  function renderKbBluetenkranz(ctx) {
+    if (ctx && ctx.small) {
+      return decoSvg('kb-bluetenkranz', ctx, '<circle cx="110" cy="110" r="80" fill="none" stroke="#D9A766" stroke-width="10"></circle>' +
+        '<g transform="translate(110 30)">' + kbBlossom('#F4B6C8', '#D9A766', 60, 3.2) + '</g>');
+    }
+    return decoSvg('kb-bluetenkranz', ctx,
+      '<circle cx="110" cy="110" r="80" fill="none" stroke="#D9A766" stroke-width="1.5"></circle>' +
+      '<g class="cx-c-a cx-c-o110" style="' + anim('spin', 40, 'linear', 0) + '">' + kbRingBlossoms(80, 5, 24, '#F4B6C8', '#D9A766') + '</g>');
+  }
+  function renderKbZweig(ctx) {
+    var p = uid();
+    var ring = '<defs>' + lin(p + 'zr', 0.18, 0.05, 0.82, 0.95, [[0, '#F4B6C8'], [1, '#C2416B']]) + '</defs>' +
+      '<circle cx="110" cy="110" r="72" fill="none" stroke="url(#' + p + 'zr)" stroke-width="' + (ctx && ctx.small ? 12 : 4) + '"></circle>';
+    if (ctx && ctx.small) return decoSvg('kb-zweig', ctx, ring);
+    // Zweig 96 × 96 unten rechts (Vorlage: right −42, bottom −22 am 140er-Avatar), gespiegelt, Stiel unten rechts;
+    // wiegt sich um den Stiel ±4° in 4,5 s hin und her
+    return decoSvg('kb-zweig', ctx, ring +
+      '<g class="cx-c-a cx-c-kb-sway" style="' + anim('kbsway', 4.5, 'ease-in-out', 0, 'infinite alternate') + '">' +
+      '<image href="' + KB_IMG + 'zweig@2x.webp" x="126" y="106" width="96" height="96" transform="translate(348 0) scale(-1 1)"></image></g>');
+  }
+  function renderKbGluehen(ctx) {
+    var p = uid();
+    // Farbring als 48 Bogenstücke (SVG kennt keinen Conic-Verlauf): Sakura → Beni → Kin → Sakura
+    var cols = [[0xF4, 0xB6, 0xC8], [0xC2, 0x41, 0x6B], [0xD9, 0xA7, 0x66], [0xF4, 0xB6, 0xC8]];
+    var n = 48, R = 74.5, arcs = '';
+    for (var i = 0; i < n; i++) {
+      var t = i / n * 3, k = Math.floor(t), f = t - k, c0 = cols[k], c1 = cols[k + 1];
+      var hex = '#' + [0, 1, 2].map(function (j) { var v = Math.round(c0[j] + (c1[j] - c0[j]) * f); return (v < 16 ? '0' : '') + v.toString(16); }).join('');
+      var a0 = (-90 + i * 360 / n) * Math.PI / 180, a1 = (-90 + (i + 1.15) * 360 / n) * Math.PI / 180;
+      arcs += '<path d="M' + r1(110 + R * Math.cos(a0)) + ',' + r1(110 + R * Math.sin(a0)) + ' A' + R + ',' + R + ' 0 0 1 ' + r1(110 + R * Math.cos(a1)) + ',' + r1(110 + R * Math.sin(a1)) + '" fill="none" stroke="' + hex + '" stroke-width="5"></path>';
+    }
+    if (ctx && ctx.small) return decoSvg('kb-gluehen', ctx, arcs.replace(/stroke-width="5"/g, 'stroke-width="12"'));
+    return decoSvg('kb-gluehen', ctx, '<defs>' + rad(p + 'gl', 0.5, 0.5, 0.5, [[0, '#F4B6C8', 0], [0.77, '#F4B6C8', 0], [0.78, '#F4B6C8', 0.45], [1, '#F4B6C8', 0]]) + '</defs>' +
+      '<circle class="cx-c-a" cx="110" cy="110" r="90" fill="url(#' + p + 'gl)" style="' + anim('kbpulse', 3, 'ease-in-out', 0) + '"></circle>' +
+      '<g class="cx-c-a cx-c-o110" style="' + anim('spin', 6, 'linear', 0) + '">' + arcs + '</g>' +
+      '<circle cx="110" cy="110" r="71" fill="none" stroke="#2A1530" stroke-width="2"></circle>');
+  }
+  function renderKbOrbit(ctx) {
+    var ring = '<circle cx="110" cy="110" r="71" fill="none" stroke="#F4B6C8" stroke-width="' + (ctx && ctx.small ? 10 : 2) + '"></circle>';
+    if (ctx && ctx.small) return decoSvg('kb-orbit', ctx, ring);
+    // drei Blätter auf eigenen Bahnen: Radius, Drehung, Größe, Dauer, Richtung
+    var orbits = [[83, 0, 1, 9, 'spin'], [79, 140, 1, 13, 'spin-r'], [87, 250, 0.8, 17, 'spin']].map(function (o) {
+      return '<g class="cx-c-a cx-c-o110" style="' + anim(o[4], o[3], 'linear', 0) + '"><g transform="translate(110 ' + (110 - o[0]) + ') rotate(' + o[1] + ') scale(' + (0.8 * o[2]) + ') translate(-10 -11)">' +
+        '<path d="' + KB_PETAL1 + '" fill="#F4B6C8"></path></g></g>';
+    }).join('');
+    return decoSvg('kb-orbit', ctx, ring + orbits);
+  }
+
   /* ------------------------------------------------------------------ Registrierung */
 
   var items = [];
   function deco(id, name, render, animated) {
     items.push({ id: 'code.deko.' + id, packId: null, type: 'avatarDecoration', name: name, component: 'cosmetics-code:deko.' + id, source: 'code', areas: ['avatar'], animated: animated !== false, price: PRICE, render: render });
   }
-  function frame(id, name, animated) {
-    items.push({ id: 'code.rahmen.' + id, packId: null, type: 'frame', name: name, component: 'cosmetics-code:rahmen.' + id, source: 'code', areas: FRAME_AREAS.slice(), animated: animated, price: PRICE, className: 'cx-c-f-' + id });
+  // render/areas optional: Rahmen mit eigenem Markup (Ornamente) und nur für bestimmte Flächen
+  function frame(id, name, animated, render, areas) {
+    var it = { id: 'code.rahmen.' + id, packId: null, type: 'frame', name: name, component: 'cosmetics-code:rahmen.' + id, source: 'code', areas: (areas || FRAME_AREAS).slice(), animated: animated, price: PRICE, className: 'cx-c-f-' + id };
+    if (render) it.render = render;
+    items.push(it);
   }
   function effect(id, name, render) {
     items.push({ id: 'code.effekt.' + id, packId: null, type: 'profileEffect', name: name, component: 'cosmetics-code:effekt.' + id, source: 'code', areas: LOOK_AREAS.slice(), animated: true, price: PRICE, render: render });
@@ -731,6 +843,10 @@
   deco('papier', 'Passepartout', renderPapierDeko, false);
   deco('goldader', 'Kintsugi-Ring', renderGoldaderDeko);
   deco('tiefsee', 'Qualle', renderTiefseeDeko);
+  deco('kb-bluetenkranz', 'Blütenkranz', renderKbBluetenkranz);
+  deco('kb-zweig', 'Zweig', renderKbZweig);
+  deco('kb-gluehen', 'Hanami-Glühen', renderKbGluehen);
+  deco('kb-orbit', 'Blütenblatt-Orbit', renderKbOrbit);
 
   frame('aurora-glow', 'Aurora Glow', true);
   frame('gold-filigran', 'Gold-Filigran', false);
@@ -746,6 +862,13 @@
   frame('kirschbluete', 'Kirschblüte – Rahmen', true);
   frame('goldader', 'Goldader – Rahmen', true);
   frame('tiefsee', 'Tiefsee – Rahmen', true);
+  // Kirschblüte-Erweiterung: Kartenrahmen, nur für die Karte (Ornamente brauchen die hohe Kartenfläche)
+  frame('kb-goldfaden', 'Goldfaden', true, kbFrame(renderKbGoldfaden), ['card']);
+  frame('kb-girlande', 'Girlande', true, kbFrame(renderKbGirlande), ['card']);
+  frame('kb-eckzweige', 'Eckzweige', false, kbFrame(renderKbEckzweige), ['card']);
+  frame('kb-kamon', 'Kamon-Siegel', false, kbFrame(renderKbKamon), ['card']);
+  frame('kb-bluetenkette', 'Blütenkette', false, kbFrame(renderKbBluetenkette), ['card']);
+  frame('kb-leuchtrahmen', 'Leuchtrahmen', true, kbFrame(renderKbLeuchtrahmen), ['card']);
 
   effect('aurora-welle', 'Aurora-Welle', renderAuroraWelle);
   effect('sternenregen', 'Sternenregen', renderSternenregen);
@@ -826,7 +949,9 @@
     { id: 'pack.glut', name: 'Glut', items: ['theme.glut', 'code.rahmen.glut', 'code.effekt.glut', 'code.deko.flammenring', 'code.banner.glut'], price: PRICE },
     { id: 'pack.schiefer', name: 'Schiefer', items: ['theme.schiefer', 'code.rahmen.schiefer', 'code.effekt.schiefer', 'code.deko.schiefer', 'code.banner.schiefer'], price: PRICE },
     { id: 'pack.papier', name: 'Papier', items: ['theme.papier', 'code.rahmen.papier', 'code.effekt.papier', 'code.deko.papier', 'code.banner.papier'], price: PRICE },
-    { id: 'pack.kirschbluete', name: 'Kirschblüte', items: ['theme.kirschbluete', 'code.rahmen.kirschbluete', 'code.effekt.kirschbluete', 'code.deko.kirschbluete', 'code.banner.kirschbluete'], price: PRICE },
+    { id: 'pack.kirschbluete', name: 'Kirschblüte', items: ['theme.kirschbluete', 'code.rahmen.kirschbluete', 'code.effekt.kirschbluete', 'code.deko.kirschbluete', 'code.banner.kirschbluete',
+      'code.rahmen.kb-goldfaden', 'code.rahmen.kb-girlande', 'code.rahmen.kb-eckzweige', 'code.rahmen.kb-kamon', 'code.rahmen.kb-bluetenkette', 'code.rahmen.kb-leuchtrahmen',
+      'code.deko.kb-bluetenkranz', 'code.deko.kb-zweig', 'code.deko.kb-gluehen', 'code.deko.kb-orbit'], price: PRICE },
     { id: 'pack.goldader', name: 'Goldader', items: ['theme.goldader', 'code.rahmen.goldader', 'code.effekt.goldader', 'code.deko.goldader', 'code.banner.goldader'], price: PRICE },
     { id: 'pack.tiefsee', name: 'Tiefsee', items: ['theme.tiefsee', 'code.rahmen.tiefsee', 'code.effekt.tiefsee', 'code.deko.tiefsee', 'code.banner.tiefsee'], price: PRICE }
   ];

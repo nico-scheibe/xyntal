@@ -13,7 +13,7 @@
 (() => {
   "use strict";
   if (window.XyntalCardCosmetics) return;
-  const V = "3";
+  const V = "4";
   const KEYS = ["deco", "frame", "plate", "effect", "bubble", "banner", "theme"];
   const ID = /^[a-z0-9][a-z0-9.-]{0,47}$/;
   // Datenbank: frames.page – Engine: Fläche publicPage
