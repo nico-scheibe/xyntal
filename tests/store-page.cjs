@@ -259,6 +259,15 @@ server.listen(0, '127.0.0.1', async () => {
     assert.equal(await kp.locator('h3').innerText(), 'Kirschblüten-Paket');
     assert.equal(await kp.locator('.pack__cover').getAttribute('aria-hidden'), 'true');
     assert.equal(await kp.locator('.pack__cover svg').count(), 2, 'zwei Blütenzweige im Cover');
+    // Verläufe der Zweige (Hero + Cover): jede ID nur einmal, jeder url(#…)-Verweis zeigt auf eine vorhandene ID
+    const grad = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+      const refs = [...document.querySelectorAll('svg [fill^="url(#"], svg [stroke^="url(#"]')].flatMap((e) => ['fill', 'stroke'].map((k) => e.getAttribute(k) || '').filter((v) => v.startsWith('url(#')).map((v) => v.slice(5, -1)));
+      return { dup: ids.filter((id, i) => ids.indexOf(id) !== i), missing: refs.filter((r) => !ids.includes(r)), branches: document.querySelectorAll('svg radialGradient[id^="xc-pe-"]').length };
+    });
+    assert.deepEqual(grad.dup, [], 'keine doppelten IDs');
+    assert.deepEqual(grad.missing, [], 'alle Verläufe auffindbar');
+    assert.equal(grad.branches, 4, 'vier Zweige mit eigenen Verläufen (Hero 2, Cover 2)');
     assert.equal(await kp.locator('.badge').innerText(), 'IM GESTALTUNGSPAKET');
     assert.deepEqual(await kp.locator('.checks li').allTextContents(), kirsch.items, 'Inhaltsliste im Browser');
     assert.equal(await kp.locator('a.btn').getAttribute('href'), 'https://xyntal.com/profil#designs');
