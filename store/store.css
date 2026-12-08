@@ -642,19 +642,18 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .hero__glow { position: absolute; inset: 4% 2% 14%; z-index: 0; border-radius: 40%; background: radial-gradient(closest-side, rgba(246, 210, 140, .30), rgba(150, 110, 255, .30) 45%, rgba(60, 200, 220, .16) 70%, transparent); filter: blur(34px); pointer-events: none; animation: xc-breathe 7s ease-in-out infinite; }
 @keyframes xc-breathe { 50% { opacity: .65; transform: scale(.96); } }
 .xc { position: relative; z-index: 1; width: 100%; max-width: 372px; perspective: 1100px; --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 30%; }
-.xc__float { position: relative; animation: xc-float 9s ease-in-out infinite; transform-style: preserve-3d; }
-@keyframes xc-float { 0%, 100% { transform: translateY(0) rotateX(1.5deg) rotateY(-3deg); } 50% { transform: translateY(-10px) rotateX(-1.5deg) rotateY(3deg); } }
-.xc.is-tilt .xc__float { animation-play-state: paused; }
+/* Ganze Karte (Rand, Rahmen, Zweige) kippt als eine flache Ebene, damit beim Hover nichts gegeneinander verrutscht */
+.xc__float { position: relative; animation: xc-float 9s ease-in-out infinite; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .6s var(--ease); will-change: transform; }
+@keyframes xc-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+.xc.is-tilt .xc__float { transition: transform .12s ease-out; }
 .xc__frame {
   position: relative; padding: 6px; border-radius: 34px;
   background:
     repeating-linear-gradient(90deg, rgba(255, 255, 255, .10) 0 1px, transparent 1px 3px),
     conic-gradient(from var(--xc-a), #F6DC93, #9C7430 10%, #FFF3CF 20%, #8CCFC6 30%, #C38BFF 40%, #FFF3CF 50%, #B88A3A 62%, #F6DC93 74%, #6E7BFF 86%, #F6DC93);
   box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .95), 0 0 0 1px rgba(0, 0, 0, .6), 0 0 60px -10px rgba(246, 210, 140, .35), 0 0 90px -20px rgba(150, 110, 255, .45);
-  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d; transition: transform .6s var(--ease);
   animation: xc-spin 7s linear infinite;
 }
-.xc.is-tilt .xc__frame { transition: transform .08s linear; }
 @keyframes xc-spin { to { --xc-a: 360deg; } }
 .xc__frame::before { content: ""; position: absolute; inset: 11px; border-radius: 24px; border: 1px solid rgba(255, 236, 190, .30); z-index: 6; pointer-events: none; }
 .xc__frame::after { content: ""; position: absolute; inset: 0; border-radius: 34px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(0, 0, 0, .5), inset 0 0 0 5px rgba(0, 0, 0, .18); pointer-events: none; }

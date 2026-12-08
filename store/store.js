@@ -499,8 +499,8 @@
       xc.addEventListener("pointermove", (e) => {
         const r = xc.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-        xc.style.setProperty("--ry", ((px - 0.5) * 10).toFixed(2) + "deg");
-        xc.style.setProperty("--rx", ((0.5 - py) * 8).toFixed(2) + "deg");
+        xc.style.setProperty("--ry", ((px - 0.5) * 8).toFixed(2) + "deg");
+        xc.style.setProperty("--rx", ((0.5 - py) * 6).toFixed(2) + "deg");
         xc.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
         xc.style.setProperty("--my", (py * 100).toFixed(1) + "%");
         xc.classList.add("is-tilt");
