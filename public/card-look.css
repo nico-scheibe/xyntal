@@ -8,6 +8,11 @@
 [data-look-font="display"] .pf { font-family: "Archivo", "Manrope", sans-serif; font-stretch: 112%; }
 [data-look-font="mono"] .pf { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
 [data-look-font="rounded"] .pf { font-family: ui-rounded, "SF Pro Rounded", "Nunito", "Manrope", sans-serif; }
+/* Mincho (Kirschblüten-Set): Shippori Mincho 700/800, selbst gehostet (fonts/shipporimincho-*, nur latin) */
+@font-face { font-family: 'Shippori Mincho'; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/shipporimincho-700-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Shippori Mincho'; font-style: normal; font-weight: 800; font-display: swap; src: url(/fonts/shipporimincho-800-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+[data-look-font="mincho"] .pf { font-family: "Shippori Mincho", Georgia, "Times New Roman", serif; font-weight: 700; }
+[data-look-font="mincho"] .pf .mc-name, [data-look-font="mincho"] .pf h1, [data-look-font="mincho"] .pf h2 { font-weight: 800; }
 [data-look-font] .pf .mc-name, [data-look-font] .pf h1, [data-look-font] .pf h2 { font-family: inherit; }
 
 /* Text-Effekt des Namens */
