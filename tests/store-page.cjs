@@ -50,15 +50,17 @@ for (const p of ITEMS) {
   assert.match(p.b, /^#[0-9A-F]{6}$/i, 'Farbe b bei ' + p.id);
 }
 
-// Bilder der Profil-Designs: Datei, @2x, Alt-Text, nur für Designs
+// Bilder der Profil-Designs: Datei, @2x, Alt-Text, nur für Designs. Fertige Designs als webp (+ @2x),
+// angekündigte („bald“) nur als gezeichnete Vorschau (svg); sie behalten ihr „Bald“-Schild.
 for (const [id, im] of Object.entries(IMG)) {
   assert.ok(byId[id] && byId[id].k === 'designs', 'Bild gehört zu keinem Profil-Design: ' + id);
-  assert.ok(!byId[id].bald, 'Design mit Bild ist nicht „bald“: ' + id);
-  for (const f of [im.file + '.webp', im.file + '@2x.webp']) assert.ok(fs.existsSync(path.join(dir, 'img', 'designs', f)), 'Bild fehlt: ' + f);
+  assert.equal(Boolean(im.svg), byId[id].bald, 'fertige Designs als webp, angekündigte als svg: ' + id);
+  const files = im.svg ? [im.file + '.svg'] : [im.file + '.webp', im.file + '@2x.webp'];
+  for (const f of files) assert.ok(fs.existsSync(path.join(dir, 'img', 'designs', f)), 'Bild fehlt: ' + f);
   assert.ok(im.alt && im.alt.length > 5, 'Alt-Text fehlt: ' + id);
 }
-for (const f of fs.readdirSync(path.join(dir, 'img', 'designs')).filter((f) => f.endsWith('.webp') && !f.includes('@2x'))) {
-  assert.ok(Object.values(IMG).some((im) => im.file + '.webp' === f), 'Bild ohne Eintrag: ' + f);
+for (const f of fs.readdirSync(path.join(dir, 'img', 'designs')).filter((f) => /\.(webp|svg)$/.test(f) && !f.includes('@2x'))) {
+  assert.ok(Object.values(IMG).some((im) => im.file + (im.svg ? '.svg' : '.webp') === f), 'Bild ohne Eintrag: ' + f);
 }
 
 // Sortiment wie abgestimmt: 12 Designs (7 echt, 5 bald), 4 Profilseiten, 6 Overlays (bald)

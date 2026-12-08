@@ -221,7 +221,7 @@
       el.dataset.kind = id;
       el.dataset.mode = mode;
       el.setAttribute("aria-hidden", "true");
-      if (still) el.style.backgroundImage = `url("${stillImage(id, cs.getPropertyValue("--t1").trim(), c2, card.dataset.surface)}")`;
+      if (still) stillLayer(el, [id, cs.getPropertyValue("--t1").trim(), c2, card.dataset.surface]);
       else el.innerHTML = "<i></i>".repeat(LAYERS[id] || 1);
       card.prepend(el);
     }
@@ -255,7 +255,7 @@
     return motifCache.get(id);
   }
   const lazy = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { lazy.unobserve(e.target); showMotif(e.target); }
+    for (const e of entries) if (e.isIntersecting) { lazy.unobserve(e.target); if (e.target._still) queueStill(e.target); else showMotif(e.target); }
   }, { rootMargin: "400px" }) : null;
   function showMotif(el) {
     const id = el.dataset.kind;
@@ -439,6 +439,31 @@
       dots(Math.round(60 * sc), gold, 1.6, 0.7 * m, H * 0.35);
     }
     ctx.restore();
+  }
+
+  // Standbild einer ruhenden Karte: schon gemalt ⇒ sofort; sonst erst, wenn die Karte in die Nähe des Bildschirms kommt,
+  // und dann eins nach dem anderen in Leerlaufzeit. Vorher wurden beim Nachladen einer Galerie-Seite 30 Bilder auf einmal
+  // gemalt und kodiert, das hielt die Seite bis zu drei Sekunden an.
+  function stillLayer(el, args) {
+    const key = args.join("|");
+    if (stills.has(key)) { el.style.backgroundImage = `url("${stills.get(key)}")`; return; }
+    el._still = args;
+    if (lazy) lazy.observe(el); else queueStill(el);
+  }
+  const stillQueue = [];
+  let stillPumping = false;
+  const idle = window.requestIdleCallback ? (fn) => requestIdleCallback(fn, { timeout: 300 }) : (fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 16);
+  function queueStill(el) { stillQueue.push(el); if (!stillPumping) { stillPumping = true; idle(pumpStill); } }
+  function pumpStill(deadline) {
+    let n = 0;
+    while (stillQueue.length && (n === 0 || deadline.timeRemaining() > 6)) {
+      const el = stillQueue.shift(), args = el._still;
+      el._still = null;
+      if (!args || !el.isConnected) continue;
+      el.style.backgroundImage = `url("${stillImage(...args)}")`;
+      n++;
+    }
+    if (stillQueue.length) idle(pumpStill); else stillPumping = false;
   }
 
   // Standbild als Daten-URL, je Hintergrund und Farben nur einmal gemalt (Hochformat wie die Karte)
