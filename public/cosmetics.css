@@ -73,7 +73,7 @@
 /* ---------- Profil-Effekt (über der Karte, einmal abspielen, dann weg) ----------
    Beim Öffnen ~1,5 s voll einblenden und hochschweben, kurz halten, dann ganz ausblenden (is-done nach 3 s,
    cosmetics.js): nichts bleibt hinter dem Inhalt stehen. Ruhig (is-static, Ohne Bewegung): gar nicht.
-   Vorschau im Store (designs-shop.css .ds-pv) zeigt das Motiv dauerhaft. */
+   Vorschau in Store und Overlay (design-katalog.css .kv) zeigt das Motiv dauerhaft. */
 .cx-effect {
   position: absolute;
   inset: 0;
