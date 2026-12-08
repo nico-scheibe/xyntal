@@ -487,7 +487,7 @@
     const seek = h("div", "xc__seek");
     seek.append(h("span", "", "Sucht"), h("b", "", "Mitgründerin für Technik"));
     const foot = h("div", "xc__foot");
-    foot.append(h("span", "xc__url", "xyntal.com/lena"), h("span", "xc__no", "Nº 001 / 100"), svgUse("xc__mark", "#mark"));
+    foot.append(h("span", "xc__url", "xyntal.com/lena"), svgUse("xc__mark", "#mark"));
     card.append(bg, stars, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot,
       h("div", "xc__holo"), h("div", "xc__glit"), h("div", "xc__sweep"), sheen);
     frame.append(card);

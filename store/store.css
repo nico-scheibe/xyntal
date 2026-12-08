@@ -724,7 +724,6 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__foot { align-self: stretch; display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 12px 10px 2px; border-top: 1px solid rgba(255, 255, 255, .08); }
 .xc__url { font: 500 12px/1 var(--mono); color: #B9B7D4; }
 .xc__mark { width: 18px; height: 18px; opacity: .85; }
-.xc__no { font: 700 11px/1 var(--mono); letter-spacing: .16em; background: linear-gradient(90deg, #F6DC93, #FFF3CF, #C9A24E); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Edle Schichten: Nordlicht-Bänder, Sternschnuppen, Funken, Holo-Folie, Glitzer, Lichtstreif, Goldecken, Siegel */
 .xc__aur { position: absolute; left: -25%; right: -25%; top: -10%; height: 110%; z-index: -1; pointer-events: none; mix-blend-mode: screen; filter: blur(20px); opacity: .7;
@@ -846,7 +845,6 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc--sakura .xc__sig { color: rgba(247, 180, 205, .95); }
 .xc--sakura .xc__seek { background: linear-gradient(90deg, rgba(247, 201, 215, .10), rgba(242, 210, 160, .08)); box-shadow: inset 0 0 0 1px rgba(247, 201, 215, .3); }
 .xc--sakura .xc__seek b { color: #FFE9F0; }
-.xc--sakura .xc__no { background: linear-gradient(90deg, #F7C9D7, #FFF3F6, #D98AA6); -webkit-background-clip: text; background-clip: text; }
 .xc--sakura .xc__ver { background: linear-gradient(135deg, #F7C9D7, #D98AA6); box-shadow: 0 0 12px rgba(228, 138, 170, .6); }
 .xc--sakura ~ .hero__glow, .hero__pv-box:has(.xc--sakura) .hero__glow { background: radial-gradient(closest-side, rgba(247, 201, 215, .30), rgba(228, 138, 170, .26) 45%, rgba(242, 210, 160, .14) 70%, transparent); }
 .xc__stars:has(.xc__petal) { z-index: 3; }
