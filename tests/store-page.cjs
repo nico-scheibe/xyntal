@@ -37,7 +37,7 @@ for (const m of css.matchAll(/url\((\/[^)]+)\)/g)) assert.ok(fs.existsSync(local
 // Daten aus store.js (ohne document wird nur exportiert)
 const sandbox = { module: { exports: {} } };
 vm.runInNewContext(js, sandbox, { filename: 'store.js' });
-const { CATS, IMG, ITEMS, PACKS, LOOKS, MERK_KEY, PROFIL } = JSON.parse(JSON.stringify(sandbox.module.exports)); // aus dem vm-Kontext lösen
+const { CATS, IMG, ITEMS, PACKS, LOOKS, MERK_KEY, PROFIL, DESIGNS } = JSON.parse(JSON.stringify(sandbox.module.exports)); // aus dem vm-Kontext lösen
 assert.ok(ITEMS && PACKS && LOOKS, 'store.js exportiert die Daten');
 
 // IDs eindeutig, über Teile, Pakete und Looks hinweg
@@ -106,8 +106,9 @@ assert.deepEqual(LOOKS.map((l) => l.name), ['Nordlicht-Abend', 'Klar & seriös',
 for (const l of LOOKS) assert.equal(l.bald, l.parts.some((id) => byId[id].bald), 'Look-Status folgt den Teilen: ' + l.id);
 assert.deepEqual(LOOKS.filter((l) => l.bald).map((l) => l.id), [], 'alle Looks sind gebaut');
 
-// Ehrlich: genau ein kaufbares Paket (Gestaltungspaket, Kauf im Profil), es enthält alle heute fertigen Teile
-const buyable = PACKS.filter((k) => !k.bald);
+// Ehrlich: genau ein kaufbares Paket (Gestaltungspaket, Kauf im Profil), es enthält alle heute fertigen Teile.
+// Design-Sets (set: true) gibt es schon, aber nicht einzeln: sie zählen nicht als kaufbar.
+const buyable = PACKS.filter((k) => !k.bald && !k.set);
 assert.deepEqual(buyable.map((k) => k.name), ['Gestaltungspaket']);
 for (const p of ITEMS.filter((p) => !p.bald)) assert.ok(buyable[0].cover.includes(p.id), 'fertiges Teil nicht im Gestaltungspaket: ' + p.id);
 // „Bald“-Pakete sind nur Teilmengen des Gestaltungspakets (nichts, was es dort nicht schon gibt)
@@ -126,6 +127,49 @@ assert.ok(html.includes('Alles, was „Im Gestaltungspaket“ zeigt, bekommst du
 assert.ok(html.includes('Einzeln kaufen geht noch nicht. Alles steckt im Gestaltungspaket.'));
 assert.ok(html.includes('Auf einem Beispielprofil'));
 assert.equal(MERK_KEY, 'xyStoreMerkliste');
+
+// Kirschblüten-Paket: Design-Set direkt nach dem Gestaltungspaket, Inhalt nur, was gebaut ist (Namen wie im Code)
+const kirsch = PACKS.find((k) => k.id === 'p-kirsch');
+assert.ok(kirsch, 'Paket p-kirsch fehlt');
+assert.deepEqual(PACKS.filter((k) => k.set).map((k) => k.id), ['p-kirsch'], 'nur p-kirsch ist ein Design-Set');
+assert.equal(PACKS.findIndex((k) => k.id === 'p-kirsch'), PACKS.findIndex((k) => k.id === 'p-gestaltung') + 1, 'Kirschblüten-Paket direkt nach dem Gestaltungspaket');
+assert.equal(kirsch.bald, undefined, 'Kirschblüten-Paket ist gebaut, nicht „bald“');
+assert.equal(kirsch.name, 'Kirschblüten-Paket');
+assert.deepEqual(kirsch.cover, ['kirsch']);
+assert.equal(DESIGNS, 'https://xyntal.com/profil#designs');
+{
+  const root = path.join(__dirname, '..', 'public');
+  const code = fs.readFileSync(path.join(root, 'cosmetics-code.js'), 'utf8');
+  const bg = fs.readFileSync(path.join(root, 'card-bg.js'), 'utf8');
+  const look = fs.readFileSync(path.join(root, 'card-look.js'), 'utf8');
+  const mig = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20270106120000_karten_motive_sakura.sql'), 'utf8');
+  const packItems = code.match(/id: 'pack\.kirschbluete'[^\]]*\]/)[0];
+  const named = (kind, id) => {
+    assert.ok(packItems.includes(`'code.${kind === 'frame' ? 'rahmen' : 'deko'}.${id}'`), `${id} gehört zu pack.kirschbluete`);
+    return code.match(new RegExp(`${kind}\\('${id}', '([^']+)'`))[1];
+  };
+  const frames = ['kb-goldfaden', 'kb-girlande', 'kb-eckzweige', 'kb-kamon', 'kb-bluetenkette', 'kb-leuchtrahmen'].map((id) => named('frame', id));
+  const decos = ['kb-bluetenkranz', 'kb-zweig', 'kb-gluehen', 'kb-orbit'].map((id) => named('deco', id));
+  const bgName = (id) => bg.match(new RegExp(`id: "${id}", label: "([^"]+)", tier: "(\\w+)"`)).slice(1);
+  const [yoru, washi, mizu] = ['m-sakura-yoru', 'm-sakura-washi', 'm-sakura-mizu'].map(bgName);
+  assert.deepEqual([yoru[1], washi[1], mizu[1]], ['paid', 'free', 'paid'], 'Tiers der Hintergründe in card-bg.js');
+  for (const [id, t] of [['m-sakura-yoru', 'paid'], ['m-sakura-washi', 'free'], ['m-sakura-mizu', 'paid']]) assert.ok(mig.includes(`('${id}', '${t}')`), 'Migration: ' + id);
+  assert.match(look, /\["mincho", "Mincho", "free"\]/);
+  assert.match(mig, /'mincho', 'free'/);
+  assert.match(code, /code\.banner\.kirschbluete/);
+  assert.deepEqual(kirsch.items, [
+    'Profil-Design Kirschblüte: Banner mit fallenden Blüten, Rahmen, Avatar-Deko, Effekt und Farbthema',
+    `${frames.length} Kartenrahmen: ${frames.join(', ')}`,
+    `${decos.length} Rahmen fürs Profilbild: ${decos.join(', ')}`,
+    `3 Karten-Hintergründe: ${yoru[0]}, ${washi[0]} (gratis), ${mizu[0]}`,
+    'Schrift Mincho für deine Karte (gratis)',
+  ], 'Inhaltsliste wie im Code');
+  // Ehrlich beim Kauf: kein Preis, Plus-Teile benannt, gratis-Teile benannt
+  assert.match(kirsch.note, /Einzeln kaufen geht noch nicht/);
+  assert.match(kirsch.note, /Gestaltungspaket/);
+  assert.match(kirsch.note, /Washi und Mincho sind gratis/);
+  assert.match(kirsch.note, /Yoru und Mizu gehören zu Plus/);
+}
 
 // Barrierefreiheit im Gerüst
 assert.match(html, /<dialog\b[^>]*id="detail"/);
@@ -207,6 +251,40 @@ server.listen(0, '127.0.0.1', async () => {
     await page.click('#merk-toggle');
     await page.click('h1');
     assert.equal(await open(), false, 'Klick außerhalb schließt die Merkliste');
+
+    // Kirschblüten-Paket: gerendert direkt nach dem Gestaltungspaket, mit Cover, Inhaltsliste, Anprobe-Link und Merken
+    const packIds = await page.locator('#pakete-liste > .pack').evaluateAll((els) => els.map((e) => e.dataset.pack));
+    assert.deepEqual(packIds.slice(0, 3), ['p-start', 'p-gestaltung', 'p-kirsch']);
+    const kp = page.locator('.pack[data-pack="p-kirsch"]');
+    assert.equal(await kp.locator('h3').innerText(), 'Kirschblüten-Paket');
+    assert.equal(await kp.locator('.pack__cover').getAttribute('aria-hidden'), 'true');
+    assert.equal(await kp.locator('.pack__cover svg').count(), 2, 'zwei Blütenzweige im Cover');
+    // Verläufe der Zweige (Hero + Cover): jede ID nur einmal, jeder url(#…)-Verweis zeigt auf eine vorhandene ID
+    const grad = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+      const refs = [...document.querySelectorAll('svg [fill^="url(#"], svg [stroke^="url(#"]')].flatMap((e) => ['fill', 'stroke'].map((k) => e.getAttribute(k) || '').filter((v) => v.startsWith('url(#')).map((v) => v.slice(5, -1)));
+      return { dup: ids.filter((id, i) => ids.indexOf(id) !== i), missing: refs.filter((r) => !ids.includes(r)), branches: document.querySelectorAll('svg radialGradient[id^="xc-pe-"]').length };
+    });
+    assert.deepEqual(grad.dup, [], 'keine doppelten IDs');
+    assert.deepEqual(grad.missing, [], 'alle Verläufe auffindbar');
+    assert.equal(grad.branches, 4, 'vier Zweige mit eigenen Verläufen (Hero 2, Cover 2)');
+    assert.equal(await kp.locator('.badge').innerText(), 'IM GESTALTUNGSPAKET');
+    assert.deepEqual(await kp.locator('.checks li').allTextContents(), kirsch.items, 'Inhaltsliste im Browser');
+    assert.equal(await kp.locator('a.btn').getAttribute('href'), 'https://xyntal.com/profil#designs');
+    assert.ok((await kp.locator('.pack__sub').innerText()).includes('Yoru und Mizu gehören zu Plus'));
+    await kp.locator('[data-merk="p-kirsch"]').click();
+    assert.equal(await kp.locator('[data-merk="p-kirsch"]').getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), MERK_KEY), ['p-kirsch']);
+    await page.click('#merk-toggle');
+    assert.equal(await page.locator('#merk-list .merk__c').first().innerText(), 'Paket · Im Gestaltungspaket');
+    await page.click('#merk-list .merk__name');
+    assert.equal(await open(), false);
+    await kp.locator('[data-merk="p-kirsch"]').click();
+    assert.equal(await kp.locator('[data-merk="p-kirsch"]').getAttribute('aria-pressed'), 'false');
+    // Detail Kirschblüte nennt beide Pakete
+    await page.click('.card[data-id="kirsch"] .icon-btn');
+    assert.deepEqual(await page.locator('#d-packs a').allTextContents(), ['Gestaltungspaket', 'Kirschblüten-Paket']);
+    await page.click('#d-close');
 
     // Detailansicht eines echten Teils: „Auch enthalten in“ nennt keine „bald“-Pakete
     await page.click('.card[data-id="papier"] .icon-btn');
