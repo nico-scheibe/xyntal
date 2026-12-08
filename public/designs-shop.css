@@ -72,6 +72,7 @@ body .my-card .verified-mark { color: #06181B; background: #3FE0F0; box-shadow: 
 .ds-pv-mini > i:nth-child(odd) { width: 70%; }
 .ds-pv-mini > b { display: block; height: 30%; margin: -12% -12% auto; border-radius: 11px 11px 0 0; background: rgba(237, 232, 221, .08); }
 .ds-pv .cx-effect { --cx-fx-rest: .9; }
+.ds-pv .cx-effect.is-done { opacity: 1; visibility: visible; }
 .ds-fx-frozen { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .ds-fx-frozen .cx-c-a { animation-play-state: paused !important; animation-delay: -.62s !important; }
 .ds-pv-mini.is-sil { background: linear-gradient(180deg, #1E1E1C, #121211); }

@@ -55,10 +55,10 @@
   to { transform: scale(1.02); }
 }
 
-/* ---------- Profil-Effekt (über der Karte, einmal einblenden, dann dezent) ----------
-   Beim Öffnen ~1,5 s voll einblenden und hochschweben, kurz halten, dann auf eine Spur abblenden:
-   Ruhe-Deckkraft 0,12, damit Name und Text darunter klar lesbar bleiben (Kontrast ≥ 4,5:1).
-   Ruhig (is-static, Ohne Bewegung, weniger Bewegung): gleich die Spur. */
+/* ---------- Profil-Effekt (über der Karte, einmal abspielen, dann weg) ----------
+   Beim Öffnen ~1,5 s voll einblenden und hochschweben, kurz halten, dann ganz ausblenden (is-done nach 3 s,
+   cosmetics.js): nichts bleibt hinter dem Inhalt stehen. Ruhig (is-static, Ohne Bewegung): gar nicht.
+   Vorschau im Store (designs-shop.css .ds-pv) zeigt das Motiv dauerhaft. */
 .cx-effect {
   position: absolute;
   inset: 0;
@@ -78,6 +78,8 @@
   animation: cx-fx-in 2.6s cubic-bezier(.2, .7, .2, 1) both, cx-fx-float 6s ease-in-out 2.6s infinite alternate;
 }
 .cx-effect.is-live.is-replay .cx-effect-art { animation: cx-fx-float 6s ease-in-out infinite alternate; }
+.cx-effect.is-done { opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s linear .9s; }
+.cx-effect.is-done * { animation: none !important; }
 @keyframes cx-fx-in {
   0% { opacity: 0; transform: translateY(14%); }
   58% { opacity: 1; transform: translateY(0); }

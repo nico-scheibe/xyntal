@@ -147,6 +147,10 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
       await pg.waitForTimeout(100);
       await pg.locator('.pf .my-card').screenshot({ path: `${shots}/karte-effekt-ruhe.png` });
     }
+    // nico 08.12.: nach dem Abspielen ganz weg, nicht im Hintergrund stehen lassen
+    await pg.waitForSelector('.pf .my-card > .cx-effect.is-done', { state: 'attached', timeout: 6000 });
+    await pg.waitForTimeout(1100);
+    assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector('.cx-effect')).visibility), 'hidden', 'Effekt nach dem Abspielen weg');
     assert.deepEqual(real(errors), []);
     await ctx.close();
   }
@@ -156,7 +160,7 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     const { ctx, pg, errors } = await open(browser, 1440, { effect: 'noir.dornenrose.effekt', deco: 'noir.dornenrose.deko', plate: 'noir.dornenrose.schild' });
     await pg.emulateMedia({ reducedMotion: 'reduce' });
     await pg.goto(`${base}/mia`);
-    await pg.waitForSelector('.pf .my-card > .cx-effect');
+    await pg.waitForSelector('.pf .my-card > .cx-effect', { state: 'attached' });
     await pg.waitForTimeout(300);
     assert.ok(Math.abs(await pg.evaluate(() => Number(getComputedStyle(document.querySelector('.cx-effect-art')).opacity)) - 0.12) < 0.01, 'reduced motion: Deckkraft 0,12');
     assert.deepEqual(await runningCx(pg), [], 'reduced motion: keine laufenden Animationen');
@@ -169,7 +173,7 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     const { ctx, pg, errors } = await open(browser, 1440, { still: true, effect: fx, deco: fx.startsWith('noir.') ? 'noir.dornenrose.deko' : 'code.deko.orbit', plate: 'noir.dornenrose.schild',
       banner: 'code.banner.glut', frame: 'code.rahmen.aurora-glow', frames: { nameplate: 'code.rahmen.glut' } });
     await pg.goto(`${base}/mia`);
-    await pg.waitForSelector('.pf .my-card > .cx-effect');
+    await pg.waitForSelector('.pf .my-card > .cx-effect', { state: 'attached' });
     await pg.waitForTimeout(400);
     const st = await pg.evaluate(() => ({
       card: document.querySelector('.pf .my-card').classList.contains('cx-still'),
@@ -180,6 +184,8 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     }));
     assert.ok(st.card && st.fx && st.live === 0 && st.breathe === 0, `still: ${JSON.stringify(st)}`);
     if (st.art !== null) assert.ok(Math.abs(st.art - 0.12) < 0.01, 'still: Bild-Effekt als Spur 0,12');
+    // nico 08.12.: ruhig = Effekt gar nicht zeigen (nichts bleibt hinter dem Inhalt)
+    assert.equal(await pg.evaluate(() => getComputedStyle(document.querySelector('.cx-effect')).visibility), 'hidden', 'still: Effekt ausgeblendet');
     await pg.hover('.pf .my-card .mc-id');
     await pg.waitForTimeout(200);
     assert.deepEqual(await runningCx(pg), [], `still (${fx}): keine laufenden Animationen`);
