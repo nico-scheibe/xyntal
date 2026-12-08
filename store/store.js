@@ -465,10 +465,6 @@
         stars.append(m);
       });
     const sheen = h("div", "xc__sheen");
-    const top = h("div", "xc__top");
-    const live = h("span", "xc__live");
-    live.append(h("span", "xc__dot"), document.createTextNode("Offen für Projekte"));
-    top.append(live, h("span", "xc__role-badge", "Gründerin"));
     const avaWrap = h("div", "xc__ava-wrap");
     avaWrap.append(h("div", "xc__ring"));
     const ava = h("div", "xc__ava", "LH");
@@ -505,7 +501,7 @@
     seek.append(h("span", "", "Sucht"), h("b", "", "Mitgründerin für Technik"));
     const foot = h("div", "xc__foot");
     foot.append(h("span", "xc__url", "xyntal.com/lena"), svgUse("xc__mark", "#mark"));
-    card.append(bg, stars, top, avaWrap, nameRow, role, loc, medals, quote, sig, stats, seek, foot,
+    card.append(bg, stars, avaWrap, nameRow, role, loc, medals, quote, sig, stats, seek, foot,
       h("div", "xc__holo"), h("div", "xc__glit"), h("div", "xc__sweep"), sheen);
     frame.append(card);
     const float = h("div", "xc__float");
