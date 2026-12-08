@@ -53,7 +53,7 @@ for (const p of ITEMS) {
 
 // Bilder der Profil-Designs: Datei, @2x, Alt-Text, nur für Designs. Bild-Designs als webp (+ @2x),
 // die Code-Designs Schiefer bis Tiefsee als svg (aus den echten Bannern in public/cosmetics-code.js).
-const CODE_DESIGNS = ['schiefer', 'papier', 'kirsch', 'gold', 'tiefsee'];
+const CODE_DESIGNS = ['aurora', 'schiefer', 'papier', 'kirsch', 'gold', 'tiefsee'];
 for (const [id, im] of Object.entries(IMG)) {
   assert.ok(byId[id] && byId[id].k === 'designs', 'Bild gehört zu keinem Profil-Design: ' + id);
   assert.equal(Boolean(im.svg), CODE_DESIGNS.includes(id), 'Bild-Designs als webp, Code-Designs als svg: ' + id);
@@ -65,20 +65,20 @@ for (const f of fs.readdirSync(path.join(dir, 'img', 'designs')).filter((f) => /
   assert.ok(Object.values(IMG).some((im) => im.file + (im.svg ? '.svg' : '.webp') === f), 'Bild ohne Eintrag: ' + f);
 }
 
-// Sortiment wie abgestimmt: 12 Designs, 4 Profilseiten, 6 Overlays. Seit #423 (Migration 20270105120000,
+// Sortiment wie abgestimmt: 13 Designs (wie COLOR_PACKS + NOIR_PACKS in public/designs-shop.js), 4 Profilseiten, 6 Overlays. Seit #423 (Migration 20270105120000,
 // public/look-editor.js, public/cosmetics-code.js) sind alle gebaut: Aufbau karte/portfolio/magazin/buehne,
 // Overlays snow/stardust/grain/rain/fireflies/scanlines, Pakete schiefer/papier/kirschbluete/goldader/tiefsee.
 const count = (k, bald) => ITEMS.filter((p) => p.k === k && (bald === undefined || p.bald === bald)).length;
-assert.equal(count('designs'), 12);
+assert.equal(count('designs'), 13);
 assert.equal(count('seiten'), 4);
 assert.equal(count('overlay'), 6);
-const ECHT = ['schiefer', 'papier', 'rabe', 'rose', 'mond', 'siegel', 'nord', 'neon', 'glut', 'kirsch', 'gold', 'tiefsee',
+const ECHT = ['schiefer', 'papier', 'rabe', 'rose', 'mond', 'siegel', 'nord', 'neon', 'glut', 'aurora', 'kirsch', 'gold', 'tiefsee',
   's-karte', 's-portfolio', 's-magazin', 's-buehne', 'o-schnee', 'o-sterne', 'o-korn', 'o-regen', 'o-glueh', 'o-scan',
   'plakativ', 'code', 'rund', 'verlauf', 'schimmer', 'leuchten', 'tipp', 'sechseck', 'welle', 'stern', 'punkt', 'ring', 'licht', 'musik'];
 assert.deepEqual(ITEMS.filter((p) => !p.bald).map((p) => p.id).sort(), [...ECHT].sort(), 'genau die gebauten Teile sind nicht „bald“');
 assert.deepEqual(ITEMS.filter((p) => p.bald).map((p) => p.id), [], 'kein Teil mehr „bald“');
 assert.deepEqual(ITEMS.filter((p) => p.k === 'designs').map((p) => p.name).sort(),
-  ['Dornenrose', 'Glut', 'Goldader', 'Kirschblüte', 'Mondsichel', 'Neon City', 'Nordlicht', 'Papier', 'Rabenschwinge', 'Schiefer', 'Tiefsee', 'X-Siegel']);
+  ['Aurora', 'Dornenrose', 'Glut', 'Goldader', 'Kirschblüte', 'Mondsichel', 'Neon City', 'Nordlicht', 'Papier', 'Rabenschwinge', 'Schiefer', 'Tiefsee', 'X-Siegel']);
 // Namen wie im Produkt (look-editor.js CHOICES)
 assert.deepEqual(ITEMS.filter((p) => p.k === 'seiten').map((p) => p.name.replace('Profilseite ', '')), ['Visitenkarte', 'Portfolio', 'Magazin', 'Bühne']);
 assert.deepEqual(ITEMS.filter((p) => p.k === 'overlay').map((p) => p.name.replace('Overlay ', '')), ['Schneefall', 'Sternenstaub', 'Filmkorn', 'Regen', 'Glühwürmchen', 'Scanlines']);
@@ -110,10 +110,11 @@ assert.deepEqual(LOOKS.filter((l) => l.bald).map((l) => l.id), [], 'alle Looks s
 const buyable = PACKS.filter((k) => !k.bald);
 assert.deepEqual(buyable.map((k) => k.name), ['Gestaltungspaket']);
 for (const p of ITEMS.filter((p) => !p.bald)) assert.ok(buyable[0].cover.includes(p.id), 'fertiges Teil nicht im Gestaltungspaket: ' + p.id);
-for (const p of ITEMS.filter((p) => p.bald)) assert.ok(!buyable[0].cover.includes(p.id), 'Gestaltungspaket verspricht ' + p.id);
+// „Bald“-Pakete sind nur Teilmengen des Gestaltungspakets (nichts, was es dort nicht schon gibt)
+for (const k of PACKS.filter((k) => k.bald)) for (const id of k.cover) assert.ok(buyable[0].cover.includes(id), `Paket ${k.id}: ${id} fehlt im Gestaltungspaket`);
 assert.deepEqual(PACKS.filter((k) => k.bald).map((k) => k.id), ['p-start', 'p-designs', 'p-seiten'], 'andere Pakete gibt es nicht einzeln');
 const inhalt = buyable[0].items.join(' | ');
-for (const w of ['Visitenkarte', 'Bühne', 'Schneefall', 'Scanlines', 'Nordlicht-Abend', 'Neon-Nacht', '12 Profil-Designs', 'Tiefsee'])
+for (const w of ['Visitenkarte', 'Bühne', 'Schneefall', 'Scanlines', 'Nordlicht-Abend', 'Neon-Nacht', '13 Profil-Designs', 'Tiefsee'])
   assert.ok(inhalt.includes(w), 'Gestaltungspaket nennt ' + w);
 assert.ok(!/sobald sie fertig sind|kommen bald/.test(inhalt), 'Gestaltungspaket verspricht nichts mehr für später');
 assert.ok(!/Profilseiten, Overlays und (fertige )?Looks kommen bald|Looks kommen bald|Neu und bald verfügbar|Nordlicht-Abend“ · bald/.test(html), 'Seite nennt Gebautes nicht mehr „bald“');
@@ -121,7 +122,8 @@ assert.equal(PROFIL, 'https://xyntal.com/profil#aussehen');
 assert.ok(html.includes('href="https://xyntal.com/profil#aussehen"'), 'Kauf-Link ins Profil');
 assert.ok(!/(\d+[,.]\d{2}\s*€|€\s*\d|\[PREIS\]|\[SUMME\]|\[ZAHLARTEN\])/.test(html + js), 'keine Preise oder Platzhalter');
 assert.ok(!/Warenkorb|Zur Kasse|Meine Käufe|Besitzt du|Für dich nur noch|Gutschein oder Guthabenkarte|Anmelden/.test(html + js), 'nichts aus dem Kauf-Ablauf, den es noch nicht gibt');
-assert.ok(html.includes('Kauf startet bald. Das Gestaltungspaket kannst du schon jetzt im Profil kaufen.'));
+assert.ok(html.includes('Alles, was „Im Gestaltungspaket“ zeigt, bekommst du mit dem Gestaltungspaket in deinem Profil.'), 'Merkliste-Hinweis passt zu echten Teilen');
+assert.ok(html.includes('Einzeln kaufen geht noch nicht. Alles steckt im Gestaltungspaket.'));
 assert.ok(html.includes('Auf einem Beispielprofil'));
 assert.equal(MERK_KEY, 'xyStoreMerkliste');
 
@@ -205,6 +207,11 @@ server.listen(0, '127.0.0.1', async () => {
     await page.click('#merk-toggle');
     await page.click('h1');
     assert.equal(await open(), false, 'Klick außerhalb schließt die Merkliste');
+
+    // Detailansicht eines echten Teils: „Auch enthalten in“ nennt keine „bald“-Pakete
+    await page.click('.card[data-id="papier"] .icon-btn');
+    assert.deepEqual(await page.locator('#d-packs a').allTextContents(), ['Gestaltungspaket'], 'echtes Teil: nur echte Pakete');
+    await page.click('#d-close');
 
     assert.deepEqual(await page.evaluate(() => window.__csp), [], 'keine CSP-Verstöße');
     assert.deepEqual(errors, [], 'keine Fehler in der Konsole');

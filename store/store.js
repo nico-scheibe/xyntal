@@ -5,8 +5,8 @@
 //
 // Ehrlich bleiben: Kaufen geht heute nur das Gestaltungspaket, und zwar im Profil auf xyntal.com.
 // Teile, Looks und Pakete mit bald: true sind noch nicht gebaut oder nicht einzeln kaufbar und zeigen „Bald verfügbar“,
-  // nie einen Preis. Profilseiten (look.layout), Overlays (look.overlay), die Designs Schiefer bis Tiefsee und die drei
-  // Looks gibt es seit Migration 20270105120000 bzw. public/look-editor.js und public/cosmetics-code.js wirklich.
+// nie einen Preis. Profilseiten (look.layout), Overlays (look.overlay), die Designs Schiefer bis Tiefsee und die drei
+// Looks gibt es seit Migration 20270105120000 bzw. public/look-editor.js und public/cosmetics-code.js wirklich.
 (() => {
   "use strict";
 
@@ -26,7 +26,9 @@
     nord: { file: "nordlicht", art: "banner", w: 672, h: 288, alt: "Nordlicht: Polarlichter über Bergen und einem gefrorenen See" },
     neon: { file: "neon-city", art: "banner", w: 672, h: 288, alt: "Neon City: leuchtende Großstadt bei Nacht" },
     glut: { file: "glut", art: "banner", w: 672, h: 288, alt: "Glut: Vulkan mit glühender Lava" },
-    // Neue Designs: Banner als SVG, ohne @2x, weil Vektor; erzeugt aus den echten Bannern in public/cosmetics-code.js (unbewegt)
+    // Code-Designs: Banner als SVG, ohne @2x, weil Vektor; erzeugt aus den echten Bannern in public/cosmetics-code.js (unbewegt),
+    // Aurora aus .cx-c-banner-aurora in public/cosmetics-code.css
+    aurora: { file: "aurora", svg: true, art: "banner", w: 672, h: 288, alt: "Aurora: Sterne auf einem Verlauf aus Violett, Blau und Türkis" },
     schiefer: { file: "schiefer", svg: true, art: "banner", w: 672, h: 288, alt: "Schiefer: geschichtete dunkle Schieferplatten mit feinen Lichtkanten" },
     papier: { file: "papier", svg: true, art: "banner", w: 672, h: 288, alt: "Papier: geripptes helles Büttenpapier mit Wasserzeichen-Rosette und doppelter Linie" },
     kirsch: { file: "kirschbluete", svg: true, art: "banner", w: 672, h: 288, alt: "Kirschblüte: blühender Zweig und fallende Blütenblätter in der Abenddämmerung" },
@@ -45,6 +47,7 @@
     ["nord", "designs", "Nordlicht", "Polarlichter über Bergen und Eis als Banner.", "#2F5A55", "#16232A", "N", "", "v", 0],
     ["neon", "designs", "Neon City", "Leuchtende Linien, Großstadt bei Nacht.", "#5A2F6B", "#1E1428", "C", "", "v", 0],
     ["glut", "designs", "Glut", "Warmes Orange, als würde es glühen.", "#7A4422", "#2A1810", "G", "", "v", 0],
+    ["aurora", "designs", "Aurora", "Sterne auf einem Verlauf aus Violett, Blau und Türkis.", "#4A3A8A", "#1A1430", "A", "", "v", 0],
     ["kirsch", "designs", "Kirschblüte", "Zartrosa Blüten fallen über dein Banner.", "#6B3F55", "#2A1820", "K", "neu", "v", 0],
     ["gold", "designs", "Goldader", "Feine Goldlinien auf tiefem Schwarz.", "#6B5A2A", "#221D10", "G", "neu", "s", 0],
     ["tiefsee", "designs", "Tiefsee", "Dunkles Blau mit leuchtenden Quallen.", "#1F4A5A", "#0F1E26", "T", "neu", "v", 0],
@@ -88,12 +91,12 @@
       items: ["Schriften Plakativ, Code und Rund", "Namenseffekte Farbverlauf, Schimmer, Leuchten, Schreibmaschine", "Profilbild-Formen Sechseck, Welle, Stern",
         "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik",
         "Aufbau der Seite: Visitenkarte, Portfolio, Magazin, Bühne", "Overlays über der ganzen Seite: Schneefall, Sternenstaub, Filmkorn, Regen, Glühwürmchen, Scanlines",
-        "Fertige Looks: Nordlicht-Abend, Klar & seriös, Neon-Nacht", "12 Profil-Designs, neu dabei: Schiefer, Papier, Kirschblüte, Goldader, Tiefsee",
+        "Fertige Looks: Nordlicht-Abend, Klar & seriös, Neon-Nacht", "13 Profil-Designs, neu dabei: Schiefer, Papier, Kirschblüte, Goldader, Tiefsee",
         "Premium-Themes im Baukasten: Gold, Aurora, Holo, Noir", "Hintergrund-Effekte im Baukasten: Aurora, Farbverlauf, Lichtkegel, Raster 3D, Lichtstrahlen",
         "Kein Abo, keine laufenden Kosten"],
       cover: [...ids("designs"), ...ids("seiten"), ...ids("overlay"), ...ids("schrift"), ...ids("effekt"), ...ids("form"), ...ids("zeiger"), ...ids("musik")] },
     { id: "p-designs", bald: true, kicker: "DESIGN-PAKET", name: "Alle Profil-Designs", desc: "Rahmen, Avatar-Deko und Banner, fertig abgestimmt.",
-      items: ["Alle 12 Profil-Designs", "Schlichte und ausgefallene", "Neue Designs inklusive"], cover: ids("designs") },
+      items: ["Alle 13 Profil-Designs", "Schlichte und ausgefallene", "Neue Designs inklusive"], cover: ids("designs") },
     { id: "p-seiten", bald: true, kicker: "SEITEN-PAKET", name: "Seiten & Overlays", desc: "Neuer Aufbau für deine ganze Seite und Effekte darüber.",
       items: ["Alle 4 Profilseiten", "Alle 6 Overlays", "Neue Seiten inklusive"], cover: [...ids("seiten"), ...ids("overlay")] },
   ];
@@ -619,7 +622,8 @@
       ? "Noch nicht erhältlich. Merk es dir, dann findest du es in deiner Merkliste wieder."
       : "Einzeln kaufen geht nicht. Du bekommst es mit dem Gestaltungspaket, das du in deinem Profil unter „Aussehen“ kaufst.";
 
-    const packs = PACKS.filter((k) => k.cover.includes(p.id)).sort((a, b) => Number(a.bald) - Number(b.bald));
+    // Echte Teile nennen nur echte Pakete, sonst wirkt das Teil wie „kommt noch“
+    const packs = PACKS.filter((k) => k.cover.includes(p.id) && (p.bald || !k.bald)).sort((a, b) => Number(a.bald) - Number(b.bald));
     $("d-packs-sec").hidden = packs.length === 0;
     $("d-packs").replaceChildren(...packs.map((k) => {
       const li = h("li");
