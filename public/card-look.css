@@ -35,11 +35,9 @@
 [data-look-avatar="circle"] .mc-avatar, [data-look-avatar="circle"] .mc-avatar > * { border-radius: 50%; }
 [data-look-avatar="rounded"] .mc-avatar, [data-look-avatar="rounded"] .mc-avatar > * { border-radius: 28%; }
 [data-look-avatar="square"] .mc-avatar, [data-look-avatar="square"] .mc-avatar > * { border-radius: 10%; }
-[data-look-avatar="hexagon"] .mc-avatar { border-radius: 0; clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); }
-[data-look-avatar="blob"] .mc-avatar { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
-[data-look-avatar="blob"] .mc-avatar > * { border-radius: inherit; }
-[data-look-avatar="star"] .mc-avatar { border-radius: 0; clip-path: polygon(50% 0, 61% 33%, 97% 35%, 68% 56%, 79% 91%, 50% 70%, 21% 91%, 32% 56%, 3% 35%, 39% 33%); }
-[data-look-avatar="hexagon"] .mc-avatar > *, [data-look-avatar="star"] .mc-avatar > * { border-radius: 0; }
+/* Sechseck, Welle und Stern gibt es nicht mehr (nico 08.12.2026): alte gespeicherte Werte zeigen einen Kreis */
+[data-look-avatar="hexagon"] .mc-avatar, [data-look-avatar="hexagon"] .mc-avatar > *, [data-look-avatar="blob"] .mc-avatar, [data-look-avatar="blob"] .mc-avatar > *,
+[data-look-avatar="star"] .mc-avatar, [data-look-avatar="star"] .mc-avatar > * { border-radius: 50%; clip-path: none; }
 
 /* Mauszeiger-Begleiter */
 .lk-cursor { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
