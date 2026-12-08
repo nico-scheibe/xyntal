@@ -398,11 +398,11 @@
   const heroCard = () => {
     const xc = h("div", "xc");
     xc.setAttribute("role", "img");
-    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann mit Nordlicht-Banner, Sternenstaub, Schrift Plakativ, Schimmer und Sechseck-Profilbild");
+    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Goldrahmen mit Holo-Folie, Nordlicht-Banner, Sternenstaub, Schrift Plakativ, Schimmer und Sechseck-Profilbild");
     const frame = h("div", "xc__frame");
     const card = h("div", "xc__card");
     const bg = h("div", "xc__bg");
-    bg.append(designImg(byId.nord, "xc__bgimg"));
+    bg.append(designImg(byId.nord, "xc__bgimg"), h("div", "xc__aur"));
     const stars = h("div", "xc__stars");
     [[8, 6, 1], [17, 22, 2], [26, 10, 0], [34, 30, 1], [43, 4, 2], [51, 18, 0], [58, 34, 2], [66, 8, 1], [73, 26, 0], [81, 14, 2], [88, 4, 1], [93, 30, 0], [12, 38, 2], [39, 16, 1], [62, 44, 0], [77, 52, 1], [47, 60, 2], [22, 70, 0], [86, 78, 1], [6, 88, 2], [55, 92, 0]]
       .forEach(([x, y, k], i) => {
@@ -412,13 +412,48 @@
         st.style.setProperty("--d", (i % 7) * 0.5 + "s");
         stars.append(st);
       });
+    [[78, 6, "0s"], [96, 18, "-3.4s"]].forEach(([x, y, d]) => {
+      const sh = h("span", "xc__shoot");
+      sh.style.setProperty("--x", x + "%");
+      sh.style.setProperty("--y", y + "%");
+      sh.style.setProperty("--d", d);
+      stars.append(sh);
+    });
+    // Aufsteigende Funken in Gold, Türkis und Violett
+    [[6, 9, 0], [14, 12, 3], [23, 10, 6], [31, 13, 1.5], [40, 11, 8], [49, 14, 4.5], [57, 10, 2], [66, 12, 7], [74, 9, 5], [83, 13, 0.8], [91, 11, 6.5], [36, 15, 10], [62, 14, 11.5], [19, 16, 9]]
+      .forEach(([x, t, d]) => {
+        const m = h("span", "xc__mote");
+        m.style.setProperty("--x", x + "%");
+        m.style.setProperty("--t", t + "s");
+        m.style.setProperty("--d", -d + "s");
+        stars.append(m);
+      });
     const sheen = h("div", "xc__sheen");
+    // Rundes Siegel mit umlaufender Schrift
+    const seal = h("div", "xc__seal");
+    const ssv = document.createElementNS(NS, "svg");
+    ssv.setAttribute("class", "xc__seal-txt");
+    ssv.setAttribute("viewBox", "0 0 74 74");
+    const defs = document.createElementNS(NS, "defs");
+    const path = document.createElementNS(NS, "path");
+    path.setAttribute("id", "xc-seal-p");
+    path.setAttribute("d", "M37,37 m-28,0 a28,28 0 1,1 56,0 a28,28 0 1,1 -56,0");
+    defs.append(path);
+    const tx = document.createElementNS(NS, "text");
+    const tp = document.createElementNS(NS, "textPath");
+    tp.setAttribute("href", "#xc-seal-p");
+    tp.setAttribute("textLength", "172");
+    tp.setAttribute("lengthAdjust", "spacing");
+    tp.textContent = "XYNTAL · GRÜNDER-EDITION · Nº 001 · ";
+    tx.append(tp);
+    ssv.append(defs, tx);
+    seal.append(ssv, svgUse("xc__seal-x", "#mark"));
     const top = h("div", "xc__top");
     const live = h("span", "xc__live");
     live.append(h("span", "xc__dot"), document.createTextNode("Offen für Projekte"));
     top.append(live, h("span", "xc__role-badge", "Gründerin"));
     const avaWrap = h("div", "xc__ava-wrap");
-    avaWrap.append(h("div", "xc__halo"), h("div", "xc__ring"));
+    avaWrap.append(h("div", "xc__halo"), h("div", "xc__orbit xc__orbit--2"), h("div", "xc__orbit"), h("div", "xc__ring"));
     const ava = h("div", "xc__ava", "LH");
     avaWrap.append(ava);
     const nameRow = h("div", "xc__name-row");
@@ -452,10 +487,13 @@
     const seek = h("div", "xc__seek");
     seek.append(h("span", "", "Sucht"), h("b", "", "Mitgründerin für Technik"));
     const foot = h("div", "xc__foot");
-    foot.append(h("span", "xc__url", "xyntal.com/lena"), svgUse("xc__mark", "#mark"));
-    card.append(bg, stars, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot, sheen);
-    frame.append(card);
-    xc.append(frame);
+    foot.append(h("span", "xc__url", "xyntal.com/lena"), h("span", "xc__no", "Nº 001 / 100"), svgUse("xc__mark", "#mark"));
+    card.append(bg, stars, seal, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot,
+      h("div", "xc__holo"), h("div", "xc__glit"), h("div", "xc__sweep"), sheen);
+    frame.append(card, ...["tl", "tr", "bl", "br"].map((c) => h("span", "xc__corner xc__corner--" + c)));
+    const float = h("div", "xc__float");
+    float.append(frame);
+    xc.append(float);
     // Leicht kippen und Glanz der Maus nach, nur mit Maus und ohne „weniger Bewegung“
     if (window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
       xc.addEventListener("pointermove", (e) => {
