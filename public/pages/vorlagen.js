@@ -14,7 +14,12 @@
   const en = () => window.XyntalI18n?.get() === "en";
   const num = (n) => new Intl.NumberFormat(en() ? "en" : "de").format(Number(n) || 0);
 
-  const PAGE = 30;
+  // Schwache Geräte, Handy, Datensparmodus oder langsames Netz: weniger auf einmal laden und weniger Bewegung
+  const NET = navigator.connection || {};
+  const SLOW_NET = NET.saveData === true || /(^|-)2g$/.test(NET.effectiveType || "");
+  const SMALL = window.matchMedia?.("(max-width: 760px)").matches;
+  const LITE = SLOW_NET || SMALL || window.matchMedia?.("(pointer: coarse)").matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  const PAGE = SLOW_NET ? 12 : SMALL ? 16 : 30;
   // Nutzungen = Konten, die den Look gerade auf ihrer Karte haben (20261222120000); 0 wird nicht gezeigt
   const usesText = (tpl) => (Number(tpl.uses) > 0 ? fill(t(tpl.uses === 1 ? "{n} Nutzung" : "{n} Nutzungen"), { n: num(tpl.uses) }) : "");
   const PARTS = ["colors", "banner", "bg", "effect", "shape"];
@@ -128,12 +133,16 @@
   // Ein Ring aus Karten (rotateY + translateZ), gedreht über requestAnimationFrame. Nur die vordere Karte bewegt sich,
   // die übrigen sind Standbilder. Eine Karte, die beim Drehen hinten vorbeikommt, wird gegen die nächste aus dem Pool getauscht,
   // so kommen bei jeder Runde neue Looks nach vorn. Antippen der vorderen Karte öffnet sie, eine andere Karte wird nach vorn gedreht.
-  // Ohne Ziehen dreht er sich langsam weiter (nicht bei prefers-reduced-motion), außerhalb des Bildschirms ruht er.
+  // Ohne Ziehen rückt er alle paar Sekunden eine Karte weiter (nicht bei prefers-reduced-motion) und ruht dazwischen ganz:
+  // kein Bild wird neu gezeichnet, solange sich nichts bewegt. Außerhalb des Bildschirms ruht er immer.
+  // Gezeichnet werden nur die Karten vorn (Handy: vordere und je zwei daneben), alle als Standbild; bewegt ist die
+  // vordere Karte nur auf starken Geräten mit Maus (LITE aus).
   const ring = $("[data-tpl-ring]"), track = $("[data-tpl-ring-track]"), view = ring && $(".tpl-ring-view", ring);
   const RING_N = 14, RING_PAGE = 48, CARD_W = 340, CARD_RATIO = 1.86;
   const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   // items: was gerade auf den 14 Plätzen liegt; pool: alle geladenen Vorlagen; Plätze auf der Rückseite bekommen beim Drehen die nächste aus dem Pool.
-  const R = { items: [], idx: [], pool: [], cursor: 0, flipped: [], total: 0, angle: 0, vel: 0, target: null, drag: null, idleAt: 0, front: -1, raf: 0, visible: true };
+  const R = { items: [], idx: [], pool: [], cursor: 0, flipped: [], total: 0, angle: 0, vel: 0, target: null, drag: null, idleAt: 0, front: -1, raf: 0, visible: true, farAt: 100, loading: false };
+  const AUTO_MS = 4500;
   const ringStep = () => 360 / R.items.length;
   function ringLayout() {
     const w = view.clientWidth || 1000, small = w < 640;
@@ -143,6 +152,9 @@
     ring.style.setProperty("--ch", Math.round(cw * CARD_RATIO) + "px");
     ring.style.setProperty("--rr", radius + "px");
     ring.style.setProperty("--cs", String(cw / CARD_W));
+    // Wie weit seitlich Karten noch gezeichnet werden (Grad): Handy nur die vordere und je zwei daneben
+    R.farAt = small ? 62 : 100;
+    R.far = [];
   }
   function renderRing() {
     if (!ring || !R.items.length) return;
@@ -164,13 +176,11 @@
     if (!R.far) R.far = [];
     for (let i = 0; i < n; i++) {
       const rel = ((((i * 360) / n + R.angle) % 360) + 540) % 360 - 180;
-      // Karten weit hinten im Ring werden nicht gezeichnet: das spart den größten Teil der Arbeit pro Bild
-      const far = Math.abs(rel) > 100;
-      if (R.far[i] !== far) { R.far[i] = far; track.children[i]?.classList.toggle("is-far", far); }
       // Hinten (unsichtbar) bekommt der Platz die Vorlage, die zu seiner Stelle im ganzen Durchlauf gehört:
       // vorwärts geht es durch alle offiziellen Vorlagen der Reihe nach, rückwärts zurück.
       if (Math.abs(rel) > 150) {
         if (R.pool.length <= n) continue;
+        if (R.pool.length < R.total && Math.abs(Math.round(-R.angle / ringStep())) + n > R.pool.length - 4) ringMore();
         const k = poolIndex(Math.round(-R.angle / ringStep()) + Math.round(rel / ringStep()));
         if (R.idx[i] === k) continue;
         R.items[i] = R.pool[k]; R.idx[i] = k;
@@ -185,19 +195,25 @@
     // Jede Karte bekommt ihre eigene Perspektive statt eines gemeinsamen 3D-Raums: der Browser muss die Karten
     // dann nicht gegeneinander schneiden und sortieren (das war die Hauptlast), die Reihenfolge regelt z-index.
     const n = R.items.length, step = 360 / n;
+    if (!R.far) R.far = [];
     for (let i = 0; i < n; i++) {
       const el = track.children[i];
       if (!el) continue;
       const a = i * step + R.angle;
+      // Karten weit hinten im Ring werden nicht gezeichnet: das spart den größten Teil der Arbeit pro Bild
+      const far = Math.abs((((a % 360) + 540) % 360) - 180) > R.farAt;
+      if (R.far[i] !== far) { R.far[i] = far; el.classList.toggle("is-far", far); }
+      if (far) continue;
       el.style.transform = `perspective(1900px) rotateX(-10deg) translateZ(calc(var(--rr) * -1)) rotateY(${a.toFixed(2)}deg) translateZ(var(--rr))`;
-      el.style.zIndex = String(Math.round(Math.cos((a * Math.PI) / 180) * 100) + 100);
+      const z = String(Math.round(Math.cos((a * Math.PI) / 180) * 20) + 20);
+      if (el.style.zIndex !== z) el.style.zIndex = z;
     }
     ringRefill();
     const i = ringIndexAt(R.angle);
     if (i === R.front) return;
     const old = track.children[R.front], cur = track.children[i];
     if (old) { old.classList.remove("is-front"); const c = old.querySelector(".my-card"); if (c) c.dataset.still = "true"; }
-    if (cur) { cur.classList.add("is-front"); const c = cur.querySelector(".my-card"); if (c && !reduceMotion) delete c.dataset.still; }
+    if (cur) { cur.classList.add("is-front"); const c = cur.querySelector(".my-card"); if (c && !reduceMotion && !LITE) delete c.dataset.still; }
     R.front = i;
     const tpl = R.items[i];
     $("[data-ring-name]", ring).textContent = tName(tpl);
@@ -217,18 +233,24 @@
       } else if (Math.abs(R.vel) > 0.02) {
         R.angle += R.vel; R.vel *= 0.94;
         if (Math.abs(R.vel) <= 0.02) R.target = -Math.round(-R.angle / ringStep()) * ringStep();
-      } else if (!reduceMotion && R.visible && now - R.idleAt > 3000) {
-        R.angle -= 0.05;
       }
     }
     ringPaint();
     ringStart();
   }
-  // Läuft, solange der Ring sichtbar ist oder noch eine Drehung aussteht; sonst ruht er.
+  // Läuft nur, solange gezogen wird oder eine Drehung aussteht; sonst ruht er (kein Bild pro Sekunde).
   function ringStart() {
-    const busy = R.visible || R.drag || R.target !== null || Math.abs(R.vel) > 0.02;
+    const busy = R.drag || R.target !== null || Math.abs(R.vel) > 0.02;
     if (!R.raf && busy && !document.hidden) R.raf = requestAnimationFrame(ringTick);
   }
+  // Von selbst eine Karte weiter, wenn er sichtbar ist und eine Weile niemand dreht
+  setInterval(() => {
+    if (reduceMotion || !R.items.length || !R.visible || document.hidden || R.drag || R.target !== null || Math.abs(R.vel) > 0.02) return;
+    if (performance.now() - R.idleAt < AUTO_MS) return;
+    R.idleAt = performance.now();
+    R.target = -(Math.round(-R.angle / ringStep()) + 1) * ringStep();
+    ringStart();
+  }, 500);
   function ringGoTo(i) {
     const step = ringStep(), cur = ringIndexAt(R.angle), n = R.items.length;
     let diff = i - cur; if (diff > n / 2) diff -= n; if (diff < -n / 2) diff += n;
@@ -275,37 +297,57 @@
     $("[data-ring-next]", ring)?.addEventListener("click", () => ringGoTo((R.front + 1) % R.items.length));
     if ("IntersectionObserver" in window) new IntersectionObserver(([en]) => { R.visible = en.isIntersecting; ringStart(); }).observe(view);
     document.addEventListener("visibilitychange", ringStart);
-    window.addEventListener("resize", () => { if (R.items.length) ringLayout(); });
+    window.addEventListener("resize", () => { if (R.items.length) { ringLayout(); ringPaint(); } });
   }
   async function loadRing() {
     if (!ring) return;
     try {
       // Alle offiziellen Vorlagen von Xyntal, in Seiten zu 48 (mehr gibt der Server nicht auf einmal)
       const page = (off) => rpc("list_card_templates", { p_query: null, p_source: "official", p_access: "all", p_tag: null, p_sort: "popular", p_limit: RING_PAGE, p_offset: off });
+      // Erst nur die erste Seite: der Ring steht sofort. Weitere Seiten kommen nacheinander, wenn er sie bald braucht
+      // (oder bei gutem Netz kurz nach dem Start), nie alle gleichzeitig.
       const first = await page(0);
       R.total = Number(first && first.total) || 0;
-      const rest = [];
-      for (let off = RING_PAGE; off < Math.min(R.total, 1000); off += RING_PAGE) rest.push(page(off).catch(() => null));
-      R.pool = [first, ...(await Promise.all(rest))].flatMap((r) => (Array.isArray(r && r.items) ? r.items : []));
-      R.pool = R.pool.filter((x, i, a) => a.findIndex((y) => y.id === x.id) === i);
+      R.page = page;
+      R.pool = Array.isArray(first && first.items) ? first.items : [];
       const n = Math.min(RING_N, R.pool.length);
       // Platz i steht i Schritte rechts von vorn; die hintere Hälfte zeigt das Ende der Liste (rückwärts blättern)
       R.idx = Array.from({ length: n }, (_, i) => (i <= n / 2 ? i : poolIndex(i - n)));
       R.items = R.idx.map((k) => R.pool[k]);
       if (R.items.length < 5) { ring.hidden = true; return; }
       renderRing();
+      if (!SLOW_NET) setTimeout(function next() { ringMore().then((more) => { if (more) setTimeout(next, 1500); }); }, 4000);
     } catch { ring.hidden = true; }
   }
+  // Nächste Seite für den Ring nachladen; true, wenn danach noch mehr kommt
+  async function ringMore() {
+    if (R.loading || !R.page || R.pool.length >= Math.min(R.total, 1000)) return false;
+    R.loading = true;
+    try {
+      const r = await R.page(R.pool.length);
+      const add = (Array.isArray(r && r.items) ? r.items : []).filter((x) => !R.pool.some((y) => y.id === x.id));
+      if (!add.length) { R.total = R.pool.length; return false; }
+      R.pool.push(...add);
+      return R.pool.length < Math.min(R.total, 1000);
+    } catch { return false; }
+    finally { R.loading = false; }
+  }
 
-  function renderGrid() {
+  // append: nur die neu geladenen Kacheln anhängen (statt alle neu zu bauen, das ließ die Seite beim Nachladen hängen)
+  function renderGrid(append) {
     if (!grid) return;
-    if (!state.items.length) {
+    if (append && append.length && grid.querySelector(".tpl-tile")) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = append.map(tile).join("");
+      const added = [...tmp.children];
+      grid.append(...added);
+      added.forEach((el) => window.XyntalCardHtml?.hydrate?.(el));
+    } else if (!state.items.length) {
       grid.innerHTML = `<p class="empty tpl-empty">${esc(t(state.filters.q || state.filters.tag || state.filters.topic || state.filters.source !== "all" || state.filters.access !== "all"
         ? "Keine Vorlage passt zu deiner Auswahl." : "Noch keine Vorlagen."))}</p>`;
-    } else grid.innerHTML = state.items.map(tile).join("");
+    } else { grid.innerHTML = state.items.map(tile).join(""); window.XyntalCardHtml?.hydrate?.(grid); }
     count.textContent = state.total ? fill(t("{a} von {b}"), { a: num(state.items.length), b: num(state.total) }) : "";
     more.hidden = state.items.length >= state.total;
-    window.XyntalCardHtml?.hydrate?.(grid);
   }
   // Kartengröße in der Galerie: gebaut in voller Breite, per zoom auf die Spalte gebracht (vorlagen.css)
   if (grid && "ResizeObserver" in window) {
@@ -324,10 +366,11 @@
         p_sort: f.sort, p_limit: PAGE, p_offset: state.offset, ...(f.topic ? { p_topic: f.topic } : {}) });
       if (seq !== state.seq) return;
       const items = Array.isArray(r && r.items) ? r.items : [];
-      state.items = reset ? items : state.items.concat(items);
+      const fresh = reset ? items : items.filter((x) => !state.items.some((y) => y.id === x.id));
+      state.items = reset ? items : state.items.concat(fresh);
       state.total = Number(r && r.total) || 0;
       state.offset = state.items.length;
-      renderGrid();
+      renderGrid(reset ? null : fresh);
     } catch (err) {
       if (seq !== state.seq) return;
       grid.innerHTML = `<p class="empty tpl-empty">${esc(errorText(err))}</p>`;
@@ -344,10 +387,24 @@
     typing = setTimeout(() => load(true), e.target.name === "q" ? 250 : 0);
   });
   more?.addEventListener("click", () => load(false));
-  grid?.addEventListener("pointerover", (e) => { if (e.pointerType !== "touch") wake(e.target.closest(".tpl-tile"), true); });
+  // Weiter unten lädt die nächste Seite von selbst (der Knopf bleibt für Tastatur und ohne IntersectionObserver)
+  if (more && "IntersectionObserver" in window) {
+    new IntersectionObserver(([en]) => { if (en.isIntersecting && !more.hidden && !more.disabled) load(false); }, { rootMargin: SLOW_NET ? "200px" : "900px" }).observe(more);
+  }
+  // Erst wecken, wenn die Maus kurz auf einer Kachel bleibt, und nicht beim Scrollen (sonst springt jede Kachel,
+  // die unter der ruhenden Maus vorbeizieht, kurz in Bewegung und das Scrollen ruckelt)
+  let scrolledAt = 0, wakeTimer = 0;
+  window.addEventListener("scroll", () => { scrolledAt = performance.now(); }, { passive: true });
+  grid?.addEventListener("pointerover", (e) => {
+    if (e.pointerType === "touch") return;
+    const a = e.target.closest(".tpl-tile");
+    clearTimeout(wakeTimer);
+    if (!a) return;
+    wakeTimer = setTimeout(() => { if (performance.now() - scrolledAt > 250 && a.matches(":hover")) wake(a, true); }, 140);
+  });
   grid?.addEventListener("pointerout", (e) => {
     const a = e.target.closest(".tpl-tile");
-    if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) wake(a, false);
+    if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) { clearTimeout(wakeTimer); wake(a, false); }
   });
   grid?.addEventListener("focusin", (e) => wake(e.target.closest(".tpl-tile"), true));
   grid?.addEventListener("focusout", (e) => { const a = e.target.closest(".tpl-tile"); if (a && !a.contains(e.relatedTarget)) wake(a, false); });
