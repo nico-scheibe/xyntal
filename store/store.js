@@ -372,7 +372,40 @@
   // ---------- Hero ----------
   const HERO = LOOKS[0];
   const heroBox = $("hero-pv");
-  heroBox.append(preview(HERO.parts, "l", false), partChips(HERO.parts));
+  // Die Karte rechts im Hero: dasselbe Beispielprofil, aber ausgebaut wie eine echte Seite
+  // (funkelnde Sterne, Profilbild mit Ring, Kurzinfo, Schwerpunkte, Links). Sterne liegen nur über dem Banner.
+  const heroCard = (parts) => {
+    const pv = preview(parts, "l", false);
+    pv.classList.add("pv--hero");
+    const banner = pv.querySelector(".pv__banner");
+    const stars = hide(h("div", "pv__stars"));
+    [[8, 18, 1], [17, 62, 2], [26, 30, 0], [34, 78, 1], [43, 14, 2], [51, 52, 0], [58, 86, 2], [66, 24, 1], [73, 64, 0], [81, 38, 2], [88, 12, 1], [93, 72, 0], [12, 44, 2], [39, 40, 1], [62, 8, 0], [77, 90, 1], [47, 70, 2], [22, 86, 0]]
+      .forEach(([x, y, k], i) => {
+        const st = h("span", "pv__star pv__star--" + k);
+        st.style.setProperty("--x", x + "%");
+        st.style.setProperty("--y", y + "%");
+        st.style.setProperty("--d", (i % 6) * 0.55 + "s");
+        stars.append(st);
+      });
+    banner.append(stars);
+    const ov = pv.querySelector(".pv__ov");
+    if (ov) ov.remove();
+    const ava = pv.querySelector(".pv__ava");
+    ava.textContent = "LH";
+    const ring = hide(h("div", "pv__ring"));
+    ava.replaceWith(ring);
+    ring.append(ava);
+    const body = pv.querySelector(".pv__body");
+    const bio = h("p", "pv__bio", "Produktdesignerin in Leipzig. Baut gerade eine App für Bergtouren und sucht eine Mitgründerin für Technik.");
+    const tags = h("ul", "pv__tags");
+    ["UI-Design", "Figma", "Fotografie"].forEach((t) => tags.append(h("li", "pv__tag", t)));
+    const links = h("div", "pv__links-row");
+    [["Portfolio", true], ["Instagram", false], ["Kontakt", false]].forEach(([t, main]) => links.append(h("span", "pv__lnk" + (main ? " pv__lnk--main" : ""), t)));
+    body.append(bio, tags, links);
+    const glow = hide(h("div", "hero__glow"));
+    return [glow, pv];
+  };
+  heroBox.append(...heroCard(HERO.parts), partChips(HERO.parts));
 
   // ---------- Neu im Store ----------
   const newRow = $("neu-liste");
