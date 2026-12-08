@@ -470,7 +470,7 @@
     live.append(h("span", "xc__dot"), document.createTextNode("Offen für Projekte"));
     top.append(live, h("span", "xc__role-badge", "Gründerin"));
     const avaWrap = h("div", "xc__ava-wrap");
-    avaWrap.append(h("div", "xc__halo"), h("div", "xc__orbit xc__orbit--2"), h("div", "xc__orbit"), h("div", "xc__ring"));
+    avaWrap.append(h("div", "xc__ring"));
     const ava = h("div", "xc__ava", "LH");
     avaWrap.append(ava);
     const nameRow = h("div", "xc__name-row");
