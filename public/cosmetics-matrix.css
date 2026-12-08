@@ -4,3 +4,7 @@
 .cxm-cell { width: 384px; display: flex; flex-direction: column; gap: 10px; }
 .cxm-cell > p { margin: 0; font: 12px/1.4 ui-monospace, monospace; color: #a8a29a; word-break: break-all; }
 .cxm-host { position: relative; }
+@media (max-width: 600px) {
+  .cxm { padding: 12px; gap: 28px; }
+  .cxm-cell { width: 100%; }
+}

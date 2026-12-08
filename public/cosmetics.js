@@ -396,9 +396,17 @@
       const size = Math.round(d * DECO_FACTOR * 100) / 100;
       const key = `${d}|${small}`;
       if (leaf) {
-        const a = avatarEl.getBoundingClientRect(), p = anchor.getBoundingClientRect();
-        box.style.left = `${a.left - p.left - anchor.clientLeft + anchor.scrollLeft + a.width / 2}px`;
-        box.style.top = `${a.top - p.top - anchor.clientTop + anchor.scrollTop + a.height / 2}px`;
+        // Liegt die Fläche in einem skalierten Vorfahren (Kartenneigung, Vorschau), sind Bildschirm-Pixel ≠ CSS-Pixel:
+        // ohne Umrechnung säße die Deko um einige Pixel neben dem Profilbild (Matrix-Test, Handy).
+        if (avatarEl.offsetParent === anchor) {
+          box.style.left = `${avatarEl.offsetLeft + avatarEl.offsetWidth / 2}px`;
+          box.style.top = `${avatarEl.offsetTop + avatarEl.offsetHeight / 2}px`;
+        } else {
+          const a = avatarEl.getBoundingClientRect(), p = anchor.getBoundingClientRect();
+          const k = anchor.offsetWidth ? p.width / anchor.offsetWidth || 1 : 1;
+          box.style.left = `${(a.left - p.left) / k - anchor.clientLeft + anchor.scrollLeft + a.width / k / 2}px`;
+          box.style.top = `${(a.top - p.top) / k - anchor.clientTop + anchor.scrollTop + a.height / k / 2}px`;
+        }
       }
       if (key === part.key) return;
       part.key = key;

@@ -15,6 +15,9 @@
 .cx-iso, :where(.cx-host) { isolation: isolate; }
 :where(.cx-host) { position: relative; }
 .cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner { isolation: isolate; }
+/* Flächen-Ebenen schneiden selbst ab (auch 3D-Teile wie das Neon-City-Gitter, die sonst die Seite verbreitern)
+   und begrenzen das Neuzeichnen auf ihre Box */
+.cx-effect, .cx-plate, .cx-banner { contain: paint; }
 
 /* ---------- Rahmen ---------- */
 .cx-frame {
