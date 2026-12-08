@@ -177,4 +177,18 @@ do $$ declare v jsonb; begin
   if v->'look' <> '{}'::jsonb then raise exception 'ohne Paket muss weg: %', v->'look'; end if;
 end $$;
 reset role;
+
+-- ---------- 6) Wunsch-Link „store“/„shop“ gesperrt ----------
+create function public.handle_lookalike(a text, b text) returns boolean language sql immutable as $$ select false $$;
+create trigger t_reject_page_handles before insert or update of handle on public.waitlist_cards for each row execute function public.reject_page_handles();
+do $$ declare h text; begin
+  foreach h in array array['store', 'shop'] loop
+    begin
+      insert into public.waitlist_cards(user_id, handle, name) values (null, h, 'X');
+      raise exception 'Wunsch-Link % muss gesperrt sein', h;
+    exception when check_violation then null;
+    end;
+  end loop;
+  insert into public.waitlist_cards(user_id, handle, name) values (null, 'storeliebe', 'X');
+end $$;
 \echo 'design_pakete_entwurf: alles grün'
