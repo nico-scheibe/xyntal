@@ -490,7 +490,7 @@
     foot.append(h("span", "xc__url", "xyntal.com/lena"), h("span", "xc__no", "Nº 001 / 100"), svgUse("xc__mark", "#mark"));
     card.append(bg, stars, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot,
       h("div", "xc__holo"), h("div", "xc__glit"), h("div", "xc__sweep"), sheen);
-    frame.append(card, ...["tl", "tr", "bl", "br"].map((c) => h("span", "xc__corner xc__corner--" + c)));
+    frame.append(card);
     const float = h("div", "xc__float");
     float.append(h("div", "xc__rim"), frame, sakuraBranch("xc__branch xc__branch--tl"), sakuraBranch("xc__branch xc__branch--br"));
     xc.append(float);
