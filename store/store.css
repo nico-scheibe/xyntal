@@ -273,7 +273,7 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 
 /* Overlays */
 .gl--o-schnee { background-image: radial-gradient(circle, rgba(255, 255, 255, .9) 1.5px, transparent 2px), radial-gradient(circle, rgba(255, 255, 255, .6) 1px, transparent 1.5px); background-size: 34px 34px, 21px 21px; background-position: 0 0, 9px 13px; }
-.gl--o-sterne { background-image: radial-gradient(circle, #FFFFFF 1px, transparent 1.6px), radial-gradient(circle, rgba(185, 166, 240, .9) 1.2px, transparent 2px); background-size: 47px 39px, 29px 53px; background-position: 5px 7px, 17px 21px; }
+.gl--o-sterne { background-image: radial-gradient(circle, #FFFFFF 1px, transparent 1.6px), radial-gradient(circle, rgba(185, 166, 240, .85) 1.1px, transparent 1.8px), radial-gradient(circle, rgba(255, 255, 255, .55) .8px, transparent 1.3px); background-size: 97px 83px, 61px 109px, 43px 37px; background-position: 13px 9px, 37px 51px, 5px 23px; }
 .gl--o-korn { background-image: radial-gradient(circle, rgba(255, 255, 255, .18) .6px, transparent 1px), radial-gradient(circle, rgba(0, 0, 0, .35) .6px, transparent 1px); background-size: 3px 3px, 4px 5px; }
 .gl--o-regen { background-image: repeating-linear-gradient(105deg, transparent 0 14px, rgba(200, 220, 240, .35) 14px 15px, transparent 15px 31px); }
 .gl--o-glueh { background-image: radial-gradient(circle, rgba(255, 200, 110, .95) 2px, rgba(255, 200, 110, .25) 5px, transparent 8px); background-size: 56px 44px; background-position: 10px 6px; }
@@ -287,9 +287,9 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .pv__banner--set { background: var(--paper); display: grid; place-items: center; }
 .pv__img { width: 100%; height: 100%; object-fit: cover; }
 .pv__banner--set .pv__img { width: auto; object-fit: contain; padding: 6px 0; }
-.pv__ov { z-index: 2; opacity: .9; }
+.pv__ov { z-index: 1; opacity: .9; -webkit-mask-image: linear-gradient(#000 0, #000 45%, transparent 78%); mask-image: linear-gradient(#000 0, #000 45%, transparent 78%); }
 .pv__cursor { position: absolute; right: 48px; top: 60%; z-index: 3; }
-.pv__body { position: relative; z-index: 1; padding: 0 18px 18px; margin-top: -36px; display: flex; flex-direction: column; gap: 10px; }
+.pv__body { position: relative; z-index: 2; padding: 0 18px 18px; margin-top: -36px; display: flex; flex-direction: column; gap: 10px; }
 .pv--l .pv__body { padding: 0 24px 24px; margin-top: -40px; gap: 12px; }
 .pv__ava {
   width: 72px; height: 72px; border-radius: 50%; background: var(--a, #2F3A38); box-shadow: 0 0 0 3px var(--panel);
@@ -634,6 +634,32 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
   .vc__lines { left: 12px; right: 12px; top: 16px; }
 }
 
+/* Hero-Karte: ausgebautes Beispielprofil mit Leuchten dahinter */
+.hero__pv-box { position: relative; }
+.hero__glow { position: absolute; inset: 6% -4% 30%; z-index: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(120, 90, 255, .32), rgba(60, 200, 220, .16) 55%, transparent); filter: blur(28px); pointer-events: none; }
+.pv--hero { position: relative; z-index: 1; border-radius: 22px; border-color: rgba(236, 234, 228, .1); background: linear-gradient(180deg, #1B1B22 0%, #18181A 55%, #171716 100%); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(160, 140, 255, .12), inset 0 1px 0 rgba(255, 255, 255, .05); }
+.pv--hero .pv__banner { position: relative; height: 168px; overflow: hidden; }
+.pv--hero .pv__banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(24, 24, 28, .85)); }
+.pv__stars { position: absolute; inset: 0; z-index: 1; }
+.pv__star { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(200, 190, 255, .8); animation: twinkle 3.2s var(--d, 0s) ease-in-out infinite; }
+.pv__star--1 { width: 2px; height: 2px; background: #D9CCFF; }
+.pv__star--2 { width: 5px; height: 5px; background: transparent; box-shadow: none; }
+.pv__star--2::before, .pv__star--2::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; margin: -.75px 0 0 -4.5px; border-radius: 1px; background: rgba(255, 255, 255, .9); box-shadow: 0 0 6px rgba(200, 190, 255, .9); }
+.pv__star--2::after { transform: rotate(90deg); }
+@keyframes twinkle { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+.pv--hero .pv__body { margin-top: -46px; padding: 0 24px 24px; gap: 12px; }
+.pv__ring { width: 92px; height: 92px; display: grid; place-items: center; background: linear-gradient(140deg, #B9A6F0, #8CCFC6 60%, #5FB3A9); clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%); filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .5)); }
+.pv--hero .pv__ava { width: 84px; height: 84px; box-shadow: none; background: linear-gradient(150deg, #2B5C57, #1E2B3A); color: #E6F5F2; font-size: 26px; letter-spacing: -.02em; }
+.pv--hero .pv__name { font-size: 30px; letter-spacing: -.025em; }
+.pv--hero .t-schimmer { background: linear-gradient(100deg, #ECEAE4 30%, #FFFFFF 44%, #C9BCFF 50%, #8CCFC6 56%, #ECEAE4 70%) 100% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; }
+.pv--hero .pv__url { margin-top: 2px; }
+.pv__bio { font-size: 14px; line-height: 1.55; color: var(--text-2); max-width: 36em; }
+.pv__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.pv__tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; color: #D9CCFF; background: rgba(185, 166, 240, .1); box-shadow: inset 0 0 0 1px rgba(185, 166, 240, .22); }
+.pv__links-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 2px; }
+.pv__lnk { display: grid; place-items: center; height: 38px; border-radius: 12px; font-size: 13px; font-weight: 700; background: #232328; box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .08); color: var(--text); }
+.pv__lnk--main { background: linear-gradient(135deg, #8CCFC6, #A9B8F5); color: #121211; box-shadow: none; }
+
 /* Breiten */
 @media (max-width: 900px) {
   :root { --pad: 20px; }
@@ -666,6 +692,8 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
   .art--l .gl { transform: scale(1.5); }
   .art--ov .gl { transform: none; }
   .pv--l .pv__name { font-size: 24px; }
+  .pv--hero .pv__banner { height: 132px; }
+  .pv__links-row { grid-template-columns: 1fr 1fr 1fr; }
   .merk { left: var(--pad); right: var(--pad); width: auto; }
 }
 @media (max-width: 400px) {
