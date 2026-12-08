@@ -4,7 +4,9 @@
 // sind Klassen in store.css. Ohne document (tests/store-page.cjs) werden nur die Daten exportiert.
 //
 // Ehrlich bleiben: Kaufen geht heute nur das Gestaltungspaket, und zwar im Profil auf xyntal.com.
-// Teile mit bald: true sind noch nicht gebaut und zeigen „Bald verfügbar“, nie einen Preis.
+// Teile, Looks und Pakete mit bald: true sind noch nicht gebaut oder nicht einzeln kaufbar und zeigen „Bald verfügbar“,
+  // nie einen Preis. Profilseiten (look.layout), Overlays (look.overlay), die Designs Schiefer bis Tiefsee und die drei
+  // Looks gibt es seit Migration 20270105120000 bzw. public/look-editor.js und public/cosmetics-code.js wirklich.
 (() => {
   "use strict";
 
@@ -24,18 +26,18 @@
     nord: { file: "nordlicht", art: "banner", w: 672, h: 288, alt: "Nordlicht: Polarlichter über Bergen und einem gefrorenen See" },
     neon: { file: "neon-city", art: "banner", w: 672, h: 288, alt: "Neon City: leuchtende Großstadt bei Nacht" },
     glut: { file: "glut", art: "banner", w: 672, h: 288, alt: "Glut: Vulkan mit glühender Lava" },
-    // Neue Designs (bald): als SVG gezeichnet, ohne @2x, weil Vektor
-    schiefer: { file: "schiefer", svg: true, art: "banner", w: 672, h: 288, alt: "Schiefer: dunkle Schieferschichten mit einer feinen türkisen Linie" },
-    papier: { file: "papier", svg: true, art: "banner", w: 672, h: 288, alt: "Papier: liniertes Briefpapier mit Tintenschwung und Stempel" },
-    kirsch: { file: "kirschbluete", svg: true, art: "banner", w: 672, h: 288, alt: "Kirschblüte: blühender Ast und fallende Blätter in der Abenddämmerung" },
-    gold: { file: "goldader", svg: true, art: "banner", w: 672, h: 288, alt: "Goldader: leuchtende Goldadern auf schwarzem Marmor" },
-    tiefsee: { file: "tiefsee", svg: true, art: "banner", w: 672, h: 288, alt: "Tiefsee: leuchtende Quallen in dunkelblauem Wasser" },
+    // Neue Designs: Banner als SVG, ohne @2x, weil Vektor; erzeugt aus den echten Bannern in public/cosmetics-code.js (unbewegt)
+    schiefer: { file: "schiefer", svg: true, art: "banner", w: 672, h: 288, alt: "Schiefer: geschichtete dunkle Schieferplatten mit feinen Lichtkanten" },
+    papier: { file: "papier", svg: true, art: "banner", w: 672, h: 288, alt: "Papier: geripptes helles Büttenpapier mit Wasserzeichen-Rosette und doppelter Linie" },
+    kirsch: { file: "kirschbluete", svg: true, art: "banner", w: 672, h: 288, alt: "Kirschblüte: blühender Zweig und fallende Blütenblätter in der Abenddämmerung" },
+    gold: { file: "goldader", svg: true, art: "banner", w: 672, h: 288, alt: "Goldader: leuchtende Goldrisse auf tiefem Schwarz" },
+    tiefsee: { file: "tiefsee", svg: true, art: "banner", w: 672, h: 288, alt: "Tiefsee: leuchtende Quallen und Lichtstrahlen in dunkelblauem Wasser" },
   };
 
   // id, kategorie, name, beschreibung, farbe a, farbe b, zeichen, tag, stil (s schlicht, v ausgefallen), bald (noch nicht gebaut)
   const RAW = [
-    ["schiefer", "designs", "Schiefer", "Ruhiges Grau, feine Linie, nichts lenkt ab.", "#4A4D52", "#1E2023", "S", "neu", "s", 1],
-    ["papier", "designs", "Papier", "Hell und klar, wie ein gutes Briefpapier.", "#8C877C", "#3A3833", "P", "neu", "s", 1],
+    ["schiefer", "designs", "Schiefer", "Ruhiges Grau, feine Linie, nichts lenkt ab.", "#4A4D52", "#1E2023", "S", "neu", "s", 0],
+    ["papier", "designs", "Papier", "Hell und klar, wie ein gutes Briefpapier.", "#8C877C", "#3A3833", "P", "neu", "s", 0],
     ["rabe", "designs", "Rabenschwinge", "Ein Rahmen aus dunklen Federn für dein Profilbild.", "#3B3B52", "#1C1C26", "R", "", "v", 0],
     ["rose", "designs", "Dornenrose", "Rosenranken als Rahmen um dein Profilbild.", "#6B2F3A", "#2A1519", "D", "", "v", 0],
     ["mond", "designs", "Mondsichel", "Mondsichel mit Sternen und Wolken als Rahmen.", "#2D4A6B", "#151F2B", "M", "", "s", 0],
@@ -43,19 +45,19 @@
     ["nord", "designs", "Nordlicht", "Polarlichter über Bergen und Eis als Banner.", "#2F5A55", "#16232A", "N", "", "v", 0],
     ["neon", "designs", "Neon City", "Leuchtende Linien, Großstadt bei Nacht.", "#5A2F6B", "#1E1428", "C", "", "v", 0],
     ["glut", "designs", "Glut", "Warmes Orange, als würde es glühen.", "#7A4422", "#2A1810", "G", "", "v", 0],
-    ["kirsch", "designs", "Kirschblüte", "Zartrosa Blüten fallen über dein Banner.", "#6B3F55", "#2A1820", "K", "neu", "v", 1],
-    ["gold", "designs", "Goldader", "Feine Goldlinien auf tiefem Schwarz.", "#6B5A2A", "#221D10", "G", "neu", "s", 1],
-    ["tiefsee", "designs", "Tiefsee", "Dunkles Blau mit leuchtenden Quallen.", "#1F4A5A", "#0F1E26", "T", "neu", "v", 1],
-    ["s-karte", "seiten", "Profilseite Visitenkarte", "Alles Wichtige auf einen Blick, kompakt in einer Spalte.", "#3A3A37", "#1C1C1A", "", "", "s", 1],
-    ["s-portfolio", "seiten", "Profilseite Portfolio", "Deine Projekte groß im Raster, Text darunter.", "#3A3A37", "#1C1C1A", "", "", "s", 1],
-    ["s-magazin", "seiten", "Profilseite Magazin", "Große Überschrift, lange Texte, wie ein Artikel.", "#3A3A37", "#1C1C1A", "", "", "s", 1],
-    ["s-buehne", "seiten", "Profilseite Bühne", "Vollbild-Banner, dein Name mittig darüber.", "#3A3A37", "#1C1C1A", "", "neu", "v", 1],
-    ["o-schnee", "overlay", "Overlay Schneefall", "Leise Flocken fallen über deine ganze Seite.", "#2D4A6B", "#151F2B", "", "", "v", 1],
-    ["o-sterne", "overlay", "Overlay Sternenstaub", "Funkelnde Punkte blitzen langsam über deiner ganzen Seite auf.", "#2A2A45", "#14141F", "", "", "v", 1],
-    ["o-korn", "overlay", "Overlay Filmkorn", "Feines Rauschen wie bei analogem Film, über deiner ganzen Seite.", "#44443F", "#1C1C1A", "", "", "s", 1],
-    ["o-regen", "overlay", "Overlay Regen", "Schräge Regenstreifen über deiner ganzen Seite, ruhig und dunkel.", "#2D3A4A", "#151A20", "", "", "v", 1],
-    ["o-glueh", "overlay", "Overlay Glühwürmchen", "Warme Lichtpunkte schweben über deine ganze Seite.", "#4A3A1F", "#1F1A10", "", "neu", "v", 1],
-    ["o-scan", "overlay", "Overlay Scanlines", "Waagrechte Linien wie auf einem alten Bildschirm, über deiner ganzen Seite.", "#2F5A55", "#16232A", "", "", "v", 1],
+    ["kirsch", "designs", "Kirschblüte", "Zartrosa Blüten fallen über dein Banner.", "#6B3F55", "#2A1820", "K", "neu", "v", 0],
+    ["gold", "designs", "Goldader", "Feine Goldlinien auf tiefem Schwarz.", "#6B5A2A", "#221D10", "G", "neu", "s", 0],
+    ["tiefsee", "designs", "Tiefsee", "Dunkles Blau mit leuchtenden Quallen.", "#1F4A5A", "#0F1E26", "T", "neu", "v", 0],
+    ["s-karte", "seiten", "Profilseite Visitenkarte", "Alles Wichtige auf einen Blick, kompakt in einer Spalte.", "#3A3A37", "#1C1C1A", "", "", "s", 0],
+    ["s-portfolio", "seiten", "Profilseite Portfolio", "Deine Projekte groß im Raster, Text darunter.", "#3A3A37", "#1C1C1A", "", "", "s", 0],
+    ["s-magazin", "seiten", "Profilseite Magazin", "Große Überschrift, lange Texte, wie ein Artikel.", "#3A3A37", "#1C1C1A", "", "", "s", 0],
+    ["s-buehne", "seiten", "Profilseite Bühne", "Vollbild-Banner, dein Name mittig darüber.", "#3A3A37", "#1C1C1A", "", "neu", "v", 0],
+    ["o-schnee", "overlay", "Overlay Schneefall", "Leise Flocken fallen über deine ganze Seite.", "#2D4A6B", "#151F2B", "", "", "v", 0],
+    ["o-sterne", "overlay", "Overlay Sternenstaub", "Funkelnde Punkte blitzen langsam über deiner ganzen Seite auf.", "#2A2A45", "#14141F", "", "", "v", 0],
+    ["o-korn", "overlay", "Overlay Filmkorn", "Feines Rauschen wie bei analogem Film, über deiner ganzen Seite.", "#44443F", "#1C1C1A", "", "", "s", 0],
+    ["o-regen", "overlay", "Overlay Regen", "Schräge Regenstreifen über deiner ganzen Seite, ruhig und dunkel.", "#2D3A4A", "#151A20", "", "", "v", 0],
+    ["o-glueh", "overlay", "Overlay Glühwürmchen", "Warme Lichtpunkte schweben über deine ganze Seite.", "#4A3A1F", "#1F1A10", "", "neu", "v", 0],
+    ["o-scan", "overlay", "Overlay Scanlines", "Waagrechte Linien wie auf einem alten Bildschirm, über deiner ganzen Seite.", "#2F5A55", "#16232A", "", "", "v", 0],
     ["plakativ", "schrift", "Schrift Plakativ", "Laut und kantig, für Namen, die auffallen.", "#3A3A37", "#1C1C1A", "Aa", "", "v", 0],
     ["code", "schrift", "Schrift Code", "Monospace-Look für Entwickler und Tüftler.", "#3A3A37", "#1C1C1A", "Aa", "", "s", 0],
     ["rund", "schrift", "Schrift Rund", "Weich und freundlich.", "#3A3A37", "#1C1C1A", "Aa", "", "s", 0],
@@ -77,28 +79,31 @@
   }));
   const ids = (k) => ITEMS.filter((p) => p.k === k).map((p) => p.id);
 
-  // Pakete. Nur das Gestaltungspaket ist echt (Kauf im Profil); die anderen kommen bald.
-  // Neue Profil-Designs werden Teil des Gestaltungspakets, sobald sie fertig sind (wie bisher auf der Seite).
+  // Pakete. Nur das Gestaltungspaket ist echt (Kauf im Profil) und enthält alle Teile; die anderen Pakete gibt es nicht
+  // einzeln zu kaufen und bleiben darum „bald“.
   const PACKS = [
     { id: "p-start", bald: true, kicker: "START-PAKET", name: "Erster Eindruck", desc: "Für den schnellen Unterschied: Name und Profilbild.",
       items: ["Alle 3 Schriften", "Alle 4 Namenseffekte", "Alle 3 Profilbild-Formen"], cover: [...ids("schrift"), ...ids("effekt"), ...ids("form")] },
     { id: "p-gestaltung", featured: true, kicker: "FÜR DEIN PROFIL", name: "Gestaltungspaket", desc: "Alles, was es heute für dein Profil gibt. Einmal zahlen, für immer behalten.",
       items: ["Schriften Plakativ, Code und Rund", "Namenseffekte Farbverlauf, Schimmer, Leuchten, Schreibmaschine", "Profilbild-Formen Sechseck, Welle, Stern",
-        "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik", "7 Profil-Designs, neue kommen dazu, sobald sie fertig sind",
+        "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik",
+        "Aufbau der Seite: Visitenkarte, Portfolio, Magazin, Bühne", "Overlays über der ganzen Seite: Schneefall, Sternenstaub, Filmkorn, Regen, Glühwürmchen, Scanlines",
+        "Fertige Looks: Nordlicht-Abend, Klar & seriös, Neon-Nacht", "12 Profil-Designs, neu dabei: Schiefer, Papier, Kirschblüte, Goldader, Tiefsee",
         "Premium-Themes im Baukasten: Gold, Aurora, Holo, Noir", "Hintergrund-Effekte im Baukasten: Aurora, Farbverlauf, Lichtkegel, Raster 3D, Lichtstrahlen",
         "Kein Abo, keine laufenden Kosten"],
-      cover: [...ids("designs"), ...ids("schrift"), ...ids("effekt"), ...ids("form"), ...ids("zeiger"), ...ids("musik")] },
+      cover: [...ids("designs"), ...ids("seiten"), ...ids("overlay"), ...ids("schrift"), ...ids("effekt"), ...ids("form"), ...ids("zeiger"), ...ids("musik")] },
     { id: "p-designs", bald: true, kicker: "DESIGN-PAKET", name: "Alle Profil-Designs", desc: "Rahmen, Avatar-Deko und Banner, fertig abgestimmt.",
       items: ["Alle 12 Profil-Designs", "Schlichte und ausgefallene", "Neue Designs inklusive"], cover: ids("designs") },
     { id: "p-seiten", bald: true, kicker: "SEITEN-PAKET", name: "Seiten & Overlays", desc: "Neuer Aufbau für deine ganze Seite und Effekte darüber.",
       items: ["Alle 4 Profilseiten", "Alle 6 Overlays", "Neue Seiten inklusive"], cover: [...ids("seiten"), ...ids("overlay")] },
   ];
 
+  // Looks wie in public/look-editor.js (LOOKS: nordlicht, klar, neon); „bald“, solange ein Teil noch nicht gebaut ist
   const LOOKS = [
     { id: "l-nord", name: "Nordlicht-Abend", mood: "RUHIG · LEUCHTEND", parts: ["nord", "o-sterne", "schimmer", "sechseck"] },
     { id: "l-klar", name: "Klar & seriös", mood: "SCHLICHT", parts: ["schiefer", "s-karte", "rund"] },
     { id: "l-neon", name: "Neon-Nacht", mood: "LAUT · AUFFÄLLIG", parts: ["neon", "o-scan", "leuchten", "code", "stern"] },
-  ];
+  ].map((l) => ({ ...l, bald: l.parts.some((id) => { const p = ITEMS.find((x) => x.id === id); return !p || p.bald; }) }));
 
   // Suche: alle Wörter müssen passen (UND). Umlaute werden auf beiden Seiten vereinheitlicht (ä = ae, ß = ss),
   // damit „buehne“ die Bühne findet. Stilwörter zählen nur als ganzes Wort, sonst fände „ä“ alles „Auffällige“.
@@ -195,7 +200,7 @@
     renderMerkList();
   };
   const catOf = (id) => byId[id] ? CATS[byId[id].k] : packById[id] ? "Paket" : "Look";
-  const statusTextOf = (id) => (byId[id] && !byId[id].bald) ? "Im Gestaltungspaket" : "Bald verfügbar";
+  const statusTextOf = (id) => ((byId[id] && !byId[id].bald) || (lookById[id] && !lookById[id].bald)) ? "Im Gestaltungspaket" : "Bald verfügbar";
   const renderMerkList = () => {
     merkEmpty.hidden = merk.length > 0;
     merkList.replaceChildren(...merk.map((id) => {
@@ -267,7 +272,8 @@
     const im = IMG[p.id];
     const img = document.createElement("img");
     const base = "/img/designs/" + encodeURIComponent(im.file);
-    if (im.svg) img.src = base + ".svg";
+    // ?v: Bilder liegen eine Woche im Cache (Caddyfile); die SVGs wurden von Entwurf auf die echten Banner umgestellt
+    if (im.svg) img.src = base + ".svg?v=2";
     else {
       img.src = base + ".webp";
       img.srcset = base + ".webp 1x, " + base + "@2x.webp 2x";
@@ -462,7 +468,7 @@
     head.append(t, h("span", "mono look__mood", l.mood));
     const foot = h("div", "look__foot");
     const st = h("div", "look__st");
-    st.append(h("span", "status status--bald", "Bald verfügbar"), h("span", "look__note", l.parts.length + " Teile zusammen"));
+    st.append(l.bald ? h("span", "status status--bald", "Bald verfügbar") : statusEl(l), h("span", "look__note", l.parts.length + " Teile zusammen"));
     foot.append(st, merkBtn(l.id, "pill"));
     body.append(head, partChips(l.parts), foot);
     card.append(preview(l.parts, "m", false), body);

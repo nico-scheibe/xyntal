@@ -1,6 +1,7 @@
 // Shop-Seite xyntal.store (store/): passt zur CSP von Caddy (nur 'self', keine style-Attribute, kein Inline-Script),
 // alle Bilder vorhanden, Sortiment stimmig (IDs eindeutig, Pakete und Looks zeigen auf echte Teile),
-// ehrlich (nur das Gestaltungspaket ist kaufbar, alles andere „bald“, keine erfundenen Preise).
+// ehrlich (nur das Gestaltungspaket ist kaufbar, genau die gebauten Teile und Looks sind „im Gestaltungspaket“,
+// der Rest „bald“, keine erfundenen Preise).
 // Start: node tests/store-page.cjs   (ohne Server und Browser)
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -50,11 +51,12 @@ for (const p of ITEMS) {
   assert.match(p.b, /^#[0-9A-F]{6}$/i, 'Farbe b bei ' + p.id);
 }
 
-// Bilder der Profil-Designs: Datei, @2x, Alt-Text, nur für Designs. Fertige Designs als webp (+ @2x),
-// angekündigte („bald“) nur als gezeichnete Vorschau (svg); sie behalten ihr „Bald“-Schild.
+// Bilder der Profil-Designs: Datei, @2x, Alt-Text, nur für Designs. Bild-Designs als webp (+ @2x),
+// die Code-Designs Schiefer bis Tiefsee als svg (aus den echten Bannern in public/cosmetics-code.js).
+const CODE_DESIGNS = ['schiefer', 'papier', 'kirsch', 'gold', 'tiefsee'];
 for (const [id, im] of Object.entries(IMG)) {
   assert.ok(byId[id] && byId[id].k === 'designs', 'Bild gehört zu keinem Profil-Design: ' + id);
-  assert.equal(Boolean(im.svg), byId[id].bald, 'fertige Designs als webp, angekündigte als svg: ' + id);
+  assert.equal(Boolean(im.svg), CODE_DESIGNS.includes(id), 'Bild-Designs als webp, Code-Designs als svg: ' + id);
   const files = im.svg ? [im.file + '.svg'] : [im.file + '.webp', im.file + '@2x.webp'];
   for (const f of files) assert.ok(fs.existsSync(path.join(dir, 'img', 'designs', f)), 'Bild fehlt: ' + f);
   assert.ok(im.alt && im.alt.length > 5, 'Alt-Text fehlt: ' + id);
@@ -63,15 +65,23 @@ for (const f of fs.readdirSync(path.join(dir, 'img', 'designs')).filter((f) => /
   assert.ok(Object.values(IMG).some((im) => im.file + (im.svg ? '.svg' : '.webp') === f), 'Bild ohne Eintrag: ' + f);
 }
 
-// Sortiment wie abgestimmt: 12 Designs (7 echt, 5 bald), 4 Profilseiten, 6 Overlays (bald)
+// Sortiment wie abgestimmt: 12 Designs, 4 Profilseiten, 6 Overlays. Seit #423 (Migration 20270105120000,
+// public/look-editor.js, public/cosmetics-code.js) sind alle gebaut: Aufbau karte/portfolio/magazin/buehne,
+// Overlays snow/stardust/grain/rain/fireflies/scanlines, Pakete schiefer/papier/kirschbluete/goldader/tiefsee.
 const count = (k, bald) => ITEMS.filter((p) => p.k === k && (bald === undefined || p.bald === bald)).length;
 assert.equal(count('designs'), 12);
-assert.equal(count('designs', false), 7);
-assert.equal(count('seiten', true), 4);
-assert.equal(count('overlay', true), 6);
-for (const k of ['schrift', 'effekt', 'form', 'zeiger', 'musik']) assert.equal(count(k, true), 0, k + ' gibt es heute schon');
-assert.deepEqual(ITEMS.filter((p) => p.k === 'designs' && !p.bald).map((p) => p.name).sort(),
-  ['Dornenrose', 'Glut', 'Mondsichel', 'Neon City', 'Nordlicht', 'Rabenschwinge', 'X-Siegel']);
+assert.equal(count('seiten'), 4);
+assert.equal(count('overlay'), 6);
+const ECHT = ['schiefer', 'papier', 'rabe', 'rose', 'mond', 'siegel', 'nord', 'neon', 'glut', 'kirsch', 'gold', 'tiefsee',
+  's-karte', 's-portfolio', 's-magazin', 's-buehne', 'o-schnee', 'o-sterne', 'o-korn', 'o-regen', 'o-glueh', 'o-scan',
+  'plakativ', 'code', 'rund', 'verlauf', 'schimmer', 'leuchten', 'tipp', 'sechseck', 'welle', 'stern', 'punkt', 'ring', 'licht', 'musik'];
+assert.deepEqual(ITEMS.filter((p) => !p.bald).map((p) => p.id).sort(), [...ECHT].sort(), 'genau die gebauten Teile sind nicht „bald“');
+assert.deepEqual(ITEMS.filter((p) => p.bald).map((p) => p.id), [], 'kein Teil mehr „bald“');
+assert.deepEqual(ITEMS.filter((p) => p.k === 'designs').map((p) => p.name).sort(),
+  ['Dornenrose', 'Glut', 'Goldader', 'Kirschblüte', 'Mondsichel', 'Neon City', 'Nordlicht', 'Papier', 'Rabenschwinge', 'Schiefer', 'Tiefsee', 'X-Siegel']);
+// Namen wie im Produkt (look-editor.js CHOICES)
+assert.deepEqual(ITEMS.filter((p) => p.k === 'seiten').map((p) => p.name.replace('Profilseite ', '')), ['Visitenkarte', 'Portfolio', 'Magazin', 'Bühne']);
+assert.deepEqual(ITEMS.filter((p) => p.k === 'overlay').map((p) => p.name.replace('Overlay ', '')), ['Schneefall', 'Sternenstaub', 'Filmkorn', 'Regen', 'Glühwürmchen', 'Scanlines']);
 
 // Pakete und Looks zeigen nur auf echte Teile; Zahlen in den Texten stimmen
 for (const k of PACKS) {
@@ -91,12 +101,22 @@ for (const l of LOOKS) {
   assert.equal(new Set(l.parts.map((id) => byId[id].k)).size, l.parts.length, `Look ${l.id}: zwei Teile derselben Kategorie`);
 }
 assert.deepEqual(LOOKS.find((l) => l.id === 'l-klar').parts, ['schiefer', 's-karte', 'rund'], 'Klar & seriös: Schiefer, Visitenkarte, Rund');
+// Looks wie in look-editor.js: alle drei gebaut, also nicht „bald“; ein Look ist nur echt, wenn alle Teile echt sind
+assert.deepEqual(LOOKS.map((l) => l.name), ['Nordlicht-Abend', 'Klar & seriös', 'Neon-Nacht']);
+for (const l of LOOKS) assert.equal(l.bald, l.parts.some((id) => byId[id].bald), 'Look-Status folgt den Teilen: ' + l.id);
+assert.deepEqual(LOOKS.filter((l) => l.bald).map((l) => l.id), [], 'alle Looks sind gebaut');
 
 // Ehrlich: genau ein kaufbares Paket (Gestaltungspaket, Kauf im Profil), es enthält alle heute fertigen Teile
 const buyable = PACKS.filter((k) => !k.bald);
 assert.deepEqual(buyable.map((k) => k.name), ['Gestaltungspaket']);
 for (const p of ITEMS.filter((p) => !p.bald)) assert.ok(buyable[0].cover.includes(p.id), 'fertiges Teil nicht im Gestaltungspaket: ' + p.id);
-for (const p of ITEMS.filter((p) => p.k === 'seiten' || p.k === 'overlay')) assert.ok(!buyable[0].cover.includes(p.id), 'Gestaltungspaket verspricht ' + p.id);
+for (const p of ITEMS.filter((p) => p.bald)) assert.ok(!buyable[0].cover.includes(p.id), 'Gestaltungspaket verspricht ' + p.id);
+assert.deepEqual(PACKS.filter((k) => k.bald).map((k) => k.id), ['p-start', 'p-designs', 'p-seiten'], 'andere Pakete gibt es nicht einzeln');
+const inhalt = buyable[0].items.join(' | ');
+for (const w of ['Visitenkarte', 'Bühne', 'Schneefall', 'Scanlines', 'Nordlicht-Abend', 'Neon-Nacht', '12 Profil-Designs', 'Tiefsee'])
+  assert.ok(inhalt.includes(w), 'Gestaltungspaket nennt ' + w);
+assert.ok(!/sobald sie fertig sind|kommen bald/.test(inhalt), 'Gestaltungspaket verspricht nichts mehr für später');
+assert.ok(!/Profilseiten, Overlays und (fertige )?Looks kommen bald|Looks kommen bald|Neu und bald verfügbar|Nordlicht-Abend“ · bald/.test(html), 'Seite nennt Gebautes nicht mehr „bald“');
 assert.equal(PROFIL, 'https://xyntal.com/profil#aussehen');
 assert.ok(html.includes('href="https://xyntal.com/profil#aussehen"'), 'Kauf-Link ins Profil');
 assert.ok(!/(\d+[,.]\d{2}\s*€|€\s*\d|\[PREIS\]|\[SUMME\]|\[ZAHLARTEN\])/.test(html + js), 'keine Preise oder Platzhalter');
