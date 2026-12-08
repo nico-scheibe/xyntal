@@ -353,6 +353,8 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 
 /* Pakete */
 .packs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 18px; align-items: stretch; }
+/* Fünf Pakete: auf breiten Schirmen drei Spalten statt vier, sonst bliebe eins allein in der zweiten Reihe */
+@media (min-width: 1000px) { .packs { grid-template-columns: repeat(3, 1fr); } }
 .pack { border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; background: var(--panel-2); border: 1px solid var(--line-3); }
 .pack--featured { background: #1C2322; border-color: var(--accent); }
 .pack__top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 24px; flex-wrap: wrap; }
@@ -370,6 +372,26 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .pack__p { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
 .pack__p--bald { color: var(--text-2); }
 .pack__sub { font-size: 13px; line-height: 1.5; color: var(--text-3); }
+
+/* Design-Set Kirschblüte: Yoru #2A1530, Beni #C2416B, Sakura #F4B6C8, Kin #D9A766 */
+.pack--set { background: #1B1119; border-color: rgba(217, 167, 102, .45); }
+.pack--set .checks__i { color: #F4B6C8; }
+.badge--set { border: 1px solid rgba(217, 167, 102, .7); color: #E9C48E; }
+.pack__p--set { color: #F4B6C8; }
+.pack__acts { display: flex; flex-direction: column; gap: 10px; }
+.pack__cover { position: relative; height: 132px; margin: -8px -8px 0; border-radius: 16px; overflow: hidden;
+  background: radial-gradient(70% 90% at 78% 18%, rgba(194, 65, 107, .38), transparent 70%), radial-gradient(60% 80% at 15% 100%, rgba(244, 182, 200, .16), transparent 70%), linear-gradient(160deg, #2A1530, #160B16); }
+.pack__cover::before { content: ""; position: absolute; inset: 8px; border-radius: 10px; border: 1px solid rgba(217, 167, 102, .6); }
+.pack__cover::after { content: ""; position: absolute; inset: 12px; border-radius: 7px; border: 1px solid rgba(217, 167, 102, .25); }
+.pack__branch { position: absolute; z-index: 1; width: 124px; height: 124px; pointer-events: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45)); }
+.pack__branch--tl { left: -4px; top: -4px; }
+.pack__branch--br { right: -4px; bottom: -4px; transform: rotate(180deg); }
+.pack__swatches { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 8px; padding: 8px 12px; border-radius: 999px; background: rgba(22, 11, 22, .72); border: 1px solid rgba(217, 167, 102, .35); }
+.pack__sw { width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.pack__sw--yoru { background: #2A1530; }
+.pack__sw--beni { background: #C2416B; }
+.pack__sw--sakura { background: #F4B6C8; }
+.pack__sw--kin { background: #D9A766; }
 
 /* Looks */
 .looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 20px; }

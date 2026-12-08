@@ -11,6 +11,8 @@
   "use strict";
 
   const PROFIL = "https://xyntal.com/profil#aussehen";
+  // Pakete in „Profil-Designs“ (public/designs-shop.js): dort lässt sich ein Paket als Ganzes anprobieren
+  const DESIGNS = "https://xyntal.com/profil#designs";
   const MERK_KEY = "xyStoreMerkliste";
 
   const CATS = { designs: "Profil-Designs", seiten: "Profilseiten", overlay: "Overlays", schrift: "Schriften", effekt: "Effekte", zeiger: "Mauszeiger", musik: "Musik" };
@@ -81,6 +83,8 @@
 
   // Pakete. Nur das Gestaltungspaket ist echt (Kauf im Profil) und enthält alle Teile; die anderen Pakete gibt es nicht
   // einzeln zu kaufen und bleiben darum „bald“.
+  // set: true – ein Design-Set, das es heute schon gibt, aber nicht einzeln zu kaufen: steckt im Gestaltungspaket,
+  // einzelne Teile sind gratis oder gehören zu Plus. Kein Preis, Knopf führt zum Anprobieren ins Profil.
   const PACKS = [
     { id: "p-start", bald: true, kicker: "START-PAKET", name: "Erster Eindruck", desc: "Für den schnellen Unterschied: dein Name fällt auf.",
       items: ["Alle 3 Schriften", "Alle 4 Namenseffekte"], cover: [...ids("schrift"), ...ids("effekt")] },
@@ -91,6 +95,16 @@
         "Premium-Themes im Baukasten: Gold, Aurora, Holo, Noir", "Hintergrund-Effekte im Baukasten: Aurora, Farbverlauf, Lichtkegel, Raster 3D, Lichtstrahlen",
         "Kein Abo, keine laufenden Kosten"],
       cover: [...ids("designs"), ...ids("seiten"), ...ids("overlay"), ...ids("schrift"), ...ids("effekt"), ...ids("zeiger"), ...ids("musik")] },
+    // Inhalt wie pack.kirschbluete in public/cosmetics-code.js (Namen von dort), Hintergründe und Schrift wie
+    // Migration 20270106120000_karten_motive_sakura.sql: m-sakura-washi und mincho free, m-sakura-yoru/-mizu paid (= Plus)
+    { id: "p-kirsch", set: true, kicker: "DESIGN-SET", name: "Kirschblüten-Paket", desc: "Rosa Blüten, Gold und tiefes Nachtblau. Profil, Profilbild und Karte sehen damit aus einem Guss aus.",
+      items: ["Profil-Design Kirschblüte: Banner mit fallenden Blüten, Rahmen, Avatar-Deko, Effekt und Farbthema",
+        "6 Kartenrahmen: Goldfaden, Girlande, Eckzweige, Kamon-Siegel, Blütenkette, Leuchtrahmen",
+        "4 Rahmen fürs Profilbild: Blütenkranz, Zweig, Hanami-Glühen, Blütenblatt-Orbit",
+        "3 Karten-Hintergründe: Yoru · Nacht, Washi · Papier (gratis), Mizu · Wasser",
+        "Schrift Mincho für deine Karte (gratis)"],
+      note: "Einzeln kaufen geht noch nicht. Alles steckt im Gestaltungspaket, Washi und Mincho sind gratis. Yoru und Mizu gehören zu Plus.",
+      cover: ["kirsch"] },
     { id: "p-designs", bald: true, kicker: "DESIGN-PAKET", name: "Alle Profil-Designs", desc: "Rahmen, Avatar-Deko und Banner, fertig abgestimmt.",
       items: ["Alle 13 Profil-Designs", "Schlichte und ausgefallene", "Neue Designs inklusive"], cover: ids("designs") },
     { id: "p-seiten", bald: true, kicker: "SEITEN-PAKET", name: "Seiten & Overlays", desc: "Neuer Aufbau für deine ganze Seite und Effekte darüber.",
@@ -115,7 +129,7 @@
   };
 
   if (typeof document === "undefined") {
-    if (typeof module === "object" && module.exports) module.exports = { CATS, IMG, ITEMS, PACKS, LOOKS, MERK_KEY, PROFIL, matches };
+    if (typeof module === "object" && module.exports) module.exports = { CATS, IMG, ITEMS, PACKS, LOOKS, MERK_KEY, PROFIL, DESIGNS, matches };
     return;
   }
 
@@ -156,7 +170,7 @@
   };
 
   // ---------- Merkliste (nur im Browser, localStorage) ----------
-  const KNOWN = new Set([...ITEMS.map((p) => p.id), ...PACKS.filter((k) => k.bald).map((k) => k.id), ...LOOKS.map((l) => l.id)]);
+  const KNOWN = new Set([...ITEMS.map((p) => p.id), ...PACKS.filter((k) => k.bald || k.set).map((k) => k.id), ...LOOKS.map((l) => l.id)]);
   const loadMerk = () => {
     try {
       const raw = JSON.parse(window.localStorage.getItem(MERK_KEY) || "[]");
@@ -200,7 +214,7 @@
     renderMerkList();
   };
   const catOf = (id) => byId[id] ? CATS[byId[id].k] : packById[id] ? "Paket" : "Look";
-  const statusTextOf = (id) => ((byId[id] && !byId[id].bald) || (lookById[id] && !lookById[id].bald)) ? "Im Gestaltungspaket" : "Bald verfügbar";
+  const statusTextOf = (id) => ((byId[id] && !byId[id].bald) || (lookById[id] && !lookById[id].bald) || (packById[id] && packById[id].set)) ? "Im Gestaltungspaket" : "Bald verfügbar";
   const renderMerkList = () => {
     merkEmpty.hidden = merk.length > 0;
     merkList.replaceChildren(...merk.map((id) => {
@@ -530,12 +544,22 @@
   }));
 
   // ---------- Pakete ----------
+  // Cover eines Design-Sets: Yoru-Grund, doppelte Goldlinie, Kirschblüten-Zweige an zwei Ecken, Farbpalette (nur Deko)
+  const packCover = (k) => {
+    const c = hide(h("div", "pack__cover pack__cover--" + k.id));
+    const dots = h("div", "pack__swatches");
+    ["yoru", "beni", "sakura", "kin"].forEach((n) => dots.append(h("span", "pack__sw pack__sw--" + n)));
+    c.append(sakuraBranch("pack__branch pack__branch--tl"), sakuraBranch("pack__branch pack__branch--br"), dots);
+    return c;
+  };
   $("pakete-liste").replaceChildren(...PACKS.map((k) => {
-    const card = h("article", "pack" + (k.featured ? " pack--featured" : "") + (k.bald ? " pack--bald" : ""));
+    const card = h("article", "pack" + (k.featured ? " pack--featured" : "") + (k.bald ? " pack--bald" : "") + (k.set ? " pack--set pack--" + k.id : ""));
     card.setAttribute("aria-labelledby", "pack-" + k.id);
+    card.dataset.pack = k.id;
     const top = h("div", "pack__top");
     top.append(h("span", "mono pack__kicker", k.kicker),
-      h("span", "badge" + (k.bald ? " badge--bald" : " badge--now"), k.bald ? "BALD" : "JETZT IM PROFIL"));
+      k.set ? h("span", "badge badge--set", "IM GESTALTUNGSPAKET")
+        : h("span", "badge" + (k.bald ? " badge--bald" : " badge--now"), k.bald ? "BALD" : "JETZT IM PROFIL"));
     const title = h("h3", "pack__name", k.name);
     title.id = "pack-" + k.id;
     const list = h("ul", "checks");
@@ -543,18 +567,26 @@
     const price = h("div", "pack__price");
     if (k.bald) {
       price.append(h("span", "pack__p pack__p--bald", "Bald verfügbar"), h("span", "pack__sub", "Noch nicht erhältlich. Merk es dir für später."));
+    } else if (k.set) {
+      price.append(h("span", "pack__p pack__p--set", "Im Gestaltungspaket"), h("span", "pack__sub", k.note));
     } else {
       price.append(h("span", "pack__p", "Preis siehst du im Profil"), h("span", "pack__sub", "Gekauft wird in deinem Profil auf xyntal.com unter „Aussehen“."));
     }
     let action;
     if (k.bald) {
       action = merkBtn(k.id, "block");
+    } else if (k.set) {
+      action = h("div", "pack__acts");
+      const a = h("a", "btn btn--primary btn--block");
+      a.href = DESIGNS;
+      a.append(document.createTextNode("Im Profil anprobieren "), hide(h("span", "arr", "→")));
+      action.append(a, merkBtn(k.id, "block"));
     } else {
       action = h("a", "btn btn--primary btn--block");
       action.href = PROFIL;
       action.append(document.createTextNode("Im Profil kaufen "), hide(h("span", "arr", "→")));
     }
-    card.append(top, title, h("p", "pack__desc", k.desc), list, price, action);
+    card.append(...(k.set ? [packCover(k)] : []), top, title, h("p", "pack__desc", k.desc), list, price, action);
     return card;
   }));
 
