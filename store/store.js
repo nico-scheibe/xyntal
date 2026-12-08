@@ -48,7 +48,7 @@
     ["neon", "designs", "Neon City", "Leuchtende Linien, Großstadt bei Nacht.", "#5A2F6B", "#1E1428", "C", "", "v", 0],
     ["glut", "designs", "Glut", "Warmes Orange, als würde es glühen.", "#7A4422", "#2A1810", "G", "", "v", 0],
     ["aurora", "designs", "Aurora", "Sterne auf einem Verlauf aus Violett, Blau und Türkis.", "#4A3A8A", "#1A1430", "A", "", "v", 0],
-    ["kirsch", "designs", "Kirschblüte", "Zartrosa Blüten fallen über dein Banner.", "#6B3F55", "#2A1820", "K", "neu", "v", 0],
+    ["kirsch", "designs", "Kirschblüte", "Blüten fallen über dein Banner. Dazu 6 Kartenrahmen und 4 Rahmen fürs Profilbild.", "#6B3F55", "#2A1820", "K", "neu", "v", 0],
     ["gold", "designs", "Goldader", "Feine Goldlinien auf tiefem Schwarz.", "#6B5A2A", "#221D10", "G", "neu", "s", 0],
     ["tiefsee", "designs", "Tiefsee", "Dunkles Blau mit leuchtenden Quallen.", "#1F4A5A", "#0F1E26", "T", "neu", "v", 0],
     ["s-karte", "seiten", "Profilseite Visitenkarte", "Alles Wichtige auf einen Blick, kompakt in einer Spalte.", "#3A3A37", "#1C1C1A", "", "", "s", 0],
