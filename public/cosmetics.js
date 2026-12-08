@@ -74,6 +74,9 @@
       areas: Array.isArray(raw.areas) ? raw.areas.filter((a) => AREAS.includes(a)) : [],
       animated: !!raw.animated,
       price: typeof raw.price === "string" ? raw.price.slice(0, 40) : "Gestaltungspaket",
+      // Freigabe im Katalog: 'live' (im Store für alle) oder 'draft' (nur Admins). Ohne Angabe Entwurf, damit nichts
+      // aus Versehen öffentlich wird. Maßgeblich ist der Server (setAccess, public.cosmetic_items).
+      status: raw.status === "live" ? "live" : "draft",
     };
     if (source === "image") {
       it.asset = asset(raw.asset);
@@ -106,6 +109,9 @@
       id: p.id, name: typeof p.name === "string" ? p.name.slice(0, 80) : p.id,
       items: Object.freeze((Array.isArray(p.items) ? p.items : []).filter(validId).slice(0, 50)),
       price: typeof p.price === "string" ? p.price.slice(0, 40) : "Gestaltungspaket",
+      collection: typeof p.collection === "string" ? p.collection.slice(0, 60) : "",
+      blurb: typeof p.blurb === "string" ? p.blurb.slice(0, 160) : "",
+      status: p.status === "live" ? "live" : "draft",
     });
   }
 
@@ -153,6 +159,27 @@
   function allPacks() {
     return [...packs, ...[...registeredPacks.values()].filter((p) => !packs.some((x) => x.id === p.id))];
   }
+
+  // ---------- Freigabe (Entwurf / im Store) ----------
+  // Der Server sagt, was freigegeben ist (get_cosmetics_access: live für alle, draft nur für Admins). Bis er
+  // antwortet, gilt der status aus dem Katalog. Entwürfe sieht nur, wer Admin ist – angewendet werden sie
+  // ohnehin nur dort, wo card_look_clean sie durchlässt (serverseitig).
+  const access = { admin: false, live: null, draft: null };
+  function setAccess(a) {
+    const o = a && typeof a === "object" ? a : {};
+    access.admin = o.admin === true;
+    access.live = Array.isArray(o.live) ? new Set(o.live.filter(validId)) : null;
+    access.draft = Array.isArray(o.draft) ? new Set(o.draft.filter(validId)) : null;
+  }
+  function isDraft(id) {
+    const it = typeof id === "string" ? get(id) : id;
+    if (!it) return true;
+    if (access.live) return !access.live.has(it.id);
+    return it.status !== "live";
+  }
+  const visible = (id) => access.admin || !isDraft(id);
+  const packDraft = (p) => !p || p.items.length === 0 || p.items.every((i) => isDraft(i));
+  const packVisible = (p) => access.admin || !packDraft(p);
 
   // Aufrufe vor dem Laden des Katalogs warten auf ready
   const later = (fn) => (...args) => {
@@ -601,6 +628,12 @@
     packs: allPacks,
     register,
     registerPack,
+    setAccess,
+    isAdmin: () => access.admin,
+    isDraft,
+    visible,
+    packDraft,
+    packVisible,
     frame: later(frame),
     deco: later(deco),
     effect: later(effect),

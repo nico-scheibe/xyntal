@@ -65,6 +65,10 @@
   -webkit-mask-image: linear-gradient(to right, transparent calc(100% - var(--cx-plate-s)), #000 calc(100% - var(--cx-plate-s) + 18px));
   mask-image: linear-gradient(to right, transparent calc(100% - var(--cx-plate-s)), #000 calc(100% - var(--cx-plate-s) + 18px));
 }
+/* Code-Namensschilder (Kollektionen): auf der Karte nur das Motiv im rechten Streifen, ohne Tönung dahinter –
+   sonst stünde eine Fläche hinter Name, Rolle und Abzeichen */
+.my-card .mc-id.cx-has-plate .cx-k-plate::before { display: none; }
+.my-card .mc-id.cx-has-plate .cx-k-plate-art { top: 50%; height: min(100%, var(--cx-plate-h)); max-width: var(--cx-plate-s); transform: translateY(-50%); }
 /* Hover schiebt das Motiv sonst unter den Text */
 .my-card .mc-id.cx-has-plate:is(:hover, :focus-within) .cx-plate-art { transform: none; }
 

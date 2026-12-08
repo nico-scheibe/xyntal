@@ -1,14 +1,26 @@
 /* Xyntal Cosmetics – Ebenen der Rahmen-Engine (cosmetics.js). Präfix cx-.
    Alle Ebenen sind aria-hidden und pointer-events:none; Animationen nur transform/opacity. */
 
-.cx-iso { isolation: isolate; }
+/* ---------- Ebenen-Modell (fest, für alle Pakete) ----------
+   Jede Fläche mit Designs (.cx-host) ist ein eigener Stacking Context; darin liegen die Ebenen auf festen Stufen,
+   jede Ebene wieder mit eigenem Stacking Context (isolation), damit sich Teile innen nie mit anderen Ebenen mischen:
+     Hintergrund  Fläche selbst + Farbthema (Variablen)          –
+     Banner       .cx-banner, Namensschild-Motiv .cx-plate     --cx-z-banner  (-1, hinter dem Inhalt)
+     Karte        Inhalt der Fläche (Text, Knöpfe)             auto
+     Rahmen       .cx-frame (auf der Karte AUSSEN herum)       --cx-z-frame   (3)
+     Avatar-Deko  .cx-deco (Ring ums Profilbild)               --cx-z-deco    (4)
+     Effekt       .cx-effect (einmal über der Karte)           --cx-z-effect  (5)
+   Alle Ebenen: aria-hidden, pointer-events:none; Bewegung nur transform/opacity. */
+:root { --cx-z-banner: -1; --cx-z-frame: 3; --cx-z-deco: 4; --cx-z-effect: 5; }
+.cx-iso, :where(.cx-host) { isolation: isolate; }
 :where(.cx-host) { position: relative; }
+.cx-frame, .cx-deco, .cx-effect, .cx-plate, .cx-banner { isolation: isolate; }
 
 /* ---------- Rahmen ---------- */
 .cx-frame {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: var(--cx-z-frame);
   pointer-events: none;
   border-radius: inherit;
 }
@@ -40,7 +52,7 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  z-index: 2;
+  z-index: var(--cx-z-deco);
   pointer-events: none;
   transform: translate(-50%, -50%);
 }
@@ -62,7 +74,7 @@
 .cx-effect {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: var(--cx-z-effect);
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
@@ -95,7 +107,7 @@
 .cx-plate {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--cx-z-banner);
   overflow: hidden;
   border-radius: inherit;
   pointer-events: none;
@@ -136,7 +148,7 @@
 .cx-banner {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: var(--cx-z-banner);
   border-radius: inherit;
   background: no-repeat center / cover;
   pointer-events: none;
