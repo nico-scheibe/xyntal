@@ -292,5 +292,46 @@
     });
   }
 
-  window.XyntalKatalog = Object.freeze({ TYPES, TYPE, LAYERS, SLOTS, SLOT_BY_ENGINE, FONT_STACK, build, access, index, search, fold, thumb, paint, esc });
+  // ---------- Bühne: große Live-Vorschau (Overlay und Store-Detail) ----------
+  // o: { view: 'card' | 'profile' | 'mobile', look: Design-look (Engine-Schlüssel + frames), font, fx, overlay, still,
+  //      me: {name, headline, avatar_path, avatar_item}, card: Karte (get_my_card) oder null → Beispielkarte, t }
+  const SAMPLE = { name: "Alex Beispiel", role: "Design", level: "Fortgeschritten", city: "Hamburg", mode: "Hybrid", hours: 12,
+    pitch: "Ich gestalte Apps, die man gern benutzt.", looking: "Mitgründer:in", skills: ["Figma", "UX", "Branding"], handle: "alex", design: {} };
+  function stageHtml(o) {
+    const t = o.t || ((x) => x);
+    const me = o.me || {};
+    const name = String(me.name || (o.card && o.card.name) || "").trim() || SAMPLE.name;
+    const head = String(me.headline || "").trim();
+    const av = (cls) => (typeof avatar === "function" ? avatar(name, cls, me.avatar_path || "", me.avatar_item || "") : `<div class="avatar ${cls}" aria-hidden="true"><span>${esc(name[0])}</span></div>`)
+      .replace('<div class="avatar', '<div data-cx="avatar" class="avatar');
+    const still = o.still || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const ov = o.overlay ? `<span class="lk-ov lk-ov--${esc(o.overlay)} lk-ov--in${still ? " is-still" : ""}" aria-hidden="true"></span>` : "";
+    const attrs = `data-look-font="${esc(o.font || "sans")}"${o.fx ? ` data-look-fx="${esc(o.fx)}"` : ""}`;
+    if (o.view === "profile") {
+      return `<div class="kst-look" ${attrs}><div class="pf kst-pf kst-prof" data-cx="profile">${ov}
+          <div class="kst-banner" data-cx="banner"></div>
+          <div class="kst-prof-row">${av("kst-av")}<div class="kst-prof-text"><h3 class="mc-name" style="--lk-len:${name.length}">${esc(name)}</h3>${head ? `<p>${esc(head)}</p>` : ""}</div></div>
+          <div class="kst-member" data-cx="nameplate">${av("kst-av-s")}<b>${esc(name)}</b></div>
+          <div class="kst-chat"><p class="kst-msg">${esc(t("Hast du diese Woche Zeit?"))}</p><div class="kst-msg is-mine" data-cx="message" data-cx-mine="1"><span>${esc(t("Klar, Donnerstag um 10?"))}</span></div></div>
+        </div></div>`;
+    }
+    const data = o.card && o.card.name ? { ...o.card, design: o.card.design || {} } : { ...SAMPLE, name };
+    return `<div class="kst-look${o.view === "mobile" ? " is-mobile" : ""}" ${attrs}><div class="pf kst-pf">${ov}
+        <div class="xcard-host kst-cardhost">${window.XyntalCardHtml ? window.XyntalCardHtml(data, { t }) : ""}</div></div></div>`;
+  }
+  let stageTok = 0;
+  function stage(el, o) {
+    if (!el) return Promise.resolve();
+    const tok = ++stageTok;
+    if (window.XyntalCardCosmetics) window.XyntalCardCosmetics.clear(el);
+    el.innerHTML = stageHtml(o);
+    const name = el.querySelector(".mc-name");
+    if (name) name.style.setProperty("--lk-len", String(Math.max(1, (name.textContent || "").trim().length)));
+    if (!window.XyntalCardCosmetics) return Promise.resolve();
+    const lk = { ...(o.look || {}) };
+    if (o.still) lk.still = true;
+    return window.XyntalCardCosmetics.apply(el, lk, { key: `kst-${o.key || ""}-${tok}`, static: !!o.still }).catch(() => {});
+  }
+
+  window.XyntalKatalog = Object.freeze({ TYPES, TYPE, LAYERS, SLOTS, SLOT_BY_ENGINE, FONT_STACK, build, access, index, search, fold, thumb, paint, esc, stage, stageHtml, SAMPLE });
 })();

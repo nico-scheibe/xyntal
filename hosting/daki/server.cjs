@@ -830,6 +830,12 @@ function serve(req, res) {
   }
   // xyntal.com/vorlagen/<kurzname>: Seite einer Karten-Vorlage (pages/vorlagen.js liest den Kurznamen)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/vorlagen\/[a-z0-9][a-z0-9-]{1,47}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'vorlagen.html'))) file = path.join(currentRoot, 'vorlagen.html');
+  // xyntal.com/store und /store/…: der Store (eine Seite, shop-app.js liest die Adresse). Noch nicht öffentlich: noindex,
+  // nicht im Menü, nicht in der Sitemap; die Seite selbst zeigt den Inhalt nur Admins.
+  if (/^\/store(\/|$)/.test(pathname)) {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/store\/[a-z0-9][a-z0-9./-]{0,119}$/.test(pathname) && !pathname.includes('..') && fs.existsSync(path.join(currentRoot, 'store.html'))) file = path.join(currentRoot, 'store.html');
+  }
   // xyntal.com/name/invite: Einladungsseite (Promo-Code = Link-Name, führt zur Registrierung)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/[a-z0-9äöü][a-z0-9äöü_-]{2,19}\/invite\/?$/i.test(pathname) && fs.existsSync(path.join(currentRoot, 'invite.html'))) file = path.join(currentRoot, 'invite.html');
   // xyntal.com/name: Wunsch-Link zeigt die öffentliche Karte (die Seite fragt Supabase selbst); vor den Projekt-Links, damit auch /vor-nachname zur Karte führt

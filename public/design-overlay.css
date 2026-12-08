@@ -65,22 +65,6 @@
 .dov-still input { width: 16px; height: 16px; accent-color: var(--dov-accent); }
 .dov-stage { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 30px 26px; border-radius: 16px; background: radial-gradient(100% 70% at 50% 0%, #1A1A18, #0E0E0D 70%); }
 .dov-pv-note { margin: 0; color: var(--dov-text-2); font-size: 12.5px; line-height: 1.45; }
-.dov-look, .dov-pf { position: relative; }
-.dov-pf { isolation: isolate; }
-.dov-cardhost { position: relative; max-width: 330px; margin: 0 auto; }
-.dov-prof { display: grid; gap: 14px; padding: 0 0 16px; border-radius: 18px; overflow: hidden; background: var(--dov-panel); border: 1px solid var(--dov-line); }
-.dov-banner { position: relative; height: 104px; background: linear-gradient(120deg, #1F3B38, #1A1A18); }
-.dov-prof-row { position: relative; display: flex; align-items: flex-end; gap: 14px; margin-top: -42px; padding: 0 18px; }
-.dov-prof-row .avatar, .dov-av { width: 84px; height: 84px; flex: none; border: 4px solid var(--dov-panel); border-radius: 50%; }
-.dov-prof-text h3 { margin: 0; font-size: 20px; font-weight: 750; }
-.dov-prof-text p { margin: 2px 0 0; color: var(--dov-text-2); font-size: 13.5px; }
-.dov-member { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 14px; padding: 8px 12px; border-radius: 12px; background: #1C1C1A; }
-.dov-member .avatar, .dov-av-s { width: 30px; height: 30px; flex: none; border-radius: 50%; }
-.dov-member b { position: relative; z-index: 1; font-size: 14px; }
-.dov-chat { display: grid; gap: 8px; padding: 0 14px; }
-.dov-msg { position: relative; justify-self: start; max-width: 80%; margin: 0; padding: 8px 13px; border-radius: 14px; background: #24241F; font-size: 13.5px; }
-.dov-msg.is-mine { justify-self: end; background: #1F3B38; }
-.dov-pf > .lk-ov { border-radius: 18px; }
 
 /* Fuß */
 .dov-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; padding: 14px 20px; border-top: 1px solid var(--dov-line); background: var(--dov-bg); }
@@ -112,8 +96,8 @@
   .dov-pv { grid-row: 2; gap: 8px; border-left: 0; border-bottom: 1px solid var(--dov-line); padding: 10px 14px; }
   .dov-stage { height: 31dvh; padding: 10px; overflow: hidden; display: grid; place-items: center; }
   .dov-grid.is-packs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dov-cardhost { zoom: .44; }
-  .dov-prof { zoom: .74; width: 100%; max-width: 440px; }
+  .dov-stage .kst-cardhost { zoom: .44; }
+  .dov-stage .kst-prof { zoom: .74; width: 100%; max-width: 440px; }
   .dov-pv-note { display: none; }
   .dov-main { grid-row: 3; padding: 14px 14px 20px; }
   .dov-panel-head p { font-size: 13px; }

@@ -52,6 +52,11 @@ class Handler(SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         parsed = urlparse(path).path
+        # Store: /store/… ist eine Seite (shop-app.js liest die Adresse), auch mit Punkten (/store/artikel/kol.jade.rahmen)
+        if re.fullmatch(r"/store/[a-z0-9][a-z0-9./-]{0,119}", parsed) and ".." not in parsed:
+            candidate = super().translate_path(parsed)
+            if not os.path.isfile(candidate):
+                return os.path.join(PUBLIC, "store.html")
         if parsed != "/" and "." not in os.path.basename(parsed):
             candidate = super().translate_path(parsed.rstrip("/") + ".html")
             if os.path.isfile(candidate):

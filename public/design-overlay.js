@@ -22,7 +22,6 @@
   const ENGINE_SLOTS = ["theme", "banner", "frame", "deco", "effect", "plate", "bubble"];
   const LOOK_SLOTS = ["font", "fx", "overlay"];
   const AREAS = [["profile", "Profil"], ["page", "Öffentliche Seite"], ["nameplate", "Namensschild"], ["banner", "Banner"]];
-  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let K = null, X = null, arts = [], byId = new Map();
   let server = null, acc = { admin: false }, card = null, me = { name: "", headline: "", avatar_path: "", avatar_item: "" };
@@ -240,25 +239,6 @@
       <p class="dov-pv-note">${esc(t("So sehen andere deine Karte. Effekte spielen einmal und verschwinden dann."))}</p>
     </aside>`;
   }
-  function stageMarkup() {
-    const name = String(me.name || "").trim() || t("Dein Name");
-    const head = String(me.headline || "").trim();
-    const av = (cls) => (typeof avatar === "function" ? avatar(name, cls, me.avatar_path || "", me.avatar_item || "") : `<div class="avatar ${cls}" aria-hidden="true"><span>${esc(name[0])}</span></div>`)
-      .replace('<div class="avatar', '<div data-cx="avatar" class="avatar');
-    const lookAttrs = `data-look-font="${esc(draft.font || "sans")}"${draft.fx ? ` data-look-fx="${esc(draft.fx)}"` : ""}`;
-    if (view === "card") {
-      const cardData = { ...(card || { role: t("Dein Bereich"), skills: ["Design", "Code"], pitch: t("Das ist deine Xyntal-Karte.") }), name: (card && card.name) || name, design: (card && card.design) || {} };
-      return `<div class="dov-look" ${lookAttrs}><div class="pf dov-pf">${draft.overlay ? `<span class="lk-ov lk-ov--${esc(draft.overlay)} lk-ov--in${draft.still || reduced() ? " is-still" : ""}" aria-hidden="true"></span>` : ""}
-        <div class="xcard-host dov-cardhost">${window.XyntalCardHtml ? window.XyntalCardHtml(cardData, { t }) : ""}</div></div></div>`;
-    }
-    return `<div class="dov-look" ${lookAttrs}><div class="pf dov-pf dov-prof" data-cx="profile">
-        ${draft.overlay ? `<span class="lk-ov lk-ov--${esc(draft.overlay)} lk-ov--in${draft.still || reduced() ? " is-still" : ""}" aria-hidden="true"></span>` : ""}
-        <div class="dov-banner" data-cx="banner"></div>
-        <div class="dov-prof-row">${av("dov-av")}<div class="dov-prof-text"><h3 class="mc-name" style="--lk-len:${name.length}">${esc(name)}</h3>${head ? `<p>${esc(head)}</p>` : ""}</div></div>
-        <div class="dov-member" data-cx="nameplate">${av("dov-av-s")}<b>${esc(name)}</b></div>
-        <div class="dov-chat"><p class="dov-msg">${esc(t("Hast du diese Woche Zeit?"))}</p><div class="dov-msg is-mine" data-cx="message" data-cx-mine="1"><span>${esc(t("Klar, Donnerstag um 10?"))}</span></div></div>
-      </div></div>`;
-  }
   function footHtml() {
     const n = changes(), lock = locked();
     if (confirmClose) {
@@ -301,17 +281,11 @@
     if (el.hasAttribute("data-dov-still")) return "[data-dov-still]";
     return null;
   };
-  let stageTok = 0;
   function stage() {
-    const s = root.querySelector("[data-dov-stage]");
-    if (!s) return;
-    const tok = ++stageTok;
-    window.XyntalCardCosmetics.clear(s);
-    s.innerHTML = stageMarkup();
-    const lk = viewLook(draft);
-    const name = s.querySelector(".mc-name");
-    if (name) name.style.setProperty("--lk-len", String(Math.max(1, (name.textContent || "").trim().length)));
-    window.XyntalCardCosmetics.apply(s, lk, { key: `dov-${view}-${lk.effect || ""}-${tok}`, static: !!draft.still }).catch(() => {});
+    const el = root.querySelector("[data-dov-stage]");
+    const c = card || { role: t("Dein Bereich"), skills: ["Design", "Code"], pitch: t("Das ist deine Xyntal-Karte.") };
+    K.stage(el, { view, look: viewLook(draft), font: draft.font, fx: draft.fx, overlay: draft.overlay, still: draft.still, me,
+      card: { ...c, name: (card && card.name) || me.name || "" }, t, key: `dov-${view}-${draft.effect || ""}` });
   }
 
   // ---------- Auswählen ----------

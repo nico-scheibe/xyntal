@@ -60,6 +60,25 @@
 .kv--big .kv-bar b { font-size: 22px; }
 .kv--big .kv-strip { width: 90%; height: 46%; border-radius: 16px; }
 
+/* Bühne (XyntalKatalog.stage): Karte oder Profil-Kopf mit Namensschild und Chat */
+.kst-look, .kst-pf { position: relative; }
+.kst-pf { isolation: isolate; }
+.kst-cardhost { position: relative; max-width: 330px; margin: 0 auto; }
+.kst-prof { display: grid; gap: 14px; padding: 0 0 16px; border-radius: 18px; overflow: hidden; background: #171716; border: 1px solid rgba(237, 232, 221, .1); color: #EDE8DD; }
+.kst-banner { position: relative; height: 104px; background: linear-gradient(120deg, #1F3B38, #1A1A18); }
+.kst-prof-row { position: relative; display: flex; align-items: flex-end; gap: 14px; margin-top: -42px; padding: 0 18px; }
+.kst-prof-row .avatar { width: 84px; height: 84px; flex: none; border: 4px solid #171716; border-radius: 50%; }
+.kst-prof-text h3 { margin: 0; font-size: 20px; font-weight: 750; }
+.kst-prof-text p { margin: 2px 0 0; color: #A9A69C; font-size: 13.5px; }
+.kst-member { position: relative; display: flex; align-items: center; gap: 10px; margin: 0 14px; padding: 8px 12px; border-radius: 12px; background: #1C1C1A; }
+.kst-member .avatar { width: 30px; height: 30px; flex: none; border-radius: 50%; }
+.kst-member b { position: relative; z-index: 1; font-size: 14px; }
+.kst-chat { display: grid; gap: 8px; padding: 0 14px; }
+.kst-msg { position: relative; justify-self: start; max-width: 80%; margin: 0; padding: 8px 13px; border-radius: 14px; background: #24241F; font-size: 13.5px; }
+.kst-msg.is-mine { justify-self: end; background: #1F3B38; }
+.kst-pf > .lk-ov { border-radius: 18px; }
+.kst-look.is-mobile .kst-cardhost { max-width: 300px; }
+
 @media (prefers-reduced-motion: reduce) {
   .kv *, .kv *::before, .kv *::after { animation: none !important; transition: none !important; }
 }
