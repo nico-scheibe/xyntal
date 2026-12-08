@@ -448,25 +448,6 @@
         stars.append(m);
       });
     const sheen = h("div", "xc__sheen");
-    // Rundes Siegel mit umlaufender Schrift
-    const seal = h("div", "xc__seal");
-    const ssv = document.createElementNS(NS, "svg");
-    ssv.setAttribute("class", "xc__seal-txt");
-    ssv.setAttribute("viewBox", "0 0 74 74");
-    const defs = document.createElementNS(NS, "defs");
-    const path = document.createElementNS(NS, "path");
-    path.setAttribute("id", "xc-seal-p");
-    path.setAttribute("d", "M37,37 m-28,0 a28,28 0 1,1 56,0 a28,28 0 1,1 -56,0");
-    defs.append(path);
-    const tx = document.createElementNS(NS, "text");
-    const tp = document.createElementNS(NS, "textPath");
-    tp.setAttribute("href", "#xc-seal-p");
-    tp.setAttribute("textLength", "172");
-    tp.setAttribute("lengthAdjust", "spacing");
-    tp.textContent = "XYNTAL · GRÜNDER-EDITION · Nº 001 · ";
-    tx.append(tp);
-    ssv.append(defs, tx);
-    seal.append(ssv, svgUse("xc__seal-x", "#mark"));
     const top = h("div", "xc__top");
     const live = h("span", "xc__live");
     live.append(h("span", "xc__dot"), document.createTextNode("Offen für Projekte"));
@@ -507,7 +488,7 @@
     seek.append(h("span", "", "Sucht"), h("b", "", "Mitgründerin für Technik"));
     const foot = h("div", "xc__foot");
     foot.append(h("span", "xc__url", "xyntal.com/lena"), h("span", "xc__no", "Nº 001 / 100"), svgUse("xc__mark", "#mark"));
-    card.append(bg, stars, seal, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot,
+    card.append(bg, stars, top, avaWrap, nameRow, role, loc, quote, sig, stats, medals, seek, foot,
       h("div", "xc__holo"), h("div", "xc__glit"), h("div", "xc__sweep"), sheen);
     frame.append(card, ...["tl", "tr", "bl", "br"].map((c) => h("span", "xc__corner xc__corner--" + c)));
     const float = h("div", "xc__float");
