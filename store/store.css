@@ -660,16 +660,17 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__card {
   position: relative; overflow: hidden; border-radius: 28px; padding: 18px 22px 18px; isolation: isolate; container-type: inline-size; box-shadow: 0 0 0 1px rgba(0, 0, 0, .8);
   display: flex; flex-direction: column; align-items: center; text-align: center;
-  background: radial-gradient(80% 38% at 15% 100%, rgba(110, 123, 255, .28), transparent 70%), radial-gradient(70% 34% at 95% 82%, rgba(195, 139, 255, .22), transparent 70%), radial-gradient(60% 30% at 50% 62%, rgba(246, 210, 140, .08), transparent 70%), #0B0C14;
+  background:
+    radial-gradient(90% 50% at 50% 108%, rgba(246, 210, 140, .10), transparent 70%),
+    radial-gradient(70% 40% at 50% 30%, rgba(110, 123, 255, .10), transparent 70%),
+    repeating-linear-gradient(135deg, rgba(246, 220, 147, .028) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(45deg, rgba(246, 220, 147, .018) 0 1px, transparent 1px 8px),
+    linear-gradient(180deg, #111019 0%, #0A0A10 55%, #07070B 100%);
 }
-.xc__bg { position: absolute; inset: 0; z-index: -2; }
-.xc__bgimg { width: 100%; height: 72%; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); object-fit: cover; object-position: 50% 30%; filter: saturate(1.3) contrast(1.05); transform-origin: 40% 30%; animation: xc-kb 24s ease-in-out infinite alternate; }
+.xc__bg { position: absolute; left: 0; right: 0; top: 0; height: 178px; z-index: -2; overflow: hidden; -webkit-mask-image: linear-gradient(#000 52%, transparent); mask-image: linear-gradient(#000 52%, transparent); }
+.xc__bgimg { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: saturate(1.3) contrast(1.05); transform-origin: 40% 30%; animation: xc-kb 24s ease-in-out infinite alternate; }
 @keyframes xc-kb { from { transform: scale(1.04); } to { transform: scale(1.16) translate(-3%, 2%); } }
-.xc__bg::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(11, 12, 20, 0) 0%, rgba(11, 12, 20, .2) 28%, rgba(11, 12, 20, .68) 50%, rgba(11, 12, 20, .82) 70%, rgba(11, 12, 20, .55) 100%),
-    radial-gradient(120% 60% at 50% 100%, rgba(110, 123, 255, .22), transparent 70%);
-}
+.xc__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 8, 12, .15), rgba(8, 8, 12, 0) 30%, rgba(8, 8, 12, .35) 100%); }
 .xc__stars { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .xc__star { position: absolute; left: var(--x); top: var(--y); width: 3px; height: 3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px 1px rgba(200, 190, 255, .8); animation: twinkle 3.4s var(--d, 0s) ease-in-out infinite; }
 .xc__star--1 { width: 2px; height: 2px; background: #D9CCFF; }
@@ -726,7 +727,7 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__no { font: 700 11px/1 var(--mono); letter-spacing: .16em; background: linear-gradient(90deg, #F6DC93, #FFF3CF, #C9A24E); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* Edle Schichten: Nordlicht-Bänder, Sternschnuppen, Funken, Holo-Folie, Glitzer, Lichtstreif, Goldecken, Siegel */
-.xc__aur { position: absolute; left: -25%; right: -25%; top: -8%; height: 56%; z-index: -1; pointer-events: none; mix-blend-mode: screen; filter: blur(20px); opacity: .7;
+.xc__aur { position: absolute; left: -25%; right: -25%; top: -10%; height: 110%; z-index: -1; pointer-events: none; mix-blend-mode: screen; filter: blur(20px); opacity: .7;
   background: radial-gradient(38% 26% at 28% 55%, rgba(94, 224, 176, .75), transparent 70%), radial-gradient(34% 24% at 72% 38%, rgba(195, 139, 255, .65), transparent 70%), radial-gradient(30% 20% at 50% 20%, rgba(110, 123, 255, .6), transparent 70%);
   animation: xc-aur 11s ease-in-out infinite alternate; }
 @keyframes xc-aur { from { transform: translateX(-9%) skewX(-6deg) scaleY(.9); } to { transform: translateX(9%) skewX(6deg) scaleY(1.12); } }
@@ -738,13 +739,13 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__mote:nth-child(3n) { background: #8CCFC6; box-shadow: 0 0 8px 2px rgba(140, 207, 198, .7); }
 .xc__mote:nth-child(4n) { background: #C38BFF; box-shadow: 0 0 8px 2px rgba(195, 139, 255, .7); width: 2px; height: 2px; }
 @keyframes xc-rise { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .9; } 70% { opacity: .5; } 100% { opacity: 0; transform: translate(14px, -560px); } }
-.xc__holo { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: color-dodge; opacity: .2;
+.xc__holo { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: color-dodge; opacity: .16;
   background: repeating-linear-gradient(115deg, #FF7EB3 0%, #FFD36E 5%, #8CCFC6 10%, #6E7BFF 15%, #C38BFF 20%, #FF7EB3 25%) 0 0 / 260% 260%;
-  -webkit-mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, .35) 45%, #000 100%); mask-image: linear-gradient(160deg, #000 0%, rgba(0, 0, 0, .35) 45%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, .5) 22%, transparent 34%); mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, .5) 22%, transparent 34%);
   animation: xc-holo 12s ease-in-out infinite alternate; }
 @keyframes xc-holo { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
-.xc.is-tilt .xc__holo { animation: none; opacity: .34; background-position: var(--mx) var(--my); }
-.xc__glit { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; opacity: .9;
+.xc.is-tilt .xc__holo { animation: none; opacity: .28; background-position: var(--mx) var(--my); }
+.xc__glit { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; opacity: .45;
   background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 .7px, transparent 1.2px) 0 0 / 9px 11px, radial-gradient(circle, rgba(255, 240, 200, .9) 0 .6px, transparent 1.1px) 4px 6px / 13px 7px;
   -webkit-mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%); mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
   -webkit-mask-size: 300% 300%; mask-size: 300% 300%; animation: xc-glit 6s ease-in-out infinite; }
