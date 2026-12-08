@@ -395,6 +395,44 @@
     sv.append(u);
     return sv;
   };
+  // Kirschblüten-Zweig, der außen um eine Ecke der Karte wächst (Blüte wie im Kirschblüten-Design des Gestaltungspakets)
+  const PETAL = "M0,0 C-7,-6 -6,-15 0,-17 L1,-14 L2,-17 C7,-15 7,-6 0,0Z";
+  const sakuraBranch = (cls) => {
+    const sv = document.createElementNS(NS, "svg");
+    sv.setAttribute("class", cls);
+    sv.setAttribute("viewBox", "0 0 170 170");
+    sv.setAttribute("aria-hidden", "true");
+    const el = (tag, attrs, parent) => {
+      const e = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
+      (parent || sv).append(e);
+      return e;
+    };
+    const defs = el("defs", {});
+    const rg = el("radialGradient", { id: "xc-pe", cx: "0.5", cy: "0.9", r: "0.9" }, defs);
+    [["0", "#FFFFFF"], ["0.45", "#FFD3E4"], ["1", "#FF7FAE"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, rg));
+    const lg = el("linearGradient", { id: "xc-br", x1: "0", y1: "1", x2: "1", y2: "0" }, defs);
+    [["0", "#3B1D16"], ["1", "#8A5442"]].forEach(([o, c]) => el("stop", { offset: o, "stop-color": c }, lg));
+    // Ast entlang der Kartenecke, dazu kleine Seitenzweige
+    el("path", { d: "M168,19 C130,16 96,20 62,18 C36,17 18,34 18,62 C18,96 20,130 17,168", fill: "none", stroke: "url(#xc-br)", "stroke-width": "4.2", "stroke-linecap": "round" });
+    ["M110,18 C116,8 124,4 132,3", "M52,22 C44,10 36,6 28,6", "M18,72 C8,78 4,88 3,96", "M19,124 C28,132 32,140 33,150"].forEach((d) =>
+      el("path", { d, fill: "none", stroke: "url(#xc-br)", "stroke-width": "2", "stroke-linecap": "round" }));
+    [["132 4", 0.75, 0], ["96 15", 1.05, 1], ["58 17", 1.35, 2], ["30 30", 1.55, 3], ["28 7", 0.8, 4], ["17 70", 1.15, 5], ["4 96", 0.7, 6], ["19 112", 0.95, 7], ["33 150", 0.8, 8]].forEach(([pos, sc, i]) => {
+      const g = el("g", { transform: "translate(" + pos + ") scale(" + sc + ")" });
+      const b = el("g", { class: "xc__bloom" }, g);
+      b.style.setProperty("--d", (-i * 0.7).toFixed(1) + "s");
+      for (let k = 0; k < 5; k++) el("path", { d: PETAL, fill: "url(#xc-pe)", transform: "rotate(" + k * 72 + ")" }, b);
+      [[0, -6], [4.2, -4.2], [6, 0], [4.2, 4.2], [0, 6], [-4.2, 4.2], [-6, 0], [-4.2, -4.2]].forEach(([x, y]) => {
+        el("line", { x1: "0", y1: "0", x2: String(x), y2: String(y), stroke: "#E0457B", "stroke-width": "0.8" }, b);
+        el("circle", { cx: String(x), cy: String(y), r: "1.1", fill: "#FFE27A" }, b);
+      });
+      el("circle", { r: "2.2", fill: "#FFE27A" }, b);
+    });
+    // Knospen
+    [["120 10", 30], ["72 20", -20], ["16 48", 200], ["15 140", 160]].forEach(([pos, r]) =>
+      el("ellipse", { cx: "0", cy: "0", rx: "3", ry: "5", fill: "#F7A8C4", transform: "translate(" + pos + ") rotate(" + r + ")" }));
+    return sv;
+  };
   const heroCard = () => {
     const xc = h("div", "xc xc--sakura");
     xc.setAttribute("role", "img");
@@ -477,7 +515,7 @@
       h("div", "xc__holo"), h("div", "xc__glit"), h("div", "xc__sweep"), sheen);
     frame.append(card, ...["tl", "tr", "bl", "br"].map((c) => h("span", "xc__corner xc__corner--" + c)));
     const float = h("div", "xc__float");
-    float.append(frame);
+    float.append(h("div", "xc__rim"), frame, sakuraBranch("xc__branch xc__branch--tl"), sakuraBranch("xc__branch xc__branch--br"));
     xc.append(float);
     // Leicht kippen und Glanz der Maus nach, nur mit Maus und ohne „weniger Bewegung“
     if (window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) {
