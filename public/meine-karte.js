@@ -41,6 +41,24 @@
     };
   };
   // Ohne Migration 20261214120000 (Funktion fehlt) lädt die Karte ohne eigene Angaben
+  // Abzeichen ab Gold als Medaillen in der Vorschau (wie xcard.js auf der öffentlichen Karte); fehlt die Funktion, bleibt die Zeile leer
+  const MEDALS = { "fan-liebling": "Cult Status", uhrwerk: "Chronomaster", fels: "Titan", blitzantwort: "Hypersonic",
+    unaufhaltsam: "Eternal Flame", finisher: "Final Boss", "crew-magnet": "Gravity", "hot-pick": "Supernova",
+    chamaeleon: "Shapeshifter", echtheitssiegel: "Unforgeable", wegbereiter: "Pack Leader", kritikerstimme: "Verdict" };
+  const MEDAL_TIERS = { 3: "Gold", 4: "Platin", 5: "Mythisch" };
+  const showMedals = () => sb.rpc("get_my_card_badges").then(({ data, error }) => {
+    const row = document.querySelector("[data-mc-medals]");
+    if (!row || error || !Array.isArray(data)) return;
+    const list = data.filter((m) => m && MEDALS[m.badge] && MEDAL_TIERS[m.tier]).sort((a, b) => b.tier - a.tier);
+    row.replaceChildren(...list.map((m) => {
+      const li = document.createElement("li"), img = document.createElement("img");
+      const label = `${MEDALS[m.badge]} · ${t(MEDAL_TIERS[m.tier])}`;
+      li.className = "mc-medal"; li.dataset.tier = m.tier; li.title = label;
+      img.src = `/assets/img/abzeichen/${m.badge}-${m.tier}.webp`; img.alt = label; img.width = 40; img.height = 40; img.decoding = "async";
+      li.append(img); return li;
+    }));
+    row.hidden = list.length === 0;
+  }).catch(() => {});
   const loadExtras = () => sb.rpc("get_my_card_extras").then(({ data, error }) => (error ? null : data)).catch(() => null);
   const missingFn = (err) => !!err && (err.code === "PGRST202" || err.code === "42883" || /could not find the function|does not exist/i.test(err.message || ""));
 
@@ -197,6 +215,7 @@
     // Gespeicherter Effekt bleibt immer wählbar; Neues freischalten über my_card_effects
     B.fx.setSaved(card ? B.fx.effectOf(card.design).effect : "none");
     B.bg?.setSaved(card && card.design ? card.design.bg : "none");
+    showMedals();
     if (card) {
       B.set(fromServer(card, extras));
       savedHandle = card.handle || "";

@@ -17,11 +17,14 @@
     let cards = new Map();
     try {
       // Eigene Angaben (card-extras.js) je Konto; ohne die Funktion zeigen die Karten nur die festen Bausteine
-      const [{ data }, extras] = await Promise.all([
+      // Abzeichen ab Gold (get_member_cards_badges) erscheinen als Medaillen auf der Karte; ohne die Funktion keine
+      const asMap = ({ data: x }) => (x && typeof x === "object" ? x : {});
+      const [{ data }, extras, medals] = await Promise.all([
         sb.rpc("get_member_cards"),
-        sb.rpc("get_member_cards_extras").then(({ data: x }) => (x && typeof x === "object" ? x : {})).catch(() => ({})),
+        sb.rpc("get_member_cards_extras").then(asMap).catch(() => ({})),
+        sb.rpc("get_member_cards_badges").then(asMap).catch(() => ({})),
       ]);
-      if (Array.isArray(data)) cards = new Map(data.map((c) => [c.user_id, { ...c, extras: extras[c.user_id] || null }]));
+      if (Array.isArray(data)) cards = new Map(data.map((c) => [c.user_id, { ...c, extras: extras[c.user_id] || null, badges: medals[c.user_id] || null }]));
     } catch { /* ohne Funktion: keine Karten */ }
     // Jede öffentliche Karte erscheint – auch wenn die Profilzeile für diesen Besucher nicht lesbar ist.
     const known = new Set(members.map((m) => m.id));

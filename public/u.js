@@ -605,10 +605,12 @@
       const extras = rpc("get_card_extras").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       // Aussehen und Warteliste (card-look.js, card-waitlist.js) – fehlt die Funktion, ohne sie
       const look = rpc("get_card_look").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      // Abzeichen ab Gold als Medaillen auf der Karte (xcard.js) – fehlt die Funktion, ohne sie
+      const medals = rpc("get_card_badges").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       const res = await rpc("get_public_card");
       if (!res.ok) throw new Error(String(res.status));
       const card = await res.json();
-      if (card && card.name) { card.extras = await extras; card.look = await look; }
+      if (card && card.name) { card.extras = await extras; card.look = await look; card.badges = await medals; }
       if (card && card.name && !editing) { renderCard(card); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (me && card.user_id === me.id) {
           // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) und #baukasten öffnen immer den Baukasten –

@@ -15,6 +15,16 @@
   const FIRST_USER_HANDLE = "maxim";
   const SNOWMAN_HANDLE = "schneemann";
   const SNOWMAN_USER_ID = "0b842a42-ac01-4e81-9815-208108a8eb03";
+  // Abzeichen ab Gold (Stufe 3) als Medaillen unter der Rolle: c.badges = [{badge, tier}] aus get_card_badges
+  // (Migration 20270107120000_karten_medaillen.sql). Namen wie abzeichen-data.js, in beiden Sprachen englisch.
+  const MEDALS = { "fan-liebling": "Cult Status", uhrwerk: "Chronomaster", fels: "Titan", blitzantwort: "Hypersonic",
+    unaufhaltsam: "Eternal Flame", finisher: "Final Boss", "crew-magnet": "Gravity", "hot-pick": "Supernova",
+    chamaeleon: "Shapeshifter", echtheitssiegel: "Unforgeable", wegbereiter: "Pack Leader", kritikerstimme: "Verdict" };
+  const MEDAL_TIERS = { 3: "Gold", 4: "Platin", 5: "Mythisch" };
+  const medalsOf = (list) => (Array.isArray(list) ? list : [])
+    .filter((m) => m && MEDALS[m.badge] && MEDAL_TIERS[m.tier])
+    .filter((m, i, a) => a.findIndex((o) => o.badge === m.badge) === i)
+    .sort((a, b) => b.tier - a.tier);
   const isHex = (s) => typeof s === "string" && /^#[0-9a-f]{6}$/i.test(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -56,6 +66,11 @@
     let linkText = "Website";
     try { if (link && /(^|\.)linkedin\.com$/i.test(new URL(link).hostname)) linkText = "LinkedIn"; } catch { /* ungültig */ }
     const lv = LEVELS.indexOf(level);
+    const medals = medalsOf(c.badges);
+    const medalRow = medals.length ? `<ul class="mc-medals" data-cx="medals" aria-label="${esc(t("Abzeichen"))}">${medals.map((m) => {
+      const label = `${MEDALS[m.badge]} · ${t(MEDAL_TIERS[m.tier])}`;
+      return `<li class="mc-medal" data-tier="${m.tier}" title="${esc(label)}"><img src="/assets/img/abzeichen/${m.badge}-${m.tier}.webp" alt="${esc(label)}" width="40" height="40" loading="lazy" decoding="async"></li>`;
+    }).join("")}</ul>` : "";
     const blocks = {
       place: place ? `<p class="mc-place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span data-no-i18n>${esc(place)}</span></p>` : "",
       pitch: c.pitch ? `<p class="mc-pitch" data-no-i18n>${esc(c.pitch)}</p>` : "",
@@ -89,6 +104,7 @@
           <div class="mc-id" data-cx="nameplate">
             <${heading} class="mc-name${firstUser ? " mc-name-first-user" : ""}" data-no-i18n>${esc(name)}${c.is_verified === true ? ` <span class="verified-mark" role="img" aria-label="${esc(t("Verifiziertes Mitglied"))}" title="${esc(t("Verifiziertes Mitglied"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.2 10.3 3.1 3.1 6.7-7"/></svg></span>` : ""}</${heading}>
             <p class="mc-role">${roleText}${level ? ` · ${esc(t(level))}` : ""}</p>
+            ${medalRow}
           </div>
           <div class="mc-blocks">${order.filter((b) => !off.includes(b)).map((b) => blocks[b] || "").join("")}</div>
           ${foot ? `<div class="mc-foot">${foot}</div>` : ""}
@@ -117,5 +133,6 @@
       });
     });
   };
+  html.medals = medalsOf;
   window.XyntalCardHtml = html;
 })();
