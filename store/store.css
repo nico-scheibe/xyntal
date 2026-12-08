@@ -730,12 +730,16 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__seg span { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); }
 .xc__seg span.on { background: linear-gradient(90deg, #C38BFF, #6E7BFF); }
 .xc__medals { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
-.xc__medal { display: grid; justify-items: center; gap: 2px; }
+.xc__medal { position: relative; display: grid; justify-items: center; }
 .xc__medal img { width: 38px; height: 38px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); animation: xc-bob 4.5s ease-in-out infinite; }
 .xc__medal:nth-child(2) img { animation-delay: -1.5s; }
 .xc__medal:nth-child(3) img { animation-delay: -3s; }
 @keyframes xc-bob { 50% { transform: translateY(-4px) rotate(-3deg); } }
-.xc__medal-n { font: 500 9.5px/1.2 var(--mono); letter-spacing: .06em; color: #A9A7C2; }
+/* Name nur beim Hover als kleine Blase über dem Abzeichen (nico 08.12.) */
+.xc__medal-n { position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 9; padding: 4px 8px; border-radius: 7px; white-space: nowrap; pointer-events: none;
+  font: 600 10px/1.2 var(--mono); letter-spacing: .04em; color: #FFF3F6; background: rgba(24, 14, 20, .92); box-shadow: 0 0 0 1px rgba(247, 201, 215, .28), 0 6px 14px -6px rgba(0, 0, 0, .8);
+  opacity: 0; transform: translate(-50%, 4px); transition: opacity .18s var(--ease), transform .18s var(--ease); }
+.xc__medal:hover .xc__medal-n { opacity: 1; transform: translate(-50%, 0); }
 .xc__seek { margin-top: 14px; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: #B6B3CF; background: linear-gradient(90deg, rgba(246, 220, 147, .10), rgba(140, 207, 198, .08)); box-shadow: inset 0 0 0 1px rgba(246, 220, 147, .28); }
 .xc__seek b { margin-left: 6px; color: #FFF3CF; }
 .xc__foot { align-self: stretch; display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 12px 10px 2px; border-top: 1px solid rgba(255, 255, 255, .08); }
