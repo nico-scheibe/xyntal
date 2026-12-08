@@ -21,7 +21,7 @@
     { label: "Für Firmen", href: "/unternehmen", keys: "unternehmen firma business festpreis team" },
     { label: "Kooperationen", href: "/kooperationen", keys: "kooperation partner partnerschaft partnership affiliate provision sonderkondition angebot" },
     { label: "Xchange – Discord-Community", href: "/xchange", keys: "xchange discord community server team bewerbung moderation creator design feedback" },
-    { label: "Marketplace", href: "/vorlagen", keys: "marketplace marktplatz vorlagen looks karten designs community karte gestalten templates" },
+    { label: "Marktplatz", href: "/vorlagen", keys: "marketplace marktplatz vorlagen looks karten designs community karte gestalten templates" },
     { label: "Über uns", href: "/ueber-uns", keys: "über uns xyntal warum idee mission kontakt" },
     { label: "Abzeichen und Bestenlisten", href: "/abzeichen", keys: "abzeichen badges stufen bronze silber gold platin mythisch bestenliste rangliste vertrauensstufe echtheitssiegel verifiziert" },
     { label: "Für Gründer:innen", href: "/gruender", keys: "gründer gruender startup mitgründer cofounder team idee warteliste domain" },
