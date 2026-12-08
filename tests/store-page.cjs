@@ -74,7 +74,7 @@ assert.equal(count('seiten'), 4);
 assert.equal(count('overlay'), 6);
 const ECHT = ['schiefer', 'papier', 'rabe', 'rose', 'mond', 'siegel', 'nord', 'neon', 'glut', 'aurora', 'kirsch', 'gold', 'tiefsee',
   's-karte', 's-portfolio', 's-magazin', 's-buehne', 'o-schnee', 'o-sterne', 'o-korn', 'o-regen', 'o-glueh', 'o-scan',
-  'plakativ', 'code', 'rund', 'verlauf', 'schimmer', 'leuchten', 'tipp', 'sechseck', 'welle', 'stern', 'punkt', 'ring', 'licht', 'musik'];
+  'plakativ', 'code', 'rund', 'verlauf', 'schimmer', 'leuchten', 'tipp', 'punkt', 'ring', 'licht', 'musik'];
 assert.deepEqual(ITEMS.filter((p) => !p.bald).map((p) => p.id).sort(), [...ECHT].sort(), 'genau die gebauten Teile sind nicht „bald“');
 assert.deepEqual(ITEMS.filter((p) => p.bald).map((p) => p.id), [], 'kein Teil mehr „bald“');
 assert.deepEqual(ITEMS.filter((p) => p.k === 'designs').map((p) => p.name).sort(),

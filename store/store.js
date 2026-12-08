@@ -13,8 +13,8 @@
   const PROFIL = "https://xyntal.com/profil#aussehen";
   const MERK_KEY = "xyStoreMerkliste";
 
-  const CATS = { designs: "Profil-Designs", seiten: "Profilseiten", overlay: "Overlays", schrift: "Schriften", effekt: "Effekte", form: "Formen", zeiger: "Mauszeiger", musik: "Musik" };
-  const SHORT = { designs: "DESIGN", seiten: "PROFILSEITE", overlay: "OVERLAY", schrift: "SCHRIFT", effekt: "EFFEKT", form: "FORM", zeiger: "MAUSZEIGER", musik: "MUSIK" };
+  const CATS = { designs: "Profil-Designs", seiten: "Profilseiten", overlay: "Overlays", schrift: "Schriften", effekt: "Effekte", zeiger: "Mauszeiger", musik: "Musik" };
+  const SHORT = { designs: "DESIGN", seiten: "PROFILSEITE", overlay: "OVERLAY", schrift: "SCHRIFT", effekt: "EFFEKT", zeiger: "MAUSZEIGER", musik: "MUSIK" };
 
   // Profil-Designs mit echtem Bild: /img/designs/<file>.webp und <file>@2x.webp.
   // set = Rahmen fürs Profilbild (Tusche, freigestellt), banner = Banner im Format 7:3.
@@ -68,15 +68,12 @@
     ["schimmer", "effekt", "Schimmer", "Ein Lichtstreif läuft über deinen Namen.", "#2F5A55", "#1C1C1A", "Name", "", "v", 0],
     ["leuchten", "effekt", "Leuchten", "Dein Name leuchtet leicht nach.", "#2F5A55", "#1C1C1A", "Name", "", "v", 0],
     ["tipp", "effekt", "Schreibmaschine", "Dein Name tippt sich Buchstabe für Buchstabe.", "#2F5A55", "#1C1C1A", "Nam_", "", "s", 0],
-    ["sechseck", "form", "Sechseck", "Profilbild als Sechseck.", "#44443F", "#1C1C1A", "", "", "s", 0],
-    ["welle", "form", "Welle", "Profilbild mit gewelltem Rand.", "#44443F", "#1C1C1A", "", "", "v", 0],
-    ["stern", "form", "Stern", "Profilbild als Stern.", "#44443F", "#1C1C1A", "", "", "v", 0],
     ["punkt", "zeiger", "Mauszeiger Punkt", "Ein kleiner Punkt folgt der Maus.", "#3A3A37", "#1C1C1A", "", "", "s", 0],
     ["ring", "zeiger", "Mauszeiger Ring", "Ein Ring umkreist die Maus.", "#3A3A37", "#1C1C1A", "", "", "s", 0],
     ["licht", "zeiger", "Lichtschein", "Ein weicher Lichtkegel um die Maus.", "#3A3A37", "#1C1C1A", "", "", "v", 0],
     ["musik", "musik", "Eigene Musik", "Lade einen Song hoch. Er spielt nur, wenn Besucher auf Abspielen tippen.", "#2D4A6B", "#1C1C1A", "♪", "", "v", 0],
   ];
-  const POP = ["nord", "s-karte", "sechseck", "verlauf", "o-schnee", "rabe", "schimmer", "schiefer", "s-portfolio", "neon", "o-sterne", "leuchten", "musik"];
+  const POP = ["nord", "s-karte", "verlauf", "o-schnee", "rabe", "schimmer", "schiefer", "s-portfolio", "neon", "o-sterne", "leuchten", "musik"];
   const ITEMS = RAW.map(([id, k, name, desc, a, b, g, tag, st, bald], i) => ({
     id, k, name, desc, a, b, g, tag, st, bald: Boolean(bald), i, pop: POP.indexOf(id) < 0 ? 100 + i : POP.indexOf(id),
   }));
@@ -86,15 +83,14 @@
   // einzeln zu kaufen und bleiben darum „bald“.
   const PACKS = [
     { id: "p-start", bald: true, kicker: "START-PAKET", name: "Erster Eindruck", desc: "Für den schnellen Unterschied: Name und Profilbild.",
-      items: ["Alle 3 Schriften", "Alle 4 Namenseffekte", "Alle 3 Profilbild-Formen"], cover: [...ids("schrift"), ...ids("effekt"), ...ids("form")] },
+      items: ["Alle 3 Schriften", "Alle 4 Namenseffekte"], cover: [...ids("schrift"), ...ids("effekt")] },
     { id: "p-gestaltung", featured: true, kicker: "FÜR DEIN PROFIL", name: "Gestaltungspaket", desc: "Alles, was es heute für dein Profil gibt. Einmal zahlen, für immer behalten.",
-      items: ["Schriften Plakativ, Code und Rund", "Namenseffekte Farbverlauf, Schimmer, Leuchten, Schreibmaschine", "Profilbild-Formen Sechseck, Welle, Stern",
-        "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik",
+      items: ["Schriften Plakativ, Code und Rund", "Namenseffekte Farbverlauf, Schimmer, Leuchten, Schreibmaschine", "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik",
         "Aufbau der Seite: Visitenkarte, Portfolio, Magazin, Bühne", "Overlays über der ganzen Seite: Schneefall, Sternenstaub, Filmkorn, Regen, Glühwürmchen, Scanlines",
         "Fertige Looks: Nordlicht-Abend, Klar & seriös, Neon-Nacht", "13 Profil-Designs, neu dabei: Schiefer, Papier, Kirschblüte, Goldader, Tiefsee",
         "Premium-Themes im Baukasten: Gold, Aurora, Holo, Noir", "Hintergrund-Effekte im Baukasten: Aurora, Farbverlauf, Lichtkegel, Raster 3D, Lichtstrahlen",
         "Kein Abo, keine laufenden Kosten"],
-      cover: [...ids("designs"), ...ids("seiten"), ...ids("overlay"), ...ids("schrift"), ...ids("effekt"), ...ids("form"), ...ids("zeiger"), ...ids("musik")] },
+      cover: [...ids("designs"), ...ids("seiten"), ...ids("overlay"), ...ids("schrift"), ...ids("effekt"), ...ids("zeiger"), ...ids("musik")] },
     { id: "p-designs", bald: true, kicker: "DESIGN-PAKET", name: "Alle Profil-Designs", desc: "Rahmen, Avatar-Deko und Banner, fertig abgestimmt.",
       items: ["Alle 13 Profil-Designs", "Schlichte und ausgefallene", "Neue Designs inklusive"], cover: ids("designs") },
     { id: "p-seiten", bald: true, kicker: "SEITEN-PAKET", name: "Seiten & Overlays", desc: "Neuer Aufbau für deine ganze Seite und Effekte darüber.",
@@ -103,9 +99,9 @@
 
   // Looks wie in public/look-editor.js (LOOKS: nordlicht, klar, neon); „bald“, solange ein Teil noch nicht gebaut ist
   const LOOKS = [
-    { id: "l-nord", name: "Nordlicht-Abend", mood: "RUHIG · LEUCHTEND", parts: ["nord", "o-sterne", "schimmer", "sechseck"] },
+    { id: "l-nord", name: "Nordlicht-Abend", mood: "RUHIG · LEUCHTEND", parts: ["nord", "o-sterne", "schimmer"] },
     { id: "l-klar", name: "Klar & seriös", mood: "SCHLICHT", parts: ["schiefer", "s-karte", "rund"] },
-    { id: "l-neon", name: "Neon-Nacht", mood: "LAUT · AUFFÄLLIG", parts: ["neon", "o-scan", "leuchten", "code", "stern"] },
+    { id: "l-neon", name: "Neon-Nacht", mood: "LAUT · AUFFÄLLIG", parts: ["neon", "o-scan", "leuchten", "code"] },
   ].map((l) => ({ ...l, bald: l.parts.some((id) => { const p = ITEMS.find((x) => x.id === id); return !p || p.bald; }) }));
 
   // Suche: alle Wörter müssen passen (UND). Umlaute werden auf beiden Seiten vereinheitlicht (ä = ae, ß = ss),
@@ -384,7 +380,7 @@
   // Die Karte rechts im Hero: eine voll gestaltete Xyntal-Karte (Aufbau wie die echte Karte: Profilbild, Name,
   // Rolle, Ort, Satz, Zeit/Erfahrung, Abzeichen, „Sucht“, Adresse). Rahmen mit wanderndem Lichtrand, Nordlicht als
   // Hintergrund, Sterne, Schrift Plakativ mit Schimmer, Sechseck-Profilbild. Kippt leicht mit der Maus.
-  const HERO_PARTS = ["kirsch", "schimmer", "sechseck"];
+  const HERO_PARTS = ["kirsch", "schimmer"];
   const NS = "http://www.w3.org/2000/svg";
   const svgUse = (cls, ref) => {
     const sv = document.createElementNS(NS, "svg");
@@ -436,7 +432,7 @@
   const heroCard = () => {
     const xc = h("div", "xc xc--sakura");
     xc.setAttribute("role", "img");
-    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Design Kirschblüte: Roségold-Rahmen mit Holo-Folie, Kirschblüten-Banner, fallende Blütenblätter, eigene Edition-Schrift, Schimmer und Sechseck-Profilbild");
+    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Design Kirschblüte: Roségold-Rahmen mit Holo-Folie, Kirschblüten-Banner, fallende Blütenblätter, eigene Edition-Schrift, Schimmer und rundem Profilbild");
     const frame = h("div", "xc__frame");
     const card = h("div", "xc__card");
     const bg = h("div", "xc__bg");

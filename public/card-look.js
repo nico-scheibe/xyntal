@@ -15,7 +15,6 @@
     ],
     avatar: [
       ["circle", "Kreis", "free"], ["rounded", "Abgerundet", "free"], ["square", "Quadrat", "free"],
-      ["hexagon", "Sechseck", "pack"], ["blob", "Welle", "pack"], ["star", "Stern", "pack"],
     ],
     cursor: [
       ["default", "Normal", "free"], ["dot", "Punkt", "pack"], ["ring", "Ring", "pack"], ["glow", "Lichtschein", "pack"],

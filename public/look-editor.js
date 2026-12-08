@@ -89,11 +89,11 @@
   const packParts = (id, deco) => ({ theme: `theme.${id}`, frame: `code.rahmen.${id}`, effect: `code.effekt.${id}`, deco: `code.deko.${deco || id}`, banner: `code.banner.${id}` });
   const LOOKS = [
     { id: "nordlicht", name: "Nordlicht-Abend", sub: "Polarlicht, Sternenstaub, schimmernder Name",
-      set: { layout: "standard", overlay: "stardust", font: "sans", fx: "shimmer", avatar: "hexagon" }, design: packParts("nordlicht", "orbit") },
+      set: { layout: "standard", overlay: "stardust", font: "sans", fx: "shimmer", avatar: "circle" }, design: packParts("nordlicht", "orbit") },
     { id: "klar", name: "Klar & seriös", sub: "Schiefer, Visitenkarte, ruhige Schrift",
       set: { layout: "karte", overlay: "none", font: "rounded", fx: "none", avatar: "circle" }, design: packParts("schiefer") },
     { id: "neon", name: "Neon-Nacht", sub: "Neon, Scanlines, leuchtender Name",
-      set: { layout: "standard", overlay: "scanlines", font: "mono", fx: "glow", avatar: "star" }, design: packParts("neon-city", "cyber-halo") },
+      set: { layout: "standard", overlay: "scanlines", font: "mono", fx: "glow", avatar: "square" }, design: packParts("neon-city", "cyber-halo") },
   ];
   const SELECT_KEYS = ["font", "fx", "avatar"];
   const tierOf = (key, v, fallback) => { const hit = ((L.OPTIONS || {})[key] || []).find((o) => o[0] === v); return hit ? hit[2] : fallback; };

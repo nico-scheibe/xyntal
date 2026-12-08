@@ -104,7 +104,7 @@ const shot = async (pg, name) => { if (shots) await pg.locator('#aussehen').scre
     await pg.click('[data-look-pick="nordlicht"]');
     assert.equal(await sel(pg, 'font'), 'sans');
     assert.equal(await sel(pg, 'fx'), 'shimmer');
-    assert.equal(await sel(pg, 'avatar'), 'hexagon');
+    assert.equal(await sel(pg, 'avatar'), 'circle');
     assert.equal(await sel(pg, 'cursor'), 'dot', 'Mauszeiger bleibt');
     assert.equal(await checked(pg, 'layout'), 'standard');
     assert.equal(await checked(pg, 'overlay'), 'stardust');
@@ -152,7 +152,7 @@ const shot = async (pg, name) => { if (shots) await pg.locator('#aussehen').scre
     assert.equal(sent.overlay, 'scanlines');
     assert.equal(sent.font, 'mono');
     assert.equal(sent.fx, 'glow');
-    assert.equal(sent.avatar, 'star');
+    assert.equal(sent.avatar, 'square');
     assert.equal(sent.cursor, 'dot', 'Mauszeiger bleibt');
     assert.equal(sent.theme, 'theme.neon-city');
     assert.equal(sent.frame, 'code.rahmen.neon-city');
