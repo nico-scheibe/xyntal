@@ -335,8 +335,12 @@
     const it = get(id);
     if (!it || (it.type !== "frame" && it.type !== "messageStyle")) return;
     if (it.source === "image" && !it.frame) return;
-    st(el).frame = attachFrame(el, it, RECT.includes(area) ? area : "card", {});
+    const where = RECT.includes(area) ? area : "card";
+    if (!allowedIn(it, where)) return;
+    st(el).frame = attachFrame(el, it, where, {});
   }
+  // Rahmen nur auf Flächen, die das Teil in areas nennt (ohne areas: überall)
+  const allowedIn = (it, area) => it.type !== "frame" || !it.areas.length || it.areas.includes(area);
 
   // ---------- Avatar-Deko ----------
   function deco(avatarEl, id, opts) {
@@ -554,6 +558,7 @@
     const o = opts || {};
     const frames = lk.frames && typeof lk.frames === "object" ? lk.frames : {};
     const pick = (v) => (validId(v) && get(v) ? v : null);
+    const pickFrame = (v, area) => (pick(v) && allowedIn(get(v), area) ? v : null);
     const still = !!o.static || lk.still === true;
     const els = [...root.querySelectorAll("[data-cx]")];
     if (root instanceof Element && root.hasAttribute("data-cx")) els.unshift(root);
@@ -562,7 +567,7 @@
       el.classList.toggle("cx-still", still);
       if (area === "avatar") deco(el, pick(lk.deco), { still });
       else if (area === "message") {
-        const ov = pick(frames.message);
+        const ov = pickFrame(frames.message, "message");
         if (ov) {
           bubble(el, null);
           frame(el, ov, "message");
@@ -573,13 +578,13 @@
         }
       } else if (area === "nameplate") {
         plate(el, pick(lk.plate), { still });
-        frame(el, pick(frames.nameplate), "nameplate");
+        frame(el, pickFrame(frames.nameplate, "nameplate"), "nameplate");
       } else if (area === "banner") {
         banner(el, pick(lk.banner), { still });
-        frame(el, pick(frames.banner), "banner");
+        frame(el, pickFrame(frames.banner, "banner"), "banner");
       } else if (area === "card" || area === "profile" || area === "publicPage") {
         theme(el, pick(lk.theme));
-        frame(el, pick(frames[area]) || pick(lk.frame), area);
+        frame(el, pickFrame(frames[area], area) || pickFrame(lk.frame, area), area);
         effect(el, pick(lk.effect), { static: still });
       }
     }
