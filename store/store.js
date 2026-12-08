@@ -82,7 +82,7 @@
   // Pakete. Nur das Gestaltungspaket ist echt (Kauf im Profil) und enthält alle Teile; die anderen Pakete gibt es nicht
   // einzeln zu kaufen und bleiben darum „bald“.
   const PACKS = [
-    { id: "p-start", bald: true, kicker: "START-PAKET", name: "Erster Eindruck", desc: "Für den schnellen Unterschied: Name und Profilbild.",
+    { id: "p-start", bald: true, kicker: "START-PAKET", name: "Erster Eindruck", desc: "Für den schnellen Unterschied: dein Name fällt auf.",
       items: ["Alle 3 Schriften", "Alle 4 Namenseffekte"], cover: [...ids("schrift"), ...ids("effekt")] },
     { id: "p-gestaltung", featured: true, kicker: "FÜR DEIN PROFIL", name: "Gestaltungspaket", desc: "Alles, was es heute für dein Profil gibt. Einmal zahlen, für immer behalten.",
       items: ["Schriften Plakativ, Code und Rund", "Namenseffekte Farbverlauf, Schimmer, Leuchten, Schreibmaschine", "Mauszeiger Punkt, Ring, Lichtschein", "Eigene Musik",
@@ -300,7 +300,7 @@
       box.append(h("span", "gl__fx t-" + p.id, p.id === "tipp" ? "Lena Har" : "Lena"));
       return box;
     }
-    // Formen: ein Profilbild in der Form, mit Initiale und Ring
+    // (alt) Formen-Vorschau, nicht mehr im Angebot
     if (p.k === "form") {
       const box = hide(h("div", "gl gl--form-box"));
       box.append(h("span", "gl__shape gl--" + p.id, "L"));
@@ -379,7 +379,7 @@
   const heroBox = $("hero-pv");
   // Die Karte rechts im Hero: eine voll gestaltete Xyntal-Karte (Aufbau wie die echte Karte: Profilbild, Name,
   // Rolle, Ort, Satz, Zeit/Erfahrung, Abzeichen, „Sucht“, Adresse). Rahmen mit wanderndem Lichtrand, Nordlicht als
-  // Hintergrund, Sterne, Schrift Plakativ mit Schimmer, Sechseck-Profilbild. Kippt leicht mit der Maus.
+  // Hintergrund, Sterne, Edition-Schrift mit Schimmer, rundes Profilbild. Kippt leicht mit der Maus.
   const HERO_PARTS = ["kirsch", "schimmer"];
   const NS = "http://www.w3.org/2000/svg";
   const svgUse = (cls, ref) => {
