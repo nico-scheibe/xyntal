@@ -739,11 +739,11 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__mote:nth-child(4n) { background: #C38BFF; box-shadow: 0 0 8px 2px rgba(195, 139, 255, .7); width: 2px; height: 2px; }
 @keyframes xc-rise { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .9; } 70% { opacity: .5; } 100% { opacity: 0; transform: translate(14px, -560px); } }
 /* Regenbogen-Holo über die ganze Karte (nico 08.12.), nicht nur oben im Banner */
-.xc__holo { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; opacity: .17;
+.xc__holo { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: screen; opacity: .07;
   background: repeating-linear-gradient(115deg, #FF7EB3 0%, #FFD36E 5%, #8CCFC6 10%, #6E7BFF 15%, #C38BFF 20%, #FF7EB3 25%) 0 0 / 260% 260%;
   animation: xc-holo 12s ease-in-out infinite alternate; }
 @keyframes xc-holo { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
-.xc.is-tilt .xc__holo { animation: none; opacity: .24; background-position: var(--mx) var(--my); }
+.xc.is-tilt .xc__holo { animation: none; opacity: .11; background-position: var(--mx) var(--my); }
 .xc__glit { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: overlay; opacity: .45;
   background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 .7px, transparent 1.2px) 0 0 / 9px 11px, radial-gradient(circle, rgba(255, 240, 200, .9) 0 .6px, transparent 1.1px) 4px 6px / 13px 7px;
   -webkit-mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%); mask-image: linear-gradient(115deg, transparent 38%, #000 50%, transparent 62%);
