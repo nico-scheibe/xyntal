@@ -384,7 +384,7 @@
   // Die Karte rechts im Hero: eine voll gestaltete Xyntal-Karte (Aufbau wie die echte Karte: Profilbild, Name,
   // Rolle, Ort, Satz, Zeit/Erfahrung, Abzeichen, „Sucht“, Adresse). Rahmen mit wanderndem Lichtrand, Nordlicht als
   // Hintergrund, Sterne, Schrift Plakativ mit Schimmer, Sechseck-Profilbild. Kippt leicht mit der Maus.
-  const HERO_PARTS = ["nord", "o-sterne", "plakativ", "schimmer", "sechseck"];
+  const HERO_PARTS = ["nord", "o-sterne", "schimmer", "sechseck"];
   const NS = "http://www.w3.org/2000/svg";
   const svgUse = (cls, ref) => {
     const sv = document.createElementNS(NS, "svg");
@@ -398,7 +398,7 @@
   const heroCard = () => {
     const xc = h("div", "xc");
     xc.setAttribute("role", "img");
-    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Goldrahmen mit Holo-Folie, Nordlicht-Banner, Sternenstaub, Schrift Plakativ, Schimmer und Sechseck-Profilbild");
+    xc.setAttribute("aria-label", "Beispielkarte von Lena Hartmann im Goldrahmen mit Holo-Folie, Nordlicht-Banner, Sternenstaub, eigener Edition-Schrift, Schimmer und Sechseck-Profilbild");
     const frame = h("div", "xc__frame");
     const card = h("div", "xc__card");
     const bg = h("div", "xc__bg");
@@ -459,7 +459,7 @@
     const nameRow = h("div", "xc__name-row");
     const ver = h("span", "xc__ver");
     ver.append(icon("check"));
-    nameRow.append(h("span", "xc__name t-plakativ t-schimmer", "Lena Hartmann"), ver);
+    nameRow.append(h("span", "xc__name t-schimmer", "Lena Hartmann"), ver);
     const sig = h("div", "xc__sig", "Lena");
     const role = h("div", "xc__role", "Produktdesign · Fortgeschritten");
     const loc = h("div", "xc__loc");
