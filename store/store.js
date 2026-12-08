@@ -24,6 +24,12 @@
     nord: { file: "nordlicht", art: "banner", w: 672, h: 288, alt: "Nordlicht: Polarlichter über Bergen und einem gefrorenen See" },
     neon: { file: "neon-city", art: "banner", w: 672, h: 288, alt: "Neon City: leuchtende Großstadt bei Nacht" },
     glut: { file: "glut", art: "banner", w: 672, h: 288, alt: "Glut: Vulkan mit glühender Lava" },
+    // Neue Designs (bald): als SVG gezeichnet, ohne @2x, weil Vektor
+    schiefer: { file: "schiefer", svg: true, art: "banner", w: 672, h: 288, alt: "Schiefer: dunkle Schieferschichten mit einer feinen türkisen Linie" },
+    papier: { file: "papier", svg: true, art: "banner", w: 672, h: 288, alt: "Papier: liniertes Briefpapier mit Tintenschwung und Stempel" },
+    kirsch: { file: "kirschbluete", svg: true, art: "banner", w: 672, h: 288, alt: "Kirschblüte: blühender Ast und fallende Blätter in der Abenddämmerung" },
+    gold: { file: "goldader", svg: true, art: "banner", w: 672, h: 288, alt: "Goldader: leuchtende Goldadern auf schwarzem Marmor" },
+    tiefsee: { file: "tiefsee", svg: true, art: "banner", w: 672, h: 288, alt: "Tiefsee: leuchtende Quallen in dunkelblauem Wasser" },
   };
 
   // id, kategorie, name, beschreibung, farbe a, farbe b, zeichen, tag, stil (s schlicht, v ausgefallen), bald (noch nicht gebaut)
@@ -261,8 +267,11 @@
     const im = IMG[p.id];
     const img = document.createElement("img");
     const base = "/img/designs/" + encodeURIComponent(im.file);
-    img.src = base + ".webp";
-    img.srcset = base + ".webp 1x, " + base + "@2x.webp 2x";
+    if (im.svg) img.src = base + ".svg";
+    else {
+      img.src = base + ".webp";
+      img.srcset = base + ".webp 1x, " + base + "@2x.webp 2x";
+    }
     img.width = im.w;
     img.height = im.h;
     img.alt = im.alt;
@@ -274,8 +283,24 @@
   // Zeichen eines Teils: Bild (vorhandene Designs) oder CSS-Zeichnung über Klassen
   const glyph = (p) => {
     if (IMG[p.id]) return designImg(p, "art__img");
-    const text = p.k === "schrift" || p.k === "effekt" ? " t-" + p.id : "";
-    return hide(h("div", "gl gl--" + p.k + " gl--" + p.id + text, p.g));
+    // Schriften: Name groß, darunter eine Schriftprobe; Effekte: der Name mit dem Effekt
+    if (p.k === "schrift") {
+      const box = hide(h("div", "gl gl--schrift gl--" + p.id));
+      box.append(h("span", "gl__big t-" + p.id, "Lena"), h("span", "gl__abc t-" + p.id, "Aa Bb Cc 0123"));
+      return box;
+    }
+    if (p.k === "effekt") {
+      const box = hide(h("div", "gl gl--effekt gl--" + p.id));
+      box.append(h("span", "gl__fx t-" + p.id, p.id === "tipp" ? "Lena Har" : "Lena"));
+      return box;
+    }
+    // Formen: ein Profilbild in der Form, mit Initiale und Ring
+    if (p.k === "form") {
+      const box = hide(h("div", "gl gl--form-box"));
+      box.append(h("span", "gl__shape gl--" + p.id, "L"));
+      return box;
+    }
+    return hide(h("div", "gl gl--" + p.k + " gl--" + p.id, p.g));
   };
   const art = (p, size) => {
     const im = IMG[p.id];
