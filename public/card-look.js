@@ -1,5 +1,5 @@
 // Aussehen der Seite xyntal.com/name: Schrift, Text-Effekt des Namens, Form des Profilbilds, Mauszeiger,
-// eigene Musik. Gespeichert in waitlist_cards.look (Migration 20261228120000_seite_aussehen_gestaltungspaket.sql),
+// eigene Musik, Aufbau der Seite (layout) und eine Overlay-Ebene (overlay, Migration 20270105120000). Gespeichert in waitlist_cards.look (Migration 20261228120000_seite_aussehen_gestaltungspaket.sql),
 // geprüft und für die Anzeige gefiltert von card_look_clean / get_card_look.
 // OPTIONS ist das Gegenstück zu card_look_options() in der Datenbank: Stufe 'free' für alle, 'pack' mit
 // Gestaltungspaket, bezahltem Tarif oder als Admin.
@@ -19,6 +19,14 @@
     ],
     cursor: [
       ["default", "Normal", "free"], ["dot", "Punkt", "pack"], ["ring", "Ring", "pack"], ["glow", "Lichtschein", "pack"],
+    ],
+    layout: [
+      ["standard", "Standard", "free"], ["karte", "Visitenkarte", "pack"], ["portfolio", "Portfolio", "pack"],
+      ["magazin", "Magazin", "pack"], ["buehne", "Bühne", "pack"],
+    ],
+    overlay: [
+      ["none", "Ohne", "free"], ["snow", "Schneefall", "pack"], ["stardust", "Sternenstaub", "pack"], ["grain", "Filmkorn", "pack"],
+      ["rain", "Regen", "pack"], ["fireflies", "Glühwürmchen", "pack"], ["scanlines", "Scanlines", "pack"],
     ],
   };
   const CFG = window.XYNTAL_CONFIG || {};
@@ -62,6 +70,38 @@
     window.addEventListener("pointermove", onMove, { passive: true });
   }
 
+  // Overlay: genau eine Ebene je Seite, rein CSS (card-look.css), aria-hidden und ohne Klicks.
+  // Baukasten: in der Seitenfläche (.xp-page), sonst fest über dem Fenster hinter dem Inhalt.
+  // „Ohne Bewegung“ (look.still) oder reduzierte Bewegung: Standbild. Unsichtbarer Tab: Bewegung pausiert.
+  const OV_KEY = "xyntal-look-effects";
+  const isOverlay = (v) => !!v && v !== "none" && (OPTIONS.overlay || []).some((o) => o[0] === v);
+  const effectsOff = () => { try { return localStorage.getItem(OV_KEY) === "off"; } catch { return false; } };
+  const setEffectsOff = (off) => { try { if (off) localStorage.setItem(OV_KEY, "off"); else localStorage.removeItem(OV_KEY); } catch { /* privat */ } };
+  function clearOverlay(root) {
+    (root || document).querySelectorAll(".lk-ov").forEach((n) => n.remove());
+  }
+  const pauseOverlays = () => document.querySelectorAll(".lk-ov").forEach((n) => n.classList.toggle("is-paused", document.hidden));
+  let visWatch = false;
+  // opts.visitor: fremde Seite – der Schalter „Effekte aus“ (localStorage) gilt
+  function setOverlay(root, look, opts) {
+    if (!root) return null;
+    clearOverlay(root);
+    look = look && typeof look === "object" ? look : {};
+    const kind = look.overlay;
+    if (!isOverlay(kind) || (opts && opts.visitor && effectsOff())) return null;
+    if (!root.querySelector(".pf")) return null; // nur auf einer Profilseite, nicht auf Hinweisen
+    const host = root.querySelector(".pf--kit .xp-page") || root;
+    const el = document.createElement("div");
+    el.className = `lk-ov lk-ov--${kind}${host === root ? "" : " lk-ov--in"}`;
+    el.setAttribute("aria-hidden", "true");
+    el.dataset.lkOv = kind;
+    if (look.still === true || reduced()) el.classList.add("is-still");
+    if (document.hidden) el.classList.add("is-paused");
+    host.appendChild(el);
+    if (!visWatch) { visWatch = true; document.addEventListener("visibilitychange", pauseOverlays); }
+    return el;
+  }
+
   // Eigene Musik: nie automatisch, nur auf Knopfdruck
   function musicHtml(look) {
     if (!look.music) return "";
@@ -77,7 +117,8 @@
   }
 
   // Wendet das Aussehen auf den Seitenbereich an (data-Attribute → card-look.css), setzt Musik und Mauszeiger.
-  function apply(root, look) {
+  // Aufbau: data-look-layout (außer 'standard'); Overlay: eine Ebene (setOverlay, opts wie dort).
+  function apply(root, look, opts) {
     if (!root) return;
     look = look && typeof look === "object" ? look : {};
     root.querySelectorAll("[data-lk-music]").forEach((n) => n.remove());
@@ -85,6 +126,9 @@
       if (look[key]) root.dataset["look" + key[0].toUpperCase() + key.slice(1)] = look[key];
       else delete root.dataset["look" + key[0].toUpperCase() + key.slice(1)];
     }
+    if (look.layout && look.layout !== "standard" && tierOf("layout", look.layout)) root.dataset.lookLayout = look.layout;
+    else delete root.dataset.lookLayout;
+    setOverlay(root, look, opts);
     // Schreibmaschine: Länge des Namens für die Schritte der Animation
     const name = root.querySelector(".mc-name");
     if (name) name.style.setProperty("--lk-len", String(Math.max(1, (name.textContent || "").trim().length)));
@@ -104,5 +148,5 @@
 
   const tierOf = (key, value) => ((OPTIONS[key] || []).find((o) => o[0] === value) || [])[2] || "";
 
-  window.XyntalLook = { OPTIONS, apply, tierOf, audioUrl, stopCursor };
+  window.XyntalLook = { OPTIONS, apply, tierOf, audioUrl, stopCursor, setOverlay, clearOverlay, hasOverlay: isOverlay, effectsOff, setEffectsOff };
 })();

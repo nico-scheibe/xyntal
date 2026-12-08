@@ -8,8 +8,8 @@
   if (window.XyntalDesignPack) return;
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const TEXT = "Alle Schriften, Effekte, Formen und Mauszeiger, eigene Musik, alle Profil-Designs und die Premium-Designs im Baukasten. Einmal zahlen, für immer behalten.";
-  const ACTIVE = "Gestaltungspaket aktiv: alle Schriften, Effekte, Formen, Mauszeiger, eigene Musik und Profil-Designs.";
+  const TEXT = "Alle Schriften, Effekte, Formen und Mauszeiger, Aufbau, Ebenen, fertige Looks, eigene Musik, alle Profil-Designs und die Premium-Designs im Baukasten. Einmal zahlen, für immer behalten.";
+  const ACTIVE = "Gestaltungspaket aktiv: alle Schriften, Effekte, Formen, Mauszeiger, Aufbau, Ebenen, fertige Looks, eigene Musik und Profil-Designs.";
   const VOUCHER_MSG = { invalid: "Diesen Gutschein gibt es nicht, oder er ist abgelaufen.", used: "Dieser Gutschein wurde schon eingelöst.", too_many: "Zu viele Versuche. Bitte warte eine Stunde." };
   const boxHtml = () => `<div class="lk-pack">
       <p><b>${esc(t("Gestaltungspaket"))}</b> · ${esc(t(TEXT))}</p>
@@ -71,7 +71,36 @@
   const AUDIO_EXT = { "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "m4a", "audio/ogg": "ogg", "audio/webm": "webm" };
   const MAX_AUDIO = 10 * 1024 * 1024;
   const DESIGN_KEYS = ["deco", "frame", "plate", "effect", "bubble", "banner", "theme", "frames", "still"];
+  // Aufbau der Seite und Ebene über der Seite (Datenvertrag look.layout / look.overlay). Die Stufe kommt aus
+  // card-look.js (OPTIONS.layout / OPTIONS.overlay); fehlt sie dort noch, gilt die Stufe aus dieser Liste.
+  const CHOICES = {
+    layout: { label: "Aufbau der Seite", sub: "Gilt für Standard- und Baukasten-Seite. Auf der freien Fläche bestimmst du die Positionen selbst.", items: [
+      ["standard", "Standard", "Wie bisher", "free"], ["karte", "Visitenkarte", "Kompakt, alles auf einen Blick", "pack"],
+      ["portfolio", "Portfolio", "Deine Arbeiten im Mittelpunkt", "pack"], ["magazin", "Magazin", "Große Überschrift, Text wie ein Artikel", "pack"],
+      ["buehne", "Bühne", "Großes Banner, Name mittig", "pack"],
+    ] },
+    overlay: { label: "Ebene über der Seite", sub: "Liegt dezent über deiner ganzen Seite. Name, Kontakt und Knöpfe bleiben immer frei. Höchstens eine.", items: [
+      ["none", "Ohne", "Keine Ebene", "free"], ["snow", "Schneefall", "", "pack"], ["stardust", "Sternenstaub", "", "pack"],
+      ["grain", "Filmkorn", "", "pack"], ["rain", "Regen", "", "pack"], ["fireflies", "Glühwürmchen", "", "pack"], ["scanlines", "Scanlines", "", "pack"],
+    ] },
+  };
+  // Fertige Looks: setzen Aufbau, Ebene, Schrift, Effekt, Profilbild und die Design-Plätze eines Pakets
+  const LOOK_SLOTS = ["theme", "frame", "effect", "deco", "banner"];
+  const packParts = (id, deco) => ({ theme: `theme.${id}`, frame: `code.rahmen.${id}`, effect: `code.effekt.${id}`, deco: `code.deko.${deco || id}`, banner: `code.banner.${id}` });
+  const LOOKS = [
+    { id: "nordlicht", name: "Nordlicht-Abend", sub: "Polarlicht, Sternenstaub, schimmernder Name",
+      set: { layout: "standard", overlay: "stardust", font: "sans", fx: "shimmer", avatar: "hexagon" }, design: packParts("nordlicht", "orbit") },
+    { id: "klar", name: "Klar & seriös", sub: "Schiefer, Visitenkarte, ruhige Schrift",
+      set: { layout: "karte", overlay: "none", font: "rounded", fx: "none", avatar: "circle" }, design: packParts("schiefer") },
+    { id: "neon", name: "Neon-Nacht", sub: "Neon, Scanlines, leuchtender Name",
+      set: { layout: "standard", overlay: "scanlines", font: "mono", fx: "glow", avatar: "star" }, design: packParts("neon-city", "cyber-halo") },
+  ];
+  const SELECT_KEYS = ["font", "fx", "avatar"];
+  const tierOf = (key, v, fallback) => { const hit = ((L.OPTIONS || {})[key] || []).find((o) => o[0] === v); return hit ? hit[2] : fallback; };
+  const def = (key) => (CHOICES[key] ? CHOICES[key].items[0][0] : L.OPTIONS[key][0][0]);
   let state = { look: {}, allowed: false, pack: false }, uid = "", busy = false, waitlist = null;
+  // Entwurf im Formular: Aufbau, Ebene und (nach einem Look) die Design-Plätze; undo = Stand vor dem letzten Look
+  let draft = { layout: "standard", overlay: "none", design: null }, undo = null;
 
   function selects() {
     return Object.keys(LABELS).map((key) => `<label class="lk-field"><span>${esc(t(LABELS[key]))}</span>
@@ -112,9 +141,94 @@
     </fieldset>`;
   }
 
+  // Gespeicherter Stand passt genau zu einem Look?
+  function activeLook() {
+    const lk = state.look || {};
+    const hit = LOOKS.find((l) => Object.keys(l.set).every((k) => (lk[k] || def(k)) === l.set[k]) && LOOK_SLOTS.every((k) => lk[k] === l.design[k]));
+    return hit ? hit.id : "";
+  }
+  const lockHtml = () => `<span class="lk-tile-state is-lock"><span class="lk-lock-text">${esc(t("Im Gestaltungspaket"))}</span></span>`;
+
+  function looksHtml() {
+    const active = activeLook(), locked = !state.allowed;
+    return `<fieldset class="lk-set"><legend>${esc(t("Fertige Looks"))}</legend>
+      <div class="lk-tiles lk-tiles--looks">${LOOKS.map((l) => `<button type="button" class="lk-tile lk-look${locked ? " is-locked" : ""}" data-look-pick="${l.id}" aria-label="${esc(t("Look {name} übernehmen").replace("{name}", t(l.name)))}"${locked ? ' aria-disabled="true"' : ""}>
+        <span class="lk-art lk-art--look lk-art--look-${l.id}" aria-hidden="true"><i class="lk-a-bn"></i><i class="lk-a-ov"></i><i class="lk-a-av"></i><i class="lk-a-nm"></i><i class="lk-a-ln"></i></span>
+        <span class="lk-tile-text"><b>${esc(t(l.name))}</b><small>${esc(t(l.sub))}</small></span>
+        ${locked ? lockHtml() : active === l.id ? `<span class="lk-tile-state is-on">${esc(t("✓ Aktiv"))}</span>` : ""}
+      </button>`).join("")}</div>
+    </fieldset>`;
+  }
+
+  function choiceHtml(key) {
+    const c = CHOICES[key], cur = c.items.some((i) => i[0] === draft[key]) ? draft[key] : def(key);
+    const still = key === "overlay" && state.look.still === true
+      ? `<p class="hint">${esc(t("Ohne Bewegung ist an – Ebenen erscheinen als ruhiges Standbild."))}</p>` : "";
+    return `<fieldset class="lk-set"><legend id="lk-${key}-head">${esc(t(c.label))}</legend>
+      <p class="hint" id="lk-${key}-sub">${esc(t(c.sub))}</p>${still}
+      <div class="lk-tiles${c.items.length > 5 ? " lk-tiles--7" : ""}" role="radiogroup" aria-labelledby="lk-${key}-head" aria-describedby="lk-${key}-sub" data-look-group="${key}">${c.items.map(([v, name, sub, tier]) => {
+        const locked = tierOf(key, v, tier) === "pack" && !state.allowed, on = v === cur;
+        return `<button type="button" class="lk-tile${locked ? " is-locked" : ""}" role="radio" aria-checked="${on}" tabindex="${on ? 0 : -1}" data-look-choice="${v}"${locked ? ' aria-disabled="true"' : ""}>
+          <span class="lk-art lk-art--${key} lk-art--${key}-${v}" aria-hidden="true"></span>
+          <span class="lk-tile-text"><b>${esc(t(name))}</b>${sub ? `<small>${esc(t(sub))}</small>` : ""}</span>
+          ${locked ? lockHtml() : ""}
+        </button>`;
+      }).join("")}</div>
+    </fieldset>`;
+  }
+
   function render() {
-    form.innerHTML = `${packHtml()}<div class="lk-grid">${selects()}</div>${musicHtml()}${waitlistHtml()}`;
+    draft = { layout: state.look.layout || def("layout"), overlay: state.look.overlay || def("overlay"), design: null };
+    undo = null;
+    form.innerHTML = `${packHtml()}${looksHtml()}${choiceHtml("layout")}${choiceHtml("overlay")}<div class="lk-grid">${selects()}</div>${musicHtml()}${waitlistHtml()}`;
     loadPrice();
+  }
+
+  // Auswahl in Aufbau und Ebene an den Entwurf angleichen (aria-checked, roving tabindex)
+  function syncChoices() {
+    box.querySelectorAll("[data-look-group]").forEach((g) => {
+      const key = g.dataset.lookGroup;
+      const radios = [...g.querySelectorAll("[role=radio]")];
+      const cur = radios.find((r) => r.dataset.lookChoice === draft[key]) || radios[0];
+      radios.forEach((r) => { r.setAttribute("aria-checked", String(r === cur)); r.tabIndex = r === cur ? 0 : -1; });
+    });
+  }
+  function focusBuy() {
+    const b = $("[data-buy-pack]");
+    if (b) { b.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); }
+  }
+  const PACK_PARTS_MSG = "Aufbau und Ebenen gehören zum Gestaltungspaket. Kauf es oder löse einen Gutschein ein.";
+  // Wahl in Aufbau oder Ebene; gesperrt (ohne Paket): nur die Paket-Meldung, per Klick auch zum Kauf-Knopf
+  function choose(radio, fromKeys) {
+    if (radio.getAttribute("aria-disabled") === "true") {
+      say(t(PACK_PARTS_MSG), "error");
+      if (!fromKeys) focusBuy();
+      return;
+    }
+    draft[radio.closest("[data-look-group]").dataset.lookGroup] = radio.dataset.lookChoice;
+    syncChoices();
+  }
+  const selectValues = () => Object.fromEntries(SELECT_KEYS.map((k) => [k, ($(`select[data-key="${k}"]`) || {}).value]));
+  function setSelects(values) {
+    for (const k of SELECT_KEYS) { const s = $(`select[data-key="${k}"]`); if (s && values[k] !== undefined) s.value = values[k]; }
+  }
+  function pickLook(id) {
+    const l = LOOKS.find((x) => x.id === id);
+    if (!l) return;
+    if (!state.allowed) { say(t("Looks gehören zum Gestaltungspaket. Kauf es oder löse einen Gutschein ein."), "error"); focusBuy(); return; }
+    undo = { selects: selectValues(), draft: { ...draft, design: draft.design && { ...draft.design } } };
+    setSelects(l.set);
+    draft = { layout: l.set.layout, overlay: l.set.overlay, design: { ...l.design } };
+    syncChoices();
+    out.className = "mk-status is-ok";
+    out.innerHTML = `${esc(t("Look „{name}“ übernommen. Deine Rahmen und Dekos werden dabei ersetzt. Noch nicht gespeichert.").replace("{name}", t(l.name)))} <button type="button" class="text-link" data-look-undo>${esc(t("Rückgängig"))}</button>`;
+  }
+  function undoLook() {
+    if (!undo) return;
+    setSelects(undo.selects);
+    draft = undo.draft; undo = null;
+    syncChoices();
+    say(t("Rückgängig gemacht."), "ok");
   }
 
   const loadPrice = () => P.loadPrice(box);
@@ -130,8 +244,13 @@
     }
     const wl = $("[data-wl-on]"), wlText = $("[data-wl-text]");
     if (wl && wl.checked) { look.wl = true; look.wl_text = wlText ? wlText.value.trim() : ""; }
-    // Profil-Designs (designs-shop.js) gehören nicht zu diesem Formular: unverändert mitschicken
-    for (const k of DESIGN_KEYS) if (state.look[k] !== undefined) look[k] = state.look[k];
+    look.layout = draft.layout || def("layout");
+    look.overlay = draft.overlay || def("overlay");
+    // Profil-Designs (designs-shop.js) unverändert mitschicken; nach einem fertigen Look dessen Design-Plätze
+    for (const k of DESIGN_KEYS) {
+      const v = draft.design && k in draft.design ? draft.design[k] : state.look[k];
+      if (v !== undefined) look[k] = v;
+    }
     return look;
   }
 
@@ -142,6 +261,7 @@
       const def = L.OPTIONS[key][0][0];
       if ((sent[key] || def) !== (got[key] || def)) return false;
     }
+    for (const key of Object.keys(CHOICES)) if ((sent[key] || CHOICES[key].items[0][0]) !== (got[key] || CHOICES[key].items[0][0])) return false;
     if ((sent.music || "") !== (got.music || "")) return false;
     for (const k of DESIGN_KEYS) {
       if (k !== "frames") { if (!same(sent[k], got[k])) return false; continue; }
@@ -266,6 +386,9 @@
     const b = e.target.closest("button");
     if (!b || b.disabled) return;
     if (b.hasAttribute("data-look-save")) save();
+    else if (b.dataset.lookPick) pickLook(b.dataset.lookPick);
+    else if (b.dataset.lookChoice) choose(b);
+    else if (b.hasAttribute("data-look-undo")) undoLook();
     else if (b.hasAttribute("data-music-remove")) removeMusic();
     else if (b.hasAttribute("data-buy-pack")) buyPack(b);
     else if (b.hasAttribute("data-wl-csv")) csv();
@@ -275,6 +398,21 @@
       if (error) { say(t("Das hat nicht geklappt. Versuch es gleich noch einmal."), "error"); return; }
       await loadWaitlist(); render();
     }
+  });
+
+  // Aufbau und Ebene: Pfeiltasten wandern und wählen (radiogroup), Pos1/Ende springen an den Rand
+  box.addEventListener("keydown", (e) => {
+    const r = e.target.closest && e.target.closest("[data-look-group] [role=radio]");
+    if (!r) return;
+    const radios = [...r.closest("[data-look-group]").querySelectorAll("[role=radio]")];
+    const i = radios.indexOf(r), n = radios.length;
+    const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    const to = radios[(next + n) % n];
+    radios.forEach((x) => { x.tabIndex = x === to ? 0 : -1; });
+    to.focus();
+    choose(to, true);
   });
 
   // Gespeichert oder freigeschaltet: die Profil-Designs (designs-shop.js) übernehmen den Stand

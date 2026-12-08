@@ -27,6 +27,16 @@
 @keyframes cx-c-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-55%); opacity: 0; } }
 @keyframes cx-c-pulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 @keyframes cx-c-flicker { 0%, 100% { opacity: 0; } 30% { opacity: 1; } 60% { opacity: .3; } }
+/* Schiefer, Papier, Kirschblüte, Goldader, Tiefsee */
+@keyframes cx-c-sheen { 0% { transform: translateX(-130%); } 100% { transform: translateX(260%); } }
+@keyframes cx-c-rule { 0% { transform: scaleX(0); opacity: 0; } 15% { opacity: .9; } 55% { transform: scaleX(1); opacity: .9; } 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes cx-c-petal { 0% { transform: translate(0, -60px); opacity: 0; } 12% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translate(70px, 120px); opacity: 0; } }
+@keyframes cx-c-petalfx { 0% { transform: translate(0, -4%); opacity: 0; } 8% { opacity: .95; } 85% { opacity: .95; } 100% { transform: translate(36px, 100%); opacity: 0; } }
+@keyframes cx-c-glint { 0% { transform: translateX(0); } 55%, 100% { transform: translateX(760px); } }
+@keyframes cx-c-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes cx-c-tent { 0%, 100% { transform: skewX(-5deg); } 50% { transform: skewX(5deg); } }
+@keyframes cx-c-float { 0%, 100% { transform: translate(0, 0); opacity: .35; } 50% { transform: translate(3px, -9px); opacity: 1; } }
+@keyframes cx-c-plankton { 0% { transform: translate(0, 0); opacity: 0; } 20% { opacity: .85; } 50% { transform: translate(-10px, -50%); } 85% { opacity: .7; } 100% { transform: translate(6px, -100%); opacity: 0; } }
 
 /* ------------------------------------------------------------------ Hilfsklassen (SVG) */
 .cx-c-deko { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -45,25 +55,28 @@
 
 /* ------------------------------------------------------------------ Rahmen (frame) */
 .cx-c-f-aurora-glow, .cx-c-f-gold-filigran, .cx-c-f-neon-circuit, .cx-c-f-prisma, .cx-c-f-magma, .cx-c-f-8-bit,
-.cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut {
+.cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut, .cx-c-f-schiefer, .cx-c-f-papier, .cx-c-f-kirschbluete, .cx-c-f-goldader, .cx-c-f-tiefsee {
   position: absolute; inset: 0; pointer-events: none; box-sizing: border-box; border-radius: inherit;
 }
 .cx-c-f-aurora-glow::before, .cx-c-f-gold-filigran::before, .cx-c-f-gold-filigran::after, .cx-c-f-neon-circuit::before,
 .cx-c-f-neon-circuit::after, .cx-c-f-prisma::before, .cx-c-f-magma::before, .cx-c-f-magma::after,
-.cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before {
+.cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before,
+.cx-c-f-schiefer::before, .cx-c-f-schiefer::after, .cx-c-f-papier::before, .cx-c-f-papier::after,
+.cx-c-f-kirschbluete::before, .cx-c-f-goldader::before, .cx-c-f-tiefsee::before {
   content: ''; position: absolute; box-sizing: border-box; pointer-events: none;
 }
 
 /* Rotierender Conic-Verlauf als 3-px-Ring (Aurora Glow, Prisma, Premium-Rahmen).
  * Das Overlay ist per Maske auf den Ring beschnitten; innen läuft ein großes Quadrat mit dem Verlauf. */
-.cx-c-f-aurora-glow, .cx-c-f-prisma, .cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut {
+.cx-c-f-aurora-glow, .cx-c-f-prisma, .cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut,
+.cx-c-f-kirschbluete, .cx-c-f-goldader, .cx-c-f-tiefsee {
   overflow: hidden; container-type: size; padding: 3px;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* Leuchten: statt Außenschein (würde von der Maske abgeschnitten) ein weicher Verlaufssaum nach innen */
-.cx-c-f-aurora-glow, .cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut {
+.cx-c-f-aurora-glow, .cx-c-f-nordlicht, .cx-c-f-neon-city, .cx-c-f-glut, .cx-c-f-kirschbluete, .cx-c-f-tiefsee {
   --cx-c-halo: rgba(0, 0, 0, .42);
   --cx-c-reach: min(18px, 28%);
   -webkit-mask:
@@ -82,7 +95,8 @@
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
 }
-.cx-c-f-aurora-glow::before, .cx-c-f-prisma::before, .cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before {
+.cx-c-f-aurora-glow::before, .cx-c-f-prisma::before, .cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before,
+.cx-c-f-kirschbluete::before, .cx-c-f-goldader::before, .cx-c-f-tiefsee::before {
   left: 50%; top: 50%; width: 300%; height: 300%;
   width: 150cqmax; height: 150cqmax;
   transform: translate(-50%, -50%);
@@ -93,6 +107,26 @@
 .cx-c-f-nordlicht::before { background: conic-gradient(from 0deg, #B44CFF, #5B6CFF, #22D3EE, #34FFBE, #22D3EE, #5B6CFF, #B44CFF); }
 .cx-c-f-neon-city::before { background: conic-gradient(from 0deg, #22D3EE, #3A2BFF, #FF2BD6, #FFB347, #FF2BD6, #3A2BFF, #22D3EE); }
 .cx-c-f-glut::before { background: conic-gradient(from 0deg, #FFF1A8, #FFB347, #FF4D00, #B3122E, #FF4D00, #FFB347, #FFF1A8); }
+.cx-c-f-kirschbluete { --cx-c-halo: rgba(0, 0, 0, .3); }
+.cx-c-f-kirschbluete::before { background: conic-gradient(from 0deg, #FBE3EA, #F2B5C8, #D98AA6, #8E5470, #D98AA6, #F2B5C8, #FBE3EA); animation-duration: 12s; }
+/* Goldader: schmaler, ohne Saum – eine feine Goldlinie, über die langsam ein Glanzlicht wandert */
+.cx-c-f-goldader { padding: 2px; }
+.cx-c-f-goldader::before { background: conic-gradient(from 0deg, #4A3C18, #B8963F, #F6E3A6, #FFF8E1, #C9A54E, #6B5A2A, #3A2F12, #6B5A2A, #C9A54E, #4A3C18); animation-duration: 14s; }
+.cx-c-f-tiefsee { --cx-c-halo: rgba(0, 0, 0, .36); }
+.cx-c-f-tiefsee::before { background: conic-gradient(from 0deg, #1F4A5A, #2E8BA6, #5FE3F2, #B4F5FA, #5FE3F2, #2E6FA6, #1F4A5A); animation-duration: 10s; }
+
+/* Schiefer: feine Linie in gebürstetem Grau, innen eine Haarlinie (statisch) */
+.cx-c-f-schiefer::before {
+  inset: 0; border-radius: inherit; padding: 1.5px;
+  background: linear-gradient(150deg, #C9CED4 0%, #6F757C 30%, #3A3D42 55%, #8C939C 80%, #DADDE1 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.cx-c-f-schiefer::after { inset: 4px; border-radius: inherit; border: 1px solid rgba(201, 206, 212, .16); }
+/* Papier: doppelte Linie wie ein Briefkopf (statisch) */
+.cx-c-f-papier::before { inset: 0; border-radius: inherit; border: 1px solid #8C877C; }
+.cx-c-f-papier::after { inset: 4px; border-radius: inherit; border: 1px solid rgba(140, 135, 124, .45); }
 
 /* Gold-Filigran: doppelte Goldlinie mit Eckbeschlägen (statisch).
  * Die Beschläge folgen dem Eckradius der Fläche (3-px-Rand, per Maske auf die vier Ecken begrenzt). */
@@ -181,6 +215,16 @@
 .cx-c-spark { position: absolute; overflow: visible; }
 .cx-c-drop { position: absolute; top: 0; width: 2px; border-radius: 2px; }
 .cx-c-ember { position: absolute; bottom: -10px; border-radius: 50%; }
+.cx-c-sheen {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 40%; transform: translateX(260%);
+  background: linear-gradient(100deg, rgba(214, 219, 225, 0) 0%, rgba(214, 219, 225, .14) 42%, rgba(255, 255, 255, .24) 50%, rgba(214, 219, 225, .14) 58%, rgba(214, 219, 225, 0) 100%);
+}
+.cx-c-sheen-gold { background: linear-gradient(100deg, rgba(233, 207, 138, 0) 0%, rgba(233, 207, 138, .16) 42%, rgba(255, 244, 210, .3) 50%, rgba(233, 207, 138, .16) 58%, rgba(233, 207, 138, 0) 100%); }
+.cx-c-rule { position: absolute; left: 10%; right: 10%; height: 1px; opacity: 0; background: linear-gradient(90deg, rgba(140, 135, 124, 0), #8C877C 18%, #8C877C 82%, rgba(140, 135, 124, 0)); }
+.cx-c-rule-top { top: 12%; }
+.cx-c-rule-bottom { bottom: 12%; }
+.cx-c-petal { position: absolute; top: -28px; overflow: visible; }
+.cx-c-plankton { position: absolute; bottom: -8px; border-radius: 50%; }
 
 /* ------------------------------------------------------------------ Banner */
 .cx-c-banner { position: relative; width: 100%; height: 100%; min-height: inherit; overflow: hidden; pointer-events: none; }
@@ -202,6 +246,16 @@
   background-image: linear-gradient(rgba(255, 43, 214, .9) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(34, 211, 238, .75) 1.5px, transparent 1.5px);
   background-size: 28px 28px;
 }
+/* Papier (helles Thema): Karten-Teile mit festen hellen Farben auf Creme lesbar machen (WCAG AA) */
+.my-card[data-cx-theme="theme.papier"] .mc-looking b {
+  background: linear-gradient(120deg, #3A3833, #5A554B); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.my-card[data-cx-theme="theme.papier"] .mc-badge:not([class*="mc-badge-"]) { background: rgba(31, 29, 26, .82); color: #FAF7F0; }
+/* Schilder mit heller Schrift auf durchscheinender Tönung: Tönung behalten, Schrift dunkel (Admin, First User, Egg, Snowman sind deckend und lesbar) */
+.my-card[data-cx-theme="theme.papier"] .mc-badge-creator { background: rgba(255, 94, 77, .16); border-color: rgba(190, 70, 50, .45); color: #7A2414; box-shadow: none; }
+.my-card[data-cx-theme="theme.papier"] .mc-badge-beta-tester { background: rgba(63, 160, 240, .16); border-color: rgba(40, 120, 200, .42); color: #0E3A5C; box-shadow: none; }
+/* Papier: heller Banner, nur ein Hauch Schatten unten */
+.cx-c-banner-papier .cx-c-banner-shade { background: linear-gradient(180deg, rgba(58, 56, 51, 0), rgba(58, 56, 51, .06)); }
 .cx-c-grid-glow { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 43, 214, .55) 0%, rgba(6, 2, 15, 0) 40%); }
 
 /* ------------------------------------------------------------------ Bewegung reduzieren */
@@ -209,5 +263,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cx-c-a,
   .cx-c-f-aurora-glow::before, .cx-c-f-prisma::before, .cx-c-f-nordlicht::before, .cx-c-f-neon-city::before, .cx-c-f-glut::before,
+  .cx-c-f-kirschbluete::before, .cx-c-f-goldader::before, .cx-c-f-tiefsee::before,
   .cx-c-f-neon-circuit::after, .cx-c-f-magma::after { animation: none !important; }
 }
