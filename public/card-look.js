@@ -7,7 +7,7 @@
   const OPTIONS = {
     font: [
       ["sans", "Klar", "free"], ["serif", "Serif", "free"], ["display", "Plakativ", "pack"],
-      ["mono", "Code", "pack"], ["rounded", "Rund", "pack"],
+      ["mono", "Code", "pack"], ["rounded", "Rund", "pack"], ["mincho", "Mincho", "free"],
     ],
     fx: [
       ["none", "Ohne", "free"], ["gradient", "Farbverlauf", "pack"], ["shimmer", "Schimmer", "pack"],

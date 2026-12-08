@@ -13,19 +13,24 @@ const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 
 const IDS = {
-  avatarDecoration: ['code.deko.orbit', 'code.deko.sternenkrone', 'code.deko.flammenring', 'code.deko.cyber-halo', 'code.deko.kirschbluete', 'code.deko.goldlorbeer', 'code.deko.aurora-ring', 'code.deko.schiefer', 'code.deko.papier', 'code.deko.goldader', 'code.deko.tiefsee'],
-  frame: ['code.rahmen.aurora-glow', 'code.rahmen.gold-filigran', 'code.rahmen.neon-circuit', 'code.rahmen.prisma', 'code.rahmen.magma', 'code.rahmen.8-bit', 'code.rahmen.nordlicht', 'code.rahmen.neon-city', 'code.rahmen.glut', 'code.rahmen.schiefer', 'code.rahmen.papier', 'code.rahmen.kirschbluete', 'code.rahmen.goldader', 'code.rahmen.tiefsee'],
+  avatarDecoration: ['code.deko.orbit', 'code.deko.sternenkrone', 'code.deko.flammenring', 'code.deko.cyber-halo', 'code.deko.kirschbluete', 'code.deko.goldlorbeer', 'code.deko.aurora-ring', 'code.deko.schiefer', 'code.deko.papier', 'code.deko.goldader', 'code.deko.tiefsee',
+    'code.deko.kb-bluetenkranz', 'code.deko.kb-zweig', 'code.deko.kb-gluehen', 'code.deko.kb-orbit'],
+  frame: ['code.rahmen.aurora-glow', 'code.rahmen.gold-filigran', 'code.rahmen.neon-circuit', 'code.rahmen.prisma', 'code.rahmen.magma', 'code.rahmen.8-bit', 'code.rahmen.nordlicht', 'code.rahmen.neon-city', 'code.rahmen.glut', 'code.rahmen.schiefer', 'code.rahmen.papier', 'code.rahmen.kirschbluete', 'code.rahmen.goldader', 'code.rahmen.tiefsee',
+    'code.rahmen.kb-goldfaden', 'code.rahmen.kb-girlande', 'code.rahmen.kb-eckzweige', 'code.rahmen.kb-kamon', 'code.rahmen.kb-bluetenkette', 'code.rahmen.kb-leuchtrahmen'],
   profileEffect: ['code.effekt.aurora-welle', 'code.effekt.sternenregen', 'code.effekt.glitch-scan', 'code.effekt.goldstaub', 'code.effekt.nordlicht', 'code.effekt.neon-city', 'code.effekt.glut', 'code.effekt.schiefer', 'code.effekt.papier', 'code.effekt.kirschbluete', 'code.effekt.goldader', 'code.effekt.tiefsee'],
   banner: ['code.banner.aurora', 'code.banner.nordlicht', 'code.banner.neon-city', 'code.banner.glut', 'code.banner.schiefer', 'code.banner.papier', 'code.banner.kirschbluete', 'code.banner.goldader', 'code.banner.tiefsee'],
   theme: ['theme.aurora', 'theme.nordlicht', 'theme.neon-city', 'theme.glut', 'theme.schiefer', 'theme.papier', 'theme.kirschbluete', 'theme.goldader', 'theme.tiefsee'],
 };
 const PACKS = ['pack.aurora', 'pack.nordlicht', 'pack.neon-city', 'pack.glut', 'pack.schiefer', 'pack.papier', 'pack.kirschbluete', 'pack.goldader', 'pack.tiefsee'];
 const SURFACES = [
-  { name: 'karte', w: 260, h: 320, r: 22 },
-  { name: 'profil', w: 720, h: 240, r: 24 },
-  { name: 'namensschild', w: 360, h: 48, r: 14 },
-  { name: 'nachricht', w: 220, h: 56, r: 18 },
+  { name: 'karte', area: 'card', w: 260, h: 320, r: 22 },
+  { name: 'profil', area: 'profile', w: 720, h: 240, r: 24 },
+  { name: 'namensschild', area: 'nameplate', w: 360, h: 48, r: 14 },
+  { name: 'nachricht', area: 'message', w: 220, h: 56, r: 18 },
 ];
+// Kirschblüte-Erweiterung: Kartenrahmen nur für die Karte, das Paket hat 10 Teile mehr
+const KB_FRAMES = IDS.frame.filter((id) => /\.kb-/.test(id));
+const KB_EXTRA = [...KB_FRAMES, ...IDS.avatarDecoration.filter((id) => /\.kb-/.test(id))];
 
 const stub = `window.XyntalCosmetics = { items: [], packs: [],
   register(item) { this.items.push(item); }, registerPack(pack) { this.packs.push(pack); } };`;
@@ -76,12 +81,13 @@ const mountAll = (pg, opts) => pg.evaluate(({ surfaces, reduced, sizes }) => {
   });
   by('frame').forEach((it) => {
     const r = row(it.name); r.dataset.shot = 'rahmen-' + it.id.split('.').pop();
-    surfaces.forEach((s) => {
+    surfaces.filter((s) => it.areas.includes(s.area)).forEach((s) => {
       const c = cell(r, s.name);
       const sf = document.createElement('div'); sf.className = 'surf'; sf.dataset.frame = it.id; sf.dataset.surface = s.name;
       Object.assign(sf.style, { width: s.w + 'px', height: s.h + 'px', borderRadius: s.r + 'px', overflow: 'auto', background: '#123456' });
       const t = document.createElement('span'); t.className = 'txt'; t.textContent = 'Nico'; sf.appendChild(t);
       const ov = document.createElement('div'); ov.className = 'cx-frame-code ' + it.className; sf.appendChild(ov);
+      if (typeof it.render === 'function') ov.insertAdjacentHTML('beforeend', it.render({ area: s.area, reduced }));
       c.insertBefore(sf, c.firstChild);
     });
   });
@@ -114,6 +120,7 @@ const mountAll = (pg, opts) => pg.evaluate(({ surfaces, reduced, sizes }) => {
   return document.querySelectorAll('[data-id],[data-frame],[data-fx],[data-banner]').length;
 }, { surfaces: SURFACES, reduced: !!(opts && opts.reduced), sizes: [24, 96, 168] });
 
+
 (async () => {
   const browser = await chromium.launch();
 
@@ -141,7 +148,10 @@ const mountAll = (pg, opts) => pg.evaluate(({ surfaces, reduced, sizes }) => {
     if (['avatarDecoration', 'profileEffect', 'banner'].includes(it.type)) assert.ok(it.hasRender, it.id + ' render');
     if (it.type === 'frame') {
       assert.match(it.className, /^cx-c-f-[a-z0-9-]+$/, it.id + ' Rahmen-Klasse');
-      assert.deepEqual([...it.areas].sort(), ['banner', 'card', 'message', 'nameplate', 'profile', 'publicPage'], it.id + ' auf allen Flächen');
+      if (KB_FRAMES.includes(it.id)) {
+        assert.deepEqual(it.areas, ['card'], it.id + ' nur Karte');
+        assert.ok(it.hasRender, it.id + ' render (Ornamente)');
+      } else assert.deepEqual([...it.areas].sort(), ['banner', 'card', 'message', 'nameplate', 'profile', 'publicPage'], it.id + ' auf allen Flächen');
     }
     if (it.type === 'theme') {
       for (const k of ['--cx-bg', '--cx-surface', '--cx-accent', '--cx-accent2', '--cx-name-shimmer']) assert.ok(it.vars[k], it.id + ' ' + k);
@@ -151,9 +161,12 @@ const mountAll = (pg, opts) => pg.evaluate(({ surfaces, reduced, sizes }) => {
   assert.deepEqual(reg.packs.map((p) => p.id).sort(), [...PACKS].sort(), 'alle Pakete');
   for (const p of reg.packs) {
     assert.equal(p.price, 'Gestaltungspaket');
-    assert.equal(p.items.length, 5, p.id + ' hat 5 Teile');
     for (const id of p.items) assert.ok(ids.includes(id), p.id + ' verweist auf registriertes Teil ' + id);
-    assert.deepEqual(p.items.map((id) => reg.items.find((i) => i.id === id).type).sort(), ['avatarDecoration', 'banner', 'frame', 'profileEffect', 'theme'], p.id + ' je ein Teil pro Typ');
+    const base = p.items.filter((id) => !KB_EXTRA.includes(id));
+    assert.equal(base.length, 5, p.id + ' hat 5 Grundteile');
+    if (p.id === 'pack.kirschbluete') assert.deepEqual([...p.items.slice(5)].sort(), [...KB_EXTRA].sort(), 'Kirschblüte enthält alle 10 neuen Teile');
+    else assert.equal(p.items.length, 5, p.id + ' hat 5 Teile');
+    assert.deepEqual(base.map((id) => reg.items.find((i) => i.id === id).type).sort(), ['avatarDecoration', 'banner', 'frame', 'profileEffect', 'theme'], p.id + ' je ein Teil pro Typ');
     for (const id of p.items) assert.equal(reg.items.find((i) => i.id === id).packId, p.id, id + ' packId');
   }
   assert.ok(!reg.packs.some((p) => p.items.some((id) => /^banner\./.test(id))), 'keine Bild-Banner mehr');

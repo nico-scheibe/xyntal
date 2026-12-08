@@ -166,6 +166,10 @@
     { id: "m-l-bibliothek", label: "Bibliothek", tier: "trust4", motif: true },
     { id: "m-l-polarnacht", label: "Polarnacht", tier: "paid", motif: true },
     { id: "m-l-zen", label: "Zen-Garten", tier: "free", motif: true },
+    // Kirschblüten-Set (Sakura): Bilder sakura-yoru/-washi/-mizu.webp auf dem App-Server
+    { id: "m-sakura-yoru", label: "Yoru · Nacht", tier: "paid", motif: true },
+    { id: "m-sakura-washi", label: "Washi · Papier", tier: "free", motif: true },
+    { id: "m-sakura-mizu", label: "Mizu · Wasser", tier: "paid", motif: true },
   ];
   LIST.push(...MOTIFS);
   // Eigenes Bild (Plus): kommt aus einer Vorlage eines Mitglieds, Pfad in data-bgimg (Bucket vorlagen-bilder).

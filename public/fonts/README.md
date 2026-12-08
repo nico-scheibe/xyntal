@@ -23,5 +23,10 @@ z. B. „Inter“ in ihrer Fallback-Kette haben, die Dateien nie an; der Browser
 Familie wirklich nutzt. Neue Schrift für den Baukasten: woff2 + Lizenz hier ablegen, @font-face in kit-fonts.css,
 Eintrag in FONTS (profile-kit.js) und die Schlüsselliste in page_check.
 
+Shippori Mincho (statisch, wght 700 und 800; nur latin) – Schrift „Mincho“ im Aussehen der Profilseite
+(look.font = 'mincho', card-look.css, Kirschblüten-Set). Quelle (2026-12-08): github.com/google/fonts, ofl/shipporimincho
+(ShipporiMincho-Bold.ttf, ShipporiMincho-ExtraBold.ttf), mit fonttools/pyftsubset auf den latin-Bereich verkleinert:
+shipporimincho-700-latin.woff2, shipporimincho-800-latin.woff2, Lizenz shipporimincho-OFL.txt.
+
 SIL Open Font License 1.1; per-family license files included.
 No browser requests to Google Fonts.

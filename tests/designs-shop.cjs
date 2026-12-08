@@ -255,6 +255,59 @@ const pressed = (pg, id) => pg.locator(`[data-ds-item="${id}"]`).getAttribute('a
     await ctx.close();
   }
 
+  // ---------- 3a. Paket mit mehreren Teilen je Platz (Kirschblüte: 7 Rahmen, 5 Dekos) ----------
+  // Anprobiert und angelegt wird je Platz genau der Grundteil; vorher Getragenes kommt beim Verwerfen zurück;
+  // „Angelegt“ gilt, sobald auf jedem Platz irgendein Teil des Pakets liegt.
+  {
+    const look = { frame: 'code.rahmen.magma', deco: 'noir.x-siegel.deko' };
+    const { ctx, pg, errors, s } = await open(browser, { allowed: true, look });
+    const kb = '[data-ds-pack="pack.kirschbluete"]';
+    assert.match(await pg.locator(kb).getAttribute('aria-label'), /^Kirschblüte, Paket mit 15 Teilen – anprobieren$/);
+    await pg.click(kb);
+    await waitStatus(pg, 'Paket Kirschblüte anprobiert');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), 'code.rahmen.kirschbluete', 'Grundrahmen, nicht die letzte Variante');
+    await pg.waitForSelector('[data-ds-stage] .my-card > .cx-frame[data-cx-id="code.rahmen.kirschbluete"]');
+    assert.equal(await pressed(pg, 'code.deko.kirschbluete'), 'true', 'Grund-Deko an');
+    assert.equal(await pressed(pg, 'code.deko.kb-orbit'), 'false', 'Variante nicht an');
+    assert.equal(await pg.locator('[data-ds-part]:checked').count(), 5, 'je Platz ein Teil angehakt');
+    assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Paket komplett anlegen');
+    // Variante desselben Platzes anhaken: ersetzt den Grundteil, Paket bleibt komplett
+    await pg.check('[data-ds-part="code.rahmen.kb-kamon"]');
+    assert.equal(await pg.locator('[data-ds-part="code.rahmen.kirschbluete"]').isChecked(), false, 'Grundrahmen abgehakt');
+    assert.equal(await pg.locator('[data-ds-part]:checked').count(), 5);
+    assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Paket komplett anlegen');
+    // Rahmen abhaken: vorher getragener Rahmen kommt zurück (nicht eine Paket-Variante)
+    await pg.uncheck('[data-ds-part="code.rahmen.kb-kamon"]');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), 'code.rahmen.magma', 'voriger Rahmen zurück');
+    assert.equal(await pg.locator('[data-ds-save]').innerText(), 'Auswahl anlegen');
+    // Paket ein zweites Mal anprobieren: prev bleibt der Stand vor dem Paket
+    await pg.click(kb);
+    await pg.click(kb);
+    await pg.click('[data-ds-discard]');
+    assert.equal(await pg.locator('[data-ds-stage] select[data-ds-area="card"]').inputValue(), 'code.rahmen.magma');
+    assert.equal(await pressed(pg, 'noir.x-siegel.deko'), 'false', 'gespeichert, nicht in Anprobe');
+    // Komplett anlegen: je Platz genau der Grundteil
+    await pg.click(kb);
+    await pg.click('[data-ds-save]');
+    await waitStatus(pg, 'Kirschblüte ist angelegt ✓');
+    const k = s.saves.at(-1);
+    assert.equal(k.frame, 'code.rahmen.kirschbluete');
+    assert.equal(k.deco, 'code.deko.kirschbluete');
+    assert.equal(k.theme, 'theme.kirschbluete');
+    assert.equal(k.effect, 'code.effekt.kirschbluete');
+    assert.equal(k.banner, 'code.banner.kirschbluete');
+    assert.equal(await pg.locator(`${kb} [data-ds-state]`).innerText(), '✓ Angelegt');
+    assert.match(await pg.locator(kb).getAttribute('aria-label'), /, angelegt – anprobieren$/);
+    // Variante anlegen: Paket gilt weiter als angelegt
+    await pg.click('[data-ds-item="code.deko.kb-orbit"]');
+    await pg.click('[data-ds-save]');
+    await waitStatus(pg, 'Dein Design ist angelegt ✓');
+    assert.equal(s.saves.at(-1).deco, 'code.deko.kb-orbit');
+    assert.equal(await pg.locator(`${kb} [data-ds-state]`).innerText(), '✓ Angelegt', 'Variante zählt als Teil des Pakets');
+    assert.deepEqual(errors, [], 'keine Konsolenfehler (Paket mit Varianten)');
+    await ctx.close();
+  }
+
   // ---------- 3c. Ohne Paket (z. B. zurückgenommen): gespeicherte Designs bleiben, Entfernen wirkt ----------
   {
     const look = { deco: 'noir.x-siegel.deko', frame: 'noir.x-siegel.rahmen', theme: 'theme.glut', frames: { card: 'code.rahmen.magma', page: 'code.rahmen.8-bit' } };

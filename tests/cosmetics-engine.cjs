@@ -84,10 +84,25 @@ async function open(browser, reducedMotion) {
   });
   assert.equal(ignored, 0, 'ungültige IDs erzeugen keine Ebenen');
 
-  // ---- Matrix: jede Zelle hat eine Rahmen-Ebene, Inhalt bleibt klickbar ----
-  const cells = await pg.evaluate(() => [...document.querySelectorAll('[data-cell]')].map((c) => {
+  // apply(): Rahmen nur auf Flächen aus seinem areas (Kartenrahmen kb-kamon hat nur 'card')
+  const byArea = await pg.evaluate(() => {
+    const X = window.XyntalCosmetics, mk = (area) => { const d = document.createElement('div'); d.dataset.cx = area; d.style.cssText = 'position:relative;width:240px;height:160px'; document.body.append(d); return d; };
+    const id = (d) => { const f = d.querySelector(':scope > .cx-frame'); const r = f ? f.dataset.cxId : null; d.remove(); return r; };
+    const card = mk('card'), prof = mk('profile'), page = mk('publicPage'), plate = mk('nameplate');
+    X.apply(card, { frame: 'code.rahmen.kb-kamon' });
+    X.apply(prof, { frame: 'code.rahmen.kb-kamon' });
+    X.apply(page, { frame: 'noir.x-siegel.rahmen', frames: { publicPage: 'code.rahmen.kb-kamon' } });
+    X.apply(plate, { frames: { nameplate: 'code.rahmen.kb-kamon' } });
+    return { card: id(card), profile: id(prof), page: id(page), plate: id(plate) };
+  });
+  assert.deepEqual(byArea, { card: 'code.rahmen.kb-kamon', profile: null, page: 'noir.x-siegel.rahmen', plate: null }, 'apply() beachtet areas');
+
+  // ---- Matrix: jede erlaubte Zelle hat eine Rahmen-Ebene, Inhalt bleibt klickbar; Rahmen mit areas nur dort ----
+  const all = await pg.evaluate(() => [...document.querySelectorAll('[data-cell]')].map((c) => {
     c.scrollIntoView({ block: 'center', inline: 'center' });
     const layer = c.querySelector(':scope > .cx-frame');
+    const it = window.XyntalCosmetics.get(c.dataset.cell);
+    const allowed = it.type !== 'frame' || !it.areas.length || it.areas.includes(c.dataset.area);
     const r = c.getBoundingClientRect();
     const content = c.querySelector('[data-test-content]');
     const btn = content.querySelector('button').getBoundingClientRect();
@@ -95,12 +110,16 @@ async function open(browser, reducedMotion) {
     const hitBtn = document.elementFromPoint(btn.left + btn.width / 2, btn.top + btn.height / 2);
     const drawn = layer && (layer.querySelector('.cx-f-nine, .cx-f-fit, .cx-f-c') || layer.classList.contains('cx-frame-code'));
     return {
-      id: c.dataset.cell, area: c.dataset.area, mode: layer && layer.dataset.mode,
+      id: c.dataset.cell, area: c.dataset.area, mode: layer && layer.dataset.mode, allowed,
       layer: !!layer, drawn: !!drawn, hidden: layer && layer.getAttribute('aria-hidden'), pe: layer && getComputedStyle(layer).pointerEvents,
       mid: !!hitMid && content.contains(hitMid), btn: !!hitBtn && hitBtn.tagName === 'BUTTON',
     };
   }));
-  assert.ok(cells.length >= 8 * 6 * 2, `Matrix vollständig (${cells.length} Zellen)`);
+  assert.ok(all.length >= 8 * 6 * 2, `Matrix vollständig (${all.length} Zellen)`);
+  for (const c of all) if (!c.allowed) assert.ok(!c.layer && c.mid && c.btn, `Rahmen außerhalb seiner areas gezeichnet: ${c.id} auf ${c.area}`);
+  assert.ok(all.some((c) => c.id === 'code.rahmen.kb-kamon' && c.area === 'card' && c.layer), 'Kartenrahmen auf der Karte');
+  assert.ok(all.some((c) => c.id === 'code.rahmen.kb-kamon' && c.area === 'profile' && !c.layer), 'Kartenrahmen nicht im Profil');
+  const cells = all.filter((c) => c.allowed);
   for (const c of cells) {
     const where = `${c.id} auf ${c.area}`;
     assert.ok(c.layer && c.drawn, `Rahmen-Ebene fehlt: ${where}`);
