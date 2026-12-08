@@ -734,9 +734,9 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
 .xc__seg span { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); }
 .xc__seg span.on { background: linear-gradient(90deg, #C38BFF, #6E7BFF); }
-.xc__medals { display: flex; justify-content: center; gap: 14px; margin-top: 14px; }
+.xc__medals { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
 .xc__medal { display: grid; justify-items: center; gap: 2px; }
-.xc__medal img { width: 48px; height: 48px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); animation: xc-bob 4.5s ease-in-out infinite; }
+.xc__medal img { width: 38px; height: 38px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .55)); animation: xc-bob 4.5s ease-in-out infinite; }
 .xc__medal:nth-child(2) img { animation-delay: -1.5s; }
 .xc__medal:nth-child(3) img { animation-delay: -3s; }
 @keyframes xc-bob { 50% { transform: translateY(-4px) rotate(-3deg); } }
