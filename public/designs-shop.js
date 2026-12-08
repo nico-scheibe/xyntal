@@ -80,6 +80,34 @@
   const item = (id) => (X && validId(id) ? X.get(id) : null);
   const packOf = (id) => (X ? X.packs().find((p) => p.id === id) || null : null);
   const packItems = (p) => (p ? p.items.map(item).filter(Boolean) : []);
+  // Ein Paket kann mehrere Teile für denselben Platz haben (Varianten, z. B. 7 Kartenrahmen bei Kirschblüte).
+  // Anprobiert und angelegt wird je Platz genau ein Teil: der Grundteil = das erste Teil des Platzes im Paket.
+  const slotKey = (it) => SLOT_OF[it.type].key;
+  function packBase(p) {
+    const seen = new Set(), out = [];
+    for (const it of packItems(p)) if (!seen.has(slotKey(it))) { seen.add(slotKey(it)); out.push(it); }
+    return out;
+  }
+  // Angelegt: auf jedem Platz des Pakets ist irgendein Teil des Pakets gespeichert
+  function packWorn(p) {
+    const items = packItems(p), ids = new Set(items.map((it) => it.id));
+    return items.length > 0 && packBase(p).every((it) => ids.has(saved[slotKey(it)]));
+  }
+  // Komplett in Anprobe: auf jedem Platz ist ein Teil des Pakets angehakt
+  function packWhole(p) {
+    if (!p || !tryPack) return false;
+    const on = new Set(packItems(p).filter((it) => tryPack.on.has(it.id)).map(slotKey));
+    return packBase(p).every((it) => on.has(slotKey(it)));
+  }
+  // Platz key wurde geändert: Haken im Paket in Anprobe nachziehen (je Platz höchstens ein Teil)
+  function syncPackSlot(key) {
+    if (!tryPack) return;
+    for (const pi of packItems(packOf(tryPack.id))) {
+      if (slotKey(pi) !== key) continue;
+      if (pi.id === draft[key]) tryPack.on.add(pi.id); else tryPack.on.delete(pi.id);
+    }
+    if (!tryPack.on.size) tryPack = null;
+  }
 
   function changes() {
     let n = 0;
@@ -160,7 +188,7 @@
   }
   function packLabel(p) {
     const items = packItems(p);
-    const on = items.length > 0 && items.every((it) => saved[SLOT_OF[it.type].key] === it.id);
+    const on = packWorn(p);
     return fmt("{name}, Paket mit {n} Teilen", { name: nameT(p.name), n: items.length })
       + (server.allowed ? "" : `, ${t("im Gestaltungspaket")}`) + (on ? `, ${t("angelegt")}` : "") + ` – ${t("anprobieren")}`;
   }
@@ -463,8 +491,8 @@
       st.className = `ds-tile-state${on ? " is-try" : worn ? " is-on" : server.allowed ? "" : " is-lock"}`;
     });
     root.querySelectorAll("[data-ds-pack]").forEach((b) => {
-      const p = packOf(b.dataset.dsPack), items = packItems(p);
-      const worn = items.length > 0 && items.every((it) => saved[SLOT_OF[it.type].key] === it.id);
+      const p = packOf(b.dataset.dsPack);
+      const worn = packWorn(p);
       const trying = tryPack && tryPack.id === p.id;
       b.classList.toggle("is-try", !!trying);
       b.setAttribute("aria-label", packLabel(p));
@@ -515,7 +543,7 @@
   function saveLabel() {
     if (needsPack()) return t("Freischalten und anlegen");
     const p = tryPack && packOf(tryPack.id);
-    if (p) return tryPack.on.size === packItems(p).length ? t("Paket komplett anlegen") : t("Auswahl anlegen");
+    if (p) return packWhole(p) ? t("Paket komplett anlegen") : t("Auswahl anlegen");
     return t("Anlegen");
   }
   function focusKey(el, scope) {
@@ -590,26 +618,22 @@
       draft[key] = it.id;
       if (announce) say(fmt("{part} anprobiert", { part: partName(it) }));
     }
-    // Teil ersetzt ein Teil des Pakets in Anprobe: dort abhaken
-    if (tryPack) {
-      const p = packOf(tryPack.id);
-      for (const pi of packItems(p)) if (SLOT_OF[pi.type].key === key && pi.id !== draft[key]) tryPack.on.delete(pi.id);
-      if (tryPack.on.size === 0) tryPack = null;
-    }
+    // Teil ersetzt ein Teil des Pakets in Anprobe: dort abhaken (eine Variante desselben Pakets dafür anhaken)
+    syncPackSlot(key);
   }
   function tryWholePack(p) {
     if (tryPack) for (const [k, v] of Object.entries(tryPack.prev)) draft[k] = v;
     const prev = {};
-    const items = packItems(p);
-    for (const it of items) { const k = SLOT_OF[it.type].key; prev[k] = draft[k]; draft[k] = it.id; }
-    tryPack = { id: p.id, on: new Set(items.map((it) => it.id)), prev };
+    const base = packBase(p);
+    for (const it of base) { const k = slotKey(it); if (!(k in prev)) prev[k] = draft[k]; draft[k] = it.id; }
+    tryPack = { id: p.id, on: new Set(base.map((it) => it.id)), prev };
     say(fmt("Paket {name} anprobiert", { name: p.name }));
   }
   function togglePart(id, on) {
     const it = item(id);
     if (!it || !tryPack) return;
     const k = SLOT_OF[it.type].key;
-    if (on) { draft[k] = it.id; tryPack.on.add(it.id); }
+    if (on) { draft[k] = it.id; syncPackSlot(k); }
     else { draft[k] = tryPack.prev[k] ?? saved[k]; tryPack.on.delete(it.id); }
   }
   function discard() {
@@ -671,7 +695,7 @@
     sync();
     say(t("Wird angelegt …"));
     const p = tryPack && packOf(tryPack.id);
-    const whole = p && tryPack.on.size === packItems(p).length;
+    const whole = packWhole(p);
     const sent = tried().size > 0;
     try {
       const { data, error } = await sb.rpc("save_my_card_look", { p_look: payload(draft) });
@@ -741,7 +765,7 @@
       const s = SLOTS.find((x) => x.key === b.dataset.dsRemove);
       if (!s) return;
       draft[s.key] = null;
-      if (tryPack) { for (const pi of packItems(packOf(tryPack.id))) if (SLOT_OF[pi.type].key === s.key) tryPack.on.delete(pi.id); if (!tryPack.on.size) tryPack = null; }
+      syncPackSlot(s.key);
       sync(); return;
     }
     if (b.hasAttribute("data-ds-clear")) {
@@ -778,10 +802,7 @@
       const a = el.dataset.dsArea, v = item(el.value) ? el.value : "";
       if (a === "card") {
         draft.frame = v || null;
-        if (tryPack) {
-          for (const pi of packItems(packOf(tryPack.id))) if (pi.type === "frame" && pi.id !== draft.frame) tryPack.on.delete(pi.id);
-          if (!tryPack.on.size) tryPack = null;
-        }
+        syncPackSlot("frame");
       }
       else if (AREAS.some(([x]) => x === a)) draft.frames[a] = v;
       sync();
