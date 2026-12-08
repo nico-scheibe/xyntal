@@ -56,11 +56,11 @@
       const x = window.XyntalCardExtras ? window.XyntalCardExtras.clean(c.extras) : { fields: [], role_text: "", looking_text: "" };
       return [m.id, norm([c.name, m.name, c.handle, c.role, c.city, ...(c.skills || []), x.role_text, x.looking_text, ...x.fields.map((f) => `${f.label} ${f.text}`)].join(" "))];
     }));
-    // Profil-Designs (card-cosmetics.js) in der Liste: nur Avatar-Deko und Namensschild, statisch – ohne Effekte und
-    // laufende Animationen. get_member_cards liefert look nur mit Gestaltungspaket (20270102120000_cosmetics_aussehen.sql).
+    // Profil-Designs (card-cosmetics.js) in der Liste: Rahmen (außen um die Karte), Avatar-Deko und Namensschild,
+    // statisch – ohne Effekte und laufende Animationen (nico 08.12.: das ganze Paket zeigen, nicht nur einen Teil). get_member_cards liefert look nur mit Gestaltungspaket (20270102120000_cosmetics_aussehen.sql).
     // Die Engine lädt erst, wenn mindestens eine Karte Designs hat.
     const CC = window.XyntalCardCosmetics;
-    const listLook = (c) => (c && c.look && typeof c.look === "object" ? { deco: c.look.deco, plate: c.look.plate, still: c.look.still === true } : null);
+    const listLook = (c) => (c && c.look && typeof c.look === "object" ? { deco: c.look.deco, plate: c.look.plate, frame: c.look.frame, frames: c.look.frames && typeof c.look.frames === "object" ? { card: c.look.frames.card } : undefined, still: c.look.still === true } : null);
     const styled = !!CC && members.some((m) => CC.has(listLook(cards.get(m.id))));
     const cardsIn = () => [...grid.querySelectorAll(".member-xcard")].map((h) => h.querySelector('[data-cx="card"]'));
     const applyCosmetics = (shown) => {

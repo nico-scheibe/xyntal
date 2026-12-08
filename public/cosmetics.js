@@ -399,6 +399,7 @@
   // ---------- Profil-Effekte: höchstens einer läuft im sichtbaren Bereich ----------
   const fx = new Set();
   let fxIO = null;
+  const FX_SHOW_MS = 3000;
 
   function fxUpdate() {
     const vis = [...fx].filter((p) => p.visible && !p.static)
@@ -408,6 +409,8 @@
       const on = p === live;
       if (on && !p.box.classList.contains("is-live")) {
         p.box.classList.toggle("is-replay", !!p.played);
+        // Einmal abspielen, danach ganz ausblenden (nico 08.12.: nicht im Hintergrund stehen lassen)
+        if (!p.played) p.timer = setTimeout(() => p.box.classList.add("is-done"), FX_SHOW_MS);
         p.played = true;
       }
       p.box.classList.toggle("is-live", on);
@@ -435,7 +438,7 @@
     }
     cardEl.append(box);
     const part = { nodes: [box], el: cardEl, box, static: !!o.static || !it.animated, visible: false };
-    if (part.static) box.classList.add("is-static");
+    if (part.static) box.classList.add("is-static", "is-done");
     else {
       if (!fxIO) {
         fxIO = new IntersectionObserver((entries) => {
@@ -446,6 +449,7 @@
       fx.add(part);
       fxIO.observe(cardEl);
       part.undo = () => {
+        clearTimeout(part.timer);
         fx.delete(part);
         fxIO.unobserve(cardEl);
         fxUpdate();

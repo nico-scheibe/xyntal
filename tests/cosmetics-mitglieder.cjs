@@ -76,7 +76,8 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
       });
       return {
         cards: hosts.map(one),
-        other: document.querySelectorAll('.cx-effect, .cx-frame, .cx-banner, [data-cx-theme]').length,
+        other: document.querySelectorAll('.cx-effect, .cx-banner, [data-cx-theme]').length,
+        frames: [...document.querySelectorAll('#grid .my-card > .cx-frame')].map((n) => n.dataset.cxId),
         breathe: document.querySelectorAll('.cx-breathe').length,
         hidden: [...document.querySelectorAll('.cx-deco, .cx-plate')].every((n) => n.getAttribute('aria-hidden') === 'true' && getComputedStyle(n).pointerEvents === 'none'),
         plateMoved: getComputedStyle(document.querySelector('.cx-plate-art')).transform,
@@ -88,7 +89,9 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
       { name: 'Mitglied 3', deco: null, plate: null, still: false },
       { name: 'Mitglied 4', deco: null, plate: 'noir.mondsichel.schild', still: true },
     ]);
-    assert.equal(s.other, 0, 'keine Effekte, Rahmen, Banner oder Themen in der Liste');
+    assert.equal(s.other, 0, 'keine Effekte, Banner oder Themen in der Liste');
+    // nico 08.12.: Rahmen (außen um die Karte) gehört zum Paket und zeigt sich auch in der Liste
+    assert.deepEqual(s.frames, ['code.rahmen.glut'], 'Kartenrahmen in der Liste');
     assert.equal(s.breathe, 0, 'Deko atmet nicht');
     assert.ok(s.hidden, 'Ebenen aria-hidden und ohne Zeiger');
     assert.ok(s.plateMoved === 'none', `Namensschild bewegt sich beim Hover nicht (${s.plateMoved})`);

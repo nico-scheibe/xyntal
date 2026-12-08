@@ -21,16 +21,33 @@
 }
 .my-card[data-cx-theme] .mc-name .verified-mark { color: #EDE8DD; }
 
-/* Bild-Rahmen um die Karte: Inhalt bleibt in der freien Mitte (--cx-pad-* setzt die Engine), der Banner läuft
-   weiter bis an den Rand unter den Rahmen. Code-Rahmen sind schmal und brauchen keinen Abstand. */
+/* Rahmen um die Karte liegen AUSSEN um die Karte (nico 08.12.: Rahmen-Deko nie auf dem Inhalt). Die Rahmen-Ebene ragt
+   über den Kartenrand hinaus (--cx-o-*): Bild-Rahmen um ihre freie Mitte (--cx-pad-*, setzt die Engine), Code-Rahmen
+   um einen festen Streifen. Dafür schneidet die Karte nicht mehr ab, Hintergrund und Banner runden ihre Ecken selbst.
+   Die Karte wird um den Streifen schmaler und rückt ein, damit der Rahmen nichts daneben überdeckt. */
+.my-card:has(> .cx-frame) {
+  --cx-o-t: 22px; --cx-o-r: 22px; --cx-o-b: 22px; --cx-o-l: 22px;
+  overflow: visible;
+  width: calc(min(100%, 384px) - var(--cx-o-l) - var(--cx-o-r));
+  margin: var(--cx-o-t) var(--cx-o-r) var(--cx-o-b) var(--cx-o-l);
+}
 .my-card:has(> .cx-frame:not(.cx-frame-code)) {
-  --cx-in-l: max(24px, var(--cx-pad-l, 0px)); --cx-in-r: max(24px, var(--cx-pad-r, 0px));
-  padding: 0 var(--cx-in-r) max(20px, var(--cx-pad-b, 0px)) var(--cx-in-l);
+  --cx-o-t: var(--cx-pad-t, 0px); --cx-o-r: var(--cx-pad-r, 0px); --cx-o-b: var(--cx-pad-b, 0px); --cx-o-l: var(--cx-pad-l, 0px);
 }
-.my-card:has(> .cx-frame:not(.cx-frame-code)) .mc-cover {
-  margin-left: calc(-1 * var(--cx-in-l)); margin-right: calc(-1 * var(--cx-in-r));
-  padding-top: max(16px, var(--cx-pad-t, 0px)); padding-left: var(--cx-in-l); padding-right: var(--cx-in-r);
+.my-card > .cx-frame {
+  inset: calc(-1 * var(--cx-o-t) - 1.5px) calc(-1 * var(--cx-o-r) - 1.5px) calc(-1 * var(--cx-o-b) - 1.5px) calc(-1 * var(--cx-o-l) - 1.5px);
+  border-radius: calc(30px + var(--cx-o-t));
 }
+.my-card > .cx-frame:not(.cx-frame-code) { border-radius: 0; }
+/* Code-Rahmen mit Ornamenten: nicht innen abschneiden, Ornamente sitzen auf dem Streifen außen */
+.my-card > .cx-frame-code { overflow: visible; }
+.my-card > .cx-frame-code .cx-c-kb-branch { width: 30cqw; }
+.my-card > .cx-frame-code .cx-c-kb-branch-tl { left: -5cqw; top: -5cqw; }
+.my-card > .cx-frame-code .cx-c-kb-branch-br { right: -5cqw; bottom: -5cqw; }
+.my-card > .cx-frame-code .cx-c-kb-garland { left: -8cqw; top: -7cqw; width: 64cqw; }
+.my-card > .cx-frame-code .cx-c-kb-garland-b { right: -6cqw; bottom: -6cqw; width: 40cqw; }
+.my-card:has(> .cx-frame) > :is(.cbg, .cfx-net) { border-radius: 28.5px; overflow: hidden; }
+.my-card:has(> .cx-frame) .mc-cover { border-radius: 28.5px 28.5px 0 0; overflow: hidden; }
 
 /* Namensschild oder Rahmen um Name und Rolle: etwas Luft, damit Motiv und Rahmen nicht am Text kleben */
 .mc-id.cx-has-plate, .mc-id:has(> .cx-frame) { margin-inline: -12px; padding: 8px 12px; border-radius: 14px; }
