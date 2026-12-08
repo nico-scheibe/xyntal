@@ -703,12 +703,7 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc__sheen { position: absolute; inset: 0; z-index: 4; pointer-events: none; mix-blend-mode: soft-light; opacity: 0; transition: opacity .4s var(--ease);
   background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, .55), transparent 42%), linear-gradient(115deg, transparent 30%, rgba(140, 207, 198, .35) 45%, rgba(195, 139, 255, .35) 55%, transparent 70%); }
 .xc.is-tilt .xc__sheen { opacity: 1; }
-.xc__top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; }
-.xc__live { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #DFF5F1; background: rgba(13, 14, 22, .55); box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .35); backdrop-filter: blur(6px); }
-.xc__dot { width: 7px; height: 7px; border-radius: 50%; background: #5EE0B0; box-shadow: 0 0 0 3px rgba(94, 224, 176, .2); animation: xc-pulse 2s ease-in-out infinite; }
-@keyframes xc-pulse { 50% { box-shadow: 0 0 0 6px rgba(94, 224, 176, 0); } }
-.xc__role-badge { padding: 5px 11px; border-radius: 999px; font: 700 10.5px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #121211; background: linear-gradient(135deg, #F6DC93, #D9B25F 60%, #B88A3A); box-shadow: 0 4px 14px -4px rgba(217, 178, 95, .6); }
-.xc__ava-wrap { position: relative; width: 116px; height: 116px; margin-top: 22px; display: grid; place-items: center; }
+.xc__ava-wrap { position: relative; width: 116px; height: 116px; margin-top: 34px; display: grid; place-items: center; }
 .xc__ring, .xc__ava { border-radius: 50%; }
 /* Ein schlichter Metallring mit dunkler Fuge, ohne Bahnen, Halo oder Drehung (nico 08.12.: „hässlicher Kreis“) */
 .xc__ring { position: absolute; inset: 0; background: linear-gradient(160deg, #FFF3CF, #C9A24E 45%, #7A5A22 70%, #E9CF8E); box-shadow: 0 12px 26px -10px rgba(0, 0, 0, .8); }
@@ -848,8 +843,6 @@ h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; }
 .xc--sakura .xc__name { filter: drop-shadow(0 1px 0 #A3566F) drop-shadow(0 1px 0 #6E3348) drop-shadow(0 1px 0 #401C29) drop-shadow(0 6px 16px rgba(240, 160, 190, .45)); }
 .xc--sakura .xc__ring { background: linear-gradient(160deg, #FFF3F6, #E3A9BC 40%, #9E5C74 72%, #F7C9D7); }
 .xc--sakura .xc__ava { background: radial-gradient(120% 120% at 30% 20%, #9E5C74, #2A1820 70%); }
-.xc--sakura .xc__role-badge { background: linear-gradient(135deg, #FFE3EC, #E9A9BE 60%, #B9798F); box-shadow: 0 4px 14px -4px rgba(228, 138, 170, .6); color: #2A1820; }
-.xc--sakura .xc__live { color: #FFE9F0; box-shadow: inset 0 0 0 1px rgba(247, 201, 215, .4); background: rgba(28, 16, 23, .55); }
 .xc--sakura .xc__stat { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(247, 201, 215, .18); }
 .xc--sakura .xc__bar-fill { background: linear-gradient(90deg, #F7C9D7, #E48AAA, #F2D2A0, #F7C9D7) 0 0 / 200% 100%; }
 .xc--sakura .xc__seg span.on { background: linear-gradient(90deg, #F7C9D7, #D98AA6); }
