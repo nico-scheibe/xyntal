@@ -356,8 +356,9 @@
   .cx-c-kb-tl, .cx-c-kb-bl { left: 2px; }
   .cx-c-kb-tr, .cx-c-kb-br { right: 2px; }
   .cx-c-f-kb-kamon::before { inset: 3px; border-width: 1px; }
-  .cx-c-kb-seal-top { width: 28px; background-size: calc(100% - 4px); }
-  .cx-c-kb-seal-bottom { width: 14px; background-size: calc(100% - 2px); }
+  /* Siegel relativ zur Fläche, damit es auch in sehr kleinen Vorschauen (< 60 px) nur einen Teil bedeckt */
+  .cx-c-kb-seal-top { width: min(28px, 22cqw, 30cqh); background-size: 86%; }
+  .cx-c-kb-seal-bottom { width: min(14px, 11cqw, 15cqh); background-size: 86%; }
   .cx-c-kb-chain-t, .cx-c-kb-chain-b { left: 6px; right: 6px; height: 13px; }
   .cx-c-kb-chain-l, .cx-c-kb-chain-r { top: 18px; bottom: 18px; width: 13px; }
   .cx-c-kb-ring { padding: 3px; }
