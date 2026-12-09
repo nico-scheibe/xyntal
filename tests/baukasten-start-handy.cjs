@@ -170,7 +170,7 @@ const stub = `window.supabase = { createClient: () => ({
 
     // ---- Desktop unverändert: alle Reiter, Gerätewahl, keine Handy-Teile ----
     assert.equal(await visible(pg, '.xb-tabs'), true);
-    assert.equal(await pg.locator('.xb-tabs [data-tab]').count(), 5);
+    assert.equal(await pg.locator('.xb-tabs [data-tab]').count(), 6);
     assert.equal(await visible(pg, '.xb-top .xb-seg'), true);
     assert.equal(await visible(pg, '[data-redo]'), true);
     for (const sel of ['.xb-bar', '[data-grip]', '[data-toast]']) assert.equal(await pg.locator(sel).evaluate((e) => getComputedStyle(e).display), 'none', `Desktop ohne ${sel}`);
@@ -234,7 +234,7 @@ const stub = `window.supabase = { createClient: () => ({
     // Untere Leiste: 56 px, Vorlagen · Abschnitte · Design
     const barBox = await pg.locator('.xb-bar').boundingBox();
     assert.equal(Math.round(barBox.height), 56); assert.equal(Math.round(barBox.y + barBox.height), 812);
-    assert.deepEqual(await pg.locator('.xb-bar button').allInnerTexts(), ['Vorlagen', 'Abschnitte', 'Design']);
+    assert.deepEqual(await pg.locator('.xb-bar button').allInnerTexts(), ['KI', 'Vorlagen', 'Abschnitte', 'Design']);
     // Vorschau volle Höhe, Sheet zu
     assert.equal(await visible(pg, '.xb-side'), false, 'Sheet zu');
     const stage = await pg.locator('.xb-stage').boundingBox();

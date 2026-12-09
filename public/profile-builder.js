@@ -2,6 +2,7 @@
 // Links: Abschnitte (ordnen, hinzufügen, bearbeiten), Design (Theme, Farben, Schrift, Ecken, Dichte, Breite, Bewegung)
 // und Code (eigenes CSS, Plus). Rechts die Vorschau – gezeichnet von profile-kit.js, genau wie für Besucher.
 // Speichert automatisch als Entwurf (save_my_page_draft); öffentlich wird erst „Veröffentlichen“ (save_my_page).
+// Reiter „KI“: die Xyntal-KI baut Vorschläge, die in der Vorschau erscheinen (profile-ai.js).
 (() => {
   const K = window.XyntalProfileKit, cfg = window.XYNTAL_CONFIG;
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
@@ -16,6 +17,7 @@
     grip: svg('<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'),
     undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'), redo: svg('<path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
     desktop: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'), phone: svg('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18h3"/>'),
+    spark: svg('<path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>'),
     lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), more: svg('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'),
   };
   const markup = () => `
@@ -50,6 +52,7 @@
           <aside class="xb-side" aria-label="${esc(t("Werkzeuge"))}">
             <button type="button" class="xb-sheet-grip" data-grip aria-label="${esc(t("Bereich größer oder kleiner"))}"><i></i></button>
             <nav class="xb-tabs" role="tablist">
+              <button type="button" role="tab" data-tab="ai" aria-selected="false" class="xb-tab-ai">${I.spark}${esc(t("KI"))}</button>
               <button type="button" role="tab" data-tab="designs" aria-selected="false">${esc(t("Vorlagen"))}</button>
               <button type="button" role="tab" data-tab="sections" aria-selected="true">${esc(t("Abschnitte"))}</button>
               <button type="button" role="tab" data-tab="elements" aria-selected="false">${esc(t("Elemente"))}</button>
@@ -60,11 +63,13 @@
           </aside>
           <main class="xb-stage" data-stage>
             <div class="xb-done" data-done role="status" hidden></div>
+            <div class="xb-done xb-ai-bar" data-ai-bar role="status" hidden></div>
             <div class="xb-frame" data-frame data-device="desktop"><div data-preview></div></div>
           </main>
         </div>
         <div class="xb-start" data-start hidden></div>
         <nav class="xb-bar" data-bar aria-label="${esc(t("Werkzeuge"))}">
+          <button type="button" data-bar-tab="ai" aria-pressed="false" class="xb-tab-ai">${I.spark}${esc(t("KI"))}</button>
           <button type="button" data-bar-tab="designs" aria-pressed="false">${esc(t("Vorlagen"))}</button>
           <button type="button" data-bar-tab="sections" aria-pressed="false">${esc(t("Abschnitte"))}</button>
           <button type="button" data-bar-tab="design" aria-pressed="false">${esc(t("Design"))}</button>
@@ -130,6 +135,7 @@
       const now = Date.now();
       if (!key || key !== lastKey || now - lastAt > 900) { undo.push(JSON.stringify(page)); if (undo.length > 80) undo.shift(); redo.length = 0; }
       lastKey = key; lastAt = now;
+      if (ai) ai.onUserChange();
       const thBefore = fullTheme();
       fn();
       if (!opt.noFollow) followTheme(thBefore);
@@ -155,7 +161,7 @@
       if (opt.panel) drawPanel();
       buttons();
     }
-    function restore(json) { page = JSON.parse(json); if (sel && !find(sel)) { sel = null; view = "list"; } dirty = true; draftSaved = false; scheduleDraft(); drawAll(); }
+    function restore(json) { if (ai) ai.onUserChange(); page = JSON.parse(json); if (sel && !find(sel)) { sel = null; view = "list"; } dirty = true; draftSaved = false; scheduleDraft(); drawAll(); }
     function doUndo() { if (!undo.length) return; redo.push(JSON.stringify(page)); restore(undo.pop()); lastKey = ""; }
     function doRedo() { if (!redo.length) return; undo.push(JSON.stringify(page)); restore(redo.pop()); lastKey = ""; }
     function buttons() {
@@ -173,16 +179,18 @@
         const slot = preview.querySelector("[data-pub-avatar]");
         if (slot && slot.innerHTML.trim()) avatarHtml = slot.innerHTML;
         const ctx = { ...opts.ctx(`<a class="btn btn-primary" href="#">${esc(t("Nachricht schreiben"))}</a>`), editing: true };
+        // Vorschlag der KI (profile-ai.js): nur ansehen, bis er übernommen ist
+        const shown = aiPreview || page;
         // Freie Fläche: am Desktop im Bearbeiten-Modus (Animationen ruhen, Links führen nirgendwohin), am Handy wie für Besucher
-        if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: device !== "phone" };
-        preview.innerHTML = K.html(page, ctx);
-        const r = K.mount(preview, page, { ...ctx, allowCss: paid });
+        if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: device !== "phone" && !aiPreview };
+        preview.innerHTML = K.html(shown, ctx);
+        const r = K.mount(preview, shown, { ...ctx, allowCss: paid });
         dropped = r.dropped;
         const fresh = preview.querySelector("[data-pub-avatar]");
         if (fresh && avatarHtml) { fresh.innerHTML = avatarHtml; window.XyntalCardHtml && window.XyntalCardHtml.hydrate && window.XyntalCardHtml.hydrate(preview); }
         else if (opts.after) opts.after(preview);
         markSelected();
-        if (free) free.afterPreview();
+        if (free && !aiPreview) free.afterPreview();
         const note = panel.querySelector("[data-css-dropped]");
         if (note) note.textContent = droppedText();
       });
@@ -194,6 +202,7 @@
     // Klick in die Vorschau wählt den Abschnitt; Links und Knöpfe führen im Editor nirgendwohin
     preview.addEventListener("click", (e) => {
       if (e.target.closest("a, button, summary") && !e.target.closest("summary")) e.preventDefault();
+      if (aiPreview) return;
       // Klicks in die freie Fläche (Desktop) übernimmt profile-free.js
       if (free && device !== "phone" && e.target.closest(".xp-s-canvas .pc")) return;
       const sec = e.target.closest(".xp-sec");
@@ -211,7 +220,9 @@
       // Am Handy gibt es weder Elemente noch Code (nur Hinweis-Panel der Abschnitte)
       if (isPhone() && (tab === "elements" || tab === "code")) tab = "sections";
       syncTabs();
-      if (tab === "design") panel.innerHTML = designHtml();
+      if (tab === "ai" && ai) { panel.innerHTML = ai.panelHtml(); const log = panel.querySelector("[data-ai-log]"); if (log) log.scrollTop = log.scrollHeight; }
+      else if (tab === "ai") { tab = "sections"; drawPanel(); }
+      else if (tab === "design") panel.innerHTML = designHtml();
       else if (tab === "elements" && free) panel.innerHTML = free.panelHtml();
       else if (tab === "designs") { panel.innerHTML = designsHtml(); drawThumbs(); }
       else if (tab === "code") panel.innerHTML = codeHtml();
@@ -705,6 +716,7 @@
     function itemsField(s, path) { return K.SECTIONS[s.type].fields.find((f) => f.k === path.split(".")[0]); }
 
     panel.addEventListener("input", (e) => {
+      if (tab === "ai" && ai && ai.onInput(e)) return;
       if (tab === "elements" && free && free.onInput(e)) return;
       const el = e.target, s = find(sel);
       if (el.matches("[data-f]") && s && el.type !== "checkbox" && el.tagName !== "SELECT") {
@@ -768,6 +780,7 @@
     });
     // Tab in Code-Feldern rückt ein, statt das Feld zu verlassen (Escape, dann Tab verlässt es)
     panel.addEventListener("keydown", (e) => {
+      if (tab === "ai" && ai && ai.onKeydown(e)) return;
       const el = e.target;
       if (e.key === "Tab" && !e.shiftKey && el.classList && el.classList.contains("xb-code") && !el.dataset.escaped) {
         e.preventDefault();
@@ -777,7 +790,9 @@
       else if (el.dataset) delete el.dataset.escaped;
     });
 
+    panel.addEventListener("submit", (e) => { if (tab === "ai" && ai) ai.onSubmit(e); });
     panel.addEventListener("click", (e) => {
+      if (tab === "ai" && ai && ai.onClick(e)) return;
       if (tab === "elements" && free && free.onClick(e)) return;
       const b = e.target.closest("button");
       if (!b || b.disabled) return;
@@ -1023,6 +1038,54 @@
         drawPanel, drawPreview, say, upload: uploadFile,
         selectCanvas: () => { const cs = canvasSec(); if (cs) { sel = cs.id; markSelected(); } },
         showElements: () => { tab = "elements"; drawPanel(); },
+      });
+    }
+
+    // ---- Xyntal-KI (profile-ai.js) ----
+    // aiPreview: Seite des gerade gezeigten Vorschlags (nur Vorschau, nichts gespeichert)
+    let ai = null, aiPreview = null;
+    const aiBar = $("[data-ai-bar]");
+    let aiBarActions = null;
+    // Handy: ein neuer Vorschlag macht das Sheet halb hoch (Leiste und Vorschau oben sichtbar), „Vorschau zeigen“ schließt es
+    function showAiPreview(p, actions, how = {}) {
+      aiPreview = p ? K.normalize(p) : null;
+      aiBarActions = aiPreview ? actions : null;
+      if (aiPreview) {
+        aiBar.innerHTML = `<div class="xb-done-t"><b>${esc(t("Vorschlag der KI"))}</b><small>${esc(t("So sähe deine Seite aus. Noch nichts ist gespeichert."))}</small></div>
+          <div class="xb-done-b"><button type="button" class="xb-btn xb-primary" data-ai-bar-apply>${esc(t("Übernehmen"))}</button>
+          <button type="button" class="xb-btn xb-ghost" data-ai-bar-drop>${esc(t("Verwerfen"))}</button></div>`;
+        aiBar.hidden = false;
+        hideDone();
+        if (isPhone() && sheet) { if (how.focus) closeSheet(); else openSheet(60); }
+      } else { aiBar.hidden = true; aiBar.innerHTML = ""; }
+      drawPreview();
+    }
+    aiBar.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b || !aiBarActions) return;
+      if (b.hasAttribute("data-ai-bar-apply")) aiBarActions.apply();
+      else if (b.hasAttribute("data-ai-bar-drop")) aiBarActions.drop();
+    });
+    // Nach „Übernehmen“: der Server hat den Entwurf gespeichert – ihn laden, als ein Schritt im Verlauf
+    async function reloadDraft() {
+      const st = await sb.rpc("get_my_page_state");
+      if (st.error) throw st.error;
+      const draft = st.data && st.data.draft, saved = st.data && st.data.page;
+      const next = K.isKit(draft) ? draft : K.isKit(saved) ? saved : null;
+      if (!next) return;
+      undo.push(JSON.stringify(page)); if (undo.length > 80) undo.shift(); redo.length = 0; lastKey = "";
+      page = K.normalize(next);
+      srvDraft = draft || null; srvSaved = saved || srvSaved;
+      if (sel && !find(sel)) { sel = null; view = "list"; }
+      dirty = true; draftSaved = true;
+      drawPreview(); buttons();
+    }
+    if (window.XyntalPageAi) {
+      ai = window.XyntalPageAi.create({
+        t, esc, panel, tab: () => tab, say,
+        flush: async () => (canDraft ? saveDraft() : true),
+        reload: reloadDraft,
+        showPreview: showAiPreview,
       });
     }
 
