@@ -1,4 +1,4 @@
--- Dauerhaft ausgeblendete Karten (Migration 20270111120000_admin_hidden.sql). Aufbau wie tests/baukasten_karte.sql.
+-- Dauerhaft ausgeblendete Karten (Migration 20270113120000_admin_hidden.sql). Aufbau wie tests/baukasten_karte.sql.
 -- Nur in einer separaten leeren lokalen Datenbank ausführen: psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/admin_hidden.sql
 -- Start aus dem Projektordner (psql liest die Migrationen relativ dazu).
 \set ON_ERROR_STOP on
@@ -97,8 +97,8 @@ insert into public.waitlist_cards(user_id, handle, name, is_public, updated_at) 
 insert into public.member_birthdates values ('00000000-0000-0000-0000-000000000005', '2000-01-01', '2026-12-03');
 
 -- Migration zweimal (darf mehrfach laufen)
-\i supabase/migrations/20270111120000_admin_hidden.sql
-\i supabase/migrations/20270111120000_admin_hidden.sql
+\i supabase/migrations/20270113120000_admin_hidden.sql
+\i supabase/migrations/20270113120000_admin_hidden.sql
 
 create schema xtest;
 grant usage on schema xtest to anon, authenticated, service_role;

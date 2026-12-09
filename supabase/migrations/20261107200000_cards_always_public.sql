@@ -7,7 +7,7 @@
 -- • Ausnahme: Ein Admin kann eine Karte ausblenden (Admin-Seite, is_public = false). Das
 --   gilt, bis das Mitglied die Karte das nächste Mal speichert. Dauerhaft geht das über
 --   die Kontosperre (gesperrte Karten zeigt keine Liste).
---   Abgelöst durch 20270111120000_admin_hidden.sql (noch auszuführen): dauerhaftes Ausblenden über
+--   Abgelöst durch 20270113120000_admin_hidden.sql (noch auszuführen): dauerhaftes Ausblenden über
 --   waitlist_cards.admin_hidden und admin_set_card_hidden().
 -- • Wartelisten-Karten ohne Konto bleiben, wie sie sind (dort fehlt die bestätigte E-Mail).
 -- • Bestehende Mitgliederkarten mit Wunsch-Link werden einmal öffentlich geschaltet.
