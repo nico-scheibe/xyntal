@@ -1,4 +1,4 @@
--- Abschnitt „Karte“ (Migration 20270105120000_baukasten_karte.sql). Aufbau wie tests/baukasten_knoepfe.sql.
+-- Abschnitt „Karte“ (Migration 20270110120000_baukasten_karte.sql). Aufbau wie tests/baukasten_knoepfe.sql.
 -- Nur in einer separaten leeren lokalen Datenbank ausführen: psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/baukasten_karte.sql
 -- Start aus dem Projektordner (psql liest die Migrationen relativ dazu).
 \set ON_ERROR_STOP on
@@ -105,8 +105,8 @@ insert into public.waitlist_cards(user_id, handle, name) values ('00000000-0000-
 \i supabase/migrations/20261230120000_mcp_karte_links.sql
 \i supabase/migrations/20261231130000_app_seite_baukasten.sql
 
-\i supabase/migrations/20270105120000_baukasten_karte.sql
-\i supabase/migrations/20270105120000_baukasten_karte.sql
+\i supabase/migrations/20270110120000_baukasten_karte.sql
+\i supabase/migrations/20270110120000_baukasten_karte.sql
 
 -- Gültig über den App-Server (service_member_save_page*): Stadt, genaue Adresse, ohne Ort (null), ohne Felder, Rand –
 -- je eine Karte pro Seite; daneben Knöpfe wie vorher
