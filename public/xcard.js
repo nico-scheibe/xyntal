@@ -101,7 +101,7 @@
             </span>
           </div>
           <div class="mc-head"><span class="mc-avatar" data-cx="avatar"${opts.avatarAttrs ? " " + opts.avatarAttrs : ""}><span>${esc(name[0].toUpperCase())}</span></span></div>
-          <div class="mc-id" data-cx="nameplate">
+          <div class="mc-id" data-cx="nameplate" data-cx-noplate>
             <${heading} class="mc-name${firstUser ? " mc-name-first-user" : ""}" data-no-i18n>${esc(name)}${c.is_verified === true ? ` <span class="verified-mark" role="img" aria-label="${esc(t("Verifiziertes Mitglied"))}" title="${esc(t("Verifiziertes Mitglied"))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.2 10.3 3.1 3.1 6.7-7"/></svg></span>` : ""}</${heading}>
             <p class="mc-role">${roleText}${level ? ` · ${esc(t(level))}` : ""}</p>
             ${medalRow}

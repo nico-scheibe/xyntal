@@ -697,7 +697,8 @@
           bubble(el, pick(lk.bubble), { mine });
         }
       } else if (area === "nameplate") {
-        plate(el, pick(lk.plate), { still });
+        // data-cx-noplate: Rahmen um die Namensleiste ja, Namensschild nein (Karte; das Schild zeigen die Chats, nico 09.12.)
+        plate(el, el.hasAttribute("data-cx-noplate") ? null : pick(lk.plate), { still });
         frame(el, pickFrame(frames.nameplate, "nameplate"), "nameplate");
       } else if (area === "banner") {
         banner(el, pick(lk.banner), { still });
