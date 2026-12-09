@@ -71,7 +71,12 @@
 
 /* Namensschild auf der Karte: Bild-Motiv nur im rechten Streifen, der Text bleibt davor frei. Name und Rolle liegen
    so nie auf dem Motiv (Kontrast wie ohne Namensschild), auch bei langen Namen über mehrere Zeilen. */
-.my-card .mc-id.cx-has-plate { --cx-plate-h: 88px; --cx-plate-s: calc(var(--cx-plate-h) * .95); padding-right: calc(var(--cx-plate-s) + 6px); }
+/* Spalte nie breiter als die Karte: sonst schiebt ein breites Namensschild Banner und Inhalt unter den Rahmen */
+.my-card { grid-template-columns: minmax(0, 1fr); }
+.my-card > * { min-width: 0; }
+.my-card .mc-stats > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.my-card .mc-stats b { overflow-wrap: break-word; hyphens: auto; }
+.my-card .mc-id.cx-has-plate { --cx-plate-h: 88px; --cx-plate-s: min(calc(var(--cx-plate-h) * .95), 22%); padding-right: calc(var(--cx-plate-s) + 6px); }
 .my-card[data-layout="center"] .mc-id.cx-has-plate { padding-left: calc(var(--cx-plate-s) + 6px); }
 .my-card .mc-id.cx-has-plate .cx-plate-art {
   background-size: auto min(125%, var(--cx-plate-h));
