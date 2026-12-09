@@ -28,6 +28,8 @@ assert.equal(reason({ handle: 'max' }), 'no_account', 'user_id fehlt ganz');
 assert.equal(reason({ user_id: 'u-abgelehnt', handle: 'tom' }), 'rejected', 'abgelehnt geht vor gesperrt');
 assert.equal(reason({ user_id: 'u-gesperrt', handle: 'ali' }), 'banned');
 assert.equal(reason({ user_id: 'u-alter', handle: 'mia' }), 'age');
+assert.equal(reason({ user_id: 'u-alter', handle: 'mia', admin_hidden: true }), 'hidden', 'von einem Admin ausgeblendet');
+assert.equal(reason({ user_id: 'u-gesperrt', handle: 'ali', admin_hidden: true }), 'banned', 'gesperrt geht vor ausgeblendet');
 assert.equal(reason({ user_id: 'u-unklar', handle: null }), 'unknown');
 assert.equal(reason({ user_id: 'u-unklar', handle: '' }), 'unknown', 'leerer Wunsch-Link zählt als keiner');
 console.log('PASS: gelistet, no_account, rejected, banned, age, unknown – erste zutreffende Regel');
@@ -42,7 +44,7 @@ assert.equal(cardListReason({ user_id: 'u-gesperrt', handle: 'ali' }, listed, ne
 console.log('PASS: fehlende Member-Einträge und fehlende Daten');
 
 // Texte: jeder Code hat einen Text, gelistet hat keinen
-assert.deepEqual(Object.keys(REASON_LABELS).sort(), ['age', 'banned', 'no_account', 'rejected', 'unknown']);
+assert.deepEqual(Object.keys(REASON_LABELS).sort(), ['age', 'banned', 'hidden', 'no_account', 'rejected', 'unknown']);
 assert.equal(reasonLabel('no_account'), 'Kein Konto verknüpft');
 assert.equal(reasonLabel('rejected'), 'Profil abgelehnt');
 assert.equal(reasonLabel('banned'), 'Konto gesperrt');

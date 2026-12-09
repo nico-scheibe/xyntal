@@ -8,6 +8,7 @@
     no_account: "Kein Konto verknüpft",
     rejected: "Profil abgelehnt",
     banned: "Konto gesperrt",
+    hidden: "Von einem Admin ausgeblendet",
     age: "Altersnachweis fehlt (kein Geburtsdatum oder unter 16)",
     unknown: "Grund nicht eindeutig (kein Wunsch-Link oder Altersnachweis fehlt)",
   };
@@ -23,6 +24,7 @@
     const member = lookup(memberById, userId);
     if (member && member.status === "rejected") return "rejected";
     if (member && member.banned === true) return "banned";
+    if (card.admin_hidden === true) return "hidden";
     return card.handle ? "age" : "unknown";
   }
   const reasonLabel = (code) => (code && REASON_LABELS[code]) || "";

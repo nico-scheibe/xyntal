@@ -280,8 +280,8 @@ function renderCardsList(cards) {
           </details>
           <details class="card-more"><summary>Wunsch-Link</summary>
             <div class="handle-edit"><span>xyntal.com/</span><input type="text" maxlength="20" value="${esc(c.handle || "")}" data-handle-input="${c.id}" aria-label="Wunsch-Link für ${esc(c.name)}" autocapitalize="off" spellcheck="false"></div>
-            <div class="row-actions"><button data-handle-save="${c.id}">Speichern</button>${c.handle ? `<button data-handle-free="${c.id}">Freigeben</button>` : ""}${c.is_public ? `<button data-hide-public="${c.id}">Öffentliche Karte ausblenden</button>` : ""}</div>
-            <p class="hint">${c.is_public ? "Die Karte ist unter dem Link öffentlich sichtbar (Zustimmung beim Eintragen)." : "Unter dem Link steht nur „reserviert“. Öffentlich wird die Karte nur, wenn die Person selbst zustimmt."}</p>
+            <div class="row-actions"><button data-handle-save="${c.id}">Speichern</button>${c.handle ? `<button data-handle-free="${c.id}">Freigeben</button>` : ""}${c.admin_hidden ? `<button data-hide-public="${c.id}" data-hide-value="false">Wieder einblenden</button>` : c.handle ? `<button data-hide-public="${c.id}" data-hide-value="true">Karte dauerhaft ausblenden</button>` : ""}</div>
+            <p class="hint">${c.admin_hidden ? "Von einem Admin ausgeblendet. Unter dem Link steht nur „reserviert“, auch wenn die Person ihre Karte oder Seite neu speichert." : c.is_public ? "Die Karte ist unter dem Link öffentlich sichtbar (Zustimmung beim Eintragen)." : "Unter dem Link steht nur „reserviert“. Öffentlich wird die Karte nur, wenn die Person selbst zustimmt."}</p>
           </details></td>
         </tr>`; }).join("")}
       </tbody></table></div>` : `<p class="empty">Noch keine Karten. Sie erscheinen, sobald jemand seine Karte beim Eintrag in die Warteliste mitschickt.</p>`}`;
@@ -329,10 +329,12 @@ cardsPanel.addEventListener("click", async (e) => {
   if (hp) {
     hp.disabled = true;
     try {
-      const changed = unwrap(await sb.from("waitlist_cards").update({ is_public: false }).eq("id", hp.dataset.hidePublic).select("id,is_public"));
-      if (!changed.length) throw Error("Karte nicht mehr vorhanden oder keine Berechtigung.");
-      Object.assign(lastData.cards.find((c) => String(c.id) === hp.dataset.hidePublic), changed[0]);
-      rerenderCards("Öffentliche Karte ausgeblendet. Unter dem Link steht jetzt nur noch „reserviert“.");
+      const hide = hp.dataset.hideValue === "true";
+      const changed = unwrap(await sb.rpc("admin_set_card_hidden", { p_card: Number(hp.dataset.hidePublic), p_hidden: hide }));
+      if (!changed || changed.admin_hidden !== hide) throw Error("Karte nicht mehr vorhanden oder keine Berechtigung.");
+      Object.assign(lastData.cards.find((c) => String(c.id) === hp.dataset.hidePublic), changed);
+      rerenderCards(hide ? "Karte dauerhaft ausgeblendet. Unter dem Link steht nur noch „reserviert“, auch wenn die Person neu speichert."
+        : changed.is_public ? "Karte wieder eingeblendet und unter dem Link öffentlich." : "Ausblendung aufgehoben. Öffentlich wird die Karte, sobald Wunsch-Link und Altersnachweis stimmen.");
     } catch (err) { cardMsg(`Nicht gespeichert: ${err.message}`); hp.disabled = false; }
     return;
   }
