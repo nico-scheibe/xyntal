@@ -89,6 +89,10 @@
 .kst-cardhost, .kst-cardhost :has(> .my-card) { perspective: none !important; }
 .kst-cardhost .my-card, .kst-cardhost .my-card * { transform-style: flat !important; }
 .kst-cardhost .my-card { transform: none !important; rotate: none !important; scale: none !important; animation: none !important; }
-/* Breite aus dem Platz der Bühne: mit Rahmen rückt die Karte um --cx-o-* ein (card-cosmetics.css). width: auto füllt
-   den Rest, egal welche Breiten-Regel sonst gewinnt – die Karte kann nie breiter als die Mitte des Rahmens werden. */
-.kst-cardhost > .my-card { width: auto !important; max-width: none !important; box-sizing: border-box; }
+/* Feste Kartenbreite auf der Bühne. Die Rahmen-Engine misst die Karte und setzt daraus den Rand (--cx-pad-*); hängt
+   die Breite wiederum vom Rand ab, schaukeln sich beide auf und die Karte wackelt (nico 09.12.: „die Karte glitched“).
+   Mit fester Breite gibt es nur eine Richtung: Breite → Rand → Rahmen. Der Rahmen liegt außen, die Karte ist mittig. */
+.kst-cardhost > .my-card { width: 264px !important; max-width: none !important; margin: var(--cx-o-t, 0px) auto var(--cx-o-b, 0px) !important; box-sizing: border-box; }
+.kst-cardhost > .my-card:not(:has(> .cx-frame)) { width: 100% !important; max-width: 330px !important; }
+.kst-look.is-mobile .kst-cardhost > .my-card { width: 236px !important; }
+.kst-look.is-mobile .kst-cardhost > .my-card:not(:has(> .cx-frame)) { width: 100% !important; }

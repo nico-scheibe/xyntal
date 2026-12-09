@@ -28,6 +28,7 @@
   let me = { name: "", headline: "", avatar_path: "", avatar_item: "" };
   let tpls = null, tplLoading = null, tplError = false;
   let adminNote = "";
+  let fxPlay = false;
   let viewMode = "card", combine = true, checkout = null, busy = false, lastApply = null, note = { text: "", kind: "" };
 
   // ---------- Hilfen ----------
@@ -313,9 +314,10 @@
       <div class="sh-detail">
         <div class="sh-detail-pv">
           <div class="sh-seg" role="group" aria-label="${esc(t("Vorschau"))}">
-            ${[["card", "Karte"], ["profile", "Profil"], ["mobile", "Handy"]].map(([v, l]) => `<button type="button" class="sh-chip${viewMode === v ? " is-on" : ""}" data-sh-view="${v}" aria-pressed="${viewMode === v}">${esc(t(l))}</button>`).join("")}
+            ${[["card", "Karte"], ["profile", "Profil"], ["mobile", "Handy"]].map(([v, l]) => `<button type="button" class="sh-chip${viewMode === v ? " is-on" : ""}" data-sh-view="${v}" aria-pressed="${viewMode === v}" data-no-i18n>${esc(t(l))}</button>`).join("")}
           </div>
-          <div class="sh-stage${viewMode === "mobile" ? " is-mobile" : ""}" data-sh-stage role="img" aria-label="${esc(fmt("Live-Vorschau: {name} auf {wo}", { name: a.name, wo: session && card ? t("deiner Karte") : t("einer Beispielkarte") }))}"></div>
+          <div class="sh-stage${viewMode === "mobile" ? " is-mobile" : ""}" data-sh-stage role="img" aria-label="${esc(fmt("Live-Vorschau: {name} auf {wo}", { name: t(a.name), wo: session && card ? t("deiner Karte") : t("einer Beispielkarte") }))}"></div>
+          <button type="button" class="sh-chip sh-fxplay" data-sh-fxplay hidden>${esc(t("Effekt abspielen"))}</button>
           <label class="sh-check"><input type="checkbox" data-sh-combine${combine ? " checked" : ""}${session ? "" : " disabled"}> ${esc(t("Mit meinem aktuellen Look kombinieren"))}</label>
         </div>
         <div class="sh-detail-info">
@@ -402,8 +404,15 @@
     const el = main.querySelector("[data-sh-stage]");
     if (!el) return;
     const o = lookFor(a);
+    // Der Profil-Effekt spielt nicht von selbst: er liegt sonst beim Öffnen über Name und Kacheln (nico 09.12.).
+    // „Effekt abspielen“ zeigt ihn einmal, danach verschwindet er wie auf der echten Karte.
+    const btn = main.querySelector("[data-sh-fxplay]");
+    if (btn) btn.hidden = !o.look.effect;
+    const play = fxPlay;
+    fxPlay = false;
+    if (!play) delete o.look.effect;
     const view = viewMode === "mobile" ? "mobile" : (a.slot === "plate" || a.slot === "bubble" || a.slot === "banner") && viewMode === "card" && !main.querySelector("[data-sh-view].is-touched") ? "profile" : viewMode;
-    K.stage(el, { ...o, view, me, card: session ? card : null, t, still: reduced(), key: a.id });
+    K.stage(el, { ...o, view, me, card: session ? card : null, t, still: reduced(), key: play ? `${a.id}-${Date.now()}` : a.id });
   }
   function previewPack(el, a, view) {
     if (!el || !a) return;
@@ -678,6 +687,7 @@
     if (el("[data-sh-as-user]")) { asUser = !asUser; renderBar(); route(true); return; }
     const v = el("[data-sh-view]");
     if (v) { viewMode = v.dataset.shView; v.classList.add("is-touched"); main.querySelectorAll("[data-sh-view]").forEach((b) => { b.classList.toggle("is-on", b === v); b.setAttribute("aria-pressed", String(b === v)); }); main.querySelector("[data-sh-stage]").classList.toggle("is-mobile", viewMode === "mobile"); renderStage(current()); return; }
+    if (el("[data-sh-fxplay]")) { const art = current(); if (art) { fxPlay = true; renderStage(art); } return; }
     if (el("[data-sh-apply]")) { const art = current(); if (art) applyArticle(art); return; }
     if (el("[data-sh-undo]")) { const art = current(); if (art) undo(art); return; }
     if (el("[data-sh-open-editor]") || el("[data-sh-try]")) {
