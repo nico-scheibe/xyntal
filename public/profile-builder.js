@@ -339,6 +339,7 @@
       `<button type="button" data-${name}="${k}" aria-pressed="${k === value}">${esc(t(Array.isArray(v) ? v[0] : v))}</button>`).join("")}</div>`;
 
     function sectionHtml(s) {
+      if (K.SECTIONS[s.type].appOnly) return appOnlyHtml(s);
       if (isPhone() && deskOnly(s)) return phoneOnlyHtml(s);
       const d = K.SECTIONS[s.type];
       const fields = d.fields.filter((f) => !f.when || f.when(s.props)).map((f) => fieldHtml(f, s.props[f.k], f.k, s)).join("");
@@ -403,6 +404,21 @@
           <p class="xb-note xb-desk-only">${I.desktop} ${esc(t(note))}</p>
           <h3 class="xb-h">${esc(t("Sichtbarkeit"))}</h3>
           <label class="xb-check"><input type="checkbox" data-hidden ${s.hidden ? "checked" : ""}><span>${esc(t("Für Besucher ausblenden"))}</span></label>
+        </div>`;
+    }
+
+    // Nur in der App bearbeitbar (Karte: die Ortssuche braucht den App-Login). Hier nur lesbar: Hinweis, Reihenfolge,
+    // Löschen. Inhalt und Gestaltung bleiben unangetastet und gehen beim Speichern unverändert mit.
+    function appOnlyHtml(s) {
+      const d = K.SECTIONS[s.type], i = page.sections.indexOf(s), pl = s.props && s.props.place;
+      return `<div class="xb-pad">
+          <button type="button" class="xb-back" data-back>${I.back}${esc(t("Alle Abschnitte"))}</button>
+          <div class="xb-sec-head"><h2 class="xb-h2">${esc(t(d.label))}</h2>
+            <button type="button" class="xb-icon" data-move="-1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach oben"))}" ${i === 0 ? "disabled" : ""}>${I.up}</button>
+            <button type="button" class="xb-icon" data-move="1" data-id="${esc(s.id)}" aria-label="${esc(t("Nach unten"))}" ${i === page.sections.length - 1 ? "disabled" : ""}>${I.down}</button>
+            <button type="button" class="xb-icon xb-danger" data-del="${esc(s.id)}" aria-label="${esc(t("Löschen"))}" title="${esc(t("Löschen"))}">${I.trash}</button></div>
+          <p class="xb-note xb-desk-only">${I.phone} ${esc(t("Diesen Baustein bearbeitest du in der Xyntal-App."))}</p>
+          ${pl ? `<p class="xb-hint"><span>${esc(t("Ort"))}:</span> <span data-no-i18n>${esc(pl.label)}</span></p>` : ""}
         </div>`;
     }
 
@@ -1020,6 +1036,7 @@
       if (/overlays needs plus/.test(msg)) return t("Mehrere Overlays übereinander gehören zu Plus. Lass pro Abschnitt eins stehen oder wechsle den Tarif.");
       if (/font mix needs plus/.test(msg)) return t("Deine Schrift-Mischung gehört zu Plus. Wähl ein fertiges Schriftpaar oder wechsle den Tarif.");
       if (/needs plus/.test(msg)) return t("Eigenes CSS und eigener Code gehören zu Plus. Entferne sie oder wechsle den Tarif.");
+      if (/map only in app/.test(msg)) return t("Die Karte änderst du in der Xyntal-App. Hier kannst du sie nur verschieben oder löschen.");
       if (code === "42501") return t("Dein Konto ist gesperrt – Änderungen sind gerade nicht möglich.");
       if (/XYNTAL_MODERATION:beleidigung/.test(msg)) return t("Bitte bleib respektvoll: Ein Text enthält eine Beleidigung und wurde nicht gespeichert.");
       if (/XYNTAL_MODERATION:scam/.test(msg)) return t("Ein Text sieht nach Betrug oder Spam aus und wurde nicht gespeichert.");

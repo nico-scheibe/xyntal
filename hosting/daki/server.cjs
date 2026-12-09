@@ -578,8 +578,23 @@ const SECURITY_HEADERS = {
   // turnstileSiteKey steht. Die Bewerbung selbst geht an db.xyntal.de/functions/v1/xchange-team-apply (connect-src).
   // media-src https://db.xyntal.de: Profilbild und Banner als Video (MP4/WebM) streamen über signierte
   // URLs aus den privaten Buckets avatars/banners (u.js, xcard.js/banners.js, meine-karte.js).
+  // Apple-Karten (Abschnitt „Karte“) sind hier NICHT erlaubt, nur auf den Profilseiten: PROFILE_CSP unten.
   'Content-Security-Policy': "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://db.xyntal.de https://media.giphy.com https://media0.giphy.com https://media1.giphy.com https://media2.giphy.com https://media3.giphy.com https://media4.giphy.com https://i.giphy.com; media-src 'self' blob: https://db.xyntal.de; font-src 'self'; connect-src 'self' https://api.xyntal.de https://db.xyntal.de wss://db.xyntal.de https://*.sibforms.com; frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.tiktok.com https://www.instagram.com https://player.vimeo.com https://open.spotify.com; form-action 'self' https://*.sibforms.com; frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
 };
+// Profilseite (u.html: xyntal.com/name und eigene Domain) – nur dort rendert der Abschnitt „Karte“ (profile-kit.js):
+// zusätzlich Apple-Karten. MapKit JS von cdn.apple-mapkit.com (script-src), Kacheln und Dienste von *.apple-mapkit.com
+// und *.ls.apple.com (connect-src, img-src); MapKit zeichnet in Workern aus blob: (worker-src). Geladen wird erst nach
+// Klick auf „Karte anzeigen“; der Token kommt von api.xyntal.de (steht schon in connect-src).
+const PROFILE_CSP = ((csp, add) => {
+  const dirs = csp.split('; ').map((d) => (add[d.split(' ')[0]] ? d + ' ' + add[d.split(' ')[0]] : d));
+  for (const [name, value] of Object.entries(add)) if (!dirs.some((d) => d.startsWith(name + ' '))) dirs.push(name + ' ' + value);
+  return dirs.join('; ');
+})(SECURITY_HEADERS['Content-Security-Policy'], {
+  'script-src': 'https://cdn.apple-mapkit.com',
+  'img-src': 'https://*.apple-mapkit.com https://*.ls.apple.com',
+  'connect-src': 'https://*.apple-mapkit.com https://*.ls.apple.com',
+  'worker-src': "'self' blob:",
+});
 // Widgets aus dem Baukasten der Profilseite (public/xp-widget.html, „Eigener Code“ in profile-kit.js): fremder Code,
 // deshalb eigene Regeln. sandbox gibt der Seite eine eigene, leere Herkunft (kein Zugriff auf Anmeldung und Speicher
 // von xyntal.com), connect-src 'none' verbietet fetch/WebSocket, form-action 'none' Formulare; Bilder nur von Xyntal.
@@ -684,6 +699,7 @@ function serveCustomDomain(req, res, currentRoot, pathname, host) {
     let html = fs.readFileSync(path.join(currentRoot, 'u.html'), 'utf8');
     if (meta) html = withProfileMeta(html, meta, handle);
     html = html.replace('<head>', () => '<head>\n  <meta name="xyntal-handle" content="' + escapeHtml(handle) + '">');
+    res.setHeader('Content-Security-Policy', PROFILE_CSP);
     res.writeHead(meta === null ? 404 : 200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff', 'X-Xyntal-Commit': commit });
     res.end(req.method === 'HEAD' ? undefined : html);
   })().catch(() => { if (!res.headersSent) { res.writeHead(500); res.end(); } });
@@ -861,6 +877,7 @@ function serve(req, res) {
       if (meta) html = withProfileMeta(html, meta, handleMatch[1].toLowerCase());
       // Keine öffentliche Karte unter diesem Namen: dieselbe Seite (sie zeigt „gibt es nicht“ bzw. „reserviert“
       // und lässt die Besitzerin oder den Besitzer weiter an die eigene Seite), aber als 404.
+      res.setHeader('Content-Security-Policy', PROFILE_CSP);
       res.writeHead(meta === null ? 404 : 200, {'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-cache', 'X-Content-Type-Options':'nosniff', 'X-Xyntal-Commit':commit});
       res.end(html);
     }).catch(() => { if (!res.headersSent) { res.writeHead(500); res.end(); } });

@@ -653,3 +653,24 @@ a.xp-repo:hover { border-color: var(--xp-accent); transform: translateY(-2px); }
 @keyframes xp-kb-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--k) 65%, transparent); } 70%, 100% { box-shadow: 0 0 0 16px transparent; } }
 @keyframes xp-kb-shine { 0%, 55% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
 @media (max-width: 560px) { .xp-kbs.is-row { flex-direction: column; align-items: stretch; } }
+
+/* ---- Karte (map): Platzhalter, nach Klick Apple-Karte; scheitert sie, bleibt nur die Zeile mit Ort und Link ---- */
+.xp-map { display: grid; gap: 10px; width: 100%; }
+.xp-map-box { position: relative; width: 100%; aspect-ratio: 2.4 / 1; min-height: 220px; max-height: 360px; border: 1px solid var(--xp-line);
+  border-radius: min(var(--xp-radius), 28px); background: var(--xp-surface); overflow: hidden; }
+.xp-map-ph { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 20px; text-align: center; }
+.xp-map-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--xp-soft); color: var(--xp-accent); }
+.xp-map-icon svg { width: 22px; height: 22px; }
+.xp-map-name { max-width: 42ch; font: 650 16px/1.35 var(--xp-font-head, var(--xp-font)); overflow-wrap: anywhere; }
+.xp-map-note { color: var(--xp-muted); font-size: 12px; line-height: 1.4; }
+.xp-map-show:disabled { opacity: .7; cursor: default; transform: none; filter: none; }
+.xp-map.is-loading .xp-map-show { cursor: progress; }
+.xp-map-view { position: absolute; inset: 0; }
+.xp-map-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--xp-muted); font-size: 14px; line-height: 1.45; }
+.xp-map-foot > svg { flex: none; width: 15px; height: 15px; color: var(--xp-accent); }
+.xp-map-label { min-width: 0; overflow-wrap: anywhere; }
+.xp-page .xp-map-link { margin-left: auto; color: var(--xp-accent); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.xp-page .xp-map-link:hover { text-decoration: underline; }
+.xp-page .xp-map-link:focus-visible { outline: 2px solid var(--xp-text); outline-offset: 3px; border-radius: 4px; }
+.xp-sec[data-align="center"] .xp-map-foot { justify-content: center; }
+.xp-sec[data-align="center"] .xp-map-link { margin-left: 0; }

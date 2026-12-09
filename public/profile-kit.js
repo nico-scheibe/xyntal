@@ -253,6 +253,19 @@
   // Knöpfe-Abschnitt (buttons): Aussehen und Effekte, gleiche Listen in page_check und im App-Leitfaden (server/src/supabase/pageGuide.ts)
   const BUTTON_LOOKS = { fill: "Gefüllt", outline: "Umriss", glass: "Glas", glow: "Leuchten", gradient: "Verlauf", soft: "Sanft" };
   const BUTTON_FX = { lift: "Anheben", none: "Ohne", glow: "Glühen", shine: "Glanz", pulse: "Pulsieren" };
+
+  // Karte (map): Ort { label, lat, lng, city, country } – gesetzt nur in der Xyntal-App (Ortssuche braucht den App-Login).
+  // Gleiche Grenzen prüft page_check (Migration 20270105120000_baukasten_karte.sql). Ohne gültigen Ort: null.
+  const inRange = (v, lim) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= lim;
+  function cleanPlace(v) {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    const label = str(v.label, 200);
+    if (!label.trim() || !inRange(v.lat, 90) || !inRange(v.lng, 180)) return null;
+    return { label, lat: v.lat, lng: v.lng, city: str(v.city, 120), country: str(v.country, 120) };
+  }
+  const MAP_PIN = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  const MAP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>';
+
   const SECTIONS = {
     hero: {
       label: "Kopfbereich", group: "Person", desc: "Name, Überschrift, Steckbrief und deine Karte",
@@ -916,6 +929,36 @@
         return `${title(s, ctx, "")}${clean(p.text) ? prose(p.text, "xp-kb-text") : ""}<div class="xp-kbs is-${s.variant} sz-${p.size || "m"} sh-${p.shape || "pill"}">${list.map(btn).join("")}</div>`;
       },
     },
+    // Karte: nur in der App bearbeitbar (appOnly: im Website-Editor nur lesbar, internal: nicht in der Auswahl).
+    // Besucher sehen erst einen Platzhalter; MapKit JS und der Token kommen erst nach Klick auf „Karte anzeigen“ (mount).
+    map: {
+      label: "Karte", group: "Kontakt", desc: "Wo man dich findet – als Stadt oder genaue Adresse", appOnly: true, internal: true,
+      variants: { wide: "Breit" },
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Wo du mich findest" },
+        { k: "place", label: "Ort oder Adresse", type: "place" },
+        { k: "precision", label: "Genauigkeit", type: "select", options: { city: "Nur Stadt", exact: "Genaue Adresse" } },
+      ],
+      defaults: { title: "", place: null, precision: "city" },
+      render(s, ctx) {
+        const pl = s.props.place;
+        if (!pl) return ctx.editing ? `<p class="xp-empty">${T(ctx, "Diesen Baustein bearbeitest du in der Xyntal-App.")}</p>` : "";
+        const lat = Number(pl.lat), lng = Number(pl.lng);
+        const href = `https://maps.apple.com/?ll=${lat},${lng}&q=${encodeURIComponent(pl.label)}`;
+        const dark = ctx.themeBg ? contrast("#ffffff", ctx.themeBg) > contrast("#000000", ctx.themeBg) : false;
+        return `${title(s, ctx, "")}<div class="xp-map" data-xp-map data-lat="${esc(lat)}" data-lng="${esc(lng)}" data-zoom="${s.props.precision === "exact" ? "exact" : "city"}"${dark ? " data-dark" : ""}>
+            <div class="xp-map-box">
+              <div class="xp-map-ph">
+                <span class="xp-map-icon">${MAP_ICON}</span>
+                <b class="xp-map-name" data-no-i18n>${esc(pl.label)}</b>
+                <button type="button" class="xp-btn xp-map-show"${ctx.editing ? " disabled" : ""}>${T(ctx, "Karte anzeigen")}</button>
+                <small class="xp-map-note">${T(ctx, "Dabei wird die Karte von Apple geladen.")}</small>
+              </div>
+            </div>
+            <p class="xp-map-foot">${MAP_PIN}<span class="xp-map-label" data-no-i18n>${esc(pl.label)}</span>${extLink(href, `${T(ctx, "In Apple Karten öffnen")} ↗`, "xp-map-link")}</p>
+          </div>`;
+      },
+    },
   };
   const TYPES = Object.keys(SECTIONS);
   const GROUPS = ["Person", "Arbeit", "Business", "Tech", "Medien", "Inhalt", "Kontakt", "Frei"];
@@ -928,6 +971,7 @@
       case "url": return safeUrl(v);
       case "image": return typeof v === "string" && MEDIA.test(v) ? v : "";
       case "embed": return null;
+      case "place": return cleanPlace(v);
       // Zeitpunkt als ISO in UTC (der Editor rechnet aus der Ortszeit um)
       case "datetime": return typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/.test(v) && Number.isFinite(Date.parse(v)) ? v : "";
       case "range": { const n = Math.round(Number(v)); return Number.isFinite(n) && v !== "" && v !== null ? Math.max(f.min, Math.min(f.max, n)) : f.def; }
@@ -1209,6 +1253,92 @@
     }));
   }
 
+  // ---- Karte (map): Apple MapKit JS erst nach Klick ----
+  // Ablauf: Token vom App-Server holen (GET {API}/maps/web-token → { data: { token }, error: null }), dann MapKit JS von Apple laden.
+  // Scheitert etwas (Karten aus, kein Netz, Token abgelehnt), entfällt der Kasten; der Link „In Apple Karten öffnen“ bleibt.
+  // CSP dafür in hosting/daki/server.cjs (script-src cdn.apple-mapkit.com, connect-src/img-src Apple-Hosts, worker-src blob:).
+  const MAPKIT_SRC = "https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js";
+  const mapApi = () => String((window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de").replace(/\/+$/, "");
+  let mapkitReady = null;
+  async function mapToken() {
+    const r = await fetch(`${mapApi()}/maps/web-token`, { credentials: "omit", cache: "no-store" });
+    if (!r.ok) throw new Error("map token");
+    // Antwort des App-Servers in der Hülle { data: { token }, error: null }
+    const j = await r.json(), d = j && typeof j === "object" ? j.data : null;
+    if (!d || typeof d !== "object" || typeof d.token !== "string" || !d.token) throw new Error("map token");
+    return d.token;
+  }
+  function mapFail(wrap) {
+    wrap.classList.add("is-failed");
+    const box = wrap.querySelector(".xp-map-box");
+    if (box) box.remove();
+  }
+  function loadMapkit() {
+    if (mapkitReady) return mapkitReady;
+    mapkitReady = (async () => {
+      let first = await mapToken();
+      if (!window.mapkit) {
+        await new Promise((ok, fail) => {
+          const sc = document.createElement("script");
+          sc.src = MAPKIT_SRC; sc.async = true; sc.crossOrigin = "anonymous";
+          sc.onload = ok; sc.onerror = () => { sc.remove(); fail(new Error("mapkit")); };
+          document.head.append(sc);
+        });
+      }
+      const mk = window.mapkit;
+      if (!mk || typeof mk.init !== "function" || typeof mk.Map !== "function") throw new Error("mapkit");
+      // Erster Aufruf nimmt den schon geholten Token, spätere (Ablauf nach 30 Minuten) holen einen neuen
+      mk.init({
+        authorizationCallback: (done) => {
+          if (first) { const tk = first; first = ""; done(tk); return; }
+          mapToken().then(done, () => document.querySelectorAll(".xp-map.is-live").forEach(mapFail));
+        },
+        language: document.documentElement.lang === "en" ? "en" : "de",
+      });
+      // Token abgelehnt o. Ä.: alle offenen Karten fallen auf den Link zurück
+      if (typeof mk.addEventListener === "function") mk.addEventListener("error", () => document.querySelectorAll(".xp-map.is-live, .xp-map.is-loading").forEach(mapFail));
+      return mk;
+    })();
+    // Nach einem Fehler darf ein späterer Klick (andere Seite im selben Tab) neu anfangen
+    mapkitReady.catch(() => { mapkitReady = null; });
+    return mapkitReady;
+  }
+  const HEX = /^#[0-9a-f]{6}$/i;
+  function showMap(wrap, t) {
+    const lat = Number(wrap.dataset.lat), lng = Number(wrap.dataset.lng);
+    const box = wrap.querySelector(".xp-map-box"), btn = wrap.querySelector(".xp-map-show");
+    if (!box || !inRange(lat, 90) || !inRange(lng, 180)) { mapFail(wrap); return; }
+    const label = (wrap.querySelector(".xp-map-label") || {}).textContent || "";
+    wrap.classList.add("is-loading");
+    if (btn) { btn.disabled = true; btn.textContent = t ? t("Apple-Karte wird geladen …") : "Apple-Karte wird geladen …"; }
+    loadMapkit().then((mk) => {
+      if (!wrap.isConnected) return;
+      const center = new mk.Coordinate(lat, lng);
+      // Stadt: Umgebung der Stadt; genaue Adresse: Straßenebene
+      const d = wrap.dataset.zoom === "exact" ? 0.006 : 0.18;
+      const view = document.createElement("div");
+      view.className = "xp-map-view";
+      box.replaceChildren(view);
+      // Mausrad scrollt die Seite statt zu zoomen: das Ereignis erreicht die Karte nicht (Zoom per Knopf und Fingern bleibt)
+      box.addEventListener("wheel", (e) => e.stopPropagation(), { capture: true, passive: true });
+      const map = new mk.Map(view, {
+        region: new mk.CoordinateRegion(center, new mk.CoordinateSpan(d, d * 1.6)),
+        isRotationEnabled: false, isScrollEnabled: true, isZoomEnabled: true,
+        showsMapTypeControl: false, showsCompass: mk.FeatureVisibility ? mk.FeatureVisibility.Hidden : undefined,
+        colorScheme: mk.Map.ColorSchemes ? (wrap.hasAttribute("data-dark") ? mk.Map.ColorSchemes.Dark : mk.Map.ColorSchemes.Light) : undefined,
+      });
+      const accent = getComputedStyle(wrap).getPropertyValue("--xp-accent").trim();
+      map.addAnnotation(new mk.MarkerAnnotation(center, { title: label, ...(HEX.test(accent) ? { color: accent } : {}) }));
+      wrap.classList.remove("is-loading");
+      wrap.classList.add("is-live");
+    }).catch(() => { if (wrap.isConnected) mapFail(wrap); });
+  }
+  function maps(el, t) {
+    el.querySelectorAll("[data-xp-map]").forEach((wrap) => {
+      const btn = wrap.querySelector(".xp-map-show");
+      if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.addEventListener("click", () => { try { showMap(wrap, t); } catch { mapFail(wrap); } }, { once: true }); }
+    });
+  }
 
   // Overlays der Abschnitte: CSS-Bewegung läuft nur im Bild (.is-run), Partikel/Netz zeichnet page-canvas.js
   // (eigene Farbe, Dichte, still oder bewegt). prefers-reduced-motion hält alles an (profile-kit.css, page-canvas.js).
@@ -1266,6 +1396,8 @@
     }
     // Galerie: im Editor wählt ein Klick den Abschnitt, für Besucher öffnet er die Lightbox
     if (!ctx.editing) galleries(el, ctx.t);
+    // Karte: im Editor nur Platzhalter, für Besucher lädt „Karte anzeigen“ die Karte von Apple
+    if (!ctx.editing) maps(el, ctx.t);
     return { dropped };
   }
 
