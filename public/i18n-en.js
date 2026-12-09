@@ -5208,6 +5208,7 @@ window.XYNTAL_EN = {
   "Nicht in der Mitgliederliste": "Not in the member list",
   "Kein Konto verknüpft": "No account linked",
   "Profil abgelehnt": "Profile rejected",
+  "Von einem Admin ausgeblendet": "Hidden by an admin",
   "Altersnachweis fehlt (kein Geburtsdatum oder unter 16)": "Proof of age missing (no date of birth or under 16)",
   "Grund nicht eindeutig (kein Wunsch-Link oder Altersnachweis fehlt)": "Reason unclear (no desired link or proof of age missing)",
   // Profil: Übersicht, Seitenleiste in Gruppen, Sicherheit als Zeilen (profil.html, pages/profil.js)

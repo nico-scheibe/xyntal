@@ -396,7 +396,7 @@
     return `<section class="xp-dsec"><h3>Wunsch-Link</h3>
       <div class="handle-edit"><span>xyntal.com/</span><input type="text" maxlength="20" value="${esc(c.handle || "")}" data-xp-handle aria-label="Wunsch-Link" autocapitalize="off" spellcheck="false"></div>
       <div class="row-actions"><button type="button" data-xp-act="handle-save">Speichern</button>${c.handle ? `<button type="button" data-xp-act="handle-free">Freigeben</button><a class="text-link" href="/${esc(c.handle)}" target="_blank" rel="noopener">Öffnen ↗</a>` : ""}</div>
-      <p class="hint">${c.is_public ? "Die Karte ist unter dem Link öffentlich sichtbar." : "Unter dem Link steht nur „reserviert“, bis die Person ihre Karte öffentlich macht."}</p>
+      <p class="hint">${c.admin_hidden ? "Von einem Admin ausgeblendet (Admin → Karten). Unter dem Link steht nur „reserviert“, auch wenn die Person neu speichert." : c.is_public ? "Die Karte ist unter dem Link öffentlich sichtbar." : "Unter dem Link steht nur „reserviert“, bis die Person ihre Karte öffentlich macht."}</p>
     </section>`;
   }
 
