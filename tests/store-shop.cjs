@@ -41,7 +41,7 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   const firstBundle = await pg.locator('.sh-sec:has(h2:text-is("Bundles")) .sh-tile-name').first().innerText();
   ok(['Mitternacht', 'Dämmerung', 'Jade', 'Frost'].includes(firstBundle), `freigegebene Bundles zuerst: ${firstBundle}`);
   ok(await pg.locator('.sh-badge.is-draft').count() > 0, 'Entwürfe markiert');
-  await pg.waitForSelector('.sh-grid.is-tpls .sh-tile.is-tpl');
+  ok(await pg.locator('.sh-tile.is-tpl').count() === 0 && await pg.locator('.sh-sec').count() === 1, 'Start: nur der Abschnitt Bundles, keine Vorlagen (nico 09.12.)');
   // Mega-Menü: öffnen, ESC schließt und gibt den Fokus zurück
   await pg.click('[data-sh-mega]');
   ok(await pg.locator('#sh-mega').isVisible(), 'Mega-Menü offen');
@@ -128,8 +128,7 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
 
   // ---------- 5. Karten-Vorlagen, Meine Artikel, tote Links ----------
   await pg.goto(`${base}/store/vorlagen`); await ready(pg);
-  await pg.waitForSelector('.sh-tile.is-tpl');
-  ok(await pg.locator('.sh-tile.is-tpl a[href="/vorlagen/nachtblau"]').count() === 1, 'Vorlage führt zur Vorlagen-Seite');
+  ok(new URL(pg.url()).pathname === '/store' && await pg.locator('.sh-tile.is-tpl').count() === 0, '/store/vorlagen führt zum Store-Start (nur Pakete)');
   await pg.goto(`${base}/store/meine`); await ready(pg);
   ok(await pg.locator('.sh-head h1').innerText() === 'Meine Artikel', 'Meine Artikel');
   const hrefs = await pg.$$eval('a[href]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))].filter((h) => h.startsWith('/') && !h.startsWith('//')));
