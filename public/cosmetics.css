@@ -129,20 +129,22 @@
 .cx-has-plate:focus-within .cx-plate-art { transform: translateX(-10px); }
 
 /* ---------- Sprechblase (ruhige, abgedunkelte Textfläche) ---------- */
+/* Die Textfläche reicht bis an die Linie des Rahmens (--cx-fill-*), der Text bleibt in der freien Mitte (--cx-pad-*). */
 .cx-bubble {
   color: #f4f3f7;
-  padding: calc(var(--cx-pad-t, 10px) + 6px) calc(var(--cx-pad-r, 12px) + 10px) calc(var(--cx-pad-b, 10px) + 6px) calc(var(--cx-pad-l, 12px) + 10px);
+  padding: max(var(--cx-pad-t, 10px), calc(var(--cx-fill-t, 0px) + 10px)) max(var(--cx-pad-r, 12px), calc(var(--cx-fill-r, 0px) + 14px))
+           max(var(--cx-pad-b, 10px), calc(var(--cx-fill-b, 0px) + 10px)) max(var(--cx-pad-l, 12px), calc(var(--cx-fill-l, 0px) + 14px));
   box-sizing: border-box;
 }
 .cx-bubble-bg {
   position: absolute;
   z-index: -1;
   display: block;
-  top: var(--cx-pad-t, 0);
-  right: var(--cx-pad-r, 0);
-  bottom: var(--cx-pad-b, 0);
-  left: var(--cx-pad-l, 0);
-  border-radius: 12px;
+  top: var(--cx-fill-t, var(--cx-pad-t, 0));
+  right: var(--cx-fill-r, var(--cx-pad-r, 0));
+  bottom: var(--cx-fill-b, var(--cx-pad-b, 0));
+  left: var(--cx-fill-l, var(--cx-pad-l, 0));
+  border-radius: 8px;
   background: rgba(10, 10, 14, .88);
   pointer-events: none;
 }
