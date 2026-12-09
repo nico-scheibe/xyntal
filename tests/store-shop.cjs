@@ -37,7 +37,7 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   const { ctx, pg, errors, s } = await store(browser, {});
   ok(await pg.locator('.sh-hero h1').innerText() === 'Nacht & Himmel', 'Kollektion im Hero');
   await pg.waitForSelector('.sh-hero-stage .my-card');
-  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 1 && await pg.locator('.sh-sec h2', { hasText: 'Bundles' }).count() === 1, 'Abschnitte');
+  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 0 && await pg.locator('.sh-sec h2', { hasText: 'Bundles' }).count() === 1, 'Abschnitte: nur Pakete, keine Einzelteile (nico 09.12.)');
   const firstBundle = await pg.locator('.sh-sec:has(h2:text-is("Bundles")) .sh-tile-name').first().innerText();
   ok(['Mitternacht', 'Dämmerung', 'Jade', 'Frost'].includes(firstBundle), `freigegebene Bundles zuerst: ${firstBundle}`);
   ok(await pg.locator('.sh-badge.is-draft').count() > 0, 'Entwürfe markiert');
@@ -58,9 +58,10 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   const q = pg.locator('[data-sh-q]');
   await pg.keyboard.press('/');
   ok(await pg.evaluate(() => document.activeElement.matches('[data-sh-q]')), '/ fokussiert die Suche');
-  await q.fill('rahmn'); // Tippfehler
+  await q.fill('frots'); // Tippfehler
   await pg.waitForSelector('#sh-sugg:not([hidden]) .sh-sugg-item');
-  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Rahmen' }).count() === 1, 'Tippfehler: Gruppe Rahmen');
+  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Bundles' }).count() === 1, 'Tippfehler: Gruppe Bundles');
+  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Rahmen' }).count() === 0, 'keine Einzelteile in den Vorschlägen');
   await pg.keyboard.press('ArrowDown');
   ok(await q.getAttribute('aria-activedescendant') === 'sh-sugg-0', 'Pfeiltaste wählt Vorschlag');
   await pg.keyboard.press('Escape');
@@ -70,8 +71,8 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   await pg.waitForFunction(() => location.pathname === '/store/suche');
   ok(await pg.locator('.sh-tile-name', { hasText: 'Frost' }).count() > 0, 'Synonym winter → Frost');
   ok(new URL(pg.url()).searchParams.get('q') === 'winter', 'q in der Adresse');
-  await nav(pg, '/store/suche?q=winter&typ=rahmen');
-  ok(await pg.locator('.sh-tile').count() >= 1 && (await pg.locator('.sh-tile small').allInnerTexts()).every((x) => x.startsWith('Rahmen')), 'Filter typ in der Adresse');
+  await nav(pg, '/store/suche?q=winter&typ=bundle');
+  ok(await pg.locator('.sh-tile').count() >= 1 && (await pg.locator('.sh-tile small').allInnerTexts()).every((x) => x.startsWith('Bundle')), 'Filter typ in der Adresse');
   await pg.goto(`${base}/store/suche?q=xqzv`); await ready(pg);
   ok(await pg.locator('.sh-emptybox').count() === 1, 'leerer Zustand');
   await pg.goto(`${base}/store/suche?preis=frei`); await ready(pg);
@@ -191,8 +192,8 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
       return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ data: { checkoutId: 'cs_1', url: 'https://checkout.stripe.com/c/test', cents: 899 }, error: null }) });
     });
     await r.pg.route('https://checkout.stripe.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>stripe</p>' }));
-    ok(await r.pg.locator('.sh-head h1').innerText() === 'Profilseiten', 'Kategorie Profilseiten');
-    ok((await r.pg.locator('.sh-tile-name').allInnerTexts()).sort().join() === 'Atelier,Aurum,Horizon', 'drei Profilseiten');
+    // Seit 09.12. listet der Store nur Pakete: Profilseiten stehen in keiner Liste mehr, ihre Seite bleibt erreichbar
+    ok(await r.pg.locator('.sh-tile').count() === 0, 'Profilseiten nicht mehr gelistet');
     await r.pg.goto(`${base}/store/artikel/look.layout.aurum`); await ready(r.pg);
     await r.pg.waitForSelector('[data-sh-stage] .lkp-pv .lkp--aurum');
     ok((await r.pg.locator('[data-sh-stage] .lkp-h1').innerText()).replace(/\s+/g, ' ').trim() === 'Mia Berger', 'Vorschau mit dem eigenen Namen');

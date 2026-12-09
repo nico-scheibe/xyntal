@@ -39,6 +39,9 @@
   const slug = (s) => (K ? K.fold(s).replace(/ /g, "-") : String(s).toLowerCase());
   const isAdmin = () => acc.admin && !asUser;
   const visible = (a) => !!a && (a.status === "live" || isAdmin());
+  // Listen im Store zeigen nur Pakete (und Karten-Vorlagen); Einzelteile sieht man im Paket (nico 09.12.:
+  // „alles außer die Pakete entfernen“). Teile bleiben über ihr Paket und im Editor erreichbar.
+  const listed = (a) => visible(a) && (a.typ === "bundle" || a.typ === "vorlage");
   const allowed = () => !asUser && server.allowed === true;
   const ownsItem = (v) => !asUser && items.includes(v);
   const owned = (a) => !!a && (a.preis === "frei" || (a.preis === "einzeln" ? ownsItem(a.value) : allowed()));
@@ -157,8 +160,8 @@
 
   // ---------- Leiste: Bereiche, Mega-Menü, Suche, Konto ----------
   function megaHtml() {
-    const types = K.TYPES.filter((ty) => ty.key === "vorlage" || arts.some((a) => a.typ === ty.key && visible(a)));
-    const visCols = cols.filter((c) => arts.some((a) => a.kollektion === c.name && visible(a)));
+    const types = K.TYPES.filter((ty) => ty.key === "vorlage" || arts.some((a) => a.typ === ty.key && listed(a)));
+    const visCols = cols.filter((c) => arts.some((a) => a.kollektion === c.name && listed(a)));
     return `<div class="sh-mega-cols">
         <div><p class="sh-mega-h">${esc(t("Kategorien"))}</p><ul class="sh-mega-list">${types.map((ty) => `<li>${link(ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, `<b>${esc(t(ty.label))}</b><small>${esc(t(ty.blurb))}</small>`)}</li>`).join("")}</ul></div>
         <div><p class="sh-mega-h">${esc(t("Kollektionen"))}</p><ul class="sh-mega-list is-cols">${visCols.map((c) => `<li>${link(`${BASE}/kollektion/${c.slug}`, `<b>${esc(c.name)}</b>${colDraft(c) ? `<small>${esc(t("Entwurf, nur Admins"))}</small>` : ""}`)}</li>`).join("")}</ul></div>
@@ -254,8 +257,7 @@
   const rank = (a) => (a.status === "live" ? 0 : 2) + (/^kol\./.test(a.id) ? 0 : 1);
   const sortNew = (list) => list.map((a, i) => [a, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map((x) => x[0]);
   function viewHome() {
-    const vis = arts.filter(visible);
-    const fresh = vis.filter((a) => /^kol\./.test(a.id) && a.typ !== "bundle").slice(0, 8);
+    const vis = arts.filter(listed);
     const bundles = sortNew(vis.filter((a) => a.typ === "bundle"));
     const heroCol = cols.find((c) => vis.some((a) => a.kollektion === c.name && a.status === "live")) || cols[0];
     const heroPacks = heroCol ? bundles.filter((b) => b.kollektion === heroCol.name) : [];
@@ -277,7 +279,6 @@
     }).join("")}</div>`;
     const popular = tpls ? tpls.slice(0, 8) : null;
     main.innerHTML = `<div class="sh-wrap">${hero}
-      ${section(t("Neu"), grid(fresh, { isNew: true }), link(`${BASE}/suche?sort=neu`, esc(t("Alle neuen")), "sh-more"))}
       ${section(t("Bundles"), grid(bundles, { cls: "is-wide" }), link(`${BASE}/kategorie/bundle`, esc(t("Alle Bundles")), "sh-more"))}
       ${section(t("Kategorien"), cats)}
       ${section(t("Beliebte Karten-Vorlagen"), popular ? (popular.length ? grid(popular, { cls: "is-tpls" }) : `<p class="sh-empty">${esc(tplError ? t("Vorlagen konnten nicht geladen werden.") : t("Noch keine Vorlagen."))}</p>`) : skeletonGrid(4, "is-tpls"), link(`${BASE}/vorlagen`, esc(t("Alle Vorlagen")), "sh-more"))}
@@ -293,7 +294,7 @@
   function viewCategory(typ) {
     const ty = K.TYPE[typ];
     if (!ty || typ === "vorlage") return typ === "vorlage" ? viewTemplates() : viewMissing();
-    const list = sortNew(arts.filter((a) => a.typ === typ && visible(a)));
+    const list = sortNew(arts.filter((a) => a.typ === typ && listed(a)));
     const subs = [...new Set(list.map((a) => a.kollektion || t("Einzelteile")))];
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t(ty.label)]])}
       <header class="sh-head"><h1>${esc(t(ty.label))}</h1><p>${esc(t(ty.blurb))}</p></header>
@@ -303,7 +304,7 @@
   }
   function viewCollection(s) {
     const c = cols.find((x) => x.slug === s);
-    const list = c ? arts.filter((a) => a.kollektion === c.name && visible(a)) : [];
+    const list = c ? arts.filter((a) => a.kollektion === c.name && listed(a)) : [];
     if (!c || !list.length) return viewMissing();
     const bundles = list.filter((a) => a.typ === "bundle");
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t("Kollektionen")], [c.name]])}
@@ -648,7 +649,7 @@
     return { q: (p.get("q") || "").slice(0, 80), typ: p.get("typ") || "", kat: p.get("kat") || "", preis: p.get("preis") || "", sort: p.get("sort") || "" };
   }
   function results(f) {
-    const all = arts.concat(tpls || []).filter(visible);
+    const all = arts.concat(tpls || []).filter(listed);
     let list = f.q ? K.search(K.index(all), f.q) : all.slice();
     if (f.typ) list = list.filter((a) => a.typ === f.typ);
     if (f.kat) list = list.filter((a) => a.kollektion && slug(a.kollektion) === f.kat);
@@ -664,8 +665,8 @@
     const list = results(f);
     const url = (patch) => { const p = new URLSearchParams({ ...f, ...patch }); for (const [k, v] of [...p]) if (!v) p.delete(k); const s = p.toString(); return `${BASE}/suche${s ? `?${s}` : ""}`; };
     const chip = (key, val, label) => link(url({ [key]: f[key] === val ? "" : val }), esc(label), `sh-chip${f[key] === val ? " is-on" : ""}`, ` aria-pressed="${f[key] === val}"`);
-    const types = K.TYPES.filter((ty) => arts.concat(tpls || []).some((a) => a.typ === ty.key && visible(a)));
-    const visCols = cols.filter((c) => arts.some((a) => a.kollektion === c.name && visible(a)));
+    const types = K.TYPES.filter((ty) => arts.concat(tpls || []).some((a) => a.typ === ty.key && listed(a)));
+    const visCols = cols.filter((c) => arts.some((a) => a.kollektion === c.name && listed(a)));
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t("Suche")]])}
       <header class="sh-head"><h1>${f.q ? esc(fmt("Ergebnisse für „{q}“", { q: f.q })) : esc(t("Alle Artikel"))}</h1>
         <p role="status">${esc(fmt(list.length === 1 ? "1 Treffer" : "{n} Treffer", { n: list.length }))}</p></header>
@@ -698,10 +699,10 @@
       const r = recent();
       if (r.length) groups.push({ label: t("Zuletzt gesucht"), items: r.map((x) => ({ kind: "q", q: x, label: x })) });
     } else {
-      const hits = K.search(idx, q).filter(visible);
+      const hits = K.search(idx, q).filter(listed);
       const fq = K.fold(q);
-      const catHits = K.TYPES.filter((ty) => K.fold(t(ty.label)).includes(fq) || K.fold(ty.label).startsWith(fq)).map((ty) => ({ kind: "href", href: ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, label: t(ty.label), sub: t("Kategorie") }));
-      const colHits = cols.filter((c) => K.fold(c.name).includes(fq) && arts.some((a) => a.kollektion === c.name && visible(a))).map((c) => ({ kind: "href", href: `${BASE}/kollektion/${c.slug}`, label: c.name, sub: t("Kollektion") }));
+      const catHits = K.TYPES.filter((ty) => (ty.key === "vorlage" || arts.some((a) => a.typ === ty.key && listed(a)))).filter((ty) => K.fold(t(ty.label)).includes(fq) || K.fold(ty.label).startsWith(fq)).map((ty) => ({ kind: "href", href: ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, label: t(ty.label), sub: t("Kategorie") }));
+      const colHits = cols.filter((c) => K.fold(c.name).includes(fq) && arts.some((a) => a.kollektion === c.name && listed(a))).map((c) => ({ kind: "href", href: `${BASE}/kollektion/${c.slug}`, label: c.name, sub: t("Kollektion") }));
       if (catHits.length || colHits.length) groups.push({ label: t("Bereiche"), items: catHits.concat(colHits).slice(0, 4) });
       const byType = new Map();
       for (const a of hits) { if (!byType.has(a.typ)) byType.set(a.typ, []); if (byType.get(a.typ).length < 3) byType.get(a.typ).push(a); }
