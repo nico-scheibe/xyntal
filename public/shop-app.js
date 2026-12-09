@@ -354,7 +354,7 @@
       const on = applied(a);
       return `<div class="sh-row">
           ${on ? `<span class="sh-pill is-ok">${esc(t("Angewendet"))}</span>` : `<button type="button" class="btn btn-primary" data-sh-apply${busy ? " disabled" : ""}>${esc(busy ? t("Wird angewendet …") : t("Jetzt anwenden"))}</button>`}
-          ${can ? `<button type="button" class="btn btn-ghost" data-sh-open-editor>${esc(t("Im Editor anpassen"))}</button>` : `<a class="btn btn-ghost" href="/profil#karte">${esc(t("Im Aussehen ändern"))}</a>`}
+          ${can ? `<button type="button" class="btn btn-ghost" data-sh-open-editor>${esc(t("Mit anderen Teilen kombinieren"))}</button>` : ""}
           ${lastApply && lastApply.id === a.id ? `<button type="button" class="btn btn-ghost" data-sh-undo>${esc(t("Rückgängig"))}</button>` : ""}
         </div>`;
     }

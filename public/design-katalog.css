@@ -82,3 +82,13 @@
 @media (prefers-reduced-motion: reduce) {
   .kv *, .kv *::before, .kv *::after { animation: none !important; transition: none !important; }
 }
+
+/* Vorschau-Bühne: die Karte liegt flach und gerade. Neigung (card-fx.js, Effekt „Neigung“/„Holo“ der eigenen Karte) und
+   die leichte Drehung aus xcard.css verschoben in 3D den Inhalt gegen den Rahmen: Banner ragte über den Rahmen,
+   „Early Access“ und Kacheln lagen unter der Rahmen-Deko (nico 09.12.). */
+.kst-cardhost, .kst-cardhost :has(> .my-card) { perspective: none !important; }
+.kst-cardhost .my-card, .kst-cardhost .my-card * { transform-style: flat !important; }
+.kst-cardhost .my-card { transform: none !important; rotate: none !important; scale: none !important; animation: none !important; }
+/* Breite aus dem Platz der Bühne: mit Rahmen rückt die Karte um --cx-o-* ein (card-cosmetics.css). width: auto füllt
+   den Rest, egal welche Breiten-Regel sonst gewinnt – die Karte kann nie breiter als die Mitte des Rahmens werden. */
+.kst-cardhost > .my-card { width: auto !important; max-width: none !important; box-sizing: border-box; }
