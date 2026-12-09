@@ -25,7 +25,7 @@ async function chat(browser, width) {
     beforeGoto: (pg) => pg.route('https://api.xyntal.de/**', (r) => {
       const u = new URL(r.request().url());
       let data = {};
-      if (u.pathname === '/conversations') data = { conversations: [{ id: 'c1', kind: 'dm', partnerId: 'nico', title: 'Nico', lastMessage: 'Hey', lastAt: at(10), unread: 0, memberCount: 2 }] };
+      if (u.pathname === '/conversations') data = { conversations: [{ id: 'c1', kind: 'dm', partnerId: 'nico', title: 'Nico', lastMessage: 'Hey', lastAt: at(10), unread: 0, memberCount: 2, partnerPlate: 'noir.mondsichel.schild' }, { id: 'c2', kind: 'dm', partnerId: 'anna', title: 'Anna', lastSnippet: 'Bis morgen', updatedTs: at(5), unread: 2, memberCount: 2, partnerPlate: 'kol.jade.schild' }, { id: 'c3', kind: 'dm', partnerId: 'ben', title: 'Ben', lastSnippet: 'Ok', updatedTs: at(3), unread: 0, memberCount: 2 }] };
       else if (u.pathname === '/conversations/c1/messages') data = { messages: MESSAGES, hasMore: false, readers: [] };
       else if (u.pathname === '/users/nico') data = { profile: { id: 'nico', displayName: 'Nico' } };
       else if (u.pathname.startsWith('/realtime/poll')) return new Promise(() => {});
@@ -63,6 +63,15 @@ async function chat(browser, width) {
     const layers = await pg.evaluate(() => document.querySelector('[data-msg="m1"] .xc-bubble').querySelectorAll('.cx-bubble-bg').length);
     assert.equal(layers, 1); checks++;
     if (shots) { await pg.waitForTimeout(2500); await pg.screenshot({ path: `${shots}/chat-deko-${width}.png` }); }
+    // Namensschild des Partners: in der Liste und im Kopf (nico 09.12.), ohne Schild keins
+    await pg.waitForFunction(() => document.querySelectorAll('.xc-item .cx-plate').length === 2, null, { timeout: 15000 });
+    const plates = await pg.evaluate(() => ({
+      list: [...document.querySelectorAll('.xc-item')].map((b) => b.querySelector('.cx-plate')?.dataset.cxId || ''),
+      head: document.querySelector('.xc-head-main .cx-plate')?.dataset.cxId || '',
+    }));
+    assert.deepEqual(plates.list, ['noir.mondsichel.schild', 'kol.jade.schild', '']);
+    if (width > 800) assert.equal(plates.head, 'noir.mondsichel.schild');
+    checks += 2;
     assert.deepEqual(errors.filter((e) => !/api\.xyntal|realtime/.test(e)), []); checks++;
     await ctx.close();
   }

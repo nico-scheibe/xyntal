@@ -36,11 +36,13 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   // ---------- 2. Admin: Start, Kategorien, Entwürfe markiert ----------
   const { ctx, pg, errors, s } = await store(browser, {});
   ok(await pg.locator('.sh-hero').count() === 0, 'kein Hero, die Kollektionen sind ausgeblendet (nico 09.12.)');
-  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 0 && await pg.locator('.sh-sec h2', { hasText: 'Dark' }).count() === 1, 'Abschnitte: nur Pakete, keine Einzelteile; die dunklen Pakete unter Dark (nico 09.12.)');
-  const names = await pg.locator('.sh-sec:has(h2:text-is("Dark")) .sh-tile-name').allInnerTexts();
+  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 0 && await pg.locator('.sh-sec h2', { hasText: 'Bundles' }).count() === 1, 'Abschnitte: nur Bundles (nico 09.12.)');
+  ok(await pg.locator('.sh-tile.is-group').count() === 1 && await pg.locator('.sh-tile.is-group .sh-tile-name').innerText() === 'Noir' && await pg.locator('.sh-tile.is-group a[href="/store/kollektion/noir"]').count() === 1, 'Bundles = Überkategorien, Noir führt zur Kategorie');
+  ok(await pg.locator('.sh-tile.is-tpl').count() === 0 && await pg.locator('.sh-sec').count() === 1, 'Start: nur der Abschnitt Bundles, keine Vorlagen (nico 09.12.)');
+  await pg.click('.sh-tile.is-group a'); await pg.waitForFunction(() => location.pathname === '/store/kollektion/noir'); await ready(pg);
+  const names = await pg.locator('.sh-tile-name').allInnerTexts();
   assert.deepEqual(names.slice().sort(), ['Dornenrose', 'Mondsichel', 'Rabenschwinge', 'X-Siegel'], `nur die vier dunklen Pakete: ${names}`); checks++;
   ok(await pg.locator('.sh-badge.is-draft').count() > 0, 'Entwürfe markiert');
-  ok(await pg.locator('.sh-tile.is-tpl').count() === 0 && await pg.locator('.sh-sec').count() === 1, 'Start: nur der Abschnitt Bundles, keine Vorlagen (nico 09.12.)');
   // Mega-Menü: öffnen, ESC schließt und gibt den Fokus zurück
   await pg.click('[data-sh-mega]');
   ok(await pg.locator('#sh-mega').isVisible(), 'Mega-Menü offen');
@@ -51,8 +53,8 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   ok(await pg.locator('.sh-head h1').innerText() === 'Bundles', 'Kategorie');
   await pg.goto(`${base}/store/kollektion/natur-elemente`); await ready(pg);
   ok(await pg.locator('.sh-tile-name', { hasText: 'Jade' }).count() === 0, 'Jade nicht im Store (ausgeblendet)');
-  await pg.goto(`${base}/store/kollektion/dark`); await ready(pg);
-  ok(await pg.locator('.sh-head h1').innerText() === 'Dark' && await pg.locator('.sh-tile').count() === 4, 'Kategorie Dark mit den vier Paketen');
+  await pg.goto(`${base}/store/kategorie/bundle`); await ready(pg);
+  ok(await pg.locator('.sh-tile.is-group').count() === 1 && await pg.locator('.sh-tile:not(.is-group)').count() === 0, 'Bundles-Seite zeigt nur Überkategorien');
 
   // ---------- 3. Suche ----------
   const q = pg.locator('[data-sh-q]');

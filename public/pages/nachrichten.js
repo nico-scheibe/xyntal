@@ -335,13 +335,27 @@
     if (!c.lastSnippet && c.lastKind) return t("📎 Datei");
     return c.lastSnippet || t("Noch keine Nachrichten");
   }
+  // Namensschild (Profil-Design, look.plate) des Gesprächspartners: hinter der Zeile in der Liste und hinter dem Namen
+  // im Kopf eines Direktchats, für alle sichtbar (nico 09.12.). Der Server liefert es als partnerPlate.
+  function plateAttrs(c) {
+    const id = c && !isGroup(c) && typeof c.partnerPlate === "string" && /^[a-z0-9][a-z0-9.-]{0,47}$/.test(c.partnerPlate) ? c.partnerPlate : "";
+    return id ? ` data-cx="nameplate" data-plate="${esc(id)}"${c.partnerPlateStill === true ? " data-plate-still" : ""}` : "";
+  }
+  function paintPlates(root) {
+    const CC = window.XyntalCardCosmetics;
+    if (!CC || !root) return;
+    root.querySelectorAll("[data-plate]").forEach((el) => {
+      const still = el.hasAttribute("data-plate-still");
+      CC.apply(el, { plate: el.dataset.plate, still }, { static: still });
+    });
+  }
   function itemHtml(c) {
     const partner = c.partnerId ? userNow(c.partnerId) : null;
     const av = isGroup(c) ? groupAvatar(c) : avatar(partner || { displayName: c.title });
     const dot = !isGroup(c) ? `<i class="xc-dot xc-${presenceOf(c.partnerId)}"></i>` : "";
     const reqTag = S.query && isRequest(c) ? `<small>${esc(t("Anfrage"))}</small>` : "";
     const req = c.pendingRequests ? `<em class="xc-badge xc-badge-req" title="${esc(t("Beitrittsanfragen"))}">+${c.pendingRequests}</em>` : "";
-    return `<li><button type="button" class="xc-item${c.id === S.active && S.mode === "thread" ? " is-active" : ""}${c.unread ? " is-unread" : ""}" data-open="${esc(c.id)}" aria-current="${c.id === S.active}">
+    return `<li><button type="button" class="xc-item${c.id === S.active && S.mode === "thread" ? " is-active" : ""}${c.unread ? " is-unread" : ""}" data-open="${esc(c.id)}" aria-current="${c.id === S.active}"${plateAttrs(c)}>
       <span class="xc-av-wrap">${av}${dot}</span>
       <span class="xc-item-main"><span class="xc-item-top"><b data-no-i18n>${esc(c.title || t("Gespräch"))}</b>${reqTag}${visBadge(c)}<time>${esc(listTime(c.updatedTs))}</time></span>
       <span class="xc-item-sub"><span data-no-i18n>${esc(snippet(c))}</span>${req}${c.mentions ? `<em class="xc-badge xc-badge-at">@</em>` : ""}${c.unread ? `<em class="xc-badge">${c.unread > 99 ? "99+" : c.unread}</em>` : ""}</span></span>
@@ -373,7 +387,7 @@
     const nextHtml = items || hits || waiting
       ? `${waiting}${items}${hits}`
       : `<div class="xc-empty xc-empty-list"><p>${esc(t(emptyText))}</p>${S.filter === "msg-requests" && !S.query ? `<p class="xc-hint">${esc(t("Hier landen erste Nachrichten von Leuten, die du noch nicht kennst."))}</p>` : ""}${S.space === "teams" ? `<button type="button" class="btn btn-small btn-ghost" data-new-team>${esc(t("Team-Chat anlegen"))}</button>` : S.space === "groups" ? `<button type="button" class="btn btn-small btn-ghost" data-discover>${esc(t("Gruppen entdecken"))}</button>` : ""}</div>`;
-    if (itemsEl._html !== nextHtml) { itemsEl.innerHTML = nextHtml; itemsEl._html = nextHtml; }
+    if (itemsEl._html !== nextHtml) { itemsEl.innerHTML = nextHtml; itemsEl._html = nextHtml; paintPlates(itemsEl); }
     listEl.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === S.filter)));
     listEl.querySelectorAll("[data-space]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.space === S.space)));
     // Ungelesene je Bereich an den Reitern
@@ -707,11 +721,12 @@
     head.innerHTML = `
       <button type="button" class="xc-icon xc-back" data-back aria-label="${esc(t("Zurück zur Liste"))}">${ICON.back}</button>
       ${isGroup(c) ? groupAvatar(c) : avatar(partner || { displayName: c.title })}
-      <div class="xc-head-main"><b data-no-i18n>${esc(c.title || t("Gespräch"))}</b><span>${esc(sub)}</span></div>
+      <div class="xc-head-main"${plateAttrs(c)}><b data-no-i18n>${esc(c.title || t("Gespräch"))}</b><span>${esc(sub)}</span></div>
       <div class="xc-head-actions">
         ${bgPickerHtml()}
         <button type="button" class="xc-icon" data-info-toggle aria-label="${esc(t("Details anzeigen"))}" aria-pressed="${S.infoOpen}">${ICON.info}</button>
       </div>`;
+    paintPlates(head);
   }
 
   function systemText(m) {
@@ -2307,6 +2322,20 @@
     } catch { /* ohne Bezug weiterschreiben */ }
   }
 
+  // Von der Profilseite (Abschnitt „Anfrage mit Absicht“, ?absicht=…): Nachricht beginnt mit dem Anliegen
+  const INTENTS = {
+    join: "Hallo! Ich würde gern bei deinem Vorhaben mitmachen.",
+    hire: "Hallo! Ich habe ein Projekt, bei dem ich dich gern dabeihätte.",
+    invest: "Hallo! Ich interessiere mich dafür, dein Vorhaben zu unterstützen.",
+    feedback: "Hallo! Ich habe Feedback zu deinem Vorhaben.",
+    coffee: "Hallo! Ich würde dich gern kennenlernen.",
+  };
+  function prefillIntent(raw) {
+    const ta = input();
+    if (!Object.prototype.hasOwnProperty.call(INTENTS, raw || "") || !ta || ta.value.trim()) return;
+    ta.value = `${t(INTENTS[raw])} `;
+    grow(ta); syncSend(); ta.focus();
+  }
   async function boot() {
     const me = await currentMember();
     if (!me) { location.replace("login?next=nachrichten"); return; }
@@ -2326,6 +2355,7 @@
       if (UUID.test(params.get("an") || "") && params.get("an") !== me.id) {
         await openPartner(params.get("an"));
         await prefillListing(params.get("anzeige"));
+        prefillIntent(params.get("absicht"));
       } else if (params.get("c") && conv(params.get("c"))) {
         await open(params.get("c"), { push: false });
       } else if (UUID.test(params.get("gruppe") || "") || INVITE.test(params.get("einladung") || "")) {

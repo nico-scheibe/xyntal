@@ -205,7 +205,7 @@ const stub = `window.supabase = { createClient: () => ({
     assert.match(await pg.locator('.xb-start').innerText(), /Vorlagen konnten nicht geladen werden/);
     await pg.click('[data-start-default]');
     await pg.waitForSelector('.xb-row');
-    assert.deepEqual(await pg.locator('.xb-row-main b').allInnerTexts(), ['Kopfbereich', 'Über mich', 'Biete & Suche', 'Skills', 'Links', 'Aufruf']);
+    assert.deepEqual(await pg.locator('.xb-row-main b').allInnerTexts(), ['Kopfbereich', 'Über mich', 'Biete & Suche', 'Skills', 'Belegt in Xyntal', 'Links', 'Aufruf']);
     await ctx.close();
   }
 
