@@ -405,4 +405,18 @@ body.xb-dragging, body.xb-dragging * { user-select: none !important; }
 .xb-ai-form { display: grid; gap: 8px; }
 .xb-ai-in { width: 100%; box-sizing: border-box; min-height: 74px; padding: 10px 12px; border: 1px solid rgba(237, 232, 221, .16); border-radius: 12px; background: rgba(237, 232, 221, .04); resize: vertical; }
 .xb-ai-form .xb-btn { justify-self: end; }
+.xb-ai-form.is-drop .xb-ai-in { border-color: #8ccfc6; background: rgba(140, 207, 198, .08); }
+.xb-ai-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.xb-ai-add { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.xb-ai-add.is-off { opacity: .45; cursor: default; }
+.xb-ai-add:focus-within { outline: 2px solid #8ccfc6; outline-offset: 2px; }
+.xb-ai-pics { display: flex; flex-wrap: wrap; gap: 6px; }
+.xb-ai-pic { position: relative; width: 64px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(237, 232, 221, .16); background: #111; }
+.xb-ai-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xb-ai-pic button { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .72); color: #fff; font-size: 15px; line-height: 22px; cursor: pointer; }
+.xb-ai-pnote { color: #ffb59f; font-size: 12.5px; }
+.xb-ai-m.is-me { display: grid; gap: 6px; }
+.xb-ai-mpics { display: flex; flex-wrap: wrap; gap: 4px; }
+.xb-ai-mpics img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; display: block; }
+.xb-ai-mcount { opacity: .75; font-size: 12px; }
 .xb-ai-bar[hidden] { display: none; }

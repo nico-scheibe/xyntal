@@ -745,6 +745,7 @@
       }
     });
     panel.addEventListener("change", (e) => {
+      if (tab === "ai" && ai && ai.onChange(e)) return;
       if (tab === "elements" && free && free.onChange(e)) return;
       if (tab === "designs" && e.target.matches("[data-design-keep]")) return;
       const el = e.target, s = find(sel);
