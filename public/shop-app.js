@@ -41,7 +41,9 @@
   const visible = (a) => !!a && (a.status === "live" || isAdmin());
   // Listen im Store zeigen nur Pakete (und Karten-Vorlagen); Einzelteile sieht man im Paket (nico 09.12.:
   // „alles außer die Pakete entfernen“). Teile bleiben über ihr Paket und im Editor erreichbar.
-  const listed = (a) => visible(a) && a.typ === "bundle"; // nico 09.12.: im Store nur die Pakete, nichts anderes
+  // nico 09.12.: im Store nur die Pakete, nichts anderes; diese Pakete nicht im Store (nur ausgeblendet, Besitz und Editor bleiben)
+  const STORE_HIDDEN = new Set(["kol.mitternacht", "kol.daemmerung", "kol.jade", "kol.frost", "banner.bilder", "pack.kirschbluete"]);
+  const listed = (a) => visible(a) && a.typ === "bundle" && !STORE_HIDDEN.has(a.id);
   const allowed = () => !asUser && server.allowed === true;
   const ownsItem = (v) => !asUser && items.includes(v);
   const owned = (a) => !!a && (a.preis === "frei" || (a.preis === "einzeln" ? ownsItem(a.value) : allowed()));
@@ -164,7 +166,7 @@
     const visCols = cols.filter((c) => arts.some((a) => a.kollektion === c.name && listed(a)));
     return `<div class="sh-mega-cols">
         <div><p class="sh-mega-h">${esc(t("Kategorien"))}</p><ul class="sh-mega-list">${types.map((ty) => `<li>${link(ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, `<b>${esc(t(ty.label))}</b><small>${esc(t(ty.blurb))}</small>`)}</li>`).join("")}</ul></div>
-        <div><p class="sh-mega-h">${esc(t("Kollektionen"))}</p><ul class="sh-mega-list is-cols">${visCols.map((c) => `<li>${link(`${BASE}/kollektion/${c.slug}`, `<b>${esc(c.name)}</b>${colDraft(c) ? `<small>${esc(t("Entwurf, nur Admins"))}</small>` : ""}`)}</li>`).join("")}</ul></div>
+        ${visCols.length ? `<div><p class="sh-mega-h">${esc(t("Kollektionen"))}</p><ul class="sh-mega-list is-cols">${visCols.map((c) => `<li>${link(`${BASE}/kollektion/${c.slug}`, `<b>${esc(c.name)}</b>${colDraft(c) ? `<small>${esc(t("Entwurf, nur Admins"))}</small>` : ""}`)}</li>`).join("")}</ul></div>` : ""}
       </div>`;
   }
   const colDraft = (c) => !arts.some((a) => a.kollektion === c.name && a.status === "live");
