@@ -228,10 +228,46 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   }
   // ---------- 10. Rückkehr von Stripe nach Profilseiten-Kauf: abgebrochen ----------
   {
-    const r = await T.open(browser, { admin: true, url: '/store/artikel/look.layout.horizon?checkout=cancelled', wait: '.sh-main > *', init: () => sessionStorage.setItem('xy-item-buy', 'horizon') });
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/look.layout.horizon?checkout=cancelled', wait: '.sh-main > *', init: () => sessionStorage.setItem('xy-item-buy', JSON.stringify({ item: 'horizon', at: Date.now() })) });
     await ready(r.pg);
     ok((await r.pg.locator('.sh-note').innerText()).includes('nichts berechnet'), 'Profilseite: Abbruch');
     ok(!new URL(r.pg.url()).searchParams.has('checkout') && await r.pg.evaluate(() => sessionStorage.getItem('xy-item-buy')) === null, 'Merker und checkout weg');
+    await r.ctx.close();
+  }
+  // ---------- 11. Zwei Merker (Stripe-Seite verlassen, dann das andere gekauft): nur der zuletzt gesetzte gilt, danach beide weg ----------
+  const flagsGone = (pg) => pg.evaluate(() => ['xy-item-buy', 'xy-pack-buy', 'xy-pack-buy-at'].every((k) => sessionStorage.getItem(k) === null));
+  {
+    // erst Profilseite angefangen, dann Gestaltungspaket gekauft → Paket-Bestätigung
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/kol.jade.deko?checkout=success', wait: '.sh-main > *', init: () => {
+      if (sessionStorage.getItem('test-set')) return;
+      sessionStorage.setItem('test-set', '1');
+      sessionStorage.setItem('xy-item-buy', JSON.stringify({ item: 'aurum', at: 1000 }));
+      sessionStorage.setItem('xy-pack-buy', 'store'); sessionStorage.setItem('xy-pack-buy-at', '2000');
+    } });
+    await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    // Paket-Bestätigung lief: Freischaltung geprüft (Admin hat das Paket schon) statt „Aurum wird freigeschaltet“
+    ok((await r.pg.locator('.sh-main').innerText()).includes('Alle Designs gehören jetzt dir'), 'neuerer Paket-Merker: Paket-Bestätigung');
+    ok(await flagsGone(r.pg), 'beide Merker weg (Paket)');
+    await r.pg.goto(`${base}/store/artikel/look.layout.aurum`); await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    ok(await r.pg.locator('[data-sh-recheck-item]').count() === 0, 'kein „Aurum wird freigeschaltet“');
+    await r.ctx.close();
+  }
+  {
+    // erst Gestaltungspaket angefangen, dann Profilseite gekauft → Profilseiten-Bestätigung
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/look.layout.aurum?checkout=success', wait: '.sh-main > *', init: () => {
+      if (sessionStorage.getItem('test-set')) return;
+      sessionStorage.setItem('test-set', '1');
+      sessionStorage.setItem('xy-pack-buy', 'store'); sessionStorage.setItem('xy-pack-buy-at', '1000');
+      sessionStorage.setItem('xy-item-buy', JSON.stringify({ item: 'aurum', at: 2000 }));
+    } });
+    await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    // Profilseiten-Bestätigung lief (Admin besitzt Aurum schon), nicht die des Pakets
+    const txt = await r.pg.locator('.sh-main').innerText();
+    ok(txt.includes('Aurum gehört jetzt dir') && !txt.includes('Alle Designs gehören jetzt dir') && await r.pg.locator('[data-sh-recheck]').count() === 0, 'neuerer Profilseiten-Merker: Profilseiten-Bestätigung');
+    ok(await flagsGone(r.pg), 'beide Merker weg (Profilseite)');
     await r.ctx.close();
   }
   await browser.close();

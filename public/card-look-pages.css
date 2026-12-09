@@ -69,7 +69,7 @@ main[data-profile].profile.lkp-root { max-width: none; padding: 0; gap: 0; }
 .lkp--aurum .lkp-dots { background: radial-gradient(rgba(217, 181, 106, .45) 1px, transparent 1.5px) 0 0 / 24px 24px;
   -webkit-mask-image: radial-gradient(280px circle at var(--lx, 70%) var(--ly, 380px), #000, transparent 75%); mask-image: radial-gradient(280px circle at var(--lx, 70%) var(--ly, 380px), #000, transparent 75%); }
 .lkp--aurum .lkp-in > :not(.lkp-glow):not(.lkp-dots) { position: relative; z-index: 1; }
-.lkp--aurum .lkp-brand { font: 400 22px/1.2 'Lk Fraunces', Georgia, serif; }
+.lkp--aurum .lkp-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 22px/1.2 'Lk Fraunces', Georgia, serif; }
 .lkp--aurum .lkp-top-r { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .lkp--aurum .lkp-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid #3A3326; border-radius: 999px; font-size: 13px; color: #E6C887; }
 .lkp--aurum .lkp-pill i { width: 6px; height: 6px; border-radius: 50%; background: #E6C887; }
@@ -159,7 +159,7 @@ main[data-profile].profile.lkp-root { max-width: none; padding: 0; gap: 0; }
 .lkp--atelier a, .lkp--atelier .lkp-nav-a { color: #191714; }
 .lkp--atelier .lkp-nav-a:hover { color: #9C4526; }
 .lkp--atelier .lkp-nav .lkp-nav-a:last-child { padding: 0 18px; border-radius: 999px; background: #191714; color: #F3EFE7; }
-.lkp--atelier .lkp-brand { font: 400 26px/1.2 'Lk Instrument Serif', Georgia, serif; }
+.lkp--atelier .lkp-brand { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 26px/1.2 'Lk Instrument Serif', Georgia, serif; }
 .lkp--atelier .lkp-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 48px; padding-block: clamp(40px, 5cqi, 64px) clamp(72px, 9.4cqi, 120px); }
 .lkp--atelier .lkp-hero-text { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
 .lkp--atelier .lkp-kicker { font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #9C4526; }

@@ -423,7 +423,8 @@
   async function buyItem(a, btn) {
     if (!window.XyntalApp || !session) return;
     btn.disabled = true; // Doppelklick: nur ein Checkout
-    try { sessionStorage.setItem("xy-item-buy", a.value); } catch { /* egal */ }
+    // Merker mit Zeitstempel; ein älterer Paket-Merker fliegt raus (bei der Rückkehr gilt nur der zuletzt gesetzte)
+    try { sessionStorage.setItem("xy-item-buy", JSON.stringify({ item: a.value, at: Date.now() })); sessionStorage.removeItem("xy-pack-buy"); sessionStorage.removeItem("xy-pack-buy-at"); } catch { /* egal */ }
     try {
       const r = await window.XyntalApp.api("POST", "/billing/design-item/checkout", { item: a.value, returnTo: `${location.origin}${BASE}/artikel/${a.id}` }, { websiteToken: true });
       if (r && typeof r.url === "string" && /^https:\/\//.test(r.url)) { location.href = r.url; return; }
@@ -568,13 +569,27 @@
     if (box) { box.innerHTML = buyHtml(a); if (window.XyntalDesignPack) window.XyntalDesignPack.loadPrice(box); needItemPrice(); }
   }
   // Zurück von Stripe: ?checkout=success|cancelled (Kauf aus dem Store, Merker „store“)
+  // Beide Kauf-Merker lesen: Profilseite („xy-item-buy“ = { item, at }) und Gestaltungspaket („xy-pack-buy“, Zeit in
+  // „xy-pack-buy-at“). Bei der Rückkehr gilt nur der zuletzt gesetzte; danach sind beide weg.
+  function readFlags() {
+    let item = "", itemAt = 0, flag = "", packAt = 0;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem("xy-item-buy") || "null");
+      if (raw && typeof raw.item === "string" && /^(aurum|atelier|horizon)$/.test(raw.item)) { item = raw.item; itemAt = Number(raw.at) || 0; }
+    } catch { /* kaputt: ignorieren */ }
+    try { flag = sessionStorage.getItem("xy-pack-buy") || ""; packAt = Number(sessionStorage.getItem("xy-pack-buy-at")) || 0; } catch { /* egal */ }
+    if (item && flag) { if (itemAt >= packAt) flag = ""; else item = ""; }
+    return { item, flag };
+  }
+  function clearFlags() {
+    try { for (const k of ["xy-item-buy", "xy-pack-buy", "xy-pack-buy-at"]) sessionStorage.removeItem(k); } catch { /* egal */ }
+  }
   function readCheckout() {
-    // Profilseite einzeln gekauft (Merker „xy-item-buy“ = Artikel)
-    let item = "";
-    try { item = sessionStorage.getItem("xy-item-buy") || ""; } catch { /* egal */ }
     const outcome = new URLSearchParams(location.search).get("checkout");
-    if (outcome && /^(aurum|atelier|horizon)$/.test(item)) {
-      try { sessionStorage.removeItem("xy-item-buy"); } catch { /* egal */ }
+    if (!outcome) return null;
+    const { item, flag } = readFlags();
+    if (item) {
+      clearFlags();
       const u = new URL(location.href);
       u.searchParams.delete("checkout");
       history.replaceState(null, "", u.pathname + u.search);
@@ -582,11 +597,9 @@
       else note = { text: t("Bezahlung abgebrochen, es wurde nichts berechnet."), kind: "" };
       return null;
     }
-    let flag = "";
-    try { flag = sessionStorage.getItem("xy-pack-buy") || ""; } catch { /* egal */ }
-    const v = new URLSearchParams(location.search).get("checkout");
-    if (!v || flag !== "store") return null;
-    try { sessionStorage.removeItem("xy-pack-buy"); } catch { /* egal */ }
+    const v = outcome;
+    if (flag !== "store") return null;
+    clearFlags();
     const u = new URL(location.href);
     u.searchParams.delete("checkout");
     history.replaceState(null, "", u.pathname + u.search);
