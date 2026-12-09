@@ -369,7 +369,7 @@
       // Höhe ergibt sich aus dem Inhalt; der Baustein wird mit seiner Breite skaliert (zoom, --k = Pixel je Einheit, gesetzt von mount)
       const inner = o.block ? o.block(it.kind) : "";
       if (!inner) return o.edit ? `<div class="pc-item pc-block is-empty" data-id="${esc(it.id)}" style="${pos.replace(/height:[^;]+;/, "")}"><div class="pc-blk-empty">${esc(BLOCKS[it.kind][0])}</div></div>` : "";
-      return `<div class="pc-item pc-block" data-id="${esc(it.id)}" data-kind="${it.kind}" style="${pos.replace(/height:[^;]+;/, "")}"><div class="pc-blk" style="width:${natOf(it.kind, pw)}px;zoom:${zoomOf(it, pw)}">${inner}</div></div>`;
+      return `<div class="pc-item pc-block" data-id="${esc(it.id)}" data-kind="${it.kind}"${it.kind === "card" ? ` data-h="${it.h}"` : ""} style="${pos.replace(/height:[^;]+;/, "")}"><div class="pc-blk" style="width:${natOf(it.kind, pw)}px;zoom:${zoomOf(it, pw)}">${inner}</div></div>`;
     }
     // Rahmen/Schatten für Kästen; Glas: halbdurchsichtig mit Unschärfe dahinter
     const deco = `${it.bw ? `border:${uu(it.bw)} solid ${it.bc};` : ""}${it.sh ? "--sh:0 18px 40px -16px rgba(0,0,0,.75);" : ""}${it.glass ? `--gb:${it.bg || "#ffffff"};` : ""}`;
@@ -486,8 +486,21 @@
   // ab (overflow: hidden). Die Fläche bekommt dann so viel Mindesthöhe, dass alles hineinpasst – auch im Editor, damit
   // dort dasselbe zu sehen ist wie für Besucher. Gestapelt (schmale breite Seite, .pc als Flexbox) ergibt sich die Höhe
   // ohnehin aus dem Inhalt. Bausteine stehen in Einheiten (--k), nicht in Prozent: die Mindesthöhe verschiebt nichts.
+  // Die Karte bleibt in ihrem Kasten (Breite × Höhe wie im Editor): wird sie höher, etwa durch einen Rahmen aus dem
+  // Store (Rahmen außen, Karte rückt ein), wird sie kleiner gezeigt statt unten über die Elemente darunter zu ragen.
+  function fitCards(pc) {
+    const k = parseFloat(pc.style.getPropertyValue("--k")) || 1;
+    pc.querySelectorAll(':scope > .pc-block[data-kind="card"][data-h]').forEach((b) => {
+      const blk = b.firstElementChild, box = Number(b.dataset.h) * k;
+      if (!blk || !box || !b.offsetHeight) return;
+      const prev = parseFloat(blk.style.getPropertyValue("--fit")) || 1;
+      const fit = Math.min(1, Math.round(prev * box / b.offsetHeight * 1000) / 1000);
+      if (Math.abs(fit - prev) > 0.004) { if (fit >= 1) blk.style.removeProperty("--fit"); else blk.style.setProperty("--fit", String(fit)); }
+    });
+  }
   function fitHeight(pc) {
     if (!pc.isConnected) return;
+    if (getComputedStyle(pc).display !== "flex") fitCards(pc);
     pc.style.minHeight = "";
     let need = 0;
     if (getComputedStyle(pc).display !== "flex" && pc.clientHeight) {
@@ -848,7 +861,7 @@
       });
     });
   }
-  function zoomOf(it, pw) { return `calc(var(--k, 1) * ${it.w} / ${natOf(it.kind, pw)})`; }
+  function zoomOf(it, pw) { return `calc(var(--k, 1) * var(--fit, 1) * ${it.w} / ${natOf(it.kind, pw)})`; }
 
   window.XyntalPageCanvas = { startParticles, SLOT, mediaUrl, hoverFits, TEXT_FX, PARALLAX, CURSORS, CURSOR_EMOJI, OVERLAYS, HOVERS, HOVER_TYPES, ANIMS, TRIGGERS, cleanAnim, compileAnim, EMBEDS, parseEmbed, BLOCKS, NARROW, WIDE, FULL, WIDTHS, natOf, mount, zoomOf, W, MIN_H, MAX_H, DEFAULTS, normalize, html, itemHtml, background, hex, num, round, esc, safeUrl };
 })();

@@ -150,7 +150,7 @@
     window.XyntalLookPages?.unmount(root);
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/page-canvas.css?v=25"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
+      const css = loadAsset("link", "href", "/page-canvas.css?v=26"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await Promise.all([css, css2]);
       await loadAsset("script", "src", "/page-editor.js?v=29");
