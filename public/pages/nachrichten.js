@@ -740,6 +740,29 @@
     return `<button type="button" class="xc-file" data-download="${esc(a.id)}" data-name="${esc(a.name)}">${ICON.clip}<span data-no-i18n>${esc(a.name)}</span><small>${esc(fmtSize(a.size))}</small></button>`;
   }
   const fmtSize = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((n || 0) / 1024))} KB`);
+  // Nachrichten-Deko (Profil-Design des Absenders, nico 09.12.: in jedem Chat, für alle sichtbar). Der App-Server
+  // hängt sie als authorLook {bubble, frame, still} an jede Nachricht – nur, was der Betrachter sehen darf
+  // (service_get_message_looks). Gezeichnet von card-cosmetics.js / cosmetics.js wie in der Store-Vorschau.
+  const DECO_ID = /^[a-z0-9][a-z0-9.-]{0,47}$/;
+  function deco(m) {
+    const a = m && m.kind !== "system" && m.authorLook && typeof m.authorLook === "object" ? m.authorLook : null;
+    if (!a) return null;
+    const look = {};
+    if (DECO_ID.test(a.bubble || "")) look.bubble = a.bubble;
+    if (DECO_ID.test(a.frame || "")) look.frames = { message: a.frame };
+    if (!look.bubble && !look.frames) return null;
+    if (a.still === true) look.still = true;
+    return look;
+  }
+  function paintDeco(scroller) {
+    const CC = window.XyntalCardCosmetics;
+    if (!CC) return;
+    const byId = new Map(S.messages.map((m) => [m.id, m]));
+    scroller.querySelectorAll('.xc-bubble[data-cx="message"]').forEach((el) => {
+      const look = deco(byId.get(el.closest("[data-msg]")?.dataset.msg));
+      if (look) CC.apply(el, look, { static: look.still === true }); else CC.clear(el);
+    });
+  }
   function bubble(m, prev, c) {
     if (m.kind === "system") return `<p class="xc-system" data-no-i18n>${esc(systemText(m))}</p>`;
     const grouped = prev && prev.kind !== "system" && prev.authorId === m.authorId && new Date(m.ts) - new Date(prev.ts) < 5 * 60000;
@@ -758,7 +781,7 @@
       ${!m.mine && isGroup(c) ? (grouped ? `<span class="xc-av-gap"></span>` : avatar(userNow(m.authorId) || { displayName: m.author }, "xc-av-sm")) : ""}
       <div class="xc-bubble-wrap">
         ${showAuthor ? `<span class="xc-author" data-no-i18n>${esc(m.author)}</span>` : ""}
-        <div class="xc-bubble">
+        <div class="xc-bubble"${deco(m) ? ` data-cx="message"${m.mine ? ' data-cx-mine="1"' : ""}` : ""}>
           ${reply}${project ? `<div class="xc-tagrow">${project}</div>` : ""}
           ${editing ? `<form class="xc-edit" data-edit-form><textarea data-edit-input rows="2" maxlength="8000">${esc(m.body)}</textarea><div><button class="btn btn-small" type="submit">${esc(t("Speichern"))}</button><button class="btn btn-small btn-ghost" type="button" data-edit-cancel>${esc(t("Abbrechen"))}</button></div></form>` : body}
           ${editing ? "" : linkCardHtml(firstLink(m), m.id)}
@@ -800,6 +823,8 @@
       }
     }
     if (previewObserver) previewObserver.disconnect();
+    // Ebenen und Beobachter der alten Blasen lösen, bevor sie ersetzt werden
+    if (window.XyntalCardCosmetics) scroller.querySelectorAll('[data-cx="message"]').forEach((el) => window.XyntalCardCosmetics.clear(el));
     const tpl = document.createElement("template");
     tpl.innerHTML = html;
     const fresh = liveMsg ? [...tpl.content.children].find((el) => el.dataset.msg === liveMsg.dataset.msg) : null;
@@ -818,6 +843,7 @@
       scroller.innerHTML = html || `<p class="xc-empty">${esc(t(S.tagFilter ? "Dazu gibt es noch keine Nachrichten." : "Noch keine Nachrichten – sag hallo."))}</p>`;
     }
     hydrate(scroller);
+    paintDeco(scroller);
     if (stick) scroller.scrollTop = scroller.scrollHeight;
     const bar = threadEl.querySelector("[data-filterbar]");
     bar.hidden = !S.tagFilter;

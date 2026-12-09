@@ -22,6 +22,11 @@
   transition: opacity .3s;
 }
 .nav.is-top::before { opacity: 0; }
+/* Der Weichzeichner auf ::before greift in Chromium nicht (Inhalt schien beim Scrollen scharf durch, z. B. die
+   Reiterleiste im Profil, nico 09.12.): beim Scrollen liegt er auf der Kopfzeile selbst. Nicht, solange ein Menü
+   oder ein Panel darin offen ist – backdrop-filter macht .nav zum Bezugsrahmen fixierter Kinder (Glocken-Panel am Handy). */
+.nav:not(.is-top):not(:has(.open, details[open])) { -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%); }
+.nav:not(.is-top):not(:has(.open, details[open]))::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .nav .wrap {
   display: flex; align-items: center; justify-content: flex-start; gap: 0; height: var(--nh-h); position: relative;
   width: 100%; max-width: none; margin: 0; padding: 0 var(--nh-pad); box-sizing: border-box;
