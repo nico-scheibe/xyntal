@@ -6855,6 +6855,7 @@ window.XYNTAL_EN = {
   "„Ohne Bewegung“ ist an: Bewegte Teile zeigen dann ein ruhiges Standbild.": "“Reduce motion” is on: animated items show a still image.",
   "Live-Vorschau": "Live preview",
   "So sehen andere deine Karte. Effekte spielen einmal und verschwinden dann.": "This is how others see your card. Effects play once and then disappear.",
+  "So sehen andere deine Karte.": "This is how others see your card.",
   "Weiter bearbeiten": "Keep editing",
   "Verwerfen und schließen": "Discard and close",
   "Gutschein": "Voucher",
