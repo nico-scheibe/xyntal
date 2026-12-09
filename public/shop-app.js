@@ -114,7 +114,7 @@
     } catch {
       return failed();
     }
-    arts = K.build(X);
+    arts = buildArts();
     byId = new Map(arts.map((a) => [a.id, a]));
     cols = [...new Set(arts.filter((a) => a.kollektion).map((a) => a.kollektion))].map((name) => ({ name, slug: slug(name) }));
     idx = K.index(arts);
@@ -178,6 +178,7 @@
         <nav class="sh-areas" aria-label="${esc(t("Store-Bereiche"))}">
           <button type="button" class="sh-area sh-mega-btn" aria-expanded="false" aria-controls="sh-mega" data-sh-mega>${esc(t("Kategorien"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           ${link(`${BASE}/kategorie/bundle`, esc(t("Bundles")), "sh-area")}
+          ${cols.filter((c) => arts.some((x) => x.kollektion === c.name && listed(x))).map((c) => link(`${BASE}/kollektion/${c.slug}`, esc(c.name), "sh-area")).join("")}
           ${link(`${BASE}/meine`, esc(t("Meine Artikel")), "sh-area")}
         </nav>
         <form class="sh-search" role="search" data-sh-search action="${BASE}/suche">
@@ -223,6 +224,12 @@
     </article>`;
   }
   const grid = (list, o = {}) => (list.length ? `<div class="sh-grid${o.cls ? ` ${o.cls}` : ""}">${list.map((a) => tile(a, o)).join("")}</div>` : "");
+  // nico 09.12.: die dunklen Pakete (noir.*) stehen im Store zusammen in der Kategorie „Dark“
+  function buildArts() {
+    const list = K.build(X);
+    for (const a of list) if (!a.kollektion && (/^noir\./.test(a.id) || /^noir\./.test(a.packId || ""))) a.kollektion = "Dark";
+    return list;
+  }
   function section(title, body, more) {
     if (!body) return "";
     return `<section class="sh-sec"><div class="sh-sec-head"><h2>${esc(title)}</h2>${more || ""}</div>${body}</section>`;
@@ -260,7 +267,7 @@
   function viewHome() {
     const vis = arts.filter(listed);
     const bundles = sortNew(vis.filter((a) => a.typ === "bundle"));
-    const heroCol = cols.find((c) => vis.some((a) => a.kollektion === c.name && a.status === "live")) || cols[0];
+    const heroCol = cols.find((c) => vis.some((a) => a.kollektion === c.name && a.status === "live")) ;
     const heroPacks = heroCol ? bundles.filter((b) => b.kollektion === heroCol.name) : [];
     const hero = heroCol && heroPacks.length ? `<section class="sh-hero">
         <div class="sh-hero-text">
@@ -273,7 +280,8 @@
         <div class="sh-hero-stage" data-sh-stage data-sh-stage-look="${esc(heroPacks[0].id)}" aria-label="${esc(fmt("Vorschau: {name}", { name: heroPacks[0].name }))}" role="img"></div>
       </section>` : "";
     main.innerHTML = `<div class="sh-wrap">${hero}
-      ${section(t("Bundles"), grid(bundles, { cls: "is-wide" }), link(`${BASE}/kategorie/bundle`, esc(t("Alle Bundles")), "sh-more"))}
+      ${cols.filter((c) => bundles.some((b) => b.kollektion === c.name)).map((c) => section(c.name, grid(bundles.filter((b) => b.kollektion === c.name), { cls: "is-wide" }), link(`${BASE}/kollektion/${c.slug}`, esc(t("Alle ansehen")), "sh-more"))).join("")}
+      ${section(t("Bundles"), grid(bundles.filter((b) => !b.kollektion), { cls: "is-wide" }), link(`${BASE}/kategorie/bundle`, esc(t("Alle Bundles")), "sh-more"))}
     </div>`;
     setTitle(t("Store"));
     const st = main.querySelector("[data-sh-stage]");
@@ -883,7 +891,7 @@
     const { data } = await sb.rpc("get_cosmetics_access");
     const next = data ? { admin: data.admin === true, live: data.live || [], draft: (data.draft || []).map((d) => d.id || d), source: "server" } : acc;
     X.setAccess(next);
-    arts = K.build(X);
+    arts = buildArts();
     byId = new Map(arts.map((a) => [a.id, a]));
     idx = K.index(arts.concat(tpls || []));
     return next;
