@@ -24,6 +24,9 @@
   const AREAS = ["avatar", "card", "profile", "nameplate", "message", "banner", "publicPage"];
   const RECT = ["card", "profile", "nameplate", "message", "banner", "publicPage"];
   const DECO_FACTOR = 1.57;
+  // Bild-Dekos: Innenkante des Rings (halb deckend, gemessen in den 512er-Bildern) liegt direkt am Profilbild,
+  // ohne Lücke dazwischen (nico 09.12.). Faktor = 1,57 × 163 / Ringradius × 0,98.
+  const DECO_FIT = { "noir.dornenrose.deko": 1.41, "noir.mondsichel.deko": 1.41, "noir.rabenschwinge.deko": 1.45, "noir.x-siegel.deko": 1.46 };
 
   const catalog = new Map();
   const registered = new Map();
@@ -414,7 +417,7 @@
       const d = avatarEl.offsetWidth || avatarEl.getBoundingClientRect().width;
       if (!d) return;
       const small = d < 32;
-      const size = Math.round(d * DECO_FACTOR * 100) / 100;
+      const size = Math.round(d * (DECO_FIT[it.id] || DECO_FACTOR) * 100) / 100;
       const key = `${d}|${small}`;
       if (leaf) {
         // Liegt die Fläche in einem skalierten Vorfahren (Kartenneigung, Vorschau), sind Bildschirm-Pixel ≠ CSS-Pixel:
