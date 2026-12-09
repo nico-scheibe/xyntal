@@ -551,6 +551,10 @@
           const [T, R, B, L] = it.frame.insets;
           el.style.minWidth = `${Math.ceil((L + R) * s)}px`;
           el.style.minHeight = `${Math.ceil((T + B) * s * 0.9)}px`;
+          // Die Textfläche füllt den Rahmen bis an seine Linie (nico 09.12.: keine leere Fläche zwischen Blase und Rahmen)
+          let fill = it.frame.line.offset.map((v) => v * s);
+          if (mine) fill = [fill[0], fill[3], fill[2], fill[1]];
+          ["t", "r", "b", "l"].forEach((k, i) => el.style.setProperty(`--cx-fill-${k}`, `${Math.round(fill[i] * 100) / 100}px`));
         },
       });
     }
@@ -558,7 +562,7 @@
     part.undo = () => {
       el.classList.remove("cx-bubble", "is-mine");
       el.style.minWidth = el.style.minHeight = "";
-      for (const k of ["t", "r", "b", "l"]) el.style.removeProperty(`--cx-pad-${k}`);
+      for (const k of ["t", "r", "b", "l"]) { el.style.removeProperty(`--cx-pad-${k}`); el.style.removeProperty(`--cx-fill-${k}`); }
     };
     st(el).bubble = part;
   }
