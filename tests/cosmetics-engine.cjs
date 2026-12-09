@@ -151,7 +151,9 @@ async function open(browser, reducedMotion) {
   assert.ok(decos.length >= 4 * 7, 'alle Avatar-Größen gerendert');
   for (const d of decos) {
     assert.ok(d.ok, `Deko-Ebene bei ${d.size}px`);
-    assert.ok(Math.abs(d.deco - d.size * 1.57) <= 1 && Math.abs(d.dh - d.size * 1.57) <= 1, `Deko ${d.deco}px ≠ 1,57 × ${d.size}px`);
+    // Bild-Dekos liegen am Profilbild an (DECO_FIT 1,41–1,46), Code-Dekos 1,57
+    const f = d.deco / d.size;
+    assert.ok(f >= 1.4 && f <= 1.575 && Math.abs(d.deco - d.dh) <= 1, `Deko ${d.deco}px passt nicht zu ${d.size}px (Faktor ${f.toFixed(2)})`);
     assert.ok(d.dx <= 1 && d.dy <= 1, `Deko nicht zentriert bei ${d.size}px`);
     if (d.size < 32) assert.ok(d.small && d.anim === 0, 'unter 32 px vereinfacht, ohne Animation');
     else assert.ok(!d.small, `ab 32 px volle Deko (${d.size})`);
