@@ -107,7 +107,6 @@
 
   // ---------- Noch nicht öffentlich ----------
   function gate(who) {
-    bar.hidden = true;
     main.innerHTML = `<section class="sh-wrap sh-soon">
       <h1>${esc(t("Der Xyntal Store kommt bald."))}</h1>
       <p>${esc(t("Hier findest du bald Rahmen, Avatar-Dekos, Effekte, Schriften und Karten-Vorlagen für deine Xyntal-Karte."))}</p>
@@ -120,7 +119,6 @@
     main.removeAttribute("aria-busy");
   }
   function failed() {
-    bar.hidden = true;
     main.innerHTML = `<section class="sh-wrap sh-soon" role="alert"><h1>${esc(t("Der Store konnte nicht geladen werden."))}</h1>
       <p>${esc(t("Prüfe deine Verbindung und versuch es noch einmal."))}</p>
       <div class="sh-row"><button class="btn btn-primary" type="button" data-sh-retry-boot>${esc(t("Noch einmal versuchen"))}</button></div></section>`;
@@ -137,7 +135,8 @@
   }
   const colDraft = (c) => !arts.some((a) => a.kollektion === c.name && a.status === "live");
   function renderBar() {
-    bar.hidden = false;
+    bar.classList.remove("is-wait");
+    main.classList.toggle("has-note", !!acc.admin);
     bar.innerHTML = `<div class="sh-bar-in">
         ${link(BASE, `<span>${esc(t("Store"))}</span>`, "sh-brand", ' aria-label="Store, Start"')}
         <nav class="sh-areas" aria-label="${esc(t("Store-Bereiche"))}">
@@ -205,10 +204,19 @@
         if (a && window.XyntalCardHtml) el.innerHTML = `<span class="sh-tpl-card member-xcard xcard-host">${window.XyntalCardHtml({ ...K.SAMPLE, design: { ...(a.design || {}), still: true }, is_premium: true }, { heading: "h3" })}</span>`;
       } else K.paint(el, X);
     };
-    if (!("IntersectionObserver" in window)) { els.forEach(fill); return; }
-    if (!io) io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); fill(e.target); } }), { rootMargin: "200px 0px" });
+    // In kleinen Portionen (je ~8 ms), damit Klicks und Tippen dazwischen drankommen (keine langen Aufgaben)
+    const run = () => {
+      const end = performance.now() + 8;
+      while (queue.length && performance.now() < end) { const el = queue.shift(); if (el.isConnected && !el.dataset.done) fill(el); }
+      if (queue.length) setTimeout(run, 0); else running = false;
+    };
+    const push = (el) => { queue.push(el); if (!running) { running = true; setTimeout(run, 0); } };
+    if (!("IntersectionObserver" in window)) { els.forEach(push); return; }
+    if (!io) io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); push(e.target); } }), { rootMargin: "200px 0px" });
     els.forEach((el) => io.observe(el));
   }
+  const queue = [];
+  let running = false;
 
   // ---------- Seiten ----------
   // Neu zuerst: freigegebene vor Entwürfen, Kollektionen (kol.*) vor älteren Teilen; sonst Reihenfolge des Katalogs

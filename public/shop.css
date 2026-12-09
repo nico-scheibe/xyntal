@@ -9,7 +9,7 @@
 @media (max-width: 1000px) { .shop-page { --sh-top: 64px; } }
 html.sh-locked { overflow: hidden; }
 .sh-wrap { max-width: var(--sh-max); margin: 0 auto; padding: 0 var(--sh-pad); }
-.sh-main { display: block; min-height: 70vh; padding: 28px 0 80px; outline: none; color: var(--sh-text); }
+.sh-main { display: block; min-height: 100vh; padding: 28px 0 80px; outline: none; color: var(--sh-text); }
 .sh-boot { padding-top: 80px; color: var(--sh-text-2); }
 .sh-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .shop-page :focus-visible { outline: 2px solid var(--sh-accent); outline-offset: 2px; }
@@ -19,11 +19,14 @@ html.sh-locked { overflow: hidden; }
 .sh-dim { color: var(--sh-text-2); font-weight: 500; }
 .sh-dim:not(:empty)::before { content: ""; }
 
+.sh-main.has-note { padding-top: 58px; }
 /* ---------- Leiste ---------- */
 .sh-bar { position: sticky; top: var(--sh-top); z-index: 40; background: rgba(18, 18, 17, .94); border-bottom: 1px solid var(--sh-line); backdrop-filter: blur(10px); }
 .sh-bar[hidden] { display: none; }
+/* Platzhalter, bis Zugang und Katalog geladen sind: gleiche Höhe wie die fertige Leiste, damit nichts springt (CLS) */
+.sh-bar.is-wait .sh-bar-in { min-height: 60px; }
 /* Lichterkette der Kopfzeile (xmas.css, Dezember) hängt 30 px nach unten: Leiste beginnt darunter */
-.shop-page:has(.nav .xmas-lights) .sh-bar { padding-top: 26px; }
+.shop-page:has(.nav .xmas-lights) .sh-bar, html.sh-xmas .sh-bar { padding-top: 26px; }
 .sh-bar-in { display: flex; align-items: center; gap: 14px; max-width: var(--sh-max); min-height: 60px; margin: 0 auto; padding: 8px var(--sh-pad); }
 .sh-brand { color: var(--sh-text); font-size: 17px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
 .sh-areas { display: flex; align-items: center; gap: 2px; }
@@ -53,7 +56,8 @@ html.sh-locked { overflow: hidden; }
 .sh-pill.is-admin[aria-pressed="true"] { border-color: var(--sh-warn); color: var(--sh-warn); }
 .sh-pill [data-pack-price]:not(:empty) { margin-left: 2px; }
 .sh-menu-btn { display: none; min-height: 38px; padding: 0 14px; border: 1px solid var(--sh-line-2); border-radius: 999px; background: none; color: var(--sh-text); font: inherit; font-size: 14px; }
-.sh-adminnote { max-width: var(--sh-max); margin: 0 auto; padding: 0 var(--sh-pad) 8px; color: var(--sh-warn); font-size: 12.5px; }
+/* Hinweis für Admins liegt unter der Leiste im oberen Rand des Inhalts (.sh-main.has-note), statt die Leiste zu verlängern */
+.sh-adminnote { position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: 4px max(var(--sh-pad), calc((100% - var(--sh-max)) / 2 + var(--sh-pad))) 6px; background: rgba(18, 18, 17, .94); border-bottom: 1px solid var(--sh-line); color: var(--sh-warn); font-size: 12.5px; }
 
 .sh-mega { position: absolute; left: 0; right: 0; top: 100%; border-bottom: 1px solid var(--sh-line); background: var(--sh-bg); box-shadow: 0 30px 60px rgba(0, 0, 0, .45); }
 .sh-mega[hidden] { display: none; }
@@ -206,7 +210,9 @@ p.sh-badge { margin: 0; justify-self: start; }
 }
 @media (max-width: 600px) {
   .sh-bar { position: relative; top: auto; }
+  .sh-bar.is-wait .sh-bar-in { min-height: 102px; align-items: flex-start; padding-top: 18px; }
   .sh-adminnote { font-size: 12px; }
+  .sh-main.has-note { padding-top: 66px; }
   .sh-bar-in { flex-wrap: wrap; gap: 8px 10px; }
   .sh-search { order: 3; flex-basis: 100%; }
   .sh-search kbd { display: none; }

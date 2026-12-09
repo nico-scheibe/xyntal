@@ -262,10 +262,14 @@
     const k = keepFocus ? focusKey(document.activeElement) : null;
     body.innerHTML = `${catsHtml()}<section class="dov-main" id="dov-panel" role="tabpanel" aria-labelledby="dov-title">${panelHtml()}</section>${previewHtml()}`;
     K.paint(body, X);
-    stage();
     foot();
     if (k) { const el = root.querySelector(k); if (el) el.focus(); }
+    // Die Vorschau (ganze Karte mit allen Ebenen) baut nach dem nächsten Bild neu auf: die Auswahl erscheint sofort,
+    // der Klick wartet nicht auf die Karte (Reaktionszeit).
+    const tok = ++stageTok;
+    requestAnimationFrame(() => setTimeout(() => { if (tok === stageTok && root && root.isConnected) stage(); }, 0));
   }
+  let stageTok = 0;
   function foot() {
     const f = root.querySelector("[data-dov-foot]");
     f.hidden = false;

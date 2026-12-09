@@ -25,7 +25,7 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   for (const who of ['gast', 'nutzer']) {
     const r = await T.open(browser, { url: '/store/artikel/noir.x-siegel', wait: '.sh-soon', guest: who === 'gast' });
     ok(await r.pg.locator('.sh-soon h1').innerText() === 'Der Xyntal Store kommt bald.', `${who}: kommt bald`);
-    ok(await r.pg.locator('[data-shop-bar]').isHidden(), `${who}: keine Leiste`);
+    ok(await r.pg.locator('[data-shop-bar].is-wait').count() === 1 && await r.pg.locator('[data-sh-q], [data-sh-mega]').count() === 0, `${who}: nur die leere Leiste (Platzhalter), keine Suche, kein Menü`);
     ok(await r.pg.locator('.sh-tile').count() === 0, `${who}: keine Artikel`);
     ok(await r.pg.locator('meta[name="robots"][content="noindex, nofollow"]').count() === 1, 'noindex');
     assert.deepEqual(r.errors, []);

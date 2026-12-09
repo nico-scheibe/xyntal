@@ -197,9 +197,21 @@
 
   // Ebenen brauchen einen positionierten Träger. :where(.cx-host) in cosmetics.css greift auch bei
   // noch nicht eingehängten Elementen; eine eigene position-Regel des Elements gewinnt.
+  // Die Prüfung auf position: static läuft gesammelt einmal pro Bild (requestAnimationFrame): getComputedStyle direkt
+  // nach dem Einhängen jeder Ebene erzwang sonst je Element eine Stil-Berechnung der ganzen Seite (lange Aufgaben im Store).
+  const hostCheck = new Set();
+  let hostRaf = 0;
   function host(el) {
     el.classList.add("cx-host");
-    if (el.isConnected && getComputedStyle(el).position === "static") el.style.position = "relative";
+    if (!el.isConnected) return;
+    hostCheck.add(el);
+    if (!hostRaf) hostRaf = requestAnimationFrame(() => {
+      hostRaf = 0;
+      const els = [...hostCheck];
+      hostCheck.clear();
+      const fix = els.filter((e) => e.isConnected && getComputedStyle(e).position === "static");
+      fix.forEach((e) => { e.style.position = "relative"; });
+    });
   }
 
   function layer(tag, cls) {

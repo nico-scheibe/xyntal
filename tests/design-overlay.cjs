@@ -93,6 +93,7 @@ async function open(browser, opts) {
     if (name === 'save_my_card_look' && s.delay) await new Promise((ok) => setTimeout(ok, s.delay));
     await r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   });
+  if (opts.beforeGoto) await opts.beforeGoto(pg); // z. B. CPU-Drosselung für Messungen
   await pg.goto(opts.url ? `${base}${opts.url}` : `${base}/profil${opts.path || '#designs'}`);
   await pg.waitForSelector(opts.wait || '[data-pd-open]', { timeout: 15000 });
   return { ctx, pg, errors, s };
