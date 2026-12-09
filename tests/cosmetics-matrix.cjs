@@ -80,7 +80,8 @@ function check() {
       for (const el of fr.querySelectorAll('*')) {
         const r = vis(el, card);
         if (r.width <= 0 || r.height <= 0 || area(r) > area(cr) * 0.3 || getComputedStyle(el).display === 'none') continue;
-        const c = content.find((n) => hit(r, R(n), 1));
+        // Abzeichen oben liegen seit #467 ÜBER dem Rahmen (z-index), ein Ornament darunter verdeckt sie nicht
+        const c = content.find((n) => hit(r, R(n), 1) && !(n.closest('.mc-badges, .mc-cover') && z(n.closest('.mc-badges') || n) > Z.frame));
         if (c) { bad(`Rahmen-Ornament überdeckt ${c.className || c.tagName}`); break; }
       }
       if (fr.classList.contains('cx-frame-code') && !(R(fr).left <= cr.left && R(fr).right >= cr.right)) bad('Code-Rahmen liegt nicht außen um die Karte');
