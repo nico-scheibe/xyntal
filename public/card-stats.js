@@ -39,6 +39,18 @@
     return `<div class="cs-list"><h3>${esc(t(title))}</h3><ol>${top.map((x) => `<li><i style="width:${((Number(x.n) || 0) / max) * 100}%"></i><span data-no-i18n>${esc(label(x.name))}</span><b data-no-i18n>${num(x.n)}</b></li>`).join("")}</ol></div>`;
   }
 
+  // Was die Seite auslöst (funnel aus card_stats_for, 20270113120000_seite_wirkung.sql): vom Aufruf bis zur Bewerbung.
+  // Anteile beziehen sich auf die Aufrufe im Zeitraum. Fehlt funnel (Migration noch nicht live), bleibt der Teil weg.
+  function funnel(f) {
+    if (!f || typeof f !== "object") return "";
+    const views = Number(f.views) || 0;
+    const steps = [["Aufrufe", f.views], ["Link-Klicks", f.clicks], ["Anfragen gestartet", f.requests], ["Bewerbungen", f.applies], ["Neu auf der Warteliste", f.waitlist]];
+    return `<div class="cs-funnel"><h3>${esc(t("Was deine Seite auslöst"))}</h3><ol>${steps.map(([label, n], i) => {
+      const v = Number(n) || 0, share = i && views ? Math.round((v / views) * 1000) / 10 : null;
+      return `<li><span>${esc(t(label))}</span><b data-no-i18n>${num(v)}</b>${share === null ? "" : `<small data-no-i18n>${share.toLocaleString(lang())} %</small>`}</li>`;
+    }).join("")}</ol></div>`;
+  }
+
   function render(s) {
     detail = !!s.detail;
     range.querySelectorAll("button").forEach((b) => {
@@ -57,6 +69,7 @@
         <div><dt>${esc(t("Klicks insgesamt"))}</dt><dd data-no-i18n>${num(s.all_time && s.all_time.clicks)}</dd></div>
       </dl>
       ${chart(s.series || [])}
+      ${funnel(s.funnel)}
       <div class="cs-grid">
         ${list("Klicks je Link", linkItems, (n) => n)}
         ${detail ? list("Herkunft", s.referrers, (n) => t(REF[n] || n)) : ""}

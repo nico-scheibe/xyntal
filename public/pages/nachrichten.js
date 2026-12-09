@@ -2322,6 +2322,20 @@
     } catch { /* ohne Bezug weiterschreiben */ }
   }
 
+  // Von der Profilseite (Abschnitt „Anfrage mit Absicht“, ?absicht=…): Nachricht beginnt mit dem Anliegen
+  const INTENTS = {
+    join: "Hallo! Ich würde gern bei deinem Vorhaben mitmachen.",
+    hire: "Hallo! Ich habe ein Projekt, bei dem ich dich gern dabeihätte.",
+    invest: "Hallo! Ich interessiere mich dafür, dein Vorhaben zu unterstützen.",
+    feedback: "Hallo! Ich habe Feedback zu deinem Vorhaben.",
+    coffee: "Hallo! Ich würde dich gern kennenlernen.",
+  };
+  function prefillIntent(raw) {
+    const ta = input();
+    if (!Object.prototype.hasOwnProperty.call(INTENTS, raw || "") || !ta || ta.value.trim()) return;
+    ta.value = `${t(INTENTS[raw])} `;
+    grow(ta); syncSend(); ta.focus();
+  }
   async function boot() {
     const me = await currentMember();
     if (!me) { location.replace("login?next=nachrichten"); return; }
@@ -2341,6 +2355,7 @@
       if (UUID.test(params.get("an") || "") && params.get("an") !== me.id) {
         await openPartner(params.get("an"));
         await prefillListing(params.get("anzeige"));
+        prefillIntent(params.get("absicht"));
       } else if (params.get("c") && conv(params.get("c"))) {
         await open(params.get("c"), { push: false });
       } else if (UUID.test(params.get("gruppe") || "") || INVITE.test(params.get("einladung") || "")) {
