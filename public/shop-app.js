@@ -178,7 +178,6 @@
         <nav class="sh-areas" aria-label="${esc(t("Store-Bereiche"))}">
           <button type="button" class="sh-area sh-mega-btn" aria-expanded="false" aria-controls="sh-mega" data-sh-mega>${esc(t("Kategorien"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           ${link(`${BASE}/kategorie/bundle`, esc(t("Bundles")), "sh-area")}
-          ${cols.filter((c) => arts.some((x) => x.kollektion === c.name && listed(x))).map((c) => link(`${BASE}/kollektion/${c.slug}`, esc(c.name), "sh-area")).join("")}
           ${link(`${BASE}/meine`, esc(t("Meine Artikel")), "sh-area")}
         </nav>
         <form class="sh-search" role="search" data-sh-search action="${BASE}/suche">
@@ -224,11 +223,26 @@
     </article>`;
   }
   const grid = (list, o = {}) => (list.length ? `<div class="sh-grid${o.cls ? ` ${o.cls}` : ""}">${list.map((a) => tile(a, o)).join("")}</div>` : "");
-  // nico 09.12.: die dunklen Pakete (noir.*) stehen im Store zusammen in der Kategorie „Dark“
+  // nico 09.12.: Bundles = Überkategorien je Farbschema; die dunklen Pakete (noir.*) bilden „Noir“
+  const GROUP_BLURB = { Noir: "Gotische Rahmen in Silber und Schwarz: Rabe, Rose, Mond und Siegel." };
   function buildArts() {
     const list = K.build(X);
-    for (const a of list) if (!a.kollektion && (/^noir\./.test(a.id) || /^noir\./.test(a.packId || ""))) a.kollektion = "Dark";
+    for (const a of list) if (!a.kollektion && (/^noir\./.test(a.id) || /^noir\./.test(a.packId || ""))) a.kollektion = "Noir";
     return list;
+  }
+  // Kachel einer Überkategorie: bis zu vier Pakete als Mosaik, Klick öffnet die Kategorie
+  function groupTile(c, packs) {
+    return `<article class="sh-tile is-group">
+      ${link(`${BASE}/kollektion/${c.slug}`, `<span class="sh-art is-mosaic">${packs.slice(0, 4).map((p) => `<span class="sh-art" data-art="${esc(p.id)}">${K.thumb(p, { name: firstName() })}</span>`).join("")}</span>
+        <span class="sh-tile-body"><b class="sh-tile-name">${esc(c.name)}</b>
+        <small>${esc(GROUP_BLURB[c.name] ? t(GROUP_BLURB[c.name]) : t("Teile, die zusammenpassen."))}</small>
+        <span class="sh-price">${esc(fmt(packs.length === 1 ? "1 Design" : "{n} Designs", { n: packs.length }))}</span></span>`, "sh-tile-link")}
+    </article>`;
+  }
+  function groupsGrid(bundles) {
+    const groups = cols.map((c) => [c, bundles.filter((b) => b.kollektion === c.name)]).filter(([, l]) => l.length);
+    const loose = bundles.filter((b) => !b.kollektion);
+    return groups.length || loose.length ? `<div class="sh-grid is-wide is-groups">${groups.map(([c, l]) => groupTile(c, l)).join("")}${loose.map((a) => tile(a)).join("")}</div>` : "";
   }
   function section(title, body, more) {
     if (!body) return "";
@@ -280,8 +294,7 @@
         <div class="sh-hero-stage" data-sh-stage data-sh-stage-look="${esc(heroPacks[0].id)}" aria-label="${esc(fmt("Vorschau: {name}", { name: heroPacks[0].name }))}" role="img"></div>
       </section>` : "";
     main.innerHTML = `<div class="sh-wrap">${hero}
-      ${cols.filter((c) => bundles.some((b) => b.kollektion === c.name)).map((c) => section(c.name, grid(bundles.filter((b) => b.kollektion === c.name), { cls: "is-wide" }), link(`${BASE}/kollektion/${c.slug}`, esc(t("Alle ansehen")), "sh-more"))).join("")}
-      ${section(t("Bundles"), grid(bundles.filter((b) => !b.kollektion), { cls: "is-wide" }), link(`${BASE}/kategorie/bundle`, esc(t("Alle Bundles")), "sh-more"))}
+      ${section(t("Bundles"), groupsGrid(bundles))}
     </div>`;
     setTitle(t("Store"));
     const st = main.querySelector("[data-sh-stage]");
@@ -298,7 +311,7 @@
     const subs = [...new Set(list.map((a) => a.kollektion || t("Einzelteile")))];
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t(ty.label)]])}
       <header class="sh-head"><h1>${esc(t(ty.label))}</h1><p>${esc(t(ty.blurb))}</p></header>
-      ${list.length ? subs.map((s) => section(s, grid(list.filter((a) => (a.kollektion || t("Einzelteile")) === s), typ === "bundle" ? { cls: "is-wide" } : {}))).join("") : emptyBox(t("In dieser Kategorie ist gerade nichts."), `${BASE}`, t("Zum Store"))}
+      ${typ === "bundle" && list.length ? groupsGrid(list) : list.length ? subs.map((s) => section(s, grid(list.filter((a) => (a.kollektion || t("Einzelteile")) === s), typ === "bundle" ? { cls: "is-wide" } : {}))).join("") : emptyBox(t("In dieser Kategorie ist gerade nichts."), `${BASE}`, t("Zum Store"))}
     </div>`;
     setTitle(t(ty.label));
   }
@@ -307,9 +320,9 @@
     const list = c ? arts.filter((a) => a.kollektion === c.name && listed(a)) : [];
     if (!c || !list.length) return viewMissing();
     const bundles = list.filter((a) => a.typ === "bundle");
-    main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t("Kollektionen")], [c.name]])}
-      <header class="sh-head"><h1>${esc(c.name)}</h1><p>${esc(bundles.map((b) => b.blurb).filter(Boolean).join(" ") || t("Teile, die zusammenpassen."))}</p></header>
-      ${section(t("Bundles"), grid(bundles, { cls: "is-wide" }))}
+    main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t("Bundles"), `${BASE}/kategorie/bundle`], [c.name]])}
+      <header class="sh-head"><h1>${esc(c.name)}</h1><p>${esc(GROUP_BLURB[c.name] ? t(GROUP_BLURB[c.name]) : bundles.map((b) => b.blurb).filter(Boolean).join(" ") || t("Teile, die zusammenpassen."))}</p></header>
+      ${grid(bundles, { cls: "is-wide" })}
       ${K.TYPES.filter((ty) => ty.key !== "bundle").map((ty) => section(t(ty.label), grid(list.filter((a) => a.typ === ty.key)))).join("")}
     </div>`;
     setTitle(c.name);

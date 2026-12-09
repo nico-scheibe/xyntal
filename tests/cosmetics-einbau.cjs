@@ -99,7 +99,7 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     await pg.waitForSelector('.pf .my-card > .cx-effect.is-live');
     assert.equal(await pg.locator('.cx-effect').count(), 1, 'Effekt nur einmal (Karte)');
     assert.equal(await pg.locator('.pf .my-card .mc-cover > .cx-banner').count(), 1, 'Banner in der Banner-Fläche');
-    assert.equal(await pg.locator('.pf .my-card .mc-id > .cx-plate').count(), 1, 'Namensschild hinter dem Namen');
+    assert.equal(await pg.locator('.cx-plate').count(), 0, 'kein Namensschild auf der Karte (nico 09.12.: das Schild zeigen die Chats)');
     await pg.evaluate(() => document.dispatchEvent(new Event('xyntal:lang')));
     await pg.waitForFunction(() => document.querySelectorAll('.cx-effect').length === 1 && document.querySelector('.cx-effect').classList.contains('is-static'));
     if (shots) await pg.locator('.pf .my-card').screenshot({ path: `${shots}/karte-effekt-banner-schild.png` });

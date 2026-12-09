@@ -123,6 +123,12 @@ html.sh-locked { overflow: hidden; }
 .sh-tile-link { display: grid; gap: 10px; padding: 8px 8px 14px; color: var(--sh-text); text-decoration: none; border-radius: inherit; }
 .sh-art { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: 11px; background: #121211; }
 .is-wide .is-bundle .sh-art { aspect-ratio: 4 / 3; }
+/* Überkategorie (nico 09.12.): vier Pakete als Mosaik */
+.sh-art.is-mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; aspect-ratio: 4 / 3; padding: 6px; background: #0E0E0D; }
+.sh-art.is-mosaic > .sh-art { aspect-ratio: auto; min-height: 0; border-radius: 8px; }
+.sh-grid.is-groups { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.is-group .sh-tile-name { font-size: 17px; }
+.is-group .sh-tile-body small { white-space: normal; }
 .sh-grid:not(.is-tpls) .sh-art.is-tpl { aspect-ratio: 1; }
 .is-tpls .sh-art.is-tpl { aspect-ratio: 3 / 4; }
 .sh-art.is-tpl { background: radial-gradient(100% 80% at 50% 0%, #1B1B19, #121211 70%); }
