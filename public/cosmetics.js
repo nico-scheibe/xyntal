@@ -54,6 +54,7 @@
     const line = f.line || {};
     out.line = {
       color: COLOR_RE.test(line.color || "") ? line.color : "#8a8a8a",
+      width: num(line.width) && line.width > 0 ? line.width : 0,
       offset: Array.isArray(line.offset) && line.offset.length === 4 && line.offset.every(num) ? line.offset.slice() : [ins[0] / 2, ins[1] / 2, ins[2] / 2, ins[3] / 2],
     };
     out.ornaments = (Array.isArray(f.ornaments) ? f.ornaments : []).filter((o) =>
@@ -343,6 +344,13 @@
     let pads = [y0 * s, (W - x1) * s, (H - y1) * s, x0 * s];
     if (part.mirror) pads = [pads[0], pads[3], pads[2], pads[1]];
     ["t", "r", "b", "l"].forEach((k, i) => el.style.setProperty(`--cx-pad-${k}`, px(pads[i])));
+    // Innenkante der Rahmen-Linie: bis hierhin darf eine Fläche (Karte) reichen, ohne Lücke zum Rahmen (nico 09.12.)
+    let edges = f.line.offset.map((v, i) => Math.min(pads[i] / s, v + f.line.width / 2) * s);
+    if (part.mirror) edges = [edges[0], edges[3], edges[2], edges[1]];
+    ["t", "r", "b", "l"].forEach((k, i) => el.style.setProperty(`--cx-edge-${k}`, px(edges[i])));
+    let ins = [T * s, R * s, B * s, L * s];
+    if (part.mirror) ins = [ins[0], ins[3], ins[2], ins[1]];
+    ["t", "r", "b", "l"].forEach((k, i) => el.style.setProperty(`--cx-ins-${k}`, px(ins[i])));
     el.style.setProperty("--cx-corner", px(Math.max(T, R, B, L) * s));
     if (part.onLayout) part.onLayout({ w, h, s, mode, pads });
   }
@@ -562,7 +570,7 @@
     part.undo = () => {
       el.classList.remove("cx-bubble", "is-mine");
       el.style.minWidth = el.style.minHeight = "";
-      for (const k of ["t", "r", "b", "l"]) { el.style.removeProperty(`--cx-pad-${k}`); el.style.removeProperty(`--cx-fill-${k}`); }
+      for (const k of ["t", "r", "b", "l"]) { el.style.removeProperty(`--cx-pad-${k}`); el.style.removeProperty(`--cx-fill-${k}`); el.style.removeProperty(`--cx-edge-${k}`); el.style.removeProperty(`--cx-ins-${k}`); }
     };
     st(el).bubble = part;
   }

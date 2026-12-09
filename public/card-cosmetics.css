@@ -32,8 +32,20 @@
   margin: var(--cx-o-t) var(--cx-o-r) var(--cx-o-b) var(--cx-o-l);
 }
 .my-card:has(> .cx-frame:not(.cx-frame-code)) {
-  --cx-o-t: var(--cx-pad-t, 0px); --cx-o-r: var(--cx-pad-r, 0px); --cx-o-b: var(--cx-pad-b, 0px); --cx-o-l: var(--cx-pad-l, 0px);
+  /* Karte füllt den Rahmen bis an die Innenkante seiner Linie (--cx-edge-*), keine leere Fläche dazwischen (nico 09.12.).
+     Was vom Rahmen weiter nach innen ragt (Dornen, Federn), liegt nur auf dem Innenrand der Karte, nie auf dem Inhalt. */
+  --cx-o-t: var(--cx-edge-t, var(--cx-pad-t, 0px)); --cx-o-r: var(--cx-edge-r, var(--cx-pad-r, 0px));
+  --cx-o-b: var(--cx-edge-b, var(--cx-pad-b, 0px)); --cx-o-l: var(--cx-edge-l, var(--cx-pad-l, 0px));
 }
+/* Kollektions-Rahmen (Linie + Haarlinie 5 px innen): Karte reicht bis an die Haarlinie, keine leere Fläche dazwischen.
+   Die kleinen Ornamente sitzen auf Linie und Kartenrand, nie auf dem Inhalt (Innenabstand der Karte 24 px). */
+.my-card:has(> [class*="cx-k-f-"]) { --cx-o-t: 8px; --cx-o-r: 8px; --cx-o-b: 8px; --cx-o-l: 8px; }
+.my-card:has(> .cx-frame:not(.cx-frame-code)) > .mc-cover {
+  padding-top: max(16px, calc(var(--cx-pad-t, 0px) - var(--cx-o-t) + 8px));
+  padding-right: max(18px, calc(var(--cx-pad-r, 0px) - var(--cx-o-r) + 8px));
+}
+/* Abzeichen oben rechts liegen über einer Rahmen-Ecke (Mond, Rose), nie darunter */
+.my-card:has(> .cx-frame) .mc-cover > .mc-badge, .my-card:has(> .cx-frame) .mc-badges { position: relative; z-index: calc(var(--cx-z-frame) + 1); }
 .my-card > .cx-frame {
   inset: calc(-1 * var(--cx-o-t) - 1.5px) calc(-1 * var(--cx-o-r) - 1.5px) calc(-1 * var(--cx-o-b) - 1.5px) calc(-1 * var(--cx-o-l) - 1.5px);
   border-radius: calc(30px + var(--cx-o-t));
@@ -75,9 +87,24 @@
 .my-card { grid-template-columns: minmax(0, 1fr); }
 .my-card > * { min-width: 0; }
 .my-card .mc-stats > div { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.my-card .mc-stats b { overflow-wrap: break-word; hyphens: auto; }
+/* Werte passen in ihre Kachel: Schrift wird auf schmalen Karten kleiner, deutsche lange Wörter trennen an Silben,
+   nie mitten im Wort ohne Trennstrich */
+.my-card .mc-stats > div { container-type: inline-size; }
+.my-card .mc-stats b { font-size: clamp(11.5px, 15.5cqi, 14px); hyphens: auto; }
 .my-card .mc-id.cx-has-plate { --cx-plate-h: 88px; --cx-plate-s: min(calc(var(--cx-plate-h) * .95), 22%); padding-right: calc(var(--cx-plate-s) + 6px); }
-.my-card[data-layout="center"] .mc-id.cx-has-plate { padding-left: calc(var(--cx-plate-s) + 6px); }
+/* Mittige Karte: Motiv mittig oben über dem Namen (nico 09.12.), Name und Rolle darunter über die volle Breite */
+.my-card[data-layout="center"] .mc-id.cx-has-plate { --cx-plate-top: 54px; padding: calc(var(--cx-plate-top) + 6px) 12px 8px; }
+.my-card[data-layout="center"] .mc-id.cx-has-plate .cx-plate-art {
+  top: 2px; bottom: auto; left: 0; right: 0; height: var(--cx-plate-top);
+  /* Die Motive (672×288) tragen ihr Hauptstück rechts (Mitte bei 0,35 × Höhe vom rechten Rand): dieses Stück mittig (Prozent gilt für Fläche minus Bildbreite 2,33 × Höhe),
+     der Ausläufer nach links blendet aus */
+  background-position: calc(50% - var(--cx-plate-top) * .817) top; background-size: auto 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent calc(50% - var(--cx-plate-top) * .8), #000 calc(50% - var(--cx-plate-top) * .45));
+  mask-image: linear-gradient(to right, transparent calc(50% - var(--cx-plate-top) * .8), #000 calc(50% - var(--cx-plate-top) * .45));
+}
+.my-card[data-layout="center"] .mc-id.cx-has-plate .cx-k-plate-art {
+  top: 2px; left: 50%; right: auto; width: calc(var(--cx-plate-top) * 2); max-width: none; height: var(--cx-plate-top); transform: translateX(calc(-50% - var(--cx-plate-top) * .53)); /* Motive liegen bei x ≈ 92 von 120 */
+}
 .my-card .mc-id.cx-has-plate .cx-plate-art {
   background-size: auto min(125%, var(--cx-plate-h));
   -webkit-mask-image: linear-gradient(to right, transparent calc(100% - var(--cx-plate-s)), #000 calc(100% - var(--cx-plate-s) + 18px));
