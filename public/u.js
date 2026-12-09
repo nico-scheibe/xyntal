@@ -214,7 +214,7 @@
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
       // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
-      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=4"), loadAsset("script", "src", "/profile-ai.js?v=1")]).catch(() => {});
+      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=4"), loadAsset("script", "src", "/profile-ai.js?v=2")]).catch(() => {});
       await loadAsset("script", "src", "/profile-builder.js?v=11");
       document.body.classList.remove("admin-profile");
       window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
