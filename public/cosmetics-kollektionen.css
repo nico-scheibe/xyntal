@@ -23,7 +23,7 @@
 .cx-k-sway { transform-origin: 0 0; }
 
 /* ------------------------------------------------------------------ Kartenrahmen
- * Auf der Karte: Ebene 22 px außen (card-cosmetics.css); --cx-k-s = Breite des Streifens, Ornamente sitzen mittig darin.
+ * Auf der Karte: Ebene 8 px außen (card-cosmetics.css); --cx-k-s = Breite des Streifens, Ornamente sitzen mittig darin.
  * Auf anderen Flächen (Profil-Kopf, Seite) liegt der Rahmen innen am Rand, der Streifen ist dort 12 px. */
 [class*="cx-k-f-"] {
   --cx-k-s: var(--cx-o-t, 12px);
