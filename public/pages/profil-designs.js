@@ -33,13 +33,19 @@
       }).filter(Boolean);
       return `<li><span>${esc(t(L.label))}</span><b>${esc(names.join(" · ") || t("Keins"))}</b></li>`;
     }).join("");
-    box.querySelector(".pd-sum").removeAttribute("aria-busy");
-    box.querySelector(".pd-sum").innerHTML = `<ol class="pd-layers" aria-label="${esc(t("Deine Ebenen, von unten nach oben"))}">${rows}</ol>
-      <div class="pd-actions">
-        <button class="btn btn-primary" type="button" data-pd-open>${esc(t("Designs anpassen"))}</button>
-        ${st.admin ? `<a class="btn btn-ghost" href="/store">${esc(t("Zum Store (nur Admins)"))}</a>` : ""}
-      </div>
-      <p class="hint">${esc(st.allowed ? t("Gestaltungspaket aktiv: alle Designs gehören dir.") : t("Ohne Gestaltungspaket kannst du alles anprobieren. Anwenden geht mit dem Paket oder einem Gutschein."))}</p>`;
+    const sum = box.querySelector(".pd-sum");
+    sum.removeAttribute("aria-busy");
+    // Knopf bleibt dasselbe Element (das Overlay gibt den Fokus dorthin zurück); nur Liste und Hinweis neu
+    if (!sum.querySelector("[data-pd-open]")) {
+      sum.innerHTML = `<ol class="pd-layers" aria-label="${esc(t("Deine Ebenen, von unten nach oben"))}"></ol>
+        <div class="pd-actions">
+          <button class="btn btn-primary" type="button" data-pd-open>${esc(t("Designs anpassen"))}</button>
+          ${st.admin ? `<a class="btn btn-ghost" href="/store">${esc(t("Zum Store (nur Admins)"))}</a>` : ""}
+        </div>
+        <p class="hint" data-pd-note></p>`;
+    }
+    sum.querySelector(".pd-layers").innerHTML = rows;
+    sum.querySelector("[data-pd-note]").textContent = st.allowed ? t("Gestaltungspaket aktiv: alle Designs gehören dir.") : t("Ohne Gestaltungspaket kannst du alles anprobieren. Anwenden geht mit dem Paket oder einem Gutschein.");
     phase = "ready";
   }
   box.addEventListener("click", (e) => {

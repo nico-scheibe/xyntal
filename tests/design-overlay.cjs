@@ -106,10 +106,111 @@ module.exports = { open, openOv, tile, status, shot, LIVE, DRAFT, STATUS, TPLS }
 
 if (require.main === module) (async () => {
   const browser = await chromium.launch();
-  const { pg, errors } = await open(browser, {});
-  await openOv(pg);
-  await pg.waitForTimeout(800);
-  await shot(pg, 'smoke');
-  console.log(errors);
+  let checks = 0;
+  const ok = (v, m) => { assert.ok(v, m); checks++; };
+
+  // ---------- 1. Nicht-Admin ohne Paket: Aufbau, keine Entwürfe, Anprobe, Sperre, Gutschein, Anwenden ----------
+  {
+    const { ctx, pg, errors, s } = await open(browser, { look: { frame: 'noir.dornenrose.rahmen' } });
+    ok((await pg.locator('.pd-layers').innerText()).includes('nicht verfügbar'), 'Übersicht: gesperrtes Teil als nicht verfügbar');
+    await openOv(pg);
+    ok(await pg.locator('.dov-win[role="dialog"][aria-modal="true"]').count() === 1, 'Dialog');
+    ok(await pg.evaluate(() => getComputedStyle(document.documentElement).overflow === 'hidden'), 'Scroll gesperrt');
+    const cats = await pg.locator('[data-dov-layer]').evaluateAll((els) => els.map((e) => e.dataset.dovLayer));
+    assert.deepEqual(cats.filter((c) => c !== 'kollektionen'), ['hintergrund', 'banner', 'karte', 'schrift', 'avatar', 'effekte', 'dekoration']); checks++;
+    ok(await pg.locator('.dov-badge.is-draft').count() === 0, 'keine Entwürfe für Nicht-Admins');
+    await pg.click('[data-dov-layer="karte"]');
+    ok(await pg.locator('[data-dov-pick^="noir."], [data-dov-pick^="code."]').count() === 0, 'alte Pakete ausgeblendet');
+    ok((await pg.locator('.dov-note').first().innerText()).includes('bleibt aber gespeichert'), 'Hinweis gesperrtes gespeichertes Teil');
+    // Anprobe zeigt das Teil auf der Karte
+    await tile(pg, 'kol.jade.rahmen').click();
+    await pg.waitForSelector('[data-dov-stage] .my-card > .cx-frame[data-cx-id="kol.jade.rahmen"]');
+    ok(await pg.locator('[data-dov-dirty]').isVisible(), 'ungespeichert sichtbar');
+    ok(await pg.locator('[data-dov-apply]').isDisabled(), 'ohne Paket nicht anwendbar');
+    ok(await pg.locator('[data-dov-buy]').isVisible(), 'Kaufen angeboten');
+    // Andere Ebene ändern, dann Zurücksetzen
+    await pg.click('[data-dov-layer="schrift"]');
+    await tile(pg, 'look.font.serif').click();
+    ok(await pg.locator('[data-dov-stage] [data-look-font="serif"]').count() === 1, 'Schrift in der Vorschau');
+    await pg.click('[data-dov-reset]');
+    ok(await pg.locator('[data-dov-dirty]').isHidden(), 'zurückgesetzt');
+    // Gutschein: dann anwenden, gesperrtes Teil auf anderer Ebene bleibt gespeichert
+    await pg.click('[data-dov-layer="avatar"]');
+    await tile(pg, 'kol.frost.deko').click();
+    await pg.click('.dov-vdet summary');
+    await pg.fill('[data-dov-voucher] input', 'XY-ABCD-EFGH');
+    await pg.click('[data-dov-voucher] button');
+    await pg.waitForFunction(() => document.querySelector('.dov-status').textContent.includes('Gutschein eingelöst'));
+    ok(await pg.locator('[data-dov-apply]').isEnabled(), 'nach Gutschein anwendbar');
+    await pg.locator('[data-dov-apply]').dblclick();
+    await pg.waitForFunction(() => document.querySelector('.dov-status').textContent.startsWith('Angewendet'));
+    ok(s.saves.length === 1, `Doppelklick speichert einmal (${s.saves.length})`);
+    ok(s.look.deco === 'kol.frost.deko' && s.look.frame === 'noir.dornenrose.rahmen' && s.look.cursor === 'dot' && s.look.music_title === 'Mein Track', 'angewendet, gesperrtes Teil und Rest bleiben');
+    // Keins auf der Karte nimmt das gesperrte Teil weg
+    await pg.click('[data-dov-layer="karte"]');
+    await tile(pg, '').click();
+    await pg.click('[data-dov-apply]');
+    await pg.waitForFunction(() => document.querySelector('.dov-status').textContent.startsWith('Angewendet'));
+    ok(s.saves[1].frame === 'none' && !s.look.frame, 'Keins ersetzt gesperrtes Teil');
+    // Fokusfalle, ESC schließt, Fokus zurück
+    for (let i = 0; i < 60; i++) await pg.keyboard.press('Tab');
+    ok(await pg.evaluate(() => document.querySelector('.dov-win').contains(document.activeElement)), 'Fokus bleibt im Overlay');
+    await pg.keyboard.press('Escape');
+    ok(await pg.locator('.dov').isHidden(), 'ESC schließt');
+    ok(await pg.evaluate(() => document.activeElement.matches('[data-pd-open]')), 'Fokus zurück auf den Knopf');
+    ok(await pg.evaluate(() => getComputedStyle(document.documentElement).overflow !== 'hidden'), 'Scroll wieder frei');
+    ok((await pg.locator('.pd-layers').innerText()).includes('Frost'), 'Übersicht aktualisiert');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  // ---------- 2. Ungespeichert schließen fragt nach ----------
+  {
+    const { ctx, pg, s } = await open(browser, { allowed: true });
+    await openOv(pg);
+    await pg.click('[data-dov-layer="kollektionen"]');
+    await tile(pg, 'kol.mitternacht').click();
+    ok((await pg.locator('[data-dov-dirty]').innerText()) === 'Nicht angewendet', 'Kollektion anprobiert');
+    await pg.click('.dov-x');
+    ok(await pg.locator('[data-dov-keep]').isVisible(), 'Nachfrage beim Schließen');
+    await pg.click('[data-dov-keep]');
+    await pg.click('[data-dov-apply]');
+    await pg.waitForFunction(() => document.querySelector('.dov-status').textContent.startsWith('Angewendet'));
+    ok(['theme', 'banner', 'frame', 'deco', 'effect', 'plate'].every((k) => String(s.look[k]).startsWith('kol.mitternacht.')), 'ganze Kollektion angewendet');
+    await pg.keyboard.press('Escape');
+    ok(await pg.locator('.dov').isHidden(), 'ohne Änderungen schließt ESC sofort');
+    await ctx.close();
+  }
+  // ---------- 3. Admin: Entwürfe sichtbar und markiert ----------
+  {
+    const { ctx, pg, errors } = await open(browser, { admin: true });
+    await openOv(pg);
+    await pg.click('[data-dov-layer="karte"]');
+    ok(await pg.locator('[data-dov-pick^="noir."] .dov-badge.is-draft').count() > 0, 'Admin: Entwürfe markiert');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  // ---------- 4. Handy: Vollbild, keine Seitenverbreiterung, Store-Link ins Profil ----------
+  {
+    const { ctx, pg, errors } = await open(browser, { width: 390, height: 844, path: '?design=kol.jade.deko#designs', wait: '.dov-cat' });
+    await pg.waitForSelector('.dov [data-dov-pick="kol.jade.deko"][aria-pressed="true"]');
+    const box = await pg.locator('.dov-win').boundingBox();
+    ok(box.width === 390 && box.height === 844, 'Vollbild');
+    ok(await pg.evaluate(() => document.querySelector('.dov-win').scrollWidth <= 391), 'nichts ragt seitlich heraus');
+    ok(!new URL(pg.url()).searchParams.has('design'), 'design= aus der Adresse');
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  // ---------- 5. Weniger Bewegung: keine laufenden Animationen in der Vorschau ----------
+  {
+    const { ctx, pg } = await open(browser, { allowed: true, reduced: true });
+    await openOv(pg);
+    await pg.click('[data-dov-layer="effekte"]');
+    await tile(pg, 'kol.jade.effekt').click();
+    await pg.waitForTimeout(400);
+    const running = await pg.evaluate(() => document.querySelector('[data-dov-stage]').getAnimations({ subtree: true }).filter((a) => a.playState === 'running' && (a.effect.getComputedTiming().iterations === Infinity)).length);
+    ok(running === 0, `keine Endlos-Animationen bei weniger Bewegung (${running})`);
+    await ctx.close();
+  }
   await browser.close();
+  console.log(`design-overlay: ${checks} Prüfungen grün`);
 })().catch((e) => { console.error(e); process.exit(1); });
