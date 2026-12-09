@@ -75,7 +75,7 @@ function db(opts) {
 
 async function open(browser, opts) {
   if (opts.ctx) await opts.ctx.close().catch(() => {});
-  const ctx = await browser.newContext({ viewport: { width: opts.width || 1440, height: opts.height || 900 }, deviceScaleFactor: 1, locale: 'de-DE', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
+  const ctx = await browser.newContext({ viewport: { width: opts.width || 1440, height: opts.height || 900 }, deviceScaleFactor: opts.dsf || 1, locale: 'de-DE', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* egal */ } });
   if (opts.guest) await ctx.addInitScript(() => { try { localStorage.setItem('test-gast', '1'); } catch { /* egal */ } });
   if (opts.init) await ctx.addInitScript(opts.init);
