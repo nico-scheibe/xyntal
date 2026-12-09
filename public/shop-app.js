@@ -41,7 +41,7 @@
   const visible = (a) => !!a && (a.status === "live" || isAdmin());
   // Listen im Store zeigen nur Pakete (und Karten-Vorlagen); Einzelteile sieht man im Paket (nico 09.12.:
   // „alles außer die Pakete entfernen“). Teile bleiben über ihr Paket und im Editor erreichbar.
-  const listed = (a) => visible(a) && (a.typ === "bundle" || a.typ === "vorlage");
+  const listed = (a) => visible(a) && a.typ === "bundle"; // nico 09.12.: im Store nur die Pakete, nichts anderes
   const allowed = () => !asUser && server.allowed === true;
   const ownsItem = (v) => !asUser && items.includes(v);
   const owned = (a) => !!a && (a.preis === "frei" || (a.preis === "einzeln" ? ownsItem(a.value) : allowed()));
@@ -160,7 +160,7 @@
 
   // ---------- Leiste: Bereiche, Mega-Menü, Suche, Konto ----------
   function megaHtml() {
-    const types = K.TYPES.filter((ty) => ty.key === "vorlage" || arts.some((a) => a.typ === ty.key && listed(a)));
+    const types = K.TYPES.filter((ty) => arts.some((a) => a.typ === ty.key && listed(a)));
     const visCols = cols.filter((c) => arts.some((a) => a.kollektion === c.name && listed(a)));
     return `<div class="sh-mega-cols">
         <div><p class="sh-mega-h">${esc(t("Kategorien"))}</p><ul class="sh-mega-list">${types.map((ty) => `<li>${link(ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, `<b>${esc(t(ty.label))}</b><small>${esc(t(ty.blurb))}</small>`)}</li>`).join("")}</ul></div>
@@ -176,7 +176,6 @@
         <nav class="sh-areas" aria-label="${esc(t("Store-Bereiche"))}">
           <button type="button" class="sh-area sh-mega-btn" aria-expanded="false" aria-controls="sh-mega" data-sh-mega>${esc(t("Kategorien"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           ${link(`${BASE}/kategorie/bundle`, esc(t("Bundles")), "sh-area")}
-          ${link(`${BASE}/vorlagen`, esc(t("Karten-Vorlagen")), "sh-area")}
           ${link(`${BASE}/meine`, esc(t("Meine Artikel")), "sh-area")}
         </nav>
         <form class="sh-search" role="search" data-sh-search action="${BASE}/suche">
@@ -271,17 +270,8 @@
         </div>
         <div class="sh-hero-stage" data-sh-stage data-sh-stage-look="${esc(heroPacks[0].id)}" aria-label="${esc(fmt("Vorschau: {name}", { name: heroPacks[0].name }))}" role="img"></div>
       </section>` : "";
-    const types = K.TYPES.filter((ty) => ty.key === "vorlage" || vis.some((a) => a.typ === ty.key));
-    const cats = `<div class="sh-cats">${types.map((ty) => {
-      const sample = ty.key === "vorlage" ? null : vis.find((a) => a.typ === ty.key && a.status === "live") || vis.find((a) => a.typ === ty.key);
-      return link(ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, `<span class="sh-art"${sample ? ` data-art="${esc(sample.id)}"` : ""}>${sample ? K.thumb(sample, { name: firstName() }) : '<span class="kv kv--vorlage" aria-hidden="true"><span class="sh-cat-tpl"></span></span>'}</span>
-        <span class="sh-cat-text"><b>${esc(t(ty.label))}</b><small>${esc(t(ty.blurb))}</small></span>`, "sh-cat");
-    }).join("")}</div>`;
-    const popular = tpls ? tpls.slice(0, 8) : null;
     main.innerHTML = `<div class="sh-wrap">${hero}
       ${section(t("Bundles"), grid(bundles, { cls: "is-wide" }), link(`${BASE}/kategorie/bundle`, esc(t("Alle Bundles")), "sh-more"))}
-      ${section(t("Kategorien"), cats)}
-      ${section(t("Beliebte Karten-Vorlagen"), popular ? (popular.length ? grid(popular, { cls: "is-tpls" }) : `<p class="sh-empty">${esc(tplError ? t("Vorlagen konnten nicht geladen werden.") : t("Noch keine Vorlagen."))}</p>`) : skeletonGrid(4, "is-tpls"), link(`${BASE}/vorlagen`, esc(t("Alle Vorlagen")), "sh-more"))}
     </div>`;
     setTitle(t("Store"));
     const st = main.querySelector("[data-sh-stage]");
@@ -293,7 +283,7 @@
   }
   function viewCategory(typ) {
     const ty = K.TYPE[typ];
-    if (!ty || typ === "vorlage") return typ === "vorlage" ? viewTemplates() : viewMissing();
+    if (!ty || typ === "vorlage") return viewMissing();
     const list = sortNew(arts.filter((a) => a.typ === typ && listed(a)));
     const subs = [...new Set(list.map((a) => a.kollektion || t("Einzelteile")))];
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t(ty.label)]])}
@@ -701,7 +691,7 @@
     } else {
       const hits = K.search(idx, q).filter(listed);
       const fq = K.fold(q);
-      const catHits = K.TYPES.filter((ty) => (ty.key === "vorlage" || arts.some((a) => a.typ === ty.key && listed(a)))).filter((ty) => K.fold(t(ty.label)).includes(fq) || K.fold(ty.label).startsWith(fq)).map((ty) => ({ kind: "href", href: ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, label: t(ty.label), sub: t("Kategorie") }));
+      const catHits = K.TYPES.filter((ty) => arts.some((a) => a.typ === ty.key && listed(a))).filter((ty) => K.fold(t(ty.label)).includes(fq) || K.fold(ty.label).startsWith(fq)).map((ty) => ({ kind: "href", href: ty.key === "vorlage" ? `${BASE}/vorlagen` : `${BASE}/kategorie/${ty.key}`, label: t(ty.label), sub: t("Kategorie") }));
       const colHits = cols.filter((c) => K.fold(c.name).includes(fq) && arts.some((a) => a.kollektion === c.name && listed(a))).map((c) => ({ kind: "href", href: `${BASE}/kollektion/${c.slug}`, label: c.name, sub: t("Kollektion") }));
       if (catHits.length || colHits.length) groups.push({ label: t("Bereiche"), items: catHits.concat(colHits).slice(0, 4) });
       const byType = new Map();
@@ -753,7 +743,7 @@
     else if ((r = m(/^\/store\/artikel\/([a-z0-9][a-z0-9.-]{0,47})$/))) viewArticle(r[1]);
     else if (p === `${BASE}/suche`) viewSearch();
     else if (p === `${BASE}/meine`) viewMine();
-    else if (p === `${BASE}/vorlagen`) viewTemplates();
+    else if (p === `${BASE}/vorlagen`) { history.replaceState(null, "", BASE); viewHome(); }
     else viewMissing();
     bar.querySelectorAll(".sh-area[href]").forEach((a) => { if (a.getAttribute("href") === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     hydrate(main);
