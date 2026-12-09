@@ -327,7 +327,8 @@
       });
     }
     if (mode !== "fit") {
-      const edge = w - (L + R) * s;
+      // Ornamente auf der Breite der Rahmen-Ebene verteilen: auf der Karte ragt sie seitlich über die Karte hinaus (--cx-o-*)
+      const edge = (root.offsetWidth || w) - (L + R) * s;
       for (const o of f.ornaments) {
         const n = layer("i", "cx-f-orn");
         const seam = L * s + o.at * edge;
