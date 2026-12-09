@@ -7184,7 +7184,7 @@ window.XYNTAL_EN = {
   "Die KI arbeitet an deiner Seite …": "The AI is working on your page …",
   "Zum Beispiel: Mach die Seite heller und schreib einen kurzen Text über mich.": "For example: Make the page lighter and write a short text about me.",
   "Nachricht an die Xyntal-KI": "Message to Xyntal AI",
-  "Die KI nutzt nur deine Karte, dein Profil und was du ihr schreibst. Eigenen Code, CSS und die freie Fläche ändert sie nicht.": "The AI only uses your card, your profile and what you write to it. It doesn't change your own code, CSS or the free-form area.",
+  "Die KI nutzt deine Karte, dein Profil und was du ihr schreibst. Mit Plus baut sie auch eigenen Code, CSS und die freie Fläche – abgeschirmt, ohne Zugriff aufs Internet.": "The AI uses your card, your profile and what you write to it. With Plus it also builds custom code, CSS and the free-form area – sandboxed, without internet access.",
   "Die Xyntal-KI gehört zu Plus. Mit Plus baut sie deine Seite für dich.": "Xyntal AI is part of Plus. With Plus it builds your page for you.",
   "Bitte melde dich neu an, dann geht es weiter.": "Please sign in again to continue.",
   "Ohne den Code aus deiner Authenticator-App kann die KI deine Seite nicht ändern.": "Without the code from your authenticator app the AI can't change your page.",

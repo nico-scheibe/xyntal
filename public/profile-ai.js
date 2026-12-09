@@ -4,8 +4,8 @@
 // Jeder Vorschlag ist eine Karte. Die Seite des Vorschlags (pagePreviews) zeigt der Baukasten sofort in
 // der Vorschau; „Übernehmen“ bestätigt die Karte (POST /ai/proposals/:id/confirm, der Server speichert den
 // Entwurf), danach lädt der Baukasten den Entwurf neu – rückgängig machbar wie jede andere Änderung.
-// Veröffentlicht wird weiterhin nur über „Veröffentlichen“. Eigener Code, CSS und eine vorhandene freie
-// Fläche bleiben, wie sie sind (das erzwingt der Server). Deutsch und Englisch: t() und accept-language.
+// Veröffentlicht wird weiterhin nur über „Veröffentlichen“. Mit Plus schreibt die KI auch eigenen Code
+// (Sandbox xp-widget.html), CSS und die freie Fläche – wie Claude über den Connector. Deutsch und Englisch: t() und accept-language.
 (() => {
   const KEY = "xyntal-kit-ai";
   const MAX = 2000;
@@ -71,7 +71,7 @@
             <textarea class="xb-ai-in" data-ai-in rows="3" maxlength="${MAX}" placeholder="${esc(t("Zum Beispiel: Mach die Seite heller und schreib einen kurzen Text über mich."))}" aria-label="${esc(t("Nachricht an die Xyntal-KI"))}" ${busy ? "disabled" : ""}>${esc(draft)}</textarea>
             <button type="submit" class="xb-btn xb-primary" ${busy ? "disabled" : ""}>${esc(t(busy ? "Moment …" : "Senden"))}</button>
           </form>
-          <p class="xb-hint">${esc(t("Die KI nutzt nur deine Karte, dein Profil und was du ihr schreibst. Eigenen Code, CSS und die freie Fläche ändert sie nicht."))}</p>
+          <p class="xb-hint">${esc(t("Die KI nutzt deine Karte, dein Profil und was du ihr schreibst. Mit Plus baut sie auch eigenen Code, CSS und die freie Fläche – abgeschirmt, ohne Zugriff aufs Internet."))}</p>
         </div>`;
     }
     function draw() {
