@@ -33,7 +33,8 @@ html.sh-locked { overflow: hidden; }
 .sh-area { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--sh-text-2); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer; }
 .sh-area:hover, .sh-area[aria-expanded="true"], .sh-area[aria-current] { color: var(--sh-text); background: var(--sh-panel-2); }
 .sh-area svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.shop-page .sh-main section, .shop-page .sh-bar form { padding: 0; border: 0; background: none; box-shadow: none; animation: none; }
+/* Profilseiten-Vorschau (.lkp-pv) behält ihre Abschnitte */
+.shop-page .sh-main section:not(.lkp-pv section), .shop-page .sh-bar form { padding: 0; border: 0; background: none; box-shadow: none; animation: none; }
 .sh-search { position: relative; flex: 1 1 260px; max-width: 420px; margin: 0 0 0 auto; display: flex; align-items: center; }
 .sh-search > svg { position: absolute; left: 13px; width: 17px; height: 17px; fill: none; stroke: var(--sh-text-3); stroke-width: 1.8; pointer-events: none; }
 .sh-search input { width: 100%; min-height: 40px; padding: 0 38px 0 38px; border: 1px solid var(--sh-line-2); border-radius: 999px; background: var(--sh-bg); color: var(--sh-text); font: inherit; font-size: 14px; }

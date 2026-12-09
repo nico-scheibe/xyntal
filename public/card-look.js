@@ -2,7 +2,10 @@
 // eigene Musik, Aufbau der Seite (layout) und eine Overlay-Ebene (overlay, Migration 20270105120000). Gespeichert in waitlist_cards.look (Migration 20261228120000_seite_aussehen_gestaltungspaket.sql),
 // geprüft und für die Anzeige gefiltert von card_look_clean / get_card_look.
 // OPTIONS ist das Gegenstück zu card_look_options() in der Datenbank: Stufe 'free' für alle, 'pack' mit
-// Gestaltungspaket, bezahltem Tarif oder als Admin.
+// Gestaltungspaket, bezahltem Tarif oder als Admin, 'item' nur mit genau diesem gekauften Artikel oder als Admin
+// (Profilseiten-Designs, Migration 20270109120000; das Gestaltungspaket schaltet sie nicht frei). Die Datenbank filtert
+// (get_card_look); usable() ist die gleiche Regel für Oberflächen. Die Profilseiten-Designs selbst baut
+// card-look-pages.js (nachgeladen, sobald eine Seite eines zeigt).
 (() => {
   const OPTIONS = {
     font: [
@@ -22,6 +25,7 @@
     layout: [
       ["standard", "Standard", "free"], ["karte", "Visitenkarte", "pack"], ["portfolio", "Portfolio", "pack"],
       ["magazin", "Magazin", "pack"], ["buehne", "Bühne", "pack"],
+      ["aurum", "Aurum", "item"], ["atelier", "Atelier", "item"], ["horizon", "Horizon", "item"],
     ],
     overlay: [
       ["none", "Ohne", "free"], ["snow", "Schneefall", "pack"], ["stardust", "Sternenstaub", "pack"], ["grain", "Filmkorn", "pack"],
@@ -115,6 +119,51 @@
     </div>`;
   }
 
+  // Profilseiten-Designs (Stufe 'item'): card-look-pages.js und .css einmal nachladen
+  let pagesP = null;
+  function loadPages() {
+    if (window.XyntalLookPages) return Promise.resolve(window.XyntalLookPages);
+    if (pagesP) return pagesP;
+    const add = (tag, attrs) => new Promise((ok, fail) => {
+      const el = document.createElement(tag);
+      Object.assign(el, attrs);
+      el.onload = ok; el.onerror = fail;
+      document.head.appendChild(el);
+    });
+    pagesP = Promise.all([
+      document.querySelector('link[href^="/card-look-pages.css"]') ? null : add("link", { rel: "stylesheet", href: "/card-look-pages.css?v=1" }),
+      add("script", { src: "/card-look-pages.js?v=1", async: false }),
+    ]).then(() => window.XyntalLookPages).catch(() => { pagesP = null; return null; });
+    return pagesP;
+  }
+  const isItemLayout = (v) => tierOf("layout", v) === "item";
+  // Gilt der Wert für dieses Konto? access: { allowed (Gestaltungspaket/Admin), items: gekaufte Designs, admin }
+  function usable(key, value, access) {
+    const tier = tierOf(key, value), a = access || {};
+    if (tier === "free") return true;
+    if (tier === "pack") return a.allowed === true;
+    if (tier === "item") return a.admin === true || (Array.isArray(a.items) && a.items.includes(value));
+    return false;
+  }
+  let mountTok = 0;
+  // opts.card: Karte (get_public_card) – nur damit baut ein Profilseiten-Design die Seite; ohne bleibt die Seite, wie sie ist
+  function mountPage(root, look, opts) {
+    const tok = ++mountTok;
+    const want = isItemLayout(look.layout) && opts && opts.card ? look.layout : "";
+    if (!want) {
+      root.classList.remove("lkp-wait");
+      if (window.XyntalLookPages) window.XyntalLookPages.unmount(root);
+      return;
+    }
+    // Kurz warten statt Standard-Seite aufblitzen lassen; scheitert das Laden, bleibt die Standard-Seite
+    root.classList.add("lkp-wait");
+    loadPages().then((P) => {
+      if (tok !== mountTok) return;
+      root.classList.remove("lkp-wait");
+      if (P && root.dataset.lookLayout === want) P.mount(root, want, opts.card, { still: look.still === true });
+    });
+  }
+
   // Wendet das Aussehen auf den Seitenbereich an (data-Attribute → card-look.css), setzt Musik und Mauszeiger.
   // Aufbau: data-look-layout (außer 'standard'); Overlay: eine Ebene (setOverlay, opts wie dort).
   function apply(root, look, opts) {
@@ -127,6 +176,7 @@
     }
     if (look.layout && look.layout !== "standard" && tierOf("layout", look.layout)) root.dataset.lookLayout = look.layout;
     else delete root.dataset.lookLayout;
+    mountPage(root, look, opts);
     setOverlay(root, look, opts);
     // Schreibmaschine: Länge des Namens für die Schritte der Animation
     const name = root.querySelector(".mc-name");
@@ -147,5 +197,5 @@
 
   const tierOf = (key, value) => ((OPTIONS[key] || []).find((o) => o[0] === value) || [])[2] || "";
 
-  window.XyntalLook = { OPTIONS, apply, tierOf, audioUrl, stopCursor, setOverlay, clearOverlay, hasOverlay: isOverlay, effectsOff, setEffectsOff };
+  window.XyntalLook = { OPTIONS, apply, tierOf, usable, loadPages, audioUrl, stopCursor, setOverlay, clearOverlay, hasOverlay: isOverlay, effectsOff, setEffectsOff };
 })();

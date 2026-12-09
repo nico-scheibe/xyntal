@@ -37,6 +37,7 @@ const stub = `(() => {
 })();`;
 
 // Datenbank im Kleinen wie card_look_clean/save_my_card_look nach 20270108120000
+const ITEMS = ['aurum', 'atelier', 'horizon'];
 const ENGINE = ['deco', 'frame', 'plate', 'effect', 'bubble', 'banner', 'theme'];
 function db(opts) {
   const s = { look: { music_title: 'Mein Track', cursor: 'dot', ...(opts.look || {}) }, allowed: !!opts.allowed, admin: !!opts.admin, saves: [], status: [], delay: opts.delay || 0 };
@@ -49,6 +50,8 @@ function db(opts) {
     if (name === 'admin_set_cosmetic_status') { if (!s.admin) return [403, { message: 'admin only' }]; let n = 0; for (const id of args.p_ids) if (STATUS.has(id) && STATUS.get(id) !== args.p_status) { s.status.push([id, args.p_status]); n++; } return [200, n]; }
     if (name === 'get_my_card') return [200, { handle: 'mia', name: 'Mia Berger', role: 'Entwicklung', level: 'Fortgeschritten', skills: ['Qt', 'TypeScript'], pitch: 'Ich baue ein Lern-Startup.', design: {}, is_public: true, ...(opts.card || {}) }];
     if (name === 'get_my_card_look') return [200, s.state()];
+    // Profilseiten-Designs (20270109120000): Admins alle, sonst nur gekaufte; das Gestaltungspaket schaltet sie nicht frei
+    if (name === 'get_my_design_items') return [200, s.admin ? ITEMS : ITEMS.filter((x) => (opts.items || []).includes(x))];
     if (name === 'redeem_design_voucher') { const ok = args.p_code.toUpperCase() === 'XY-ABCD-EFGH'; if (ok) s.allowed = true; return [200, ok ? { ok: true, already: false } : { ok: false, error: 'invalid' }]; }
     if (name === 'save_my_card_look') {
       s.saves.push(args.p_look);
@@ -61,6 +64,7 @@ function db(opts) {
           for (const [a, v2] of Object.entries(v || {})) if (allowed && (v2 === 'none' || vis(v2))) fr[a] = v2;
           if (Object.keys(fr).length) out.frames = fr;
         } else if (['font', 'fx', 'overlay'].includes(k)) { if (allowed || ['sans', 'serif', 'mincho', 'none'].includes(v)) out[k] = v; }
+        else if (k === 'layout' && ITEMS.includes(v)) { if (s.admin || (opts.items || []).includes(v)) out[k] = v; }
         else out[k] = v;
       }
       // gesperrte gespeicherte Teile bleiben, wenn die Ebene nicht geändert wurde
@@ -78,7 +82,7 @@ async function open(browser, opts) {
   const ctx = await browser.newContext({ viewport: { width: opts.width || 1440, height: opts.height || 900 }, deviceScaleFactor: opts.dsf || 1, locale: 'de-DE', reducedMotion: opts.reduced ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* egal */ } });
   if (opts.guest) await ctx.addInitScript(() => { try { localStorage.setItem('test-gast', '1'); } catch { /* egal */ } });
-  if (opts.init) await ctx.addInitScript(opts.init);
+  if (opts.init) await ctx.addInitScript(opts.init, opts.initArg);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', (e) => errors.push(e.message));
@@ -103,7 +107,7 @@ const openOv = async (pg) => { await pg.click('[data-pd-open]'); await pg.waitFo
 const tile = (pg, id) => pg.locator(`.dov [data-dov-pick="${id}"]`);
 const status = (pg) => pg.locator('.dov-status').innerText();
 
-module.exports = { open, openOv, tile, status, shot, LIVE, DRAFT, STATUS, TPLS };
+module.exports = { open, openOv, tile, status, shot, LIVE, DRAFT, STATUS, TPLS, UID };
 
 if (require.main === module) (async () => {
   const browser = await chromium.launch();

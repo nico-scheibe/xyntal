@@ -10,6 +10,9 @@
 // Noch nicht öffentlich (nico 08.12.): Inhalt nur für Admins, alle anderen sehen „kommt bald“. Der Server hält
 // zusätzlich alle gesperrten Teile zurück (card_look_clean, get_cosmetics_access). Kaufen = Gestaltungspaket
 // (XyntalDesignPack, ein Kaufweg für die ganze Website), Zahlungen nur über den App-Server (Stripe).
+// Ausnahme: Profilseiten (Aurum, Atelier, Horizon; preis 'einzeln') kauft man einzeln: Preis GET /billing/design-item/price,
+// Kauf POST /billing/design-item/checkout { item, returnTo }, Besitz get_my_design_items (Migration 20270109120000).
+// Das Gestaltungspaket schaltet sie nicht frei. Vorschau: die ganze Seite mit der eigenen Karte (card-look-pages.js).
 (() => {
   "use strict";
   const main = document.querySelector("[data-shop]");
@@ -26,6 +29,7 @@
   let K = null, X = null, arts = [], byId = new Map(), idx = [], cols = [];
   let acc = { admin: false }, asUser = false, session = null, server = { look: {}, allowed: false }, card = null;
   let me = { name: "", headline: "", avatar_path: "", avatar_item: "" };
+  let prof = {}, items = [], itemCheckout = null;
   let tpls = null, tplLoading = null, tplError = false;
   let adminNote = "";
   let fxPlay = false;
@@ -36,7 +40,8 @@
   const isAdmin = () => acc.admin && !asUser;
   const visible = (a) => !!a && (a.status === "live" || isAdmin());
   const allowed = () => !asUser && server.allowed === true;
-  const owned = (a) => !!a && (a.preis === "frei" || allowed());
+  const ownsItem = (v) => !asUser && items.includes(v);
+  const owned = (a) => !!a && (a.preis === "frei" || (a.preis === "einzeln" ? ownsItem(a.value) : allowed()));
   const typeLabel = (k) => t((K.TYPE[k] || {}).label || k);
   const typeOne = (k) => t((K.TYPE[k] || {}).one || k);
   const RAR = { basis: "Basis", premium: "Premium", kollektion: "Kollektion" };
@@ -49,8 +54,28 @@
   const applied = (a) => (a.typ === "bundle" ? a.items.every((id) => appliedValue(byId.get(id) || {})) : appliedValue(a));
   const link = (href, inner, cls = "", attrs = "") => `<a href="${esc(href)}" data-link${cls ? ` class="${cls}"` : ""}${attrs}>${inner}</a>`;
   const artHref = (a) => (a.typ === "vorlage" ? `/vorlagen/${a.slug}` : `${BASE}/artikel/${a.id}`);
-  const priceText = (a) => (a.preis === "frei" ? t("Kostenlos") : owned(a) ? t("Gehört dir") : t("Im Gestaltungspaket"));
+  const priceText = (a) => (a.preis === "frei" ? t("Kostenlos") : owned(a) ? t("Gehört dir") : a.preis === "einzeln" ? itemPrice() : t("Im Gestaltungspaket"));
   let packPrice = "";
+  // Preis eines Profilseiten-Designs vom App-Server (still; bis dahin der bekannte Preis 8,99 €)
+  let itemCents = 899, itemCurrency = "EUR", itemAsking = null;
+  const itemPrice = () => (itemCents / 100).toLocaleString(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { style: "currency", currency: itemCurrency });
+  function loadItemPrice() {
+    if (itemAsking) return itemAsking;
+    const api = (window.XyntalApp && window.XyntalApp.API) || (window.XYNTAL_CONFIG || {}).appApiUrl || "https://api.xyntal.de";
+    itemAsking = fetch(`${api}/billing/design-item/price`).then((res) => res.json()).then((json) => {
+      const d = json && typeof json === "object" ? (json.data && typeof json.data === "object" ? json.data : json) : null;
+      if (!d || !Number.isInteger(d.cents) || d.cents <= 0) return;
+      const was = itemPrice();
+      itemCents = d.cents;
+      if (typeof d.currency === "string" && /^[A-Z]{3}$/.test(d.currency)) itemCurrency = d.currency;
+      if (was !== itemPrice()) document.querySelectorAll(".sh-price").forEach((el) => { if (el.textContent === was) el.textContent = itemPrice(); });
+      document.querySelectorAll("[data-item-price]").forEach((el) => { el.textContent = el.dataset.itemPrice === "buy" ? fmt("Für {p} kaufen", { p: itemPrice() }) : itemPrice(); });
+    }).catch(() => { itemAsking = null; });
+    return itemAsking;
+  }
+  // nur abfragen, wenn gerade ein Profilseiten-Preis zu sehen ist
+  const needItemPrice = () => { if (main.querySelector("[data-item-price]") || [...main.querySelectorAll(".sh-price")].some((el) => el.textContent === itemPrice())) loadItemPrice(); };
+  const refreshItems = () => rpc("get_my_design_items").then((r) => { items = Array.isArray(r) ? r.filter((x) => typeof x === "string") : []; }).catch(() => {});
 
   // ---------- Daten ----------
   const rpc = (name, args) => sb.rpc(name, args).then((r) => { if (r.error) throw r.error; return r.data; });
@@ -69,12 +94,17 @@
         rpc("get_my_card_look").catch(() => null),
         rpc("get_my_card").catch(() => null),
         typeof currentMember === "function" ? currentMember().catch(() => null) : null,
+        session ? refreshItems() : null,
       ]);
       X = engine;
       X.setAccess(acc.source === "server" ? acc : { admin: acc.admin });
       if (look && typeof look === "object") server = { look: {}, allowed: false, ...look };
       card = myCard && typeof myCard === "object" ? myCard : null;
-      if (member) me = { name: member.name || "", headline: member.headline || "", avatar_path: member.avatar_path || "", avatar_item: member.avatar_item || "" };
+      if (member) {
+        me = { name: member.name || "", headline: member.headline || "", avatar_path: member.avatar_path || "", avatar_item: member.avatar_item || "" };
+        prof = { headline: member.headline || "", about: member.about || "", offer: member.offer || "", seek: member.seek || "",
+          linkedin: member.linkedin || "", instagram: member.instagram || "", website: member.website || "", avatar_path: member.avatar_path || "" };
+      }
       else if (card) me.name = card.name || "";
     } catch {
       return failed();
@@ -314,11 +344,11 @@
       <div class="sh-detail">
         <div class="sh-detail-pv">
           <div class="sh-seg" role="group" aria-label="${esc(t("Vorschau"))}">
-            ${[["card", "Karte"], ["profile", "Profil"], ["mobile", "Handy"]].map(([v, l]) => `<button type="button" class="sh-chip${viewMode === v ? " is-on" : ""}" data-sh-view="${v}" aria-pressed="${viewMode === v}" data-no-i18n>${esc(t(l))}</button>`).join("")}
+            ${(a.typ === "profilseite" ? [["card", "Seite"], ["mobile", "Handy"]] : [["card", "Karte"], ["profile", "Profil"], ["mobile", "Handy"]]).map(([v, l]) => `<button type="button" class="sh-chip${viewMode === v ? " is-on" : ""}" data-sh-view="${v}" aria-pressed="${viewMode === v}" data-no-i18n>${esc(t(l))}</button>`).join("")}
           </div>
-          <div class="sh-stage${viewMode === "mobile" ? " is-mobile" : ""}" data-sh-stage role="img" aria-label="${esc(fmt("Live-Vorschau: {name} auf {wo}", { name: t(a.name), wo: session && card ? t("deiner Karte") : t("einer Beispielkarte") }))}"></div>
+          <div class="sh-stage${viewMode === "mobile" ? " is-mobile" : ""}${a.typ === "profilseite" ? " is-page" : ""}" data-sh-stage role="${a.typ === "profilseite" ? "group" : "img"}" aria-label="${esc(a.typ === "profilseite" ? fmt("Live-Vorschau: {name} mit {wo}", { name: t(a.name), wo: session && card ? t("deiner Seite") : t("einer Beispielseite") }) : fmt("Live-Vorschau: {name} auf {wo}", { name: t(a.name), wo: session && card ? t("deiner Karte") : t("einer Beispielkarte") }))}"></div>
           <button type="button" class="sh-chip sh-fxplay" data-sh-fxplay hidden>${esc(t("Effekt abspielen"))}</button>
-          <label class="sh-check"><input type="checkbox" data-sh-combine${combine ? " checked" : ""}${session ? "" : " disabled"}> ${esc(t("Mit meinem aktuellen Look kombinieren"))}</label>
+          ${a.typ === "profilseite" ? "" : `<label class="sh-check"><input type="checkbox" data-sh-combine${combine ? " checked" : ""}${session ? "" : " disabled"}> ${esc(t("Mit meinem aktuellen Look kombinieren"))}</label>`}
         </div>
         <div class="sh-detail-info">
           <p class="sh-kicker">${esc(typeOne(a.typ))}${col ? ` · ${link(`${BASE}/kollektion/${col.slug}`, esc(col.name))}` : ""}</p>
@@ -326,7 +356,7 @@
           ${a.status !== "live" ? `<p class="sh-badge is-draft">${esc(a.status === "entwurf" ? t("Entwurf · nur für Admins sichtbar") : t("Nur für Admins sichtbar"))}</p>` : ""}
           <p class="sh-lead">${esc(a.blurb)}</p>
           <dl class="sh-facts">
-            <div><dt>${esc(t("Preis"))}</dt><dd>${a.preis === "frei" ? esc(t("Kostenlos")) : `${esc(t("Im Gestaltungspaket"))}<span class="sh-dim" data-pack-price></span>`}</dd></div>
+            <div><dt>${esc(t("Preis"))}</dt><dd>${a.preis === "frei" ? esc(t("Kostenlos")) : a.preis === "einzeln" ? `<span data-item-price>${esc(itemPrice())}</span><span class="sh-dim"> · ${esc(t("einmalig, nicht im Gestaltungspaket"))}</span>` : `${esc(t("Im Gestaltungspaket"))}<span class="sh-dim" data-pack-price></span>`}</dd></div>
             <div><dt>${esc(t("Seltenheit"))}</dt><dd>${esc(t(RAR[a.seltenheit] || a.seltenheit))}</dd></div>
             ${layer ? `<div><dt>${esc(t("Ebene"))}</dt><dd>${esc(t(layer))}</dd></div>` : ""}
             ${areas ? `<div><dt>${esc(t("Passt auf"))}</dt><dd>${esc(areas)}</dd></div>` : ""}
@@ -351,6 +381,7 @@
     return buyButtons(a);
   }
   function buyButtons(a) {
+    if (a.preis === "einzeln") return itemButtons(a);
     const can = a.ebene !== "seite";
     if (owned(a)) {
       const on = applied(a);
@@ -372,6 +403,56 @@
       <details class="sh-voucher"><summary>${esc(t("Gutschein einlösen"))}</summary>
         <form data-sh-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button class="btn btn-ghost" type="submit">${esc(t("Einlösen"))}</button></form></details>`;
   }
+  // Profilseiten-Design: einzeln kaufen; im Besitz anwenden (setzt look.layout über save_my_card_look)
+  function itemButtons(a) {
+    if (owned(a)) {
+      const on = applied(a);
+      return `<div class="sh-row">
+          ${on ? `<span class="sh-pill is-ok">${esc(t("Angewendet"))}</span>` : `<button type="button" class="btn btn-primary" data-sh-apply${busy ? " disabled" : ""}>${esc(busy ? t("Wird angewendet …") : t("Anwenden"))}</button>`}
+          ${lastApply && lastApply.id === a.id ? `<button type="button" class="btn btn-ghost" data-sh-undo>${esc(t("Rückgängig"))}</button>` : ""}
+          ${on && session && card && card.handle ? `<a class="btn btn-ghost" href="/${esc(encodeURIComponent(card.handle))}">${esc(t("Meine Seite ansehen"))}</a>` : ""}
+        </div>`;
+    }
+    if (itemCheckout && itemCheckout.item === a.value && itemCheckout.state === "success") {
+      return `<p class="sh-note is-ok" role="status">${esc(fmt("Danke! {name} wird freigeschaltet. Das dauert meist nur einige Sekunden.", { name: a.name }))}</p>
+        <div class="sh-row"><button type="button" class="btn btn-ghost" data-sh-recheck-item>${esc(t("Freischaltung prüfen"))}</button></div>`;
+    }
+    return `<div class="sh-row"><button type="button" class="btn btn-primary" data-sh-buy-item><span data-item-price="buy">${esc(fmt("Für {p} kaufen", { p: itemPrice() }))}</span></button></div>
+      <p class="sh-fine">${esc(t("Einmal zahlen, für immer behalten. Einzeln gekauft, nicht im Gestaltungspaket enthalten."))}</p>`;
+  }
+  async function buyItem(a, btn) {
+    if (!window.XyntalApp || !session) return;
+    btn.disabled = true; // Doppelklick: nur ein Checkout
+    try { sessionStorage.setItem("xy-item-buy", a.value); } catch { /* egal */ }
+    try {
+      const r = await window.XyntalApp.api("POST", "/billing/design-item/checkout", { item: a.value, returnTo: `${location.origin}${BASE}/artikel/${a.id}` }, { websiteToken: true });
+      if (r && typeof r.url === "string" && /^https:\/\//.test(r.url)) { location.href = r.url; return; }
+      note = { text: t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal."), kind: "error" };
+    } catch (err) {
+      if (err && err.status === 409) {
+        // Schon gekauft (oder ein anderer Kauf läuft gerade): Besitz neu lesen
+        await refreshItems();
+        note = ownsItem(a.value) ? { text: t("Gehört dir schon."), kind: "ok" } : { text: (err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal."), kind: "error" };
+      } else note = { text: (err && err.message) || t("Das hat nicht geklappt. Versuch es gleich noch einmal."), kind: "error" };
+    }
+    try { sessionStorage.removeItem("xy-item-buy"); } catch { /* egal */ }
+    btn.disabled = false;
+    renderBar();
+    refreshBuy(a);
+  }
+  // Nach dem Kauf: Freischaltung abwarten (Stripe-Webhook → service_grant_design_item), bis zu 10 Versuche
+  async function waitItem(n) {
+    await refreshItems();
+    if (itemCheckout && items.includes(itemCheckout.item)) {
+      const a = byId.get(`look.layout.${itemCheckout.item}`);
+      note = { text: fmt("Freigeschaltet. {name} gehört jetzt dir.", { name: a ? a.name : itemCheckout.item }), kind: "ok" };
+      itemCheckout = null;
+      route(true);
+      return;
+    }
+    if (n < 9) setTimeout(() => waitItem(n + 1), 3000);
+  }
+
   function adminHtml(a) {
     const ids = a.typ === "bundle" ? a.items : a.id.startsWith("look.") ? [] : [a.id];
     if (!ids.length) return `<div class="sh-admin"><p><b>${esc(t("Admin"))}</b> · ${esc(t("Teil des Aussehens der Seite, immer im Store."))}</p></div>`;
@@ -400,9 +481,28 @@
     if (a.typ === "bundle") a.items.forEach((iid) => put(byId.get(iid))); else put(a);
     return o;
   }
+  // Profilseite als Vorschau: eigene Karte und Profil (echte Angaben), ohne Karte die Beispielkarte
+  function pageCard() {
+    const base = card && typeof card === "object" && card.name ? { ...card } : { ...K.SAMPLE, name: me.name || K.SAMPLE.name };
+    return { ...base, profile: { ...(base.profile || {}), ...prof } };
+  }
+  function renderPage(el, a) {
+    const L = window.XyntalLook;
+    const btn = main.querySelector("[data-sh-fxplay]");
+    if (btn) btn.hidden = true;
+    el.innerHTML = `<p class="sh-fine">${esc(t("Vorschau wird geladen …"))}</p>`;
+    const c = pageCard();
+    const pic = me.avatar_path && typeof avatar === "function" ? avatar(c.name || "", "lkp-av", me.avatar_path, me.avatar_item || "") : "";
+    Promise.resolve(L && L.loadPages ? L.loadPages() : null).then((P) => {
+      if (!el.isConnected || current() !== a) return;
+      if (!P) { el.innerHTML = `<p class="sh-fine">${esc(t("Die Vorschau konnte nicht geladen werden."))}</p>`; return; }
+      P.preview(el, a.value, c, { mobile: viewMode === "mobile", portraitHtml: pic, still: reduced(), maxHeight: 760 });
+    });
+  }
   function renderStage(a) {
     const el = main.querySelector("[data-sh-stage]");
     if (!el) return;
+    if (a.typ === "profilseite") return renderPage(el, a);
     const o = lookFor(a);
     // Der Profil-Effekt spielt nicht von selbst: er liegt sonst beim Öffnen über Name und Kacheln (nico 09.12.).
     // „Effekt abspielen“ zeigt ihn einmal, danach verschwindet er wie auf der echten Karte.
@@ -439,7 +539,8 @@
       server = { ...server, ...res };
       const ok = parts.every((x) => appliedValue(x));
       lastApply = ok ? { id: a.id, before } : null;
-      note = ok ? { text: t("Angewendet. So sehen andere jetzt deine Karte."), kind: "ok" } : { text: t("Das wurde nicht übernommen. Ist dein Gestaltungspaket aktiv?"), kind: "error" };
+      note = ok ? { text: a.preis === "einzeln" ? t("Angewendet. So sehen andere jetzt deine Seite.") : t("Angewendet. So sehen andere jetzt deine Karte."), kind: "ok" }
+        : { text: a.preis === "einzeln" ? t("Das wurde nicht übernommen. Gehört dir das Design?") : t("Das wurde nicht übernommen. Ist dein Gestaltungspaket aktiv?"), kind: "error" };
       document.dispatchEvent(new CustomEvent("xyntal:look-saved", { detail: { source: "store", state: server } }));
     } catch (e) {
       const m = String((e && e.message) || "");
@@ -464,10 +565,23 @@
   }
   function refreshBuy(a) {
     const box = main.querySelector("[data-sh-buy-box]");
-    if (box) { box.innerHTML = buyHtml(a); if (window.XyntalDesignPack) window.XyntalDesignPack.loadPrice(box); }
+    if (box) { box.innerHTML = buyHtml(a); if (window.XyntalDesignPack) window.XyntalDesignPack.loadPrice(box); needItemPrice(); }
   }
   // Zurück von Stripe: ?checkout=success|cancelled (Kauf aus dem Store, Merker „store“)
   function readCheckout() {
+    // Profilseite einzeln gekauft (Merker „xy-item-buy“ = Artikel)
+    let item = "";
+    try { item = sessionStorage.getItem("xy-item-buy") || ""; } catch { /* egal */ }
+    const outcome = new URLSearchParams(location.search).get("checkout");
+    if (outcome && /^(aurum|atelier|horizon)$/.test(item)) {
+      try { sessionStorage.removeItem("xy-item-buy"); } catch { /* egal */ }
+      const u = new URL(location.href);
+      u.searchParams.delete("checkout");
+      history.replaceState(null, "", u.pathname + u.search);
+      if (outcome === "success") { itemCheckout = { item, state: "success" }; waitItem(0); }
+      else note = { text: t("Bezahlung abgebrochen, es wurde nichts berechnet."), kind: "" };
+      return null;
+    }
     let flag = "";
     try { flag = sessionStorage.getItem("xy-pack-buy") || ""; } catch { /* egal */ }
     const v = new URLSearchParams(location.search).get("checkout");
@@ -527,6 +641,7 @@
     if (f.kat) list = list.filter((a) => a.kollektion && slug(a.kollektion) === f.kat);
     if (f.preis === "frei") list = list.filter((a) => a.preis === "frei");
     if (f.preis === "paket") list = list.filter((a) => a.preis === "paket");
+    if (f.preis === "einzeln") list = list.filter((a) => a.preis === "einzeln");
     if (f.sort === "name") list.sort((x, y) => x.name.localeCompare(y.name, "de"));
     if (f.sort === "neu") list = sortNew(list);
     return list;
@@ -543,7 +658,7 @@
         <p role="status">${esc(fmt(list.length === 1 ? "1 Treffer" : "{n} Treffer", { n: list.length }))}</p></header>
       <div class="sh-filters" role="group" aria-label="${esc(t("Filter"))}">
         <div class="sh-fgroup"><span>${esc(t("Typ"))}</span>${types.map((ty) => chip("typ", ty.key, t(ty.label))).join("")}</div>
-        <div class="sh-fgroup"><span>${esc(t("Preis"))}</span>${chip("preis", "frei", t("Kostenlos"))}${chip("preis", "paket", t("Im Gestaltungspaket"))}</div>
+        <div class="sh-fgroup"><span>${esc(t("Preis"))}</span>${chip("preis", "frei", t("Kostenlos"))}${chip("preis", "paket", t("Im Gestaltungspaket"))}${chip("preis", "einzeln", t("Einzeln kaufen"))}</div>
         ${visCols.length ? `<div class="sh-fgroup"><span>${esc(t("Kollektion"))}</span>${visCols.map((c) => chip("kat", c.slug, c.name)).join("")}</div>` : ""}
         <div class="sh-fgroup"><span>${esc(t("Sortierung"))}</span>${chip("sort", "", t("Passend")).replace(`aria-pressed="false"`, f.sort ? `aria-pressed="false"` : `aria-pressed="true"`)}${chip("sort", "neu", t("Neu zuerst"))}${chip("sort", "name", t("Name"))}</div>
       </div>
@@ -628,6 +743,7 @@
     else viewMissing();
     bar.querySelectorAll(".sh-area[href]").forEach((a) => { if (a.getAttribute("href") === p) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     hydrate(main);
+    needItemPrice();
     if (!keepScroll) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
   }
   function go(href) {
@@ -696,6 +812,9 @@
       return;
     }
     if (el("[data-sh-recheck]")) { waitUnlock(9); return; }
+    if (el("[data-sh-recheck-item]")) { waitItem(9); return; }
+    const itemBtn = el("[data-sh-buy-item]");
+    if (itemBtn) { const art = current(); if (art && art.preis === "einzeln" && !itemBtn.disabled) buyItem(art, itemBtn); return; }
     const buyBtn = el("[data-sh-buy]");
     if (buyBtn) {
       if (buyBtn.disabled || !window.XyntalDesignPack) return;

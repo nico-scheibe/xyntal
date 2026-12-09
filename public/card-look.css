@@ -256,3 +256,8 @@
   [data-look-fx="shimmer"] .mc-name, [data-look-fx="type"] .mc-name { animation: none; border-right: 0; width: auto; }
   .lk-cursor { transition: none; }
 }
+
+/* Profilseiten-Designs (Aurum, Atelier, Horizon; card-look-pages.js/.css): solange das Design nachlädt, die
+   Standard-Seite nicht aufblitzen lassen – spätestens nach 2,5 s ist sie wieder da (falls das Laden scheitert) */
+[data-profile].lkp-wait > .pf { visibility: hidden; animation: lk-wait-show 0s 2.5s forwards; }
+@keyframes lk-wait-show { to { visibility: visible; } }
