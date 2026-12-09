@@ -37,7 +37,8 @@
   async function buy(returnTo, flag) {
     if (!window.XyntalApp) return t("Das hat nicht geklappt. Versuch es gleich noch einmal.");
     try {
-      try { sessionStorage.setItem("xy-pack-buy", flag || "1"); } catch { /* egal */ }
+      // Zeitstempel daneben (der Wert selbst bleibt für die Leser gleich); ein älterer Profilseiten-Kauf-Merker fliegt raus
+      try { sessionStorage.setItem("xy-pack-buy", flag || "1"); sessionStorage.setItem("xy-pack-buy-at", String(Date.now())); sessionStorage.removeItem("xy-item-buy"); } catch { /* egal */ }
       const r = await window.XyntalApp.api("POST", "/billing/design-pack/checkout", { returnTo }, { websiteToken: true });
       if (r && r.url) { location.href = r.url; return ""; }
       return t("Stripe hat keinen Link geliefert. Versuch es gleich noch einmal.");

@@ -43,6 +43,19 @@
 .kv-lay--portfolio { grid-template: 1fr 1fr / 1fr 1fr; }
 .kv-lay--magazin { grid-template-rows: 30% 1fr; } .kv-lay--magazin i:nth-child(n+3) { display: none; }
 .kv-lay--buehne { grid-template: 1fr / 1fr; place-items: center; } .kv-lay--buehne i:first-child { width: 36%; aspect-ratio: 1; border-radius: 50%; } .kv-lay--buehne i:not(:first-child) { display: none; }
+/* Profilseiten-Designs (Einzelkauf): Miniatur in den Farben des Entwurfs */
+.kv-lay--aurum, .kv-lay--atelier, .kv-lay--horizon { width: 64%; gap: 5px; padding: 8px; }
+.kv-lay--aurum { grid-template: 34% 1fr / 1.4fr 1fr; background: radial-gradient(70% 60% at 70% 30%, rgba(217, 181, 106, .22), transparent 70%), #0A0A0B; border-color: #3A3326; }
+.kv-lay--aurum i { background: #2A2418; } .kv-lay--aurum i:first-child { background: linear-gradient(90deg, #F4F1EA 55%, #E6C887 55%); height: 38%; align-self: center; }
+.kv-lay--aurum i:nth-child(2) { grid-row: span 2; background: linear-gradient(160deg, #3A3326, #121110); border: 1px solid #D9B56A; }
+.kv-lay--aurum i:nth-child(3) { border-bottom: 2px solid #D9B56A; background: none; } .kv-lay--aurum i:nth-child(4) { display: none; }
+.kv-lay--atelier { grid-template: 1fr 1fr / 1.2fr 1fr; background: #F3EFE7; border-color: #CFC6B6; }
+.kv-lay--atelier i { background: #191714; } .kv-lay--atelier i:first-child { height: 34%; align-self: center; background: linear-gradient(90deg, #191714 50%, #9C4526 50%); }
+.kv-lay--atelier i:nth-child(2) { grid-row: span 2; background: #fff; border: 3px solid #fff; border-bottom-width: 7px; box-shadow: inset 0 0 0 40px #9C4526; transform: rotate(5deg); }
+.kv-lay--atelier i:nth-child(3) { height: 2px; align-self: center; background: #191714; } .kv-lay--atelier i:nth-child(4) { display: none; }
+.kv-lay--horizon { grid-template: 18% 1fr 18% / 1fr; background: #0B0A09; border-color: #221E19; padding: 0; overflow: hidden; gap: 0; }
+.kv-lay--horizon i { border-radius: 0; background: #000; } .kv-lay--horizon i:nth-child(2) { background: radial-gradient(40% 70% at 0% 40%, rgba(255, 120, 40, .45), transparent 70%), linear-gradient(transparent 44%, #F1ECE2 44% 56%, transparent 56%) center / 50% 100% no-repeat, #1A1713; }
+.kv-lay--horizon i:nth-child(4) { display: none; }
 
 /* Bundle: Mini-Karte hinten rechts, Avatar vorne links, Namensschild unten */
 .kv-pack { position: absolute; inset: 0; }

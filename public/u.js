@@ -100,7 +100,8 @@
   // Aussehen der Seite und Warteliste anwenden (nicht im Editor)
   function applyLook(c) {
     const own = !!(me && c.user_id && c.user_id === me.id);
-    if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {}, { visitor: !own });
+    // card: Profilseiten-Designs (Aurum, Atelier, Horizon) bauen die Seite aus den echten Angaben (card-look-pages.js)
+    if (window.XyntalLook) window.XyntalLook.apply(root, c.look || {}, { visitor: !own, card: c });
     if (window.XyntalCardWaitlist) window.XyntalCardWaitlist.render(root, c, c.look || {}, { own });
     applyCosmetics(c);
     if (!own) fxToggle(c);
@@ -146,6 +147,7 @@
     clearCosmetics();
     clearOverlay();
     delete root.dataset.lookLayout;
+    window.XyntalLookPages?.unmount(root);
     editing = true;
     try {
       const css = loadAsset("link", "href", "/page-canvas.css?v=25"), css2 = loadAsset("link", "href", "/page-editor.css?v=18-fx1");
@@ -204,6 +206,7 @@
     clearCosmetics();
     clearOverlay();
     delete root.dataset.lookLayout;
+    window.XyntalLookPages?.unmount(root);
     editing = true;
     try {
       const css = loadAsset("link", "href", "/profile-builder.css?v=5");

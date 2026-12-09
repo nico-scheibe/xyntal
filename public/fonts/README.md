@@ -30,3 +30,12 @@ shipporimincho-700-latin.woff2, shipporimincho-800-latin.woff2, Lizenz shipporim
 
 SIL Open Font License 1.1; per-family license files included.
 No browser requests to Google Fonts.
+
+Fraunces (variabel, wght 300–400, opsz 9–144, normal und kursiv; nur latin) und Instrument Serif (400, normal und kursiv;
+nur latin) – Profilseiten-Designs „Aurum“, „Horizon“ (Fraunces) und „Atelier“ (Instrument Serif), look.layout in
+card-look.css. Quelle (2026-12-09): github.com/google/fonts, ofl/fraunces (Fraunces[SOFT,WONK,opsz,wght].ttf und
+Fraunces-Italic[…].ttf, mit fonttools varLib.instancer auf SOFT=0, WONK=0, wght 300–400 festgelegt) und
+ofl/instrumentserif (InstrumentSerif-Regular.ttf, InstrumentSerif-Italic.ttf), mit pyftsubset auf den latin-Bereich
+verkleinert: fraunces-latin.woff2, fraunces-italic-latin.woff2, instrumentserif-latin.woff2,
+instrumentserif-italic-latin.woff2, Lizenzen fraunces-OFL.txt, instrumentserif-OFL.txt. Eigene Familiennamen „Lk …“
+(card-look.css), damit andere Stylesheets sie nie anfordern.

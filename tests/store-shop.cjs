@@ -1,7 +1,8 @@
 // Store unter xyntal.com/store (public/store.html, shop-app.js): nur Admins sehen den Inhalt, Gäste und Nutzer „kommt bald“;
 // Start, Kategorie, Kollektion, Detail mit Vorschau, Suche (Vorschläge, Tastatur, Tippfehler, Synonyme, Filter in der Adresse,
 // zuletzt gesucht), Mega-Menü, Handy-Menü (Fokusfalle, ESC), Anwenden + Rückgängig, Kaufen (Doppelklick = ein Checkout,
-// Abbruch), Gutschein, Admin-Status, Ansicht als Nutzer, Karten-Vorlagen, keine toten Links, keine Konsolenfehler.
+// Abbruch), Gutschein, Admin-Status, Ansicht als Nutzer, Karten-Vorlagen, keine toten Links, keine Konsolenfehler,
+// Profilseiten (Aurum, Atelier, Horizon): einzeln kaufen (Preis vom Server, Checkout-Body, 409), Anwenden, Seiten-Vorschau.
 // Start: node tests/store-shop.cjs   (Server: python3 server.py auf Port 4173)
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -172,6 +173,101 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
     ok(await r.pg.locator('#sh-sheet').isHidden(), 'ESC schließt');
     ok(await r.pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'keine Seitenverbreiterung');
     assert.deepEqual(r.errors, []);
+    await r.ctx.close();
+  }
+  // ---------- 9. Profilseiten: Kategorie, Vorschau mit echten Angaben, Anwenden, einzeln kaufen ----------
+  {
+    const r = await T.open(browser, { admin: true, url: '/store/kategorie/profilseite', wait: '.sh-main > *',
+      init: (uid) => { try { localStorage.setItem('xyntal-app-session', JSON.stringify({ sb: uid, token: 'test', expiresAt: new Date(Date.now() + 36e5).toISOString() })); } catch { /* egal */ } }, initArg: T.UID });
+    await ready(r.pg);
+    const bodies = [];
+    let mode = '409';
+    await r.pg.route('https://api.xyntal.de/billing/design-item/price', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ data: { cents: 899, currency: 'EUR', available: true }, error: null }) }));
+    await r.pg.route('https://api.xyntal.de/billing/design-item/checkout', async (route) => {
+      if (route.request().method() !== 'POST') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } });
+      bodies.push(JSON.parse(route.request().postData() || '{}'));
+      await new Promise((x) => setTimeout(x, 300));
+      if (mode === '409') return route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ data: null, error: { code: 'CONFLICT', message: 'Du hast die Profilseite Aurum schon gekauft.' } }) });
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ data: { checkoutId: 'cs_1', url: 'https://checkout.stripe.com/c/test', cents: 899 }, error: null }) });
+    });
+    await r.pg.route('https://checkout.stripe.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<p>stripe</p>' }));
+    ok(await r.pg.locator('.sh-head h1').innerText() === 'Profilseiten', 'Kategorie Profilseiten');
+    ok((await r.pg.locator('.sh-tile-name').allInnerTexts()).sort().join() === 'Atelier,Aurum,Horizon', 'drei Profilseiten');
+    await r.pg.goto(`${base}/store/artikel/look.layout.aurum`); await ready(r.pg);
+    await r.pg.waitForSelector('[data-sh-stage] .lkp-pv .lkp--aurum');
+    ok((await r.pg.locator('[data-sh-stage] .lkp-h1').innerText()).replace(/\s+/g, ' ').trim() === 'Mia Berger', 'Vorschau mit dem eigenen Namen');
+    ok(await r.pg.locator('[data-sh-stage] .lkp-lead').innerText() === 'Gründerin', 'Vorschau mit der eigenen Headline');
+    ok(await r.pg.locator('[data-sh-stage] a[href]').count() === 0, 'Vorschau: keine echten Links');
+    ok(await r.pg.locator('[data-sh-view="profile"]').count() === 0 && await r.pg.locator('[data-sh-combine]').count() === 0, 'Profilseite: Ansicht Seite/Handy, kein Kombinieren');
+    await r.pg.click('[data-sh-view="mobile"]');
+    await r.pg.waitForSelector('[data-sh-stage] .lkp-pv.is-mobile .lkp--aurum');
+    // Admin besitzt alle: Anwenden setzt look.layout, Rest bleibt
+    await r.pg.click('[data-sh-apply]');
+    await r.pg.waitForSelector('[data-sh-undo]');
+    ok(r.s.look.layout === 'aurum' && r.s.look.cursor === 'dot', 'Profilseite angewendet, Rest bleibt');
+    ok((await r.pg.locator('.sh-note').innerText()).includes('deine Seite'), 'Hinweis Seite');
+    await r.pg.click('[data-sh-undo]');
+    await r.pg.waitForSelector('[data-sh-apply]');
+    ok(!r.s.look.layout, 'Profilseite rückgängig');
+    // Als Nutzer ohne Kauf: Kaufen-Knopf mit Serverpreis, 409 zeigt die Meldung des Servers, Kauf leitet zu Stripe
+    await r.pg.click('[data-sh-as-user]');
+    await r.pg.waitForSelector('[data-sh-buy-item]');
+    ok((await r.pg.locator('[data-sh-buy-item]').innerText()).replace(/\s/g, ' ') === 'Für 8,99 € kaufen', 'Knopf Für 8,99 € kaufen');
+    ok(await r.pg.locator('[data-sh-apply], [data-sh-buy]').count() === 0, 'kein Anwenden, nicht im Gestaltungspaket');
+    ok((await r.pg.locator('.sh-facts').innerText()).replace(/\s/g, ' ').includes('8,99 €'), 'Preis in den Angaben');
+    await r.pg.locator('[data-sh-buy-item]').dblclick();
+    await r.pg.waitForSelector('.sh-note.is-error');
+    ok(bodies.length === 1, `Doppelklick: ${bodies.length} Checkout`);
+    ok(bodies[0].item === 'aurum' && bodies[0].returnTo === `${base}/store/artikel/look.layout.aurum` && Object.keys(bodies[0]).sort().join() === 'item,returnTo', 'Checkout-Body { item, returnTo }');
+    ok((await r.pg.locator('.sh-note').innerText()).includes('schon gekauft'), '409: Meldung des Servers');
+    mode = '201';
+    await Promise.all([r.pg.waitForURL('https://checkout.stripe.com/**'), r.pg.click('[data-sh-buy-item]')]);
+    ok(bodies.length === 2, 'Weiterleitung zu Stripe');
+    assert.deepEqual(r.errors, []);
+    await r.ctx.close();
+  }
+  // ---------- 10. Rückkehr von Stripe nach Profilseiten-Kauf: abgebrochen ----------
+  {
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/look.layout.horizon?checkout=cancelled', wait: '.sh-main > *', init: () => sessionStorage.setItem('xy-item-buy', JSON.stringify({ item: 'horizon', at: Date.now() })) });
+    await ready(r.pg);
+    ok((await r.pg.locator('.sh-note').innerText()).includes('nichts berechnet'), 'Profilseite: Abbruch');
+    ok(!new URL(r.pg.url()).searchParams.has('checkout') && await r.pg.evaluate(() => sessionStorage.getItem('xy-item-buy')) === null, 'Merker und checkout weg');
+    await r.ctx.close();
+  }
+  // ---------- 11. Zwei Merker (Stripe-Seite verlassen, dann das andere gekauft): nur der zuletzt gesetzte gilt, danach beide weg ----------
+  const flagsGone = (pg) => pg.evaluate(() => ['xy-item-buy', 'xy-pack-buy', 'xy-pack-buy-at'].every((k) => sessionStorage.getItem(k) === null));
+  {
+    // erst Profilseite angefangen, dann Gestaltungspaket gekauft → Paket-Bestätigung
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/kol.jade.deko?checkout=success', wait: '.sh-main > *', init: () => {
+      if (sessionStorage.getItem('test-set')) return;
+      sessionStorage.setItem('test-set', '1');
+      sessionStorage.setItem('xy-item-buy', JSON.stringify({ item: 'aurum', at: 1000 }));
+      sessionStorage.setItem('xy-pack-buy', 'store'); sessionStorage.setItem('xy-pack-buy-at', '2000');
+    } });
+    await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    // Paket-Bestätigung lief: Freischaltung geprüft (Admin hat das Paket schon) statt „Aurum wird freigeschaltet“
+    ok((await r.pg.locator('.sh-main').innerText()).includes('Alle Designs gehören jetzt dir'), 'neuerer Paket-Merker: Paket-Bestätigung');
+    ok(await flagsGone(r.pg), 'beide Merker weg (Paket)');
+    await r.pg.goto(`${base}/store/artikel/look.layout.aurum`); await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    ok(await r.pg.locator('[data-sh-recheck-item]').count() === 0, 'kein „Aurum wird freigeschaltet“');
+    await r.ctx.close();
+  }
+  {
+    // erst Gestaltungspaket angefangen, dann Profilseite gekauft → Profilseiten-Bestätigung
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/look.layout.aurum?checkout=success', wait: '.sh-main > *', init: () => {
+      if (sessionStorage.getItem('test-set')) return;
+      sessionStorage.setItem('test-set', '1');
+      sessionStorage.setItem('xy-pack-buy', 'store'); sessionStorage.setItem('xy-pack-buy-at', '1000');
+      sessionStorage.setItem('xy-item-buy', JSON.stringify({ item: 'aurum', at: 2000 }));
+    } });
+    await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    // Profilseiten-Bestätigung lief (Admin besitzt Aurum schon), nicht die des Pakets
+    const txt = await r.pg.locator('.sh-main').innerText();
+    ok(txt.includes('Aurum gehört jetzt dir') && !txt.includes('Alle Designs gehören jetzt dir') && await r.pg.locator('[data-sh-recheck]').count() === 0, 'neuerer Profilseiten-Merker: Profilseiten-Bestätigung');
+    ok(await flagsGone(r.pg), 'beide Merker weg (Profilseite)');
     await r.ctx.close();
   }
   await browser.close();

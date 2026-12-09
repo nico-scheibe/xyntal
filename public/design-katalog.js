@@ -3,9 +3,11 @@
 // das Aussehen der Seite (XyntalLook.OPTIONS: Schrift, Text-Effekt, Overlay, Mauszeiger, Aufbau) und Pakete als Bundles.
 // Karten-Vorlagen kommen im Store dazu (list_card_templates), sie sind eigene Artikel mit eigener Seite (/vorlagen/<kurzname>).
 //
-// Artikel: { id, typ, name, blurb, kategorie, kollektion, packId, preis ('frei' | 'paket'), status ('live' | 'entwurf'),
+// Artikel: { id, typ, name, blurb, kategorie, kollektion, packId, preis ('frei' | 'paket' | 'einzeln'), status ('live' | 'entwurf'),
 //            seltenheit ('basis' | 'premium' | 'kollektion'), ebene, slot, value, areas, animated, items (Bundle) }
 // Sichtbar ist für Nicht-Admins nur status 'live'; maßgeblich ist der Server (get_cosmetics_access, card_look_clean).
+// preis 'einzeln': Profilseiten-Designs (look.layout mit Stufe 'item' in XyntalLook.OPTIONS), einzeln gekauft
+// (POST /billing/design-item/checkout), nicht im Gestaltungspaket; Besitz: get_my_design_items.
 //
 //   XyntalKatalog.TYPES / LAYERS / SLOTS     feste Listen (Reihenfolge = Ebenen-Modell, unten nach oben)
 //   XyntalKatalog.build(X)                    alle Artikel aus Engine + Aussehen (einmal je Seite)
@@ -26,6 +28,7 @@
     { key: "plakette", label: "Namensschilder", one: "Namensschild", blurb: "Ein Motiv hinter deinem Namen in Listen und Chats." },
     { key: "schriftart", label: "Schriften", one: "Schrift", blurb: "Die Schrift deiner Seite xyntal.com/name." },
     { key: "animation", label: "Animationen", one: "Animation", blurb: "Bewegung für Namen und Seite, ruhig und abschaltbar." },
+    { key: "profilseite", label: "Profilseiten", one: "Profilseite", blurb: "Ganze Designs für deine Seite xyntal.com/name, einzeln zu kaufen." },
     { key: "vorlage", label: "Karten-Vorlagen", one: "Karten-Vorlage", blurb: "Fertige Looks von Xyntal und der Community." },
     { key: "bundle", label: "Bundles", one: "Bundle", blurb: "Alle Teile einer Kollektion, aufeinander abgestimmt." },
   ];
@@ -67,7 +70,10 @@
       rain: "Feiner Regen hinter dem Inhalt.", fireflies: "Ein paar Glühwürmchen im Dunkeln.", scanlines: "Zeilen wie auf einem alten Monitor." },
     cursor: { dot: "Ein kleiner Punkt folgt deinem Zeiger.", ring: "Ein feiner Ring folgt deinem Zeiger.", glow: "Ein weicher Lichtschein unter dem Zeiger." },
     layout: { karte: "Deine Seite als große Visitenkarte.", portfolio: "Projekte und Links im Raster.", magazin: "Lange Texte in Magazin-Optik.",
-      buehne: "Großer Auftritt, Name und Bild im Mittelpunkt." },
+      buehne: "Großer Auftritt, Name und Bild im Mittelpunkt.",
+      aurum: "Dunkel und golden: ein Lichtkegel folgt der Maus, eine gezeichnete Goldlinie unter deinem Namen, deine Skills als Laufband, Links als schimmernde Projektkarten.",
+      atelier: "Hell wie ein Atelier: große Serifenschrift, eine schwebende Polaroid-Collage und ein Projekt-Index, dessen Vorschaukarte der Maus folgt.",
+      horizon: "Kino für deine Seite: Der Vorhang öffnet sich beim Laden, feines Filmkorn, deine Links als Filmstreifen zum seitlichen Blättern." },
   };
   const ITEM_BLURB = {
     theme: "Färbt Karte und Profil in einer abgestimmten Farbwelt.",
@@ -113,11 +119,13 @@
       if (!s.look || !O[s.look]) continue;
       for (const [value, label, tier] of O[s.look]) {
         if (value === s.none) continue;
+        const item = tier === "item", typ = item ? "profilseite" : s.typ;
         out.push({
-          id: `look.${s.look}.${value}`, typ: s.typ, name: slot === "fx" ? `${label} (Name)` : slot === "overlay" ? label : label,
-          blurb: (LOOK_BLURB[s.look] || {})[value] || "", kategorie: TYPE[s.typ].label, kollektion: "", packId: null, packName: "",
-          preis: tier === "free" ? "frei" : "paket", status: "live", seltenheit: tier === "free" ? "basis" : "premium",
-          ebene: s.layer, slot, value, areas: [], animated: slot === "fx" ? value !== "glow" && value !== "gradient" : slot === "overlay" || slot === "cursor",
+          id: `look.${s.look}.${value}`, typ, name: slot === "fx" ? `${label} (Name)` : slot === "overlay" ? label : label,
+          blurb: (LOOK_BLURB[s.look] || {})[value] || "", kategorie: TYPE[typ].label, kollektion: "", packId: null, packName: "",
+          preis: tier === "free" ? "frei" : item ? "einzeln" : "paket", status: "live", seltenheit: tier === "free" ? "basis" : "premium",
+          ebene: s.layer, slot, value, areas: [], animated: item || (slot === "fx" ? value !== "glow" && value !== "gradient" : slot === "overlay" || slot === "cursor"),
+          tags: item ? ["profilseite", "seite", "design", "einzeln"] : undefined,
         });
       }
     }
@@ -169,13 +177,15 @@
     winter: "frost schnee", kalt: "frost", eis: "frost", schnee: "schneefall frost", snow: "schneefall",
     nacht: "mitternacht nacht", night: "mitternacht", mond: "mitternacht mond", sterne: "mitternacht sternenstaub",
     abend: "daemmerung", sonnenuntergang: "daemmerung", sunset: "daemmerung", gruen: "jade", green: "jade", natur: "jade",
-    gold: "gold goldader", rosa: "kirschbluete", sakura: "kirschbluete", pink: "kirschbluete", blau: "tiefsee frost", rot: "glut",
+    rosa: "kirschbluete", sakura: "kirschbluete", pink: "kirschbluete", blau: "tiefsee frost", rot: "glut",
     kostenlos: "kostenlos", gratis: "kostenlos", free: "kostenlos",
+    profil: "profilseite", profilseite: "profilseite", seite: "profilseite", page: "profilseite", portfolio: "profilseite aurum atelier horizon",
+    kino: "horizon", film: "horizon", gold: "gold goldader aurum", hell: "atelier",
   };
   function index(list) {
     return list.map((a) => {
       const words = [a.name, TYPE[a.typ] ? TYPE[a.typ].label : "", TYPE[a.typ] ? TYPE[a.typ].one : "", a.kollektion, a.packName,
-        SLOTS[a.slot] ? SLOTS[a.slot].label : "", a.preis === "frei" ? "kostenlos" : "", a.animated ? "animiert animation" : "", a.blurb,
+        SLOTS[a.slot] ? SLOTS[a.slot].label : "", a.preis === "frei" ? "kostenlos" : a.preis === "einzeln" ? "einzeln kaufen" : "", a.animated ? "animiert animation" : "", a.blurb,
         ...(a.tags || [])].join(" ");
       const name = fold(a.name);
       return { a, name, toks: [...new Set(fold(words).split(" ").filter(Boolean))] };
