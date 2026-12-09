@@ -86,14 +86,18 @@
   };
 
   // ---------- Artikel bauen ----------
+  // Aus Store und Editor genommen (nico 09.12.: „alles außer unten links entfernen“, nur Kirschblüte bleibt). Nichts gelöscht:
+  // Teile, die schon jemand trägt, zeigt die Engine weiter; wieder aufnehmen = Kennung hier streichen.
+  const HIDDEN_PACKS = new Set(["pack.aurora", "pack.nordlicht", "pack.neon-city", "pack.glut", "pack.schiefer", "pack.papier", "pack.goldader", "pack.tiefsee"]);
   function build(X) {
     const out = [];
-    const packs = X ? X.packs() : [];
+    const packs = (X ? X.packs() : []).filter((p) => !HIDDEN_PACKS.has(p.id));
+    const hiddenItems = new Set((X ? X.packs() : []).filter((p) => HIDDEN_PACKS.has(p.id)).flatMap((p) => p.items));
     const packOf = new Map();
     for (const p of packs) for (const id of p.items) packOf.set(id, p);
     for (const it of X ? X.list() : []) {
       const slot = SLOT_BY_ENGINE[it.type];
-      if (!slot) continue;
+      if (!slot || (hiddenItems.has(it.id) && !packOf.has(it.id))) continue;
       const p = (it.packId && packs.find((x) => x.id === it.packId)) || packOf.get(it.id) || null;
       const kol = p && p.collection ? p.collection : "";
       const isKol = /^kol\./.test(it.id);
