@@ -255,7 +255,7 @@
   const BUTTON_FX = { lift: "Anheben", none: "Ohne", glow: "Glühen", shine: "Glanz", pulse: "Pulsieren" };
 
   // Karte (map): Ort { label, lat, lng, city, country } – gesetzt nur in der Xyntal-App (Ortssuche braucht den App-Login).
-  // Gleiche Grenzen prüft page_check (Migration 20270105120000_baukasten_karte.sql). Ohne gültigen Ort: null.
+  // Gleiche Grenzen prüft page_check (Migration 20270110120000_baukasten_karte.sql). Ohne gültigen Ort: null.
   const inRange = (v, lim) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= lim;
   function cleanPlace(v) {
     if (!v || typeof v !== "object" || Array.isArray(v)) return null;
