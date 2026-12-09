@@ -137,6 +137,45 @@ const stub = `window.supabase = { createClient: () => ({
     await pg.waitForFunction(() => document.querySelector('[data-ai-bar]').hidden);
     for (let i = 0; i < 20 && !aiCalls.some((c) => c.path === 'cancel'); i++) await pg.waitForTimeout(100);
     assert.ok(aiCalls.some((c) => c.path === 'cancel'));
+
+    // Bilder: anhängen, entfernen, nur mit Bild senden; Einfügen eines großen Screenshots wird verkleinert
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await pg.setInputFiles('[data-ai-file]', { name: 'vorbild.png', mimeType: 'image/png', buffer: png });
+    await pg.waitForSelector('.xb-ai-pic img');
+    await pg.click('[data-ai-unpic="0"]');
+    assert.equal(await pg.locator('.xb-ai-pic').count(), 0, 'Bild entfernt');
+    await pg.setInputFiles('[data-ai-file]', { name: 'vorbild.png', mimeType: 'image/png', buffer: png });
+    await pg.waitForSelector('.xb-ai-pic img');
+    await shot(pg, '5-desktop-bild-angehaengt');
+    aiCalls = [];
+    await pg.click('.xb-ai-form button[type=submit]');
+    await pg.waitForSelector('.xb-ai-card:not(.is-closed) [data-ai-drop]');
+    const withPic = aiCalls.find((c) => c.path === 'assistant');
+    assert.equal(withPic.body.images.length, 1);
+    assert.equal(withPic.body.images[0].mimeType, 'image/png');
+    assert.equal(withPic.body.images[0].dataBase64, png.toString('base64'));
+    assert.equal(withPic.body.prompt, '');
+    assert.equal(await pg.locator('.xb-ai-m.is-me .xb-ai-mpics img').count(), 1, 'Bild im Verlauf');
+    assert.equal(await pg.locator('.xb-ai-pic').count(), 0, 'nach dem Senden leer');
+    await pg.click('.xb-ai-card:not(.is-closed) [data-ai-drop]');
+    await pg.evaluate(async () => {
+      const c = document.createElement('canvas'); c.width = 3200; c.height = 1800;
+      const x = c.getContext('2d'); x.fillStyle = '#4b2a7a'; x.fillRect(0, 0, 3200, 1800);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      const dt = new DataTransfer(); dt.items.add(new File([blob], 'screenshot.png', { type: 'image/png' }));
+      document.querySelector('[data-ai-in]').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    });
+    await pg.waitForSelector('.xb-ai-pic img');
+    const dims = await pg.$eval('.xb-ai-pic img', (i) => new Promise((r) => (i.complete ? r([i.naturalWidth, i.naturalHeight]) : (i.onload = () => r([i.naturalWidth, i.naturalHeight])))));
+    assert.deepEqual(dims, [1600, 900], 'auf 1600 px verkleinert');
+    aiCalls = [];
+    await pg.fill('[data-ai-in]', 'So soll es aussehen');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('.xb-ai-card:not(.is-closed) [data-ai-drop]');
+    const pasted = aiCalls.find((c) => c.path === 'assistant');
+    assert.equal(pasted.body.images[0].mimeType, 'image/jpeg');
+    assert.equal(pasted.body.prompt, 'So soll es aussehen');
+    await shot(pg, '6-desktop-bild-gesendet');
     await ctx.close();
   }
 
