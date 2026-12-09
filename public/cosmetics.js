@@ -283,7 +283,7 @@
     const f = it.frame;
     const { w, h } = sizeOf(el);
     if (!w || !h) return;
-    const mode = pickMode(f, w, h);
+    const mode = part.mode || pickMode(f, w, h);
     const s = frameScale(f, w, h, part.fixedCorner);
     const key = `${mode}|${Math.round(w)}|${Math.round(h)}|${s.toFixed(4)}`;
     if (key === part.key) return;
@@ -364,7 +364,7 @@
     const root = layer("div", "cx-frame");
     root.dataset.cxArea = area;
     root.dataset.cxId = it.id;
-    const part = { it, root, nodes: [root], mirror: !!opts.mirror, fixedCorner: opts.fixedCorner, onLayout: opts.onLayout };
+    const part = { it, root, nodes: [root], mirror: !!opts.mirror, fixedCorner: opts.fixedCorner, mode: opts.mode, onLayout: opts.onLayout };
     if (it.source === "code") {
       root.classList.add("cx-frame-code");
       if (it.className) root.classList.add(it.className);
@@ -413,12 +413,16 @@
     if (leaf) avatarEl.after(box);
     else avatarEl.append(box);
     const part = { nodes: [box], key: "" };
+    // Eckiges Profilbild: statt des runden Rings der Rahmen desselben Pakets, eng ums Bild (nico 09.12.:
+    // „wenn das Profilbild rund, dann Rand rund, wenn viereckig, dann viereckig“)
+    const squareFrame = squareFrameFor(it);
     const layout = () => {
       const d = avatarEl.offsetWidth || avatarEl.getBoundingClientRect().width;
       if (!d) return;
       const small = d < 32;
+      const square = !!squareFrame && !small && isSquare(avatarEl, d);
       const size = Math.round(d * (DECO_FIT[it.id] || DECO_FACTOR) * 100) / 100;
-      const key = `${d}|${small}`;
+      const key = `${d}|${small}|${square}`;
       if (leaf) {
         // Liegt die Fläche in einem skalierten Vorfahren (Kartenneigung, Vorschau), sind Bildschirm-Pixel ≠ CSS-Pixel:
         // ohne Umrechnung säße die Deko um einige Pixel neben dem Profilbild (Matrix-Test, Handy).
@@ -434,8 +438,18 @@
       }
       if (key === part.key) return;
       part.key = key;
-      box.style.width = box.style.height = `${size}px`;
       box.classList.toggle("is-small", small);
+      box.classList.toggle("is-square", square);
+      if (part.sq) { part.sq.ro && part.sq.ro.disconnect(); part.sq = null; }
+      if (square) {
+        box.textContent = "";
+        art.style.backgroundImage = "";
+        squareLayout(box, squareFrame, d, avatarEl, part);
+        return;
+      }
+      box.style.width = box.style.height = `${size}px`;
+      box.style.removeProperty("border-radius");
+      if (!art.isConnected) { box.textContent = ""; box.append(art); }
       if (it.source === "image") {
         // klein: einfaches Bild ohne Animation
         art.style.backgroundImage = small ? img1(it.asset) : imgSet(it.asset);
@@ -453,6 +467,45 @@
       part.undo = () => part.ro2.disconnect();
     }
     st(avatarEl).deco = part;
+  }
+
+  // Rahmen-Teil aus demselben Paket wie die Deko (noir.x.deko → noir.x.rahmen, kol.x.deko → kol.x.rahmen)
+  function squareFrameFor(it) {
+    const p = allPacks().find((x) => x.items.includes(it.id)) || (it.packId && allPacks().find((x) => x.id === it.packId));
+    const fid = p ? p.items.find((id) => { const f = get(id); return f && f.type === "frame"; }) : null;
+    const f = fid && get(fid);
+    if (!f || (f.source === "image" && !f.frame)) return null;
+    return f;
+  }
+  function isSquare(el, d) {
+    const r = getComputedStyle(el).borderTopLeftRadius || "";
+    const v = r.endsWith("%") ? (parseFloat(r) / 100) * d : parseFloat(r) || 0;
+    return v < d * 0.4;
+  }
+  // Eckige Fassung: Fläche = Profilbild + Rahmen-Streifen, die Innenkante der Rahmen-Linie liegt am Bild
+  function squareLayout(box, f, d, avatarEl, part) {
+    const r = getComputedStyle(avatarEl).borderTopLeftRadius || "0px";
+    const rad = r.endsWith("%") ? (parseFloat(r) / 100) * d : parseFloat(r) || 0;
+    let o = [4, 4, 4, 4];
+    let fixedCorner = 0;
+    if (f.source === "image") {
+      const [T, R, B, L] = f.frame.insets;
+      const ref = Math.max(Math.min(T, L), Math.min(T, R), Math.min(B, L), Math.min(B, R), 1);
+      fixedCorner = Math.max(20, Math.round(d * 0.34));
+      const s = fixedCorner / ref;
+      const pads = [f.frame.hole[1], f.frame.size[0] - f.frame.hole[2], f.frame.size[1] - f.frame.hole[3], f.frame.hole[0]];
+      o = f.frame.line.offset.map((v, i) => Math.min(pads[i], v + f.frame.line.width / 2) * s);
+    }
+    const w = d + o[1] + o[3], h = d + o[0] + o[2];
+    box.style.width = `${w}px`;
+    box.style.height = `${h}px`;
+    // Mitte des Kastens = Mitte des Profilbilds plus Versatz durch ungleiche Streifen
+    box.style.marginLeft = `${(o[1] - o[3]) / 2}px`;
+    box.style.marginTop = `${(o[2] - o[0]) / 2}px`;
+    box.style.borderRadius = `${rad + Math.max(...o)}px`;
+    const fr = attachFrame(box, f, "profile", { fixedCorner, mode: "nineSlice" });
+    part.sq = fr;
+    if (fr.root) fr.root.style.setProperty("--cx-o-t", `${o[0]}px`);
   }
 
   // ---------- Profil-Effekte: höchstens einer läuft im sichtbaren Bereich ----------
