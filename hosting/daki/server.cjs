@@ -828,6 +828,12 @@ function serve(req, res) {
       return res.end();
     }
   }
+  // Vorbereitet, AUS: Sobald der Store öffentlich ist (Umgebungsvariable STORE_PUBLIC=1), zieht die Vorlagen-Übersicht
+  // dauerhaft nach /store/vorlagen. Einzelne Vorlagen (/vorlagen/<kurzname>) bleiben, damit geteilte Links weiter gehen.
+  if (process.env.STORE_PUBLIC === '1' && /^\/vorlagen\/?$/.test(pathname)) {
+    res.writeHead(301, { Location: '/store/vorlagen' + new URL(req.url, 'http://localhost').search, 'Cache-Control': 'public, max-age=3600' });
+    return res.end();
+  }
   // xyntal.com/vorlagen/<kurzname>: Seite einer Karten-Vorlage (pages/vorlagen.js liest den Kurznamen)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/vorlagen\/[a-z0-9][a-z0-9-]{1,47}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'vorlagen.html'))) file = path.join(currentRoot, 'vorlagen.html');
   // xyntal.com/store und /store/…: der Store (eine Seite, shop-app.js liest die Adresse). Noch nicht öffentlich: noindex,

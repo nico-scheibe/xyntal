@@ -62,6 +62,12 @@ xyntal.com, www.xyntal.com {
 	}
 }
 
+# Vorbereitet, AUS: Sobald der Store unter xyntal.com/store öffentlich ist, ersetzen diese beiden Blöcke die zwei
+# xyntal.store-Blöcke darunter (xyntal.store kann das Anmelde-Cookie von .xyntal.com nicht lesen, darum zieht der Shop um).
+# www.xyntal.store, xyntal.store {
+# 	redir https://xyntal.com/store{uri} 301
+# }
+
 # Shop-Seite. DNS bei IONOS: A/AAAA für xyntal.store und www.xyntal.store zeigen auf diesen Server.
 # Statische Dateien aus store/ in diesem Repo (in compose.yaml nach /srv/store eingebunden).
 www.xyntal.store {
