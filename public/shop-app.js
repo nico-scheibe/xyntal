@@ -27,6 +27,7 @@
   let acc = { admin: false }, asUser = false, session = null, server = { look: {}, allowed: false }, card = null;
   let me = { name: "", headline: "", avatar_path: "", avatar_item: "" };
   let tpls = null, tplLoading = null, tplError = false;
+  let adminNote = "";
   let viewMode = "card", combine = true, checkout = null, busy = false, lastApply = null, note = { text: "", kind: "" };
 
   // ---------- Hilfen ----------
@@ -122,7 +123,7 @@
     bar.hidden = true;
     main.innerHTML = `<section class="sh-wrap sh-soon" role="alert"><h1>${esc(t("Der Store konnte nicht geladen werden."))}</h1>
       <p>${esc(t("Prüfe deine Verbindung und versuch es noch einmal."))}</p>
-      <div class="sh-row"><button class="btn btn-primary" type="button" data-retry-boot>${esc(t("Noch einmal versuchen"))}</button></div></section>`;
+      <div class="sh-row"><button class="btn btn-primary" type="button" data-sh-retry-boot>${esc(t("Noch einmal versuchen"))}</button></div></section>`;
   }
 
   // ---------- Leiste: Bereiche, Mega-Menü, Suche, Konto ----------
@@ -140,27 +141,27 @@
     bar.innerHTML = `<div class="sh-bar-in">
         ${link(BASE, `<span>${esc(t("Store"))}</span>`, "sh-brand", ' aria-label="Store, Start"')}
         <nav class="sh-areas" aria-label="${esc(t("Store-Bereiche"))}">
-          <button type="button" class="sh-area sh-mega-btn" aria-expanded="false" aria-controls="sh-mega" data-mega>${esc(t("Kategorien"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button type="button" class="sh-area sh-mega-btn" aria-expanded="false" aria-controls="sh-mega" data-sh-mega>${esc(t("Kategorien"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
           ${link(`${BASE}/kategorie/bundle`, esc(t("Bundles")), "sh-area")}
           ${link(`${BASE}/vorlagen`, esc(t("Karten-Vorlagen")), "sh-area")}
           ${link(`${BASE}/meine`, esc(t("Meine Artikel")), "sh-area")}
         </nav>
-        <form class="sh-search" role="search" data-search action="${BASE}/suche">
+        <form class="sh-search" role="search" data-sh-search action="${BASE}/suche">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
           <input type="search" name="q" autocomplete="off" spellcheck="false" placeholder="${esc(t("Store durchsuchen"))}" aria-label="${esc(t("Store durchsuchen"))}"
-            role="combobox" aria-expanded="false" aria-controls="sh-sugg" aria-autocomplete="list" data-q>
+            role="combobox" aria-expanded="false" aria-controls="sh-sugg" aria-autocomplete="list" data-sh-q>
           <kbd aria-hidden="true">/</kbd>
           <div class="sh-sugg" id="sh-sugg" role="listbox" aria-label="${esc(t("Vorschläge"))}" hidden></div>
         </form>
         <div class="sh-acct">
           ${allowed() ? `<span class="sh-pill is-ok">${esc(t("Gestaltungspaket aktiv"))}</span>` : `<a class="sh-pill" href="${BASE}/meine" data-link>${esc(t("Gestaltungspaket"))}<span data-pack-price></span></a>`}
-          ${acc.admin ? `<button type="button" class="sh-pill is-admin" data-as-user aria-pressed="${asUser}">${esc(asUser ? t("Ansicht: Nutzer") : t("Ansicht: Admin"))}</button>` : ""}
+          ${acc.admin ? `<button type="button" class="sh-pill is-admin" data-sh-as-user aria-pressed="${asUser}">${esc(asUser ? t("Ansicht: Nutzer") : t("Ansicht: Admin"))}</button>` : ""}
         </div>
-        <button type="button" class="sh-menu-btn" data-sheet-open aria-expanded="false" aria-controls="sh-sheet">${esc(t("Kategorien"))}</button>
+        <button type="button" class="sh-menu-btn" data-sh-sheet-open aria-expanded="false" aria-controls="sh-sheet">${esc(t("Kategorien"))}</button>
       </div>
       <div class="sh-mega" id="sh-mega" hidden>${megaHtml()}</div>
       <div class="sh-sheet" id="sh-sheet" role="dialog" aria-modal="true" aria-label="${esc(t("Store-Menü"))}" hidden>
-        <div class="sh-sheet-head"><b>${esc(t("Store"))}</b><button type="button" class="sh-x" data-sheet-close aria-label="${esc(t("Schließen"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+        <div class="sh-sheet-head"><b>${esc(t("Store"))}</b><button type="button" class="sh-x" data-sh-sheet-close aria-label="${esc(t("Schließen"))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
         <div class="sh-sheet-body">${link(`${BASE}/meine`, `<b>${esc(t("Meine Artikel"))}</b>`, "sh-sheet-top")}${megaHtml()}</div>
       </div>
       ${acc.admin ? `<p class="sh-adminnote">${esc(t("Nur für Admins sichtbar, noch nicht öffentlich. Entwürfe sind markiert."))}</p>` : ""}`;
@@ -227,7 +228,7 @@
             ${link(`${BASE}/artikel/${heroPacks[0].id}`, esc(fmt("{name} ansehen", { name: heroPacks[0].name })), "btn btn-ghost")}</div>
           <ul class="sh-hero-packs">${heroPacks.map((p) => `<li>${link(`${BASE}/artikel/${p.id}`, `<span class="sh-hero-dot" data-hero-pick="${esc(p.id)}"></span>${esc(p.name)}`)}</li>`).join("")}</ul>
         </div>
-        <div class="sh-hero-stage" data-stage data-stage-look="${esc(heroPacks[0].id)}" aria-label="${esc(fmt("Vorschau: {name}", { name: heroPacks[0].name }))}" role="img"></div>
+        <div class="sh-hero-stage" data-sh-stage data-sh-stage-look="${esc(heroPacks[0].id)}" aria-label="${esc(fmt("Vorschau: {name}", { name: heroPacks[0].name }))}" role="img"></div>
       </section>` : "";
     const types = K.TYPES.filter((ty) => ty.key === "vorlage" || vis.some((a) => a.typ === ty.key));
     const cats = `<div class="sh-cats">${types.map((ty) => {
@@ -243,8 +244,8 @@
       ${section(t("Beliebte Karten-Vorlagen"), popular ? (popular.length ? grid(popular, { cls: "is-tpls" }) : `<p class="sh-empty">${esc(tplError ? t("Vorlagen konnten nicht geladen werden.") : t("Noch keine Vorlagen."))}</p>`) : skeletonGrid(4, "is-tpls"), link(`${BASE}/vorlagen`, esc(t("Alle Vorlagen")), "sh-more"))}
     </div>`;
     setTitle(t("Store"));
-    const st = main.querySelector("[data-stage]");
-    if (st) previewPack(st, byId.get(st.dataset.stageLook), "card");
+    const st = main.querySelector("[data-sh-stage]");
+    if (st) previewPack(st, byId.get(st.dataset.shStageLook), "card");
   }
   const skeletonGrid = (n, cls) => `<div class="sh-grid ${cls || ""}" aria-busy="true">${Array.from({ length: n }, () => '<div class="sh-tile is-skel"><span class="sh-art"></span><span class="sh-tile-body"><i></i><i></i></span></div>').join("")}</div>`;
   function crumbs(items) {
@@ -284,7 +285,7 @@
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t("Karten-Vorlagen")]])}
       <header class="sh-head"><h1>${esc(t("Karten-Vorlagen"))}</h1><p>${esc(t("Fertige Looks von Xyntal und der Community. Auf deiner eigenen Karte ausprobieren und ganz oder in Teilen übernehmen."))}</p>
         <div class="sh-row"><a class="btn btn-ghost" href="/vorlagen#galerie">${esc(t("Alle Vorlagen mit Filtern"))}</a><a class="btn btn-ghost" href="/vorlagen">${esc(t("Eigenen Look teilen"))}</a></div></header>
-      ${tpls ? (tpls.length ? grid(tpls, { cls: "is-tpls" }) : tplError ? `<div class="sh-emptybox" role="alert"><p>${esc(t("Vorlagen konnten nicht geladen werden."))}</p><button class="btn btn-ghost" type="button" data-retry-tpl>${esc(t("Noch einmal versuchen"))}</button></div>` : emptyBox(t("Noch keine Vorlagen."), "/vorlagen", t("Zu den Vorlagen"))) : skeletonGrid(8, "is-tpls")}
+      ${tpls ? (tpls.length ? grid(tpls, { cls: "is-tpls" }) : tplError ? `<div class="sh-emptybox" role="alert"><p>${esc(t("Vorlagen konnten nicht geladen werden."))}</p><button class="btn btn-ghost" type="button" data-sh-retry-tpl>${esc(t("Noch einmal versuchen"))}</button></div>` : emptyBox(t("Noch keine Vorlagen."), "/vorlagen", t("Zu den Vorlagen"))) : skeletonGrid(8, "is-tpls")}
     </div>`;
     setTitle(t("Karten-Vorlagen"));
   }
@@ -304,10 +305,10 @@
       <div class="sh-detail">
         <div class="sh-detail-pv">
           <div class="sh-seg" role="group" aria-label="${esc(t("Vorschau"))}">
-            ${[["card", "Karte"], ["profile", "Profil"], ["mobile", "Handy"]].map(([v, l]) => `<button type="button" class="sh-chip${viewMode === v ? " is-on" : ""}" data-view="${v}" aria-pressed="${viewMode === v}">${esc(t(l))}</button>`).join("")}
+            ${[["card", "Karte"], ["profile", "Profil"], ["mobile", "Handy"]].map(([v, l]) => `<button type="button" class="sh-chip${viewMode === v ? " is-on" : ""}" data-sh-view="${v}" aria-pressed="${viewMode === v}">${esc(t(l))}</button>`).join("")}
           </div>
-          <div class="sh-stage${viewMode === "mobile" ? " is-mobile" : ""}" data-stage role="img" aria-label="${esc(fmt("Live-Vorschau: {name} auf {wo}", { name: a.name, wo: session && card ? t("deiner Karte") : t("einer Beispielkarte") }))}"></div>
-          <label class="sh-check"><input type="checkbox" data-combine${combine ? " checked" : ""}${session ? "" : " disabled"}> ${esc(t("Mit meinem aktuellen Look kombinieren"))}</label>
+          <div class="sh-stage${viewMode === "mobile" ? " is-mobile" : ""}" data-sh-stage role="img" aria-label="${esc(fmt("Live-Vorschau: {name} auf {wo}", { name: a.name, wo: session && card ? t("deiner Karte") : t("einer Beispielkarte") }))}"></div>
+          <label class="sh-check"><input type="checkbox" data-sh-combine${combine ? " checked" : ""}${session ? "" : " disabled"}> ${esc(t("Mit meinem aktuellen Look kombinieren"))}</label>
         </div>
         <div class="sh-detail-info">
           <p class="sh-kicker">${esc(typeOne(a.typ))}${col ? ` · ${link(`${BASE}/kollektion/${col.slug}`, esc(col.name))}` : ""}</p>
@@ -322,7 +323,7 @@
             ${a.animated ? `<div><dt>${esc(t("Bewegung"))}</dt><dd>${esc(t("Ruhig, mit „Ohne Bewegung“ abschaltbar"))}</dd></div>` : ""}
             ${a.ebene === "seite" || a.slot === "font" || a.slot === "fx" || a.slot === "overlay" ? `<div><dt>${esc(t("Wirkt auf"))}</dt><dd>${esc(t("Deine Seite xyntal.com/name"))}</dd></div>` : ""}
           </dl>
-          <div class="sh-buy" data-buy-box>${buyHtml(a)}</div>
+          <div class="sh-buy" data-sh-buy-box>${buyHtml(a)}</div>
           ${bundle && visible(bundle) ? `<p class="sh-hint">${esc(fmt("Teil von {name}.", { name: bundle.name }))} ${link(`${BASE}/artikel/${bundle.id}`, esc(t("Ganzes Bundle ansehen")))}</p>` : ""}
           ${isAdmin() ? adminHtml(a) : ""}
         </div>
@@ -344,27 +345,27 @@
     if (owned(a)) {
       const on = applied(a);
       return `<div class="sh-row">
-          ${on ? `<span class="sh-pill is-ok">${esc(t("Angewendet"))}</span>` : `<button type="button" class="btn btn-primary" data-apply${busy ? " disabled" : ""}>${esc(busy ? t("Wird angewendet …") : t("Jetzt anwenden"))}</button>`}
-          ${can ? `<button type="button" class="btn btn-ghost" data-open-editor>${esc(t("Im Editor anpassen"))}</button>` : `<a class="btn btn-ghost" href="/profil#karte">${esc(t("Im Aussehen ändern"))}</a>`}
-          ${lastApply && lastApply.id === a.id ? `<button type="button" class="btn btn-ghost" data-undo>${esc(t("Rückgängig"))}</button>` : ""}
+          ${on ? `<span class="sh-pill is-ok">${esc(t("Angewendet"))}</span>` : `<button type="button" class="btn btn-primary" data-sh-apply${busy ? " disabled" : ""}>${esc(busy ? t("Wird angewendet …") : t("Jetzt anwenden"))}</button>`}
+          ${can ? `<button type="button" class="btn btn-ghost" data-sh-open-editor>${esc(t("Im Editor anpassen"))}</button>` : `<a class="btn btn-ghost" href="/profil#karte">${esc(t("Im Aussehen ändern"))}</a>`}
+          ${lastApply && lastApply.id === a.id ? `<button type="button" class="btn btn-ghost" data-sh-undo>${esc(t("Rückgängig"))}</button>` : ""}
         </div>`;
     }
     if (checkout === "success") {
       return `<p class="sh-note is-ok" role="status">${esc(t("Danke! Dein Gestaltungspaket wird freigeschaltet. Das dauert meist nur einige Sekunden."))}</p>
-        <div class="sh-row"><button type="button" class="btn btn-ghost" data-recheck>${esc(t("Freischaltung prüfen"))}</button></div>`;
+        <div class="sh-row"><button type="button" class="btn btn-ghost" data-sh-recheck>${esc(t("Freischaltung prüfen"))}</button></div>`;
     }
     return `<div class="sh-row">
-        <button type="button" class="btn btn-primary" data-buy>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price></span></button>
-        <button type="button" class="btn btn-ghost" data-try>${esc(t("Anprobieren"))}</button>
+        <button type="button" class="btn btn-primary" data-sh-buy>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price></span></button>
+        <button type="button" class="btn btn-ghost" data-sh-try>${esc(t("Anprobieren"))}</button>
       </div>
       <p class="sh-fine">${esc(t("Einmal zahlen, für immer behalten: alle Designs, Schriften, Effekte und Rahmen im Store."))}</p>
       <details class="sh-voucher"><summary>${esc(t("Gutschein einlösen"))}</summary>
-        <form data-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button class="btn btn-ghost" type="submit">${esc(t("Einlösen"))}</button></form></details>`;
+        <form data-sh-voucher><input type="text" name="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="XY-XXXX-XXXX" aria-label="${esc(t("Gutschein-Code"))}"><button class="btn btn-ghost" type="submit">${esc(t("Einlösen"))}</button></form></details>`;
   }
   function adminHtml(a) {
     const ids = a.typ === "bundle" ? a.items : a.id.startsWith("look.") ? [] : [a.id];
     if (!ids.length) return `<div class="sh-admin"><p><b>${esc(t("Admin"))}</b> · ${esc(t("Teil des Aussehens der Seite, immer im Store."))}</p></div>`;
-    return `<form class="sh-admin" data-admin-status>
+    return `<form class="sh-admin" data-sh-admin-status>
       <p><b>${esc(t("Admin"))}</b> · ${esc(t("Status im Store"))}${a.typ === "bundle" ? ` (${esc(fmt("alle {n} Teile", { n: ids.length }))})` : ""}</p>
       <div class="sh-row">
         <select name="status" aria-label="${esc(t("Status"))}">
@@ -372,7 +373,7 @@
         </select>
         <button class="btn btn-ghost" type="submit">${esc(t("Status speichern"))}</button>
       </div>
-      <p class="sh-fine" data-admin-msg role="status"></p>
+      <p class="sh-fine" data-sh-admin-msg role="status">${esc(adminNote)}</p>
     </form>`;
   }
   // Vorschau-look: Artikel allein oder mit dem gespeicherten Look kombiniert
@@ -390,10 +391,10 @@
     return o;
   }
   function renderStage(a) {
-    const el = main.querySelector("[data-stage]");
+    const el = main.querySelector("[data-sh-stage]");
     if (!el) return;
     const o = lookFor(a);
-    const view = viewMode === "mobile" ? "mobile" : (a.slot === "plate" || a.slot === "bubble" || a.slot === "banner") && viewMode === "card" && !main.querySelector("[data-view].is-touched") ? "profile" : viewMode;
+    const view = viewMode === "mobile" ? "mobile" : (a.slot === "plate" || a.slot === "bubble" || a.slot === "banner") && viewMode === "card" && !main.querySelector("[data-sh-view].is-touched") ? "profile" : viewMode;
     K.stage(el, { ...o, view, me, card: session ? card : null, t, still: reduced(), key: a.id });
   }
   function previewPack(el, a, view) {
@@ -445,7 +446,7 @@
     refreshBuy(a);
   }
   function refreshBuy(a) {
-    const box = main.querySelector("[data-buy-box]");
+    const box = main.querySelector("[data-sh-buy-box]");
     if (box) { box.innerHTML = buyHtml(a); if (window.XyntalDesignPack) window.XyntalDesignPack.loadPrice(box); }
   }
   // Zurück von Stripe: ?checkout=success|cancelled (Kauf aus dem Store, Merker „store“)
@@ -487,8 +488,8 @@
     main.innerHTML = `<div class="sh-wrap">${crumbs([[t("Store"), BASE], [t("Meine Artikel")]])}
       <header class="sh-head"><h1>${esc(t("Meine Artikel"))}</h1>
         <p>${esc(allowed() ? t("Dein Gestaltungspaket ist aktiv: Alles im Store gehört dir.") : t("Kostenlose Artikel gehören allen. Mit dem Gestaltungspaket gehört dir alles im Store, einmal gezahlt."))}</p>
-        <div class="sh-row"><button type="button" class="btn btn-primary" data-open-editor>${esc(t("Designs anpassen"))}</button>
-          ${allowed() ? "" : `<button type="button" class="btn btn-ghost" data-buy>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price></span></button>`}</div>
+        <div class="sh-row"><button type="button" class="btn btn-primary" data-sh-open-editor>${esc(t("Designs anpassen"))}</button>
+          ${allowed() ? "" : `<button type="button" class="btn btn-ghost" data-sh-buy>${esc(t("Gestaltungspaket kaufen"))}<span data-pack-price></span></button>`}</div>
         ${note.text ? `<p class="sh-note${note.kind ? ` is-${note.kind}` : ""}" role="status">${esc(note.text)}</p>` : ""}</header>
       ${section(t("Angewendet"), on.length ? grid(on) : `<p class="sh-empty">${esc(t("Noch nichts angewendet."))}</p>`)}
       ${section(t("Gehört dir"), grid(sortNew(mine)) || `<p class="sh-empty">${esc(t("Noch nichts."))}</p>`)}
@@ -533,7 +534,7 @@
         <p class="sh-fine">${esc(t("Versuch ein anderes Wort, zum Beispiel Rahmen, Schrift, Nacht oder Winter."))}</p>${link(`${BASE}/suche`, esc(t("Filter zurücksetzen")), "btn btn-ghost")}</div>`}
     </div>`;
     setTitle(f.q ? fmt("Suche: {q}", { q: f.q }) : t("Alle Artikel"));
-    const input = bar.querySelector("[data-q]");
+    const input = bar.querySelector("[data-sh-q]");
     if (input && document.activeElement !== input) input.value = f.q;
   }
   // Vorschläge (gruppiert nach Typ, mit Bild), Tastatur, zuletzt gesucht
@@ -545,7 +546,7 @@
     try { localStorage.setItem(RECENT, JSON.stringify([q, ...recent().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 5))); } catch { /* privat */ }
   }
   function suggest(q) {
-    const box = bar.querySelector("#sh-sugg"), input = bar.querySelector("[data-q]");
+    const box = bar.querySelector("#sh-sugg"), input = bar.querySelector("[data-sh-q]");
     if (!box) return;
     const groups = [];
     if (!q.trim()) {
@@ -577,13 +578,13 @@
     box.querySelectorAll("[data-art]").forEach((el) => { el.dataset.done = "1"; K.paint(el, X); });
   }
   function closeSugg() {
-    const box = bar.querySelector("#sh-sugg"), input = bar.querySelector("[data-q]");
+    const box = bar.querySelector("#sh-sugg"), input = bar.querySelector("[data-sh-q]");
     if (box) box.hidden = true;
     if (input) { input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
     suggIndex = -1;
   }
   function moveSugg(d) {
-    const box = bar.querySelector("#sh-sugg"), input = bar.querySelector("[data-q]");
+    const box = bar.querySelector("#sh-sugg"), input = bar.querySelector("[data-sh-q]");
     if (!box || box.hidden || !suggItems.length) return;
     suggIndex = (suggIndex + d + suggItems.length) % suggItems.length;
     box.querySelectorAll("[data-sugg]").forEach((el) => el.setAttribute("aria-selected", String(Number(el.dataset.sugg) === suggIndex)));
@@ -624,7 +625,7 @@
 
   // ---------- Mega-Menü und Handy-Menü ----------
   function openMega(on) {
-    const m = bar.querySelector("#sh-mega"), b = bar.querySelector("[data-mega]");
+    const m = bar.querySelector("#sh-mega"), b = bar.querySelector("[data-sh-mega]");
     if (!m) return;
     m.hidden = !on;
     b.setAttribute("aria-expanded", String(on));
@@ -636,15 +637,15 @@
     const s = bar.querySelector("#sh-sheet");
     sheetTrigger = document.activeElement;
     s.hidden = false;
-    bar.querySelector("[data-sheet-open]").setAttribute("aria-expanded", "true");
+    bar.querySelector("[data-sh-sheet-open]").setAttribute("aria-expanded", "true");
     document.documentElement.classList.add("sh-locked");
-    s.querySelector("[data-sheet-close]").focus();
+    s.querySelector("[data-sh-sheet-close]").focus();
   }
   function closeSheet(refocus = true) {
     const s = bar.querySelector("#sh-sheet");
     if (!s || s.hidden) return;
     s.hidden = true;
-    bar.querySelector("[data-sheet-open]").setAttribute("aria-expanded", "false");
+    bar.querySelector("[data-sh-sheet-open]").setAttribute("aria-expanded", "false");
     document.documentElement.classList.remove("sh-locked");
     if (refocus && sheetTrigger && document.contains(sheetTrigger)) sheetTrigger.focus();
   }
@@ -659,25 +660,25 @@
       go(a.href);
       return;
     }
-    if (el("[data-retry-boot]")) { main.innerHTML = '<div class="sh-wrap sh-boot" role="status"><p>…</p></div>'; boot(); return; }
-    if (el("[data-retry-tpl]")) { tplLoading = null; tpls = null; tplError = false; route(true); loadTemplates(); return; }
-    if (el("[data-mega]")) { const m = bar.querySelector("#sh-mega"); openMega(m.hidden); return; }
-    if (!el("#sh-mega") && !el("[data-mega]")) closeMega();
-    if (!el("[data-search]")) closeSugg();
-    if (el("[data-sheet-open]")) { openSheet(); return; }
-    if (el("[data-sheet-close]")) { closeSheet(); return; }
-    if (el("[data-as-user]")) { asUser = !asUser; renderBar(); route(true); return; }
-    const v = el("[data-view]");
-    if (v) { viewMode = v.dataset.view; v.classList.add("is-touched"); main.querySelectorAll("[data-view]").forEach((b) => { b.classList.toggle("is-on", b === v); b.setAttribute("aria-pressed", String(b === v)); }); main.querySelector("[data-stage]").classList.toggle("is-mobile", viewMode === "mobile"); renderStage(current()); return; }
-    if (el("[data-apply]")) { const art = current(); if (art) applyArticle(art); return; }
-    if (el("[data-undo]")) { const art = current(); if (art) undo(art); return; }
-    if (el("[data-open-editor]") || el("[data-try]")) {
+    if (el("[data-sh-retry-boot]")) { main.innerHTML = '<div class="sh-wrap sh-boot" role="status"><p>…</p></div>'; boot(); return; }
+    if (el("[data-sh-retry-tpl]")) { tplLoading = null; tpls = null; tplError = false; route(true); loadTemplates(); return; }
+    if (el("[data-sh-mega]")) { const m = bar.querySelector("#sh-mega"); openMega(m.hidden); return; }
+    if (!el("#sh-mega") && !el("[data-sh-mega]")) closeMega();
+    if (!el("[data-sh-search]")) closeSugg();
+    if (el("[data-sh-sheet-open]")) { openSheet(); return; }
+    if (el("[data-sh-sheet-close]")) { closeSheet(); return; }
+    if (el("[data-sh-as-user]")) { asUser = !asUser; renderBar(); route(true); return; }
+    const v = el("[data-sh-view]");
+    if (v) { viewMode = v.dataset.shView; v.classList.add("is-touched"); main.querySelectorAll("[data-sh-view]").forEach((b) => { b.classList.toggle("is-on", b === v); b.setAttribute("aria-pressed", String(b === v)); }); main.querySelector("[data-sh-stage]").classList.toggle("is-mobile", viewMode === "mobile"); renderStage(current()); return; }
+    if (el("[data-sh-apply]")) { const art = current(); if (art) applyArticle(art); return; }
+    if (el("[data-sh-undo]")) { const art = current(); if (art) undo(art); return; }
+    if (el("[data-sh-open-editor]") || el("[data-sh-try]")) {
       const art = current();
       if (window.XyntalDesignOverlay) window.XyntalDesignOverlay.open({ id: art && art.ebene !== "seite" ? art.id : undefined, trigger: e.target.closest("button") });
       return;
     }
-    if (el("[data-recheck]")) { waitUnlock(9); return; }
-    const buyBtn = el("[data-buy]");
+    if (el("[data-sh-recheck]")) { waitUnlock(9); return; }
+    const buyBtn = el("[data-sh-buy]");
     if (buyBtn) {
       if (buyBtn.disabled || !window.XyntalDesignPack) return;
       buyBtn.disabled = true; // Doppelklick: nur ein Checkout
@@ -687,11 +688,11 @@
     }
   });
   document.addEventListener("change", (e) => {
-    if (e.target.matches("[data-combine]")) { combine = e.target.checked; const art = current(); if (art) renderStage(art); }
+    if (e.target.matches("[data-sh-combine]")) { combine = e.target.checked; const art = current(); if (art) renderStage(art); }
   });
   document.addEventListener("submit", async (e) => {
     const f = e.target;
-    if (f.matches("[data-search]")) {
+    if (f.matches("[data-sh-search]")) {
       e.preventDefault();
       const q = f.q.value.trim();
       if (suggIndex >= 0 && suggItems[suggIndex]) { const it = suggItems[suggIndex]; if (it.kind === "q") remember(it.q); go(it.kind === "q" ? `${BASE}/suche?q=${encodeURIComponent(it.q)}` : it.href); return; }
@@ -700,7 +701,7 @@
       f.q.blur();
       return;
     }
-    if (f.matches("[data-voucher]")) {
+    if (f.matches("[data-sh-voucher]")) {
       e.preventDefault();
       const btn = f.querySelector("button");
       const code = f.code.value.trim();
@@ -716,9 +717,9 @@
       } else { note = { text: res.message, kind: "error" }; const art = current(); if (art) refreshBuy(art); }
       return;
     }
-    if (f.matches("[data-admin-status]")) {
+    if (f.matches("[data-sh-admin-status]")) {
       e.preventDefault();
-      const art = current(), msg = f.querySelector("[data-admin-msg]"), btn = f.querySelector("button");
+      const art = current(), msg = f.querySelector("[data-sh-admin-msg]"), btn = f.querySelector("button");
       if (!art || btn.disabled) return;
       const ids = art.typ === "bundle" ? art.items : [art.id];
       btn.disabled = true;
@@ -726,9 +727,10 @@
       try {
         const n = await rpc("admin_set_cosmetic_status", { p_ids: ids, p_status: f.status.value });
         // Freigabe neu laden, Katalog neu bauen
-        window.XyntalKatalog && (acc = await refreshAccess());
-        msg.textContent = fmt(n === 1 ? "1 Teil geändert." : "{n} Teile geändert.", { n: Number(n) || 0 });
+        acc = await refreshAccess();
+        adminNote = fmt(n === 1 ? "1 Teil geändert." : "{n} Teile geändert.", { n: Number(n) || 0 });
         route(true);
+        adminNote = "";
       } catch (err) {
         msg.textContent = /Could not find|PGRST202|does not exist/.test(String(err && err.message)) ? t("Die Migration 20270108120000 ist noch nicht eingespielt.") : t("Das hat nicht geklappt.");
       } finally { btn.disabled = false; }
@@ -748,20 +750,26 @@
     return r ? byId.get(r[1]) : null;
   }
   document.addEventListener("input", (e) => {
-    if (!e.target.matches("[data-q]")) return;
+    if (!e.target.matches("[data-sh-q]")) return;
     clearTimeout(suggTimer);
     const q = e.target.value;
     suggTimer = setTimeout(() => suggest(q), 90);
   });
-  document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-q]") && !e.target.value) suggest(""); });
-  document.addEventListener("keydown", (e) => {
+  document.addEventListener("focusin", (e) => { if (e.target.matches && e.target.matches("[data-sh-q]") && !e.target.value) suggest(""); });
+  // „/“ und Strg/⌘+K gehen im Store an die Store-Suche, nicht an die Website-Suche der Kopfzeile (site-search.js)
+  window.addEventListener("keydown", (e) => {
     const typing = e.target.matches && e.target.matches("input, textarea, select, [contenteditable]");
-    if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
-      const input = bar.querySelector("[data-q]");
-      if (input && !bar.hidden) { e.preventDefault(); input.focus(); input.select(); }
-      return;
+    if ((e.key === "/" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k")) {
+      const input = bar.querySelector("[data-sh-q]");
+      if (!input || bar.hidden || (root() && !root().hidden)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      input.focus(); input.select();
     }
-    if (e.target.matches && e.target.matches("[data-q]")) {
+  }, true);
+  const root = () => document.querySelector(".dov");
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches && e.target.matches("[data-sh-q]")) {
       if (e.key === "ArrowDown") { e.preventDefault(); moveSugg(1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); moveSugg(-1); }
       else if (e.key === "Escape") { if (!bar.querySelector("#sh-sugg").hidden) { e.preventDefault(); closeSugg(); } else e.target.blur(); }
@@ -771,7 +779,7 @@
       const s = bar.querySelector("#sh-sheet");
       if (s && !s.hidden) { closeSheet(); return; }
       const m = bar.querySelector("#sh-mega");
-      if (m && !m.hidden) { closeMega(); bar.querySelector("[data-mega]").focus(); }
+      if (m && !m.hidden) { closeMega(); bar.querySelector("[data-sh-mega]").focus(); }
     }
     if (e.key === "Tab") {
       const s = bar.querySelector("#sh-sheet");

@@ -18,7 +18,7 @@
 .dov-x:hover { background: var(--dov-panel-2); color: var(--dov-text); }
 .dov-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
-.dov-body { display: grid; grid-template-columns: 224px minmax(0, 1fr) minmax(340px, 420px); min-height: 0; }
+.dov-body { display: grid; grid-template-columns: 224px minmax(0, 1fr) minmax(340px, 420px); grid-template-rows: minmax(0, 1fr); min-height: 0; overflow: hidden; }
 .dov-wait, .dov-fail { grid-column: 1 / -1; align-self: center; justify-self: center; display: grid; gap: 12px; justify-items: center; color: var(--dov-text-2); }
 
 /* Ebenen */

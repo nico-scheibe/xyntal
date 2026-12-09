@@ -1,0 +1,179 @@
+// Store unter xyntal.com/store (public/store.html, shop-app.js): nur Admins sehen den Inhalt, Gäste und Nutzer „kommt bald“;
+// Start, Kategorie, Kollektion, Detail mit Vorschau, Suche (Vorschläge, Tastatur, Tippfehler, Synonyme, Filter in der Adresse,
+// zuletzt gesucht), Mega-Menü, Handy-Menü (Fokusfalle, ESC), Anwenden + Rückgängig, Kaufen (Doppelklick = ein Checkout,
+// Abbruch), Gutschein, Admin-Status, Ansicht als Nutzer, Karten-Vorlagen, keine toten Links, keine Konsolenfehler.
+// Start: node tests/store-shop.cjs   (Server: python3 server.py auf Port 4173)
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const T = require('./design-overlay.cjs');
+const base = `http://localhost:${process.env.PORT || 4173}`;
+
+const ready = (pg) => pg.waitForSelector('.sh-main > .sh-wrap:not(.sh-boot)', { timeout: 15000 });
+async function store(browser, opts) {
+  const r = await T.open(browser, { admin: true, url: '/store', wait: '.sh-main > *', ...opts });
+  await ready(r.pg);
+  return r;
+}
+const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >> nth=0`); await pg.waitForFunction((h) => location.pathname + location.search === h, href); };
+
+(async () => {
+  const browser = await chromium.launch();
+  let checks = 0;
+  const ok = (v, m) => { assert.ok(v, m); checks++; };
+
+  // ---------- 1. Nicht öffentlich: Gast und Nutzer sehen „kommt bald“, keine Artikel, keine Entwürfe ----------
+  for (const who of ['gast', 'nutzer']) {
+    const r = await T.open(browser, { url: '/store/artikel/noir.x-siegel', wait: '.sh-soon', guest: who === 'gast' });
+    ok(await r.pg.locator('.sh-soon h1').innerText() === 'Der Xyntal Store kommt bald.', `${who}: kommt bald`);
+    ok(await r.pg.locator('[data-shop-bar]').isHidden(), `${who}: keine Leiste`);
+    ok(await r.pg.locator('.sh-tile').count() === 0, `${who}: keine Artikel`);
+    ok(await r.pg.locator('meta[name="robots"][content="noindex, nofollow"]').count() === 1, 'noindex');
+    assert.deepEqual(r.errors, []);
+    await r.ctx.close();
+  }
+
+  // ---------- 2. Admin: Start, Kategorien, Entwürfe markiert ----------
+  const { ctx, pg, errors, s } = await store(browser, {});
+  ok(await pg.locator('.sh-hero h1').innerText() === 'Nacht & Himmel', 'Kollektion im Hero');
+  await pg.waitForSelector('.sh-hero-stage .my-card');
+  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 1 && await pg.locator('.sh-sec h2', { hasText: 'Bundles' }).count() === 1, 'Abschnitte');
+  const firstBundle = await pg.locator('.sh-sec:has(h2:text-is("Bundles")) .sh-tile-name').first().innerText();
+  ok(['Mitternacht', 'Dämmerung', 'Jade', 'Frost'].includes(firstBundle), `freigegebene Bundles zuerst: ${firstBundle}`);
+  ok(await pg.locator('.sh-badge.is-draft').count() > 0, 'Entwürfe markiert');
+  await pg.waitForSelector('.sh-grid.is-tpls .sh-tile.is-tpl');
+  // Mega-Menü: öffnen, ESC schließt und gibt den Fokus zurück
+  await pg.click('[data-sh-mega]');
+  ok(await pg.locator('#sh-mega').isVisible(), 'Mega-Menü offen');
+  await pg.keyboard.press('Escape');
+  ok(await pg.locator('#sh-mega').isHidden() && await pg.evaluate(() => document.activeElement.matches('[data-sh-mega]')), 'ESC schließt Mega-Menü');
+  // Kategorie und Kollektion
+  await nav(pg, '/store/kategorie/bundle');
+  ok(await pg.locator('.sh-head h1').innerText() === 'Bundles', 'Kategorie');
+  await pg.goto(`${base}/store/kollektion/natur-elemente`); await ready(pg);
+  ok(await pg.locator('.sh-head h1').innerText() === 'Natur & Elemente', 'Kollektion');
+  ok(await pg.locator('.sh-tile-name', { hasText: 'Jade' }).count() > 0, 'Jade in Natur & Elemente');
+
+  // ---------- 3. Suche ----------
+  const q = pg.locator('[data-sh-q]');
+  await pg.keyboard.press('/');
+  ok(await pg.evaluate(() => document.activeElement.matches('[data-sh-q]')), '/ fokussiert die Suche');
+  await q.fill('rahmn'); // Tippfehler
+  await pg.waitForSelector('#sh-sugg:not([hidden]) .sh-sugg-item');
+  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Rahmen' }).count() === 1, 'Tippfehler: Gruppe Rahmen');
+  await pg.keyboard.press('ArrowDown');
+  ok(await q.getAttribute('aria-activedescendant') === 'sh-sugg-0', 'Pfeiltaste wählt Vorschlag');
+  await pg.keyboard.press('Escape');
+  ok(await pg.locator('#sh-sugg').isHidden(), 'ESC schließt Vorschläge');
+  await q.fill('winter');
+  await pg.keyboard.press('Enter');
+  await pg.waitForFunction(() => location.pathname === '/store/suche');
+  ok(await pg.locator('.sh-tile-name', { hasText: 'Frost' }).count() > 0, 'Synonym winter → Frost');
+  ok(new URL(pg.url()).searchParams.get('q') === 'winter', 'q in der Adresse');
+  await nav(pg, '/store/suche?q=winter&typ=rahmen');
+  ok(await pg.locator('.sh-tile').count() >= 1 && (await pg.locator('.sh-tile small').allInnerTexts()).every((x) => x.startsWith('Rahmen')), 'Filter typ in der Adresse');
+  await pg.goto(`${base}/store/suche?q=xqzv`); await ready(pg);
+  ok(await pg.locator('.sh-emptybox').count() === 1, 'leerer Zustand');
+  await pg.goto(`${base}/store/suche?preis=frei`); await ready(pg);
+  ok((await pg.locator('.sh-tile:not(.is-tpl) .sh-price').allInnerTexts()).every((x) => x === 'Kostenlos'), 'Preis-Filter');
+  await q.fill(''); await q.focus();
+  await pg.waitForSelector('#sh-sugg:not([hidden])');
+  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Zuletzt gesucht' }).count() === 1 && await pg.locator('#sh-sugg b', { hasText: 'winter' }).count() === 1, 'zuletzt gesucht');
+  await pg.keyboard.press('Escape');
+  await pg.keyboard.press('Control+k');
+  ok(await pg.evaluate(() => document.activeElement.matches('[data-sh-q]')), 'Strg+K fokussiert die Suche');
+  await pg.keyboard.press('Escape'); await pg.keyboard.press('Escape');
+
+  // ---------- 4. Detail: Vorschau Karte/Profil/Handy, Anwenden, Rückgängig ----------
+  await pg.goto(`${base}/store/artikel/kol.jade.rahmen`); await ready(pg);
+  await pg.waitForSelector('[data-sh-stage] .my-card > .cx-frame[data-cx-id="kol.jade.rahmen"]');
+  await pg.click('[data-sh-view="profile"]');
+  await pg.waitForSelector('[data-sh-stage] .kst-prof');
+  await pg.click('[data-sh-view="mobile"]');
+  ok(await pg.locator('[data-sh-stage].is-mobile .my-card').count() === 1, 'Handy-Vorschau');
+  await pg.click('[data-sh-apply]');
+  await pg.waitForSelector('[data-sh-undo]');
+  ok(s.look.frame === 'kol.jade.rahmen' && s.look.cursor === 'dot' && s.look.music_title === 'Mein Track', 'angewendet, Rest bleibt');
+  ok((await pg.locator('.sh-note').innerText()).startsWith('Angewendet'), 'Erfolg');
+  await pg.click('[data-sh-undo]');
+  await pg.waitForSelector('[data-sh-apply]');
+  ok(!s.look.frame, 'rückgängig');
+  // Bundle anwenden: alle Teile
+  await pg.goto(`${base}/store/artikel/kol.frost`); await ready(pg);
+  await pg.click('[data-sh-apply]');
+  await pg.waitForSelector('[data-sh-undo]');
+  ok(s.look.theme === 'kol.frost.thema' && s.look.deco === 'kol.frost.deko' && s.look.plate === 'kol.frost.schild', 'Bundle angewendet');
+  // Admin-Status
+  await pg.goto(`${base}/store/artikel/noir.x-siegel`); await ready(pg);
+  await pg.selectOption('[data-sh-admin-status] select', 'live');
+  await pg.click('[data-sh-admin-status] button');
+  await pg.waitForFunction(() => /geändert/.test(document.querySelector('[data-sh-admin-msg]').textContent));
+  ok(s.status.length === 5 && s.status.every(([, st]) => st === 'live'), 'Status je Teil des Bundles');
+  // Ansicht als Nutzer: Entwurf weg, Kaufen statt Anwenden
+  await pg.click('[data-sh-as-user]');
+  ok(await pg.locator('.sh-emptybox').count() === 1, 'als Nutzer: Entwurf nicht sichtbar');
+  await pg.goto(`${base}/store/artikel/kol.mitternacht.rahmen`); await ready(pg);
+  ok(await pg.locator('[data-sh-as-user]').getAttribute('aria-pressed') === 'false', 'Seitenwechsel setzt Ansicht zurück');
+  await pg.click('[data-sh-as-user]');
+  ok(await pg.locator('[data-sh-buy]').count() === 1, 'als Nutzer: Kaufen');
+  ok(await pg.locator('.sh-tile .sh-badge.is-draft').count() === 0, 'als Nutzer: keine Entwurfs-Kacheln');
+  // Overlay aus dem Store
+  await pg.click('[data-sh-try]');
+  await pg.waitForSelector('.dov [data-dov-pick="kol.mitternacht.rahmen"][aria-pressed="true"]');
+  await pg.keyboard.press('Escape');
+  await pg.waitForSelector('[data-dov-discard]');
+  await pg.click('[data-dov-discard]');
+  ok(await pg.locator('.dov').isHidden(), 'Overlay zu');
+
+  // ---------- 5. Karten-Vorlagen, Meine Artikel, tote Links ----------
+  await pg.goto(`${base}/store/vorlagen`); await ready(pg);
+  await pg.waitForSelector('.sh-tile.is-tpl');
+  ok(await pg.locator('.sh-tile.is-tpl a[href="/vorlagen/nachtblau"]').count() === 1, 'Vorlage führt zur Vorlagen-Seite');
+  await pg.goto(`${base}/store/meine`); await ready(pg);
+  ok(await pg.locator('.sh-head h1').innerText() === 'Meine Artikel', 'Meine Artikel');
+  const hrefs = await pg.$$eval('a[href]', (as) => [...new Set(as.map((a) => a.getAttribute('href')))].filter((h) => h.startsWith('/') && !h.startsWith('//')));
+  for (const h of hrefs) {
+    const res = await pg.request.get(`${base}${h.split('#')[0]}`);
+    ok(res.status() === 200, `Link ${h}: ${res.status()}`);
+  }
+  assert.deepEqual(errors, []);
+  await ctx.close();
+
+  // ---------- 6. Kaufen: Doppelklick = ein Checkout, Fehler mit erneutem Versuch ----------
+  {
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/kol.jade.deko', wait: '.sh-main > *' });
+    await ready(r.pg);
+    let calls = 0;
+    await r.ctx.route('https://api.xyntal.de/**', async (route) => { calls++; await new Promise((x) => setTimeout(x, 300)); await route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"test"}' }); });
+    await r.pg.click('[data-sh-as-user]');
+    await r.pg.locator('[data-sh-buy]').dblclick();
+    await r.pg.waitForSelector('.sh-note.is-error');
+    ok(calls <= 1, `Doppelklick: ${calls} Checkout`);
+    ok(await r.pg.locator('[data-sh-buy]').isEnabled(), 'nach Fehler wieder klickbar');
+    await r.ctx.close();
+  }
+  // ---------- 7. Rückkehr von Stripe: abgebrochen ----------
+  {
+    const r = await T.open(browser, { admin: true, url: '/store/artikel/kol.jade.deko?checkout=cancelled', wait: '.sh-main > *', init: () => sessionStorage.setItem('xy-pack-buy', 'store') });
+    await ready(r.pg);
+    await r.pg.click('[data-sh-as-user]');
+    ok((await r.pg.locator('.sh-note').innerText()).includes('nichts berechnet'), 'Abbruch: nichts berechnet');
+    ok(!new URL(r.pg.url()).searchParams.has('checkout'), 'checkout aus der Adresse');
+    await r.ctx.close();
+  }
+  // ---------- 8. Handy: Menü als Vollbild, Fokusfalle, ESC ----------
+  {
+    const r = await store(browser, { width: 390, height: 844 });
+    await r.pg.click('[data-sh-sheet-open]');
+    ok(await r.pg.locator('#sh-sheet').isVisible(), 'Handy-Menü offen');
+    ok(await r.pg.evaluate(() => document.documentElement.classList.contains('sh-locked')), 'Scroll gesperrt');
+    for (let i = 0; i < 40; i++) await r.pg.keyboard.press('Tab');
+    ok(await r.pg.evaluate(() => document.querySelector('#sh-sheet').contains(document.activeElement)), 'Fokus bleibt im Menü');
+    await r.pg.keyboard.press('Escape');
+    ok(await r.pg.locator('#sh-sheet').isHidden(), 'ESC schließt');
+    ok(await r.pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'keine Seitenverbreiterung');
+    assert.deepEqual(r.errors, []);
+    await r.ctx.close();
+  }
+  await browser.close();
+  console.log(`store-shop: ${checks} Prüfungen grün`);
+})().catch((e) => { console.error(e); process.exit(1); });
