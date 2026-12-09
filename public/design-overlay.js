@@ -41,7 +41,7 @@
   function deps() {
     return Promise.all([
       add("link", { rel: "stylesheet", href: `/design-overlay.css?v=${V}` }),
-      add("link", { rel: "stylesheet", href: "/design-katalog.css?v=3" }),
+      add("link", { rel: "stylesheet", href: "/design-katalog.css?v=4" }),
       add("link", { rel: "stylesheet", href: "/card-look.css?v=4" }),
       add("link", { rel: "stylesheet", href: "/xcard.css?v=109" }),
       window.XyntalLook ? null : add("script", { src: "/card-look.js?v=4", async: false }),
