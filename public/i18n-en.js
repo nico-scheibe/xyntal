@@ -7047,6 +7047,19 @@ window.XYNTAL_EN = {
   // Schalter für Besucher auf xyntal.com/name (u.js)
   "Effekte aus": "Effects off",
   "Effekte an": "Effects on",
+  // Baukasten: Abschnitt „Karte“ (profile-kit.js, profile-builder.js)
+  "Wo man dich findet – als Stadt oder genaue Adresse": "Where people can find you – as a city or an exact address",
+  "Wo du mich findest": "Where to find me",
+  "Ort oder Adresse": "Place or address",
+  "Genauigkeit": "Precision",
+  "Nur Stadt": "City only",
+  "Genaue Adresse": "Exact address",
+  "Diesen Baustein bearbeitest du in der Xyntal-App.": "You edit this block in the Xyntal app.",
+  "Karte anzeigen": "Show map",
+  "Dabei wird die Karte von Apple geladen.": "This loads the map from Apple.",
+  "In Apple Karten öffnen": "Open in Apple Maps",
+  "Apple-Karte wird geladen …": "Loading Apple map …",
+  "Die Karte änderst du in der Xyntal-App. Hier kannst du sie nur verschieben oder löschen.": "You change the map in the Xyntal app. Here you can only move or delete it.",
 };
 
 // Texte mit eingesetzten Werten (Zahlen, Namen). Gruppen werden selbst wieder übersetzt.
