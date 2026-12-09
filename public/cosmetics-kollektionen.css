@@ -1,0 +1,129 @@
+/* Xyntal Cosmetics – Kollektionen (zu cosmetics-kollektionen.js). Präfix cx-k-.
+ * Ebenen-Modell und z-Stufen: cosmetics.css (--cx-z-*). Bewegung nur transform/opacity, nur über .cx-k-a,
+ * gestoppt von prefers-reduced-motion, .cx-still (Fläche) und .cx-k-still (Teil). */
+
+@keyframes cx-k-spin { to { transform: rotate(360deg); } }
+@keyframes cx-k-spin-c { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes cx-k-twinkle { 0%, 100% { opacity: .45; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes cx-k-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes cx-k-glow { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
+@keyframes cx-k-glint { 0%, 70%, 100% { opacity: .55; transform: scale(.9) rotate(0deg); } 82% { opacity: 1; transform: scale(1.12) rotate(30deg); } }
+@keyframes cx-k-pop { 0% { opacity: 0; transform: scale(.2); } 35% { opacity: 1; transform: scale(1.15); } 100% { opacity: 0; transform: scale(.8); } }
+@keyframes cx-k-shoot { 0% { opacity: 0; transform: translate(-10%, -10%) rotate(24deg) scaleX(.3); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(120%, 70%) rotate(24deg) scaleX(1); } }
+@keyframes cx-k-fall { 0% { opacity: 0; transform: translateY(0); } 12% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(105%); } }
+@keyframes cx-k-turn { from { transform: rotate(0deg) translateX(0); } 50% { transform: rotate(160deg) translateX(10px); } to { transform: rotate(320deg) translateX(-6px); } }
+@keyframes cx-k-rays { 0% { opacity: 0; transform: rotate(-6deg) scale(.92); } 40% { opacity: 1; } 100% { opacity: 0; transform: rotate(6deg) scale(1.04); } }
+@keyframes cx-k-warm { 0% { opacity: 0; } 35% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes cx-k-drift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
+@keyframes cx-k-sweep { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.cx-k-o110 { transform-origin: 110px 110px; }
+.cx-k-fb { transform-box: fill-box; transform-origin: center; }
+.cx-k-deko { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cx-k-sway { transform-origin: 0 0; }
+
+/* ------------------------------------------------------------------ Kartenrahmen
+ * Auf der Karte: Ebene 22 px außen (card-cosmetics.css); --cx-k-s = Breite des Streifens, Ornamente sitzen mittig darin.
+ * Auf anderen Flächen (Profil-Kopf, Seite) liegt der Rahmen innen am Rand, der Streifen ist dort 12 px. */
+[class*="cx-k-f-"] {
+  --cx-k-s: var(--cx-o-t, 12px);
+  position: absolute; inset: 0; pointer-events: none; box-sizing: border-box; border-radius: inherit; container-type: size;
+}
+[class*="cx-k-f-"]::before, [class*="cx-k-f-"]::after {
+  content: ''; position: absolute; pointer-events: none; box-sizing: border-box; border-radius: inherit;
+}
+/* Außenlinie: Verlauf als 1,5-px-Ring (Maske), innen eine Haarlinie 5 px daneben */
+[class*="cx-k-f-"]::before {
+  inset: 0; padding: 1.5px; background: var(--cx-k-line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+[class*="cx-k-f-"]::after { inset: 5px; border: 1px solid var(--cx-k-hair); }
+.cx-k-f-mitternacht { --cx-k-line: linear-gradient(150deg, #E8EEFF, #6F84C8 35%, #2A3B7A 60%, #AFC1FF); --cx-k-hair: rgba(175, 193, 255, .22); --cx-k-sw: #F4F7FF; }
+.cx-k-f-jade { --cx-k-line: linear-gradient(150deg, #B9F2D6, #2E9C72 40%, #0E5A45 65%, #D9B46A); --cx-k-hair: rgba(217, 180, 106, .3); --cx-k-sw: #F6E3A6; }
+.cx-k-f-daemmerung { --cx-k-line: linear-gradient(150deg, #FFD59A, #FF8A6B 40%, #9B5BD6 75%, #FFC27A); --cx-k-hair: rgba(255, 179, 138, .22); --cx-k-sw: #FFE6B3; }
+.cx-k-f-frost { --cx-k-line: linear-gradient(150deg, #FFFFFF, #A9E3FF 40%, #4E8FC4 70%, #E3F5FF); --cx-k-hair: rgba(223, 244, 255, .3); --cx-k-sw: #FFFFFF; }
+/* Dämmerung: breiterer Ring, dazu ein sehr weicher Schein nach innen (dezent, nico 08.12.) */
+.cx-k-f-daemmerung::before { padding: 2.5px; }
+.cx-k-f-daemmerung::after { inset: 0; border: 0; box-shadow: inset 0 0 14px 2px rgba(255, 155, 107, .16); }
+
+/* Glanzlicht: ein Lichtpunkt läuft langsam auf der Außenlinie um (rotierender Verlauf, auf den Ring maskiert) */
+.cx-k-sweep {
+  position: absolute; inset: 0; border-radius: inherit; overflow: hidden; padding: 1.5px; container-type: size;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.cx-k-f-daemmerung .cx-k-sweep { padding: 2.5px; }
+.cx-k-sweep::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 150cqmax; height: 150cqmax;
+  background: conic-gradient(from 0deg, transparent 0 78%, var(--cx-k-sw) 88%, transparent 96%);
+  transform: translate(-50%, -50%); animation: cx-k-sweep 9s linear infinite;
+}
+.cx-k-f-daemmerung .cx-k-sweep::before { animation-duration: 14s; }
+.cx-k-f-jade .cx-k-sweep::before { animation-duration: 12s; }
+.cx-k-fr { position: absolute; inset: 0; }
+/* Ornament auf einer Kante: mittig im Streifen, an Stelle --at (nie in den Ecken: --at liegt zwischen 20 und 85 %) */
+.cx-k-mark { position: absolute; display: block; width: 12px; height: 12px; margin: -6px 0 0 -6px; z-index: 1; }
+.cx-k-on-t { top: calc(var(--cx-k-s) / 2); left: var(--at); }
+.cx-k-on-b { top: calc(100% - var(--cx-k-s) / 2); left: var(--at); }
+.cx-k-on-l { left: calc(var(--cx-k-s) / 2); top: var(--at); }
+.cx-k-on-r { left: calc(100% - var(--cx-k-s) / 2); top: var(--at); }
+.cx-k-mark > b { position: absolute; inset: 0; display: block; background: no-repeat center / contain; }
+.cx-k-mark-star > b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cpath d='M0,-10 C0.8,-3 3,-0.8 10,0 C3,0.8 0.8,3 0,10 C-0.8,3 -3,0.8 -10,0 C-3,-0.8 -0.8,-3 0,-10Z' fill='%23F4F7FF'/%3E%3C/svg%3E");
+  animation: cx-k-twinkle 3.4s ease-in-out infinite;
+}
+.cx-k-mark-leaf { width: 14px; height: 18px; margin: -9px 0 0 -7px; }
+.cx-k-mark-leaf > b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -12 16 24'%3E%3Cpath d='M0,-11 C6,-6 6,4 0,11 C-6,4 -6,-6 0,-11Z' fill='%235FD3A5' stroke='%23D9B46A' stroke-width='1'/%3E%3Cpath d='M0,-9 L0,9' stroke='%230E5A45' stroke-width='.8'/%3E%3C/svg%3E");
+  animation: cx-k-sway 5s ease-in-out infinite alternate; transform-origin: 50% 100%;
+}
+.cx-k-mark-flake { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; }
+.cx-k-mark-flake > b {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'%3E%3Cpath d='M0,-9 L0,9 M-7.8,-4.5 L7.8,4.5 M-7.8,4.5 L7.8,-4.5 M0,-9 L-2.2,-11.2 M0,-9 L2.2,-11.2 M0,9 L-2.2,11.2 M0,9 L2.2,11.2' stroke='%23EAF8FF' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E");
+  animation: cx-k-glint 3.6s ease-in-out infinite;
+}
+/* Auf schmalen Flächen (Namensleiste, Vorschau-Kacheln) keine Ornamente, nur die Linien */
+@container (max-height: 90px) { .cx-k-fr { display: none; } }
+@container (max-width: 160px) { .cx-k-fr { display: none; } }
+
+/* ------------------------------------------------------------------ Profil-Effekte */
+.cx-k-fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: inherit; }
+.cx-k-lane { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.cx-k-dot { position: absolute; display: block; }
+.cx-k-dot > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.cx-k-pop { opacity: 0; }
+.cx-k-shoot {
+  position: absolute; left: 8%; top: 10%; width: 46%; height: 2px; border-radius: 2px; opacity: 0; transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(244, 247, 255, 0), #F4F7FF 85%, #FFFFFF);
+  box-shadow: 0 0 8px rgba(175, 193, 255, .7);
+}
+.cx-k-rays {
+  position: absolute; left: -30%; right: -30%; top: -55%; height: 120%; opacity: 0; transform-origin: 50% 0;
+  background: repeating-conic-gradient(from 160deg at 50% 0, rgba(255, 213, 154, .22) 0 4deg, transparent 4deg 13deg);
+  -webkit-mask: radial-gradient(ellipse at 50% 0, #000 20%, transparent 70%); mask: radial-gradient(ellipse at 50% 0, #000 20%, transparent 70%);
+}
+.cx-k-warm { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at 50% 0, rgba(255, 155, 107, .28), transparent 65%); }
+
+/* ------------------------------------------------------------------ Banner */
+.cx-k-banner { position: relative; width: 100%; height: 100%; min-height: inherit; overflow: hidden; pointer-events: none; }
+.cx-k-banner > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.cx-k-banner-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, .28)); }
+
+/* ------------------------------------------------------------------ Namensschilder */
+.cx-k-plate { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: inherit; }
+.cx-k-plate::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 35%, var(--cx-k-tint) 100%); }
+.cx-k-plate-art { position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: 60%; aspect-ratio: 2; display: block; overflow: visible; }
+.cx-k-plate-mitternacht { --cx-k-tint: rgba(42, 59, 122, .5); }
+.cx-k-plate-jade { --cx-k-tint: rgba(31, 90, 73, .5); }
+.cx-k-plate-daemmerung { --cx-k-tint: rgba(142, 63, 140, .45); }
+.cx-k-plate-frost { --cx-k-tint: rgba(36, 85, 126, .5); }
+
+/* ------------------------------------------------------------------ Ohne Bewegung / weniger Bewegung */
+.cx-k-still .cx-k-a, .cx-k-still.cx-k-a, .cx-k-still .cx-k-mark > b, .cx-k-still::before,
+.cx-still .cx-k-a, .cx-still .cx-k-mark > b, .cx-still .cx-k-sweep::before { animation: none !important; }
+.cx-still .cx-k-sweep, .cx-k-sweep.cx-k-still { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cx-k-a, .cx-k-mark > b, .cx-k-sweep::before { animation: none !important; }
+  .cx-k-sweep { display: none; }
+}

@@ -15,7 +15,8 @@ const template = fs.readFileSync(path.join(__dirname, 'site-header.html'), 'utf8
 const HEADER_RE = /<header class="nav"[^>]*>[\s\S]*?<\/header>|<header class="nav"><\/header>/;
 const NEEDS = ['site-header.css', 'winter.css', 'site-search.css', 'flow.css', 'flow.js', 'i18n.js', 'site-search.js', 'account-menu.js'];
 // Weiterleitungen und Seiten ohne sichtbaren Inhalt brauchen keine Kopfzeile
-const NO_HEADER = new Set(['beta.html', 'mitglied-werden.html', 'meine-seite.html', 'index-neu.html', 'google9117876a08b467ff.html']);
+// Interne Testseiten (cosmetics-*.html) und das eingebettete Widget (xp-widget.html) haben bewusst keine Kopfzeile
+const NO_HEADER = new Set(['beta.html', 'mitglied-werden.html', 'meine-seite.html', 'index-neu.html', 'google9117876a08b467ff.html', 'cosmetics-matrix.html', 'cosmetics-test.html', 'xp-widget.html']);
 
 function headerFor(file, current) {
   const page = file.replace(/\.html$/, '');

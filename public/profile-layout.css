@@ -221,3 +221,7 @@
  .profile-layout .btn, .profile-layout .xm-chip, .profile-layout .xm-tags .xm-suggest .xm-chip, .profile-layout .le-add { min-height: 44px; }
  #panel-karte .xcard-frame { min-height: 640px; }
 }
+
+/* Die Bereiche füllen sich erst nach dem Laden (Supabase). Ohne Mindesthöhe stand die Fußzeile kurz im Bild und sprang
+   dann nach unten (Layout-Verschiebung ~0,2). Mit voller Bildschirmhöhe liegt sie von Anfang an außerhalb. */
+.profile-layout { min-height: 100vh; align-content: start; }

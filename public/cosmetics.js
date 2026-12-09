@@ -74,6 +74,9 @@
       areas: Array.isArray(raw.areas) ? raw.areas.filter((a) => AREAS.includes(a)) : [],
       animated: !!raw.animated,
       price: typeof raw.price === "string" ? raw.price.slice(0, 40) : "Gestaltungspaket",
+      // Freigabe im Katalog: 'live' (im Store für alle) oder 'draft' (nur Admins). Ohne Angabe Entwurf, damit nichts
+      // aus Versehen öffentlich wird. Maßgeblich ist der Server (setAccess, public.cosmetic_items).
+      status: raw.status === "live" ? "live" : "draft",
     };
     if (source === "image") {
       it.asset = asset(raw.asset);
@@ -106,6 +109,9 @@
       id: p.id, name: typeof p.name === "string" ? p.name.slice(0, 80) : p.id,
       items: Object.freeze((Array.isArray(p.items) ? p.items : []).filter(validId).slice(0, 50)),
       price: typeof p.price === "string" ? p.price.slice(0, 40) : "Gestaltungspaket",
+      collection: typeof p.collection === "string" ? p.collection.slice(0, 60) : "",
+      blurb: typeof p.blurb === "string" ? p.blurb.slice(0, 160) : "",
+      status: p.status === "live" ? "live" : "draft",
     });
   }
 
@@ -154,6 +160,27 @@
     return [...packs, ...[...registeredPacks.values()].filter((p) => !packs.some((x) => x.id === p.id))];
   }
 
+  // ---------- Freigabe (Entwurf / im Store) ----------
+  // Der Server sagt, was freigegeben ist (get_cosmetics_access: live für alle, draft nur für Admins). Bis er
+  // antwortet, gilt der status aus dem Katalog. Entwürfe sieht nur, wer Admin ist – angewendet werden sie
+  // ohnehin nur dort, wo card_look_clean sie durchlässt (serverseitig).
+  const access = { admin: false, live: null, draft: null };
+  function setAccess(a) {
+    const o = a && typeof a === "object" ? a : {};
+    access.admin = o.admin === true;
+    access.live = Array.isArray(o.live) ? new Set(o.live.filter(validId)) : null;
+    access.draft = Array.isArray(o.draft) ? new Set(o.draft.filter(validId)) : null;
+  }
+  function isDraft(id) {
+    const it = typeof id === "string" ? get(id) : id;
+    if (!it) return true;
+    if (access.live) return !access.live.has(it.id);
+    return it.status !== "live";
+  }
+  const visible = (id) => access.admin || !isDraft(id);
+  const packDraft = (p) => !p || p.items.length === 0 || p.items.every((i) => isDraft(i));
+  const packVisible = (p) => access.admin || !packDraft(p);
+
   // Aufrufe vor dem Laden des Katalogs warten auf ready
   const later = (fn) => (...args) => {
     if (loaded) return fn(...args);
@@ -170,9 +197,21 @@
 
   // Ebenen brauchen einen positionierten Träger. :where(.cx-host) in cosmetics.css greift auch bei
   // noch nicht eingehängten Elementen; eine eigene position-Regel des Elements gewinnt.
+  // Die Prüfung auf position: static läuft gesammelt einmal pro Bild (requestAnimationFrame): getComputedStyle direkt
+  // nach dem Einhängen jeder Ebene erzwang sonst je Element eine Stil-Berechnung der ganzen Seite (lange Aufgaben im Store).
+  const hostCheck = new Set();
+  let hostRaf = 0;
   function host(el) {
     el.classList.add("cx-host");
-    if (el.isConnected && getComputedStyle(el).position === "static") el.style.position = "relative";
+    if (!el.isConnected) return;
+    hostCheck.add(el);
+    if (!hostRaf) hostRaf = requestAnimationFrame(() => {
+      hostRaf = 0;
+      const els = [...hostCheck];
+      hostCheck.clear();
+      const fix = els.filter((e) => e.isConnected && getComputedStyle(e).position === "static");
+      fix.forEach((e) => { e.style.position = "relative"; });
+    });
   }
 
   function layer(tag, cls) {
@@ -369,9 +408,17 @@
       const size = Math.round(d * DECO_FACTOR * 100) / 100;
       const key = `${d}|${small}`;
       if (leaf) {
-        const a = avatarEl.getBoundingClientRect(), p = anchor.getBoundingClientRect();
-        box.style.left = `${a.left - p.left - anchor.clientLeft + anchor.scrollLeft + a.width / 2}px`;
-        box.style.top = `${a.top - p.top - anchor.clientTop + anchor.scrollTop + a.height / 2}px`;
+        // Liegt die Fläche in einem skalierten Vorfahren (Kartenneigung, Vorschau), sind Bildschirm-Pixel ≠ CSS-Pixel:
+        // ohne Umrechnung säße die Deko um einige Pixel neben dem Profilbild (Matrix-Test, Handy).
+        if (avatarEl.offsetParent === anchor) {
+          box.style.left = `${avatarEl.offsetLeft + avatarEl.offsetWidth / 2}px`;
+          box.style.top = `${avatarEl.offsetTop + avatarEl.offsetHeight / 2}px`;
+        } else {
+          const a = avatarEl.getBoundingClientRect(), p = anchor.getBoundingClientRect();
+          const k = anchor.offsetWidth ? p.width / anchor.offsetWidth || 1 : 1;
+          box.style.left = `${(a.left - p.left) / k - anchor.clientLeft + anchor.scrollLeft + a.width / k / 2}px`;
+          box.style.top = `${(a.top - p.top) / k - anchor.clientTop + anchor.scrollTop + a.height / k / 2}px`;
+        }
       }
       if (key === part.key) return;
       part.key = key;
@@ -601,6 +648,12 @@
     packs: allPacks,
     register,
     registerPack,
+    setAccess,
+    isAdmin: () => access.admin,
+    isDraft,
+    visible,
+    packDraft,
+    packVisible,
     frame: later(frame),
     deco: later(deco),
     effect: later(effect),

@@ -13,7 +13,7 @@
 (() => {
   "use strict";
   if (window.XyntalCardCosmetics) return;
-  const V = "6";
+  const V = "9";
   const KEYS = ["deco", "frame", "plate", "effect", "bubble", "banner", "theme"];
   const ID = /^[a-z0-9][a-z0-9.-]{0,47}$/;
   // Datenbank: frames.page – Engine: Fläche publicPage
@@ -35,9 +35,9 @@
     if (out.frame && !out.frames.card && !out.none.has("card")) out.frames.card = out.frame;
     return out;
   }
-  // Nur Kennungen, die es im Katalog geben kann (cosmetics.json: noir.*, banner.*, cosmetics-code.js: code.*, theme.*):
-  // unbekannte Kennungen laden die Engine nicht nach. Neue Präfixe im Katalog hier ergänzen.
-  const KNOWN = /^(noir|banner|code|theme)\./;
+  // Nur Kennungen, die es im Katalog geben kann (cosmetics.json: noir.*, banner.*, cosmetics-code.js: code.*, theme.*,
+  // cosmetics-kollektionen.js: kol.*): unbekannte Kennungen laden die Engine nicht nach. Neue Präfixe hier ergänzen.
+  const KNOWN = /^(noir|banner|code|theme|kol)\./;
   const has = (look) => {
     const n = normalize(look);
     return KEYS.some((k) => k !== "frame" && KNOWN.test(n[k] || "")) || Object.values(n.frames).some((v) => KNOWN.test(v));
@@ -57,8 +57,9 @@
       const css = (href) => add("link", { rel: "stylesheet", href });
       const js = (src) => add("script", { src, async: false });
       loading = Promise.all([
-        css(`/cosmetics.css?v=${V}`), css(`/cosmetics-code.css?v=${V}`), css(`/card-cosmetics.css?v=${V}`),
-        js(`/cosmetics.js?v=${V}`), js(`/cosmetics-code.js?v=${V}`),
+        css(`/cosmetics.css?v=${V}`), css(`/cosmetics-code.css?v=${V}`), css(`/cosmetics-kollektionen.css?v=${V}`),
+        css(`/card-cosmetics.css?v=${V}`),
+        js(`/cosmetics.js?v=${V}`), js(`/cosmetics-code.js?v=${V}`), js(`/cosmetics-kollektionen.js?v=${V}`),
       ]).then(() => window.XyntalCosmetics.ready)
         .catch((err) => { loading = null; throw err; });
     }

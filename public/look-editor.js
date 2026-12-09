@@ -3,7 +3,7 @@
 // (Migrationen 20261228120000 und 20261229120000), Eimer card-audio für die Musik.
 // Ohne Freischaltung lässt sich das Gestaltungspaket kaufen (App-Server, POST /billing/design-pack/checkout).
 // window.XyntalDesignPack: Paket-Box (Kauf mit Preis, Gutschein) für alle, die das Gestaltungspaket anbieten –
-// hier im Aussehen und in den Profil-Designs (designs-shop.js). Ein Kaufweg, ein Gutscheinweg.
+// hier im Aussehen und in den Profil-Designs (design-overlay.js). Ein Kaufweg, ein Gutscheinweg.
 (() => {
   if (window.XyntalDesignPack) return;
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
@@ -246,7 +246,7 @@
     if (wl && wl.checked) { look.wl = true; look.wl_text = wlText ? wlText.value.trim() : ""; }
     look.layout = draft.layout || def("layout");
     look.overlay = draft.overlay || def("overlay");
-    // Profil-Designs (designs-shop.js) unverändert mitschicken; nach einem fertigen Look dessen Design-Plätze
+    // Profil-Designs (design-overlay.js) unverändert mitschicken; nach einem fertigen Look dessen Design-Plätze
     for (const k of DESIGN_KEYS) {
       const v = draft.design && k in draft.design ? draft.design[k] : state.look[k];
       if (v !== undefined) look[k] = v;
@@ -415,7 +415,7 @@
     choose(to, true);
   });
 
-  // Gespeichert oder freigeschaltet: die Profil-Designs (designs-shop.js) übernehmen den Stand
+  // Gespeichert oder freigeschaltet: die Profil-Designs (design-overlay.js) übernehmen den Stand
   const announce = () => document.dispatchEvent(new CustomEvent("xyntal:look-saved", { detail: { source: "look", state } }));
   // Die Profil-Designs haben gespeichert oder freigeschaltet: Stand übernehmen, damit „Aussehen speichern“
   // die neuen Designs mitschickt. Ändert sich die Freischaltung, Formular neu zeichnen (sonst bleiben Eingaben).
@@ -439,7 +439,7 @@
       render();
       const outcome = new URLSearchParams(location.search).get("checkout");
       let fromPack = false;
-      // Nur den eigenen Kauf (Wert „1“) auswerten; Käufe aus den Profil-Designs („designs“) wertet designs-shop.js aus
+      // Nur den eigenen Kauf (Wert „1“) auswerten; Käufe aus den Profil-Designs („designs“) wertet design-overlay.js aus
       try { fromPack = sessionStorage.getItem("xy-pack-buy") === "1"; if (fromPack) sessionStorage.removeItem("xy-pack-buy"); } catch { /* egal */ }
       if (outcome && fromPack) {
         box.scrollIntoView({ block: "start" });
