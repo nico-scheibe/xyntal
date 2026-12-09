@@ -3,7 +3,7 @@
 // Ersetzt die alte Galerie im Profil (designs-shop.js). Geöffnet aus dem Profil (/profil#designs) und aus dem Store.
 //
 //   XyntalDesignOverlay.open({ id, layer, trigger })   id: Artikel zum Anprobieren (Store „Jetzt anwenden“)
-//   XyntalDesignOverlay.state()                        Promise { allowed, admin, look } (für Zusammenfassungen)
+//   XyntalDesignOverlay.state()                        Promise { allowed, admin, look, saved, byId, me, card } (Profil-Reiter)
 //
 // Ebenen (unten nach oben): Hintergrund → Banner → Karte → Schrift → Avatar-Rahmen → Effekte → Dekoration
 // (XyntalKatalog.LAYERS, gleiche Stufen wie cosmetics.css). Gespeichert wird über save_my_card_look; alle übrigen
@@ -13,7 +13,7 @@
 (() => {
   "use strict";
   if (window.XyntalDesignOverlay) return;
-  const V = "1";
+  const V = "2";
   const t = (de) => (window.XyntalI18n ? window.XyntalI18n.t(de) : de);
   const fmt = (de, vars) => t(de).replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ""));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -517,7 +517,7 @@
   window.XyntalDesignOverlay = Object.freeze({
     open,
     close: () => close(),
-    async state() { await load(); return { allowed: !!server.allowed, admin: !!acc.admin, look: viewLook(saved), arts, byId, saved }; },
+    async state() { await load(); return { allowed: !!server.allowed, admin: !!acc.admin, look: viewLook(saved), arts, byId, saved, me: { ...me }, card }; },
     resume,
   });
 })();
