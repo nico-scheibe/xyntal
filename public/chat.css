@@ -755,3 +755,24 @@ body.messages-page .site-footer { display: none; }
 .xc-msg.is-mine .xc-bubble.cx-bubble .xc-meta { color: rgba(244, 243, 247, .62); }
 .xc-msg.is-mention .xc-bubble.cx-bubble .cx-bubble-bg { box-shadow: inset 2px 0 0 var(--amber, #F5B454); }
 .xc-msg.is-flash .xc-bubble.cx-bubble .cx-bubble-bg { box-shadow: 0 0 0 2px var(--amber, #F5B454); }
+
+/* ---------- Namensschild des Gesprächspartners (Profil-Design, nico 09.12.) ----------
+   In der Liste hinter der ganzen Zeile, im Kopf hinter Name und Status. Motiv rechts, läuft nach links aus,
+   damit Name und Vorschau lesbar bleiben. Bild-Schilder (.cx-plate-art) und Code-Schilder (.cx-k-plate). */
+.xc-item.cx-has-plate, .xc-head-main.cx-has-plate { overflow: hidden; }
+.xc-item.cx-has-plate .cx-plate-art {
+  left: auto; width: min(70%, 230px);
+  background-size: auto 150%; background-position: right center; opacity: .92;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 55%);
+  mask-image: linear-gradient(to right, transparent, #000 55%);
+}
+.xc-item.cx-has-plate :is(time, .xc-badge) { position: relative; text-shadow: 0 1px 3px rgba(0, 0, 0, .9); }
+.xc-item.cx-has-plate .xc-item-sub > span { text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+.xc-head-main.cx-has-plate { flex: 0 1 auto; margin: -4px auto -4px -10px; padding: 4px 150px 4px 10px; border-radius: 12px; }
+.xc-head-main.cx-has-plate .cx-plate-art {
+  left: auto; width: 190px; background-size: auto 160%; background-position: right center;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 50%);
+  mask-image: linear-gradient(to right, transparent, #000 50%);
+}
+/* Hover schiebt das Motiv sonst unter den Text */
+:is(.xc-item, .xc-head-main).cx-has-plate:is(:hover, :focus-within) .cx-plate-art { transform: none; }

@@ -64,7 +64,6 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     const { ctx, pg, errors, engine } = await open(browser, list, { width });
     await pg.waitForSelector('.cx-deco[data-cx-id="noir.dornenrose.deko"]');
     await pg.waitForSelector('.cx-deco[data-cx-id="code.deko.orbit"]');
-    await pg.waitForSelector('.mc-id > .cx-plate[data-cx-id="noir.mondsichel.schild"]');
     await pg.hover('.member-xcard:nth-child(1) .mc-id');
     await pg.waitForTimeout(400);
     const s = await pg.evaluate(() => {
@@ -80,21 +79,21 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
         frames: [...document.querySelectorAll('#grid .my-card > .cx-frame')].map((n) => n.dataset.cxId),
         breathe: document.querySelectorAll('.cx-breathe').length,
         hidden: [...document.querySelectorAll('.cx-deco, .cx-plate')].every((n) => n.getAttribute('aria-hidden') === 'true' && getComputedStyle(n).pointerEvents === 'none'),
-        plateMoved: getComputedStyle(document.querySelector('.cx-plate-art')).transform,
+        plates: document.querySelectorAll('.cx-plate').length,
       };
     });
     assert.deepEqual(s.cards, [
-      { name: 'Mitglied 1', deco: 'noir.dornenrose.deko', plate: 'noir.dornenrose.schild', still: true },
+      { name: 'Mitglied 1', deco: 'noir.dornenrose.deko', plate: null, still: true },
       { name: 'Mitglied 2', deco: 'code.deko.orbit', plate: null, still: true },
       { name: 'Mitglied 3', deco: null, plate: null, still: false },
-      { name: 'Mitglied 4', deco: null, plate: 'noir.mondsichel.schild', still: true },
+      { name: 'Mitglied 4', deco: null, plate: null, still: true },
     ]);
     assert.equal(s.other, 0, 'keine Effekte, Banner oder Themen in der Liste');
     // nico 08.12.: Rahmen (außen um die Karte) gehört zum Paket und zeigt sich auch in der Liste
     assert.deepEqual(s.frames, ['code.rahmen.glut'], 'Kartenrahmen in der Liste');
     assert.equal(s.breathe, 0, 'Deko atmet nicht');
     assert.ok(s.hidden, 'Ebenen aria-hidden und ohne Zeiger');
-    assert.ok(s.plateMoved === 'none', `Namensschild bewegt sich beim Hover nicht (${s.plateMoved})`);
+    assert.equal(s.plates, 0, 'kein Namensschild auf der Karte (nico 09.12.: das Schild zeigen die Chats)');
     assert.deepEqual(await runningCx(pg), [], 'keine laufenden Animationen');
     // Karte bleibt bedienbar: Klick auf den Namen öffnet das Profil (keine Ebene darüber)
     const hit = await pg.evaluate(() => { const el = document.querySelector('.member-xcard .mc-name'); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!at && (at === el || el.contains(at)); });
@@ -108,10 +107,9 @@ const runningCx = (pg) => pg.evaluate(() => document.getAnimations().filter((a) 
     // Suche baut neu auf: Designs bleiben an der richtigen Karte, nichts doppelt
     await pg.fill('#members-q', 'Mitglied 4');
     await pg.waitForFunction(() => document.querySelectorAll('#grid .member-xcard').length === 1);
-    await pg.waitForSelector('#grid .cx-plate[data-cx-id="noir.mondsichel.schild"]');
-    assert.equal(await pg.locator('#grid .cx-deco, #grid .cx-plate').count(), 1);
+    assert.equal(await pg.locator('#grid .cx-deco, #grid .cx-plate').count(), 0);
     await pg.fill('#members-q', '');
-    await pg.waitForFunction(() => document.querySelectorAll('#grid .cx-deco').length === 2 && document.querySelectorAll('#grid .cx-plate').length === 2);
+    await pg.waitForFunction(() => document.querySelectorAll('#grid .cx-deco').length === 2 && document.querySelectorAll('#grid .cx-plate').length === 0);
     assert.deepEqual(real(errors), [], 'keine Konsolenfehler');
     await ctx.close();
   }
