@@ -22,7 +22,9 @@
 --   nicht selbst ändert (Schlüssel fehlt oder gleicher Wert) – wie gesperrte Design-Teile. Die Anzeige fällt auf
 --   'standard' zurück (get_card_look lässt layout weg); nach einem erneuten Kauf ist das Design ohne Zutun wieder da.
 --
--- Nach 20270108120000_design_pakete_entwurf.sql ausführen (bricht sonst ab). Darf mehrfach laufen.
+-- Nach 20270108120000_design_pakete_entwurf.sql ausführen (bricht sonst ab), Reihenfolge nach 20270110120000_baukasten_karte.sql
+-- (die neuen Migrationen 20270109120000_nachrichten_deko.sql und 20270110120000_baukasten_karte.sql ändern keine der hier
+-- ersetzten Funktionen und liefern kein look.layout aus). Darf mehrfach laufen.
 -- Test: tests/profilseiten_designs.sql
 begin;
 

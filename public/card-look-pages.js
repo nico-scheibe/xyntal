@@ -1,5 +1,5 @@
 // Profilseiten-Designs „Aurum“, „Atelier“, „Horizon“ (look.layout, Stufe 'item': einzeln gekauft, Migration
-// 20270109120000_profilseiten_designs.sql). Nachgeladen von card-look.js, sobald eine Seite eines davon zeigt
+// 20270111120000_profilseiten_designs.sql). Nachgeladen von card-look.js, sobald eine Seite eines davon zeigt
 // (Aussehen: card-look-pages.css).
 //
 // Gebaut wird nur aus den echten Angaben der Karte (get_public_card bzw. im Store die eigene Karte): Name, Rolle, Ort,

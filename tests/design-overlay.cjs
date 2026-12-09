@@ -50,7 +50,7 @@ function db(opts) {
     if (name === 'admin_set_cosmetic_status') { if (!s.admin) return [403, { message: 'admin only' }]; let n = 0; for (const id of args.p_ids) if (STATUS.has(id) && STATUS.get(id) !== args.p_status) { s.status.push([id, args.p_status]); n++; } return [200, n]; }
     if (name === 'get_my_card') return [200, { handle: 'mia', name: 'Mia Berger', role: 'Entwicklung', level: 'Fortgeschritten', skills: ['Qt', 'TypeScript'], pitch: 'Ich baue ein Lern-Startup.', design: {}, is_public: true, ...(opts.card || {}) }];
     if (name === 'get_my_card_look') return [200, s.state()];
-    // Profilseiten-Designs (20270109120000): Admins alle, sonst nur gekaufte; das Gestaltungspaket schaltet sie nicht frei
+    // Profilseiten-Designs (20270111120000): Admins alle, sonst nur gekaufte; das Gestaltungspaket schaltet sie nicht frei
     if (name === 'get_my_design_items') return [200, s.admin ? ITEMS : ITEMS.filter((x) => (opts.items || []).includes(x))];
     if (name === 'redeem_design_voucher') { const ok = args.p_code.toUpperCase() === 'XY-ABCD-EFGH'; if (ok) s.allowed = true; return [200, ok ? { ok: true, already: false } : { ok: false, error: 'invalid' }]; }
     if (name === 'save_my_card_look') {

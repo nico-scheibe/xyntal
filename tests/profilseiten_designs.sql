@@ -1,4 +1,4 @@
--- Profilseiten-Designs (Migration 20270109120000_profilseiten_designs.sql): Einzelkauf Aurum/Atelier/Horizon.
+-- Profilseiten-Designs (Migration 20270111120000_profilseiten_designs.sql): Einzelkauf Aurum/Atelier/Horizon.
 -- Nur in einer separaten leeren lokalen Datenbank ausführen.
 -- Start aus dem Projektordner: psql -v ON_ERROR_STOP=1 -d TESTDATENBANK -f tests/profilseiten_designs.sql
 \set ON_ERROR_STOP on
@@ -50,16 +50,16 @@ create table public.design_unlock_log (id bigint generated always as identity pr
 -- Voraussetzung fehlt (Design-Pakete): bricht ab, ohne etwas anzulegen
 \set ON_ERROR_STOP off
 \echo 'Erwarteter Fehler (Voraussetzung fehlt):'
-\i supabase/migrations/20270109120000_profilseiten_designs.sql
+\i supabase/migrations/20270111120000_profilseiten_designs.sql
 \set ON_ERROR_STOP on
 do $$ begin
   if to_regclass('public.design_items') is not null then raise exception 'ohne Voraussetzung darf nichts angelegt werden'; end if;
 end $$;
 
 \i supabase/migrations/20270108120000_design_pakete_entwurf.sql
-\i supabase/migrations/20270109120000_profilseiten_designs.sql
+\i supabase/migrations/20270111120000_profilseiten_designs.sql
 -- darf mehrfach laufen
-\i supabase/migrations/20270109120000_profilseiten_designs.sql
+\i supabase/migrations/20270111120000_profilseiten_designs.sql
 
 -- 1 = ohne alles, 2 = kauft Aurum, 3 = Gestaltungspaket (ohne Einzelkauf), 4 = Admin, 5 = gesperrt mit Kauf
 insert into auth.users values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002'),

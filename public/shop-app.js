@@ -11,7 +11,7 @@
 // zusätzlich alle gesperrten Teile zurück (card_look_clean, get_cosmetics_access). Kaufen = Gestaltungspaket
 // (XyntalDesignPack, ein Kaufweg für die ganze Website), Zahlungen nur über den App-Server (Stripe).
 // Ausnahme: Profilseiten (Aurum, Atelier, Horizon; preis 'einzeln') kauft man einzeln: Preis GET /billing/design-item/price,
-// Kauf POST /billing/design-item/checkout { item, returnTo }, Besitz get_my_design_items (Migration 20270109120000).
+// Kauf POST /billing/design-item/checkout { item, returnTo }, Besitz get_my_design_items (Migration 20270111120000).
 // Das Gestaltungspaket schaltet sie nicht frei. Vorschau: die ganze Seite mit der eigenen Karte (card-look-pages.js).
 (() => {
   "use strict";

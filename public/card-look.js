@@ -3,7 +3,7 @@
 // geprüft und für die Anzeige gefiltert von card_look_clean / get_card_look.
 // OPTIONS ist das Gegenstück zu card_look_options() in der Datenbank: Stufe 'free' für alle, 'pack' mit
 // Gestaltungspaket, bezahltem Tarif oder als Admin, 'item' nur mit genau diesem gekauften Artikel oder als Admin
-// (Profilseiten-Designs, Migration 20270109120000; das Gestaltungspaket schaltet sie nicht frei). Die Datenbank filtert
+// (Profilseiten-Designs, Migration 20270111120000; das Gestaltungspaket schaltet sie nicht frei). Die Datenbank filtert
 // (get_card_look); usable() ist die gleiche Regel für Oberflächen. Die Profilseiten-Designs selbst baut
 // card-look-pages.js (nachgeladen, sobald eine Seite eines zeigt).
 (() => {
