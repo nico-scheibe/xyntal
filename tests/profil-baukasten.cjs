@@ -315,21 +315,21 @@ const stub = `window.supabase = { createClient: () => ({
 
   // „Mit Abschnitten neu aufbauen“: Standard-Abschnitte, alte Fläche ausgeblendet am Ende, rückgängig machbar
   await pg.click('[data-rebuild]');
-  await pg.waitForFunction(() => document.querySelectorAll('.xb-row').length === 7);
-  assert.deepEqual(await pg.locator('.xb-row-main b').allInnerTexts(), ['Kopfbereich', 'Über mich', 'Biete & Suche', 'Skills', 'Links', 'Aufruf', 'Freie Fläche']);
+  await pg.waitForFunction(() => document.querySelectorAll('.xb-row').length === 8);
+  assert.deepEqual(await pg.locator('.xb-row-main b').allInnerTexts(), ['Kopfbereich', 'Über mich', 'Biete & Suche', 'Skills', 'Belegt in Xyntal', 'Links', 'Aufruf', 'Freie Fläche']);
   assert.match(await pg.locator('.xb-row').last().innerText(), /ausgeblendet/);
   assert.equal(await pg.locator('.xb-legacy').count(), 0, 'Hinweis verschwindet');
   await pg.waitForSelector('.xb-frame .xp-s-canvas.is-hidden');
   await pg.click('[data-undo]');
   await pg.waitForFunction(() => document.querySelectorAll('.xb-row').length === 1);
   await pg.click('[data-redo]');
-  await pg.waitForFunction(() => document.querySelectorAll('.xb-row').length === 7);
+  await pg.waitForFunction(() => document.querySelectorAll('.xb-row').length === 8);
   await pg.click('[data-publish]');
   await pg.waitForFunction(() => /Veröffentlicht/.test(document.querySelector('[data-status]').textContent));
   assert.equal(saved.v, 2);
-  assert.deepEqual(saved.sections.map((s) => s.type), ['hero', 'about', 'duo', 'skills', 'links', 'cta', 'canvas']);
-  assert.equal(saved.sections[6].hidden, true, 'alte Fläche ausgeblendet gespeichert');
-  assert.equal(saved.sections[6].props.page.items.length, legacy.items.length, 'alte Fläche vollständig erhalten');
+  assert.deepEqual(saved.sections.map((s) => s.type), ['hero', 'about', 'duo', 'skills', 'proof', 'links', 'cta', 'canvas']);
+  assert.equal(saved.sections[7].hidden, true, 'alte Fläche ausgeblendet gespeichert');
+  assert.equal(saved.sections[7].props.page.items.length, legacy.items.length, 'alte Fläche vollständig erhalten');
 
   // Gespeicherte Kit-Seite nur aus Freier Fläche: Hinweis erscheint auch dort; Besucher sehen die Karte vollständig
   saved = { v: 2, theme: { preset: 'xyntal' }, css: '', sections: [{ id: 'canv0001', type: 'canvas', props: { page: legacy } }] }; draft = null;

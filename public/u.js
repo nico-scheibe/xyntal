@@ -170,6 +170,7 @@
     const contact = !me ? "/login" : !own && UUID.test(c.user_id || "") ? `/nachrichten?an=${c.user_id}` : "/nachrichten";
     return {
       card: c, t, base: SUPA, editing: false, primary, contact,
+      live: () => pageData(c), onApply: (id, message) => applyTo(c, id, message), onGoal: (goal) => trackGoal(c, goal),
       cardHtml: () => `<div class="bp-stage">${window.XyntalCardHtml(c, { t, heading: "h2", avatarAttrs: "data-pub-avatar" })}</div>`,
       factsHtml: () => factsHtml(c),
       linksHtml: () => linksHtml(c),
@@ -322,6 +323,35 @@
         headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" },
         body: JSON.stringify({ p_handle: c.handle, p_kind: kind, p_link: linkId || null, ...visitInfo() }) }).catch(() => {});
     } catch { /* Zählen ist optional */ }
+  }
+  // Ziele im Funnel der Statistik (track_card_goal): Anfrage gestartet, Bewerbung abgeschickt. Nie die eigene Seite.
+  function trackGoal(c, goal) {
+    try {
+      if (me && c.user_id === me.id) return;
+      fetch(`${SUPA}/rest/v1/rpc/track_card_goal`, { method: "POST", keepalive: true,
+        headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_handle: c.handle, p_goal: goal }) }).catch(() => {});
+    } catch { /* Zählen ist optional */ }
+  }
+  // Echte Arbeit aus der Xyntal-App für die Abschnitte venture, proof und updates (GET /public/page/:handle, ohne Konto)
+  const APP_API = (window.XYNTAL_CONFIG || {}).appApiUrl || "https://api.xyntal.de";
+  const liveData = new Map();
+  function pageData(c) {
+    if (!liveData.has(c.handle)) {
+      liveData.set(c.handle, fetch(`${APP_API}/public/page/${encodeURIComponent(c.handle)}`, { headers: { accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : null)).then((j) => (j && j.data) || null).catch(() => null));
+    }
+    return liveData.get(c.handle);
+  }
+  // Bewerbung auf eine Rolle: landet als Beitrittsanfrage im Workspace (POST /openings/:id/apply, App-Sitzung nötig)
+  async function applyTo(c, openingId, message) {
+    if (!me) {
+      location.href = /^[a-z-]{2,30}$/.test(c.handle) ? `/login?next=${c.handle}` : "/login";
+      throw new Error(t("Bitte melde dich zuerst an."));
+    }
+    if (c.user_id === me.id) throw new Error(t("Das ist deine eigene Rolle."));
+    await window.XyntalApp.api("POST", `/openings/${encodeURIComponent(openingId)}/apply`, { message });
+    trackGoal(c, "apply");
   }
   // Aufruf zählen: einmal je Sitzung und Seite, nie die eigene (prüft auch die Datenbank)
   function countView(c) {

@@ -208,6 +208,100 @@
     return v ? `<h2 class="xp-h2"${s.props.title ? " data-no-i18n" : ""}>${esc(v)}</h2>` : "";
   };
   const prose = (v, cls = "xp-prose") => `<p class="${cls}" data-no-i18n>${esc(v)}</p>`;
+  // ---- Abschnitte mit Daten aus der App (venture, proof, updates): Platzhalter beim Rendern, fillLive füllt sie
+  const ASK = [
+    ["join", "Mitmachen", "Ich will bei deinem Vorhaben mitbauen"],
+    ["hire", "Auftrag", "Ich habe ein Projekt für dich"],
+    ["invest", "Investieren", "Ich möchte unterstützen oder investieren"],
+    ["feedback", "Feedback", "Ich habe Feedback oder eine Idee"],
+    ["coffee", "Kennenlernen", "Lass uns einfach mal sprechen"],
+  ];
+  const live = (s, ctx, attrs, hint) => `<div class="xp-live" data-xp-live="${esc(s.type)}" data-variant="${esc(s.variant || "")}"${
+    Object.entries(attrs).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("")}>${ctx.editing
+    ? `<p class="xp-live-hint">${T(ctx, hint)}</p>` : `<p class="xp-live-hint" aria-busy="true">${T(ctx, "Wird geladen …")}</p>`}</div>`;
+  const dateLabel = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(document.documentElement.lang === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "short", year: "numeric" }); };
+  const COMMIT = { fulltime: "Vollzeit", parttime: "Teilzeit", sidegig: "Nebenbei", flexible: "Flexibel" };
+  const MODE = { remote: "Remote", hybrid: "Hybrid", onsite: "Vor Ort" };
+
+  function ventureHtml(box, data, ctx) {
+    const list = data.openings || [];
+    if (!list.length) return `<p class="xp-live-hint">${T(ctx, "Gerade sind keine Rollen offen.")}</p>`;
+    return `<ul class="xp-roles${box.dataset.variant === "list" ? " is-list" : ""}">${list.map((o) => {
+      const hours = o.hoursMin || o.hoursMax ? `${o.hoursMin || "?"}–${o.hoursMax || "?"} h/${ctx.t("Woche")}` : "";
+      const meta = [o.project || o.workspace, COMMIT[o.commitment] ? ctx.t(COMMIT[o.commitment]) : "", MODE[o.workMode] ? ctx.t(MODE[o.workMode]) : "", hours].filter(Boolean);
+      return `<li class="xp-role" data-xp-role="${esc(o.id)}">
+        <h3 data-no-i18n>${esc(o.title)}</h3>
+        ${meta.length ? `<p class="xp-role-meta" data-no-i18n>${meta.map(esc).join(" · ")}</p>` : ""}
+        ${o.summary ? `<p class="xp-role-text" data-no-i18n>${esc(o.summary)}</p>` : ""}
+        ${o.skills && o.skills.length ? `<ul class="xp-chips" data-no-i18n>${o.skills.map((k) => `<li>${esc(k)}</li>`).join("")}</ul>` : ""}
+        ${box.dataset.apply ? `<div class="xp-role-apply"><button class="xp-btn" type="button" data-xp-apply="${esc(o.id)}">${T(ctx, "Bewerben")}</button></div>` : ""}
+      </li>`;
+    }).join("")}</ul>`;
+  }
+  function proofHtml(box, data, ctx) {
+    const p = data.proof || {}, r = p.reviews || {};
+    const nums = [[p.teams, "Teams"], [p.people, "Mitstreiter"], [p.milestones, "Meilensteine erreicht"], [p.tasks, "Aufgaben erledigt"]]
+      .filter(([n]) => Number(n) > 0);
+    const stats = nums.length ? `<ul class="xp-proof${box.dataset.variant === "line" ? " is-line" : ""}">${nums.map(([n, l]) =>
+      `<li><b data-no-i18n>${esc(n)}</b><span>${T(ctx, l)}</span></li>`).join("")}</ul>` : "";
+    const reviews = box.dataset.reviews && r.count > 0 ? `<p class="xp-proof-reviews"><b data-no-i18n>★ ${esc(String(r.average).replace(".", document.documentElement.lang === "en" ? "." : ","))}</b>
+      ${T(ctx, "aus")} <span data-no-i18n>${esc(r.count)}</span> ${T(ctx, r.count === 1 ? "Bewertung von Teamkollegen" : "Bewertungen von Teamkollegen")}${r.workAgainOf > 0
+        ? ` · <span data-no-i18n>${esc(r.workAgain)}/${esc(r.workAgainOf)}</span> ${T(ctx, "würden wieder zusammenarbeiten")}` : ""}</p>` : "";
+    const projects = box.dataset.projects && (data.projects || []).length ? `<ul class="xp-proj">${data.projects.map((x) => `<li>
+        <h3 data-no-i18n>${esc(x.name)}</h3>${x.stage ? `<span class="xp-proj-stage" data-no-i18n>${esc(x.stage)}</span>` : ""}
+        ${x.description ? `<p data-no-i18n>${esc(x.description)}</p>` : ""}
+        ${x.milestones ? `<p class="xp-proj-ms"><span data-no-i18n>${esc(x.milestones)}</span> ${T(ctx, x.milestones === 1 ? "Meilenstein erreicht" : "Meilensteine erreicht")}</p>` : ""}</li>`).join("")}</ul>` : "";
+    if (!stats && !reviews && !projects) return `<p class="xp-live-hint">${T(ctx, "Noch keine belegte Arbeit – das füllt sich mit jedem Projekt in Xyntal.")}</p>`;
+    return `<p class="xp-proof-seal">${MARK}${T(ctx, "Von Xyntal belegt")}</p>${stats}${reviews}${projects}`;
+  }
+  function updatesHtml(box, data, ctx) {
+    const list = data.updates || [];
+    if (!list.length) return `<p class="xp-live-hint">${T(ctx, "Noch keine Meilensteine veröffentlicht.")}</p>`;
+    return `<ol class="xp-updates${box.dataset.variant === "card" ? " is-card" : ""}">${list.map((u) => `<li>
+      <time datetime="${esc(u.at)}" data-no-i18n>${esc(dateLabel(u.at))}</time>
+      <p><b data-no-i18n>${esc(u.title)}</b>${u.project ? ` <span data-no-i18n>· ${esc(u.project)}</span>` : ""}</p></li>`).join("")}</ol>`;
+  }
+  // Bewerben: kurze Nachricht direkt an der Rolle, Absenden über ctx.onApply (u.js → POST /openings/:id/apply)
+  function openApply(btn, ctx) {
+    const wrap = btn.closest(".xp-role-apply");
+    if (!wrap || wrap.querySelector("form")) return;
+    wrap.innerHTML = `<form class="xp-apply-form" novalidate>
+      <label class="sr-only" for="xp-apply-${esc(btn.dataset.xpApply)}">${T(ctx, "Kurze Nachricht")}</label>
+      <textarea id="xp-apply-${esc(btn.dataset.xpApply)}" name="message" maxlength="1000" rows="3" placeholder="${T(ctx, "Warum passt du? Ein, zwei Sätze reichen.")}"></textarea>
+      <button class="xp-btn" type="submit">${T(ctx, "Bewerbung senden")}</button>
+      <p class="xp-apply-status" role="status" aria-live="polite"></p></form>`;
+    const form = wrap.querySelector("form"), out = form.querySelector(".xp-apply-status");
+    form.message.focus();
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const send = form.querySelector("button");
+      send.disabled = true; out.textContent = ctx.t("Wird gesendet …");
+      try {
+        await ctx.onApply(btn.dataset.xpApply, form.message.value.trim());
+        wrap.innerHTML = `<p class="xp-apply-status is-ok" role="status">${T(ctx, "Bewerbung gesendet – das Team meldet sich bei dir.")}</p>`;
+      } catch (err) {
+        out.textContent = err && err.message ? err.message : ctx.t("Das hat nicht geklappt. Versuch es bitte noch einmal.");
+        send.disabled = false;
+      }
+    });
+  }
+  // Füllt die Platzhalter mit den Daten vom App-Server (ctx.live() → Promise). Ohne Daten verschwinden die Abschnitte.
+  async function fillLive(el, ctx) {
+    const boxes = [...el.querySelectorAll("[data-xp-live]")];
+    if (!boxes.length || ctx.editing || typeof ctx.live !== "function") return;
+    let data = null;
+    try { data = await ctx.live(); } catch { data = null; }
+    for (const box of boxes) {
+      if (!box.isConnected) continue;
+      if (!data) { box.closest(".xp-sec")?.setAttribute("hidden", ""); continue; }
+      const kind = box.dataset.xpLive;
+      box.innerHTML = kind === "venture" ? ventureHtml(box, data, ctx) : kind === "proof" ? proofHtml(box, data, ctx) : updatesHtml(box, data, ctx);
+    }
+    if (typeof ctx.onApply === "function" && !el.dataset.xpApplyBound) {
+      el.dataset.xpApplyBound = "1";
+      el.addEventListener("click", (e) => { const b = e.target.closest("[data-xp-apply]"); if (b) openApply(b, ctx); });
+    }
+  }
   const clean = (v) => (v && String(v).trim() ? String(v).trim() : "");
   const prof = (ctx) => (ctx.card && ctx.card.profile) || {};
   const initials = (name, n = 2) => String(name || "").trim().split(/[\s.\-_/]+/).filter(Boolean).slice(0, n).map((w) => w.charAt(0).toUpperCase()).join("") || "?";
@@ -893,6 +987,78 @@
         return `${s.variant === "card" ? title(s, ctx, "Xyntal-Club") : ""}${body}`;
       },
     },
+    // ---- Echte Arbeit aus der Xyntal-App (GET /public/page/:handle, server/src/site/publicPage.ts). Die Seite speichert
+    // nur Überschrift und Schalter; Rollen, Zahlen und Meilensteine kommen beim Anzeigen frisch vom App-Server (fillLive).
+    venture: {
+      label: "Mein Vorhaben", group: "Business", desc: "Offene Rollen aus deinen Ausschreibungen – Bewerbung mit einem Klick", max: 1,
+      variants: { cards: "Karten", list: "Liste" },
+      hint: "Die Rollen kommen aus deinen Ausschreibungen in der Xyntal-App (Workspaces, die dir gehören). Bewerbungen landen als Beitrittsanfrage in deinem Workspace.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Mach mit" },
+        { k: "text", label: "Worum geht es?", type: "textarea", max: 400 },
+        { k: "apply", label: "Knopf „Bewerben“ zeigen", type: "toggle" },
+      ],
+      defaults: { title: "Mach mit", apply: true },
+      render(s, ctx) {
+        const p = s.props;
+        return `${title(s, ctx, "Mach mit")}${p.text ? prose(p.text) : ""}${live(s, ctx, { apply: p.apply ? "1" : "" },
+          "Hier erscheinen deine offenen Rollen aus der Xyntal-App. Lege sie im Workspace unter „Ausschreibungen“ an.")}`;
+      },
+    },
+    proof: {
+      label: "Belegt in Xyntal", group: "Arbeit", desc: "Zahlen aus echter Arbeit und Bewertungen von Teamkollegen", max: 1,
+      variants: { cards: "Karten", line: "Zeile" },
+      hint: "Alles hier zählt Xyntal selbst – du kannst es nicht eintragen. Private Projekte erscheinen nur als Zahl, nie mit Namen.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Belegt in Xyntal" },
+        { k: "reviews", label: "Bewertungen zeigen", type: "toggle" },
+        { k: "projects", label: "Veröffentlichte Projekte zeigen", type: "toggle" },
+      ],
+      defaults: { reviews: true, projects: true },
+      render(s, ctx) {
+        const p = s.props;
+        return `${title(s, ctx, "Belegt in Xyntal")}${live(s, ctx, { reviews: p.reviews ? "1" : "", projects: p.projects ? "1" : "" },
+          "Hier erscheinen deine Zahlen aus Xyntal: Teams, Mitstreiter, erreichte Meilensteine, erledigte Aufgaben und Bewertungen.")}`;
+      },
+    },
+    updates: {
+      label: "Fortschritt", group: "Arbeit", desc: "Erreichte Meilensteine deiner veröffentlichten Projekte – automatisch", max: 1,
+      variants: { list: "Liste", card: "Karte" },
+      hint: "Sobald in einem veröffentlichten Projekt ein Meilenstein erreicht ist, steht er hier. Mit Mail bekommt deine bestätigte Warteliste höchstens einmal am Tag Bescheid.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 80, ph: "Fortschritt" },
+        { k: "mail", label: "Warteliste per Mail informieren", type: "toggle" },
+      ],
+      defaults: { mail: false },
+      render(s, ctx) {
+        return `${title(s, ctx, "Fortschritt")}${live(s, ctx, {},
+          "Hier erscheinen erreichte Meilensteine deiner veröffentlichten Projekte.")}`;
+      },
+    },
+    ask: {
+      label: "Anfrage mit Absicht", group: "Kontakt", desc: "Besucher sagen gleich, worum es geht", max: 1,
+      variants: { cards: "Karten", row: "Zeile" },
+      hint: "Die Nachricht beginnt schon mit dem Anliegen – du siehst sofort, ob es um Mitmachen, einen Auftrag oder ein Investment geht.",
+      fields: [
+        { k: "title", label: "Überschrift", type: "text", max: 120, ph: "Worum geht es?" },
+        { k: "text", label: "Text", type: "textarea", max: 400 },
+        { k: "join", label: "Mitmachen", type: "toggle" },
+        { k: "hire", label: "Auftrag", type: "toggle" },
+        { k: "invest", label: "Investieren", type: "toggle" },
+        { k: "feedback", label: "Feedback", type: "toggle" },
+        { k: "coffee", label: "Kennenlernen", type: "toggle" },
+      ],
+      defaults: { title: "Worum geht es?", join: true, hire: true, feedback: true },
+      render(s, ctx) {
+        const p = s.props;
+        const opts = ASK.filter(([k]) => p[k]);
+        const href = (k) => (ctx.contact && ctx.contact.includes("?an=") ? `${ctx.contact}&absicht=${k}` : ctx.contact || "");
+        return `${title(s, ctx, "Worum geht es?")}${p.text ? prose(p.text) : ""}
+          ${opts.length ? `<div class="xp-ask">${opts.map(([k, l, d]) => `<a class="xp-ask-opt" href="${esc(href(k))}" data-xp-ask="${k}">
+            <b>${T(ctx, l)}</b><span>${T(ctx, d)}</span></a>`).join("")}</div>`
+          : ctx.editing ? `<p class="xp-live-hint">${T(ctx, "Schalte mindestens ein Anliegen ein.")}</p>` : ""}`;
+      },
+    },
     // ---- Eigene Knöpfe ohne Code (für alle, auch per Xyntal-KI und Claude). Felder und Werte wie page_check
     // (Migration 20270104120000_baukasten_knoepfe.sql); Aussehen und Effekte nur aus festen Listen, Links nur http(s).
     buttons: {
@@ -1042,7 +1208,7 @@
   // Startseite: die Standard-Abschnitte mit den Angaben aus Karte und Profil
   function starter() {
     return normalize({ v: 2, theme: { preset: "xyntal" }, sections: [
-      section("hero"), section("about"), section("duo"), section("skills"), section("links"),
+      section("hero"), section("about"), section("duo"), section("skills"), section("proof"), section("links"),
       section("cta", { bg: "soft", align: "center" }),
     ] });
   }
@@ -1380,6 +1546,12 @@
     if (window.XyntalPageCanvas && el.querySelector(".pc")) window.XyntalPageCanvas.mount(el);
     // Countdown: ein gemeinsamer Takt für alle Timer der Seite
     if (el.querySelector("[data-xp-until]")) startTimers();
+    // Abschnitte mit Daten aus der App füllen; Anliegen (ask) zählen als Ziel im Funnel der Statistik
+    fillLive(el, ctx);
+    if (typeof ctx.onGoal === "function" && !el.dataset.xpAskBound) {
+      el.dataset.xpAskBound = "1";
+      el.addEventListener("click", (e) => { if (e.target.closest("[data-xp-ask]")) ctx.onGoal("request"); });
+    }
     // Lichtkegel folgt der Maus
     if (el.dataset.fx === "spotlight" && !el.dataset.spot) {
       el.dataset.spot = "1";
