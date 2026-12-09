@@ -36,8 +36,8 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   // ---------- 2. Admin: Start, Kategorien, Entwürfe markiert ----------
   const { ctx, pg, errors, s } = await store(browser, {});
   ok(await pg.locator('.sh-hero').count() === 0, 'kein Hero, die Kollektionen sind ausgeblendet (nico 09.12.)');
-  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 0 && await pg.locator('.sh-sec h2', { hasText: 'Bundles' }).count() === 1, 'Abschnitte: nur Pakete, keine Einzelteile (nico 09.12.)');
-  const names = await pg.locator('.sh-sec:has(h2:text-is("Bundles")) .sh-tile-name').allInnerTexts();
+  ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 0 && await pg.locator('.sh-sec h2', { hasText: 'Dark' }).count() === 1, 'Abschnitte: nur Pakete, keine Einzelteile; die dunklen Pakete unter Dark (nico 09.12.)');
+  const names = await pg.locator('.sh-sec:has(h2:text-is("Dark")) .sh-tile-name').allInnerTexts();
   assert.deepEqual(names.slice().sort(), ['Dornenrose', 'Mondsichel', 'Rabenschwinge', 'X-Siegel'], `nur die vier dunklen Pakete: ${names}`); checks++;
   ok(await pg.locator('.sh-badge.is-draft').count() > 0, 'Entwürfe markiert');
   ok(await pg.locator('.sh-tile.is-tpl').count() === 0 && await pg.locator('.sh-sec').count() === 1, 'Start: nur der Abschnitt Bundles, keine Vorlagen (nico 09.12.)');
@@ -51,6 +51,8 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   ok(await pg.locator('.sh-head h1').innerText() === 'Bundles', 'Kategorie');
   await pg.goto(`${base}/store/kollektion/natur-elemente`); await ready(pg);
   ok(await pg.locator('.sh-tile-name', { hasText: 'Jade' }).count() === 0, 'Jade nicht im Store (ausgeblendet)');
+  await pg.goto(`${base}/store/kollektion/dark`); await ready(pg);
+  ok(await pg.locator('.sh-head h1').innerText() === 'Dark' && await pg.locator('.sh-tile').count() === 4, 'Kategorie Dark mit den vier Paketen');
 
   // ---------- 3. Suche ----------
   const q = pg.locator('[data-sh-q]');

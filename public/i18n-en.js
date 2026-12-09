@@ -6775,6 +6775,7 @@ window.XYNTAL_EN = {
   "Vorschau: {name}": "Preview: {name}",
   "Alle neuen": "All new",
   "Alle Bundles": "All bundles",
+  "Alle ansehen": "See all",
   "Beliebte Karten-Vorlagen": "Popular card templates",
   "In dieser Kategorie ist gerade nichts.": "Nothing in this category right now.",
   "Zum Store": "Go to store",
