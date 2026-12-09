@@ -18,11 +18,16 @@ const STATUS = new Map([...sql.matchAll(/^\s*\('([a-z0-9.-]+)', (?:'[a-z0-9.-]+'
 const LIVE = [...STATUS].filter(([, s]) => s === 'live').map(([id]) => id);
 const DRAFT = [...STATUS].filter(([, s]) => s !== 'live').map(([id, status]) => ({ id, status }));
 
+const TPLS = [
+  { id: 't1', slug: 'nachtblau', name: 'Nachtblau', official: true, likes: 41, design: { theme: 'aurora' }, tags: ['dunkel'] },
+  { id: 't2', slug: 'papierweiss', name: 'Papierweiß', official: true, likes: 17, design: { theme: 'paper' }, tags: [] },
+  { id: 't3', slug: 'gruenes-licht', name: 'Grünes Licht', official: false, creator: { handle: 'lena' }, likes: 9, design: {}, tags: [] },
+];
 const stub = `(() => {
   const res = (v) => ({ data: v, error: null });
   const chain = () => new Proxy(function () {}, { get: (t, k) => k === 'then' ? (ok) => ok(res(null)) : chain(), apply: () => chain() });
   window.supabase = { createClient: () => ({
-    auth: { getSession: async () => res({ session: { user: { id: '${UID}', email: 'mia@example.com', email_confirmed_at: '2026-01-01' } } }),
+    auth: { getSession: async () => res({ session: localStorage.getItem('test-gast') ? null : { user: { id: '${UID}', email: 'mia@example.com', email_confirmed_at: '2026-01-01' } } }),
       getUser: async () => res({ user: { id: '${UID}', email: 'mia@example.com' } }),
       onAuthStateChange: () => res({ subscription: { unsubscribe() {} } }),
       mfa: { getAuthenticatorAssuranceLevel: async () => res({ currentLevel: 'aal1', nextLevel: 'aal1' }), listFactors: async () => res({ all: [], totp: [] }) } },
@@ -34,12 +39,14 @@ const stub = `(() => {
 // Datenbank im Kleinen wie card_look_clean/save_my_card_look nach 20270108120000
 const ENGINE = ['deco', 'frame', 'plate', 'effect', 'bubble', 'banner', 'theme'];
 function db(opts) {
-  const s = { look: { music_title: 'Mein Track', cursor: 'dot', ...(opts.look || {}) }, allowed: !!opts.allowed, admin: !!opts.admin, saves: [], delay: opts.delay || 0 };
+  const s = { look: { music_title: 'Mein Track', cursor: 'dot', ...(opts.look || {}) }, allowed: !!opts.allowed, admin: !!opts.admin, saves: [], status: [], delay: opts.delay || 0 };
   const vis = (id) => s.admin || STATUS.get(id) === 'live';
   s.state = () => ({ look: s.look, allowed: s.allowed || s.admin, pack: s.allowed, options: {} });
   s.handle = (name, args) => {
     if (name === 'get_my_profile') return [200, [{ id: UID, name: 'Mia Berger', headline: 'Gründerin', is_admin: s.admin }]];
     if (name === 'get_cosmetics_access') return [200, { admin: s.admin, live: LIVE, draft: s.admin ? DRAFT : [] }];
+    if (name === 'list_card_templates') return [200, { total: TPLS.length, items: TPLS }];
+    if (name === 'admin_set_cosmetic_status') { if (!s.admin) return [403, { message: 'admin only' }]; let n = 0; for (const id of args.p_ids) if (STATUS.has(id) && STATUS.get(id) !== args.p_status) { s.status.push([id, args.p_status]); n++; } return [200, n]; }
     if (name === 'get_my_card') return [200, { handle: 'mia', name: 'Mia Berger', role: 'Entwicklung', level: 'Fortgeschritten', skills: ['Qt', 'TypeScript'], pitch: 'Ich baue ein Lern-Startup.', design: {}, is_public: true }];
     if (name === 'get_my_card_look') return [200, s.state()];
     if (name === 'redeem_design_voucher') { const ok = args.p_code.toUpperCase() === 'XY-ABCD-EFGH'; if (ok) s.allowed = true; return [200, ok ? { ok: true, already: false } : { ok: false, error: 'invalid' }]; }
@@ -83,8 +90,8 @@ async function open(browser, opts) {
     if (name === 'save_my_card_look' && s.delay) await new Promise((ok) => setTimeout(ok, s.delay));
     await r.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
   });
-  await pg.goto(`${base}/profil${opts.path || '#designs'}`);
-  await pg.waitForSelector('[data-pd-open]', { timeout: 15000 });
+  await pg.goto(opts.url ? `${base}${opts.url}` : `${base}/profil${opts.path || '#designs'}`);
+  await pg.waitForSelector(opts.wait || '[data-pd-open]', { timeout: 15000 });
   return { ctx, pg, errors, s };
 }
 const shot = async (pg, name) => { if (shots) await pg.screenshot({ path: `${shots}/${name}.png` }); };
@@ -92,7 +99,7 @@ const openOv = async (pg) => { await pg.click('[data-pd-open]'); await pg.waitFo
 const tile = (pg, id) => pg.locator(`.dov [data-dov-pick="${id}"]`);
 const status = (pg) => pg.locator('.dov-status').innerText();
 
-module.exports = { open, openOv, tile, status, shot, LIVE, DRAFT, STATUS };
+module.exports = { open, openOv, tile, status, shot, LIVE, DRAFT, STATUS, TPLS };
 
 if (require.main === module) (async () => {
   const browser = await chromium.launch();
