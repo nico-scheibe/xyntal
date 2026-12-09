@@ -98,10 +98,15 @@
   top: 2px; bottom: auto; left: 0; right: 0; height: var(--cx-plate-top);
   /* Die Motive (672×288) tragen ihr Hauptstück rechts (Mitte bei 0,35 × Höhe vom rechten Rand): dieses Stück mittig (Prozent gilt für Fläche minus Bildbreite 2,33 × Höhe),
      der Ausläufer nach links blendet aus */
-  background-position: calc(50% - var(--cx-plate-top) * .817) top; background-size: auto 100%;
-  -webkit-mask-image: linear-gradient(to right, transparent calc(50% - var(--cx-plate-top) * .8), #000 calc(50% - var(--cx-plate-top) * .45));
-  mask-image: linear-gradient(to right, transparent calc(50% - var(--cx-plate-top) * .8), #000 calc(50% - var(--cx-plate-top) * .45));
+  background-position: calc(50% - var(--cx-plate-top) * (1.1667 - var(--cx-plate-c, .38))) top; background-size: auto 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent calc(50% - var(--cx-plate-top) * .62), #000 calc(50% - var(--cx-plate-top) * .4));
+  mask-image: linear-gradient(to right, transparent calc(50% - var(--cx-plate-top) * .62), #000 calc(50% - var(--cx-plate-top) * .4));
 }
+/* Mitte des Hauptstücks je Motiv, gemessen in Bildhöhen vom rechten Rand */
+.cx-plate[data-cx-id="noir.x-siegel.schild"] { --cx-plate-c: .25; }
+.cx-plate[data-cx-id="noir.rabenschwinge.schild"] { --cx-plate-c: .474; }
+.cx-plate[data-cx-id="noir.mondsichel.schild"] { --cx-plate-c: .42; }
+.cx-plate[data-cx-id="noir.dornenrose.schild"] { --cx-plate-c: .38; }
 .my-card[data-layout="center"] .mc-id.cx-has-plate .cx-k-plate-art {
   top: 2px; left: 50%; right: auto; width: calc(var(--cx-plate-top) * 2); max-width: none; height: var(--cx-plate-top); transform: translateX(calc(-50% - var(--cx-plate-top) * .53)); /* Motive liegen bei x ≈ 92 von 120 */
 }
