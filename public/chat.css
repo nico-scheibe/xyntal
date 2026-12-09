@@ -738,3 +738,20 @@ body.messages-page .site-footer { display: none; }
 .xg-group-first > .xm-row { order: 5; }
 .xg-group-first > h2, .xg-group-first > .xg-tabs { order: 0; }
 .xc-messages > .xc-empty { margin: auto; text-align: center; }
+
+/* ---------- Nachrichten-Deko (Profil-Design des Absenders, cosmetics.js bubble) ----------
+   Die Engine legt das Motiv um die Blase und eine dunkle Textfläche (.cx-bubble-bg) hinein; die eigene Fläche
+   der Blase tritt zurück. Gilt für alle Betrachter, eigene und fremde Nachrichten. */
+.xc-msg .xc-bubble.cx-bubble,
+.xc-msg.is-mine .xc-bubble.cx-bubble {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: #f4f3f7;
+  overflow: visible;
+}
+.xc-msg .xc-bubble.cx-bubble .xc-meta,
+.xc-msg.is-mine .xc-bubble.cx-bubble .xc-meta { color: rgba(244, 243, 247, .62); }
+.xc-msg.is-mention .xc-bubble.cx-bubble .cx-bubble-bg { box-shadow: inset 2px 0 0 var(--amber, #F5B454); }
+.xc-msg.is-flash .xc-bubble.cx-bubble .cx-bubble-bg { box-shadow: 0 0 0 2px var(--amber, #F5B454); }
