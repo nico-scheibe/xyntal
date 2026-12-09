@@ -35,11 +35,10 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
 
   // ---------- 2. Admin: Start, Kategorien, Entwürfe markiert ----------
   const { ctx, pg, errors, s } = await store(browser, {});
-  ok(await pg.locator('.sh-hero h1').innerText() === 'Nacht & Himmel', 'Kollektion im Hero');
-  await pg.waitForSelector('.sh-hero-stage .my-card');
+  ok(await pg.locator('.sh-hero').count() === 0, 'kein Hero, die Kollektionen sind ausgeblendet (nico 09.12.)');
   ok(await pg.locator('.sh-sec h2', { hasText: 'Neu' }).count() === 0 && await pg.locator('.sh-sec h2', { hasText: 'Bundles' }).count() === 1, 'Abschnitte: nur Pakete, keine Einzelteile (nico 09.12.)');
-  const firstBundle = await pg.locator('.sh-sec:has(h2:text-is("Bundles")) .sh-tile-name').first().innerText();
-  ok(['Mitternacht', 'Dämmerung', 'Jade', 'Frost'].includes(firstBundle), `freigegebene Bundles zuerst: ${firstBundle}`);
+  const names = await pg.locator('.sh-sec:has(h2:text-is("Bundles")) .sh-tile-name').allInnerTexts();
+  assert.deepEqual(names.slice().sort(), ['Dornenrose', 'Mondsichel', 'Rabenschwinge', 'X-Siegel'], `nur die vier dunklen Pakete: ${names}`); checks++;
   ok(await pg.locator('.sh-badge.is-draft').count() > 0, 'Entwürfe markiert');
   ok(await pg.locator('.sh-tile.is-tpl').count() === 0 && await pg.locator('.sh-sec').count() === 1, 'Start: nur der Abschnitt Bundles, keine Vorlagen (nico 09.12.)');
   // Mega-Menü: öffnen, ESC schließt und gibt den Fokus zurück
@@ -51,14 +50,13 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   await nav(pg, '/store/kategorie/bundle');
   ok(await pg.locator('.sh-head h1').innerText() === 'Bundles', 'Kategorie');
   await pg.goto(`${base}/store/kollektion/natur-elemente`); await ready(pg);
-  ok(await pg.locator('.sh-head h1').innerText() === 'Natur & Elemente', 'Kollektion');
-  ok(await pg.locator('.sh-tile-name', { hasText: 'Jade' }).count() > 0, 'Jade in Natur & Elemente');
+  ok(await pg.locator('.sh-tile-name', { hasText: 'Jade' }).count() === 0, 'Jade nicht im Store (ausgeblendet)');
 
   // ---------- 3. Suche ----------
   const q = pg.locator('[data-sh-q]');
   await pg.keyboard.press('/');
   ok(await pg.evaluate(() => document.activeElement.matches('[data-sh-q]')), '/ fokussiert die Suche');
-  await q.fill('frots'); // Tippfehler
+  await q.fill('mondsichl'); // Tippfehler
   await pg.waitForSelector('#sh-sugg:not([hidden]) .sh-sugg-item');
   ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Bundles' }).count() === 1, 'Tippfehler: Gruppe Bundles');
   ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Rahmen' }).count() === 0, 'keine Einzelteile in den Vorschlägen');
@@ -66,12 +64,12 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   ok(await q.getAttribute('aria-activedescendant') === 'sh-sugg-0', 'Pfeiltaste wählt Vorschlag');
   await pg.keyboard.press('Escape');
   ok(await pg.locator('#sh-sugg').isHidden(), 'ESC schließt Vorschläge');
-  await q.fill('winter');
+  await q.fill('rose');
   await pg.keyboard.press('Enter');
   await pg.waitForFunction(() => location.pathname === '/store/suche');
-  ok(await pg.locator('.sh-tile-name', { hasText: 'Frost' }).count() > 0, 'Synonym winter → Frost');
-  ok(new URL(pg.url()).searchParams.get('q') === 'winter', 'q in der Adresse');
-  await nav(pg, '/store/suche?q=winter&typ=bundle');
+  ok(await pg.locator('.sh-tile-name', { hasText: 'Dornenrose' }).count() > 0 && await pg.locator('.sh-tile-name', { hasText: 'Frost' }).count() === 0, 'Suche rose → Dornenrose, ausgeblendete nicht');
+  ok(new URL(pg.url()).searchParams.get('q') === 'rose', 'q in der Adresse');
+  await nav(pg, '/store/suche?q=rose&typ=bundle');
   ok(await pg.locator('.sh-tile').count() >= 1 && (await pg.locator('.sh-tile small').allInnerTexts()).every((x) => x.startsWith('Bundle')), 'Filter typ in der Adresse');
   await pg.goto(`${base}/store/suche?q=xqzv`); await ready(pg);
   ok(await pg.locator('.sh-emptybox').count() === 1, 'leerer Zustand');
@@ -79,7 +77,7 @@ const nav = async (pg, href) => { await pg.click(`a[href="${href}"][data-link] >
   ok((await pg.locator('.sh-tile:not(.is-tpl) .sh-price').allInnerTexts()).every((x) => x === 'Kostenlos'), 'Preis-Filter');
   await q.fill(''); await q.focus();
   await pg.waitForSelector('#sh-sugg:not([hidden])');
-  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Zuletzt gesucht' }).count() === 1 && await pg.locator('#sh-sugg b', { hasText: 'winter' }).count() === 1, 'zuletzt gesucht');
+  ok(await pg.locator('#sh-sugg .sh-sugg-h', { hasText: 'Zuletzt gesucht' }).count() === 1 && await pg.locator('#sh-sugg b', { hasText: 'rose' }).count() === 1, 'zuletzt gesucht');
   await pg.keyboard.press('Escape');
   await pg.keyboard.press('Control+k');
   ok(await pg.evaluate(() => document.activeElement.matches('[data-sh-q]')), 'Strg+K fokussiert die Suche');
