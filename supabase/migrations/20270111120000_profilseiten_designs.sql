@@ -294,6 +294,19 @@ $$;
 revoke execute on function public.save_my_card_look(jsonb) from public, anon;
 grant execute on function public.save_my_card_look(jsonb) to authenticated;
 
+-- Falls 20270112120000_designs_besitzer_sichtbar.sql schon lief: dessen Sichtbarkeitsregel (Designs des Besitzers sehen
+-- alle) nicht zurückdrehen.
+do $$
+declare v_def text;
+begin
+  if to_regprocedure('public.cosmetic_shown(text, uuid)') is not null then
+    v_def := pg_get_functiondef('public.card_look_clean(jsonb, uuid, boolean)'::regprocedure);
+    if position('public.cosmetic_visible(v_val)' in v_def) > 0 then
+      execute replace(v_def, 'public.cosmetic_visible(v_val)', 'public.cosmetic_shown(v_val, p_uid)');
+    end if;
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';
 
 commit;
