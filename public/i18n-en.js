@@ -7232,6 +7232,8 @@ window.XYNTAL_EN = {
   "Nur PNG, JPG, WebP oder GIF.": "Only PNG, JPG, WebP or GIF.",
   "Das Bild ist zu groß.": "The image is too large.",
   "Höchstens 4 Bilder pro Nachricht.": "At most 4 images per message.",
+  "Profiltexte geändert – sie gelten sofort.": "Profile texts changed – they apply right away.",
+  "Übernommen – gilt sofort auf deinem Profil.": "Done – applies to your profile right away.",
   "Dieses Bild ließ sich nicht lesen.": "This image couldn't be read.",
   "Die Xyntal-KI gehört zu Plus. Mit Plus baut sie deine Seite für dich.": "Xyntal AI is part of Plus. With Plus it builds your page for you.",
   "Bitte melde dich neu an, dann geht es weiter.": "Please sign in again to continue.",

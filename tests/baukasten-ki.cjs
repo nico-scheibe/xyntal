@@ -29,7 +29,7 @@ const stub = `window.supabase = { createClient: () => ({
 (async () => {
   const browser = await chromium.launch();
   const errors = [];
-  let saved = mine, draft = null, aiCalls = [], plan = 'Plus';
+  let saved = mine, draft = null, aiCalls = [], plan = 'Plus', headline = 'Gründer von Xyntal', cardReads = 0;
 
   async function setup(ctx, lang = 'de') {
     await ctx.addInitScript(([uid, l]) => {
@@ -40,7 +40,7 @@ const stub = `window.supabase = { createClient: () => ({
     pg.on('dialog', (d) => d.accept());
     await pg.route('**/vendor/supabase.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: stub }));
     await pg.route('**/rest/v1/rpc/**', (r) => r.fulfill({ contentType: 'application/json', body: 'null' }));
-    await pg.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, page: saved }) }));
+    await pg.route('**/rest/v1/rpc/get_public_card', (r) => { cardReads++; return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, profile: { ...card.profile, headline }, page: saved }) }); });
     await pg.route('**/__rpc/*', async (r) => {
       const name = new URL(r.request().url()).pathname.split('/').pop(), args = JSON.parse(r.request().postData() || '{}');
       let body = null;
@@ -56,6 +56,8 @@ const stub = `window.supabase = { createClient: () => ({
       const body = JSON.parse(r.request().postData() || '{}');
       aiCalls.push({ path: 'assistant', body, lang: r.request().headers()['accept-language'] });
       if (plan !== 'Plus') return json(r, 403, { error: { code: 'PLAN_LIMIT', message: 'Xyntal AI is part of the paid plans — upgrade to Plus to use it.' } });
+      if (body.prompt.includes('Englisch')) return json(r, 200, { data: { text: 'Deine Profiltexte auf Englisch.', conversationId: 'conv-1',
+        proposals: [{ id: 'prop-t', tool: 'save_my_profile_texts', status: 'pending', title: 'Profiltexte ändern', fields: [{ label: 'Überschrift', value: 'Founder of Xyntal' }] }], pagePreviews: [] } });
       return json(r, 200, { data: {
         text: body.prompt.includes('Fehler') ? '' : 'Ich habe das Design dunkler gemacht und deinen Text erneuert.',
         conversationId: 'conv-1',
@@ -63,6 +65,7 @@ const stub = `window.supabase = { createClient: () => ({
         pagePreviews: [{ proposalId: 'prop-1', tool: 'save_my_profile_page_draft', page: proposed }],
       } });
     });
+    await pg.route(/\/ai\/proposals\/prop-t\/confirm$/, (r) => { aiCalls.push({ path: 'confirm-t' }); headline = 'Founder of Xyntal'; return json(r, 200, { data: { proposal: { id: 'prop-t', status: 'done' } } }); });
     await pg.route(/\/ai\/proposals\/prop-1\/(confirm|cancel)$/, (r) => {
       const what = r.request().url().split('/').pop();
       aiCalls.push({ path: what });
@@ -176,6 +179,21 @@ const stub = `window.supabase = { createClient: () => ({
     assert.equal(pasted.body.images[0].mimeType, 'image/jpeg');
     assert.equal(pasted.body.prompt, 'So soll es aussehen');
     await shot(pg, '6-desktop-bild-gesendet');
+
+    // Profiltexte: eigene Karte ohne Vorschau, nach dem Übernehmen gilt sofort und die Karte wird neu geholt
+    await pg.click('.xb-ai-card:not(.is-closed) [data-ai-drop]');
+    await pg.fill('[data-ai-in]', 'Alles auf Englisch bitte');
+    await pg.keyboard.press('Enter');
+    await pg.waitForSelector('[data-ai-card="prop-t"] [data-ai-apply]');
+    assert.equal(await pg.locator('[data-ai-show="prop-t"]').count(), 0, 'keine Vorschau für Profiltexte');
+    assert.match(await pg.locator('[data-ai-card="prop-t"]').innerText(), /Founder of Xyntal/);
+    const readsBefore = cardReads;
+    await pg.click('[data-ai-apply="prop-t"]');
+    await pg.waitForSelector('[data-ai-card="prop-t"].is-closed');
+    assert.ok(aiCalls.some((c) => c.path === 'confirm-t'));
+    assert.match(await pg.locator('[data-ai-card="prop-t"]').innerText(), /gilt sofort/);
+    assert.ok(cardReads > readsBefore, 'Karte neu geholt');
+    await pg.waitForFunction(() => /Founder of Xyntal/.test(document.querySelector('.xb-frame').textContent));
     await ctx.close();
   }
 

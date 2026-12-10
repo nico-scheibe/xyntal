@@ -14,7 +14,8 @@
   const MAX_IMAGES = 4, IMG_EDGE = 1600, IMG_BYTES = 4 * 1024 * 1024;
   const IMG_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
   const PIC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>';
-  const PAGE_TOOLS = ["save_my_profile_page_draft", "restore_previous_profile_page_draft"];
+  // save_my_profile_texts: Profiltexte (Überschrift, Über mich, Angebot, Suche, Kartensatz, Link-Namen) – gilt sofort, ohne Vorschau
+  const PAGE_TOOLS = ["save_my_profile_page_draft", "restore_previous_profile_page_draft", "save_my_profile_texts"];
   const IDEAS = [
     "Mach meine Seite moderner und dunkler.",
     "Schreib einen kurzen Text über mich aus meinem Profil.",
@@ -44,7 +45,7 @@
     }
     function cardHtml(card) {
       const status = {
-        done: t("Übernommen – im Entwurf. Rückgängig geht oben links."),
+        done: card.tool === "save_my_profile_texts" ? t("Übernommen – gilt sofort auf deinem Profil.") : t("Übernommen – im Entwurf. Rückgängig geht oben links."),
         cancelled: t("Verworfen."),
         stale: t("Nicht mehr offen. Frag die KI einfach noch einmal."),
         failed: card.error || t("Das hat nicht geklappt."),
@@ -219,8 +220,13 @@
         await window.XyntalApp.api("POST", `/ai/proposals/${encodeURIComponent(id)}/confirm`, {});
         card.status = "done";
         showPreview("");
-        await h.reload();
-        h.say(t("Vorschlag der KI übernommen – noch nicht veröffentlicht."), "ok");
+        if (card.tool === "save_my_profile_texts") {
+          if (h.reloadCard) await h.reloadCard().catch(() => {});
+          h.say(t("Profiltexte geändert – sie gelten sofort."), "ok");
+        } else {
+          await h.reload();
+          h.say(t("Vorschlag der KI übernommen – noch nicht veröffentlicht."), "ok");
+        }
       } catch (err) {
         card.status = "failed";
         card.error = errorText(err).text;
