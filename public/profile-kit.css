@@ -722,3 +722,7 @@ a.xp-repo:hover { border-color: var(--xp-accent); transform: translateY(-2px); }
 .xp-ask-opt:hover { border-color: var(--xp-accent); transform: translateY(-1px); }
 .xp-ask-opt:focus-visible, .xp-role .xp-btn:focus-visible { outline: 2px solid var(--xp-accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .xp-ask-opt { transition: none; } .xp-ask-opt:hover { transform: none; } }
+
+/* Live-Übersetzung der Profilseite (u.js trNote) */
+.pf-tr { margin: 18px auto 0; text-align: center; font-size: 12.5px; color: var(--muted, rgba(255,255,255,.55)); }
+.pf-tr .text-link { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; text-decoration: underline; text-underline-offset: 2px; }

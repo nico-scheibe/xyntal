@@ -1230,6 +1230,29 @@
     if (en.links && Array.isArray(card.links)) c.links = card.links.map((l) => (l && en.links[l.id] ? { ...l, title: en.links[l.id] } : l));
     return c;
   }
+  // Live-Übersetzung (App-Server GET /public/page/:handle/translation, server/src/site/pageTranslate.ts):
+  // map = { Originaltext: Übersetzung }. Ersetzt genau diese Texte; Links, Bilder, Code bleiben unberührt.
+  const TR_SKIP = /^(id|url|urls|src|href|link|html|css|js|code|script|until|image|images|img|avatar|logo|photo|video|embed|email|mail|phone|tel)$/i;
+  function trValue(v, map, key, depth) {
+    if (typeof v === "string") return !TR_SKIP.test(key) && Object.prototype.hasOwnProperty.call(map, v) ? map[v] : v;
+    if (depth > 4 || !v || typeof v !== "object") return v;
+    if (Array.isArray(v)) return v.map((x) => trValue(x, map, key, depth + 1));
+    const out = {};
+    for (const [k, x] of Object.entries(v)) out[k] = trValue(x, map, k, depth + 1);
+    return out;
+  }
+  function translatePage(page, map) {
+    if (!map || !page || !Array.isArray(page.sections)) return page;
+    return { ...page, sections: page.sections.map((s) => (s && s.props ? { ...s, props: trValue(s.props, map, "", 0) } : s)) };
+  }
+  function translateCard(card, map) {
+    if (!map || !card) return card;
+    const tr = (v) => (typeof v === "string" && Object.prototype.hasOwnProperty.call(map, v) ? map[v] : v);
+    const c = { ...card, pitch: tr(card.pitch), looking: tr(card.looking) };
+    if (card.profile) c.profile = { ...card.profile, headline: tr(card.profile.headline), about: tr(card.profile.about), offer: tr(card.profile.offer), seek: tr(card.profile.seek) };
+    if (Array.isArray(card.links)) c.links = card.links.map((l) => (l && typeof l.title === "string" ? { ...l, title: tr(l.title) } : l));
+    return c;
+  }
   function normalize(page) {
     const p = page && typeof page === "object" && page.v === 2 ? page : {};
     const seen = new Set();
@@ -1624,7 +1647,7 @@
   }
 
   window.XyntalProfileKit = {
-    localize, localizeCard, hasEnglish,
+    localize, localizeCard, hasEnglish, translatePage, translateCard,
     VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, FONT_PAIRS, PRESET_PAIR, pairOf, fontNeedsPlus,
     OVERLAYS, OV_COLORS, OV_LIMITS, CANVAS_MOVING, cleanOv, movingOverlays, RADII, DENSITY, WIDTHS, MOTION, FX, isPackTheme, techColor, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
     normalize, starter, fromLegacy, freeCanvas, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
