@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=53-fx1">
   <link rel="stylesheet" href="cosmos.css?v=52-fx1">
-  <script src="i18n-en.js?v=242" defer></script>
+  <script src="i18n-en.js?v=247" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="/site-header.css?v=27">
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
-  <link rel="stylesheet" href="/login.css?v=16-fx1">
+  <link rel="stylesheet" href="/login.css?v=17-fx1">
   <link rel="stylesheet" href="/footer-home.css?v=11-fx1">
   <link rel="stylesheet" href="/flow.css?v=2-fx1">
   <script src="/flow.js?v=1-fx1" defer></script>
@@ -107,9 +107,11 @@
         <span class="pw-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="pw-label">Mindestens 8 Zeichen</span>
       </div>
-      <label class="field">Geburtsdatum
-        <span class="field-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" name="birthdate" autocomplete="bday" required aria-describedby="signup-birthdate-error"></span>
-      </label>
+      <!-- Drei Auswahlfelder statt <input type="date">: Dessen leerer Platzhalter („tt.mm.jjjj“) folgt der Browsersprache,
+           nicht der Seitensprache. Optionen und Zusammensetzen in pages/login.js; der Wert steht im versteckten Feld „birthdate“. -->
+      <div class="field" role="group" aria-labelledby="signup-birthdate-label"><span id="signup-birthdate-label">Geburtsdatum</span>
+        <span class="field-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="birth-selects"><select data-birth="d" autocomplete="bday-day" aria-label="Tag (Geburtsdatum)" aria-describedby="signup-birthdate-error"><option value="" data-i18n-key="birth-day-empty">Tag</option></select><select data-birth="m" autocomplete="bday-month" aria-label="Monat (Geburtsdatum)" aria-describedby="signup-birthdate-error"><option value="" data-i18n-key="birth-month-empty">Monat</option></select><select data-birth="y" autocomplete="bday-year" aria-label="Jahr (Geburtsdatum)" aria-describedby="signup-birthdate-error"><option value="" data-i18n-key="birth-year-empty">Jahr</option></select></span><input type="hidden" name="birthdate"></span>
+      </div>
       <p class="field-error" id="signup-birthdate-error" hidden></p>
       <p class="hint">Xyntal ist ab 16 Jahren. Andere Mitglieder sehen dein Geburtsdatum nicht.</p>
       <label class="field">Einladungscode (optional)
@@ -215,7 +217,7 @@
 <script src="avatars.js?v=44"></script>
 <script src="notifications.js?v=49"></script>
 <script src="effects.js?v=40"></script>
-<script src="/pages/login.js?v=24"></script>
+<script src="/pages/login.js?v=25"></script>
 <script src="/account-menu.js?v=66" defer></script>
 <script src="/site-search.js?v=8" defer></script>
 <script src="/site-chat.js?v=25" defer></script>

@@ -115,6 +115,8 @@ function markFormField(formEl, name, text = "", describedBy = "") {
   if (!("descBase" in input.dataset)) input.dataset.descBase = input.getAttribute("aria-describedby") || "";
   const ids = [...new Set([input.dataset.descBase, err.id].join(" ").split(/\s+/).filter(Boolean))];
   input.setAttribute("aria-describedby", describedBy || ids.join(" "));
+  // Geburtsdatum: Das Feld ist versteckt, den Fehlerzustand tragen die drei Auswahlfelder
+  if (input.type === "hidden") formEl.querySelectorAll("[data-birth]").forEach((el) => { if (text) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); });
 }
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -384,7 +386,25 @@ function birthdateProblem(value) {
 }
 // Mit Prüfung: Fehlt das Feld einmal, soll das Modul hier nicht werfen – sonst wird der
 // Submit-Handler darunter nie registriert und die Registrierung ist tot.
-if (signupForm.elements.birthdate) signupForm.elements.birthdate.max = birthdateLimit();
+// Geburtsdatum aus drei Auswahlfeldern (Tag, Monat, Jahr) – login.html erklärt, warum kein <input type="date">.
+// Ins versteckte Feld „birthdate“ kommt JJJJ-MM-TT, sobald alle drei gewählt sind, sonst leer.
+// Monatsnamen stehen deutsch in den Optionen; i18n.js übersetzt sie wie jeden anderen Text.
+const BIRTH_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+const birthSelects = () => [...signupForm.querySelectorAll("[data-birth]")];
+(() => {
+  const sel = (k) => signupForm.querySelector(`[data-birth="${k}"]`);
+  const day = sel("d"), month = sel("m"), year = sel("y"), hidden = signupForm.elements.birthdate;
+  if (!day || !month || !year || !hidden) return;
+  const add = (el, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; el.append(o); };
+  for (let d = 1; d <= 31; d++) add(day, String(d).padStart(2, "0"), String(d));
+  BIRTH_MONTHS.forEach((name, i) => add(month, String(i + 1).padStart(2, "0"), name));
+  const newest = Number(birthdateLimit().slice(0, 4));
+  for (let y = newest; y >= newest - 100; y--) add(year, String(y), String(y));
+  const sync = () => { hidden.value = day.value && month.value && year.value ? `${year.value}-${month.value}-${day.value}` : ""; };
+  for (const el of [day, month, year]) el.addEventListener("change", () => { sync(); el.classList.toggle("is-empty", !el.value); });
+  for (const el of [day, month, year]) el.classList.add("is-empty");
+  sync();
+})();
 
 signupForm.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -404,7 +424,8 @@ signupForm.addEventListener("submit", (e) => {
       // Gesamtmeldung nur bei mehr als einem leeren Pflichtfeld; bei einem Feld steht der Feldtext in der Meldung
       const empty = ["name", "email", "password"].filter((f) => !d[f]);
       if (empty.length > 1) throw new Error("Bitte gib Name, E-Mail und ein Passwort an.");
-      signupForm.elements[first].focus();
+      if (first === "birthdate") (birthSelects().find((el) => !el.value) || birthSelects()[0])?.focus();
+      else signupForm.elements[first].focus();
       throw new Error(fieldErrors[first]);
     }
     // Bot-Schutz: nur mit turnstileSiteKey; sonst bleibt captchaData leer und nichts wird mitgeschickt.
