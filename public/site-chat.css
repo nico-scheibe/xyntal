@@ -23,7 +23,9 @@
 .sc-orb svg { width: 100%; height: 100%; overflow: visible; }
 .sc-orb-hex { fill: rgba(237, 232, 221, 0.1); stroke: currentColor; stroke-opacity: 0.6; stroke-width: 2.4; stroke-linejoin: round; }
 .sc-orb-sweep { fill: none; stroke: #A6DDD5; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 78; opacity: 0; }
-.sc-orb-eye { fill: currentColor; transform-box: fill-box; transform-origin: center; }
+/* Auge: Kreis mit 13/48 des Sechsecks in der Mitte (wie die frühere SVG-Ellipse r = 6,5 von 48), als HTML-Element,
+   damit Atmen und Blinzeln auf der Grafikkarte laufen statt jedes Bild neu gezeichnet zu werden */
+.sc-orb-eye { position: absolute; left: 36.458%; top: 36.458%; width: 27.083%; height: 27.083%; border-radius: 50%; background: currentColor; pointer-events: none; }
 .sc.is-busy .sc-orb-sweep { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .sc-orb-eye { animation: sc-breathe 3.6s ease-in-out infinite, sc-blink 5s infinite; }

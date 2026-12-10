@@ -28,7 +28,7 @@
   let confirmPII = null, confirmClear = false, editId = null, fbOpen = null, att = null, attErr = "", listening = null, speakingId = null;
 
   const css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = "/site-chat.css?v=18-fx1";
+  css.rel = "stylesheet"; css.href = "/site-chat.css?v=19-fx1";
   document.head.append(css);
 
   const root = document.createElement("div");
@@ -139,7 +139,9 @@
   const toast = (text) => { const t = $(".sc-toast"); if (t) { t.textContent = text; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 1800); } announce(text); };
 
   // Die Xyntal-Marke: Sechseck mit Auge (atmet, blinzelt; läuft ein Bogen, während der Assistent antwortet).
-  const ORB = '<span class="sc-orb" aria-hidden="true"><svg viewBox="0 0 48 48"><polygon class="sc-orb-hex" points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75"/><polygon class="sc-orb-sweep" points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75" pathLength="100"/><ellipse class="sc-orb-eye" cx="24" cy="24" rx="6.5" ry="6.5"/></svg></span>';
+  // Das Auge ist ein HTML-Kreis über dem SVG, kein SVG-Element: So läuft sein Dauer-Atmen auf der Grafikkarte.
+  // Als SVG-Ellipse musste der Browser es auf jeder Seite 60-mal pro Sekunde neu berechnen und zeichnen (Ruckeln beim Scrollen).
+  const ORB = '<span class="sc-orb" aria-hidden="true"><svg viewBox="0 0 48 48"><polygon class="sc-orb-hex" points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75"/><polygon class="sc-orb-sweep" points="24,3.5 41.8,13.75 41.8,34.25 24,44.5 6.2,34.25 6.2,13.75" pathLength="100"/></svg><i class="sc-orb-eye"></i></span>';
 
   // 3D-Kern im Chat-Kopf: three.js (600 KB) und der Kern laden erst, wenn jemand den Chat öffnet. Der Button
   // zeigt die flache SVG-Marke (atmet und blinzelt per CSS): Ein dauerhaft zeichnender WebGL-Kern im Button lief

@@ -75,25 +75,36 @@
   if (calm) { sec.classList.add('is-still'); return; }
   // Mitte läuft nach oben, links und rechts nach unten (jede Spalte ist verdoppelt, daher immer gefüllt)
   var dir = [1, -1, 1], speed = [0.9, 1, 0.75];
-  var ticking = false;
+  var ticking = false, shown = -1, last = [], halves = null, top = 0;
+  // Höhen und Abstand nur bei Größenänderung messen, nicht in jedem Bild: Lesen nach Schreiben im selben Bild
+  // zwingt den Browser jedes Mal zu einer neuen Layout-Rechnung (Ruckeln beim Scrollen).
+  function measure() {
+    halves = cols.map(function (c) { return c.scrollHeight / 2; }); // eine Hälfte = die echte Liste
+    top = parseFloat(getComputedStyle(pin).top) || 0; // Platz für die Kopfzeile (css/start.css --st-top)
+  }
   function frame() {
     ticking = false;
-    if (small.matches) { num.textContent = total; cols.forEach(function (c) { c.style.removeProperty('--y'); }); return; }
+    if (small.matches) { num.textContent = total; shown = -1; halves = null; last = []; cols.forEach(function (c) { c.style.removeProperty('--y'); }); return; }
+    if (!halves) measure();
     var r = sec.getBoundingClientRect(), vh = window.innerHeight;
-    var top = parseFloat(getComputedStyle(pin).top) || 0; // Platz für die Kopfzeile (css/start.css --st-top)
     var p = Math.min(1, Math.max(0, (top - r.top) / Math.max(1, r.height - (vh - top))));
-    num.textContent = Math.round(total * Math.min(1, p * 1.35));
+    // Zahl nur setzen, wenn sie sich ändert: Jedes Setzen baut den Text neu und lässt den ganzen Abschnitt neu zeichnen
+    var n = Math.round(total * Math.min(1, p * 1.35));
+    if (n !== shown) { shown = n; num.textContent = n; }
     cols.forEach(function (c, i) {
-      var h = c.scrollHeight / 2; // eine Hälfte = die echte Liste
+      var h = halves[i];
       var travel = p * speed[i] * h;
       // nach unten: startet bei der zweiten Hälfte und rückt nach; nach oben: startet bei 0. So bleibt jede Spalte gefüllt.
-      var y = dir[i] > 0 ? -h + travel : -travel;
-      c.style.setProperty('--y', y.toFixed(1) + 'px');
+      var y = (dir[i] > 0 ? -h + travel : -travel).toFixed(1);
+      if (y !== last[i]) { last[i] = y; c.style.setProperty('--y', y + 'px'); }
     });
   }
   function ask() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
   window.addEventListener('scroll', ask, { passive: true });
-  window.addEventListener('resize', ask);
+  window.addEventListener('resize', function () { halves = null; ask(); });
+  // Schrift kommt später als das Skript: danach neu messen
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { halves = null; ask(); });
+  window.addEventListener('load', function () { halves = null; ask(); });
   if (small.addEventListener) small.addEventListener('change', ask);
   frame();
 })();

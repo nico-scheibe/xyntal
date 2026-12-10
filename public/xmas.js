@@ -29,7 +29,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=16-fx1";
+  css.href = "/xmas.css?v=17-fx1";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -706,7 +706,10 @@
       flakes = keep;
     };
     const fit = () => {
-      mob = mobile(); w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(mob ? 1.5 : 2, devicePixelRatio || 1);
+      // Schärfe: Die Flocken sind weiche Lichtpunkte, an ihnen sieht man keinen Unterschied zwischen 1- und 2-facher
+      // Auflösung. Am Desktop (Retina, z. B. MacBook) hieße 2-fach aber 4-mal so viele Bildpunkte, die 30-mal pro
+      // Sekunde über die ganze Seite neu an die Grafikkarte gehen – das ließ das Scrollen ruckeln. Daher Desktop 1-fach.
+      mob = mobile(); w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(mob ? 1.5 : 1, devicePixelRatio || 1);
       const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
       if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
       fill();
