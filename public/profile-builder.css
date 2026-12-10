@@ -30,6 +30,8 @@ body.xb-active { overflow: hidden; }
 .xb-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: rgba(237, 232, 221, .06); }
 .xb-seg button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #a09e98; cursor: pointer; font-size: 13px; font-weight: 600; }
 .xb-seg button svg { width: 15px; height: 15px; }
+.xb-seg[hidden] { display: none; }
+.xb-lang button { padding: 0 10px; }
 .xb-seg button[aria-pressed="true"] { background: #ede8dd; color: #121211; }
 .xb-seg-wide { display: flex; flex-wrap: wrap; width: 100%; }
 .xb-seg-wide button { flex: 1 1 auto; justify-content: center; }

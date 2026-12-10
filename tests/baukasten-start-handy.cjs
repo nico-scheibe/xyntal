@@ -68,7 +68,7 @@ const stub = `window.supabase = { createClient: () => ({
     assert.equal(await pg.locator('[data-start-design]').count(), 21);
     assert.equal(await visible(pg, '[data-close]'), true);
     assert.equal(await visible(pg, '.xb-title'), true);
-    for (const sel of ['[data-publish]', '[data-undo]', '.xb-top .xb-seg', '[data-more]', '.xb-body', '.xb-bar']) assert.equal(await visible(pg, sel), false, `in der Startauswahl verborgen: ${sel}`);
+    for (const sel of ['[data-publish]', '[data-undo]', '.xb-top .xb-seg:not(.xb-lang)', '[data-more]', '.xb-body', '.xb-bar']) assert.equal(await visible(pg, sel), false, `in der Startauswahl verborgen: ${sel}`);
     // 3 Spalten mit Name und Beschreibung; Kachel in Designfarbe, dann echte Vorschau mit eigenen Daten
     const cols = await pg.locator('.xb-start .xb-dzs').evaluate((e) => getComputedStyle(e).gridTemplateColumns.split(' ').length);
     assert.equal(cols, 3, 'Desktop: 3 Spalten');
@@ -171,7 +171,7 @@ const stub = `window.supabase = { createClient: () => ({
     // ---- Desktop unverändert: alle Reiter, Gerätewahl, keine Handy-Teile ----
     assert.equal(await visible(pg, '.xb-tabs'), true);
     assert.equal(await pg.locator('.xb-tabs [data-tab]').count(), 6);
-    assert.equal(await visible(pg, '.xb-top .xb-seg'), true);
+    assert.equal(await visible(pg, '.xb-top .xb-seg:not(.xb-lang)'), true);
     assert.equal(await visible(pg, '[data-redo]'), true);
     for (const sel of ['.xb-bar', '[data-grip]', '[data-toast]']) assert.equal(await pg.locator(sel).evaluate((e) => getComputedStyle(e).display), 'none', `Desktop ohne ${sel}`);
     assert.equal(Math.round((await pg.locator('.xb-side').boundingBox()).width), 384, 'Seitenleiste wie bisher');
@@ -227,7 +227,7 @@ const stub = `window.supabase = { createClient: () => ({
 
     // Kopfzeile: Fertig | Baukasten | Rückgängig | ⋯ | Veröffentlichen; kein Umschalter, Vorschau immer Handy
     for (const sel of ['[data-close]', '.xb-title', '[data-undo]', '[data-more]', '[data-publish]']) assert.equal(await visible(pg, sel), true, `Kopfzeile zeigt ${sel}`);
-    for (const sel of ['.xb-top .xb-seg', '[data-redo]', '[data-status]', '.xb-tabs']) assert.equal(await visible(pg, sel), false, `Kopfzeile ohne ${sel}`);
+    for (const sel of ['.xb-top .xb-seg:not(.xb-lang)', '[data-redo]', '[data-status]', '.xb-tabs']) assert.equal(await visible(pg, sel), false, `Kopfzeile ohne ${sel}`);
     assert.equal(await pg.locator('[data-frame]').getAttribute('data-device'), 'phone');
     const top = await pg.locator('.xb-top').boundingBox();
     assert.ok(top.height <= 64, 'Kopfzeile einzeilig: ' + top.height);

@@ -1179,7 +1179,56 @@
       props: cleanProps(raw.type, raw.props),
       // Overlays nur, wenn es welche gibt (ältere Seiten behalten ihre Form)
       ...((ov) => (ov.length ? { ov } : {}))(cleanOv(raw.ov)),
+      ...((en) => (en ? { en } : {}))(cleanEn(raw.type, raw.en)),
     };
+  }
+  // ---- Zweisprachig (nico 10.12.2026) ----
+  // en am Abschnitt: englische Fassung einzelner props (nur die übersetzten Felder), en an der Seite: englische
+  // Profiltexte der Karte und Link-Namen. Besucher mit Englisch sehen sie (localize/localizeCard), sonst Deutsch.
+  // page_check prüft beide Fassungen (Migration 20270115120000_seite_zweisprachig.sql).
+  const CARD_EN = { headline: 120, about: 1500, offer: 600, seek: 600, pitch: 120 };
+  function cleanEn(type, raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const keys = Object.keys(raw);
+    if (!keys.length) return null;
+    const full = cleanProps(type, raw), out = {};
+    keys.forEach((k) => { if (Object.prototype.hasOwnProperty.call(full, k)) out[k] = full[k]; });
+    return Object.keys(out).length ? out : null;
+  }
+  function cleanCardEn(raw) {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    const out = {};
+    Object.keys(CARD_EN).forEach((k) => { if (typeof raw[k] === "string" && raw[k].trim()) out[k] = str(raw[k], CARD_EN[k]); });
+    if (raw.links && typeof raw.links === "object" && !Array.isArray(raw.links)) {
+      const links = {};
+      Object.keys(raw.links).slice(0, 100).forEach((id) => { if (/^[0-9a-zA-Z-]{1,40}$/.test(id) && typeof raw.links[id] === "string" && raw.links[id].trim()) links[id] = str(raw.links[id], 60); });
+      if (Object.keys(links).length) out.links = links;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+  const hasEnglish = (page) => !!(page && (page.en || (page.sections || []).some((s) => s.en)));
+  // Die Seite in der Sprache des Besuchers: bei Englisch props mit en überschrieben; en fällt in jedem Fall weg
+  function localize(page, lang) {
+    if (!page || !Array.isArray(page.sections)) return page;
+    const sections = page.sections.map((s) => {
+      if (!s.en) return s;
+      const { en, ...rest } = s;
+      return lang === "en" ? { ...rest, props: { ...rest.props, ...en } } : rest;
+    });
+    const { en, ...rest } = page;
+    return { ...rest, sections };
+  }
+  // Die Karte (Profiltexte, Link-Namen) in der Sprache des Besuchers
+  function localizeCard(card, page, lang) {
+    const en = page && page.en;
+    if (lang !== "en" || !en || !card) return card;
+    const c = { ...card };
+    if (en.pitch) c.pitch = en.pitch;
+    const pr = { ...(card.profile || {}) };
+    ["headline", "about", "offer", "seek"].forEach((k) => { if (en[k]) pr[k] = en[k]; });
+    c.profile = pr;
+    if (en.links && Array.isArray(card.links)) c.links = card.links.map((l) => (l && en.links[l.id] ? { ...l, title: en.links[l.id] } : l));
+    return c;
   }
   function normalize(page) {
     const p = page && typeof page === "object" && page.v === 2 ? page : {};
@@ -1199,7 +1248,8 @@
     COLOR_KEYS.forEach((k) => { if (/^#[0-9a-f]{6}$/i.test(th[k] || "")) theme[k] = th[k].toLowerCase(); });
     [["font", FONTS], ["fontHead", FONTS], ["radius", RADII], ["density", DENSITY], ["width", WIDTHS], ["motion", MOTION]].forEach(([k, m]) => { if (Object.prototype.hasOwnProperty.call(m, th[k])) theme[k] = th[k]; });
     if (Object.prototype.hasOwnProperty.call(FX, th.fx) && th.fx !== "none") theme.fx = th.fx;
-    return { v: 2, theme, sections, css: str(p.css, LIMITS.css) };
+    const cardEn = cleanCardEn(p.en);
+    return { v: 2, theme, sections, css: str(p.css, LIMITS.css), ...(cardEn ? { en: cardEn } : {}) };
   }
   function section(type, extra) {
     const def = SECTIONS[type];
@@ -1574,6 +1624,7 @@
   }
 
   window.XyntalProfileKit = {
+    localize, localizeCard, hasEnglish,
     VERSION: 2, LIMITS, CSS_FORBIDDEN, THEMES, FONTS, FONT_PAIRS, PRESET_PAIR, pairOf, fontNeedsPlus,
     OVERLAYS, OV_COLORS, OV_LIMITS, CANVAS_MOVING, cleanOv, movingOverlays, RADII, DENSITY, WIDTHS, MOTION, FX, isPackTheme, techColor, STYLE, SECTIONS, TYPES, GROUPS, MEDIA,
     normalize, starter, fromLegacy, freeCanvas, section, newId, resolveTheme, themeVars, themeIssues, contrast, scopeCss, html, mount, safeUrl, esc,
