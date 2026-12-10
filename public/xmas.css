@@ -32,6 +32,8 @@ html.xmas {
   pointer-events: none;
 }
 .xmas-lights svg { display: block; overflow: visible; }
+/* Eigene Ebene: Das Funkeln zeichnet dann nur die Kette neu, nicht die ganze Kopfzeile mit ihrem Glas-Effekt */
+.xmas-lights { will-change: transform; }
 .xml-cable { fill: none; stroke: #5C5A52; stroke-width: 1.5; }
 .xml-cap { fill: #7A786F; }
 .xml-stop.xml-gold { stop-color: var(--xm-gold); }
@@ -105,6 +107,9 @@ html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - va
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 26' preserveAspectRatio='none'%3E%3Cpath d='M0 9C50 5 90 5 140 8S230 13 280 7S340 6 360 9V26H0Z' fill='%23C9CFD2'/%3E%3C/svg%3E") 120px 100% / 360px 100% repeat-x;
   filter: drop-shadow(0 -6px 18px rgba(245, 243, 238, .10));
 }
+/* Dorf und Wald bewegen sich dauernd (Fenster, Rauch, Lichter): als eigene Ebenen zeichnen nur sie neu,
+   nicht bei jedem Bild die ganze Seite darunter */
+.xmas-foot__scene, .xmas-foot__village { will-change: transform; }
 .xmas-foot__scene { position: absolute; right: 6%; bottom: 0; display: block; width: auto; height: 132px; aspect-ratio: 360 / 150; overflow: visible; }
 .xmas-foot__village {
   position: absolute; left: 2%; bottom: 4px; display: block; height: 170px;
