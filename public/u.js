@@ -48,6 +48,10 @@
   function renderCard(c) {
     currentCard = c;
     shown = c;
+    // Live übersetzt in die Sprache des Besuchers (KI, zwischengespeichert); Original per Knopf
+    const K0 = window.XyntalProfileKit;
+    trNow = trOriginal ? null : trMapFor(c.handle);
+    if (trNow && K0 && K0.translateCard) c = K0.translateCard(c, trNow);
     const name = c.name || "?";
     const own = !!(me && c.user_id && c.user_id === me.id);
     const admin = c.is_admin === true;
@@ -183,7 +187,8 @@
     // Zweisprachige Seite: Besucher mit Englisch sehen die englische Fassung (Abschnitte, Profiltexte, Link-Namen)
     const lang = window.XyntalI18n ? window.XyntalI18n.get() : "de", raw = K.normalize(c.page);
     if (K.localizeCard) c = K.localizeCard(c, raw, lang);
-    const pg = K.localize ? K.localize(raw, lang) : raw, ctx = kitCtx(c, primary);
+    const loc = K.localize ? K.localize(raw, lang) : raw;
+    const pg = trNow && K.translatePage ? K.translatePage(loc, trNow) : loc, ctx = kitCtx(c, primary);
     // Zeigt der Kopfbereich schon den Kontakt-Knopf, steht er nicht noch einmal in der Leiste
     const heroCta = pg.sections.some((s) => s.type === "hero" && !s.hidden && s.props.cta);
     page(`
@@ -345,6 +350,33 @@
   // Echte Arbeit aus der Xyntal-App für die Abschnitte venture, proof und updates (GET /public/page/:handle, ohne Konto)
   const APP_API = (window.XYNTAL_CONFIG || {}).appApiUrl || "https://api.xyntal.de";
   const liveData = new Map();
+  // Live-Übersetzung der Seite (App-Server, server/src/site/pageTranslate.ts): { Originaltext: Übersetzung }
+  const trMaps = new Map();
+  let trNow = null, trOriginal = false;
+  const trLang = () => (window.XyntalI18n ? window.XyntalI18n.get() : "de");
+  function translationFor(handle) {
+    const key = `${handle}:${trLang()}`;
+    let e = trMaps.get(key);
+    if (!e) {
+      e = { map: null };
+      e.p = fetch(`${APP_API}/public/page/${encodeURIComponent(handle)}/translation?lang=${trLang()}`, { headers: { accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { const m = j && j.data && j.data.texts; e.map = m && typeof m === "object" && !Array.isArray(m) ? m : {}; })
+        .catch(() => { e.map = {}; });
+      trMaps.set(key, e);
+    }
+    return e;
+  }
+  function trMapFor(handle) {
+    const e = trMaps.get(`${handle}:${trLang()}`);
+    return e && e.map && Object.keys(e.map).length ? e.map : null;
+  }
+  function trNote() {
+    const host = root.querySelector(".pf");
+    if (!host || (!trNow && !trOriginal) || host.querySelector("[data-tr-toggle]")) return;
+    host.insertAdjacentHTML("beforeend", `<p class="pf-tr">${esc(t("Automatisch übersetzt"))} · <button type="button" class="text-link" data-tr-toggle>${esc(t(trOriginal ? "Übersetzung anzeigen" : "Original anzeigen"))}</button></p>`);
+    host.querySelector("[data-tr-toggle]").addEventListener("click", () => { trOriginal = !trOriginal; load(); });
+  }
   function pageData(c) {
     if (!liveData.has(c.handle)) {
       liveData.set(c.handle, fetch(`${APP_API}/public/page/${encodeURIComponent(c.handle)}`, { headers: { accept: "application/json" } })
@@ -649,11 +681,17 @@
       const look = rpc("get_card_look").then((r) => (r.ok ? r.json() : null)).catch(() => null);
       // Abzeichen ab Gold als Medaillen auf der Karte (xcard.js) – fehlt die Funktion, ohne sie
       const medals = rpc("get_card_badges").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      const tr = HANDLE.test(handle) ? translationFor(handle) : null;
       const res = await rpc("get_public_card");
       if (!res.ok) throw new Error(String(res.status));
       const card = await res.json();
       if (card && card.name) { card.extras = await extras; card.look = await look; card.badges = await medals; }
-      if (card && card.name && !editing) { renderCard(card); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
+      // Übersetzung kurz abwarten (zwischengespeichert ist sie sofort da); kommt sie später, wird neu gezeichnet
+      if (tr && card && card.name && tr.map === null) {
+        await Promise.race([tr.p, new Promise((r) => setTimeout(r, 1500))]);
+        if (tr.map === null) tr.p.then(() => { if (!editing && !trOriginal && shown && shown.handle === card.handle && trMapFor(card.handle)) load(); });
+      }
+      if (card && card.name && !editing) { renderCard(card); trNote(); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (me && card.user_id === me.id) {
           // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) und #baukasten öffnen immer den Baukasten –
           // eine bisherige freie Seite übernimmt er als „Freie Fläche“. Nur #frei öffnet den freien Editor.
