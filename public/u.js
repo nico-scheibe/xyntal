@@ -180,7 +180,10 @@
   }
   function renderKit(c, primary) {
     const K = window.XyntalProfileKit, own = !!(me && c.user_id && c.user_id === me.id);
-    const pg = K.normalize(c.page), ctx = kitCtx(c, primary);
+    // Zweisprachige Seite: Besucher mit Englisch sehen die englische Fassung (Abschnitte, Profiltexte, Link-Namen)
+    const lang = window.XyntalI18n ? window.XyntalI18n.get() : "de", raw = K.normalize(c.page);
+    if (K.localizeCard) c = K.localizeCard(c, raw, lang);
+    const pg = K.localize ? K.localize(raw, lang) : raw, ctx = kitCtx(c, primary);
     // Zeigt der Kopfbereich schon den Kontakt-Knopf, steht er nicht noch einmal in der Leiste
     const heroCta = pg.sections.some((s) => s.type === "hero" && !s.hidden && s.props.cta);
     page(`
@@ -210,12 +213,12 @@
     window.XyntalLookPages?.unmount(root);
     editing = true;
     try {
-      const css = loadAsset("link", "href", "/profile-builder.css?v=7");
+      const css = loadAsset("link", "href", "/profile-builder.css?v=8");
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
       // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
       await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=4"), loadAsset("script", "src", "/profile-ai.js?v=4")]).catch(() => {});
-      await loadAsset("script", "src", "/profile-builder.js?v=13");
+      await loadAsset("script", "src", "/profile-builder.js?v=14");
       document.body.classList.remove("admin-profile");
       // refreshCard: nach Profiltexten der KI (save_my_profile_texts) die Karte neu holen, Aussehen und Extras bleiben
       const refreshCard = async () => {
@@ -223,7 +226,7 @@
         const fresh = res.ok ? await res.json() : null;
         if (fresh && fresh.name) Object.assign(shown, fresh, { extras: shown.extras, look: shown.look, badges: shown.badges });
       };
-      window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown), refreshCard });
+      window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary, o) => kitCtx(o && o.lang === "en" && window.XyntalProfileKit.localizeCard ? window.XyntalProfileKit.localizeCard(shown, o.page, "en") : shown, primary), after: (host) => afterBlocks(host, shown), refreshCard });
     } catch { editing = false; location.assign(location.pathname); }
   }
   root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]") && ownShown()) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });

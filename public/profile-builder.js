@@ -31,6 +31,10 @@
             <button type="button" data-device="desktop" aria-pressed="true" title="${esc(t("Desktop"))}">${I.desktop}<span>${esc(t("Desktop"))}</span></button>
             <button type="button" data-device="phone" aria-pressed="false" title="${esc(t("Handy"))}">${I.phone}<span>${esc(t("Handy"))}</span></button>
           </div>
+          <div class="xb-seg xb-lang" role="group" aria-label="${esc(t("Sprache der Vorschau"))}" data-pv-langs hidden>
+            <button type="button" data-pv-lang="de" aria-pressed="true" title="${esc(t("Vorschau auf Deutsch"))}" data-no-i18n>DE</button>
+            <button type="button" data-pv-lang="en" aria-pressed="false" title="${esc(t("Vorschau auf Englisch"))}" data-no-i18n>EN</button>
+          </div>
           <div class="xb-top-r">
             <button type="button" class="xb-icon" data-undo aria-label="${esc(t("Rückgängig"))}" title="${esc(t("Rückgängig"))}" disabled>${I.undo}</button>
             <button type="button" class="xb-icon" data-redo aria-label="${esc(t("Wiederholen"))}" title="${esc(t("Wiederholen"))}" disabled>${I.redo}</button>
@@ -91,6 +95,7 @@
     // Handy (≤ 600 px): Vorschau immer Handy, Werkzeuge als Bottom-Sheet über einer unteren Leiste
     const phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 600px)") : { matches: false };
     const isPhone = () => !!phoneMQ.matches;
+    let pvLang = "de";
     let page = K.starter(), tab = "sections", view = "list", sel = null, device = isPhone() ? "phone" : "desktop";
     // Stand in der Datenbank (veröffentlicht / Entwurf): entscheidet, was der freie Editor nach dem Wechsel lädt
     let srvSaved = null, srvDraft = null;
@@ -178,9 +183,14 @@
         // Profilbild nicht bei jeder Änderung neu laden: vorhandenes übernehmen
         const slot = preview.querySelector("[data-pub-avatar]");
         if (slot && slot.innerHTML.trim()) avatarHtml = slot.innerHTML;
-        const ctx = { ...opts.ctx(`<a class="btn btn-primary" href="#">${esc(t("Nachricht schreiben"))}</a>`), editing: true };
         // Vorschlag der KI (profile-ai.js): nur ansehen, bis er übernommen ist
-        const shown = aiPreview || page;
+        const base = aiPreview || page;
+        // Zweisprachig: Umschalter DE/EN nur, wenn die Seite eine englische Fassung hat
+        const bilingual = !!(K.hasEnglish && K.hasEnglish(base));
+        const langs = root.querySelector("[data-pv-langs]"); if (langs) langs.hidden = !bilingual;
+        const lang = bilingual ? pvLang : "de";
+        const ctx = { ...opts.ctx(`<a class="btn btn-primary" href="#">${esc(t("Nachricht schreiben"))}</a>`, { lang, page: base }), editing: true };
+        const shown = K.localize ? K.localize(base, lang) : base;
         // Freie Fläche: am Desktop im Bearbeiten-Modus (Animationen ruhen, Links führen nirgendwohin), am Handy wie für Besucher
         if (ctx.canvasOpts) ctx.canvasOpts = { ...ctx.canvasOpts, edit: device !== "phone" && !aiPreview };
         preview.innerHTML = K.html(shown, ctx);
@@ -1175,6 +1185,11 @@
     // ---- Kopfzeile ----
     root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.tab; drawPanel(); }));
     $("[data-redo-m]").addEventListener("click", () => { toggleMenu(false); doRedo(); });
+    root.querySelectorAll("[data-pv-lang]").forEach((b) => b.addEventListener("click", () => {
+      pvLang = b.dataset.pvLang;
+      root.querySelectorAll("[data-pv-lang]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+      drawPreview();
+    }));
     root.querySelectorAll("[data-device]").forEach((b) => b.addEventListener("click", () => {
       device = b.dataset.device; frame.dataset.device = device;
       root.querySelectorAll("[data-device]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
