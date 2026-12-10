@@ -1086,6 +1086,7 @@
         t, esc, panel, tab: () => tab, say,
         flush: async () => (canDraft ? saveDraft() : true),
         reload: reloadDraft,
+        reloadCard: async () => { if (opts.refreshCard) { await opts.refreshCard(); drawPreview(); } },
         showPreview: showAiPreview,
       });
     }

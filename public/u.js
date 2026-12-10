@@ -214,10 +214,16 @@
       if (!window.supabase) await loadAsset("script", "src", "/vendor/supabase.js?v=31");
       await css;
       // Elemente der freien Fläche und fertige Designs; ohne sie läuft der Baukasten wie bisher
-      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=4"), loadAsset("script", "src", "/profile-ai.js?v=3")]).catch(() => {});
-      await loadAsset("script", "src", "/profile-builder.js?v=12");
+      await Promise.all([loadAsset("script", "src", "/profile-free.js?v=2"), loadAsset("script", "src", "/profile-designs.js?v=4"), loadAsset("script", "src", "/profile-ai.js?v=4")]).catch(() => {});
+      await loadAsset("script", "src", "/profile-builder.js?v=13");
       document.body.classList.remove("admin-profile");
-      window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown) });
+      // refreshCard: nach Profiltexten der KI (save_my_profile_texts) die Karte neu holen, Aussehen und Extras bleiben
+      const refreshCard = async () => {
+        const res = await fetch(`${SUPA}/rest/v1/rpc/get_public_card`, { method: "POST", headers: { apikey: KEY, Authorization: `Bearer ${me ? me.token : KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_handle: handle }) });
+        const fresh = res.ok ? await res.json() : null;
+        if (fresh && fresh.name) Object.assign(shown, fresh, { extras: shown.extras, look: shown.look, badges: shown.badges });
+      };
+      window.XyntalProfileBuilder.open(root, { card: shown, ctx: (primary) => kitCtx(shown, primary), after: (host) => afterBlocks(host, shown), refreshCard });
     } catch { editing = false; location.assign(location.pathname); }
   }
   root.addEventListener("click", (e) => { if (e.target.closest("[data-edit-kit]") && ownShown()) { e.preventDefault(); history.replaceState(null, "", "#baukasten"); startKit(); } });
