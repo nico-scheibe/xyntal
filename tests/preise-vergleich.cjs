@@ -212,11 +212,31 @@ function row(html, label) {
   assert.doesNotMatch(own, /[äöüß]|Enthalten|Bereit|Unbegrenzt|im Monat|Tage|Jahr/, 'keine deutschen Reste');
 }
 
+// ---- Community-Abos ----
+{
+  const { X, P } = load('de');
+  const com = P.communityPlans();
+  assert.deepEqual(com.map((p) => p.id), ['Free', 'Plus', 'Pro', 'Ultra'], 'vier Community-Stufen');
+  assert.deepEqual(com.map((p) => P.priceOf(p, 'month').amount), ['0 €', '19 €', '49 €', '129 €']);
+  assert.equal(P.priceOf(com[2], 'year').hint, 'statt 588 € · spare 98 €');
+  assert.equal(P.savingNote(com), '2 Monate gratis');
+  assert.equal(P.hotCom(com).id, 'Pro');
+  const real = (p) => PLANS.find((q) => q.id === p.id) || null;
+  const t = P.tableHtml({ kind: 'com', plans: com, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X), groups: P.comGroups(CALL, real) });
+  assert.deepEqual(row(t, 'Mitglieder'), ['bis 25', 'bis 100', 'bis 500', 'bis 2.000']);
+  assert.deepEqual(row(t, 'Mitglieder zahlen'), ['Nichts', 'Nichts', 'Nichts', 'Nichts']);
+  assert.deepEqual(row(t, 'Speicher'), ['250 MB', '5 GB', '25 GB', '100 GB']);
+  assert.deepEqual(row(t, 'Eigene Rollen und Rechte'), ['✗', '✗', '✓', '✓']);
+  assert.deepEqual(row(t, 'Persönliche Einführung'), ['✗', '✗', '✗', '✓']);
+  assert.match(t, /Community-Abos vergleichen/);
+}
+
 // ---- Markup der Seite ----
 {
   assert.doesNotMatch(HTML, /id="vergleich"|data-compare/, '#vergleich ist im Funktionsvergleich aufgegangen');
   assert.match(HTML, /<section class="xs-scene xp-all" id="tarife"[^>]*>\s*<header class="xs-head">/, 'Anker für xmas-gift-banner.js (#tarife .xs-head)');
-  assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>\s*<button type="button" data-value="self" aria-pressed="true">Einzelpersonen<\/button>\s*<button type="button" data-value="co" aria-pressed="false">Firmen<\/button>/);
+  assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>\s*<button type="button" data-value="com" aria-pressed="true">Communities<\/button>\s*<button type="button" data-value="self" aria-pressed="false">Einzelpersonen<\/button>\s*<button type="button" data-value="co" aria-pressed="false">Firmen<\/button>/);
+  assert.match(HTML, /<div class="xp-vs__box" data-vs="com" aria-busy="true" hidden><\/div>/);
   assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Abrechnung" data-cycle-seg>\s*<button type="button" data-value="month" aria-pressed="true">Monatlich<\/button>\s*<button type="button" data-value="year" aria-pressed="false">Jährlich<\/button>/);
   assert.match(HTML, /data-plans-status role="status">Tarife werden geladen …</);
   assert.match(HTML, /01 \/ Tarife[\s\S]*02 \/ KI-Guthaben[\s\S]*03 \/ Fragen/);
@@ -227,7 +247,9 @@ function row(html, label) {
   // englische Fassung der neuen festen Texte
   const win = {};
   vm.runInContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), vm.createContext({ window: win }));
-  for (const de of ['Tarife zeigen für', 'Einzelpersonen', 'Firmen', 'Monatlich', 'Jährlich', 'Abrechnung', '03 / Fragen', 'Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.']) {
+  for (const de of ['Tarife zeigen für', 'Einzelpersonen', 'Firmen', 'Monatlich', 'Jährlich', 'Abrechnung', '03 / Fragen', 'Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.',
+    'Endpreise in Euro pro Konto bzw. pro Community. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).',
+    'Community-Abos bucht der Besitzer für die ganze Community, Mitglieder zahlen nichts. Bezahlte Stufen gibt es bis zum Start der Kasse als persönliches Angebot.']) {
     assert.ok(win.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
   }
   // Creator (Xchange-Creator-Team) ist nicht käuflich: /preise und /tarif nehmen ihn aus dem Katalog,
