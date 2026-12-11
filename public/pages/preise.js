@@ -33,7 +33,7 @@
   // persönliches Angebot. Arbeitsbereiche der Community bekommen die Grenzen des gleichnamigen
   // Tarifs (Speicher, KI, Rollen aus /billing/plans).
   const COMMUNITY = [
-    { id: "Free", name: "Free", verifies: 10, members: 25, priceCents: 0, yearlyPriceCents: 0, onboarding: false,
+    { id: "Free", name: "Free", verifies: 0, members: 25, priceCents: 0, yearlyPriceCents: 0, onboarding: false,
       blurb: () => T("Für den Start einer kleinen Gruppe.", "For getting a small group started.") },
     { id: "Plus", name: "Plus", verifies: 100, members: 100, priceCents: 1900, yearlyPriceCents: 19000, onboarding: false,
       blurb: () => T("Für wachsende Communities bis 100 Leute.", "For growing communities up to 100 people.") },
@@ -142,8 +142,8 @@
         [T("Mitglieder zahlen", "Members pay"), () => esc(T("Nichts", "Nothing"))],
       ]],
       [T("Telefon-Verifizierung (bald)", "Phone verification (soon)"), [
-        [T("Verifizierungen im Monat", "Verifications per month"), (p) => esc(count(p.verifies))],
-        [T("Standard", "Default"), () => esc(T("Aus, zuschaltbar", "Off, can be turned on"))],
+        [T("Verifizierungen im Monat", "Verifications per month"), (p) => (p.verifies > 0 ? esc(count(p.verifies)) : no())],
+        [T("Standard", "Default"), (p) => (p.verifies > 0 ? esc(T("Aus, zuschaltbar", "Off, can be turned on")) : no())],
       ]],
       [T("Arbeitsbereiche der Community", "Community workspaces"), [
         [T("Speicher", "Storage"), via(limit((l) => esc(bytes(l.storageBytes))))],
