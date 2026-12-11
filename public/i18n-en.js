@@ -4167,7 +4167,7 @@ window.XYNTAL_EN = {
   "So viel kostet Free, dauerhaft. Die Preise unten können sich bis zum Start noch ändern.": "That's what Free costs, for good. The prices below may still change before launch.",
   "Endpreise in Euro pro Konto. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).": "Final prices in euros per account. No VAT is charged (small business under § 19 UStG).",
   "Endpreise in Euro pro Konto bzw. pro Community. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).": "Final prices in euros per account or per community. No VAT is charged (small business under § 19 UStG).",
-  "Community-Abos bucht der Besitzer für die ganze Community, Mitglieder zahlen nichts. Bezahlte Stufen gibt es bis zum Start der Kasse als persönliches Angebot.": "The owner books a community plan for the whole community; members pay nothing. Until checkout opens, paid tiers are available as a personal offer.",
+  "Community-Abos bucht der Besitzer für die ganze Community, Mitglieder zahlen nichts. Die Telefon-Verifizierung ist standardmäßig aus; der Besitzer schaltet sie ein, und schon bestätigte Mitglieder zählen nicht ins Kontingent. Bezahlte Stufen gibt es bis zum Start der Kasse als persönliches Angebot.": "The owner books a community plan for the whole community; members pay nothing. Phone verification is off by default; the owner turns it on, and members who are already verified don't count against the allowance. Until checkout opens, paid tiers are available as a personal offer.",
   // Preisseite: Funktionsvergleich (preise.html #tarife, pages/preise.js)
   "Tarife zeigen für": "Show plans for",
   "Einzelpersonen": "Individuals",
