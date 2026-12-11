@@ -180,7 +180,8 @@
   .xp-vs__t[data-n="2"] .xp-vs__c0 { width: 29.73%; }
 }
 .xp-all.is-failed .xp-vs__ghost { opacity: .5; }
-.xp-all[data-aud="co"] .xp-vs__self-only { display: none; }
+.xp-all:not([data-aud="self"]) .xp-vs__self-only { display: none; }
+.xp-all:not([data-aud="com"]) .xp-vs__com-only { display: none; }
 
 @media screen and (max-width: 1199px) {
   /* ein Tarif zur Zeit: die Karte über die volle Breite, darunter Bezeichnung links, Wert rechts */

@@ -27,6 +27,24 @@
     "Enterprise+": { billing: () => T("Eigene Bedingungen", "Custom terms"), invoice: () => T("Mit Bestellnummer", "With PO number"), onboarding: () => T("Dazu Quartalsgespräch und Schulung", "Adds quarterly review and training"), contact: true, instance: () => T("Auf Anfrage", "On request") },
   };
 
+  // ---- Community-Abos -----------------------------------------------------------------------
+  // Bezahlt wird pro Community: der Besitzer bucht, Mitglieder zahlen nichts. Gestaffelt nach
+  // Mitgliederzahl. Noch nicht über die Kasse buchbar – bezahlte Stufen gibt es auf Anfrage als
+  // persönliches Angebot. Arbeitsbereiche der Community bekommen die Grenzen des gleichnamigen
+  // Tarifs (Speicher, KI, Rollen aus /billing/plans).
+  const COMMUNITY = [
+    { id: "Free", name: "Free", members: 25, priceCents: 0, yearlyPriceCents: 0, onboarding: false,
+      blurb: () => T("Für den Start einer kleinen Gruppe.", "For getting a small group started.") },
+    { id: "Plus", name: "Plus", members: 100, priceCents: 1900, yearlyPriceCents: 19000, onboarding: false,
+      blurb: () => T("Für wachsende Communities bis 100 Leute.", "For growing communities up to 100 people.") },
+    { id: "Pro", name: "Pro", members: 500, priceCents: 4900, yearlyPriceCents: 49000, onboarding: false,
+      blurb: () => T("Für aktive Communities mit Rollen und Automationen.", "For active communities with roles and automations.") },
+    { id: "Ultra", name: "Ultra", members: 2000, priceCents: 12900, yearlyPriceCents: 129000, onboarding: true,
+      blurb: () => T("Für große Communities bis 2.000 Mitglieder.", "For large communities up to 2,000 members.") },
+  ];
+  // Anzeige-Objekte: Preisfelder wie in /billing/plans, Texte in der aktuellen Sprache
+  const communityPlans = () => COMMUNITY.map((c) => ({ ...c, blurb: c.blurb(), contactSales: false, businessOnly: false, yearlyOnly: false, community: true }));
+
   // ---- Zellen -----------------------------------------------------------------------------
   const yes = () => `<span class="xs-y" role="img" aria-label="${esc(T("Enthalten", "Included"))}" data-no-i18n></span>`;
   const no = () => `<span class="xs-n" role="img" aria-label="${esc(T("Nicht enthalten", "Not included"))}" data-no-i18n></span>`;
@@ -111,6 +129,30 @@
     ];
   }
 
+  // Zeilen der Community-Tabelle. real(p) = Tarif gleichen Namens aus /billing/plans (Grenzen der Arbeitsbereiche).
+  function comGroups(callCents, real) {
+    const via = (fn) => (p) => { const r = real(p); return r ? fn(r) : NA; };
+    return [
+      [T("Community", "Community"), [
+        [T("Mitglieder", "Members"), (p) => esc(T(`bis ${count(p.members)}`, `up to ${count(p.members)}`))],
+        [T("Kanäle, Beiträge und Umfragen", "Channels, posts and polls"), () => yes()],
+        [T("Einladungslinks", "Invite links"), () => yes()],
+        [T("Mitglieder zahlen", "Members pay"), () => esc(T("Nichts", "Nothing"))],
+        [T("Telefon-Bestätigung der Mitglieder (bald)", "Phone check for members (soon)"), (p) => (K.isFree(p) ? esc(T("Optional", "Optional")) : yes())],
+      ]],
+      [T("Arbeitsbereiche der Community", "Community workspaces"), [
+        [T("Speicher", "Storage"), via(limit((l) => esc(bytes(l.storageBytes))))],
+        [T("KI inklusive im Monat", "AI included per month"), via(aiCell(callCents))],
+        [T("Automationen mit Zeitplan", "Scheduled automations"), via(feat("schedule"))],
+        [T("Eigene Rollen und Rechte", "Custom roles and permissions"), via(limit((l) => (l.customRoles ? yes() : no())))],
+      ]],
+      [T("Support", "Support"), [
+        [T("Support", "Support"), via(limit((l) => esc(support(l.supportPriority))))],
+        [T("Persönliche Einführung", "Personal onboarding"), (p) => (p.onboarding ? yes() : no())],
+      ]],
+    ];
+  }
+
   // ---- Preise und Hinweiszeile -------------------------------------------------------------
   const cents = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
   // { pre, amount, unit, say, hint } – Hinweis immer genau eine kurze Zeile
@@ -155,6 +197,7 @@
 
   // Hervorgehoben: bei Einzelpersonen Pro, bei Firmen Business (sonst der erste der Liste mit KI bzw. Business-Bindung)
   const hotSelf = (list) => list.find((p) => p.id === "Pro") || K.hotOf(list);
+  const hotCom = (list) => list.find((p) => p.id === "Pro") || null;
   const hotCo = (list) => list.find((p) => p.id === "Business") || list.find((p) => p.businessOnly) || null;
   const split = (plans) => ({ self: plans.filter((p) => !company(p)), co: plans.filter(company) });
 
@@ -165,8 +208,8 @@
   // opts: { kind: "self"|"co", plans, cycle, callCents, ctaOf(p) → { cta } }
   function tableHtml(opts) {
     const { kind, plans: list, cycle, callCents, ctaOf } = opts;
-    const hot = kind === "self" ? hotSelf(list) : hotCo(list);
-    const groups = kind === "self" ? selfGroups(callCents) : coGroups(callCents);
+    const hot = kind === "com" ? hotCom(list) : kind === "self" ? hotSelf(list) : hotCo(list);
+    const groups = opts.groups || (kind === "self" ? selfGroups(callCents) : coGroups(callCents));
     const n = list.length;
     // data-plan: Tariffarbe aus preise.css · is-tint: Kopfkarte vollflächig in der Tariffarbe
     // (bekannte bezahlte Tarife; Free und unbekannte Ids bleiben dunkel)
@@ -179,10 +222,12 @@
       const from = f && f.replace(/^(?:Alles aus|Everything in)\s+/, "");
       return from ? T(`Alles aus ${from} ist enthalten`, `Everything in ${from} included`) : T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line");
     };
-    const corner = kind === "self"
-      ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
-      : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
-    const head = list.map((p, i) => `<th scope="col"${cls(p, i, true)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
+    const corner = kind === "com"
+      ? [T("Community-Abos vergleichen", "Compare community plans"), T("Der Besitzer zahlt, Mitglieder nicht", "The owner pays, members don't")]
+      : kind === "self"
+        ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
+        : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
+    const head = list.map((p, i) => `<th scope="col"${cls(p, i, true)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind !== "co" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
     const blurbs = list.map((p, i) => `<td${cls(p, i, true)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
     const costs = list.map((p, i) => {
       const pr = priceOf(p, cycle);
@@ -198,7 +243,7 @@
     </tbody>`).join("");
     const foot = `<tfoot><tr><th scope="row">${esc(T("Bereit?", "Ready?"))}</th>${list.map((p, i) => `<td${cls(p, i)}>${ctaOf(p).cta}</td>`).join("")}</tr></tfoot>`;
     return `<table class="xp-vs__t" data-n="${n}">
-      <caption class="sr-only">${esc(kind === "self" ? T("Tarife für Einzelpersonen im Vergleich", "Plans for individuals compared") : T("Tarife für Firmen im Vergleich", "Plans for companies compared"))}</caption>
+      <caption class="sr-only">${esc(kind === "com" ? T("Community-Abos im Vergleich", "Community plans compared") : kind === "self" ? T("Tarife für Einzelpersonen im Vergleich", "Plans for individuals compared") : T("Tarife für Firmen im Vergleich", "Plans for companies compared"))}</caption>
       <colgroup><col class="xp-vs__c0">${list.map(() => "<col>").join("")}</colgroup>
       <thead>
         <tr class="xp-vs__r1"><th scope="col" rowspan="3" class="xp-vs__corner"><span class="xp-vs__ch">${esc(corner[0])}</span><span class="xp-vs__cs">${esc(corner[1])}</span></th>${head}</tr>
@@ -220,7 +265,7 @@
   const buyHref = (p, signedIn, cycle) => (!signedIn ? "/login?next=tarif#registrieren" : !company(p) && cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
 
   // Für tests/preise-vergleich.cjs: reine Funktionen ohne DOM
-  window.XyPreise = { FEATS, buyHref, priceOf, savingNote, selfGroups, coGroups, tableHtml, pickHtml, hotSelf, hotCo, split };
+  window.XyPreise = { FEATS, COMMUNITY, communityPlans, buyHref, priceOf, savingNote, selfGroups, coGroups, comGroups, tableHtml, pickHtml, hotSelf, hotCo, hotCom, split };
 
   // ---- Seite ----------------------------------------------------------------------------------
   const tiersBox = document.querySelector("[data-tiers]");
@@ -233,7 +278,11 @@
   let packs = [];
   let packCredits = [];
   let cycle = "month";
-  let aud = location.hash === "#firmen" ? "co" : "self";
+  // Startansicht: Community-Abos; #einzelpersonen (und das ältere #tarife, Link der Tarifkarten) und
+  // #firmen springen auf die anderen Tabellen
+  const audOfHash = (h) => (h === "#firmen" ? "co" : h === "#einzelpersonen" || h === "#tarife" ? "self" : "com");
+  const HASH = { com: "#communities", self: "#einzelpersonen", co: "#firmen" };
+  let aud = audOfHash(location.hash);
   let aiPlan = null;      // Tarif in der Guthaben-Anzeige; null = der erste mit KI
   let pack = 0;
   let month = 1;
@@ -241,6 +290,10 @@
   try { signedIn = !!localStorage.getItem("sb-db-auth-token"); } catch { /* privat */ }
 
   function ctaOf(p) {
+    if (p.community) {
+      if (K.isFree(p)) return { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")) };
+      return { cta: K.cta.link(`mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal Community ${p.name}`)}`, T("Angebot anfragen", "Request an offer")) };
+    }
     if (p.contactSales) return { cta: K.cta.contact(p) };
     if (K.isFree(p)) {
       return signedIn
@@ -258,21 +311,21 @@
   audSeg.set(aud);
   // fromClick: Anker in der Adresse nachziehen · say: Wechsel für Screenreader ansagen
   function setAud(next, fromClick, say) {
-    aud = next === "co" ? "co" : "self";
+    aud = next === "co" || next === "self" ? next : "com";
     section.dataset.aud = aud;
     tiersBox.querySelectorAll("[data-vs]").forEach((b) => { b.hidden = !plans || b.dataset.vs !== aud; });
     if (fromClick) {
-      const want = aud === "co" ? "#firmen" : "#tarife";
+      const want = HASH[aud];
       if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
     }
     tiersBox.querySelectorAll("[data-vs] .xp-vs__pick").forEach((p) => p._seg?.place());
-    if (say) $("[data-cycle-live]").textContent = aud === "co" ? T("Jetzt Tarife für Firmen", "Now showing plans for companies") : T("Jetzt Tarife für Einzelpersonen", "Now showing plans for individuals");
+    if (say) $("[data-cycle-live]").textContent = aud === "co" ? T("Jetzt Tarife für Firmen", "Now showing plans for companies") : aud === "self" ? T("Jetzt Tarife für Einzelpersonen", "Now showing plans for individuals") : T("Jetzt Community-Abos", "Now showing community plans");
   }
   section.dataset.aud = aud;
   window.addEventListener("hashchange", () => {
-    if (location.hash === "#firmen" || (location.hash === "#tarife" && aud === "co")) {
-      audSeg.set(location.hash === "#firmen" ? "co" : "self");
-      setAud(location.hash === "#firmen" ? "co" : "self", false, true);
+    if (["#firmen", "#einzelpersonen", "#tarife", "#communities"].includes(location.hash)) {
+      audSeg.set(audOfHash(location.hash));
+      setAud(audOfHash(location.hash), false, true);
       section.scrollIntoView({ block: "start", behavior: X.calm() ? "auto" : "smooth" });
     }
   });
@@ -280,16 +333,19 @@
   // ---- Tabellen -----------------------------------------------------------------------------
   function renderTables() {
     const { self, co } = split(plans);
-    for (const [kind, list] of [["self", self], ["co", co]]) {
+    const com = communityPlans();
+    const real = (p) => plans.find((q) => q.id === p.id && !company(q)) || null;
+    for (const [kind, list] of [["com", com], ["self", self], ["co", co]]) {
       const box = $(`[data-vs="${kind}"]`, tiersBox);
       if (!list.length) { box.innerHTML = ""; box.dataset.empty = ""; continue; }
       delete box.dataset.empty;
-      const hot = kind === "self" ? hotSelf(list) : hotCo(list);
+      const hot = kind === "com" ? hotCom(list) : kind === "self" ? hotSelf(list) : hotCo(list);
       const prev = Number(box.dataset.col);
       const col = Number.isInteger(prev) && prev >= 0 && prev < list.length && box.dataset.ids === list.map((p) => p.id).join("|") ? prev : Math.max(0, list.indexOf(hot));
       box.dataset.ids = list.map((p) => p.id).join("|");
       box.dataset.col = String(col);
-      box.innerHTML = pickHtml(list, col) + tableHtml({ kind, plans: list, cycle, callCents, ctaOf });
+      const groups = kind === "com" ? comGroups(callCents, real) : undefined;
+      box.innerHTML = pickHtml(list, col) + tableHtml({ kind, plans: list, cycle, callCents, ctaOf, groups });
       const pick = $(".xp-vs__pick", box);
       pick._seg = X.seg(pick, (v) => { box.dataset.col = v; if (list[v]) pick.dataset.plan = list[v].id; });
       box.querySelectorAll(".xs-y:empty").forEach((y) => { y.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path pathLength="1" d="M3.5 9.6l3.6 3.6 7.4-8"/></svg>'; });
@@ -305,7 +361,8 @@
   // Preise, Hinweise und Ziele der Knöpfe auf den Zeitraum setzen (Zählwerk rollt beim Umschalten)
   function paintPrices(roll) {
     tiersBox.querySelectorAll("td[data-plan-id]").forEach((td) => {
-      const p = plans.find((q) => String(q.id) === td.dataset.planId);
+      const src = td.closest('[data-vs="com"]') ? communityPlans() : plans;
+      const p = src.find((q) => String(q.id) === td.dataset.planId);
       if (!p) return;
       const pr = priceOf(p, cycle);
       X.odometer(td.querySelector("[data-amt]"), pr.amount, { instant: !roll });
