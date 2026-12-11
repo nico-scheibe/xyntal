@@ -118,8 +118,8 @@
   const soon = () => `<span class="soon">${esc(T("Bald", "Soon"))}</span>`;
   const COMM = {
     "Community S": { roles: false, requests: false, threads: false, export: false },
-    "Community M": { roles: "soon", requests: "soon", threads: "soon", export: false },
-    "Community L": { roles: "soon", requests: "soon", threads: "soon", export: "soon" },
+    "Community M": { roles: true, requests: true, threads: "soon", export: false },
+    "Community L": { roles: true, requests: true, threads: "soon", export: "soon" },
   };
   const commFeat = (key) => (p) => {
     const v = (COMM[p.id] || {})[key];
@@ -136,12 +136,12 @@
         [T("Umfragen, Bilder und Reaktionen", "Polls, pictures and reactions"), () => yes()],
         [T("Push pro Kanal", "Push per channel"), () => yes()],
         [T("Entfernen, sperren, Meldungen", "Remove, ban, reports"), () => yes()],
+        [T("Eigene Rollen und VIP-Kanäle", "Custom roles and VIP channels"), commFeat("roles")],
+        [T("Beitrittsanfragen mit eigenen Fragen", "Join requests with your own questions"), commFeat("requests")],
       ]],
       [T("Bald verfügbar", "Coming soon"), [
         [T("App für iPhone und Android", "App for iPhone and Android"), () => soon()],
         [T("Anmeldung per Telefonnummer", "Sign-in by phone number"), () => soon()],
-        [T("Eigene Rollen und VIP-Kanäle", "Custom roles and VIP channels"), commFeat("roles")],
-        [T("Beitrittsanfragen mit eigenen Fragen", "Join requests with your own questions"), commFeat("requests")],
         [T("Antworten, geplante Beiträge, Statistiken", "Replies, scheduled posts, statistics"), commFeat("threads")],
         [T("Mitglieder-Export", "Member export"), commFeat("export")],
       ]],

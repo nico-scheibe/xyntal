@@ -268,7 +268,9 @@ function row(html, label) {
   assert.deepEqual(row(t, 'Push pro Kanal'), ['✓', '✓', '✓']);
   assert.deepEqual(row(t, 'Speicher'), ['10 GB', '50 GB', '200 GB']);
   const soon = '<span class="soon">Bald</span>';
-  assert.deepEqual(row(t, 'Eigene Rollen und VIP-Kanäle'), ['✗', soon, soon]);
+  assert.deepEqual(row(t, 'Eigene Rollen und VIP-Kanäle'), ['✗', '✓', '✓']);
+  assert.deepEqual(row(t, 'Beitrittsanfragen mit eigenen Fragen'), ['✗', '✓', '✓']);
+  assert.deepEqual(row(t, 'Antworten, geplante Beiträge, Statistiken'), ['✗', soon, soon]);
   assert.deepEqual(row(t, 'Mitglieder-Export'), ['✗', '✗', soon]);
   assert.doesNotMatch(t, /KI-Guthaben|Arbeitsbereiche<\/th>/, 'keine KI- oder Arbeitsbereich-Zeilen');
   const tablesSelf = P.tableHtml({ kind: 'self', plans: sp.self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
@@ -288,7 +290,7 @@ function row(html, label) {
   const en = load('en');
   const te = en.P.tableHtml({ kind: 'community', plans: en.P.split(ALL).community, cycle: 'month', callCents: CALL, ctaOf: ctaOf(en.X) });
   assert.deepEqual(row(te, 'Members per community'), ['100', '500', '2,000']);
-  assert.deepEqual(row(te, 'Custom roles and VIP channels'), ['✗', '<span class="soon">Soon</span>', '<span class="soon">Soon</span>']);
+  assert.deepEqual(row(te, 'Custom roles and VIP channels'), ['✗', '✓', '✓']);
   const own = te.replace(/<p class="xp-vs__blurb">.*?<\/p>/g, '').replace(/<a [^>]*>.*?<\/a>/g, '');
   assert.doesNotMatch(own, /[äöüß]|Enthalten|Unbegrenzt|Bald/, 'keine deutschen Reste');
 }
