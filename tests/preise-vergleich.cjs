@@ -282,6 +282,8 @@ function row(html, label) {
   assert.equal((TARIF.match(/"\/billing\?groups=community"/g) || []).length, 2, '/tarif lädt und aktualisiert mit Community-Tarifen');
   assert.doesNotMatch(TARIF, /"\/billing"[,)]/, 'kein /billing ohne Community-Gruppe mehr');
   assert.match(HTML, /<div class="xp-vs__box" data-vs="community" aria-busy="true" hidden><\/div>/);
+  // ohne Community-Tarife im Live-Katalog bleibt der Reiter verborgen
+  assert.match(PAGE, /if \(commBtn\) commBtn\.hidden = !comm\.length;/);
   // Englisch
   const en = load('en');
   const te = en.P.tableHtml({ kind: 'community', plans: en.P.split(ALL).community, cycle: 'month', callCents: CALL, ctaOf: ctaOf(en.X) });

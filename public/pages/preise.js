@@ -347,6 +347,10 @@
       box.querySelectorAll(".xs-y:empty").forEach((y) => { y.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path pathLength="1" d="M3.5 9.6l3.6 3.6 7.4-8"/></svg>'; });
       box.removeAttribute("aria-busy");
     }
+    // Solange der App-Server keine Community-Tarife liefert: Reiter ausblenden, nicht leer zeigen.
+    const commBtn = $('[data-aud-seg] [data-value="community"]');
+    if (commBtn) commBtn.hidden = !comm.length;
+    if (!comm.length && aud === "community") { audSeg.set("self"); setAud("self", false, false); }
     $("[data-vs-ghost]").hidden = true;
     const save = savingNote(plans);
     cycleBox.hidden = save === null;
