@@ -217,8 +217,9 @@ function row(html, label) {
   const { X, P } = load('de');
   const com = P.communityPlans();
   assert.deepEqual(com.map((p) => p.id), ['Free', 'Plus', 'Pro', 'Ultra'], 'vier Community-Stufen');
-  assert.deepEqual(com.map((p) => P.priceOf(p, 'month').amount), ['0 €', '19 €', '49 €', '129 €']);
-  assert.equal(P.priceOf(com[2], 'year').hint, 'statt 588 € · spare 98 €');
+  assert.deepEqual(com.map((p) => p.name), ['Starter', 'Growth', 'Scale', 'Max'], 'eigene Namen, klar getrennt von den Kontotarifen');
+  assert.deepEqual(com.map((p) => P.priceOf(p, 'month').amount), ['0 €', '30 €', '50 €', '130 €']);
+  assert.equal(P.priceOf(com[2], 'year').hint, 'statt 600 € · spare 100 €');
   assert.equal(P.savingNote(com), '2 Monate gratis');
   assert.equal(P.hotCom(com).id, 'Pro');
   const real = (p) => PLANS.find((q) => q.id === p.id) || null;
