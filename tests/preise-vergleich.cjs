@@ -229,8 +229,8 @@ function row(html, label) {
   assert.deepEqual(row(t, 'Eigene Rollen und Rechte'), ['✗', '✗', '✓', '✓']);
   assert.deepEqual(row(t, 'Persönliche Einführung'), ['✗', '✗', '✗', '✓']);
   assert.match(t, /Community-Abos vergleichen/);
-  assert.deepEqual(row(t, 'Verifizierungen im Monat'), ['10', '100', '500', '2.000']);
-  assert.deepEqual(row(t, 'Standard'), ['Aus, zuschaltbar', 'Aus, zuschaltbar', 'Aus, zuschaltbar', 'Aus, zuschaltbar']);
+  assert.deepEqual(row(t, 'Verifizierungen im Monat'), ['✗', '100', '500', '2.000']);
+  assert.deepEqual(row(t, 'Standard'), ['✗', 'Aus, zuschaltbar', 'Aus, zuschaltbar', 'Aus, zuschaltbar']);
 }
 
 // ---- Markup der Seite ----
