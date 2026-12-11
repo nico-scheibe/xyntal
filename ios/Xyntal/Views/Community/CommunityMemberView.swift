@@ -165,6 +165,8 @@ private struct MemberFeedContent: View {
         .onAppear {
             store.dropDeliveredPosts()
         }
+        // In einer Community sollen neue Beiträge ankommen: hier um Mitteilungen bitten (einmal, das System merkt es sich).
+        .task { await PushManager.shared.requestAuthorizationIfNeeded() }
         .toolbar {
             // Mitteilungen für alle; Moderation für Moderatoren; Einstellungen für Admins.
             // Der Server prüft jede Änderung trotzdem noch einmal.

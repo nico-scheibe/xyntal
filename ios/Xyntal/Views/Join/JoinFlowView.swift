@@ -225,6 +225,8 @@ struct JoinWaitingSections: View {
             }
             .padding(.vertical, 4)
         }
+        // Damit die Freigabe ankommt: jetzt um Mitteilungen bitten, wo der Grund klar ist.
+        .task { await PushManager.shared.requestAuthorizationIfNeeded() }
         if !community.rules.isEmpty {
             Section("Unsere Regeln") {
                 Text(verbatim: community.rules)
