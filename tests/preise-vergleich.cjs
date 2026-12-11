@@ -244,11 +244,11 @@ function row(html, label) {
   const CL = (o) => L({ workspaces: 3, membersPerWorkspace: 5, ai: false, customRoles: false, agents: 0, ...o });
   const COMM = [
     { id: 'Community S', name: 'Community S', group: 'community', priceCents: 1900, yearlyPriceCents: 19000, blurb: 'Eine Community.', features: [], aiIncludedCents: 0, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
-      limits: CL({ storageBytes: 10737418240, maxUploadBytes: 104857600, supportPriority: 'Normal', privateCommunityMembers: 100, privateCommunities: 1, communityModerators: 2 }) },
+      limits: CL({ storageBytes: 10737418240, maxUploadBytes: 104857600, supportPriority: 'Normal', privateCommunityMembers: 100, privateCommunities: 1, communityModerators: 2, smsCodesPerMonth: 50, smsExtraCents: 20 }) },
     { id: 'Community M', name: 'Community M', group: 'community', priceCents: 4900, yearlyPriceCents: 49000, blurb: 'Bis zu drei.', features: [], aiIncludedCents: 0, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
-      limits: CL({ storageBytes: 53687091200, maxUploadBytes: 524288000, supportPriority: 'High', privateCommunityMembers: 500, privateCommunities: 3, communityModerators: null }) },
+      limits: CL({ storageBytes: 53687091200, maxUploadBytes: 524288000, supportPriority: 'High', privateCommunityMembers: 500, privateCommunities: 3, communityModerators: null, smsCodesPerMonth: 150, smsExtraCents: 20 }) },
     { id: 'Community L', name: 'Community L', group: 'community', priceCents: 12900, yearlyPriceCents: 129000, blurb: 'Bis zu zehn.', features: [], aiIncludedCents: 0, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
-      limits: CL({ storageBytes: 214748364800, maxUploadBytes: 1073741824, supportPriority: 'Urgent', privateCommunityMembers: 2000, privateCommunities: 10, communityModerators: null }) },
+      limits: CL({ storageBytes: 214748364800, maxUploadBytes: 1073741824, supportPriority: 'Urgent', privateCommunityMembers: 2000, privateCommunities: 10, communityModerators: null, smsCodesPerMonth: 500, smsExtraCents: 20 }) },
   ];
   const ALL = [...PLANS.slice(0, 4), ...COMM, ...PLANS.slice(4)];
   const { X, P } = load('de');
@@ -272,6 +272,8 @@ function row(html, label) {
   assert.deepEqual(row(t, 'Beitrittsanfragen mit eigenen Fragen'), ['✗', '✓', '✓']);
   assert.deepEqual(row(t, 'Antworten, geplante Beiträge, Statistiken'), ['✗', soon, soon]);
   assert.deepEqual(row(t, 'Mitglieder-Export'), ['✗', '✗', soon]);
+  assert.deepEqual(row(t, 'Anmeldung per Telefonnummer: SMS-Codes im Monat'), [soon + ' 50', soon + ' 150', soon + ' 500']);
+  assert.deepEqual(row(t, 'Jede weitere SMS'), ['0,20 €', '0,20 €', '0,20 €']);
   assert.doesNotMatch(t, /KI-Guthaben|Arbeitsbereiche<\/th>/, 'keine KI- oder Arbeitsbereich-Zeilen');
   const tablesSelf = P.tableHtml({ kind: 'self', plans: sp.self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
   assert.doesNotMatch(tablesSelf, /Community S/);

@@ -141,7 +141,10 @@
       ]],
       [T("Bald verfügbar", "Coming soon"), [
         [T("App für iPhone und Android", "App for iPhone and Android"), () => soon()],
-        [T("Anmeldung per Telefonnummer", "Sign-in by phone number"), () => soon()],
+        // SMS-Codes im Monat aus dem Katalog (smsCodesPerMonth); ältere Server kennen sie nicht.
+        [T("Anmeldung per Telefonnummer: SMS-Codes im Monat", "Phone sign-in: SMS codes a month"), limit((l) => (typeof l.smsCodesPerMonth === "number" && l.smsCodesPerMonth > 0
+          ? `${soon()} ${esc(count(l.smsCodesPerMonth))}` : soon()))],
+        [T("Jede weitere SMS", "Each further SMS"), limit((l) => (typeof l.smsExtraCents === "number" ? esc(euro(l.smsExtraCents)) : NA))],
         [T("Antworten, geplante Beiträge, Statistiken", "Replies, scheduled posts, statistics"), commFeat("threads")],
         [T("Mitglieder-Export", "Member export"), commFeat("export")],
       ]],
