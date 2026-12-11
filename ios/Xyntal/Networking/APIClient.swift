@@ -355,6 +355,48 @@ final class APIClient {
         }
     }
 
+    /// GET /communities/:id/export: das ZIP der Community (Beiträge, Kommentare, Medien, Namen) für Admins.
+    /// Landet als Datei im temporären Ordner, nicht im Speicher: Mit Medien kann es groß sein.
+    func downloadCommunityExport(communityId: String, token: String) async throws -> URL {
+        let id = try Self.validatedPathId(communityId)
+        guard let baseURL else { throw AppError.message(AppError.genericMessage) }
+        var request = URLRequest(url: baseURL.appending(path: "communities/\(id)/export"))
+        request.timeoutInterval = 600
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("de", forHTTPHeaderField: "Accept-Language")
+        return try await withCheckedThrowingContinuation { continuation in
+            let task = urlSession.downloadTask(with: request) { tempURL, response, error in
+                if let urlError = error as? URLError, urlError.code == .cancelled {
+                    continuation.resume(throwing: CancellationError())
+                    return
+                }
+                guard error == nil, let http = response as? HTTPURLResponse, let tempURL else {
+                    continuation.resume(throwing: AppError.network)
+                    return
+                }
+                guard (200..<300).contains(http.statusCode) else {
+                    continuation.resume(throwing: http.statusCode == 401
+                        ? AppError.unauthorized
+                        : http.statusCode == 413
+                            ? AppError.message("Diese Community ist für einen Download zu groß. Bitte wende dich an das Xyntal-Team.")
+                            : AppError.message(AppError.genericMessage))
+                    return
+                }
+                let target = FileManager.default.temporaryDirectory
+                    .appending(path: "Community-Export-\(Date().formatted(.iso8601.year().month().day())).zip")
+                try? FileManager.default.removeItem(at: target)
+                do {
+                    try FileManager.default.moveItem(at: tempURL, to: target)
+                    continuation.resume(returning: target)
+                } catch {
+                    continuation.resume(throwing: AppError.message(AppError.genericMessage))
+                }
+            }
+            task.resume()
+        }
+    }
+
     /// Obergrenze für eine heruntergeladene Datei aus einer Nachricht. Auch MediaLoader prüft sie vor dem Laden.
     static let maxFileResponseBytes = 100 * 1024 * 1024
 
@@ -585,6 +627,9 @@ final class APIClient {
             // Der Server lehnt die Registrierung unter 16 ab. Gleicher Wortlaut wie die
             // freundliche Hürde im Formular, damit es sich nicht wie eine Strafe anfühlt.
             return .underage("Xyntal ist ab 16 Jahren. Sobald du 16 wirst, bist du herzlich willkommen.")
+        case "LINKS_NOT_ALLOWED", "MEMBER_DM_NOT_ALLOWED", "COMMUNITY_PAUSED", "COMMUNITY_LOCKED", "PHONE_REQUIRED":
+            // Regeln einer Community: Der Server erklärt sie freundlich und auf Deutsch (Accept-Language).
+            if !message.isEmpty, message.count <= 300 { return .message(message) }
         default:
             break
         }

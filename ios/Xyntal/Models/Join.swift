@@ -17,6 +17,8 @@ struct JoinCommunity: Decodable, Equatable {
     var questions: [String]
 
     var needsApproval: Bool { joinPolicy == "approval" }
+    /// Name für Titel; leer wird „Community“.
+    var displayName: String { name.isEmpty ? "Community" : name }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, avatar, banner, welcomeMessage, rules, joinPolicy, status, questions

@@ -52,6 +52,8 @@ private struct MemberFeedContent: View {
     @FocusState private var composerFocused: Bool
     /// Das „…“-Blatt mit Logo und Banner. Nur erreichbar, wenn du Eigentümer bist.
     @State private var showImages = false
+    /// Geöffnetes Werkzeug aus dem „…“-Menü.
+    @State private var tool: CommunityTool?
 
     var body: some View {
         List {
@@ -85,6 +87,31 @@ private struct MemberFeedContent: View {
                     .frame(maxWidth: .infinity)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+            }
+
+            if let settings = store.settings {
+                // Pause: Mitglieder sehen einen neutralen Hinweis, Admins auch den Grund.
+                if settings.isPaused {
+                    Label(settings.isAdmin && !settings.statusReason.isEmpty
+                          ? "Pausiert: \(settings.statusReason)"
+                          : "Die Community macht gerade eine Pause. Lesen geht weiter.",
+                          systemImage: "pause.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                }
+                if settings.canApprove && settings.pendingRequests > 0 {
+                    Button {
+                        tool = .requests
+                    } label: {
+                        Label(settings.pendingRequests == 1 ? "1 neue Beitrittsanfrage" : "\(settings.pendingRequests) neue Beitrittsanfragen",
+                              systemImage: "person.badge.plus")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
             }
 
             // Hat die Community nur einen Kanal, entfällt die Leiste: es wirkt wie ein einfacher Feed.
@@ -139,17 +166,46 @@ private struct MemberFeedContent: View {
             store.dropDeliveredPosts()
         }
         .toolbar {
-            // Nur der Eigentümer sieht das Menü. Der Server prüft jede Änderung trotzdem noch einmal.
-            if store.canEdit {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Logo und Banner") {
-                            showImages = true
+            // Mitteilungen für alle; Moderation für Moderatoren; Einstellungen für Admins.
+            // Der Server prüft jede Änderung trotzdem noch einmal.
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Mitteilungen", systemImage: "bell") { tool = .notifications }
+                    if let settings = store.settings, settings.canApprove {
+                        Section("Moderation") {
+                            Button("Beitrittsanfragen", systemImage: "person.badge.plus") { tool = .requests }
+                            Button("Meldungen", systemImage: "flag") { tool = .reports }
+                            Button("Mitglieder", systemImage: "person.2") { tool = .members }
                         }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
                     }
-                    .accessibilityLabel("Mehr")
+                    if store.canEdit {
+                        Section("Admin") {
+                            Button("Einladungslinks", systemImage: "link") { tool = .inviteLinks }
+                            Button("Einstellungen", systemImage: "gearshape") { tool = .settings }
+                            Button("Logo und Banner", systemImage: "photo") { showImages = true }
+                        }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityLabel("Mehr")
+            }
+        }
+        .navigationDestination(item: $tool) { tool in
+            switch tool {
+            case .notifications:
+                CommunityNotificationSettingsView(communityId: store.id)
+            case .requests:
+                JoinRequestsView(communityId: store.id) { Task { await store.load() } }
+            case .reports:
+                CommunityReportsView(communityId: store.id)
+            case .members:
+                CommunityMembersManageView(communityId: store.id, isAdmin: store.settings?.isAdmin ?? false)
+            case .inviteLinks:
+                InviteLinksView(communityId: store.id)
+            case .settings:
+                if let settings = store.settings {
+                    CommunitySettingsView(communityId: store.id, settings: settings) { Task { await store.load() } }
                 }
             }
         }
@@ -851,4 +907,16 @@ struct CommunityEmptyCard: View {
         .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.primary.opacity(0.18), lineWidth: 1))
     }
+}
+
+/// Werkzeuge aus dem „…“-Menü einer Community.
+enum CommunityTool: String, Hashable, Identifiable {
+    case notifications
+    case requests
+    case reports
+    case members
+    case inviteLinks
+    case settings
+
+    var id: String { rawValue }
 }

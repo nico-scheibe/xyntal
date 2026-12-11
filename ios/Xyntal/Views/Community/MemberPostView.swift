@@ -19,6 +19,9 @@ struct MemberPostView: View {
     @State private var confirmDelete = false
     @State private var confirmClosePoll = false
     @State private var showReport = false
+    @State private var showComments = false
+    /// Anzahl nach dem Öffnen der Kommentare, bis der Beitrag neu geladen ist.
+    @State private var commentCount: Int?
     @State private var viewer: ImageViewerRequest?
 
     /// Melden geht nur an einen bekannten Autor und nie am eigenen Beitrag.
@@ -70,7 +73,10 @@ struct MemberPostView: View {
             Text("Danach kann niemand mehr abstimmen. Das lässt sich nicht rückgängig machen.")
         }
         .sheet(isPresented: $showReport) {
-            ReportPostSheet(post: post)
+            CommunityReportSheet(target: .post(post.id), authorId: post.authorId, authorName: post.authorName)
+        }
+        .sheet(isPresented: $showComments) {
+            PostCommentsView(post: post) { count in commentCount = count }
         }
     }
 
@@ -159,12 +165,35 @@ struct MemberPostView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            commentButton
             if let caption = post.likeCaption {
                 Text(verbatim: caption)
                     .font(.caption)
                     .foregroundStyle(Theme.muted)
             }
         }
+    }
+
+    /// „Kommentieren“ mit Anzahl. Öffnet die Kommentare als Blatt.
+    private var commentButton: some View {
+        let count = commentCount ?? post.commentCount
+        return Button {
+            showComments = true
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "bubble.left")
+                    .font(.title3)
+                    .foregroundStyle(Theme.muted)
+                    .frame(width: 44, height: 44)
+                    .accessibilityHidden(true)
+                Text(count == 0 ? "Kommentieren" : count == 1 ? "1 Kommentar" : "\(count) Kommentare")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.muted)
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Der Daumen. Gelikt in Akzent, sonst grau. Das Symbol ist keine Schrift, deshalb ist Akzent hier erlaubt.
@@ -180,113 +209,6 @@ struct MemberPostView: View {
         Text(post.likedByMe ? "Gefällt dir" : "Gefällt mir")
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(post.likedByMe ? Color.primary : Theme.muted)
-    }
-}
-
-/// Meldeformular für einen Beitrag: Grund wählen, dann Absenden mit Bestätigung. Ohne Notizfeld.
-///
-/// Gemeldet wird der Autor über den Nutzer-Weg. Der laufende Server kennt den Beitragstyp für Meldungen noch nicht
-/// (nur Nutzer, Nachricht, Projekt, Community, Arbeitsbereich). Deshalb steht die Beitrags-Id im Freitext.
-/// Sobald der Zweig feat/apple-abo vereint ist, wird auf den Beitragstyp umgestellt.
-private struct ReportPostSheet: View {
-    @Environment(SessionStore.self) private var session
-    @Environment(\.dismiss) private var dismiss
-
-    let post: ChannelPost
-
-    @State private var reason: ReportReason?
-    @State private var showSendConfirmation = false
-    @State private var isSending = false
-    @State private var didSend = false
-    @State private var sendError: String?
-
-    /// Der Freitext nennt den Beitrag, damit die Moderation ihn findet: die Id und der Anfang des Textes.
-    private var details: String {
-        let excerpt = String(post.body.prefix(200)).trimmingCharacters(in: .whitespacesAndNewlines)
-        return excerpt.isEmpty ? "Beitrag \(post.id)" : "Beitrag \(post.id)\n\n\(excerpt)"
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                if didSend {
-                    Section {
-                        Text("Danke. Wir prüfen die Meldung.")
-                    }
-                } else {
-                    Section("Grund") {
-                        ForEach(ReportReason.allCases) { option in
-                            Button {
-                                reason = option
-                            } label: {
-                                HStack {
-                                    Text(option.title)
-                                    Spacer()
-                                    if reason == option {
-                                        Image(systemName: "checkmark")
-                                            .foregroundStyle(.tint)
-                                    }
-                                }
-                            }
-                            .foregroundStyle(.primary)
-                            .accessibilityAddTraits(reason == option ? .isSelected : [])
-                        }
-                    }
-
-                    if let sendError {
-                        Section {
-                            Text(sendError)
-                                .foregroundStyle(.red)
-                        }
-                    }
-                }
-            }
-            .navigationTitle("Beitrag melden")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(didSend ? "Fertig" : "Abbrechen") {
-                        dismiss()
-                    }
-                }
-                if !didSend {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Senden") {
-                            showSendConfirmation = true
-                        }
-                        .disabled(reason == nil || isSending || post.authorId.nonEmptyText == nil)
-                    }
-                }
-            }
-            .alert("Meldung absenden?", isPresented: $showSendConfirmation) {
-                Button("Absenden") {
-                    Task { await send() }
-                }
-                Button("Abbrechen", role: .cancel) {}
-            } message: {
-                Text("Bitte melde nur, was du selbst erlebt oder gesehen hast.")
-            }
-        }
-        // Knöpfe der Werkzeugleiste als Text: Akzent, aber auf 4,5:1 abgesichert (Theme.accentText).
-        .tint(Theme.accentText)
-    }
-
-    private func send() async {
-        guard let reason, !isSending, let authorId = post.authorId.nonEmptyText else { return }
-        isSending = true
-        sendError = nil
-        defer { isSending = false }
-        do {
-            try await session.withAccess { token in
-                try await session.api.reportUser(id: authorId,
-                                                 reason: reason.rawValue,
-                                                 details: details,
-                                                 token: token)
-            }
-            didSend = true
-        } catch {
-            sendError = AppError.displayText(for: error)
-        }
     }
 }
 

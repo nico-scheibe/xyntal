@@ -21,7 +21,7 @@ struct JoinFlowView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle(preview?.community.name.nonEmptyText ?? "Einladung")
+                .navigationTitle(preview?.community.displayName ?? "Einladung")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
@@ -257,7 +257,7 @@ struct PendingJoinView: View {
                 }
             }
             .refreshable { await reload() }
-            .navigationTitle((current ?? request).community.name.nonEmptyText ?? "Anfrage")
+            .navigationTitle((current ?? request).community.displayName)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
