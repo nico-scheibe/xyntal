@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["7VTJ2GKK2A.de.xyntal.app"],
+        "components": [
+          { "/": "/j/*", "comment": "Einladungslinks einer Community öffnen die App" }
+        ]
+      }
+    ]
+  }
+}

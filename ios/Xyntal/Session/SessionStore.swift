@@ -49,7 +49,14 @@ final class SessionStore {
         guard state == .loading else { return }
         Self.migrateKeychainIfNeeded()
         guard let data = KeychainStore.load(), !data.isEmpty else {
-            state = .signedOut
+            // Per SMS angemeldet, aber ohne Sitzung (z. B. nach einer Neuinstallation mit erhaltenem Schlüsselbund):
+            // der Gerätschlüssel holt eine neue Sitzung, ohne neues SMS.
+            if await renewWithDeviceKey() {
+                state = .signedIn
+                PushManager.shared.sync(session: self)
+            } else {
+                state = .signedOut
+            }
             return
         }
         setToken(String(decoding: data, as: UTF8.self))
@@ -131,6 +138,49 @@ final class SessionStore {
         PushManager.shared.sync(session: self)
     }
 
+    /// Meldet nach der SMS-Bestätigung an. Der Gerätschlüssel bleibt im Schlüsselbund: Läuft die Sitzung ab,
+    /// holt die App ohne neues SMS eine neue (renewWithDeviceKey).
+    func signIn(phoneToken fresh: String, deviceKey: String?) async throws {
+        guard !isSigningIn else { throw AppError.message("Die Anmeldung läuft bereits. Bitte warte kurz.") }
+        isSigningIn = true
+        defer { isSigningIn = false }
+
+        notice = nil
+        guard store(fresh) else {
+            await api.logout(token: fresh)
+            clearSession()
+            throw AppError.message(Self.storeFailedMessage)
+        }
+        if let deviceKey {
+            KeychainStore.saveDeviceKey(deviceKey)
+        }
+        state = .signedIn
+        PushManager.shared.sync(session: self)
+    }
+
+    /// Neue Sitzung mit dem Gerätschlüssel. false, wenn keiner da ist oder der Server ihn nicht mehr kennt
+    /// (dann ist er gelöscht und die nächste Anmeldung braucht ein SMS).
+    private func renewWithDeviceKey() async -> Bool {
+        guard let deviceKey = KeychainStore.loadDeviceKey() else { return false }
+        do {
+            let fresh = try await api.deviceSession(deviceKey: deviceKey)
+            // Dasselbe Konto: Die Sitzungskennung bleibt, damit ausstehende Beiträge und Nachrichten erhalten bleiben.
+            let keepsSession = token != nil
+            guard KeychainStore.save(Data(fresh.utf8)) else { return false }
+            if keepsSession {
+                token = fresh
+            } else {
+                setToken(fresh)
+            }
+            return true
+        } catch AppError.unauthorized {
+            KeychainStore.deleteDeviceKey()
+            return false
+        } catch {
+            return false
+        }
+    }
+
     func signOut() async {
         // Laufende Anrufe verlassen, solange das Sitzungs-Token noch gilt.
         if token != nil, let onWillSignOut {
@@ -139,6 +189,11 @@ final class SessionStore {
         // Push-Token abmelden, solange das Sitzungs-Token noch gültig ist. Fehler werden still ignoriert.
         if token != nil {
             await PushManager.shared.unregister(session: self)
+        }
+        // Abmelden heißt auch: dieses Telefon braucht beim nächsten Mal wieder ein SMS.
+        if let deviceKey = KeychainStore.loadDeviceKey() {
+            KeychainStore.deleteDeviceKey()
+            await api.forgetDevice(deviceKey: deviceKey)
         }
         // Lokal sofort beenden. Der Server wird im Hintergrund informiert.
         let previous = token
@@ -152,12 +207,26 @@ final class SessionStore {
 
     /// Löscht das Konto mit E-Mail-Code und optional 2FA-Code. Danach ist die lokale Sitzung weg.
     func deleteAccount(code: String, totpCode: String?) async throws {
+        try await deleteAccount { current in
+            try await self.api.deleteAccount(code: code, totpCode: totpCode, token: current)
+        }
+    }
+
+    /// Löscht ein Konto ohne E-Mail mit dem SMS-Code (POST /me/phone/delete-code liefert die verificationId).
+    func deleteAccount(phoneVerificationId: String, phoneCode: String, totpCode: String?) async throws {
+        try await deleteAccount { current in
+            try await self.api.deleteAccount(phoneVerificationId: phoneVerificationId, phoneCode: phoneCode,
+                                             totpCode: totpCode, token: current)
+        }
+    }
+
+    private func deleteAccount(_ request: @escaping (String) async throws -> Void) async throws {
         guard token != nil else { throw AppError.unauthorized }
         // Push-Token zuerst abmelden, solange das Sitzungs-Token sicher noch gültig ist. Fehler werden still ignoriert.
         await PushManager.shared.unregister(session: self)
         do {
             try await withAccess { current in
-                try await self.api.deleteAccount(code: code, totpCode: totpCode, token: current)
+                try await request(current)
             }
         } catch {
             // Das Konto besteht weiter: Push-Token erneut anmelden, sofern die Sitzung noch gilt.
@@ -167,6 +236,7 @@ final class SessionStore {
             throw error
         }
         clearSession()
+        KeychainStore.deleteDeviceKey()
         // Kein Hinweis „Anmeldung abgelaufen“: Der Nutzer hat das Konto selbst gelöscht.
         notice = nil
         state = .signedOut
@@ -180,6 +250,15 @@ final class SessionStore {
         do {
             return try await operation(current)
         } catch AppError.unauthorized {
+            // Per SMS angemeldete Telefone holen sich still eine neue Sitzung und versuchen es einmal erneut.
+            // Nur wenn das Token in der Zwischenzeit nicht schon erneuert wurde.
+            if token == current, KeychainStore.loadDeviceKey() != nil, await renewWithDeviceKey(), let renewed = token {
+                do {
+                    return try await operation(renewed)
+                } catch AppError.unauthorized {
+                    // fällt unten in das Abmelden
+                }
+            }
             clearSession()
             notice = Self.expiredMessage
             state = .signedOut

@@ -136,6 +136,27 @@ struct LoginView: View {
                     NavigationLink("Konto erstellen") {
                         RegisterView()
                     }
+                    NavigationLink("Mit Handynummer anmelden") {
+                        PhoneSignInView()
+                    }
+                }
+
+                // Nach der Installation aus einem Einladungslink: Die Webseite hat den Link kopiert.
+                // PasteButton liest die Zwischenablage erst auf Tipp, ohne Rückfrage des Systems.
+                Section {
+                    PasteButton(payloadType: String.self) { strings in
+                        guard let text = strings.first else { return }
+                        Task { @MainActor in
+                            if !InviteStore.shared.handle(text: text) {
+                                errorText = "In der Zwischenablage ist kein Einladungslink."
+                            }
+                        }
+                    }
+                    .labelStyle(.titleAndIcon)
+                } header: {
+                    Text("Eingeladen worden?")
+                } footer: {
+                    Text("Tippe auf „Einsetzen“, wenn du den Einladungslink kopiert hast.")
                 }
             }
             // Unauffällige Fußzeile am unteren Bildschirmrand statt mitten im Formular.
