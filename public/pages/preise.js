@@ -35,11 +35,11 @@
   const COMMUNITY = [
     { id: "Free", name: "Camp", verifies: 0, members: 25, priceCents: 0, yearlyPriceCents: 0, onboarding: false,
       blurb: () => T("Für den Start einer kleinen Gruppe.", "For getting a small group started.") },
-    { id: "Plus", name: "Village", verifies: 100, members: 100, priceCents: 1900, yearlyPriceCents: 19000, onboarding: false,
+    { id: "Plus", name: "Village", verifies: 100, members: 100, priceCents: 3000, yearlyPriceCents: 30000, onboarding: false,
       blurb: () => T("Für wachsende Communities bis 100 Leute.", "For growing communities up to 100 people.") },
-    { id: "Pro", name: "Town", verifies: 500, members: 500, priceCents: 4900, yearlyPriceCents: 49000, onboarding: false,
+    { id: "Pro", name: "Town", verifies: 500, members: 500, priceCents: 5000, yearlyPriceCents: 50000, onboarding: false,
       blurb: () => T("Für aktive Communities mit Rollen und Automationen.", "For active communities with roles and automations.") },
-    { id: "Ultra", name: "City", verifies: 2000, members: 2000, priceCents: 12900, yearlyPriceCents: 129000, onboarding: true,
+    { id: "Ultra", name: "City", verifies: 2000, members: 2000, priceCents: 13000, yearlyPriceCents: 130000, onboarding: true,
       blurb: () => T("Für große Communities bis 2.000 Mitglieder.", "For large communities up to 2,000 members.") },
   ];
   // verifies: Telefon-Verifizierungen pro Monat (SMS-Code). Standardmäßig aus, der Besitzer schaltet sie ein;
