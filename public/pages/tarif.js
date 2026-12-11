@@ -399,7 +399,8 @@
   // ---------- Laden ----------
   async function load() {
     try {
-      data = await X.api("GET", "/billing");
+      // ?groups=community: die Community-Tarife (eigene Reihe in K.rows) gleich mit.
+      data = await X.api("GET", "/billing?groups=community");
       render();
     } catch (err) {
       data = null;
@@ -467,7 +468,7 @@
   async function refresh() {
     if (busy || !data || document.hidden || (panel && panel.hidden)) return;
     try {
-      const next = await X.api("GET", "/billing", undefined, { silent: true });
+      const next = await X.api("GET", "/billing?groups=community", undefined, { silent: true });
       if (busy || JSON.stringify(next) === JSON.stringify(data)) return;
       data = next;
       render();

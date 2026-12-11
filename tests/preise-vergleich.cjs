@@ -83,7 +83,7 @@ function row(html, label) {
 
   // Einzelpersonen-Tabelle
   const t = P.tableHtml({ kind: 'self', plans: self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
-  assert.match(t, /^<table class="xp-vs__t" data-n="4">/);
+  assert.match(t, /^<table class="xp-vs__t" data-n="4" data-kind="self">/);
   assert.match(t, /<caption class="sr-only">Tarife für Einzelpersonen im Vergleich<\/caption>/);
   assert.equal((t.match(/<th scope="col"/g) || []).length, 5, 'Ecke + vier Kopfkarten');
   assert.match(t, /Funktionen vergleichen<\/span><span class="xp-vs__cs">Alle Leistungen, Zeile für Zeile/);
@@ -172,8 +172,8 @@ function row(html, label) {
   assert.equal(P.buyHref(by('Business'), true, 'year'), '/tarif', 'Business zeigt Monatspreis/Quartal – kein Jahres-Link');
   assert.equal(P.buyHref(by('Business'), true, 'month'), '/tarif');
   assert.equal(P.buyHref(by('Business'), false, 'year'), '/login?next=tarif#registrieren');
-  // nach dem Umschalten (paintPrices) werden nur Links der Einzelpersonen-Tabelle umgeschrieben
-  assert.match(PAGE, /querySelectorAll\('\[data-vs="self"\] a\.xt-cta\[href\^="\/tarif"\]'\)/);
+  // nach dem Umschalten (paintPrices) werden nur Links der Einzelpersonen- und Community-Tabelle umgeschrieben
+  assert.match(PAGE, /querySelectorAll\('\[data-vs="self"\] a\.xt-cta\[href\^="\/tarif"\], \[data-vs="community"\] a\.xt-cta\[href\^="\/tarif"\]'\)/);
   // Kartenlink „Alle Grenzen im Vergleich“: Firmenkarten nach #firmen, Einzelkarten nach #tarife
   assert.match(X.tiers.card(by('Business')), /href="\/preise#firmen"/);
   assert.match(X.tiers.card(by('Pro')), /href="\/preise#tarife"/);
@@ -216,7 +216,7 @@ function row(html, label) {
 {
   assert.doesNotMatch(HTML, /id="vergleich"|data-compare/, '#vergleich ist im Funktionsvergleich aufgegangen');
   assert.match(HTML, /<section class="xs-scene xp-all" id="tarife"[^>]*>\s*<header class="xs-head">/, 'Anker für xmas-gift-banner.js (#tarife .xs-head)');
-  assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>\s*<button type="button" data-value="self" aria-pressed="true">Einzelpersonen<\/button>\s*<button type="button" data-value="co" aria-pressed="false">Firmen<\/button>/);
+  assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>\s*<button type="button" data-value="self" aria-pressed="true">Einzelpersonen<\/button>\s*<button type="button" data-value="community" aria-pressed="false">Communities<\/button>\s*<button type="button" data-value="co" aria-pressed="false">Firmen<\/button>/);
   assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Abrechnung" data-cycle-seg>\s*<button type="button" data-value="month" aria-pressed="true">Monatlich<\/button>\s*<button type="button" data-value="year" aria-pressed="false">Jährlich<\/button>/);
   assert.match(HTML, /data-plans-status role="status">Tarife werden geladen …</);
   assert.match(HTML, /01 \/ Tarife[\s\S]*02 \/ KI-Guthaben[\s\S]*03 \/ Fragen/);
@@ -227,7 +227,7 @@ function row(html, label) {
   // englische Fassung der neuen festen Texte
   const win = {};
   vm.runInContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), vm.createContext({ window: win }));
-  for (const de of ['Tarife zeigen für', 'Einzelpersonen', 'Firmen', 'Monatlich', 'Jährlich', 'Abrechnung', '03 / Fragen', 'Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.']) {
+  for (const de of ['Tarife zeigen für', 'Einzelpersonen', 'Communities', 'Firmen', 'Monatlich', 'Jährlich', 'Abrechnung', '03 / Fragen', 'Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.']) {
     assert.ok(win.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
   }
   // Creator (Xchange-Creator-Team) ist nicht käuflich: /preise und /tarif nehmen ihn aus dem Katalog,
@@ -237,6 +237,58 @@ function row(html, label) {
   assert.match(TARIF, /const forSale = \(plans\) => \(plans \|\| \[\]\)\.filter\(\(p\) => p && p\.id !== "Creator"\)/);
   assert.match(TARIF, /const plans = forSale\(d\.plans\);\n    if \(!K \|\| !plans\.length\) return "";/, 'die Karten unter „Alle Tarife“ kommen aus forSale');
   assert.equal(win.XYNTAL_EN['Für das Xchange-Creator-Team · nicht käuflich'], 'For the Xchange creator team · not for sale');
+}
+
+// ---- Community-Tarife (Community S/M/L, eigener Reiter #communities) ----
+{
+  const CL = (o) => L({ workspaces: 3, membersPerWorkspace: 5, ai: false, customRoles: false, agents: 0, ...o });
+  const COMM = [
+    { id: 'Community S', name: 'Community S', group: 'community', priceCents: 1900, yearlyPriceCents: 19000, blurb: 'Eine Community.', features: [], aiIncludedCents: 0, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
+      limits: CL({ storageBytes: 10737418240, maxUploadBytes: 104857600, supportPriority: 'Normal', privateCommunityMembers: 100, privateCommunities: 1, communityModerators: 2 }) },
+    { id: 'Community M', name: 'Community M', group: 'community', priceCents: 4900, yearlyPriceCents: 49000, blurb: 'Bis zu drei.', features: [], aiIncludedCents: 0, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
+      limits: CL({ storageBytes: 53687091200, maxUploadBytes: 524288000, supportPriority: 'High', privateCommunityMembers: 500, privateCommunities: 3, communityModerators: null }) },
+    { id: 'Community L', name: 'Community L', group: 'community', priceCents: 12900, yearlyPriceCents: 129000, blurb: 'Bis zu zehn.', features: [], aiIncludedCents: 0, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
+      limits: CL({ storageBytes: 214748364800, maxUploadBytes: 1073741824, supportPriority: 'Urgent', privateCommunityMembers: 2000, privateCommunities: 10, communityModerators: null }) },
+  ];
+  const ALL = [...PLANS.slice(0, 4), ...COMM, ...PLANS.slice(4)];
+  const { X, P } = load('de');
+  const sp = P.split(ALL);
+  assert.deepEqual(json(sp.self.map((p) => p.id)), ['Free', 'Plus', 'Pro', 'Ultra'], 'Community-Tarife nicht bei den Einzelpersonen');
+  assert.deepEqual(json(sp.community.map((p) => p.id)), ['Community S', 'Community M', 'Community L']);
+  assert.deepEqual(json(sp.co.map((p) => p.id)), ['Business', 'Enterprise', 'Enterprise+']);
+  assert.equal(P.hotCommunity(sp.community).id, 'Community M');
+  assert.equal(P.savingNote(ALL), '2 Monate gratis', 'Ersparnis wie bisher (Community-Tarife zählen nicht mit)');
+  const t = P.tableHtml({ kind: 'community', plans: sp.community, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
+  assert.match(t, /Community-Tarife vergleichen/);
+  assert.match(t, /<caption class="sr-only">Community-Tarife im Vergleich<\/caption>/);
+  assert.match(t, /<span class="xp-vs__tag">Empfohlen<\/span>/, 'Community M ist hervorgehoben');
+  assert.deepEqual(row(t, 'Private Communities'), ['1', '3', '10']);
+  assert.deepEqual(row(t, 'Mitglieder je Community'), ['100', '500', '2.000']);
+  assert.deepEqual(row(t, 'Moderatoren'), ['2', 'Unbegrenzt', 'Unbegrenzt']);
+  assert.deepEqual(row(t, 'Push pro Kanal'), ['✓', '✓', '✓']);
+  assert.deepEqual(row(t, 'Speicher'), ['10 GB', '50 GB', '200 GB']);
+  const soon = '<span class="soon">Bald</span>';
+  assert.deepEqual(row(t, 'Eigene Rollen und VIP-Kanäle'), ['✗', soon, soon]);
+  assert.deepEqual(row(t, 'Mitglieder-Export'), ['✗', '✗', soon]);
+  assert.doesNotMatch(t, /KI-Guthaben|Arbeitsbereiche<\/th>/, 'keine KI- oder Arbeitsbereich-Zeilen');
+  const tablesSelf = P.tableHtml({ kind: 'self', plans: sp.self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
+  assert.doesNotMatch(tablesSelf, /Community S/);
+  // Karten auf /tarif: eigene Reihe, Link auf #communities
+  assert.match(KIT, /row\("community", T\("Nur für deine Community", "Just for your community"\), comm\)/);
+  assert.match(KIT, /community\(p\) \? "communities"/);
+  // Katalog mit ?groups=community
+  assert.match(PAGE, /\/billing\/plans\?groups=community/);
+  const TARIF = fs.readFileSync(path.join(root, 'pages/tarif.js'), 'utf8');
+  assert.equal((TARIF.match(/"\/billing\?groups=community"/g) || []).length, 2, '/tarif lädt und aktualisiert mit Community-Tarifen');
+  assert.doesNotMatch(TARIF, /"\/billing"[,)]/, 'kein /billing ohne Community-Gruppe mehr');
+  assert.match(HTML, /<div class="xp-vs__box" data-vs="community" aria-busy="true" hidden><\/div>/);
+  // Englisch
+  const en = load('en');
+  const te = en.P.tableHtml({ kind: 'community', plans: en.P.split(ALL).community, cycle: 'month', callCents: CALL, ctaOf: ctaOf(en.X) });
+  assert.deepEqual(row(te, 'Members per community'), ['100', '500', '2,000']);
+  assert.deepEqual(row(te, 'Custom roles and VIP channels'), ['✗', '<span class="soon">Soon</span>', '<span class="soon">Soon</span>']);
+  const own = te.replace(/<p class="xp-vs__blurb">.*?<\/p>/g, '').replace(/<a [^>]*>.*?<\/a>/g, '');
+  assert.doesNotMatch(own, /[äöüß]|Enthalten|Unbegrenzt|Bald/, 'keine deutschen Reste');
 }
 
 console.log('preise-vergleich ok');

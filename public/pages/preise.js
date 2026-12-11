@@ -1,7 +1,8 @@
 // Öffentliche Preisseite (/preise): Tarife und Grenzen aus dem App-Server (GET /billing/plans),
 // dieselbe Quelle wie Profil → Tarif und der Xyntal-Assistent. Ohne Konto und ohne Supabase.
-// Darstellung: ein Funktionsvergleich (#tarife) als echte Tabelle – Einzelpersonen (Free bis Ultra)
-// oder Firmen (Business, Enterprise, Enterprise+), umschaltbar; darunter KI-Guthaben.
+// Darstellung: ein Funktionsvergleich (#tarife) als echte Tabelle – Einzelpersonen (Free bis Ultra),
+// Communities (Community S/M/L, #communities) oder Firmen (Business, Enterprise, Enterprise+),
+// umschaltbar; darunter KI-Guthaben.
 // Preise und Grenzen kommen aus dieser einen Antwort. Was der Katalog nur als Leistungstext kennt
 // (Ordner, Verlauf, Claude-Modelle …), steht unten in FEATS – jeder Wert belegt durch die
 // Leistungstexte von PLANS im App-Server (server/src/billing/routes.ts).
@@ -11,6 +12,7 @@
   const { en, T, esc, euro, count, bytes, clamp } = X;
   const K = X.tiers;
   const company = K.company;
+  const community = K.community;
 
   // ---- Leistungen, die /billing/plans nur als Text liefert -----------------------------
   // Werte je Tarif-Id; fehlt ein Tarif hier, zeigt die Zeile „–“. „Alles aus …“ ist aufgelöst.
@@ -111,6 +113,46 @@
     ];
   }
 
+  // Community-Tarife: Grenzen aus limits, der Rest je Tarif. "soon" = angekündigt, noch nicht gebaut
+  // (steht so auch auf den Karten des Servers: „Bald: …“).
+  const soon = () => `<span class="soon">${esc(T("Bald", "Soon"))}</span>`;
+  const COMM = {
+    "Community S": { roles: false, requests: false, threads: false, export: false },
+    "Community M": { roles: "soon", requests: "soon", threads: "soon", export: false },
+    "Community L": { roles: "soon", requests: "soon", threads: "soon", export: "soon" },
+  };
+  const commFeat = (key) => (p) => {
+    const v = (COMM[p.id] || {})[key];
+    return v === "soon" ? soon() : v === true ? yes() : v === false ? no() : NA;
+  };
+  function communityGroups() {
+    return [
+      [T("Community", "Community"), [
+        [T("Private Communities", "Private communities"), limit((l) => esc(lim(l.privateCommunities ?? null)))],
+        [T("Mitglieder je Community", "Members per community"), limit((l) => esc(lim(l.privateCommunityMembers ?? null)))],
+        [T("Moderatoren", "Moderators"), limit((l) => esc(lim(l.communityModerators ?? null)))],
+        [T("Ankündigungs- und Chat-Kanäle", "Announcement and chat channels"), () => yes()],
+        [T("Einladungslink", "Invite link"), () => yes()],
+        [T("Umfragen, Bilder und Reaktionen", "Polls, pictures and reactions"), () => yes()],
+        [T("Push pro Kanal", "Push per channel"), () => yes()],
+        [T("Entfernen, sperren, Meldungen", "Remove, ban, reports"), () => yes()],
+      ]],
+      [T("Bald verfügbar", "Coming soon"), [
+        [T("App für iPhone und Android", "App for iPhone and Android"), () => soon()],
+        [T("Anmeldung per Telefonnummer", "Sign-in by phone number"), () => soon()],
+        [T("Eigene Rollen und VIP-Kanäle", "Custom roles and VIP channels"), commFeat("roles")],
+        [T("Beitrittsanfragen mit eigenen Fragen", "Join requests with your own questions"), commFeat("requests")],
+        [T("Antworten, geplante Beiträge, Statistiken", "Replies, scheduled posts, statistics"), commFeat("threads")],
+        [T("Mitglieder-Export", "Member export"), commFeat("export")],
+      ]],
+      [T("Speicher & Support", "Storage & support"), [
+        [T("Speicher", "Storage"), limit((l) => esc(bytes(l.storageBytes)))],
+        [T("Größte Datei", "Largest file"), limit((l) => esc(bytes(l.maxUploadBytes)))],
+        [T("Support", "Support"), limit((l) => esc(support(l.supportPriority)))],
+      ]],
+    ];
+  }
+
   // ---- Preise und Hinweiszeile -------------------------------------------------------------
   const cents = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
   // { pre, amount, unit, say, hint } – Hinweis immer genau eine kurze Zeile
@@ -140,7 +182,7 @@
 
   // Hinweis am Schalter: aus den Preisen der Einzeltarife gerechnet. null = kein Tarif mit zwei Zeiträumen.
   function savingNote(plans) {
-    const both = plans.filter((p) => !company(p) && K.twoCycles(p));
+    const both = plans.filter((p) => !company(p) && !community(p) && K.twoCycles(p));
     if (!both.length) return null;
     const months = both.map((p) => 12 - p.yearlyPriceCents / p.priceCents);
     const whole = months.every((n) => Math.abs(n - Math.round(n)) < 0.01 && Math.round(n) === Math.round(months[0]));
@@ -156,7 +198,13 @@
   // Hervorgehoben: bei Einzelpersonen Pro, bei Firmen Business (sonst der erste der Liste mit KI bzw. Business-Bindung)
   const hotSelf = (list) => list.find((p) => p.id === "Pro") || K.hotOf(list);
   const hotCo = (list) => list.find((p) => p.id === "Business") || list.find((p) => p.businessOnly) || null;
-  const split = (plans) => ({ self: plans.filter((p) => !company(p)), co: plans.filter(company) });
+  const hotCommunity = (list) => list.find((p) => p.id === "Community M") || null;
+  const hotOfKind = (kind, list) => (kind === "self" ? hotSelf(list) : kind === "community" ? hotCommunity(list) : hotCo(list));
+  const split = (plans) => ({
+    self: plans.filter((p) => !company(p) && !community(p)),
+    community: plans.filter(community),
+    co: plans.filter(company),
+  });
 
   // ---- Tabelle ------------------------------------------------------------------------------
   // Kopf in drei Zeilen (Name · Beschreibung · Preis/Hinweis/Knopf), damit Preise, Hinweise und Knöpfe
@@ -165,8 +213,8 @@
   // opts: { kind: "self"|"co", plans, cycle, callCents, ctaOf(p) → { cta } }
   function tableHtml(opts) {
     const { kind, plans: list, cycle, callCents, ctaOf } = opts;
-    const hot = kind === "self" ? hotSelf(list) : hotCo(list);
-    const groups = kind === "self" ? selfGroups(callCents) : coGroups(callCents);
+    const hot = hotOfKind(kind, list);
+    const groups = kind === "self" ? selfGroups(callCents) : kind === "community" ? communityGroups() : coGroups(callCents);
     const n = list.length;
     // data-plan: Tariffarbe aus preise.css · is-tint: Kopfkarte vollflächig in der Tariffarbe
     // (bekannte bezahlte Tarife; Free und unbekannte Ids bleiben dunkel)
@@ -181,8 +229,10 @@
     };
     const corner = kind === "self"
       ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
-      : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
-    const head = list.map((p, i) => `<th scope="col"${cls(p, i, true)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind === "self" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
+      : kind === "community"
+        ? [T("Community-Tarife vergleichen", "Compare community plans"), T("Nur die Community, ohne KI und Arbeitsbereiche", "Just the community, no AI or workspaces")]
+        : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
+    const head = list.map((p, i) => `<th scope="col"${cls(p, i, true)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind !== "co" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
     const blurbs = list.map((p, i) => `<td${cls(p, i, true)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
     const costs = list.map((p, i) => {
       const pr = priceOf(p, cycle);
@@ -197,8 +247,8 @@
       ${rows.map(([label, cell]) => `<tr><th scope="row">${esc(label)}</th>${list.map((p, i) => `<td${cls(p, i)}>${cell(p)}</td>`).join("")}</tr>`).join("")}
     </tbody>`).join("");
     const foot = `<tfoot><tr><th scope="row">${esc(T("Bereit?", "Ready?"))}</th>${list.map((p, i) => `<td${cls(p, i)}>${ctaOf(p).cta}</td>`).join("")}</tr></tfoot>`;
-    return `<table class="xp-vs__t" data-n="${n}">
-      <caption class="sr-only">${esc(kind === "self" ? T("Tarife für Einzelpersonen im Vergleich", "Plans for individuals compared") : T("Tarife für Firmen im Vergleich", "Plans for companies compared"))}</caption>
+    return `<table class="xp-vs__t" data-n="${n}" data-kind="${kind}">
+      <caption class="sr-only">${esc(kind === "self" ? T("Tarife für Einzelpersonen im Vergleich", "Plans for individuals compared") : kind === "community" ? T("Community-Tarife im Vergleich", "Community plans compared") : T("Tarife für Firmen im Vergleich", "Plans for companies compared"))}</caption>
       <colgroup><col class="xp-vs__c0">${list.map(() => "<col>").join("")}</colgroup>
       <thead>
         <tr class="xp-vs__r1"><th scope="col" rowspan="3" class="xp-vs__corner"><span class="xp-vs__ch">${esc(corner[0])}</span><span class="xp-vs__cs">${esc(corner[1])}</span></th>${head}</tr>
@@ -220,7 +270,7 @@
   const buyHref = (p, signedIn, cycle) => (!signedIn ? "/login?next=tarif#registrieren" : !company(p) && cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
 
   // Für tests/preise-vergleich.cjs: reine Funktionen ohne DOM
-  window.XyPreise = { FEATS, buyHref, priceOf, savingNote, selfGroups, coGroups, tableHtml, pickHtml, hotSelf, hotCo, split };
+  window.XyPreise = { FEATS, COMM, buyHref, priceOf, savingNote, selfGroups, coGroups, communityGroups, tableHtml, pickHtml, hotSelf, hotCo, hotCommunity, split };
 
   // ---- Seite ----------------------------------------------------------------------------------
   const tiersBox = document.querySelector("[data-tiers]");
@@ -233,7 +283,9 @@
   let packs = [];
   let packCredits = [];
   let cycle = "month";
-  let aud = location.hash === "#firmen" ? "co" : "self";
+  const audOfHash = (h) => (h === "#firmen" ? "co" : h === "#communities" ? "community" : "self");
+  const hashOfAud = (a) => (a === "co" ? "#firmen" : a === "community" ? "#communities" : "#tarife");
+  let aud = audOfHash(location.hash);
   let aiPlan = null;      // Tarif in der Guthaben-Anzeige; null = der erste mit KI
   let pack = 0;
   let month = 1;
@@ -258,33 +310,33 @@
   audSeg.set(aud);
   // fromClick: Anker in der Adresse nachziehen · say: Wechsel für Screenreader ansagen
   function setAud(next, fromClick, say) {
-    aud = next === "co" ? "co" : "self";
+    aud = next === "co" || next === "community" ? next : "self";
     section.dataset.aud = aud;
     tiersBox.querySelectorAll("[data-vs]").forEach((b) => { b.hidden = !plans || b.dataset.vs !== aud; });
     if (fromClick) {
-      const want = aud === "co" ? "#firmen" : "#tarife";
+      const want = hashOfAud(aud);
       if (location.hash !== want) history.replaceState(null, "", location.pathname + location.search + want);
     }
     tiersBox.querySelectorAll("[data-vs] .xp-vs__pick").forEach((p) => p._seg?.place());
-    if (say) $("[data-cycle-live]").textContent = aud === "co" ? T("Jetzt Tarife für Firmen", "Now showing plans for companies") : T("Jetzt Tarife für Einzelpersonen", "Now showing plans for individuals");
+    if (say) $("[data-cycle-live]").textContent = aud === "co" ? T("Jetzt Tarife für Firmen", "Now showing plans for companies") : aud === "community" ? T("Jetzt Tarife für Communities", "Now showing plans for communities") : T("Jetzt Tarife für Einzelpersonen", "Now showing plans for individuals");
   }
   section.dataset.aud = aud;
   window.addEventListener("hashchange", () => {
-    if (location.hash === "#firmen" || (location.hash === "#tarife" && aud === "co")) {
-      audSeg.set(location.hash === "#firmen" ? "co" : "self");
-      setAud(location.hash === "#firmen" ? "co" : "self", false, true);
+    if (location.hash === "#firmen" || location.hash === "#communities" || (location.hash === "#tarife" && aud !== "self")) {
+      audSeg.set(audOfHash(location.hash));
+      setAud(audOfHash(location.hash), false, true);
       section.scrollIntoView({ block: "start", behavior: X.calm() ? "auto" : "smooth" });
     }
   });
 
   // ---- Tabellen -----------------------------------------------------------------------------
   function renderTables() {
-    const { self, co } = split(plans);
-    for (const [kind, list] of [["self", self], ["co", co]]) {
+    const { self, community: comm, co } = split(plans);
+    for (const [kind, list] of [["self", self], ["community", comm], ["co", co]]) {
       const box = $(`[data-vs="${kind}"]`, tiersBox);
       if (!list.length) { box.innerHTML = ""; box.dataset.empty = ""; continue; }
       delete box.dataset.empty;
-      const hot = kind === "self" ? hotSelf(list) : hotCo(list);
+      const hot = hotOfKind(kind, list);
       const prev = Number(box.dataset.col);
       const col = Number.isInteger(prev) && prev >= 0 && prev < list.length && box.dataset.ids === list.map((p) => p.id).join("|") ? prev : Math.max(0, list.indexOf(hot));
       box.dataset.ids = list.map((p) => p.id).join("|");
@@ -314,7 +366,7 @@
       td.querySelector("[data-say]").textContent = pr.say;
       td.querySelector("[data-hint]").textContent = pr.hint;
     });
-    if (signedIn) tiersBox.querySelectorAll('[data-vs="self"] a.xt-cta[href^="/tarif"]').forEach((a) => { a.href = tarifHref(); });
+    if (signedIn) tiersBox.querySelectorAll('[data-vs="self"] a.xt-cta[href^="/tarif"], [data-vs="community"] a.xt-cta[href^="/tarif"]').forEach((a) => { a.href = tarifHref(); });
     $("[data-cycle-live]").textContent = roll ? (cycle === "year" ? T("Preise jetzt jährlich", "Prices now yearly") : T("Preise jetzt monatlich", "Prices now monthly")) : "";
   }
   function setCycle(next) {
@@ -399,7 +451,8 @@
     loadCtl?.abort();
     const ctl = (loadCtl = typeof AbortController === "function" ? new AbortController() : null);
     try {
-      const res = await fetch(`${X.api()}/billing/plans`, { headers: { "accept-language": en() ? "en" : "de" }, signal: ctl?.signal });
+      // ?groups=community: die Community-Tarife für den dritten Reiter gleich mit.
+      const res = await fetch(`${X.api()}/billing/plans?groups=community`, { headers: { "accept-language": en() ? "en" : "de" }, signal: ctl?.signal });
       const json = await res.json();
       if (seq !== loadSeq) return;
       if (!res.ok || !Array.isArray(json.data?.plans) || !json.data.plans.length) throw new Error("plans");

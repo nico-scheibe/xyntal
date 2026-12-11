@@ -271,6 +271,8 @@ window.XyTarife = (() => {
   // bzw. GET /billing). Hier wird nur gerechnet, sortiert und gesetzt – jeder Text vom Server
   // geht durch esc(). Die Seiten bauen nur den Knopf (cta) selbst, mit den Helfern unten.
   const company = (p) => !!(p.businessOnly || p.contactSales);
+  // Community-Tarife (Community S/M/L): eigene Reihe, nur auf Nachfrage im Katalog (?groups=community).
+  const community = (p) => p.group === "community";
   // Preisfelder nur als echte Zahlen; fehlt eins, gilt es als nicht vorhanden (nie „NaN €“).
   const cents = (v) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
   const isFree = (p) => cents(p.priceCents) === 0 && cents(p.yearlyPriceCents) === 0;
@@ -405,7 +407,7 @@ window.XyTarife = (() => {
         ${more > 3 ? `<button type="button" class="xt-more${more === 4 ? " xt-more--sm" : ""}" aria-expanded="false" aria-controls="${id}-f" data-xt-more><span class="xt-more__closed">${more > 4 ? `<span class="xt-more__d">${esc(moreText(more - 4))}</span>` : ""}<span class="xt-more__m">${esc(moreText(more - 3))}</span></span><span class="xt-more__open">${esc(T("Weniger anzeigen", "Show less"))}</span></button>` : ""}
       </div>
       <div class="xt-card__foot">
-        <a class="xs-tlink" href="/preise#${firm ? "firmen" : "tarife"}">${esc(T("Alle Grenzen im Vergleich", "All limits compared"))}</a>
+        <a class="xs-tlink" href="/preise#${firm ? "firmen" : community(p) ? "communities" : "tarife"}">${esc(T("Alle Grenzen im Vergleich", "All limits compared"))}</a>
         ${firm ? `<a class="xs-tlink" href="/unternehmen">${esc(T("Alles für Firmen", "Everything for companies"))}</a>` : ""}
       </div>
     </article>`;
@@ -414,15 +416,18 @@ window.XyTarife = (() => {
   // Beide Reihen: „Für dich und dein Team“ und „Für Firmen“ (erste Zelle Text).
   // cardOpts(p) liefert je Tarif die Optionen für card().
   function rows(plans, cardOpts) {
-    const self = plans.filter((p) => !company(p));
+    const self = plans.filter((p) => !company(p) && !community(p));
     const co = plans.filter(company);
+    const comm = plans.filter(community);
     const row = (key, label, list, lead = "") => (list.length || lead ? `
       <div class="xt-row" role="group" aria-labelledby="xt-row-${key}">
         <p class="xt-row__label" id="xt-row-${key}">${esc(label)}</p>
         <div class="xt-grid${lead ? " xt-grid--co" : ""}">${lead}${list.map((p) => card(p, cardOpts(p))).join("")}</div>
       </div>` : "");
     const lead = co.length ? `<div class="xt-co"><p class="xt-co__h">${esc(T("Ihr seid 50 oder mehr?", "Are you 50 or more?"))}</p><p class="xt-co__p">${esc(T("Dann zahlt ihr einen Festpreis statt Kosten pro Kopf. Drüben wartet ein Ersparnis-Rechner, und testen könnt ihr 30 Tage kostenlos.", "Then you pay one fixed price instead of paying per head. Over there you'll find a savings calculator, and you can try it free for 30 days."))}</p><a class="xs-tlink" href="/unternehmen">${esc(T("Zur Seite für Firmen", "To the page for companies"))} <i aria-hidden="true">→</i></a></div>` : "";
-    return row("self", T("Für dich und dein Team", "For you and your team"), self) + (co.length ? row("co", T("Für Firmen", "For companies"), co, lead) : "");
+    return row("self", T("Für dich und dein Team", "For you and your team"), self)
+      + (comm.length ? row("community", T("Nur für deine Community", "Just for your community"), comm) : "")
+      + (co.length ? row("co", T("Für Firmen", "For companies"), co, lead) : "");
   }
 
   // Schalter Monatlich/Jährlich. Leer, wenn kein Tarif zwei Zeiträume hat.
@@ -485,7 +490,7 @@ window.XyTarife = (() => {
     });
   }
 
-  const tiers = { company, isFree, twoCycles, intervalOf, openIds, reopen, planPrice, priceSay, saving, featureParts, hotOf, cta, card, rows, cycleSwitch, cycleFromClick, paintCards, moreFromClick };
+  const tiers = { company, community, isFree, twoCycles, intervalOf, openIds, reopen, planPrice, priceSay, saving, featureParts, hotOf, cta, card, rows, cycleSwitch, cycleFromClick, paintCards, moreFromClick };
 
   return { en, T, loc, esc, api, calm, clamp, euro, count, bytes, requests, odometer, tween, seg, watch, toast, copy, faq, table, tiers };
 })();

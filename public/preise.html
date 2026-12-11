@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
   <link rel="stylesheet" href="/tarife.css?v=12-fx1">
-  <link rel="stylesheet" href="/preise.css?v=16">
+  <link rel="stylesheet" href="/preise.css?v=17">
   <meta property="og:url" content="https://xyntal.com/preise">
   <meta property="og:locale" content="de_DE">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xyntal","item":"https://xyntal.com/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://xyntal.com/preise"}]},{"@type":"FAQPage","@id":"https://xyntal.com/preise#fragen","mainEntity":[{"@type":"Question","name":"Was kostet Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für den Einstieg nichts: Free ist dauerhaft kostenlos. Bezahlte Tarife sind für alle, die mehr Platz, KI oder Automationen brauchen."}},{"@type":"Question","name":"Welcher Tarif passt zu mir?","acceptedAnswer":{"@type":"Answer","text":"Allein oder zu fünft ohne KI reicht Free. Mit KI in der App, ersten eigenen KI-Agenten oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, für Teams bis 25 Leute oder eigene Rollen und Rechte Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten."}},{"@type":"Question","name":"Was heißt „KI-Anfragen inklusive“?","acceptedAnswer":{"@type":"Answer","text":"Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif ist kein Kontingent enthalten: Die KI füllt einmal dein Profil aus und erklärt dreimal im Monat einen geteilten Bildschirm."}},{"@type":"Question","name":"Kann ich jederzeit wechseln oder kündigen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Tarif wechseln und kündigen kannst du jederzeit in der App oder auf der Website unter Profil → Tarif."}},{"@type":"Question","name":"Wer braucht Enterprise?","acceptedAnswer":{"@type":"Answer","text":"Firmen ab 300 Leuten und alle, die einen Jahresvertrag auf Rechnung mit Bestellnummer brauchen. Das läuft nicht über die Kasse, sondern persönlich – mehr dazu unter Xyntal für Firmen."}}]}]}</script>
@@ -91,6 +91,7 @@
       <div class="xp-all__ctl">
         <div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>
           <button type="button" data-value="self" aria-pressed="true">Einzelpersonen</button>
+          <button type="button" data-value="community" aria-pressed="false">Communities</button>
           <button type="button" data-value="co" aria-pressed="false">Firmen</button>
         </div>
         <div class="xs-seg" role="group" aria-label="Abrechnung" data-cycle-seg>
@@ -106,6 +107,7 @@
       <p class="xt-msg" data-plans-status role="status">Tarife werden geladen …</p>
       <div class="xp-vs__ghost" aria-hidden="true" data-vs-ghost><i></i><i></i><i></i><i></i><i></i></div>
       <div class="xp-vs__box" data-vs="self" aria-busy="true" hidden></div>
+      <div class="xp-vs__box" data-vs="community" aria-busy="true" hidden></div>
       <div class="xp-vs__box" data-vs="co" aria-busy="true" hidden></div>
       <p class="xt-fine xp-vs__self-only">Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.</p>
       <p class="xt-fine">Endpreise in Euro pro Konto. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).</p>
@@ -258,8 +260,8 @@
 <script src="avatars.js?v=44"></script>
 <script src="notifications.js?v=49"></script>
 <script src="effects.js?v=40"></script>
-<script src="/pages/tarife-kit.js?v=3" defer></script>
-<script src="/pages/preise.js?v=8" defer></script>
+<script src="/pages/tarife-kit.js?v=4" defer></script>
+<script src="/pages/preise.js?v=9" defer></script>
 <script src="/account-menu.js?v=66" defer></script>
 <script src="/xmas-gift-banner.js?v=2" defer></script>
 <script src="/site-search.js?v=8" defer></script>
