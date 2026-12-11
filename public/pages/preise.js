@@ -134,12 +134,22 @@
   // Zeilen der Community-Tabelle. real(p) = Tarif gleichen Namens aus /billing/plans (Grenzen der Arbeitsbereiche).
   function comGroups(callCents, real) {
     const via = (fn) => (p) => { const r = real(p); return r ? fn(r) : NA; };
+    const tier = (vals) => (p) => { const v = vals[COMMUNITY.findIndex((c) => c.id === p.id)]; return v === true ? yes() : v === false || v === undefined ? no() : esc(v); };
     return [
       [T("Community", "Community"), [
         [T("Mitglieder", "Members"), (p) => esc(T(`bis ${count(p.members)}`, `up to ${count(p.members)}`))],
         [T("Kanäle, Beiträge und Umfragen", "Channels, posts and polls"), () => yes()],
         [T("Einladungslinks", "Invite links"), () => yes()],
         [T("Mitglieder zahlen", "Members pay"), () => esc(T("Nichts", "Nothing"))],
+      ]],
+      // Sichtbarkeit und Wachstum: Werte je Stufe (Index wie COMMUNITY). Noch nicht gebaut, daher „bald“.
+      [T("Sichtbarkeit & Wachstum (bald)", "Visibility & growth (soon)"), [
+        [T("Platz in „Entdecken“", "Placement in Discover"), tier([T("Gelistet", "Listed"), T("Hervorgehoben", "Highlighted"), T("In „Empfohlen“", "In “Recommended”"), T("Ganz oben", "At the very top")])],
+        [T("Öffentliche Community-Seite mit eigenem Link", "Public community page with its own link"), tier([false, true, true, true])],
+        [T("Eigenes Banner und Farben", "Custom banner and colours"), tier([false, true, true, true])],
+        [T("Verifiziert-Haken für die Community", "Verified badge for the community"), tier([false, false, true, true])],
+        [T("Wachstums-Statistiken", "Growth statistics"), tier([false, T("Mitglieder und Beitritte", "Members and joins"), T("Dazu Aktivität und Herkunft", "Adds activity and sources"), T("Dazu Export", "Adds export")])],
+        [T("Vorstellung in der offiziellen Xyntal-Community", "Feature in the official Xyntal community"), tier([false, false, T("Einmalig", "Once"), T("Jeden Monat", "Every month")])],
       ]],
       [T("Telefon-Verifizierung (bald)", "Phone verification (soon)"), [
         [T("Verifizierungen im Monat", "Verifications per month"), (p) => (p.verifies > 0 ? esc(count(p.verifies)) : no())],
