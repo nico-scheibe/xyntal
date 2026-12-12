@@ -304,7 +304,7 @@
   const buyHref = (p, signedIn, cycle) => (!signedIn ? "/login?next=tarif#registrieren" : !company(p) && cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
 
   // Für tests/preise-vergleich.cjs: reine Funktionen ohne DOM
-  window.XyPreise = { FEATS, COMMUNITY, PAKETE, paketeHtml, communityPlans, buyHref, priceOf, savingNote, selfGroups, coGroups, comGroups, tableHtml, pickHtml, hotSelf, hotCo, hotCom, split };
+  window.XyPreise = { FEATS, COMMUNITY, PAKETE, paketeHtml, trialHtml: (l, si) => trialHtml(l, si), communityPlans, buyHref, priceOf, savingNote, selfGroups, coGroups, comGroups, tableHtml, pickHtml, hotSelf, hotCo, hotCom, split };
 
   // ---- Seite ----------------------------------------------------------------------------------
   const tiersBox = document.querySelector("[data-tiers]");
@@ -340,7 +340,22 @@
         ? { cta: K.cta.link("/tarif", T("Zu deinem Tarif", "To your plan")) }
         : { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")) };
     }
+    // Business: die Testzeit (Tage aus dem Katalog) steht schon auf dem Knopf
+    if (p.businessOnly && p.trialDays > 0) return { cta: K.cta.link(buyHref(p, signedIn, cycle), T(`${p.trialDays} Tage kostenlos testen`, `Try free for ${p.trialDays} days`)) };
     return { cta: K.cta.link(buyHref(p, signedIn, cycle), T(`${p.name} wählen`, `Choose ${p.name}`)) };
+  }
+  // Firmen: Testzeit groß über der Tabelle. Die Tage kommen aus dem Katalog (Business.trialDays);
+  // ohne Testzeit im Katalog bleibt der Kasten weg, damit die Seite nichts verspricht, was die Kasse nicht hält.
+  function trialHtml(list, signedInNow) {
+    const p = (list || []).find((q) => q.businessOnly && q.trialDays > 0);
+    if (!p) return "";
+    const d = p.trialDays;
+    const li = (h, t) => `<li><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.5 9.6l3.6 3.6 7.4-8"/></svg><span><b>${esc(h)}</b> ${esc(t)}</span></li>`;
+    return `<div class="xp-trial__say"><p class="xp-trial__tag">${esc(T("Für Firmen", "For companies"))}</p>`
+      + `<h3 class="xp-trial__h">${esc(T(`${d} Tage kostenlos testen`, `Try it free for ${d} days`))}</h3>`
+      + `<p class="xp-trial__p">${esc(T(`Testet ${p.name} ${d} Tage lang mit dem ganzen Team und allen Funktionen. Bezahlt wird erst danach. Wer in der Testzeit kündigt, zahlt nichts.`, `Try ${p.name} for ${d} days with your whole team and every feature. You only pay after that. Cancel during the trial and you pay nothing.`))}</p>`
+      + `<p class="xp-trial__go">${K.cta.link(buyHref(p, signedInNow, "month"), T(`Jetzt ${d} Tage testen`, `Start your ${d}-day trial`))}<a class="xs-tlink" href="/unternehmen">${esc(T("Enterprise als Pilot anfragen", "Request an Enterprise pilot"))} <i aria-hidden="true">→</i></a></p></div>`
+      + `<ul class="xp-trial__list">${li(T("Alles drin.", "Everything included."), T("Keine abgespeckte Testversion.", "No cut-down trial version."))}${li(T("Erst danach zahlen.", "Pay afterwards."), T(`Die erste Abbuchung kommt nach ${d} Tagen, bei Abrechnung pro Quartal.`, `The first charge comes after ${d} days, with quarterly billing.`))}${li(T("Jederzeit kündbar.", "Cancel anytime."), T("In der Testzeit mit einem Klick, ohne Kosten.", "One click during the trial, at no cost."))}</ul>`;
   }
   const tarifHref = () => (cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
   // Community-Stufe buchen: auf /tarif (pages/tarif-community.js) für eine eigene Community. Der Test
@@ -400,6 +415,8 @@
     }
     $("[data-vs-ghost]").hidden = true;
     paintPakete();
+    const tr = $("[data-trial]");
+    if (tr) { tr.innerHTML = trialHtml(plans, signedIn); tr.hidden = !tr.innerHTML; }
     const save = savingNote(plans);
     cycleBox.hidden = save === null;
     $("[data-save]").textContent = save || "";

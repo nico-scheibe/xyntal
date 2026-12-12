@@ -1,4 +1,4 @@
-// Firmen-Seite (/unternehmen): Ersparnis-Rechner, Firmentarife und Anfrage für 30 Tage Test.
+// Firmen-Seite (/unternehmen): Ersparnis-Rechner, Firmentarife und Anfrage für 60 Tage Test.
 // Tarife kommen wie auf /preise vom App-Server (GET /billing/plans); fällt er aus, rechnet die
 // Seite mit dem Stand unten weiter, damit der Rechner nie leer bleibt. Die Anfrage geht an
 // POST /site/sales-inquiry; ist der Server nicht erreichbar, öffnet sich eine fertige E-Mail.
@@ -22,7 +22,7 @@
     { id: "Plus", name: "Plus", priceCents: 1200, yearlyPriceCents: 12000, limits: { membersPerWorkspace: 15 } },
     { id: "Pro", name: "Pro", priceCents: 2900, yearlyPriceCents: 29000, limits: { membersPerWorkspace: 25 } },
     { id: "Ultra", name: "Ultra", priceCents: 7900, yearlyPriceCents: 79000, blurb: "Für kleine Firmen, die auf Xyntal laufen.", features: [], limits: { membersPerWorkspace: 100 } },
-    { id: "Business", name: "Business", priceCents: 29900, quarterlyPriceCents: 89700, intervals: ["quarter", "year"], businessOnly: true, trialDays: 30, yearlyPriceCents: 299000, blurb: "Für mittlere Firmen: das ganze Team an einem Ort.", features: [], limits: { membersPerWorkspace: 300 } },
+    { id: "Business", name: "Business", priceCents: 29900, quarterlyPriceCents: 89700, intervals: ["quarter", "year"], businessOnly: true, trialDays: 60, yearlyPriceCents: 299000, blurb: "Für mittlere Firmen: das ganze Team an einem Ort.", features: [], limits: { membersPerWorkspace: 300 } },
     { id: "Enterprise", name: "Enterprise", priceCents: 0, yearlyPriceCents: 990000, yearlyOnly: true, contactSales: true, blurb: "Für große Organisationen: ein Vertrag, alle Teams an Bord.", features: [], limits: { membersPerWorkspace: null } },
     { id: "Enterprise+", name: "Enterprise+", priceCents: 0, yearlyPriceCents: 2400000, yearlyOnly: true, contactSales: true, blurb: "Für Firmengruppen und eigene Vertragsbedingungen.", features: [], limits: { membersPerWorkspace: null } },
   ];
@@ -443,7 +443,7 @@
       : T("Preis nach Umfang", "Priced by scope");
     if (p.contactSales) return { amount: `${T("ab ", "from ")}${euro(p.yearlyPriceCents)}`, sub: T("pro Jahr · Jahresvertrag auf Rechnung", "per year · annual contract, by invoice"), per };
     if (Array.isArray(p.intervals) && !p.intervals.includes("month") && p.quarterlyPriceCents > 0) {
-      return { amount: euro(p.quarterlyPriceCents), sub: T(`pro Quartal · oder ${euro(p.yearlyPriceCents)} im Jahr${p.trialDays > 0 ? " · 30 Tage kostenlos" : ""}`, `per quarter · or ${euro(p.yearlyPriceCents)} a year${p.trialDays > 0 ? " · 30 days free" : ""}`), per };
+      return { amount: euro(p.quarterlyPriceCents), sub: T(`pro Quartal · oder ${euro(p.yearlyPriceCents)} im Jahr${p.trialDays > 0 ? " · 60 Tage kostenlos" : ""}`, `per quarter · or ${euro(p.yearlyPriceCents)} a year${p.trialDays > 0 ? " · 60 days free" : ""}`), per };
     }
     return { amount: euro(p.priceCents), sub: T(`pro Monat · oder ${euro(p.yearlyPriceCents)} im Jahr`, `per month · or ${euro(p.yearlyPriceCents)} a year`), per };
   }
@@ -456,7 +456,7 @@
         : `<a class="xs-tlink" href="/login#registrieren">${T("Konto anlegen", "Create an account")}</a>`;
     }
     const buy = signedIn ? `<a class="xs-tlink" href="/tarif">${esc(T(`${p.name} buchen`, `Get ${p.name}`))}</a>` : "";
-    return `<a class="xs-tlink" href="#anfrage" data-ask="${esc(p.id)}">${T("30 Tage kostenlos testen", "Try free for 30 days")}</a>${buy}`;
+    return `<a class="xs-tlink" href="#anfrage" data-ask="${esc(p.id)}">${T("60 Tage kostenlos testen", "Try free for 60 days")}</a>${buy}`;
   }
   const LIVE = {
     members: (p) => (members(p) === null ? T("Unbegrenzt", "Unlimited") : count(members(p))),
@@ -526,6 +526,9 @@
       callCents = 0;
       live = false;
     }
+    // Spar-Rechner (spar-rechner.js) rechnet mit denselben Tarifen
+    if (window.XyPreise) window.XyPreise.plans = plans;
+    document.dispatchEvent(new CustomEvent("xyntal:plans", { detail: plans }));
     render();
   }
 
@@ -577,7 +580,7 @@
       [T("Antwort an", "Reply to"), d.email],
       [T("Team", "Team"), T(`${d.size} Leute`, `${d.size} people`)],
       [T("Tarif", "Plan"), d.plan || T("noch offen", "still open")],
-      [T("30 Tage testen", "30-day trial"), d.pilot ? T("ja", "yes") : T("nein", "no")],
+      [T("60 Tage testen", "60-day trial"), d.pilot ? T("ja", "yes") : T("nein", "no")],
     ];
     $("[data-done-facts]").innerHTML = rows.map(([k, v]) => `<div><dt class="xs-mono">${esc(k)}</dt><dd data-no-i18n>${esc(v)}</dd></div>`).join("");
     form.reset();
@@ -595,7 +598,7 @@
   function mailtoFallback(d) {
     const body = [
       `Firma: ${d.company}`, `Name: ${d.name}`, `E-Mail: ${d.email}`, `Teamgröße: ${d.size}`,
-      `Interesse an: ${d.plan || "noch offen"}`, `30 Tage testen: ${d.pilot ? "ja" : "nein"}`, "", d.message,
+      `Interesse an: ${d.plan || "noch offen"}`, `60 Tage testen: ${d.pilot ? "ja" : "nein"}`, "", d.message,
     ].join("\n");
     location.href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(`Firmen-Anfrage: ${d.company}`)}&body=${encodeURIComponent(body)}`;
     say(T("Der Server ist gerade nicht erreichbar – wir haben dir eine fertige E-Mail an admin@xyntal.com geöffnet.", "The server can't be reached right now – we've opened a ready-made email to admin@xyntal.com."));

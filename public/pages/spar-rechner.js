@@ -49,6 +49,9 @@
   const DEFAULT_ON = ["slack", "notion", "chatgpt", "trello"];
   const MAX_PEOPLE = 500;
   const MAX_MEMBERS = 2000;
+  // Auf /unternehmen (data-sparen="firmen") geht der Regler bis 1.000 Personen; die Mitglieder der Community sind dort das Team.
+  const FIRM_PEOPLE = 1000;
+  let cap = MAX_PEOPLE;
 
   // Tarife für Arbeitsbereiche, kleinster zuerst: Mitglieder je Arbeitsbereich (null = unbegrenzt) und
   // Jahrespreis. Rückfall, solange /billing/plans nicht geladen ist; setPlans() ersetzt ihn.
@@ -84,7 +87,7 @@
   // Deckt ein Abo-Paket (P.PAKETE) Community-Abo und Tarif günstiger ab als beide einzeln, steht es an ihrer Stelle.
   function calc(ids, people, members) {
     const clamp = (v, max) => Math.min(Math.max(Math.round(Number(v) || 1), 1), max);
-    const n = clamp(people, MAX_PEOPLE);
+    const n = clamp(people, cap);
     const m = members === undefined ? n : clamp(members, MAX_MEMBERS);
     const picked = APPS.filter((a) => ids.includes(a.id));
     const rows = picked.map((a) => ({ app: a, yearCents: a.cents * 12 * (a.flat ? 1 : a.need === "com" ? m : n) }));
@@ -137,12 +140,14 @@
   if (!box) return;
   const $ = (s) => box.querySelector(s);
   let on = new Set(DEFAULT_ON);
-  let people = 10;
+  const firm = box.dataset.sparen === "firmen";
+  if (firm) cap = FIRM_PEOPLE;
+  let people = firm ? 120 : 10;
   let members = 100;
 
   const whole = (cents) => euro(Math.round(cents / 100) * 100);
   function paint() {
-    const s = calc([...on], people, members);
+    const s = calc([...on], people, firm ? Math.min(people, MAX_MEMBERS) : members);
     $("[data-sp-apps]").innerHTML = APPS.map((a) => `<button type="button" class="xp-sv__app" data-app="${a.id}" aria-pressed="${on.has(a.id)}" aria-label="${esc(`${a.name} (${a.kind()})`)}" title="${esc(`${a.name} · ${a.kind()}`)}" data-wm="${WORDMARKS.includes(a.id)}" data-no-i18n>${logo(a)}<i aria-hidden="true"></i></button>`).join("");
     // Zahl rechts ist ein Eingabefeld; solange jemand darin tippt, wird es nicht überschrieben
     const setNum = (el, v) => { if (document.activeElement !== el) el.value = String(v); el.style.width = `${Math.max(String(el.value).length, 1) + 0.6}ch`; };
@@ -150,8 +155,8 @@
     $("[data-sp-n-in]").setAttribute("aria-label", T("Personen im Team", "People in the team"));
     $("[data-sp-m-in]").setAttribute("aria-label", T("Mitglieder der Community", "Members of the community"));
     $("[data-sp-n]").textContent = s.people === 1 ? T("Person", "person") : T("Personen", "people");
-    $("[data-sp-range]").style.setProperty("--p", String(((s.people - 1) / (MAX_PEOPLE - 1)) * 100));
-    $("[data-sp-mem-box]").hidden = !s.hasCom;
+    $("[data-sp-range]").style.setProperty("--p", String(((s.people - 1) / (cap - 1)) * 100));
+    $("[data-sp-mem-box]").hidden = firm || !s.hasCom;
     setNum($("[data-sp-m-in]"), s.members);
     $("[data-sp-m]").textContent = s.members === 1 ? T("Mitglied", "member") : T("Mitglieder", "members");
     const pos = membersToPos(s.members);
@@ -187,7 +192,10 @@
     const com = s.needs.find((x) => x.kind === "com");
     const pk = s.needs.find((x) => x.kind === "pack");
     const offer = $("[data-sp-offer]");
-    if (com && !pk && com.yearCents > 0) {
+    if (firm) {
+      offer.href = "#anfrage";
+      offer.textContent = T("Angebot anfragen", "Request an offer");
+    } else if (com && !pk && com.yearCents > 0) {
       offer.href = `/tarif?community=${encodeURIComponent(com.name)}#tf-community`;
       offer.textContent = T(`${com.name} buchen`, `Book ${com.name}`);
     } else {
@@ -209,7 +217,7 @@
   $("[data-sp-range]").addEventListener("input", (e) => { people = Number(e.target.value); paint(); });
   $("[data-sp-mem]").addEventListener("input", (e) => { members = posToMembers(Number(e.target.value)); paint(); });
   // Zahl direkt eintippen: beim Tippen rechnen, beim Verlassen auf den erlaubten Bereich setzen
-  for (const [sel, set, max] of [["[data-sp-n-in]", (v) => { people = v; }, MAX_PEOPLE], ["[data-sp-m-in]", (v) => { members = v; }, MAX_MEMBERS]]) {
+  for (const [sel, set, max] of [["[data-sp-n-in]", (v) => { people = v; }, cap], ["[data-sp-m-in]", (v) => { members = v; }, MAX_MEMBERS]]) {
     const el = $(sel);
     el.addEventListener("input", () => { const v = Math.round(Number(el.value)); if (v >= 1) { set(Math.min(v, max)); paint(); } });
     el.addEventListener("blur", () => paint());
