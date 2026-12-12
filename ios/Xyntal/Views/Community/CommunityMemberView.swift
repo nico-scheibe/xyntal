@@ -207,7 +207,9 @@ private struct MemberFeedContent: View {
                 InviteLinksView(communityId: store.id)
             case .settings:
                 if let settings = store.settings {
-                    CommunitySettingsView(communityId: store.id, settings: settings) { Task { await store.load() } }
+                    CommunitySettingsView(store: store, settings: settings) {
+                        Task { await store.load() }
+                    }
                 }
             }
         }

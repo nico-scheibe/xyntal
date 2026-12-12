@@ -454,10 +454,15 @@ struct CommunitySettingsView: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.dismiss) private var dismiss
 
-    let communityId: String
+    let store: MemberCommunityStore
     let settings: MemberCommunity.Settings
     let onSaved: () -> Void
 
+    private var communityId: String { store.id }
+
+    @State private var name = ""
+    @State private var about = ""
+    @State private var usage: CommunityUsage?
     @State private var welcome = ""
     @State private var rules = ""
     @State private var approval = true
@@ -469,10 +474,39 @@ struct CommunitySettingsView: View {
     @State private var isExporting = false
     @State private var exportURL: URL?
     @State private var errorText: String?
-    @State private var savedNote = false
 
     var body: some View {
         Form {
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(name.isEmpty ? settings.name : name)
+                        .font(.system(.footnote, design: .monospaced))
+                        .foregroundStyle(Theme.muted)
+                    CommunityBrandCard(store: store, name: name.isEmpty ? settings.name : name)
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+            } footer: {
+                Text("Banner wird auf 1500 × 500 px zugeschnitten, das Logo auf 256 × 256 px.")
+            }
+            if let usage {
+                Section("Tarif und Limits") {
+                    CommunityPlanCard(usage: usage)
+                }
+            }
+            Section("Allgemein") {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Name").font(.caption).foregroundStyle(Theme.muted)
+                    TextField("Name der Community", text: $name)
+                        .font(.body.weight(.medium))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Beschreibung").font(.caption).foregroundStyle(Theme.muted)
+                    TextField("Worum geht es?", text: $about, axis: .vertical)
+                        .lineLimit(2...6)
+                        .font(.body.weight(.medium))
+                }
+            }
             Section {
                 TextField("Willkommensnachricht", text: $welcome, axis: .vertical).lineLimit(2...6)
             } header: {
@@ -506,12 +540,6 @@ struct CommunitySettingsView: View {
                 Text("Regeln in der App")
             } footer: {
                 Text("Admins und Moderatoren können Mitglieder immer anschreiben, und Mitglieder können antworten.")
-            }
-            Section {
-                PrimaryButton(title: savedNote ? "Gespeichert ✓" : "Speichern", isBusy: isSaving) {
-                    Task { await save() }
-                }
-                .disabled(isSaving)
             }
             if let errorText {
                 Section { Text(errorText).foregroundStyle(.red) }
@@ -551,7 +579,30 @@ struct CommunitySettingsView: View {
             }
         }
         .navigationTitle("Einstellungen")
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button("Abbrechen") { dismiss() }
+                    .disabled(isSaving)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                if isSaving {
+                    ProgressView()
+                } else {
+                    Button("Sichern") { Task { await save() } }
+                        .fontWeight(.semibold)
+                        .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+        }
+        .task {
+            usage = try? await session.withAccess { token in
+                try await session.api.communityUsage(communityId: communityId, token: token)
+            }
+        }
         .onAppear {
+            name = settings.name
+            about = settings.description
             welcome = settings.welcomeMessage
             rules = settings.rules
             approval = settings.joinPolicy == "approval"
@@ -563,10 +614,13 @@ struct CommunitySettingsView: View {
 
     private func save() async {
         isSaving = true
-        savedNote = false
         defer { isSaving = false }
         let cleanQuestions = questions.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanAbout = about.trimmingCharacters(in: .whitespacesAndNewlines)
         var change = CommunitySettingsChange(
+            name: cleanName == settings.name ? nil : cleanName,
+            description: cleanAbout == settings.description ? nil : cleanAbout,
             welcomeMessage: welcome.trimmingCharacters(in: .whitespacesAndNewlines),
             rules: rules.trimmingCharacters(in: .whitespacesAndNewlines),
             joinPolicy: approval ? "approval" : "open",
@@ -578,8 +632,8 @@ struct CommunitySettingsView: View {
                 try await session.api.updateCommunitySettings(communityId: communityId, changes: change, token: token)
             }
             errorText = nil
-            savedNote = true
             onSaved()
+            dismiss()
         } catch {
             errorText = AppError.displayText(for: error)
         }

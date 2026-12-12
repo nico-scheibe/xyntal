@@ -43,6 +43,7 @@ struct MemberCommunity: Decodable {
         /// "owner" (Admin), "moderator" oder "member".
         var role: String
         var name: String
+        var description: String
         var welcomeMessage: String
         var rules: String
         var joinPolicy: String
@@ -66,7 +67,7 @@ struct MemberCommunity: Decodable {
         var isPaused: Bool { status == "paused" }
 
         private enum CodingKeys: String, CodingKey {
-            case role, name, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
+            case role, name, description, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
                  joinQuestions, pendingRequests, canApprove, canRemoveMembers, founder
         }
 
@@ -74,6 +75,7 @@ struct MemberCommunity: Decodable {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             role = c.lenient(String.self, .role) ?? "member"
             name = c.lenient(String.self, .name) ?? ""
+            description = c.lenient(String.self, .description) ?? ""
             welcomeMessage = c.lenient(String.self, .welcomeMessage) ?? ""
             rules = c.lenient(String.self, .rules) ?? ""
             joinPolicy = c.lenient(String.self, .joinPolicy) ?? "open"

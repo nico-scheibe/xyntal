@@ -43,6 +43,8 @@ extension APIClient {
 
 /// Felder für PATCH /communities/:id. Nur gesetzte werden gesendet.
 struct CommunitySettingsChange: Encodable {
+    var name: String?
+    var description: String?
     var welcomeMessage: String?
     var rules: String?
     var joinPolicy: String?
@@ -91,3 +93,58 @@ private struct PauseBody: Encodable { let reason: String }
 private struct RemoveBody: Encodable { let ban: Bool }
 private struct RoleBody: Encodable { let role: String }
 private struct AdminAck: Decodable {}
+
+// MARK: - Tarif und Verbrauch
+
+extension APIClient {
+    /// GET /communities/:id/usage: Tarif der Community und wie weit jede Grenze genutzt ist (nur Admins).
+    func communityUsage(communityId: String, token: String) async throws -> CommunityUsage {
+        let id = try Self.validatedPathId(communityId)
+        return try await send("communities/\(id)/usage", token: token, as: CommunityUsage.self,
+                              mapFailure: Self.serverTextFailure)
+    }
+}
+
+/// Antwort von GET /communities/:id/usage (Server: communities/plans.ts usageReport).
+struct CommunityUsage: Decodable, Equatable {
+    struct Line: Decodable, Equatable, Identifiable {
+        /// "members", "verificationsPerMonth" oder "storageBytes".
+        var kind: String
+        var used: Int
+        var limit: Int
+        var warning: Bool
+        var reached: Bool
+        var id: String { kind }
+
+        /// Anteil für den Balken, 0 bis 1.
+        var fraction: Double {
+            guard limit > 0 else { return used > 0 ? 1 : 0 }
+            return min(1, max(0, Double(used) / Double(limit)))
+        }
+
+        private enum CodingKeys: String, CodingKey { case kind, used, limit, warning, reached }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            kind = c.lenient(String.self, .kind) ?? ""
+            used = max(0, c.lenient(Int.self, .used) ?? 0)
+            limit = max(0, c.lenient(Int.self, .limit) ?? 0)
+            warning = c.lenient(Bool.self, .warning) ?? false
+            reached = c.lenient(Bool.self, .reached) ?? false
+        }
+    }
+
+    /// Angezeigter Tarifname (Starter, Growth, Scale, Max).
+    var planName: String
+    var usage: [Line]
+
+    private enum CodingKeys: String, CodingKey { case plan, usage }
+    private enum PlanKeys: String, CodingKey { case id, name }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let plan = try? c.nestedContainer(keyedBy: PlanKeys.self, forKey: .plan)
+        planName = plan?.lenient(String.self, .name) ?? plan?.lenient(String.self, .id) ?? "Starter"
+        usage = c.lenient(LossyArray<Line>.self, .usage)?.elements ?? []
+    }
+}
