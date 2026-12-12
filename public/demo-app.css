@@ -1701,13 +1701,13 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 /* Listen dürfen ihre Spalte nicht sprengen */
 .xa-suggest, .xa-unplanned, .xa-ibs, .xa-mrows2, .xa-rm, .xa-openings:not(.xa-openings-2), .xa-notes, .xa-journal, .xa-krs, .xa-memory, .xa-briefs, .xa-ents, .xa-actrows, .xa-aprows, .xa-stackrows, .xa-audit ul, .xa-donut ul { grid-template-columns: minmax(0, 1fr); }
 .xa-sec-gap { margin: 24px 0 10px !important; }
-.xa-cal-head { flex-wrap: nowrap; }
+.xa-cal-head { flex-wrap: wrap; row-gap: 8px; }
 .xa-cal-head > .xa-muted, .xa-cal-head .xa-btn { white-space: nowrap; flex: none; }
 .xa-cal-head .xa-seg button { padding: 0 9px; }
 .xa-days button { flex-wrap: wrap; row-gap: 4px; }
 .xa-day-load { flex: 0 0 100%; justify-content: center; margin: 0; }
-@container xa (max-width: 1180px) { .xa-cal-head > .xa-muted, .xa-cal-arrows { display: none; } }
-@container xa (max-width: 860px) { .xa-cal-head { flex-wrap: wrap; } }
+/* Mit Seitenspalte und Briefing bleibt der Leiste bis ~1440 px zu wenig Platz: Datum weg; reicht es nicht, bricht sie um */
+@container xa (max-width: 1440px) { .xa-cal-head > .xa-muted, .xa-cal-arrows { display: none; } }
 
 /* App 0.2.10: Antwort-Chips, Warnhinweis, Antwort-Aktionen und Vorschaukarten der KI */
 .xa-replychips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 16px 0; }
