@@ -477,6 +477,8 @@
       if (!res.ok || !Array.isArray(json.data?.plans) || !json.data.plans.length) throw new Error("plans");
       // Creator (Xchange-Creator-Team) ist nicht käuflich und erscheint nie in der Übersicht.
       plans = json.data.plans.filter((p) => p && p.id !== "Creator");
+      window.XyPreise.plans = plans; // Spar-Rechner (spar-rechner.js) rechnet mit denselben Tarifen
+      document.dispatchEvent(new CustomEvent("xyntal:plans", { detail: plans }));
       callCents = Number(json.data.ai?.callCents) || 0;
       // Pakete ohne gültigen Preis fallen weg (samt ihrem Guthaben, damit die Paare zusammenbleiben)
       const rawPacks = Array.isArray(json.data.ai?.packs) ? json.data.ai.packs : [];
