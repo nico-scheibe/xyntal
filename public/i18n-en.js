@@ -2789,7 +2789,7 @@ window.XYNTAL_EN = {
   "Verbindung unterbrochen": "Connection lost",
   "Nicht erreichbar": "Unavailable",
   "Xyntal-Community": "Xyntal community",
-  "Das Xyntal-Team schreibt hier, was neu ist, was geplant ist und wo du mitentscheiden kannst. Jedes App-Update erscheint automatisch in #updates.": "The Xyntal team posts here what's new, what's planned and where you get a say. Every app update appears automatically in #updates.",
+  "Das Xyntal-Team schreibt hier, was neu ist, was geplant ist und wo du mitentscheiden kannst. Jedes App-Update erscheint automatisch im Kanal seiner App: #updates-ios, #updates-macos, #updates-windows und #updates-android.": "The Xyntal team posts here what's new, what's planned and where you get a say. Every app update appears automatically in its app's channel: #updates-ios, #updates-macos, #updates-windows and #updates-android.",
   "Kanäle filtern": "Filter channels",
   "Lade Neuigkeiten …": "Loading news …",
   "Weitere Beiträge anzeigen": "Show more posts",
