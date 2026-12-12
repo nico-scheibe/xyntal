@@ -242,6 +242,12 @@ struct CommunitySettingsView: View {
                 SettingsIconRow(symbol: "person.badge.plus", tint: .green, title: "Mitglieder einladen") { EmptyView() }
             }
             NavigationLink {
+                DefaultPermissionsView(store: store)
+            } label: {
+                SettingsIconRow(symbol: "person.fill.checkmark", tint: .blue, title: "Standard-Rechte für Mitglieder",
+                                subtitle: "Gelten beim Beitritt in allen Kanälen") { EmptyView() }
+            }
+            NavigationLink {
                 CommunityMembersManageView(communityId: communityId, isAdmin: true)
             } label: {
                 SettingsIconRow(symbol: "shield.fill", tint: .indigo, title: "Rollen und Admins",

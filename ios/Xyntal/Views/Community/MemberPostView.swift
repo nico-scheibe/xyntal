@@ -345,7 +345,7 @@ private struct PollBlock: View {
 
 /// Dateien eines Beitrags: je Datei eine Fläche mit der Zeile aus dem Chat, 6 pt Abstand dazwischen.
 /// Die Modelle halten den Ladezustand über das Neuzeichnen hinweg und entstehen nur einmal (wie MessageBubble im Chat).
-private struct PostFileList: View {
+struct PostFileList: View {
     @Environment(SessionStore.self) private var session
     @State private var models: [AttachmentFileModel]
 

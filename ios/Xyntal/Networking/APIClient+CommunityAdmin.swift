@@ -47,6 +47,8 @@ struct CommunitySettingsChange: Encodable {
     var description: String?
     var category: String?
     var tags: [String]?
+    /// Standard-Rechte der Rolle „Mitglied“, nur geänderte Schlüssel.
+    var defaultPermissions: [String: String]?
     var welcomeMessage: String?
     var rules: String?
     var joinPolicy: String?
@@ -206,7 +208,31 @@ struct ChannelChange: Encodable {
     var readRole: String?
     var postRole: String?
     /// Feine Rechte, nur die geänderten (Server: PATCH /channels/:id permissions).
-    var permissions: [String: String]?
+    /// Ein Wert nil im Wörterbuch wird als null gesendet und setzt den Kanal auf den Standard zurück.
+    var permissions: [String: String?]?
+
+    private enum CodingKeys: String, CodingKey { case name, readRole, postRole, permissions }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(name, forKey: .name)
+        try c.encodeIfPresent(readRole, forKey: .readRole)
+        try c.encodeIfPresent(postRole, forKey: .postRole)
+        if let permissions {
+            var nested = c.nestedContainer(keyedBy: AnyKey.self, forKey: .permissions)
+            for (key, value) in permissions {
+                if let value { try nested.encode(value, forKey: AnyKey(key)) } else { try nested.encodeNil(forKey: AnyKey(key)) }
+            }
+        }
+    }
+}
+
+private struct AnyKey: CodingKey {
+    var stringValue: String
+    var intValue: Int? { nil }
+    init(_ string: String) { stringValue = string }
+    init?(stringValue: String) { self.stringValue = stringValue }
+    init?(intValue: Int) { nil }
 }
 
 /// Antwort von GET /communities/:id/news (Server: communities/news.ts).

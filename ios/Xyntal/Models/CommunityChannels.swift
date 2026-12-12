@@ -16,13 +16,17 @@ struct MemberCommunity: Decodable {
         var postRole: String?
         /// Feine Rechte: Schlüssel (comment, attach, openFiles, links, polls, vote, react) → niedrigste Rolle.
         var permissions: [String: String]
+        /// Schlüssel, die der Kanal selbst setzt. Der Rest folgt den Standard-Rechten der Community.
+        var overrides: [String]
+        /// Neue Beiträge anderer seit deinem letzten Besuch (höchstens 99).
+        var unread: Int
         /// Was du hier darfst, gleiche Schlüssel. Fehlt ein Schlüssel (älterer Server), gilt er als erlaubt.
         var abilities: [String: Bool]
 
         func can(_ key: String) -> Bool { abilities[key] ?? true }
 
         private enum CodingKeys: String, CodingKey {
-            case id, name, canPost, readRole, postRole, permissions, can
+            case id, name, canPost, readRole, postRole, permissions, can, overrides, unread
         }
 
         init(from decoder: Decoder) throws {
@@ -34,6 +38,8 @@ struct MemberCommunity: Decodable {
             postRole = container.lenient(String.self, .postRole)
             permissions = container.lenient([String: String].self, .permissions) ?? [:]
             abilities = container.lenient([String: Bool].self, .can) ?? [:]
+            overrides = container.lenient(LossyArray<String>.self, .overrides)?.elements ?? []
+            unread = clampedCount(container.lenient(Int.self, .unread))
         }
     }
 
@@ -62,6 +68,10 @@ struct MemberCommunity: Decodable {
         var tags: [String]
         /// Darf die Community löschen (Gründer oder Xyntal-Team).
         var canDelete: Bool
+        /// Standard-Rechte der Rolle „Mitglied“ (nur Admins bekommen sie).
+        var defaultPermissions: [String: String]
+        /// Deine Beiträge in dieser Community.
+        var myPostCount: Int
         var welcomeMessage: String
         var rules: String
         var joinPolicy: String
@@ -85,7 +95,7 @@ struct MemberCommunity: Decodable {
         var isPaused: Bool { status == "paused" }
 
         private enum CodingKeys: String, CodingKey {
-            case role, name, description, category, tags, canDelete, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
+            case role, name, description, category, tags, canDelete, defaultPermissions, myPostCount, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
                  joinQuestions, pendingRequests, canApprove, canRemoveMembers, founder
         }
 
@@ -97,6 +107,8 @@ struct MemberCommunity: Decodable {
             category = c.lenient(String.self, .category) ?? ""
             tags = c.lenient(LossyArray<String>.self, .tags)?.elements ?? []
             canDelete = c.lenient(Bool.self, .canDelete) ?? false
+            defaultPermissions = c.lenient([String: String].self, .defaultPermissions) ?? [:]
+            myPostCount = clampedCount(c.lenient(Int.self, .myPostCount))
             welcomeMessage = c.lenient(String.self, .welcomeMessage) ?? ""
             rules = c.lenient(String.self, .rules) ?? ""
             joinPolicy = c.lenient(String.self, .joinPolicy) ?? "open"

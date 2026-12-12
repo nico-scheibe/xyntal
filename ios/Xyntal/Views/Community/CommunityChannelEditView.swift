@@ -15,7 +15,8 @@ struct ChannelEditView: View {
     @State private var name = ""
     /// Niedrigste Rolle je Recht, "read" und "post" eingeschlossen.
     @State private var roles: [String: String] = [:]
-    /// Die Rolle, deren Rechte gerade gezeigt werden: "member" oder "moderator".
+    /// Feine Rechte, die dieser Kanal selbst setzt. Die anderen folgen den Standard-Rechten.
+    @State private var overrides: Set<String> = []
     @State private var tab = "member"
     @State private var didFill = false
     @State private var isSaving = false
@@ -29,22 +30,19 @@ struct ChannelEditView: View {
                     .textInputAutocapitalization(.never)
             }
             Section {
-                Picker("Rolle", selection: $tab) {
-                    Text("Mitglieder").tag("member")
-                    Text("Moderatoren").tag("moderator")
+                PermissionToggles(permissions: ChannelPermission.all, roles: $roles, tab: $tab,
+                                  standardKeys: Set(ChannelPermission.fineKeys).subtracting(overrides)) { key in
+                    if ChannelPermission.fineKeys.contains(key) { overrides.insert(key) }
                 }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-                ForEach(ChannelPermission.all) { permission in
-                    permissionRow(permission)
+                if !overrides.isEmpty {
+                    Button("Auf Standard-Rechte zurücksetzen") { resetToStandard() }
                 }
             } header: {
                 Text("Berechtigungen")
             } footer: {
                 Text(newsChannel
                      ? "Admins dürfen immer alles. Hier postet auch die automatische News."
-                     : "Admins dürfen immer alles. Was Mitglieder dürfen, dürfen Moderatoren auch. Wer den Kanal nicht sieht, kann darin nichts tun.")
+                     : "„Standard“ folgt den Standard-Rechten der Community. Admins dürfen immer alles, und was Mitglieder dürfen, dürfen Moderatoren auch.")
             }
             if let errorText {
                 Section { Text(errorText).foregroundStyle(.red) }
@@ -78,57 +76,29 @@ struct ChannelEditView: View {
             guard !didFill else { return }
             didFill = true
             name = channel?.name ?? ""
-            roles = Self.startRoles(for: channel)
+            roles = startRoles
+            overrides = Set(channel?.overrides ?? [])
         }
     }
 
-    // MARK: - Rechte
-
-    private func permissionRow(_ permission: ChannelPermission) -> some View {
-        let needed = role(for: permission.key)
-        let allowed = rank(tab) >= rank(needed)
-        // Moderatoren erben, was Mitglieder dürfen; ohne Sicht auf den Kanal geht nichts.
-        let inherited = tab == "moderator" && needed == "member"
-        let blockedByRead = permission.key != "read" && rank(tab) < rank(role(for: "read"))
-        return SettingsIconRow(symbol: permission.symbol, tint: permission.tint, title: permission.title,
-                               subtitle: inherited ? "über Mitglieder erlaubt" : blockedByRead ? "Kanal nicht sichtbar" : permission.detail) {
-            Toggle(permission.title, isOn: Binding(
-                get: { allowed && !blockedByRead },
-                set: { set(permission.key, allowed: $0) }))
-                .labelsHidden()
-                .tint(.green)
-                .disabled(inherited || blockedByRead)
-        }
-    }
-
-    private func role(for key: String) -> String {
-        let value = roles[key] ?? "member"
-        // Kein Recht unter der Lese-Rolle (wie der Server).
-        if key != "read", rank(value) < rank(roles["read"] ?? "member") { return roles["read"] ?? "member" }
-        return value
-    }
-
-    private func set(_ key: String, allowed: Bool) {
-        if allowed {
-            roles[key] = tab
-            if key != "read", rank(roles["read"] ?? "member") > rank(tab) { roles["read"] = tab }
-        } else {
-            roles[key] = tab == "member" ? "moderator" : "owner"
-        }
-    }
-
-    private func rank(_ role: String) -> Int {
-        ChannelRole.all.firstIndex(of: role) ?? 0
-    }
-
-    private static func startRoles(for channel: MemberCommunity.Channel?) -> [String: String] {
+    /// Standard-Rechte der Community, sonst die festen Vorgaben.
+    private var standard: [String: String] {
         var out = ChannelPermission.defaults
+        for (key, value) in store.settings?.defaultPermissions ?? [:] where ChannelRole.all.contains(value) { out[key] = value }
+        return out
+    }
+
+    private var startRoles: [String: String] {
+        var out = standard
         out["read"] = channel?.readRole ?? "member"
         out["post"] = channel?.postRole ?? "member"
-        for (key, value) in channel?.permissions ?? [:] where ChannelRole.all.contains(value) {
-            out[key] = value
-        }
+        for (key, value) in channel?.permissions ?? [:] where ChannelRole.all.contains(value) { out[key] = value }
         return out
+    }
+
+    private func resetToStandard() {
+        for key in overrides { roles[key] = standard[key] }
+        overrides.removeAll()
     }
 
     // MARK: - Speichern
@@ -138,13 +108,19 @@ struct ChannelEditView: View {
         isSaving = true
         defer { isSaving = false }
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        let start = Self.startRoles(for: channel)
-        var fine: [String: String] = [:]
-        for key in ChannelPermission.fineKeys where channel == nil || role(for: key) != start[key] {
-            fine[key] = role(for: key)
+        let start = startRoles
+        let before = Set(channel?.overrides ?? [])
+        var fine: [String: String?] = [:]
+        for key in ChannelPermission.fineKeys {
+            if overrides.contains(key) {
+                let value = PermissionToggles.effective(key, in: roles)
+                if channel == nil || !before.contains(key) || value != start[key] { fine[key] = .some(value) }
+            } else if before.contains(key) {
+                fine[key] = .some(nil)
+            }
         }
-        let read = role(for: "read")
-        let post = role(for: "post")
+        let read = PermissionToggles.effective("read", in: roles)
+        let post = PermissionToggles.effective("post", in: roles)
         do {
             try await session.withAccess { token in
                 if let channel {
@@ -155,7 +131,8 @@ struct ChannelEditView: View {
                     try await session.api.updateChannel(channelId: channel.id, change: change, token: token)
                 } else {
                     try await session.api.createChannel(communityId: store.id,
-                                                        change: ChannelChange(name: cleanName, readRole: read, postRole: post, permissions: fine),
+                                                        change: ChannelChange(name: cleanName, readRole: read, postRole: post,
+                                                                              permissions: fine.isEmpty ? nil : fine),
                                                         token: token)
                 }
             }
@@ -179,6 +156,144 @@ struct ChannelEditView: View {
         } catch {
             errorText = AppError.displayText(for: error)
         }
+    }
+}
+
+/// Standard-Rechte der Rolle „Mitglied“ für die ganze Community. Kanäle können einzelne Rechte überschreiben.
+struct DefaultPermissionsView: View {
+    @Environment(SessionStore.self) private var session
+    @Environment(\.dismiss) private var dismiss
+
+    let store: MemberCommunityStore
+
+    @State private var roles: [String: String] = [:]
+    @State private var start: [String: String] = [:]
+    @State private var tab = "member"
+    @State private var didFill = false
+    @State private var isSaving = false
+    @State private var errorText: String?
+
+    private var fine: [ChannelPermission] {
+        ChannelPermission.all.filter { ChannelPermission.fineKeys.contains($0.key) }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                PermissionToggles(permissions: fine, roles: $roles, tab: $tab, standardKeys: []) { _ in }
+            } footer: {
+                Text("Diese Rechte bekommt jede und jeder beim Beitritt, in allen Kanälen. In einem Kanal kannst du einzelne Rechte anders einstellen. Admins dürfen immer alles.")
+            }
+            if let errorText {
+                Section { Text(errorText).foregroundStyle(.red) }
+            }
+        }
+        .navigationTitle("Standard-Rechte")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                if isSaving {
+                    ProgressView()
+                } else {
+                    Button("Sichern") { Task { await save() } }.fontWeight(.semibold)
+                }
+            }
+        }
+        .onAppear {
+            guard !didFill else { return }
+            didFill = true
+            var out = ChannelPermission.defaults
+            for (key, value) in store.settings?.defaultPermissions ?? [:] where ChannelRole.all.contains(value) { out[key] = value }
+            roles = out
+            start = out
+        }
+    }
+
+    private func save() async {
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        var changed: [String: String] = [:]
+        for key in ChannelPermission.fineKeys where roles[key] != start[key] { changed[key] = roles[key] }
+        guard !changed.isEmpty else { dismiss(); return }
+        do {
+            try await session.withAccess { token in
+                try await session.api.updateCommunitySettings(communityId: store.id,
+                                                              changes: CommunitySettingsChange(defaultPermissions: changed),
+                                                              token: token)
+            }
+            await store.load()
+            dismiss()
+        } catch {
+            errorText = AppError.displayText(for: error)
+        }
+    }
+}
+
+/// Reiter „Mitglieder | Moderatoren“ und je Recht ein Schalter, wie die Rollen-Rechte in einem Chat-Server.
+/// Gespeichert wird je Recht die niedrigste Rolle, die es hat.
+struct PermissionToggles: View {
+    let permissions: [ChannelPermission]
+    @Binding var roles: [String: String]
+    @Binding var tab: String
+    /// Rechte, die (noch) dem Standard folgen. Sie tragen den Hinweis „Standard“.
+    let standardKeys: Set<String>
+    /// Ein Recht wurde von Hand geändert.
+    let onChange: (String) -> Void
+
+    var body: some View {
+        Picker("Rolle", selection: $tab) {
+            Text("Mitglieder").tag("member")
+            Text("Moderatoren").tag("moderator")
+        }
+        .pickerStyle(.segmented)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+        ForEach(permissions) { permission in
+            row(permission)
+        }
+    }
+
+    /// Die Rolle eines Rechts, nie unter der Lese-Rolle (wie der Server).
+    static func effective(_ key: String, in roles: [String: String]) -> String {
+        let value = roles[key] ?? "member"
+        let read = roles["read"] ?? "member"
+        if key != "read", rank(value) < rank(read) { return read }
+        return value
+    }
+
+    private static func rank(_ role: String) -> Int {
+        ChannelRole.all.firstIndex(of: role) ?? 0
+    }
+
+    private func row(_ permission: ChannelPermission) -> some View {
+        let needed = Self.effective(permission.key, in: roles)
+        let allowed = Self.rank(tab) >= Self.rank(needed)
+        let inherited = tab == "moderator" && needed == "member"
+        let blockedByRead = permission.key != "read" && roles["read"] != nil
+            && Self.rank(tab) < Self.rank(roles["read"] ?? "member")
+        let subtitle: String = inherited ? "über Mitglieder erlaubt"
+            : blockedByRead ? "Kanal nicht sichtbar"
+            : standardKeys.contains(permission.key) ? "Standard · \(permission.detail)"
+            : permission.detail
+        return SettingsIconRow(symbol: permission.symbol, tint: permission.tint, title: permission.title, subtitle: subtitle) {
+            Toggle(permission.title, isOn: Binding(
+                get: { allowed && !blockedByRead },
+                set: { set(permission.key, allowed: $0) }))
+                .labelsHidden()
+                .tint(.green)
+                .disabled(inherited || blockedByRead)
+        }
+    }
+
+    private func set(_ key: String, allowed: Bool) {
+        if allowed {
+            roles[key] = tab
+            if key != "read", let read = roles["read"], Self.rank(read) > Self.rank(tab) { roles["read"] = tab }
+        } else {
+            roles[key] = tab == "member" ? "moderator" : "owner"
+        }
+        onChange(key)
     }
 }
 

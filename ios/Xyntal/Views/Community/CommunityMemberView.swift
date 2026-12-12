@@ -51,8 +51,6 @@ private struct MemberFeedContent: View {
 
     /// Der Schreibanstoß im leeren Kanal setzt den Cursor ins Eingabefeld der Schreibzeile.
     @FocusState private var composerFocused: Bool
-    /// Das „…“-Blatt mit Logo und Banner. Nur erreichbar, wenn du Eigentümer bist.
-    @State private var showImages = false
     /// Geöffnetes Werkzeug aus dem „…“-Menü.
     @State private var tool: CommunityTool?
 
@@ -169,33 +167,26 @@ private struct MemberFeedContent: View {
         // In einer Community sollen neue Beiträge ankommen: hier um Mitteilungen bitten (einmal, das System merkt es sich).
         .task { await PushManager.shared.requestAuthorizationIfNeeded() }
         .toolbar {
-            // Mitteilungen für alle; Moderation für Moderatoren; Einstellungen für Admins.
+            // Die Info-Seite bündelt Mitteilungen, Kanäle, Medien, Mitglieder, Moderation und Einstellungen.
             // Der Server prüft jede Änderung trotzdem noch einmal.
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Mitteilungen", systemImage: "bell") { tool = .notifications }
-                    if let settings = store.settings, settings.canApprove {
-                        Section("Moderation") {
-                            Button("Beitrittsanfragen", systemImage: "person.badge.plus") { tool = .requests }
-                            Button("Meldungen", systemImage: "flag") { tool = .reports }
-                            Button("Mitglieder", systemImage: "person.2") { tool = .members }
-                        }
-                    }
-                    if store.canEdit {
-                        Section("Admin") {
-                            Button("Einladungslinks", systemImage: "link") { tool = .inviteLinks }
-                            Button("Einstellungen", systemImage: "gearshape") { tool = .settings }
-                            Button("Logo und Banner", systemImage: "photo") { showImages = true }
-                        }
-                    }
+                Button {
+                    tool = .info
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Image(systemName: "info.circle")
                 }
-                .accessibilityLabel("Mehr")
+                .accessibilityLabel("Community-Info")
             }
         }
         .navigationDestination(item: $tool) { tool in
             switch tool {
+            case .info:
+                CommunityInfoView(store: store, community: community) {
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(450))
+                        dismiss()
+                    }
+                }
             case .notifications:
                 CommunityNotificationSettingsView(communityId: store.id)
             case .requests:
@@ -219,9 +210,6 @@ private struct MemberFeedContent: View {
                     }
                 }
             }
-        }
-        .sheet(isPresented: $showImages) {
-            CommunityImagesSheet(store: store, name: community.name.nonEmptyText ?? "Community")
         }
     }
 
@@ -940,6 +928,7 @@ struct CommunityEmptyCard: View {
 
 /// Werkzeuge aus dem „…“-Menü einer Community.
 enum CommunityTool: String, Hashable, Identifiable {
+    case info
     case notifications
     case requests
     case reports
