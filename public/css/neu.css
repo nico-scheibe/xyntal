@@ -540,6 +540,8 @@ html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
 .foot__mark { position: absolute; z-index: 0; left: 0; right: 0; top: 50%; transform: translateY(-54%); margin: 0; font: 800 13cqw/1 var(--f-display); font-stretch: 125%; text-align: center; white-space: nowrap; color: rgba(var(--t-rgb), .05); pointer-events: none; user-select: none; }
 /* Handy: der Footer ist hoch genug, dort darf der Schriftzug fast die ganze Breite füllen */
 @media (max-width: 760px) { .foot__mark { font-size: 24cqw; } }
+/* Das „x“ des Schriftzugs ist das Marken-X (zwei Bögen, türkis/creme), genauso blass wie die Buchstaben */
+.foot .foot__mark > .foot__x { display: inline-block; width: .66em; height: .66em; margin-right: .01em; vertical-align: -.04em; overflow: visible; opacity: .2; }
 .foot__main, .foot__base { position: relative; z-index: 1; }
 @media (max-width: 760px) {
   .foot__main { grid-template-columns: 1fr; padding-bottom: var(--s-4); }
