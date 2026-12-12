@@ -125,7 +125,7 @@ struct CommunitySettingsView: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 SettingsIconRow(symbol: "number", tint: .blue, title: "Themen") { EmptyView() }
-                FlowLayout(spacing: 8) {
+                TagFlowLayout(spacing: 8) {
                     ForEach(tags, id: \.self) { tag in
                         HStack(spacing: 6) {
                             Text("#\(tag)").font(.footnote.weight(.medium))
@@ -560,7 +560,7 @@ struct CountStepper: View {
 }
 
 /// Bricht Kapseln wie Wörter in Zeilen um.
-struct FlowLayout: Layout {
+private struct TagFlowLayout: Layout {
     var spacing: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
