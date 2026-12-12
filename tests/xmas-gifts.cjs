@@ -462,7 +462,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
   {
     const html = fs.readFileSync('public/index.html', 'utf8');
     const tagHtml = /<p class="mono label hero__tag">([\s\S]*?)<\/p>/.exec(html)[1];
-    assert.match(tagHtml, /^<span class="hero__beta">Beta · App für Mac und Windows<\/span><a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
+    assert.match(tagHtml, /^<span class="hero__beta">App für Windows und Mac<\/span><a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
     assert.match(tagHtml, /<span class="xg-hint__t">Dein Weihnachtsgeschenk wartet<\/span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo\. Konto anlegen und öffnen<\/span>/);
     assert.match(tagHtml, /<span class="xg-hint__arr" aria-hidden="true">→<\/span><\/a>$/);
     // erstes Kind des Hero nach Canvas/SVG bleibt p.hero__tag (Baum am Handy richtet sich daran aus)

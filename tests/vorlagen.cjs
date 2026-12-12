@@ -96,6 +96,8 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     const state = { templates: official.map((t) => ({ ...t })), loggedIn: false, calls: [] };
     const ctx = await browser.newContext({ viewport: { width: 1360, height: 1000 }, deviceScaleFactor: OUT ? 2 : 1, locale: 'de-DE' });
     await ctx.addInitScript(() => localStorage.setItem('xyntal-lang', 'de'));
+    // Testrechner mit wenigen Kernen gelten sonst als schwach (LITE, Karussell ganz still)
+    await ctx.addInitScript(() => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 8 }); Object.defineProperty(navigator, 'deviceMemory', { get: () => 8 }); });
     await mockSupabase(ctx, state);
     const pg = await ctx.newPage(); watch(pg);
     await pg.goto(`${base}/vorlagen`);
@@ -107,7 +109,10 @@ const session = `localStorage.setItem('sb-db-auth-token', JSON.stringify({ acces
     await pg.waitForTimeout(800);
     if (OUT) await pg.locator('.tpl-head').screenshot({ path: path.join(OUT, '0-karussell.png') });
     assert.equal(await pg.locator('.tpl-ring-item .my-card:not([data-still])').count(), 1, 'Karussell: nur vorne live');
-    assert.ok(state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_limit === 48 && b.p_offset === 96), 'Karussell lädt alle offiziellen Vorlagen');
+    // Weitere Seiten lädt der Ring nach und nach (erste nach 4 s, dann alle 1,5 s)
+    const ringPage = (off) => state.calls.some(([p, b]) => p.endsWith('list_card_templates') && b.p_source === 'official' && b.p_limit === 48 && b.p_offset === off);
+    for (let i = 0; i < 40 && !ringPage(96); i++) await pg.waitForTimeout(250);
+    assert.ok(ringPage(96), 'Karussell lädt alle offiziellen Vorlagen');
     const front1 = await pg.locator('[data-ring-name]').textContent();
     await pg.locator('.tpl-ring-view').focus();
     await pg.keyboard.press('ArrowRight');
