@@ -319,7 +319,7 @@
   let cycle = "month";
   // Startansicht: Community-Abos; #einzelpersonen (und das ältere #tarife, Link der Tarifkarten) und
   // #firmen springen auf die anderen Tabellen
-  const audOfHash = (h) => (h === "#firmen" ? "co" : h === "#einzelpersonen" || h === "#tarife" ? "self" : "com");
+  const audOfHash = (h) => (h === "#firmen" ? "co" : h === "#communities" ? "com" : "self");
   const HASH = { com: "#communities", self: "#einzelpersonen", co: "#firmen" };
   let aud = audOfHash(location.hash);
   let aiPlan = null;      // Tarif in der Guthaben-Anzeige; null = der erste mit KI
@@ -358,7 +358,7 @@
   audSeg.set(aud);
   // fromClick: Anker in der Adresse nachziehen · say: Wechsel für Screenreader ansagen
   function setAud(next, fromClick, say) {
-    aud = next === "co" || next === "self" ? next : "com";
+    aud = next === "co" || next === "com" ? next : "self";
     section.dataset.aud = aud;
     tiersBox.querySelectorAll("[data-vs]").forEach((b) => { b.hidden = !plans || b.dataset.vs !== aud; });
     if (fromClick) {
