@@ -37,7 +37,7 @@
     { id: "linear", name: "Linear", need: "team", plan: "Basic", cents: usd(10), kind: () => T("Aufgaben", "Tasks") },
     { id: "todoist", name: "Todoist", need: "team", plan: "Pro", cents: 700, kind: () => T("Aufgaben", "Tasks") },
     { id: "evernote", name: "Evernote", need: "team", plan: "Starter", cents: 1299, kind: () => T("Notizen", "Notes") },
-    { id: "gworkspace", name: "Google Workspace", need: "team", min: "Plus", plan: "Business Starter", cents: 810, kind: () => T("Dateien", "Files") },
+    { id: "gworkspace", name: "Google Workspace", short: "Google Drive", need: "team", min: "Plus", plan: "Business Starter", cents: 810, kind: () => T("Dateien", "Files") },
     { id: "make", name: "Make", need: "team", min: "Plus", plan: "Core", cents: usd(12), flat: true, kind: () => T("Automationen", "Automations") },
   ];
   // Logos: einfarbige Marken-Glyphen aus Simple Icons (CC0), 24er-Raster, in der Markenfarbe –
@@ -63,7 +63,8 @@
     make: { c: "#B26BFF", d: "M13.38 3.498c-.27 0-.511.19-.566.465L9.85 18.986a.578.578 0 0 0 .453.678l4.095.826a.58.58 0 0 0 .682-.455l2.963-15.021a.578.578 0 0 0-.453-.678l-4.096-.826a.589.589 0 0 0-.113-.012zm-5.876.098a.576.576 0 0 0-.516.318L.062 17.697a.575.575 0 0 0 .256.774l3.733 1.877a.578.578 0 0 0 .775-.258l6.926-13.781a.577.577 0 0 0-.256-.776L7.762 3.658a.571.571 0 0 0-.258-.062zm11.74.115a.576.576 0 0 0-.576.576v15.426c0 .318.258.578.576.578h4.178a.58.58 0 0 0 .578-.578V4.287a.578.578 0 0 0-.578-.576Z" },
     linear: { c: "#8A94F0", d: "M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z" },
   };
-  const logo = (id) => (LOGOS[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="${LOGOS[id].c}" d="${LOGOS[id].d}"/></svg>` : "");
+  // Farbe als Textfarbe (currentColor): Abdunkel-Filter im Browser hellen Textfarben auf, Füllfarben dunkeln sie ab.
+  const logo = (id) => (LOGOS[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="color:${LOGOS[id].c}"><path fill="currentColor" d="${LOGOS[id].d}"/></svg>` : "");
   const DEFAULT_ON = ["slack", "notion", "chatgpt", "trello"];
   const MAX_PEOPLE = 500;
   const MAX_MEMBERS = 2000;
@@ -143,7 +144,7 @@
   const whole = (cents) => euro(Math.round(cents / 100) * 100);
   function paint() {
     const s = calc([...on], people, members);
-    $("[data-sp-apps]").innerHTML = APPS.map((a) => `<button type="button" class="xp-sv__app" data-app="${a.id}" aria-pressed="${on.has(a.id)}" aria-label="${esc(`${a.name} (${a.kind()})`)}" title="${esc(`${a.name} · ${a.kind()}`)}" data-no-i18n>${logo(a.id)}<i aria-hidden="true"></i></button>`).join("");
+    $("[data-sp-apps]").innerHTML = APPS.map((a) => `<button type="button" class="xp-sv__app" data-app="${a.id}" aria-pressed="${on.has(a.id)}" aria-label="${esc(`${a.name} (${a.kind()})`)}" title="${esc(`${a.name} · ${a.kind()}`)}" data-no-i18n>${logo(a.id)}<span>${esc(a.short || a.name)}</span><i aria-hidden="true"></i></button>`).join("");
     $("[data-sp-n]").textContent = s.people === 1 ? T("1 Person", "1 person") : T(`${count(s.people)} Personen`, `${count(s.people)} people`);
     $("[data-sp-range]").style.setProperty("--p", String(((s.people - 1) / (MAX_PEOPLE - 1)) * 100));
     $("[data-sp-mem-box]").hidden = !s.hasCom;
