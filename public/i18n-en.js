@@ -4171,6 +4171,12 @@ window.XYNTAL_EN = {
   // Preisseite: Funktionsvergleich (preise.html #tarife, pages/preise.js)
   "Tarife zeigen für": "Show plans for",
   "Einzelpersonen": "Individuals",
+  "Wähle die Apps, die ihr heute nutzt": "Select the apps you use today",
+  "Vergleichen mit": "Compare with",
+  "Apps, die ihr ersetzt": "Apps to replace",
+  "Summe": "Total",
+  "Ersparnis": "Cost savings",
+  "Angebot anfragen": "Request an offer",
   "Spar-Rechner": "Savings calculator",
   "Ein Abo statt vieler.": "One plan instead of many.",
   "Wähle die Apps, die ihr heute bezahlt, und stell ein, wie viele ihr seid. Rechts steht, was ihr mit Xyntal im Jahr spart.": "Pick the apps you pay for today and set how many people you are. On the right you see what you save per year with Xyntal.",

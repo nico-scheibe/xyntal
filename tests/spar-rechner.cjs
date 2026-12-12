@@ -26,6 +26,12 @@ assert.equal(S.calc(['zapier'], 50).todayCents, by('zapier').cents * 12);
 assert.equal(S.calc(['slack'], 0).people, 1);
 assert.equal(S.calc(['slack'], 99999).people, S.MAX_PEOPLE);
 assert.ok(S.calc([], 10).saveCents < 0);
+// „Vergleichen mit“: ein größeres Abo gilt, ein zu kleines rückt auf
+assert.equal(S.calc(['slack'], 10, 'Pro').plan.name, 'Scale');
+assert.equal(S.calc(['slack'], 300, 'Plus').plan.name, 'Scale');
+assert.equal(S.calc(['slack'], 10, 'Free').plan.name, 'Growth');
+// jedes App hat ein Logo
+for (const app of S.APPS) assert.ok(S.LOGOS[app.id] && S.LOGOS[app.id].d.length > 50, 'Logo fehlt: ' + app.id);
 // Dollarpreise sind umgerechnet: Slack Pro 8,75 $ zum Kurs 1,0846
 assert.equal(by('slack').cents, Math.round((8.75 / S.USD_PER_EUR) * 100));
 assert.match(S.STAND, /^\d{4}-\d{2}-\d{2}$/);
@@ -36,5 +42,5 @@ assert.match(HTML, /<section class="xs-scene xp-sv" id="sparen"[^>]*data-sparen/
 assert.match(HTML, /01 \/ Tarife[\s\S]*Spar-Rechner[\s\S]*02 \/ KI-Guthaben/);
 const w2 = {};
 vm.runInContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), vm.createContext({ window: w2 }));
-for (const de of ['Spar-Rechner', 'Ein Abo statt vieler.', 'Apps, die ihr heute nutzt', 'Das zahlt ihr heute', 'Summe heute', 'Ersparnis im Jahr', 'Community-Abos ansehen', 'Wie viele seid ihr?']) assert.ok(w2.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
+for (const de of ['Spar-Rechner', 'Ein Abo statt vieler.', 'Wähle die Apps, die ihr heute nutzt', 'Vergleichen mit', 'Apps, die ihr ersetzt', 'Summe', 'Ersparnis', 'Angebot anfragen', 'Kostenlos starten', 'Wie viele seid ihr?']) assert.ok(w2.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
 console.log('spar-rechner ok');
