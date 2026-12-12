@@ -69,7 +69,7 @@
 /* Handy: der Footer ist hoch genug, dort darf der Schriftzug fast die ganze Breite füllen */
 @media (max-width: 760px) { .foot__mark { font-size: 24cqw; } }
 /* Das „x“ des Schriftzugs ist das Marken-X (zwei Bögen, türkis/creme), genauso blass wie die Buchstaben */
-.foot .foot__mark > .foot__x { display: inline-block; width: .6em; height: .6em; margin-right: .02em; vertical-align: -.02em; overflow: visible; opacity: .09; }
+.foot .foot__mark > .foot__x { display: inline-block; width: .66em; height: .66em; margin-right: .01em; vertical-align: -.04em; overflow: visible; opacity: .2; }
 
 @media (max-width: 760px) {
   .foot__main { grid-template-columns: 1fr; padding-bottom: var(--s-4); }

@@ -59,6 +59,22 @@
   <div class="sh-wrap sh-boot" role="status"><p>Store wird geladen …</p></div>
 </main>
 
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="xa" x1="140" y1="372" x2="372" y2="140" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5FB3A9"/><stop offset="1" stop-color="#8CCFC6"/></linearGradient>
+    <linearGradient id="xb" x1="140" y1="140" x2="372" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient>
+    <mask id="xgap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M140 372 Q 212 212 372 140" fill="none" stroke="#000" stroke-width="96" stroke-linecap="round"/>
+    </mask>
+    <symbol id="mark" viewBox="100 100 312 312">
+      <g fill="none" stroke-linecap="round" stroke-width="60">
+        <path d="M140 140 Q 300 212 372 372" stroke="url(#xb)" mask="url(#xgap)"/>
+        <path d="M140 372 Q 212 212 372 140" stroke="url(#xa)"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
 <footer class="foot">
   <div class="foot__main">
     <div class="foot__brand">
@@ -89,7 +105,7 @@
     <span>© 2026 Xyntal</span>
     <a class="foot__cancel" href="/kuendigen">Verträge hier kündigen</a>
   </div>
-  <p class="foot__mark" aria-hidden="true"><svg class="foot__x"><use href="#mark"/></svg>yntal</p>
+  <p class="foot__mark" aria-hidden="true"><svg class="foot__x" viewBox="94 94 324 324"><defs><mask id="fxgap" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><path d="M140 372 Q 212 212 372 140" fill="none" stroke="#000" stroke-width="128" stroke-linecap="round"/></mask></defs><g fill="none" stroke-linecap="round" stroke-width="86"><path d="M140 140 Q 300 212 372 372" stroke="url(#xb)" mask="url(#fxgap)"/><path d="M140 372 Q 212 212 372 140" stroke="url(#xa)"/></g></svg>yntal</p>
 </footer>
 
 <script src="/vendor/supabase.js?v=31"></script>
