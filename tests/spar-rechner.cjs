@@ -64,11 +64,13 @@ assert.equal(S.calc(['circle'], 10, 300).todayCents, by('circle').cents * 12);
 assert.equal(S.calc(['circle'], 10, 300).needs[0].name, 'Scale');
 assert.equal(S.calc(['teams'], 10, 300).todayCents, 350 * 300 * 12);
 assert.equal(S.calc(['gworkspace'], 3).needs[0].name, 'Plus');
-// Notion und ChatGPT sind auf dunklem Grund weiß
-assert.equal(S.LOGOS.notion.c, '#FFFFFF');
-assert.equal(S.LOGOS.chatgpt.c, '#FFFFFF');
-// jedes App hat ein Logo
-for (const app of S.APPS) assert.ok(S.LOGOS[app.id] && S.LOGOS[app.id].d.length > 50, 'Logo fehlt: ' + app.id);
+// jede App hat eine Logo-Datei in Originalfarben; elf davon sind der offizielle Schriftzug
+for (const app of S.APPS) {
+  const f = path.join(root, 'assets/img/apps', app.id + '.svg');
+  assert.ok(fs.existsSync(f) && /^<svg[\s\S]*<\/svg>$/.test(fs.readFileSync(f, 'utf8').trim()), 'Logo fehlt: ' + app.id);
+}
+assert.equal(S.WORDMARKS.length, 11);
+for (const id of S.WORDMARKS) assert.ok(by(id), 'Schriftzug ohne App: ' + id);
 // Dollarpreise sind umgerechnet: Slack Pro 8,75 $ zum Kurs 1,0846
 assert.equal(by('slack').cents, Math.round((8.75 / S.USD_PER_EUR) * 100));
 assert.match(S.STAND, /^\d{4}-\d{2}-\d{2}$/);
