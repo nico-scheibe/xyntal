@@ -8,6 +8,7 @@ und den Cloudflare-Tunnel. Darauf laufen mit Docker Compose:
 | `caddy` | HTTPS (Let's Encrypt) für `xyntal.com`, `www.xyntal.com`, `api.xyntal.de`, `bot.xyntal.com` (und Weiterleitung von `bot.xyntal.de`) |
 | `website` | `hosting/daki/server.cjs`; holt `public/` weiterhin alle 30 s von `main`, ohne Neustart |
 | `api` | App-Backend aus `nico-scheibe/xyntal-app-windows` (`server/`), Daten in `/opt/xyntal/data/api` |
+| `livekit` | LiveKit-Server für die In-App-Anrufe (`livekit.xyntal.de`), siehe unten |
 | `backup` | Tägliches, geprüftes Wiederherstellungs-Bündel nach `/opt/xyntal/backups`, 14 bleiben |
 | `discord-guard` | Discord-Bot gegen Scam und Phishing mit Web-Panel auf `bot.xyntal.com` (`discord-bot/` in `xyntal-app-windows`); nur mit `COMPOSE_PROFILES=discord`, siehe unten |
 
@@ -37,12 +38,32 @@ und den Cloudflare-Tunnel. Darauf laufen mit Docker Compose:
 2. GitHub-Token (fine-grained, nur `xyntal-app-windows`, „Contents: Read“; derselbe wie
    `.app-github-token` auf Daki) nach `/opt/xyntal/secrets/github-token`, `chmod 600`.
 3. `/opt/xyntal/secrets/api.env`: Inhalt von `.app-backend.env` auf Daki (ohne `HOST`, `PORT`, `DB_PATH`).
-   Für In-App-Anrufe zusätzlich `CALLS_MEDIA_ADDRESS=<öffentliche IPv4 des Servers>` eintragen. Port 44400 UDP und TCP
-   muss von außen erreichbar sein (Hetzner-Cloud-Firewall), sonst zeigt die App keine Anruf-Buttons.
+   Für In-App-Anrufe danach den Abschnitt „Anrufe (LiveKit)“ unten.
 4. `/opt/xyntal/secrets/website.env`: die Website-Geheimnisse von Daki als `KEY=VALUE`:
    `BREVO_API_KEY` (= `.brevo-key`), `BREVO_LIST_ID` (= `.brevo-list`),
    `BREVO_SENDER_EMAIL` (= `.brevo-sender`) und die Zeilen aus `.smtp.env`.
 5. Daten umziehen (unten), dann `/opt/xyntal/site/hosting/hetzner/deploy.sh`.
+
+## Anrufe (LiveKit)
+
+Ton, Bild und Bildschirm-Teilen der In-App-Anrufe laufen über einen eigenen LiveKit-Server
+(Dienst `livekit`, Einstellungen in `livekit.yaml`). Ohne ihn zeigt die App keine Anruf-Buttons.
+Einmalig einrichten:
+
+1. **DNS** (Cloudflare, Zone `xyntal.de`): A-Record `livekit` → `91.98.171.233`, **„DNS only“ (graue Wolke)**.
+   Durch den Cloudflare-Proxy kämen die Anrufe nicht durch.
+2. **Hetzner-Cloud-Firewall**, eingehend: **TCP 7881** und **UDP 7882** von überall erlauben.
+   Die alte Regel für Port 44400 (mediasoup) kann weg. Port 7880 nicht öffnen, den erreicht nur Caddy.
+3. Als root auf dem Server:
+   ```sh
+   bash /opt/xyntal/site/hosting/hetzner/livekit-setup.sh
+   ```
+   Das legt die Schlüssel in `/opt/xyntal/secrets/livekit.env` an, trägt `LIVEKIT_URL`, `LIVEKIT_API_URL`,
+   `LIVEKIT_API_KEY` und `LIVEKIT_API_SECRET` in `api.env` ein (alte `CALLS_MEDIA_*` fliegen raus) und startet
+   `livekit` und `api` neu. Läuft gefahrlos auch ein zweites Mal; vorhandene Schlüssel bleiben.
+
+Prüfen: `curl -s https://livekit.xyntal.de` antwortet `OK`; `docker compose logs livekit` zeigt
+`starting LiveKit server` mit der öffentlichen IP als `nodeIP`.
 
 ## Discord-Bot (Xyntal Guard)
 

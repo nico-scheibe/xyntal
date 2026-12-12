@@ -152,6 +152,12 @@ api.xyntal.de {
 	}
 }
 
+# LiveKit (In-App-Anrufe): nur die Anmeldung per WebSocket läuft über Caddy,
+# Ton und Bild gehen direkt an den Container (UDP 7882 / TCP 7881, siehe livekit.yaml).
+livekit.xyntal.de {
+	reverse_proxy livekit:7880
+}
+
 # Web-Panel von Xyntal Guard (Discord-Bot). Läuft nur mit COMPOSE_PROFILES=discord;
 # sonst antwortet diese Adresse mit 502. Auf .com, weil die gemeinsame Anmeldung
 # (public/session-share.js) ihr Cookie nur für .xyntal.com setzt.
