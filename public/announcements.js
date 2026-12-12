@@ -1,5 +1,5 @@
 // Ankündigungen: dieselben Banner, die angemeldete Mitglieder in der Xyntal-App sehen,
-// auch auf xyntal.com – unter der Kopfzeile, je nach Art gefärbt (Hinweis, Warnung, Wartung).
+// auch auf xyntal.com – als Karte unten links (nicht an der Kopfzeile, Wunsch nico 12.12.), je nach Art gefärbt (Hinweis, Warnung, Wartung).
 // Quelle ist der App-Server (GET /announcements/active); veröffentlicht wird im Admin-Bereich
 // (App oder /admin → Ankündigungen). Lädt account-menu.js nur für angemeldete Mitglieder.
 // Läuft still: ohne App-Sitzung oder bei 2FA-Pflicht erscheint einfach kein Banner.
@@ -18,33 +18,33 @@
   const writeDismissed = (list) => { try { localStorage.setItem(DISMISSED, JSON.stringify(list.slice(-50))); } catch { /* ohne Speicher: pro Seite */ } };
 
   const CSS = `
-  .xy-ann{position:relative;z-index:40;margin:0;padding:0;list-style:none;font-family:var(--f-text,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif)}
-  .xy-ann li{display:flex;align-items:flex-start;gap:14px;padding:11px max(16px,calc((100vw - 1160px)/2));border-left:3px solid var(--xy-ann-accent);border-bottom:1px solid rgba(0, 0, 0, .08);background:var(--xy-ann-soft);color:#F5F5F7;animation:xy-ann-in .24s cubic-bezier(.22,.8,.2,1)}
+  .xy-ann{position:fixed;left:24px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;display:grid;gap:10px;width:360px;max-width:calc(100vw - 48px);margin:0;padding:0;list-style:none;font-family:var(--f-text,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif);transition:bottom .3s ease}
+  .xy-ann[hidden]{display:none}
+  body:has(.xmas-band.is-in:not(.is-out)) .xy-ann{bottom:calc(112px + env(safe-area-inset-bottom))}
+  .xy-ann li{display:flex;align-items:flex-start;gap:12px;padding:12px 8px 12px 14px;border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--xy-ann-accent);border-radius:14px;background:linear-gradient(var(--xy-ann-soft),var(--xy-ann-soft)),#15171C;box-shadow:0 12px 32px rgba(0,0,0,.45);color:#F5F5F7;animation:xy-ann-in .28s cubic-bezier(.22,.8,.2,1)}
   .xy-ann li.is-info{--xy-ann-accent:#4C8DFF;--xy-ann-soft:rgba(76,141,255,.12)}
   .xy-ann li.is-warning{--xy-ann-accent:#FFB84D;--xy-ann-soft:rgba(255,184,77,.12)}
   .xy-ann li.is-maintenance{--xy-ann-accent:#F56A8F;--xy-ann-soft:rgba(245,106,143,.12)}
-  .xy-ann-kind{flex:none;margin-top:3px;padding:2px 8px;border-radius:999px;font:600 10px/1.5 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--xy-ann-accent);border:1px solid var(--xy-ann-accent)}
+  .xy-ann-kind{flex:none;margin-top:2px;padding:2px 8px;border-radius:999px;font:600 10px/1.5 inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--xy-ann-accent);border:1px solid var(--xy-ann-accent)}
   .xy-ann-text{flex:1;min-width:0;display:grid;gap:2px}
   .xy-ann-text b{font-size:13.5px;font-weight:600}
-  .xy-ann-text p{margin:0;font-size:12.5px;line-height:1.5;color:rgba(245,245,247,.78);white-space:pre-wrap;overflow-wrap:anywhere}
-  .xy-ann-x{flex:none;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:rgba(245,245,247,.7);font-size:20px;line-height:1;cursor:pointer}
-  .xy-ann-x:hover{background:rgba(0, 0, 0, .1);color:#EDE8DD}
+  .xy-ann-text p{margin:0;font-size:12.5px;line-height:1.5;color:rgba(245,245,247,.78);white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto}
+  .xy-ann-x{flex:none;width:28px;height:28px;margin-top:-4px;border:0;border-radius:8px;background:transparent;color:rgba(245,245,247,.7);font-size:20px;line-height:1;cursor:pointer}
+  .xy-ann-x:hover{background:rgba(255,255,255,.08);color:#EDE8DD}
   .xy-ann-x:focus-visible{outline:2px solid #8CCFC6;outline-offset:2px}
-  @keyframes xy-ann-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes xy-ann-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.xy-ann li{animation:none}}
-  @media (max-width:600px){.xy-ann li{padding:10px 14px}.xy-ann-kind{display:none}}`;
+  @media (max-width:600px){.xy-ann{left:12px;right:84px;width:auto;max-width:none;bottom:calc(16px + env(safe-area-inset-bottom))}body:has(.xmas-band.is-in:not(.is-out)) .xy-ann{bottom:calc(96px + env(safe-area-inset-bottom))}.xy-ann-kind{display:none}}`;
 
   let host = null;
   function mount() {
     if (host) return host;
-    const header = document.querySelector("header.nav");
-    if (!header) return null;
     const style = document.createElement("style"); style.textContent = CSS; document.head.append(style);
     host = document.createElement("ul");
     host.className = "xy-ann";
     host.setAttribute("aria-label", document.documentElement.lang === "en" ? "Announcements" : "Ankündigungen");
     host.setAttribute("data-no-i18n", "");
-    header.after(host);
+    document.body.append(host);
     host.addEventListener("click", (e) => {
       const b = e.target.closest("[data-dismiss]"); if (!b) return;
       writeDismissed([...readDismissed(), b.dataset.dismiss]);
