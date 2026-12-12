@@ -1,8 +1,9 @@
 // Community-Seite: die offizielle Xyntal-Community aus der App, live und nur lesend.
 // Quelle ist GET /public/community auf dem App-Server (api.xyntal.de, ohne Konto):
 // nur die Kanäle, in denen ausschließlich das Team schreibt (#updates, #roadmap,
-// #polls), nur Beiträge des Teams. Jedes App-Update landet dort automatisch in
-// #updates (server/src/communities/releaseNotes.ts in xyntal-app-windows).
+// #polls, #updates-ios/-macos/-windows/-android), nur Beiträge des Teams. Jedes
+// App-Update landet automatisch im Kanal seiner App (seit 12.12.2026; vorher in
+// #updates; server/src/communities/releaseNotes.ts in xyntal-app-windows).
 // Der Echtzeit-Kanal des App-Servers braucht ein Konto, deshalb fragt die Seite
 // alle 30 Sekunden nach, solange der Tab sichtbar ist. Der Server antwortet mit
 // ETag, unveränderte Stände kosten nur ein 304.
@@ -146,7 +147,7 @@
     loading = true;
     try {
       // no-cache: der Browser fragt mit dem ETag nach, ein 304 liefert den gespeicherten Stand.
-      // lang: Update-Übersichten in #updates kommen in der Sprache der Seite.
+      // lang: Update-Übersichten in den App-Kanälen kommen in der Sprache der Seite.
       const lang = document.documentElement.lang === "en" ? "en" : "de";
       const res = await fetch(`${API}/public/community?limit=30&lang=${lang}`, { cache: "no-cache", headers: { accept: "application/json" } });
       const json = await res.json().catch(() => null);
