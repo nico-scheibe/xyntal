@@ -182,6 +182,7 @@
 .xp-all.is-failed .xp-vs__ghost { opacity: .5; }
 .xp-all:not([data-aud="self"]) .xp-vs__self-only { display: none; }
 .xp-all:not([data-aud="com"]) .xp-vs__com-only { display: none; }
+.xp-all[data-aud="co"] .xp-vs__not-co { display: none; } /* Abo-Pakete: bei Communities und Einzelpersonen */
 
 @media screen and (max-width: 1199px) {
   /* ein Tarif zur Zeit: die Karte über die volle Breite, darunter Bezeichnung links, Wert rechts */
