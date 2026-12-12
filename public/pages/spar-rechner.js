@@ -93,7 +93,10 @@
       : s.rows.length
         ? T("Mit dieser Auswahl ist Xyntal nicht günstiger. Der feste Preis lohnt sich, sobald mehr Leute oder mehr Apps dazukommen.", "With this selection Xyntal isn't cheaper. The fixed price pays off as soon as more people or more apps come in.")
         : T("Ohne Auswahl gibt es nichts zu vergleichen.", "Nothing to compare without a selection.");
-    $("[data-sp-offer]").href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal Community ${s.plan.name}`)}`;
+    // Buchen auf /tarif (pages/tarif-community.js); Starter ist kostenlos.
+    const offer = $("[data-sp-offer]");
+    offer.href = s.plan.priceCents > 0 ? `/tarif?community=${encodeURIComponent(s.plan.name)}#tf-community` : "/login#registrieren";
+    offer.textContent = s.plan.priceCents > 0 ? T(`${s.plan.name} buchen`, `Book ${s.plan.name}`) : T("Kostenlos starten", "Start for free");
     $("[data-sp-stand]").textContent = T(
       `Listenpreise der Anbieter bei monatlicher Abrechnung, Stand ${new Date(STAND).toLocaleDateString("de-DE")}. Dollarpreise umgerechnet zum EZB-Referenzkurs (1 € = ${String(USD_PER_EUR).replace(".", ",")} $). Xyntal ersetzt nicht jede Funktion dieser Apps, und KI ist als Monatskontingent für die Community enthalten. Alle Marken gehören ihren Inhabern.`,
       `Vendors' list prices with monthly billing, as of ${new Date(STAND).toLocaleDateString("en-GB")}. Dollar prices converted at the ECB reference rate (€1 = $${USD_PER_EUR}). Xyntal doesn't replace every feature of these apps, and AI is included as a monthly allowance for the community. All trademarks belong to their owners.`);

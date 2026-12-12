@@ -15,10 +15,10 @@
 .tf #notice:empty, .tf #tarif-notice:empty { display: none; }
 
 /* Voucher und Einladung stehen nebeneinander; #billing gibt seine Kinder ans Raster weiter */
-.tf #billing, .tf #tarif-voucher { display: contents; }
+.tf #billing, .tf #tarif-voucher, .tf #community-billing { display: contents; }
 @media (min-width: 860px) {
   .tf { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
-  .tf > *, .tf #billing > * { grid-column: 1 / -1; }
+  .tf > *, .tf #billing > *, .tf #community-billing > * { grid-column: 1 / -1; }
   .tf :is(#billing, #tarif-voucher) > .xm-voucher, .tf:has(.xm-voucher) > .tf-invite { grid-column: auto; }
 }
 
@@ -45,16 +45,16 @@
 .tf :is(.xm-voucher, .tf-invite) h2 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
 
 /* Knöpfe: Pille, Creme auf Dunkel; zweitrangige und Aufladepakete als Linie */
-.tf :is(#billing, #tarif-voucher, .tf-invoices) .btn {
+.tf :is(#billing, #tarif-voucher, .tf-invoices, #community-billing) .btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px !important;
   border: 0 !important; border-radius: 999px !important; background: var(--tf-t1) !important; color: #121211 !important;
   font: 500 .95rem/1.2 var(--f-text, "Manrope", sans-serif) !important; box-shadow: none; transform: none;
 }
-.tf :is(#billing, #tarif-voucher, .tf-invoices) .btn:hover { background: #fff !important; color: #121211 !important; }
-.tf :is(#billing, #tarif-voucher, .tf-invoices) :is(.btn-ghost, [data-pack]) { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-line-2); }
-.tf :is(#billing, #tarif-voucher, .tf-invoices) :is(.btn-ghost, [data-pack]):hover { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-t1); }
-.tf :is(#billing, #tarif-voucher, .tf-invoices) .btn:disabled { opacity: .55; cursor: not-allowed; }
-.tf :is(#billing, #tarif-voucher, .tf-invoices) [data-pack] { flex: 1 1 100%; justify-content: space-between; gap: 12px; text-align: left; }
+.tf :is(#billing, #tarif-voucher, .tf-invoices, #community-billing) .btn:hover { background: #fff !important; color: #121211 !important; }
+.tf :is(#billing, #tarif-voucher, .tf-invoices, #community-billing) :is(.btn-ghost, [data-pack]) { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-line-2); }
+.tf :is(#billing, #tarif-voucher, .tf-invoices, #community-billing) :is(.btn-ghost, [data-pack]):hover { background: transparent !important; color: var(--tf-t1) !important; box-shadow: inset 0 0 0 1px var(--tf-t1); }
+.tf :is(#billing, #tarif-voucher, .tf-invoices, #community-billing) .btn:disabled { opacity: .55; cursor: not-allowed; }
+.tf :is(#billing, #tarif-voucher, .tf-invoices, #community-billing) [data-pack] { flex: 1 1 100%; justify-content: space-between; gap: 12px; text-align: left; }
 .tf .xm-pack-bonus { flex: none; margin: 0; border-radius: 999px; padding: 1px 8px; color: var(--tf-acc); opacity: 1; }
 
 /* Grenzen: Kopf mit Satz daneben, Balken-Kacheln, darunter die Liste */
@@ -115,3 +115,22 @@
 .tf-invoices .pb-invoice-main small { font: 400 .8125rem/1.4 var(--tf-mono); color: var(--tf-t3); }
 .tf-invoices .pb-amount { font: 400 1rem/1.2 var(--tf-mono); }
 .tf-invoices .btn { min-height: 44px; padding: 0 18px !important; }
+
+/* Community-Abos (pages/tarif-community.js): Stufen als Zeilen, Umschalter Monat/Jahr */
+.tf #tf-community h2 { font-size: clamp(1.6rem, 2.6vw, 2.25rem); }
+.tf .tfc-title { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.tfc-cycle { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--tf-line); border-radius: 999px; }
+.tfc-cycle button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--tf-t2); font: 500 .875rem/1 var(--f-text, "Manrope", sans-serif); cursor: pointer; }
+.tfc-cycle button[aria-pressed="true"] { background: var(--tf-t1); color: #121211; }
+.tfc-pick { display: grid; gap: 6px; max-width: 420px; }
+.tfc-pick select { min-height: 44px; padding: 0 12px; border: 1px solid var(--tf-line-2); border-radius: 10px; background: #121211; color: var(--tf-t1); font: inherit; }
+.tfc-rows { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--tf-line); }
+.tfc-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--tf-line); }
+.tfc-row--hot { border-bottom-color: rgba(140, 207, 198, .55); }
+.tfc-name, .tfc-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tfc-name b { font: 800 1.35rem/1.1 var(--tf-display); font-stretch: 62%; color: var(--tf-t1); }
+.tfc-name span, .tfc-price span { color: var(--tf-t3); font-size: .875rem; }
+.tfc-price b { font-variant-numeric: tabular-nums; color: var(--tf-t1); }
+.tfc-price .tfc-trial { color: var(--tf-acc); }
+.tfc-action { grid-column: 2; grid-row: 1 / span 2; justify-self: end; }
+@media (max-width: 560px) { .tfc-action { grid-column: 1 / -1; grid-row: auto; justify-self: stretch; } .tfc-action .btn { width: 100%; } }

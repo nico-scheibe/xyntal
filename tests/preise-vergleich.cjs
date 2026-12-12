@@ -255,7 +255,7 @@ function row(html, label) {
   vm.runInContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), vm.createContext({ window: win }));
   for (const de of ['Tarife zeigen für', 'Einzelpersonen', 'Firmen', 'Monatlich', 'Jährlich', 'Abrechnung', '03 / Fragen', 'Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.',
     'Endpreise in Euro pro Konto bzw. pro Community. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).',
-    'Community-Abos bucht der Besitzer für die ganze Community, Mitglieder zahlen nichts. Die Telefon-Verifizierung ist standardmäßig aus; der Besitzer schaltet sie ein, und schon bestätigte Mitglieder zählen nicht ins Kontingent. Bezahlte Stufen gibt es bis zum Start der Kasse als persönliches Angebot.']) {
+    'Community-Abos bucht der Besitzer für die ganze Community, Mitglieder zahlen nichts. Die Telefon-Verifizierung ist standardmäßig aus; der Besitzer schaltet sie ein, und schon bestätigte Mitglieder zählen nicht ins Kontingent. Ab Scale kannst du 7 Tage kostenlos testen.']) {
     assert.ok(win.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
   }
   // Creator (Xchange-Creator-Team) ist nicht käuflich: /preise und /tarif nehmen ihn aus dem Katalog,
