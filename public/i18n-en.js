@@ -4171,6 +4171,13 @@ window.XYNTAL_EN = {
   // Preisseite: Funktionsvergleich (preise.html #tarife, pages/preise.js)
   "Tarife zeigen für": "Show plans for",
   "Einzelpersonen": "Individuals",
+  "Spar-Rechner": "Savings calculator",
+  "Ein Abo statt vieler.": "One plan instead of many.",
+  "Wähle die Apps, die ihr heute bezahlt, und stell ein, wie viele ihr seid. Rechts steht, was ihr mit Xyntal im Jahr spart.": "Pick the apps you pay for today and set how many people you are. On the right you see what you save per year with Xyntal.",
+  "Apps, die ihr heute nutzt": "Apps you use today",
+  "Das zahlt ihr heute": "What you pay today",
+  "Summe heute": "Total today",
+  "Community-Abos ansehen": "See community plans",
   "Firmen": "Companies",
   "03 / Fragen": "03 / Questions",
   "Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.": "Monthly plans can be cancelled at the end of any month. Yearly plans: 12 months at the yearly price, then cancellable monthly.",
