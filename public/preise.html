@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
   <link rel="stylesheet" href="/tarife.css?v=12-fx1">
-  <link rel="stylesheet" href="/preise.css?v=25">
+  <link rel="stylesheet" href="/preise.css?v=26">
   <meta property="og:url" content="https://xyntal.com/preise">
   <meta property="og:locale" content="de_DE">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xyntal","item":"https://xyntal.com/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://xyntal.com/preise"}]},{"@type":"FAQPage","@id":"https://xyntal.com/preise#fragen","mainEntity":[{"@type":"Question","name":"Was kostet Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für den Einstieg nichts: Free ist dauerhaft kostenlos. Bezahlte Tarife sind für alle, die mehr Platz, KI oder Automationen brauchen."}},{"@type":"Question","name":"Welcher Tarif passt zu mir?","acceptedAnswer":{"@type":"Answer","text":"Allein oder zu fünft ohne KI reicht Free. Mit KI in der App, ersten eigenen KI-Agenten oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, für Teams bis 25 Leute oder eigene Rollen und Rechte Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten."}},{"@type":"Question","name":"Was heißt „KI-Anfragen inklusive“?","acceptedAnswer":{"@type":"Answer","text":"Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif ist kein Kontingent enthalten: Die KI füllt einmal dein Profil aus und erklärt dreimal im Monat einen geteilten Bildschirm."}},{"@type":"Question","name":"Kann ich jederzeit wechseln oder kündigen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Tarif wechseln und kündigen kannst du jederzeit in der App oder auf der Website unter Profil → Tarif."}},{"@type":"Question","name":"Wer braucht Enterprise?","acceptedAnswer":{"@type":"Answer","text":"Firmen ab 300 Leuten und alle, die einen Jahresvertrag auf Rechnung mit Bestellnummer brauchen. Das läuft nicht über die Kasse, sondern persönlich – mehr dazu unter Xyntal für Firmen."}}]}]}</script>
@@ -131,11 +131,12 @@
         <p class="xp-sv__l" id="xp-sv-apps-l">Wähle die Apps, die ihr heute nutzt</p>
         <div class="xp-sv__apps" role="group" aria-labelledby="xp-sv-apps-l" data-sp-apps></div>
         <div class="xp-sv__people">
-          <p class="xp-sv__pl"><label for="xp-sv-range">Wie viele arbeiten im Team?</label><b class="xs-num" data-sp-n data-no-i18n></b></p>
+          <p class="xp-sv__pl"><label for="xp-sv-range">Wie viele arbeiten im Team?</label><span class="xp-sv__num" data-no-i18n><input class="xs-num" type="number" inputmode="numeric" min="1" max="500" step="1" value="10" aria-label="Personen im Team" data-sp-n-in><span data-sp-n></span></span></p>
           <input class="xs-range" id="xp-sv-range" type="range" min="1" max="500" step="1" value="10" data-sp-range>
           <div class="xp-sv__mem" data-sp-mem-box hidden>
-            <p class="xp-sv__pl"><label for="xp-sv-mem">Mitglieder in eurer Community</label><b class="xs-num" data-sp-m data-no-i18n></b></p>
-            <input class="xs-range" id="xp-sv-mem" type="range" min="1" max="2000" step="1" value="100" data-sp-mem>
+            <p class="xp-sv__pl"><label for="xp-sv-mem">Mitglieder in eurer Community</label><span class="xp-sv__num" data-no-i18n><input class="xs-num" type="number" inputmode="numeric" min="1" max="2000" step="1" value="100" aria-label="Mitglieder der Community" data-sp-m-in><span data-sp-m></span></span></p>
+            <input class="xs-range" id="xp-sv-mem" type="range" min="0" max="1000" step="1" value="500" data-sp-mem>
+            <p class="xp-sv__ticks" aria-hidden="true" data-sp-ticks data-no-i18n></p>
           </div>
         </div>
       </div>
@@ -307,7 +308,7 @@
 <script src="effects.js?v=40"></script>
 <script src="/pages/tarife-kit.js?v=3" defer></script>
 <script src="/pages/preise.js?v=17" defer></script>
-<script src="/pages/spar-rechner.js?v=8" defer></script>
+<script src="/pages/spar-rechner.js?v=9" defer></script>
 <script src="/account-menu.js?v=67" defer></script>
 <script src="/xmas-gift-banner.js?v=2" defer></script>
 <script src="/site-search.js?v=8" defer></script>

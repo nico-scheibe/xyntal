@@ -4190,6 +4190,8 @@ window.XYNTAL_EN = {
   "Wie viele seid ihr?": "How many are you?",
   "Wie viele arbeiten im Team?": "How many work in the team?",
   "Mitglieder in eurer Community": "Members in your community",
+  "Personen im Team": "People in the team",
+  "Mitglieder der Community": "Members of the community",
   "Apps, die ihr ersetzt": "Apps to replace",
   "Summe": "Total",
   "Ersparnis": "Cost savings",
