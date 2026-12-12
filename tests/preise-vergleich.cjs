@@ -241,7 +241,8 @@ function row(html, label) {
 {
   assert.doesNotMatch(HTML, /id="vergleich"|data-compare/, '#vergleich ist im Funktionsvergleich aufgegangen');
   assert.match(HTML, /<section class="xs-scene xp-all" id="tarife"[^>]*>\s*<header class="xs-head">/, 'Anker für xmas-gift-banner.js (#tarife .xs-head)');
-  assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>\s*<button type="button" data-value="com" aria-pressed="true">Communities<\/button>\s*<button type="button" data-value="self" aria-pressed="false">Einzelpersonen<\/button>\s*<button type="button" data-value="co" aria-pressed="false">Firmen<\/button>/);
+  assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Tarife zeigen für" data-aud-seg>\s*<button type="button" data-value="self" aria-pressed="true">Einzelpersonen und Teams<\/button>\s*<button type="button" data-value="co" aria-pressed="false">Firmen<\/button>\s*<button type="button" data-value="com" aria-pressed="false">Communities<\/button>/, 'Teamtarife zuerst, Communities nur über #communities');
+  assert.match(PAGE, /const audOfHash = \(h\) => \(h === "#firmen" \? "co" : h === "#communities" \? "com" : "self"\);/, 'ohne Anker: Einzelpersonen und Teams');
   assert.match(HTML, /<div class="xp-vs__box" data-vs="com" aria-busy="true" hidden><\/div>/);
   assert.match(HTML, /<div class="xs-seg" role="group" aria-label="Abrechnung" data-cycle-seg>\s*<button type="button" data-value="month" aria-pressed="true">Monatlich<\/button>\s*<button type="button" data-value="year" aria-pressed="false">Jährlich<\/button>/);
   assert.match(HTML, /data-plans-status role="status">Tarife werden geladen …</);
