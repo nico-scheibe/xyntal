@@ -35,6 +35,19 @@ assert.equal(S.calc(['notion'], 4).needs[0].name, 'Free');
 assert.equal(S.calc(['notion', 'dropbox'], 4).needs[0].name, 'Plus');
 // Über 300 Leute im Arbeitsbereich: Enterprise, Preis „ab“
 assert.equal(S.calc(['trello'], 400).from, true);
+// Abo-Pakete: 100 Mitglieder (Growth) + 10 im Team mit KI (Plus) = Growth-Paket 350 € statt 420 €
+const k = S.calc(['slack', 'chatgpt'], 10, 100);
+assert.equal(k.needs[0].kind, 'pack');
+assert.equal(k.needs[0].yearCents, 35000);
+assert.equal(k.needs[0].singleCents, 42000);
+assert.equal(k.xyntalCents, 35000);
+assert.equal(k.todayCents, by('slack').cents * 100 * 12 + 2300 * 10 * 12); // Chat pro Mitglied, KI pro Person
+// 400 Mitglieder + 20 im Team: Scale + Pro = Scale-Paket 650 € statt 790 €
+assert.equal(S.calc(['slack', 'notion'], 20, 400).needs[0].yearCents, 65000);
+// kein Paket, wenn es nicht günstiger ist (Growth 300 € + Free 0 €) oder nur ein Teil nötig ist
+assert.equal(S.calc(['slack', 'notion'], 4, 100).pack, null);
+assert.equal(S.calc(['notion', 'chatgpt'], 10, 100).pack, null);
+assert.equal(S.calc(['slack'], 10, 100).pack, null);
 // Tarife aus /billing/plans ersetzen den Rückfall
 S.setPlans([{ id: 'Free', name: 'Free', yearlyPriceCents: 0, limits: { membersPerWorkspace: 5 } }, { id: 'Plus', name: 'Plus', yearlyPriceCents: 15000, limits: { membersPerWorkspace: 15 } }]);
 assert.equal(S.calc(['chatgpt'], 10).xyntalCents, 15000);
@@ -57,5 +70,5 @@ assert.match(HTML, /<section class="xs-scene xp-sv" id="sparen"[^>]*data-sparen/
 assert.match(HTML, /01 \/ Tarife[\s\S]*Spar-Rechner[\s\S]*02 \/ KI-Guthaben/);
 const w2 = {};
 vm.runInContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), vm.createContext({ window: w2 }));
-for (const de of ['Spar-Rechner', 'Xyntal statt vieler Abos.', 'Wähle die Apps, die ihr heute nutzt', 'Das braucht ihr dafür bei Xyntal', 'Apps, die ihr ersetzt', 'Summe', 'Ersparnis', 'Angebot anfragen', 'Kostenlos starten', 'Wie viele seid ihr?']) assert.ok(w2.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
+for (const de of ['Spar-Rechner', 'Xyntal statt vieler Abos.', 'Wähle die Apps, die ihr heute nutzt', 'Das braucht ihr dafür bei Xyntal', 'Apps, die ihr ersetzt', 'Summe', 'Ersparnis', 'Angebot anfragen', 'Kostenlos starten', 'Wie viele arbeiten im Team?', 'Mitglieder in eurer Community']) assert.ok(w2.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
 console.log('spar-rechner ok');

@@ -42,6 +42,31 @@
     { id: "Ultra", name: "Max", verifies: 2000, members: 2000, priceCents: 13000, yearlyPriceCents: 130000, onboarding: true,
       blurb: () => T("Für große Communities bis 2.000 Mitglieder.", "For large communities up to 2,000 members.") },
   ];
+  // Abo-Pakete: Community-Abo und Tarif für den Arbeitsbereich zusammen, günstiger als einzeln.
+  // com/team: Ids aus COMMUNITY bzw. /billing/plans. Wie die Community-Abos erst auf Anfrage buchbar.
+  const PAKETE = [
+    { id: "growth", name: () => T("Growth-Paket", "Growth bundle"), com: "Plus", team: "Plus", priceCents: 3500, yearlyPriceCents: 35000 },
+    { id: "scale", name: () => T("Scale-Paket", "Scale bundle"), com: "Pro", team: "Pro", priceCents: 6500, yearlyPriceCents: 65000 },
+    { id: "max", name: () => T("Max-Paket", "Max bundle"), com: "Ultra", team: "Ultra", priceCents: 16900, yearlyPriceCents: 169000 },
+  ];
+  // Karten unter der Community-Tabelle. real(id) → Tarif aus /billing/plans (für den Einzelpreis).
+  function paketeHtml(real, cycle) {
+    const year = cycle === "year";
+    const cards = PAKETE.map((k) => {
+      const c = COMMUNITY.find((q) => q.id === k.com), t = real(k.team);
+      if (!c || !t) return "";
+      const single = year ? c.yearlyPriceCents + t.yearlyPriceCents : c.priceCents + t.priceCents;
+      const price = year ? k.yearlyPriceCents : k.priceCents;
+      const off = Math.round((1 - price / single) * 100);
+      const unit = year ? T("/ Jahr", "/ year") : T("/ Monat", "/ month");
+      return `<li class="xp-pk__card" data-plan="${esc(k.com)}"><p class="xp-pk__name">${esc(k.name())}<span>−${off} %</span></p>`
+        + `<p class="xp-pk__what">${esc(T(`Community ${c.name} + Tarif ${t.name}`, `Community ${c.name} + ${t.name} plan`))}</p>`
+        + `<p class="xp-pk__price"><b class="xs-num">${esc(euro(price))}</b> <em>${esc(unit)}</em> <s>${esc(euro(single))}</s></p>`
+        + `<a class="xp-pk__cta" href="mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal ${k.name()}`)}">${esc(T("Angebot anfragen", "Request an offer"))}</a></li>`;
+    }).join("");
+    if (!cards) return "";
+    return `<p class="xp-pk__h"><b>${esc(T("Abo-Pakete", "Bundles"))}</b> ${esc(T("Community-Abo und Tarif für euren Arbeitsbereich zusammen, günstiger als einzeln.", "Community plan and a plan for your workspace together, cheaper than separately."))}</p><ul class="xp-pk__list">${cards}</ul>`;
+  }
   // verifies: Telefon-Verifizierungen pro Monat (SMS-Code). Standardmäßig aus, der Besitzer schaltet sie ein;
   // wer schon bestätigt ist (kontoweit), zählt nicht noch einmal.
   // Anzeige-Objekte: Preisfelder wie in /billing/plans, Texte in der aktuellen Sprache
@@ -280,7 +305,7 @@
   const buyHref = (p, signedIn, cycle) => (!signedIn ? "/login?next=tarif#registrieren" : !company(p) && cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
 
   // Für tests/preise-vergleich.cjs: reine Funktionen ohne DOM
-  window.XyPreise = { FEATS, COMMUNITY, communityPlans, buyHref, priceOf, savingNote, selfGroups, coGroups, comGroups, tableHtml, pickHtml, hotSelf, hotCo, hotCom, split };
+  window.XyPreise = { FEATS, COMMUNITY, PAKETE, paketeHtml, communityPlans, buyHref, priceOf, savingNote, selfGroups, coGroups, comGroups, tableHtml, pickHtml, hotSelf, hotCo, hotCom, split };
 
   // ---- Seite ----------------------------------------------------------------------------------
   const tiersBox = document.querySelector("[data-tiers]");
@@ -367,11 +392,16 @@
       box.removeAttribute("aria-busy");
     }
     $("[data-vs-ghost]").hidden = true;
+    paintPakete();
     const save = savingNote(plans);
     cycleBox.hidden = save === null;
     $("[data-save]").textContent = save || "";
     setAud(aud);
     paintPrices(false);
+  }
+  function paintPakete() {
+    const pk = $("[data-pakete]");
+    if (pk && plans) { pk.innerHTML = paketeHtml((id) => plans.find((q) => q.id === id && !company(q)) || null, cycle); pk.hidden = !pk.innerHTML; }
   }
   // Preise, Hinweise und Ziele der Knöpfe auf den Zeitraum setzen (Zählwerk rollt beim Umschalten)
   function paintPrices(roll) {
@@ -391,7 +421,7 @@
   }
   function setCycle(next) {
     cycle = next === "year" ? "year" : "month";
-    if (plans) paintPrices(true);
+    if (plans) { paintPrices(true); paintPakete(); }
   }
 
   // ---- KI-Guthaben -------------------------------------------------------------------
