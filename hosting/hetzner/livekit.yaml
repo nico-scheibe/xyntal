@@ -1,0 +1,22 @@
+# LiveKit-Server für die In-App-Anrufe (Dienst "livekit" in compose.yaml).
+# Schlüssel stehen NICHT hier, sondern in /opt/xyntal/secrets/livekit.env
+# (LIVEKIT_KEYS="<key>: <secret>", angelegt von livekit-setup.sh).
+#
+# Wege von außen:
+#   wss://livekit.xyntal.de   Anmeldung/Signalisierung, über Caddy (Port 443)
+#   UDP 7882                  Ton und Bild (normaler Weg)
+#   TCP 7881                  Ersatzweg, wenn UDP im Netz des Nutzers gesperrt ist
+# Beide Ports müssen in der Hetzner-Firewall offen sein. Port 7880 bleibt zu.
+port: 7880
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  # Die öffentliche IP per STUN ermitteln und den Clients nennen (der Container
+  # selbst kennt nur seine Docker-Adresse).
+  use_external_ip: true
+room:
+  # Die App begrenzt Gruppenanrufe selbst (CALLS_MAX_PARTICIPANTS); das hier ist nur die Obergrenze.
+  max_participants: 50
+  empty_timeout: 60
+logging:
+  level: info
