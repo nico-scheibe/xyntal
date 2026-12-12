@@ -2,7 +2,8 @@ import UIKit
 import UserNotifications
 
 /// Nimmt das APNs-Geräte-Token entgegen und reicht Push-Interaktionen an den PushManager weiter.
-/// Erwartete Payload: `aps` plus `conversationId: String` (nur [A-Za-z0-9_-], höchstens 128 Zeichen).
+/// Erwartete Payload: `aps` plus `conversationId: String` (Chats) oder `communityId: String` (Communitys),
+/// jeweils nur [A-Za-z0-9_-], höchstens 128 Zeichen.
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication,
@@ -35,9 +36,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// Benachrichtigung angetippt: Gespräch vormerken, ConversationsListView navigiert dorthin.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
                                             didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
-              let conversationId = Self.conversationId(from: response.notification.request.content.userInfo) else { return }
-        await PushManager.shared.open(conversationId: conversationId)
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier else { return }
+        let userInfo = response.notification.request.content.userInfo
+        if let conversationId = Self.conversationId(from: userInfo) {
+            await PushManager.shared.open(conversationId: conversationId)
+        } else if let communityId = Self.communityId(from: userInfo) {
+            await PushManager.shared.open(communityId: communityId)
+        }
+    }
+
+    /// Liest die Community-ID aus der Payload (Beiträge, Kommentare, Freigaben). Ungültige Werte werden verworfen.
+    nonisolated static func communityId(from userInfo: [AnyHashable: Any]) -> String? {
+        guard let raw = userInfo["communityId"] as? String else { return nil }
+        return try? APIClient.validatedPathId(raw)
     }
 
     /// Liest die Gesprächs-ID aus der Payload. Ungültige Werte werden verworfen.

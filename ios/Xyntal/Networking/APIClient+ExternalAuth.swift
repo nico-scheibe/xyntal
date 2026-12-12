@@ -13,9 +13,16 @@ extension APIClient {
     /// Fehlt ein Schlüssel, gilt der Anbieter als nicht verfügbar.
     func authConfig() async throws -> OAuthProviderAvailability {
         let result = try await send("auth/config", as: AuthConfigResult.self)
+        var website: WebsiteAuthConfig?
+        if let url = result.supabase?.url.flatMap(URL.init(string:)),
+           url.scheme?.lowercased() == "https",
+           let key = result.supabase?.publishableKey, !key.isEmpty {
+            website = WebsiteAuthConfig(baseURL: url, publishableKey: key)
+        }
         return OAuthProviderAvailability(apple: result.oauth?.apple ?? false,
                                          google: result.oauth?.google ?? false,
-                                         discord: result.oauth?.discord ?? false)
+                                         discord: result.oauth?.discord ?? false,
+                                         website: website)
     }
 
     /// POST /auth/apple. nonce ist der ROHE Nonce; die App hat dessen SHA256 schon in der Apple-Anfrage gesetzt.
@@ -113,16 +120,61 @@ struct OAuthProviderAvailability: Equatable {
     let apple: Bool
     let google: Bool
     let discord: Bool
+    /// Anmeldung mit dem Website-Konto (Supabase), wie in der Desktop-App. nil, wenn der Server sie nicht anbietet.
+    var website: WebsiteAuthConfig? = nil
 }
 
 private struct AuthConfigResult: Decodable {
     let oauth: OAuthFlags?
+    let supabase: SupabaseFlags?
+}
+
+private struct SupabaseFlags: Decodable {
+    let url: String?
+    let publishableKey: String?
 }
 
 private struct OAuthFlags: Decodable {
     let apple: Bool?
     let google: Bool?
     let discord: Bool?
+}
+
+extension APIClient {
+    /// POST /auth/supabase: tauscht das Token des Website-Kontos gegen eine App-Sitzung.
+    /// code ist der Zwei-Faktor-Code der App, birthdate (YYYY-MM-DD) das Datum bei einem neuen Konto.
+    func websiteLogin(accessToken: String, code: String? = nil, birthdate: String? = nil) async throws -> String {
+        let result = try await send("auth/supabase",
+                                    method: "POST",
+                                    body: WebsiteLoginRequest(accessToken: accessToken,
+                                                              deviceName: Self.externalDeviceName,
+                                                              code: code,
+                                                              birthdate: birthdate),
+                                    as: ExternalTokenResult.self,
+                                    mapFailure: Self.websiteLoginFailure)
+        return result.token
+    }
+
+    private static func websiteLoginFailure(status: Int, code: String, message: String) -> AppError? {
+        switch code {
+        case "SUPABASE_MFA_REQUIRED":
+            // Zwei-Faktor der Website (Authenticator) lässt sich hier noch nicht bestätigen.
+            return .message("Dein Website-Konto hat die Zwei-Faktor-Bestätigung an. Bitte melde dich mit E-Mail und Passwort an.")
+        case "OAUTH_FAILED" where status == 403:
+            return .message("Bitte bestätige zuerst deine E-Mail-Adresse (siehe die Mail von Xyntal).")
+        case "INVALID_CREDENTIALS":
+            return .message("Die Anmeldung ist abgelaufen. Bitte versuch es noch einmal.")
+        default:
+            return nil
+        }
+    }
+}
+
+private struct WebsiteLoginRequest: Encodable {
+    let accessToken: String
+    let deviceName: String
+    let code: String?
+    let birthdate: String?
 }
 
 /// Antwort mit Sitzungs-Token (Apple, Callback, Complete).

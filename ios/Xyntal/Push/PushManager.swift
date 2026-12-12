@@ -106,6 +106,15 @@ final class PushManager {
         pendingConversationId = conversationId
     }
 
+    /// Eine Community, die eine angetippte Benachrichtigung öffnen will (neuer Beitrag, Kommentar, Freigabe).
+    /// MainTabView wechselt auf „Community“, CommunityDirectoryView öffnet sie und setzt den Wert zurück.
+    var pendingCommunityId: String?
+
+    /// Vom AppDelegate: Benachrichtigung einer Community angetippt. Die ID ist bereits geprüft.
+    func open(communityId: String) {
+        pendingCommunityId = communityId
+    }
+
     // MARK: - Abgleich mit dem Server
 
     /// Nach Anmeldung oder Wiederherstellung: Token an den Server melden, sobald es vorliegt, und bei APNs registrieren.

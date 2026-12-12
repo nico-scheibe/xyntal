@@ -807,10 +807,17 @@ function serve(req, res) {
     }
     pathname = '/' + rest;
   }
-  let file = path.resolve(currentRoot, '.' + pathname);
+  // Universal Links der iPhone-App: Apple holt diese Datei ohne Endung, aber als JSON.
+  if (pathname === '/.well-known/apple-app-site-association' && fs.existsSync(path.join(currentRoot, '.well-known', 'apple-app-site-association'))) {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    return res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(path.join(currentRoot, '.well-known', 'apple-app-site-association')));
+  }
+  // xyntal.com/j/<code>: Einladungslink einer Community. Mit App öffnet ihn die App, sonst diese Seite (j.js).
+  const joinPage = /^\/j\/[a-z0-9]{6,32}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'j.html'));
+  let file = joinPage ? path.join(currentRoot, 'j.html') : path.resolve(currentRoot, '.' + pathname);
   if (file !== currentRoot && !file.startsWith(currentRoot + path.sep)) { res.writeHead(403); return res.end(); }
   const onAdminHost = requestHost(req) === ADMIN_HOST;
-  if (file === currentRoot || pathname.endsWith('/')) file = path.join(file, 'index.html');
+  if (!joinPage && (file === currentRoot || pathname.endsWith('/'))) file = path.join(file, 'index.html');
   if (!path.extname(file) && fs.existsSync(file + '.html')) file += '.html';
   if (onAdminHost && (pathname === '/' || pathname === '/admin' || pathname === '/admin/')) file = path.join(currentRoot, 'admin.html');
   const relative = path.relative(currentRoot, file).split(path.sep).join('/');

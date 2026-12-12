@@ -10,6 +10,17 @@ struct RootView: View {
     @Environment(CallStore.self) private var calls
     @Environment(\.scenePhase) private var scenePhase
 
+    @State private var invites = InviteStore.shared
+    /// Eine offene Beitrittsanfrage, deren Warteseite nach dem Start gezeigt wird. Einmal pro App-Start.
+    @State private var waitingRequest: MyJoinRequest?
+    @State private var checkedWaiting = false
+
+    /// Beitritt per Link, ob angemeldet oder nicht. Über allem anderen, damit die SMS-Anmeldung darin weiterläuft.
+    private var showsJoin: Binding<Bool> {
+        Binding(get: { invites.pendingCode != nil && session.state != .loading },
+                set: { shown in if !shown { invites.finish() } })
+    }
+
     var body: some View {
         Group {
             switch session.state {
@@ -22,6 +33,40 @@ struct RootView: View {
             }
         }
         .task { await session.restore() }
+        // Einladungslinks: https://xyntal.com/j/<code> (Universal Link) und xyntal://j/<code>.
+        .onOpenURL { url in
+            invites.handle(url: url)
+        }
+        .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+            if let url = activity.webpageURL {
+                invites.handle(url: url)
+            }
+        }
+        .fullScreenCover(isPresented: showsJoin) {
+            if let code = invites.pendingCode {
+                JoinFlowView(code: code) { communityId in
+                    invites.finish()
+                    if let communityId {
+                        PushManager.shared.open(communityId: communityId)
+                    }
+                }
+            }
+        }
+        .fullScreenCover(item: $waitingRequest) { request in
+            PendingJoinView(request: request) { communityId in
+                waitingRequest = nil
+                if let communityId {
+                    PushManager.shared.open(communityId: communityId)
+                }
+            }
+        }
+        // Nach dem Start einmal nachsehen, ob eine Beitrittsanfrage offen ist: dann die Warteseite zeigen.
+        .task(id: session.state) {
+            guard session.state == .signedIn, !checkedWaiting, invites.pendingCode == nil else { return }
+            checkedWaiting = true
+            let requests = try? await session.withAccess { token in try await session.api.myJoinRequests(token: token) }
+            waitingRequest = requests?.first { $0.status == "pending" }
+        }
         .onChange(of: scenePhase, initial: true) { _, phase in
             conversations.update(isSceneActive: phase == .active)
         }
@@ -89,6 +134,12 @@ struct MainTabView: View {
         .onChange(of: pushManager.pendingConversationId, initial: true) { _, conversationId in
             if conversationId != nil {
                 selection = .messages
+            }
+        }
+        // Community aus Push oder Beitritt: auf „Community“ wechseln, CommunityDirectoryView öffnet sie.
+        .onChange(of: pushManager.pendingCommunityId, initial: true) { _, communityId in
+            if communityId != nil {
+                selection = .community
             }
         }
         // Anruf: minimiert oben als Leiste, eingehend als Karte von oben, laufend als Vollbild.
