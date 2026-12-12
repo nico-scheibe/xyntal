@@ -10,9 +10,12 @@ struct MemberCommunity: Decodable {
         let id: String
         var name: String
         var canPost: Bool
+        /// Wer lesen und wer schreiben darf: "member", "moderator" oder "owner".
+        var readRole: String
+        var postRole: String
 
         private enum CodingKeys: String, CodingKey {
-            case id, name, canPost
+            case id, name, canPost, readRole, postRole
         }
 
         init(from decoder: Decoder) throws {
@@ -20,6 +23,8 @@ struct MemberCommunity: Decodable {
             id = try container.decodeIdentifier(forKey: .id)
             name = (container.lenient(String.self, .name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             canPost = container.lenient(Bool.self, .canPost) ?? false
+            readRole = container.lenient(String.self, .readRole) ?? "member"
+            postRole = container.lenient(String.self, .postRole) ?? "member"
         }
     }
 
@@ -44,6 +49,10 @@ struct MemberCommunity: Decodable {
         var role: String
         var name: String
         var description: String
+        var category: String
+        var tags: [String]
+        /// Darf die Community löschen (Gründer oder Xyntal-Team).
+        var canDelete: Bool
         var welcomeMessage: String
         var rules: String
         var joinPolicy: String
@@ -67,7 +76,7 @@ struct MemberCommunity: Decodable {
         var isPaused: Bool { status == "paused" }
 
         private enum CodingKeys: String, CodingKey {
-            case role, name, description, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
+            case role, name, description, category, tags, canDelete, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
                  joinQuestions, pendingRequests, canApprove, canRemoveMembers, founder
         }
 
@@ -76,6 +85,9 @@ struct MemberCommunity: Decodable {
             role = c.lenient(String.self, .role) ?? "member"
             name = c.lenient(String.self, .name) ?? ""
             description = c.lenient(String.self, .description) ?? ""
+            category = c.lenient(String.self, .category) ?? ""
+            tags = c.lenient(LossyArray<String>.self, .tags)?.elements ?? []
+            canDelete = c.lenient(Bool.self, .canDelete) ?? false
             welcomeMessage = c.lenient(String.self, .welcomeMessage) ?? ""
             rules = c.lenient(String.self, .rules) ?? ""
             joinPolicy = c.lenient(String.self, .joinPolicy) ?? "open"

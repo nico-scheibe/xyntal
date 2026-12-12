@@ -43,6 +43,7 @@ struct CommunityMemberView: View {
 /// Kopf, Hinweis, Kanal-Kapseln, Fehlerzeilen und die Beiträge.
 private struct MemberFeedContent: View {
     @Environment(OutgoingStore.self) private var outgoing
+    @Environment(\.dismiss) private var dismiss
 
     let community: DiscoverCommunity
     let store: MemberCommunityStore
@@ -209,6 +210,12 @@ private struct MemberFeedContent: View {
                 if let settings = store.settings {
                     CommunitySettingsView(store: store, settings: settings) {
                         Task { await store.load() }
+                    } onDeleted: {
+                        // Erst die Einstellungen schließen lassen, dann die gelöschte Community.
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(450))
+                            dismiss()
+                        }
                     }
                 }
             }

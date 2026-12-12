@@ -45,6 +45,8 @@ extension APIClient {
 struct CommunitySettingsChange: Encodable {
     var name: String?
     var description: String?
+    var category: String?
+    var tags: [String]?
     var welcomeMessage: String?
     var rules: String?
     var joinPolicy: String?
@@ -146,5 +148,112 @@ struct CommunityUsage: Decodable, Equatable {
         let plan = try? c.nestedContainer(keyedBy: PlanKeys.self, forKey: .plan)
         planName = plan?.lenient(String.self, .name) ?? plan?.lenient(String.self, .id) ?? "Starter"
         usage = c.lenient(LossyArray<Line>.self, .usage)?.elements ?? []
+    }
+}
+
+// MARK: - Kanäle, News, Löschen
+
+extension APIClient {
+    /// POST /communities/:id/channels (nur Admins).
+    func createChannel(communityId: String, change: ChannelChange, token: String) async throws {
+        let id = try Self.validatedPathId(communityId)
+        _ = try await send("communities/\(id)/channels", method: "POST", token: token, body: change,
+                           as: AdminAck.self, mapFailure: Self.serverTextFailure)
+    }
+
+    /// PATCH /channels/:id: Name, wer lesen und wer schreiben darf (nur Admins).
+    func updateChannel(channelId: String, change: ChannelChange, token: String) async throws {
+        let id = try Self.validatedPathId(channelId)
+        _ = try await send("channels/\(id)", method: "PATCH", token: token, body: change,
+                           as: AdminAck.self, mapFailure: Self.serverTextFailure)
+    }
+
+    /// DELETE /channels/:id. Der letzte Kanal bleibt, das prüft der Server.
+    func deleteChannel(channelId: String, token: String) async throws {
+        let id = try Self.validatedPathId(channelId)
+        _ = try await send("channels/\(id)", method: "DELETE", token: token,
+                           as: AdminAck.self, mapFailure: Self.serverTextFailure)
+    }
+
+    /// GET /communities/:id/news: Einstellungen der automatischen News (nur Admins).
+    func communityNews(communityId: String, token: String) async throws -> CommunityNewsSetup {
+        let id = try Self.validatedPathId(communityId)
+        return try await send("communities/\(id)/news", token: token, as: CommunityNewsSetup.self,
+                              mapFailure: Self.serverTextFailure)
+    }
+
+    /// PUT /communities/:id/news. Nicht gesetzte Felder bleiben.
+    func saveCommunityNews(communityId: String, settings: CommunityNewsSetup.News, token: String) async throws {
+        let id = try Self.validatedPathId(communityId)
+        _ = try await send("communities/\(id)/news", method: "PUT", token: token, body: settings,
+                           as: AdminAck.self, mapFailure: Self.serverTextFailure)
+    }
+
+    /// DELETE /communities/:id: in den Papierkorb, nach 30 Tagen endgültig weg.
+    func deleteCommunity(communityId: String, token: String) async throws {
+        let id = try Self.validatedPathId(communityId)
+        _ = try await send("communities/\(id)", method: "DELETE", token: token,
+                           as: AdminAck.self, mapFailure: Self.serverTextFailure)
+    }
+}
+
+/// Felder für einen Kanal. Rollen: "member" (Alle), "moderator", "owner" (Admins).
+struct ChannelChange: Encodable {
+    var name: String?
+    var readRole: String?
+    var postRole: String?
+}
+
+/// Antwort von GET /communities/:id/news (Server: communities/news.ts).
+struct CommunityNewsSetup: Decodable, Equatable {
+    struct News: Codable, Equatable {
+        var enabled: Bool
+        var channelId: String?
+        var topics: [String]
+        var feeds: [String]
+        var language: String
+        var postsPerDay: Int
+
+        private enum CodingKeys: String, CodingKey { case enabled, channelId, topics, feeds, language, postsPerDay }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            enabled = c.lenient(Bool.self, .enabled) ?? false
+            channelId = c.lenient(String.self, .channelId)
+            topics = c.lenient(LossyArray<String>.self, .topics)?.elements ?? []
+            feeds = c.lenient(LossyArray<String>.self, .feeds)?.elements ?? []
+            language = c.lenient(String.self, .language) ?? "de"
+            postsPerDay = min(5, max(1, c.lenient(Int.self, .postsPerDay) ?? 3))
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(enabled, forKey: .enabled)
+            try c.encode(channelId ?? "", forKey: .channelId)
+            try c.encode(topics, forKey: .topics)
+            try c.encode(feeds, forKey: .feeds)
+            try c.encode(language, forKey: .language)
+            try c.encode(postsPerDay, forKey: .postsPerDay)
+        }
+    }
+
+    struct Topic: Decodable, Equatable, Identifiable {
+        var key: String
+        var label: String
+        var id: String { key }
+    }
+
+    var news: News
+    var topics: [Topic]
+    /// false, wenn die News auf diesem Server ausgeschaltet sind.
+    var available: Bool
+
+    private enum CodingKeys: String, CodingKey { case news, topics, available }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        news = try c.decode(News.self, forKey: .news)
+        topics = c.lenient(LossyArray<Topic>.self, .topics)?.elements ?? []
+        available = c.lenient(Bool.self, .available) ?? false
     }
 }
