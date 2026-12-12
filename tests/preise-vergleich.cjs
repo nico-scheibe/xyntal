@@ -18,7 +18,7 @@ const PLANS = [
     limits: L({ membersPerWorkspace: 25, storageBytes: 26843545600, maxUploadBytes: 104857600, activeAutomations: 50, automationRunsPerMonth: 10000, agents: 10, supportPriority: 'High' }) },
   { id: 'Ultra', name: 'Ultra', priceCents: 7900, yearlyPriceCents: 79000, blurb: 'Für kleine Firmen.', features: ['Alles aus Pro'], aiIncludedCents: 4000, contactSales: false, businessOnly: false, trialDays: 0, intervals: ['month', 'year'], quarterlyPriceCents: 0,
     limits: L({ membersPerWorkspace: 100, storageBytes: 107374182400, maxUploadBytes: 524288000, activeAutomations: 100, automationRunsPerMonth: 50000, agents: null }) },
-  { id: 'Business', name: 'Business', priceCents: 29900, yearlyPriceCents: 299000, quarterlyPriceCents: 89700, intervals: ['quarter', 'year'], businessOnly: true, trialDays: 30, blurb: 'Für mittlere Firmen.', features: ['Vierteljährlich oder jährlich, nur für Unternehmen', 'Alles aus Ultra'], aiIncludedCents: 8000, contactSales: false,
+  { id: 'Business', name: 'Business', priceCents: 29900, yearlyPriceCents: 299000, quarterlyPriceCents: 89700, intervals: ['quarter', 'year'], businessOnly: true, trialDays: 60, blurb: 'Für mittlere Firmen.', features: ['Vierteljährlich oder jährlich, nur für Unternehmen', 'Alles aus Ultra'], aiIncludedCents: 8000, contactSales: false,
     limits: L({ membersPerWorkspace: 300, storageBytes: 536870912000, maxUploadBytes: 1073741824, activeAutomations: 100, automationRunsPerMonth: 100000, agents: null }) },
   { id: 'Enterprise', name: 'Enterprise', priceCents: 0, yearlyPriceCents: 990000, yearlyOnly: true, contactSales: true, businessOnly: false, trialDays: 0, intervals: ['year'], quarterlyPriceCents: 0, blurb: 'Für große Organisationen.', features: ['Alles aus Business'], aiIncludedCents: 15000,
     limits: L({ membersPerWorkspace: null, storageBytes: 1099511627776, maxUploadBytes: 2147483648, activeAutomations: 100, automationRunsPerMonth: 200000, agents: null }) },
@@ -64,7 +64,7 @@ function row(html, label) {
   for (const c of ['month', 'year']) assert.deepEqual(json(P.priceOf(by('Free'), c)), { pre: '', amount: '0 €', unit: 'für immer', say: '0 € für immer', hint: 'Keine Karte nötig' });
   // Firmen
   const biz = P.priceOf(by('Business'), 'year');
-  assert.deepEqual([biz.amount, biz.unit, biz.hint], ['299 €', '/ Monat', '897 € pro Quartal · 30 Tage gratis'], 'Business unabhängig vom Zeitraum');
+  assert.deepEqual([biz.amount, biz.unit, biz.hint], ['299 €', '/ Monat', '897 € pro Quartal · 60 Tage gratis'], 'Business unabhängig vom Zeitraum');
   assert.equal(P.priceOf({ ...by('Business'), trialDays: 0 }, 'month').hint, '897 € pro Quartal');
   const ent = P.priceOf(by('Enterprise'), 'month');
   assert.deepEqual([ent.pre, ent.amount, ent.unit, ent.hint], ['ab', '9.900 €', '/ Jahr', 'Preis auf Anfrage']);
@@ -199,7 +199,7 @@ function row(html, label) {
   assert.equal(P.priceOf(by('Plus'), 'year').hint, 'was 144 € · save 24 €');
   assert.equal(P.priceOf(by('Plus'), 'month').hint, 'Cancel any month');
   assert.equal(P.priceOf(by('Free'), 'month').hint, 'No card needed');
-  assert.equal(P.priceOf(by('Business'), 'month').hint, '897 € per quarter · 30 days free');
+  assert.equal(P.priceOf(by('Business'), 'month').hint, '897 € per quarter · 60 days free');
   const t = P.tableHtml({ kind: 'self', plans: P.split(PLANS).self, cycle: 'month', callCents: CALL, ctaOf: ctaOf(X) });
   assert.match(t, /<span class="xp-vs__tag">Recommended<\/span>/);
   assert.deepEqual(row(t, 'Folders'), ['25', '200', '1,000', 'Unlimited']);

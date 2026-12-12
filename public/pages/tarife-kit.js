@@ -301,7 +301,7 @@ window.XyTarife = (() => {
     if (p.contactSales) return y > 0 ? { pre: T("ab", "from"), amount: euro(y), per: T("pro Jahr · auf Anfrage", "per year · on request"), unit: T("/ Jahr", "/ year") } : na;
     if (onlyYear(p) || (cycle === "year" && twoCycles(p))) return year();
     if (quarterOnly(p)) {
-      return { pre: "", amount: euro(q), per: T("pro Quartal · nur für Unternehmen", "per quarter · companies only") + (p.trialDays > 0 ? T(" · 30 Tage kostenlos", " · 30 days free") : ""), unit: T("/ Quartal", "/ quarter") };
+      return { pre: "", amount: euro(q), per: T("pro Quartal · nur für Unternehmen", "per quarter · companies only") + (p.trialDays > 0 ? T(" · 60 Tage kostenlos", " · 60 days free") : ""), unit: T("/ Quartal", "/ quarter") };
     }
     if (m > 0) return { pre: "", amount: euro(m), per: T("pro Monat", "per month"), unit: T("/ Monat", "/ month") };
     return year();
@@ -421,7 +421,7 @@ window.XyTarife = (() => {
         <p class="xt-row__label" id="xt-row-${key}">${esc(label)}</p>
         <div class="xt-grid${lead ? " xt-grid--co" : ""}">${lead}${list.map((p) => card(p, cardOpts(p))).join("")}</div>
       </div>` : "");
-    const lead = co.length ? `<div class="xt-co"><p class="xt-co__h">${esc(T("Ihr seid 50 oder mehr?", "Are you 50 or more?"))}</p><p class="xt-co__p">${esc(T("Dann zahlt ihr einen Festpreis statt Kosten pro Kopf. Drüben wartet ein Ersparnis-Rechner, und testen könnt ihr 30 Tage kostenlos.", "Then you pay one fixed price instead of paying per head. Over there you'll find a savings calculator, and you can try it free for 30 days."))}</p><a class="xs-tlink" href="/unternehmen">${esc(T("Zur Seite für Firmen", "To the page for companies"))} <i aria-hidden="true">→</i></a></div>` : "";
+    const lead = co.length ? `<div class="xt-co"><p class="xt-co__h">${esc(T("Ihr seid 50 oder mehr?", "Are you 50 or more?"))}</p><p class="xt-co__p">${esc(T("Dann zahlt ihr einen Festpreis statt Kosten pro Kopf. Drüben wartet ein Ersparnis-Rechner, und testen könnt ihr 60 Tage kostenlos.", "Then you pay one fixed price instead of paying per head. Over there you'll find a savings calculator, and you can try it free for 60 days."))}</p><a class="xs-tlink" href="/unternehmen">${esc(T("Zur Seite für Firmen", "To the page for companies"))} <i aria-hidden="true">→</i></a></div>` : "";
     return row("self", T("Für dich und dein Team", "For you and your team"), self) + (co.length ? row("co", T("Für Firmen", "For companies"), co, lead) : "");
   }
 
