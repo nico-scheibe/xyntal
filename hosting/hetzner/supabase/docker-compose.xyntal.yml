@@ -58,6 +58,13 @@ services:
       GOTRUE_HOOK_BEFORE_USER_CREATED_ENABLED: ${BEFORE_USER_CREATED_HOOK_ENABLED:-false}
       GOTRUE_HOOK_BEFORE_USER_CREATED_URI: "${SUPABASE_PUBLIC_URL}/functions/v1/check-signup-captcha"
       GOTRUE_HOOK_BEFORE_USER_CREATED_SECRETS: ${BEFORE_USER_CREATED_HOOK_SECRET:-}
+      # Passwort-Regeln für neue Passwörter, gleich wie Website und Apps (public/password-rules.js,
+      # App-Server server/src/auth/passwordPolicy.ts): mindestens 10 Zeichen, a–z, A–Z, 0–9 und ein
+      # Sonderzeichen. Mengen durch ":" getrennt; "\\:" ist Backslash plus Doppelpunkt, "$$" ein "$".
+      # Dazu die Datenleck-Prüfung (Have I Been Pwned, nur ein Hash-Präfix geht raus; bei Ausfall offen).
+      GOTRUE_PASSWORD_MIN_LENGTH: "10"
+      GOTRUE_PASSWORD_REQUIRED_CHARACTERS: 'abcdefghijklmnopqrstuvwxyz:ABCDEFGHIJKLMNOPQRSTUVWXYZ:0123456789:!@#$$%^&*()_+-=[]{};''\\:"|<>?,./`~'
+      GOTRUE_PASSWORD_HIBP_ENABLED: "true"
       # Im Profil lässt sich Discord nachträglich verknüpfen (Xchange-Rollen nach Tarif).
       GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: "true"
       # Login-Anbieter: in .env eintragen (GOOGLE_*, LINKEDIN_*, APPLE_*, DISCORD_*), siehe README.

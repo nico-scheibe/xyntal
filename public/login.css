@@ -118,19 +118,6 @@
 .field-eye[aria-pressed="true"] .eye-on { display: none; }
 .field-eye[aria-pressed="true"] .eye-off { display: block; }
 
-/* Passwortstärke */
-.pw-meter { display: grid; gap: 8px; margin-top: -6px; }
-.pw-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.pw-bars i { height: 5px; border-radius: 4px; background: #2B2B28; transition: background 0.2s; }
-.pw-label { font-size: 12.5px; color: #73716B; }
-.pw-meter[data-level="1"] .pw-bars i:nth-child(-n+1) { background: #E0705F; }
-.pw-meter[data-level="2"] .pw-bars i:nth-child(-n+2) { background: #D9B25F; }
-.pw-meter[data-level="3"] .pw-bars i:nth-child(-n+3) { background: var(--accent); }
-.pw-meter[data-level="4"] .pw-bars i { background: #3CCF8E; }
-.pw-meter[data-level="1"] .pw-label { color: #E0705F; }
-.pw-meter[data-level="2"] .pw-label { color: #D9B25F; }
-.pw-meter[data-level="3"] .pw-label { color: var(--accent); }
-.pw-meter[data-level="4"] .pw-label { color: #3CCF8E; }
 .waitlist-hp { position: absolute; left: -9999px; }
 /* Bot-Schutz (Cloudflare Turnstile) über „Konto anlegen“. Meist unsichtbar: Solange Cloudflare nichts
    zeigt, ist das Feld leer und der Button rückt um den Formular-Abstand (16px) hoch, damit keine Lücke

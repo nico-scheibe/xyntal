@@ -26,7 +26,8 @@
   <link rel="stylesheet" href="/site-header.css?v=27">
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
-  <link rel="stylesheet" href="/login.css?v=16-fx1">
+  <link rel="stylesheet" href="/login.css?v=17-fx1">
+  <link rel="stylesheet" href="/password-rules.css?v=1">
   <link rel="stylesheet" href="/footer-home.css?v=11-fx1">
   <link rel="stylesheet" href="/flow.css?v=2-fx1">
   <script src="/flow.js?v=1-fx1" defer></script>
@@ -100,13 +101,10 @@
       </label>
       <p class="field-error" id="signup-email-error" hidden></p>
       <label class="field">Passwort
-        <span class="field-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" name="password" autocomplete="new-password" minlength="8" placeholder="mindestens 8 Zeichen" required aria-describedby="pw-strength signup-password-error"><button type="button" class="field-eye" data-eye aria-pressed="false" aria-label="Passwort anzeigen"><svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6c1.6 0 3 .4 4.3 1M21.5 12s-3.5 6-9.5 6c-1.6 0-3-.4-4.3-1M4 4l16 16"/></svg></button></span>
+        <span class="field-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><input type="password" name="password" autocomplete="new-password" minlength="10" placeholder="mindestens 10 Zeichen" required aria-describedby="pw-strength signup-password-error"><button type="button" class="field-eye" data-eye aria-pressed="false" aria-label="Passwort anzeigen"><svg class="eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6c1.6 0 3 .4 4.3 1M21.5 12s-3.5 6-9.5 6c-1.6 0-3-.4-4.3-1M4 4l16 16"/></svg></button></span>
       </label>
       <p class="field-error" id="signup-password-error" hidden></p>
-      <div class="pw-meter" id="pw-strength" data-level="0" aria-live="polite">
-        <span class="pw-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="pw-label">Mindestens 8 Zeichen</span>
-      </div>
+      <div id="pw-strength"></div>
       <label class="field">Geburtsdatum
         <span class="field-box"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" name="birthdate" autocomplete="bday" required aria-describedby="signup-birthdate-error"></span>
       </label>
@@ -215,7 +213,8 @@
 <script src="avatars.js?v=44"></script>
 <script src="notifications.js?v=49"></script>
 <script src="effects.js?v=40"></script>
-<script src="/pages/login.js?v=24"></script>
+<script src="/password-rules.js?v=1"></script>
+<script src="/pages/login.js?v=25"></script>
 <script src="/account-menu.js?v=66" defer></script>
 <script src="/site-search.js?v=8" defer></script>
 <script src="/site-chat.js?v=25" defer></script>

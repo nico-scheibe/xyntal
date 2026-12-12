@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/site-header.css?v=27">
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
+  <link rel="stylesheet" href="/password-rules.css?v=1">
 <link rel="stylesheet" href="/profile-layout.css?v=114">
 <link rel="stylesheet" href="/matching.css?v=111-fx1">
 <link rel="stylesheet" href="/invite.css?v=3">
@@ -546,13 +547,14 @@
                   <input type="password" name="current" autocomplete="current-password">
                 </label>
                 <div class="form-grid two">
-                  <label>Neues Passwort <span class="hint">mind. 8 Zeichen</span>
-                    <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+                  <label>Neues Passwort
+                    <input type="password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="sec-pw-strength">
                   </label>
-                  <label>Wiederholen <span class="hint" aria-hidden="true">&nbsp;</span>
-                    <input type="password" name="password2" autocomplete="new-password" minlength="8" required>
+                  <label>Wiederholen
+                    <input type="password" name="password2" autocomplete="new-password" minlength="10" required>
                   </label>
                 </div>
+                <div id="sec-pw-strength"></div>
                 <label data-pw-nonce hidden>Bestätigungscode aus der E-Mail
                   <input type="text" name="nonce" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
                 </label>
@@ -719,7 +721,8 @@
 <script src="/pages/tarif.js?v=17"></script>
 <script src="/pages/profil-billing.js?v=9"></script>
 <script src="/invite.js?v=5" defer></script>
-<script src="/pages/profil.js?v=31"></script>
+<script src="/password-rules.js?v=1"></script>
+<script src="/pages/profil.js?v=32"></script>
 <script src="/link-icons.js?v=1"></script>
 <script src="/link-editor.js?v=10"></script>
 <script src="/card-stats.js?v=2"></script>
