@@ -620,10 +620,26 @@ emailForm.addEventListener("submit", (e) => {
 // Passwort ändern: aktuelles Passwort prüfen, dann neues setzen
 const pwForm = document.getElementById("sec-password");
 const nonceRow = pwForm.querySelector("[data-pw-nonce]");
+// Passwort-Stärke und Anforderungen (password-rules.js); Supabase setzt dieselben Mindestregeln durch
+let pwAccountEmail = "", pwAccountName = "";
+const pwRules = window.XyntalPassword
+  ? window.XyntalPassword.attach(pwForm.elements.password, document.getElementById("sec-pw-strength"),
+      { email: () => pwAccountEmail, name: () => pwAccountName })
+  : { shout() {}, update() {} };
+sb.auth.getUser().then(({ data }) => {
+  const u = data?.user;
+  pwAccountEmail = u?.email || "";
+  pwAccountName = u?.user_metadata?.full_name || u?.user_metadata?.name || "";
+  pwRules.update();
+}).catch(() => {});
 pwForm.addEventListener("submit", (e) => {
   e.preventDefault();
   submitWith(pwForm, statusOf(pwForm), async (data) => {
-    if ((data.password || "").length < 8) throw new Error("Das neue Passwort braucht mindestens 8 Zeichen.");
+    if (window.XyntalPassword && !window.XyntalPassword.allMet(data.password, pwAccountEmail, pwAccountName)) {
+      pwRules.shout();
+      throw new Error("Dein Passwort erfüllt noch nicht alle Anforderungen.");
+    }
+    if ((data.password || "").length < 10) throw new Error("Das neue Passwort braucht mindestens 10 Zeichen.");
     if (data.password !== data.password2) throw new Error("Die beiden neuen Passwörter stimmen nicht überein.");
     const check = unwrap(await sb.rpc("verify_my_password", { p_password: data.current || "" }));
     if (check === "wrong") throw new Error("Dein aktuelles Passwort stimmt nicht.");

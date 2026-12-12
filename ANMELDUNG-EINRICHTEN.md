@@ -15,6 +15,24 @@ Eingetragen wird alles in Supabase unter
 
 ---
 
+## Passwort-Regeln (Supabase auf xyntal-db)
+
+Website, Desktop-App und iPhone-App zeigen beim Konto anlegen dieselben fünf
+Regeln (`public/password-rules.js`). Damit niemand sie über die Supabase-API
+umgehen kann, setzt GoTrue sie auch selbst durch: `GOTRUE_PASSWORD_MIN_LENGTH`,
+`GOTRUE_PASSWORD_REQUIRED_CHARACTERS` und `GOTRUE_PASSWORD_HIBP_ENABLED`
+(Datenleck-Prüfung) in `hosting/hetzner/supabase/docker-compose.xyntal.yml`.
+
+Nach einer Änderung auf `xyntal-db` übernehmen:
+
+```
+cd /opt/xyntal/site && git pull && sh hosting/hetzner/supabase/install.sh && cd /opt/xyntal/supabase && docker compose up -d auth
+```
+
+Bestehende Passwörter bleiben gültig; die Regeln gelten nur für neue Passwörter.
+Der App-Server prüft dieselben Regeln selbst (`server/src/auth/passwordPolicy.ts`
+im Repo xyntal-app-windows).
+
 ## E-Mail-Bestätigung und Passwort-Reset mit Brevo
 
 **Stand:** Die Website unterstützt beide Abläufe bereits. SMTP ist erst aktiv,

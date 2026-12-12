@@ -10,10 +10,21 @@ setTimeout(async () => {
   }
 }, 800);
 
+// Passwort-Stärke und Anforderungen (password-rules.js); die Regeln setzt Supabase auch durch
+let accountEmail = "";
+sb.auth.getUser().then(({ data }) => { accountEmail = data?.user?.email || ""; pwRules.update(); }).catch(() => {});
+const pwRules = window.XyntalPassword
+  ? window.XyntalPassword.attach(form.elements.password, document.getElementById("pw-strength"), { email: () => accountEmail })
+  : { shout() {}, update() {} };
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   submitWith(form, status, async (data) => {
-    if (data.password.length < 8) throw new Error("Dein Passwort braucht mindestens 8 Zeichen.");
+    if (window.XyntalPassword && !window.XyntalPassword.allMet(data.password, accountEmail)) {
+      pwRules.shout();
+      throw new Error("Dein Passwort erfüllt noch nicht alle Anforderungen.");
+    }
+    if (data.password.length < 10) throw new Error("Dein Passwort braucht mindestens 10 Zeichen.");
     unwrap(await sb.auth.updateUser({ password: data.password }));
     setStatus(status, "Gespeichert! Du wirst zu deinem Profil weitergeleitet …", "ok");
     setTimeout(() => (location.href = "profil"), 1200);

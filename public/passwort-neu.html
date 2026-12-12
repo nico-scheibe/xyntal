@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="/site-header.css?v=27">
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
+  <link rel="stylesheet" href="/password-rules.css?v=1">
   <link rel="stylesheet" href="/footer-home.css?v=11-fx1">
   <link rel="stylesheet" href="/flow.css?v=2-fx1">
   <script src="/flow.js?v=1-fx1" defer></script>
@@ -62,9 +63,10 @@
   <section class="alt page-body">
     <div class="wrap narrow-sm">
       <form id="reset" novalidate>
-        <label>Neues Passwort <span class="hint">mindestens 8 Zeichen</span>
-          <input type="password" name="password" autocomplete="new-password" minlength="8" required>
+        <label>Neues Passwort
+          <input type="password" name="password" autocomplete="new-password" minlength="10" required aria-describedby="pw-strength">
         </label>
+        <div id="pw-strength"></div>
         <button class="btn" type="submit">Passwort speichern</button>
         <p class="form-status" id="status" role="status" aria-live="polite"></p>
       </form>
@@ -127,7 +129,8 @@
 <script src="avatars.js?v=44"></script>
 <script src="notifications.js?v=49"></script>
 <script src="effects.js?v=40"></script>
-<script src="/pages/passwort-neu.js?v=1"></script>
+<script src="/password-rules.js?v=1"></script>
+<script src="/pages/passwort-neu.js?v=2"></script>
 <script src="/account-menu.js?v=66" defer></script>
 <script src="/site-search.js?v=8" defer></script>
 <script src="/site-chat.js?v=25" defer></script>

@@ -340,20 +340,11 @@ document.querySelector(".auth-switch").addEventListener("keydown", (e) => {
 document.querySelectorAll("[data-to]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); setMode(a.dataset.to, true); }));
 if (/^#(registrieren|konto|signup)$/.test(location.hash) || new URLSearchParams(location.search).has("neu")) setMode("signup");
 
-// Passwortstärke: Länge, Groß/klein, Zahl, Sonderzeichen
-const LEVELS = ["Mindestens 8 Zeichen", "Schwach", "Okay", "Gut", "Stark"];
-const pw = signupForm.elements.password, meter = document.getElementById("pw-strength");
-pw.addEventListener("input", () => {
-  const v = pw.value;
-  let level = 0;
-  if (v.length >= 8) {
-    level = 1 + [/[a-z]/.test(v) && /[A-Z]/.test(v), /\d/.test(v), /[^A-Za-z0-9]/.test(v), v.length >= 12].filter(Boolean).length;
-    level = Math.min(4, level);
-  }
-  meter.dataset.level = String(level);
-  const label = LEVELS[level];
-  meter.querySelector(".pw-label").textContent = window.XyntalI18n ? window.XyntalI18n.t(label) : label;
-});
+// Passwort-Stärke und Anforderungen (password-rules.js, gleiche Regeln wie die Apps und der Server)
+const pwRules = window.XyntalPassword
+  ? window.XyntalPassword.attach(signupForm.elements.password, document.getElementById("pw-strength"),
+      { email: signupForm.elements.email, name: signupForm.elements.name })
+  : { shout() {} };
 
 // Einladungscode (= Link-Name der einladenden Person): aus ?code= oder vom gemerkten Einladungslink vorbelegen
 (() => {
@@ -394,11 +385,14 @@ signupForm.addEventListener("submit", (e) => {
     const fieldErrors = {
       name: d.name.trim().length < 2 ? "Bitte gib deinen Namen an." : "",
       email: !d.email ? "Bitte gib deine E-Mail-Adresse ein." : !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()) ? "Bitte gib eine gültige E-Mail-Adresse an." : "",
-      password: !d.password ? "Bitte gib dein Passwort ein." : d.password.length < 8 ? "Dein Passwort braucht mindestens 8 Zeichen." : "",
+      password: !d.password ? "Bitte gib dein Passwort ein."
+        : window.XyntalPassword && !window.XyntalPassword.allMet(d.password, d.email, d.name) ? "Dein Passwort erfüllt noch nicht alle Anforderungen."
+        : d.password.length < 10 ? "Dein Passwort braucht mindestens 10 Zeichen." : "",
       birthdate: birthdateProblem(d.birthdate),
     };
     const order = ["name", "email", "password", "birthdate"];
     for (const f of [...order, "code"]) markFormField(signupForm, f, fieldErrors[f] ? trLogin(fieldErrors[f]) : "");
+    if (fieldErrors.password && d.password) pwRules.shout();
     const first = order.find((f) => fieldErrors[f]);
     if (first) {
       // Gesamtmeldung nur bei mehr als einem leeren Pflichtfeld; bei einem Feld steht der Feldtext in der Meldung
