@@ -58,6 +58,15 @@ assert.equal(S.calc(['slack'], 0).people, 1);
 assert.equal(S.calc(['slack'], 99999).people, S.MAX_PEOPLE);
 assert.equal(S.calc([], 10).saveCents, 0);
 assert.equal(S.calc([], 10).needs.length, 0);
+// 19 Apps; Circle zählt einmal pro Community und braucht ein Community-Abo, Teams zählt pro Mitglied
+assert.equal(S.APPS.length, 19);
+assert.equal(S.calc(['circle'], 10, 300).todayCents, by('circle').cents * 12);
+assert.equal(S.calc(['circle'], 10, 300).needs[0].name, 'Scale');
+assert.equal(S.calc(['teams'], 10, 300).todayCents, 350 * 300 * 12);
+assert.equal(S.calc(['gworkspace'], 3).needs[0].name, 'Plus');
+// Notion und ChatGPT sind auf dunklem Grund weiß
+assert.equal(S.LOGOS.notion.c, '#FFFFFF');
+assert.equal(S.LOGOS.chatgpt.c, '#FFFFFF');
 // jedes App hat ein Logo
 for (const app of S.APPS) assert.ok(S.LOGOS[app.id] && S.LOGOS[app.id].d.length > 50, 'Logo fehlt: ' + app.id);
 // Dollarpreise sind umgerechnet: Slack Pro 8,75 $ zum Kurs 1,0846
