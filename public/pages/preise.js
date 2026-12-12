@@ -29,17 +29,16 @@
 
   // ---- Community-Abos -----------------------------------------------------------------------
   // Bezahlt wird pro Community: der Besitzer bucht, Mitglieder zahlen nichts. Gestaffelt nach
-  // Mitgliederzahl. Noch nicht über die Kasse buchbar – bezahlte Stufen gibt es auf Anfrage als
-  // persönliches Angebot. Arbeitsbereiche der Community bekommen die Grenzen des gleichnamigen
+  // Mitgliederzahl. Gebucht wird auf /tarif; 7 Tage Test ab Scale (nur monatlich, einmal je Konto). Arbeitsbereiche der Community bekommen die Grenzen des gleichnamigen
   // Tarifs (Speicher, KI, Rollen aus /billing/plans).
   const COMMUNITY = [
     { id: "Free", name: "Starter", verifies: 0, members: 25, priceCents: 0, yearlyPriceCents: 0, onboarding: false,
       blurb: () => T("Für den Start einer kleinen Gruppe.", "For getting a small group started.") },
-    { id: "Plus", name: "Growth", verifies: 100, members: 100, priceCents: 3000, yearlyPriceCents: 30000, onboarding: false,
+    { id: "Plus", name: "Growth", verifies: 100, members: 100, priceCents: 3000, yearlyPriceCents: 30000, trialDays: 0, onboarding: false,
       blurb: () => T("Für wachsende Communities bis 100 Leute.", "For growing communities up to 100 people.") },
-    { id: "Pro", name: "Scale", verifies: 500, members: 500, priceCents: 5000, yearlyPriceCents: 50000, onboarding: false,
+    { id: "Pro", name: "Scale", verifies: 500, members: 500, priceCents: 5000, yearlyPriceCents: 50000, trialDays: 7, onboarding: false,
       blurb: () => T("Für aktive Communities mit Rollen und Automationen.", "For active communities with roles and automations.") },
-    { id: "Ultra", name: "Max", verifies: 2000, members: 2000, priceCents: 13000, yearlyPriceCents: 130000, onboarding: true,
+    { id: "Ultra", name: "Max", verifies: 2000, members: 2000, priceCents: 13000, yearlyPriceCents: 130000, trialDays: 7, onboarding: true,
       blurb: () => T("Für große Communities bis 2.000 Mitglieder.", "For large communities up to 2,000 members.") },
   ];
   // Abo-Pakete: Community-Abo und Tarif für den Arbeitsbereich zusammen, günstiger als einzeln.
@@ -332,7 +331,8 @@
   function ctaOf(p) {
     if (p.community) {
       if (K.isFree(p)) return { cta: K.cta.link("/login#registrieren", T("Kostenlos starten", "Start for free")) };
-      return { cta: K.cta.link(`mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal Community ${p.name}`)}`, T("Angebot anfragen", "Request an offer")) };
+      const c = comCta(p);
+      return { cta: K.cta.link(c.href, c.label).replace("<a ", `<a data-com-plan="${esc(p.id)}" `) };
     }
     if (p.contactSales) return { cta: K.cta.contact(p) };
     if (K.isFree(p)) {
@@ -343,6 +343,13 @@
     return { cta: K.cta.link(buyHref(p, signedIn, cycle), T(`${p.name} wählen`, `Choose ${p.name}`)) };
   }
   const tarifHref = () => (cycle === "year" ? "/tarif?zeitraum=jahr" : "/tarif");
+  // Community-Stufe buchen: auf /tarif (pages/tarif-community.js) für eine eigene Community. Der Test
+  // (7 Tage ab Scale) gilt nur monatlich; /login nimmt als next nur Seitennamen an.
+  function comCta(p) {
+    const to = `/tarif?community=${encodeURIComponent(p.name)}${cycle === "year" ? "&zeitraum=jahr" : ""}#tf-community`;
+    const label = p.trialDays > 0 && cycle === "month" ? T(`${p.trialDays} Tage kostenlos testen`, `Try free for ${p.trialDays} days`) : T(`${p.name} buchen`, `Book ${p.name}`);
+    return { href: signedIn ? to : "/login?next=tarif#registrieren", label };
+  }
 
   // ---- Umschalter -----------------------------------------------------------------------------
   const audSeg = X.seg($("[data-aud-seg]"), (v) => setAud(v, true, true));
@@ -417,6 +424,13 @@
       td.querySelector("[data-hint]").textContent = pr.hint;
     });
     if (signedIn) tiersBox.querySelectorAll('[data-vs="self"] a.xt-cta[href^="/tarif"]').forEach((a) => { a.href = tarifHref(); });
+    tiersBox.querySelectorAll("a[data-com-plan]").forEach((a) => {
+      const p = communityPlans().find((q) => q.id === a.dataset.comPlan);
+      if (!p) return;
+      const c = comCta(p);
+      a.href = c.href;
+      a.firstChild.textContent = `${c.label} `;
+    });
     $("[data-cycle-live]").textContent = roll ? (cycle === "year" ? T("Preise jetzt jährlich", "Prices now yearly") : T("Preise jetzt monatlich", "Prices now monthly")) : "";
   }
   function setCycle(next) {

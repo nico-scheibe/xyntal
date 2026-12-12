@@ -152,9 +152,17 @@
       : s.rows.length
         ? T("Mit dieser Auswahl ist Xyntal nicht günstiger. Die festen Preise lohnen sich, sobald mehr Leute oder mehr Apps dazukommen.", "With this selection Xyntal isn't cheaper. The fixed prices pay off as soon as more people or more apps come in.")
         : T("Ohne Auswahl gibt es nichts zu vergleichen.", "Nothing to compare without a selection.");
+    // Community-Stufe: buchen auf /tarif (pages/tarif-community.js). Pakete gibt es weiter als Angebot.
     const com = s.needs.find((x) => x.kind === "com");
     const pk = s.needs.find((x) => x.kind === "pack");
-    $("[data-sp-offer]").href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(pk ? `Xyntal ${pk.name}` : com ? `Xyntal Community ${com.name}` : "Xyntal Angebot")}`;
+    const offer = $("[data-sp-offer]");
+    if (com && !pk && com.yearCents > 0) {
+      offer.href = `/tarif?community=${encodeURIComponent(com.name)}#tf-community`;
+      offer.textContent = T(`${com.name} buchen`, `Book ${com.name}`);
+    } else {
+      offer.href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(pk ? `Xyntal ${pk.name}` : com ? `Xyntal Community ${com.name}` : "Xyntal Angebot")}`;
+      offer.textContent = T("Angebot anfragen", "Request an offer");
+    }
     $("[data-sp-stand]").textContent = T(
       `Listenpreise der Anbieter bei monatlicher Abrechnung, Stand ${new Date(STAND).toLocaleDateString("de-DE")}. Dollarpreise umgerechnet zum EZB-Referenzkurs (1 € = ${String(USD_PER_EUR).replace(".", ",")} $). Xyntal-Preise bei jährlicher Zahlung: Das Community-Abo zahlt der Besitzer für alle Mitglieder, der Tarif gilt für den Arbeitsbereich des Besitzers. Xyntal ersetzt nicht jede Funktion dieser Apps, und KI ist als Monatskontingent im Tarif enthalten. Alle Marken gehören ihren Inhabern.`,
       `Vendors' list prices with monthly billing, as of ${new Date(STAND).toLocaleDateString("en-GB")}. Dollar prices converted at the ECB reference rate (€1 = $${USD_PER_EUR}). Xyntal prices with yearly billing: the owner pays the community plan for all members, the plan covers the owner's workspace. Xyntal doesn't replace every feature of these apps, and AI is included in the plan as a monthly allowance. All trademarks belong to their owners.`);
