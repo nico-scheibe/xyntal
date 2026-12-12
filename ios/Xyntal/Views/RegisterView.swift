@@ -83,6 +83,11 @@ struct RegisterView: View {
         return trimmedEmail.isEmpty ? "Bitte gib deine E-Mail-Adresse ein." : "Das sieht nicht nach einer E-Mail-Adresse aus."
     }
 
+    private var passwordProblem: String? {
+        guard showsProblems, !passwordIsValid else { return nil }
+        return password.isEmpty ? "Bitte wähle ein Passwort." : "Dein Passwort erfüllt noch nicht alle Anforderungen."
+    }
+
     private var repeatProblem: String? {
         if !passwordRepeat.isEmpty && !password.hasPrefix(passwordRepeat) && password != passwordRepeat {
             return "Die Passwörter stimmen nicht überein."
@@ -141,7 +146,7 @@ struct RegisterView: View {
                     }
 
                     VStack(spacing: 10) {
-                        LabeledInput(title: "Passwort", problem: nil) {
+                        LabeledInput(title: "Passwort", problem: passwordProblem) {
                             HStack(spacing: 8) {
                                 Group {
                                     if showsPassword {
@@ -533,7 +538,7 @@ private struct RegisterFilledButtonStyle: ButtonStyle {
             .font(.body.weight(.semibold))
             .foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .opacity(configuration.isPressed ? 0.8 : dimmed ? 0.55 : 1)
+            .background(Theme.accent.opacity(dimmed ? 0.6 : 1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }
