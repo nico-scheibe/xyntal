@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=34">
   <link rel="stylesheet" href="style.css?v=53-fx1">
   <link rel="stylesheet" href="cosmos.css?v=52-fx1">
-  <script src="i18n-en.js?v=247" defer></script>
+  <script src="i18n-en.js?v=249" defer></script>
   <script src="i18n.js?v=36" defer></script>
   <script src="cosmos.js?v=45" defer></script>
   <link rel="stylesheet" href="/backdrop.css?v=9">
@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="/site-search.css?v=8">
   <link rel="stylesheet" href="/tarife.css?v=12-fx1">
-  <link rel="stylesheet" href="/preise.css?v=19">
+  <link rel="stylesheet" href="/preise.css?v=21">
   <meta property="og:url" content="https://xyntal.com/preise">
   <meta property="og:locale" content="de_DE">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Xyntal","item":"https://xyntal.com/"},{"@type":"ListItem","position":2,"name":"Preise","item":"https://xyntal.com/preise"}]},{"@type":"FAQPage","@id":"https://xyntal.com/preise#fragen","mainEntity":[{"@type":"Question","name":"Was kostet Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für den Einstieg nichts: Free ist dauerhaft kostenlos. Bezahlte Tarife sind für alle, die mehr Platz, KI oder Automationen brauchen."}},{"@type":"Question","name":"Welcher Tarif passt zu mir?","acceptedAnswer":{"@type":"Answer","text":"Allein oder zu fünft ohne KI reicht Free. Mit KI in der App, ersten eigenen KI-Agenten oder mehr als fünf Leuten pro Arbeitsbereich ist Plus der Einstieg, für Teams bis 25 Leute oder eigene Rollen und Rechte Pro. Bis 100 Leute passt Ultra, bis 300 Business. Unsicher? Frag unten rechts den Xyntal-Assistenten."}},{"@type":"Question","name":"Was heißt „KI-Anfragen inklusive“?","acceptedAnswer":{"@type":"Answer","text":"Jeder bezahlte Tarif enthält jeden Monat ein Kontingent an Anfragen an die Xyntal KI in der App. Die Zahl ist ein Durchschnitt – lange Anfragen zählen mehr, kurze weniger. Ist es aufgebraucht, kannst du Guthaben aufladen. Im Free-Tarif ist kein Kontingent enthalten: Die KI füllt einmal dein Profil aus und erklärt dreimal im Monat einen geteilten Bildschirm."}},{"@type":"Question","name":"Kann ich jederzeit wechseln oder kündigen?","acceptedAnswer":{"@type":"Answer","text":"Ja. Tarif wechseln und kündigen kannst du jederzeit in der App oder auf der Website unter Profil → Tarif."}},{"@type":"Question","name":"Wer braucht Enterprise?","acceptedAnswer":{"@type":"Answer","text":"Firmen ab 300 Leuten und alle, die einen Jahresvertrag auf Rechnung mit Bestellnummer brauchen. Das läuft nicht über die Kasse, sondern persönlich – mehr dazu unter Xyntal für Firmen."}}]}]}</script>
@@ -109,34 +109,40 @@
       <div class="xp-vs__box" data-vs="com" aria-busy="true" hidden></div>
       <div class="xp-vs__box" data-vs="self" aria-busy="true" hidden></div>
       <div class="xp-vs__box" data-vs="co" aria-busy="true" hidden></div>
+      <div class="xp-pk xp-vs__com-only" data-pakete data-no-i18n hidden></div>
       <p class="xt-fine xp-vs__com-only">Community-Abos bucht der Besitzer für die ganze Community, Mitglieder zahlen nichts. Die Telefon-Verifizierung ist standardmäßig aus; der Besitzer schaltet sie ein, und schon bestätigte Mitglieder zählen nicht ins Kontingent. Ab Scale kannst du 7 Tage kostenlos testen.</p>
       <p class="xt-fine xp-vs__self-only">Monatsabo jederzeit zum Monatsende kündbar. Jahresabo: 12 Monate zum Jahrespreis, danach monatlich kündbar.</p>
       <p class="xt-fine">Endpreise in Euro pro Konto bzw. pro Community. Es wird keine Umsatzsteuer berechnet (Kleinunternehmer nach § 19 UStG).</p>
     </div>
   </section>
 
-  <!-- ============ SPAR-RECHNER: Apps von heute gegen ein Community-Abo ============ -->
+  <!-- ============ SPAR-RECHNER: Apps von heute gegen die nötigen Xyntal-Pläne ============ -->
   <section class="xs-scene xp-sv" id="sparen" aria-labelledby="sparen-title" data-sparen data-in>
     <header class="xs-head">
       <p class="xs-mono xs-label">Spar-Rechner</p>
-      <h2 class="xs-h2" id="sparen-title">Ein Abo statt vieler.</h2>
-      <p class="xs-lead">Wähle die Apps, die ihr heute bezahlt, und stell ein, wie viele ihr seid. Rechts steht, was ihr mit Xyntal im Jahr spart.</p>
+      <h2 class="xs-h2" id="sparen-title">Xyntal statt vieler Abos.</h2>
+      <p class="xs-lead">Wähle die Apps, die ihr heute bezahlt, und stell ein, wie viele ihr seid. Rechts steht, welche Xyntal-Pläne ihr dafür braucht und was ihr im Jahr spart.</p>
     </header>
     <div class="xp-sv__grid">
       <div class="xp-sv__in">
         <p class="xp-sv__l" id="xp-sv-apps-l">Wähle die Apps, die ihr heute nutzt</p>
         <div class="xp-sv__apps" role="group" aria-labelledby="xp-sv-apps-l" data-sp-apps></div>
         <div class="xp-sv__people">
-          <p class="xp-sv__pl"><label for="xp-sv-range">Wie viele seid ihr?</label><b class="xs-num" data-sp-n data-no-i18n></b></p>
+          <p class="xp-sv__pl"><label for="xp-sv-range">Wie viele arbeiten im Team?</label><b class="xs-num" data-sp-n data-no-i18n></b></p>
           <input class="xs-range" id="xp-sv-range" type="range" min="1" max="500" step="1" value="10" data-sp-range>
-          <p class="xp-sv__pl xp-sv__cmp"><span id="xp-sv-cmp-l">Vergleichen mit</span><span class="xp-sv__plans" role="group" aria-labelledby="xp-sv-cmp-l" data-sp-plans></span></p>
+          <div class="xp-sv__mem" data-sp-mem-box hidden>
+            <p class="xp-sv__pl"><label for="xp-sv-mem">Mitglieder in eurer Community</label><b class="xs-num" data-sp-m data-no-i18n></b></p>
+            <input class="xs-range" id="xp-sv-mem" type="range" min="1" max="2000" step="1" value="100" data-sp-mem>
+          </div>
         </div>
       </div>
       <div class="xp-sv__out" aria-live="polite">
         <p class="xp-sv__pl xp-sv__oh"><span class="xp-sv__l">Apps, die ihr ersetzt</span><span class="xp-sv__count" data-sp-count data-no-i18n></span></p>
         <ul class="xp-sv__rows" data-sp-rows data-no-i18n></ul>
         <p class="xp-sv__sum"><span>Summe</span><b class="xs-num" data-sp-today data-no-i18n></b></p>
-        <p class="xp-sv__xy" data-sp-xy data-no-i18n></p>
+        <p class="xp-sv__l xp-sv__nh">Das braucht ihr dafür bei Xyntal</p>
+        <ul class="xp-sv__rows xp-sv__needs" data-sp-needs data-no-i18n></ul>
+        <p class="xp-sv__sum xp-sv__sum--xy"><span>Xyntal</span><b class="xs-num" data-sp-xy data-no-i18n></b></p>
         <div class="xp-sv__save" data-sp-save-box>
           <p class="xp-sv__sh"><b>Ersparnis</b><span class="xs-num" data-sp-save data-no-i18n></span></p>
           <p class="xp-sv__sp" data-sp-save-p data-no-i18n></p>
@@ -297,8 +303,8 @@
 <script src="notifications.js?v=49"></script>
 <script src="effects.js?v=40"></script>
 <script src="/pages/tarife-kit.js?v=3" defer></script>
-<script src="/pages/preise.js?v=14" defer></script>
-<script src="/pages/spar-rechner.js?v=3" defer></script>
+<script src="/pages/preise.js?v=16" defer></script>
+<script src="/pages/spar-rechner.js?v=5" defer></script>
 <script src="/account-menu.js?v=66" defer></script>
 <script src="/xmas-gift-banner.js?v=2" defer></script>
 <script src="/site-search.js?v=8" defer></script>
