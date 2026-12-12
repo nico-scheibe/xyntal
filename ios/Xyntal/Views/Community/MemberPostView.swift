@@ -9,6 +9,10 @@ struct MemberPostView: View {
     let canClosePoll: Bool
     /// Für diese Umfrage läuft gerade eine Abstimmung oder das Schließen. Die Antworten sind dann gesperrt.
     let pollBusy: Bool
+    /// Kanal-Rechte: reagieren, kommentieren, abstimmen.
+    var canReact = true
+    var canComment = true
+    var canVote = true
     let onToggleLike: () -> Void
     let onDelete: () -> Void
     /// Tippen auf eine Antwort: Index der Antwort.
@@ -43,7 +47,7 @@ struct MemberPostView: View {
             }
             if let poll = post.poll {
                 // Die Frage steht mit 12 pt Abstand unter dem Text (10 pt aus dem Stapel plus 2).
-                PollBlock(poll: poll, isBusy: pollBusy, onVote: onVote)
+                PollBlock(poll: poll, isBusy: pollBusy || !canVote, onVote: onVote)
                     .padding(.top, 2)
             }
             if !post.images.isEmpty {
@@ -54,6 +58,14 @@ struct MemberPostView: View {
             // Die Dateien stehen mit 10 pt Abstand unter dem Bildraster (der Stapel gibt 10 pt).
             if !post.files.isEmpty {
                 PostFileList(files: post.files)
+            }
+            if post.hiddenAttachments > 0 {
+                Label(post.hiddenAttachments == 1
+                      ? "1 Anhang, in diesem Kanal nicht für dich freigegeben"
+                      : "\(post.hiddenAttachments) Anhänge, in diesem Kanal nicht für dich freigegeben",
+                      systemImage: "paperclip")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
             }
             footer
         }
@@ -76,7 +88,7 @@ struct MemberPostView: View {
             CommunityReportSheet(target: .post(post.id), authorId: post.authorId, authorName: post.authorName)
         }
         .sheet(isPresented: $showComments) {
-            PostCommentsView(post: post) { count in commentCount = count }
+            PostCommentsView(post: post, canComment: canComment) { count in commentCount = count }
         }
     }
 
@@ -165,7 +177,12 @@ struct MemberPostView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            commentButton
+            .disabled(!canReact)
+            .opacity(canReact ? 1 : 0.4)
+            // Ohne Kommentar-Recht bleiben vorhandene Kommentare lesbar.
+            if canComment || (commentCount ?? post.commentCount) > 0 {
+                commentButton
+            }
             if let caption = post.likeCaption {
                 Text(verbatim: caption)
                     .font(.caption)

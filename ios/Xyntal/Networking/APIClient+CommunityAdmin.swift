@@ -205,6 +205,8 @@ struct ChannelChange: Encodable {
     var name: String?
     var readRole: String?
     var postRole: String?
+    /// Feine Rechte, nur die geänderten (Server: PATCH /channels/:id permissions).
+    var permissions: [String: String]?
 }
 
 /// Antwort von GET /communities/:id/news (Server: communities/news.ts).

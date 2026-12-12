@@ -14,9 +14,15 @@ struct MemberCommunity: Decodable {
         /// nil, wenn der Server die Rolle nicht mitgeschickt hat. Dann wird sie beim Bearbeiten nicht überschrieben.
         var readRole: String?
         var postRole: String?
+        /// Feine Rechte: Schlüssel (comment, attach, openFiles, links, polls, vote, react) → niedrigste Rolle.
+        var permissions: [String: String]
+        /// Was du hier darfst, gleiche Schlüssel. Fehlt ein Schlüssel (älterer Server), gilt er als erlaubt.
+        var abilities: [String: Bool]
+
+        func can(_ key: String) -> Bool { abilities[key] ?? true }
 
         private enum CodingKeys: String, CodingKey {
-            case id, name, canPost, readRole, postRole
+            case id, name, canPost, readRole, postRole, permissions, can
         }
 
         init(from decoder: Decoder) throws {
@@ -26,6 +32,8 @@ struct MemberCommunity: Decodable {
             canPost = container.lenient(Bool.self, .canPost) ?? false
             readRole = container.lenient(String.self, .readRole)
             postRole = container.lenient(String.self, .postRole)
+            permissions = container.lenient([String: String].self, .permissions) ?? [:]
+            abilities = container.lenient([String: Bool].self, .can) ?? [:]
         }
     }
 
@@ -184,9 +192,11 @@ struct ChannelPost: Decodable, Identifiable, Equatable {
     var poll: CommunityPoll?
     /// Kommentare unter dem Beitrag (Server: commentCount).
     var commentCount: Int
+    /// Anhänge, die du ohne das Recht „Anhänge öffnen“ nicht siehst.
+    var hiddenAttachments: Int
 
     private enum CodingKeys: String, CodingKey {
-        case id, author, authorId, authorIsTeam, mine, body, createdAt, reactions, attachments, poll, commentCount
+        case id, author, authorId, authorIsTeam, mine, body, createdAt, reactions, attachments, poll, commentCount, hiddenAttachments
     }
 
     init(from decoder: Decoder) throws {
@@ -202,6 +212,7 @@ struct ChannelPost: Decodable, Identifiable, Equatable {
         attachments = container.lenient(LossyArray<Attachment>.self, .attachments)?.elements ?? []
         poll = container.lenient(CommunityPoll.self, .poll)
         commentCount = clampedCount(container.lenient(Int.self, .commentCount))
+        hiddenAttachments = clampedCount(container.lenient(Int.self, .hiddenAttachments))
     }
 
     var authorName: String { author.nonEmptyText ?? "Mitglied" }

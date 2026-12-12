@@ -7,6 +7,8 @@ struct PostCommentsView: View {
     @Environment(\.dismiss) private var dismiss
 
     let post: ChannelPost
+    /// Ohne das Kanal-Recht „Kommentieren“ fehlt das Eingabefeld.
+    var canComment = true
     /// Neue Anzahl für den Beitrag, wenn sich etwas geändert hat.
     var onCountChanged: (Int) -> Void = { _ in }
 
@@ -63,7 +65,9 @@ struct PostCommentsView: View {
             }
             .listStyle(.plain)
             .refreshable { await load() }
-            .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if canComment { composer }
+            }
             .navigationTitle("Kommentare")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -112,14 +116,16 @@ struct PostCommentsView: View {
                 Text(verbatim: comment.body)
                     .font(.body)
                     .textSelection(.enabled)
-                Button("Antworten") {
-                    // Antworten auf Antworten hängen am obersten Kommentar (eine Ebene).
-                    replyTo = comment.parentId.flatMap { id in comments.first { $0.id == id } } ?? comment
-                    composerFocused = true
+                if canComment {
+                    Button("Antworten") {
+                        // Antworten auf Antworten hängen am obersten Kommentar (eine Ebene).
+                        replyTo = comment.parentId.flatMap { id in comments.first { $0.id == id } } ?? comment
+                        composerFocused = true
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.muted)
+                    .buttonStyle(.plain)
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.muted)
-                .buttonStyle(.plain)
             }
             Spacer(minLength: 0)
         }

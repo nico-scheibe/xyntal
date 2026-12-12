@@ -104,15 +104,13 @@ struct CommunitySettingsView: View {
 
     private var brandSection: some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(displayName)
-                    .font(.system(.footnote, design: .monospaced))
-                    .foregroundStyle(Theme.muted)
-                    .padding(.horizontal, 4)
-                CommunityBrandCard(store: store, name: displayName)
-            }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
+            CommunityBrandCard(store: store, name: displayName)
+                .listRowInsets(EdgeInsets())
+                .listRowBackground(Color.clear)
+        } header: {
+            Text(displayName)
+                .font(.system(.footnote, design: .monospaced))
+                .textCase(nil)
         } footer: {
             Text("Banner wird auf 1500 × 500 px zugeschnitten, das Logo auf 256 × 256 px.")
         }

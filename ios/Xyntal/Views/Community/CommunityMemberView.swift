@@ -278,6 +278,9 @@ private struct MemberFeedContent: View {
                                canDelete: store.canDelete(post),
                                canClosePoll: store.canManage,
                                pollBusy: store.isPollBusy(post),
+                               canReact: store.selectedChannel?.can("react") ?? true,
+                               canComment: store.selectedChannel?.can("comment") ?? true,
+                               canVote: store.selectedChannel?.can("vote") ?? true,
                                onToggleLike: { Task { await store.toggleLike(post) } },
                                onDelete: { Task { await store.delete(post) } },
                                onVote: { option in Task { await store.vote(on: post, option: option) } },
@@ -407,12 +410,21 @@ private struct PostComposer: View {
             }
 
             HStack(alignment: .bottom, spacing: 8) {
-                AttachmentMenu(isFull: composer.isFull,
-                               cameraAvailable: UIImagePickerController.isSourceTypeAvailable(.camera),
-                               onPhotos: { showPhotoPicker = true },
-                               onCamera: openCamera,
-                               onFiles: { showFileImporter = true },
-                               onPoll: store.canPoll ? openPoll : nil)
+                if store.selectedChannel?.can("attach") ?? true {
+                    AttachmentMenu(isFull: composer.isFull,
+                                   cameraAvailable: UIImagePickerController.isSourceTypeAvailable(.camera),
+                                   onPhotos: { showPhotoPicker = true },
+                                   onCamera: openCamera,
+                                   onFiles: { showFileImporter = true },
+                                   onPoll: canStartPoll ? openPoll : nil)
+                } else if canStartPoll {
+                    Button(action: openPoll) {
+                        Image(systemName: "chart.bar.xaxis")
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Umfrage starten")
+                }
 
                 TextField(composer.items.isEmpty ? "Schreib einen Beitrag" : "Beschriftung (optional)",
                           text: $draft.text, axis: .vertical)
@@ -526,6 +538,12 @@ private struct PostComposer: View {
     }
 
     /// Umfrage-Blatt für den Kanal dieses Entwurfs.
+    /// Umfragen: das Kanal-Recht, bei älterem Server das alte Community-Recht.
+    private var canStartPoll: Bool {
+        guard let channel = store.selectedChannel, channel.abilities["polls"] != nil else { return store.canPoll }
+        return channel.can("polls")
+    }
+
     private func openPoll() {
         showPoll = true
     }
