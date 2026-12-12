@@ -30,7 +30,10 @@ struct ChannelEditView: View {
                     ForEach(ChannelRole.all, id: \.self) { Text(ChannelRole.label($0)).tag($0) }
                 }
                 Picker("Schreiben", selection: $postRole) {
-                    ForEach(ChannelRole.all, id: \.self) { Text(ChannelRole.label($0)).tag($0) }
+                    // Schreiben nie weiter als Lesen.
+                    ForEach(ChannelRole.all.filter { rank($0) >= rank(readRole) }, id: \.self) {
+                        Text(ChannelRole.label($0)).tag($0)
+                    }
                 }
             } header: {
                 Text("Rechte")
@@ -82,6 +85,7 @@ struct ChannelEditView: View {
     }
 
     private func save() async {
+        guard !isSaving else { return }
         isSaving = true
         defer { isSaving = false }
         let cleanName = name.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "#"))
@@ -89,7 +93,8 @@ struct ChannelEditView: View {
             try await session.withAccess { token in
                 if let channel {
                     let change = ChannelChange(name: cleanName == channel.name ? nil : cleanName,
-                                               readRole: readRole, postRole: postRole)
+                                               readRole: readRole == (channel.readRole ?? "member") ? nil : readRole,
+                                               postRole: postRole == (channel.postRole ?? "member") ? nil : postRole)
                     try await session.api.updateChannel(channelId: channel.id, change: change, token: token)
                 } else {
                     try await session.api.createChannel(communityId: store.id,
@@ -105,7 +110,9 @@ struct ChannelEditView: View {
     }
 
     private func delete() async {
-        guard let channel else { return }
+        guard let channel, !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         do {
             try await session.withAccess { token in
                 try await session.api.deleteChannel(channelId: channel.id, token: token)

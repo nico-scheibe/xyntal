@@ -11,8 +11,9 @@ struct MemberCommunity: Decodable {
         var name: String
         var canPost: Bool
         /// Wer lesen und wer schreiben darf: "member", "moderator" oder "owner".
-        var readRole: String
-        var postRole: String
+        /// nil, wenn der Server die Rolle nicht mitgeschickt hat. Dann wird sie beim Bearbeiten nicht überschrieben.
+        var readRole: String?
+        var postRole: String?
 
         private enum CodingKeys: String, CodingKey {
             case id, name, canPost, readRole, postRole
@@ -23,8 +24,8 @@ struct MemberCommunity: Decodable {
             id = try container.decodeIdentifier(forKey: .id)
             name = (container.lenient(String.self, .name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             canPost = container.lenient(Bool.self, .canPost) ?? false
-            readRole = container.lenient(String.self, .readRole) ?? "member"
-            postRole = container.lenient(String.self, .postRole) ?? "member"
+            readRole = container.lenient(String.self, .readRole)
+            postRole = container.lenient(String.self, .postRole)
         }
     }
 

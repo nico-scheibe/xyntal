@@ -37,9 +37,15 @@ struct CommunitySettingsView: View {
     @State private var exportURL: URL?
     @State private var errorText: String?
     @State private var askDelete = false
+    @State private var isDeleting = false
+    /// Die Felder werden nur beim ersten Öffnen gefüllt, sonst überschreibt die Rückkehr aus einer Unteransicht die Eingaben.
+    @State private var didFill = false
 
     var body: some View {
         Form {
+            if let errorText {
+                Section { Text(errorText).foregroundStyle(.red) }
+            }
             brandSection
             if let usage {
                 Section("Tarif und Limits") { CommunityPlanCard(usage: usage) }
@@ -54,9 +60,6 @@ struct CommunitySettingsView: View {
             rulesSection
             pauseSection
             exportSection
-            if let errorText {
-                Section { Text(errorText).foregroundStyle(.red) }
-            }
             if settings.canDelete {
                 dangerSection
             }
@@ -90,7 +93,11 @@ struct CommunitySettingsView: View {
             Text("Sie verschwindet sofort für alle. 30 Tage lang kannst du sie noch wiederherstellen oder herunterladen.")
         }
         .task { await loadExtras() }
-        .onAppear(perform: fill)
+        .onAppear {
+            guard !didFill else { return }
+            didFill = true
+            fill()
+        }
     }
 
     // MARK: - Abschnitte
@@ -101,6 +108,7 @@ struct CommunitySettingsView: View {
                 Text(displayName)
                     .font(.system(.footnote, design: .monospaced))
                     .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 4)
                 CommunityBrandCard(store: store, name: displayName)
             }
             .listRowInsets(EdgeInsets())
@@ -187,7 +195,7 @@ struct CommunitySettingsView: View {
         return Section {
             SettingsIconRow(symbol: "newspaper.fill", tint: .orange, title: "News automatisch posten",
                             subtitle: "Neue Beiträge aus deinen Themen") {
-                Toggle("", isOn: draft.enabled).labelsHidden().tint(.green)
+                Toggle("News automatisch posten", isOn: draft.enabled).labelsHidden().tint(.green)
             }
             if draft.wrappedValue.enabled {
                 SettingsIconRow(symbol: "number", tint: .blue, title: "Kanal") {
@@ -242,13 +250,17 @@ struct CommunitySettingsView: View {
                                 value: adminCount.map { $0 == 1 ? "1 Admin" : "\($0) Admins" }) { EmptyView() }
             }
             SettingsIconRow(symbol: "lock.fill", tint: .yellow, title: "Beitrittsanfragen prüfen") {
-                Toggle("", isOn: $approval).labelsHidden().tint(.green)
+                Toggle("Beitrittsanfragen prüfen", isOn: $approval).labelsHidden().tint(.green)
             }
             if approval {
                 ForEach(questions.indices, id: \.self) { index in
                     TextField("Frage \(index + 1)", text: $questions[index])
                 }
-                .onDelete { questions.remove(atOffsets: $0) }
+                .onDelete { offsets in
+                    // Mindestens eine Frage bleibt, das verlangt der Server.
+                    if questions.count > offsets.count { questions.remove(atOffsets: offsets) }
+                }
+                .deleteDisabled(questions.count <= 1)
                 if questions.count < 5 {
                     Button("Frage hinzufügen") { questions.append("") }
                 }
@@ -276,11 +288,11 @@ struct CommunitySettingsView: View {
     private var rulesSection: some View {
         Section {
             SettingsIconRow(symbol: "link", tint: .blue, title: "Links nur von Admins") {
-                Toggle("", isOn: $linksAdminsOnly).labelsHidden().tint(.green)
+                Toggle("Links nur von Admins", isOn: $linksAdminsOnly).labelsHidden().tint(.green)
             }
             SettingsIconRow(symbol: "bubble.left.and.bubble.right.fill", tint: .pink, title: "Keine Privatnachrichten",
                             subtitle: "zwischen Mitgliedern") {
-                Toggle("", isOn: $noMemberDms).labelsHidden().tint(.green)
+                Toggle("Keine Privatnachrichten zwischen Mitgliedern", isOn: $noMemberDms).labelsHidden().tint(.green)
             }
         } header: {
             Text("Regeln in der App")
@@ -333,9 +345,12 @@ struct CommunitySettingsView: View {
             Button {
                 askDelete = true
             } label: {
-                SettingsIconRow(symbol: "trash.fill", tint: .red, title: "Community löschen", titleColor: .red) { EmptyView() }
+                SettingsIconRow(symbol: "trash.fill", tint: .red, title: "Community löschen", titleColor: .red) {
+                    if isDeleting { ProgressView() }
+                }
             }
             .buttonStyle(.plain)
+            .disabled(isDeleting)
         } header: {
             Text("Gefahrenzone")
         } footer: {
@@ -358,8 +373,8 @@ struct CommunitySettingsView: View {
     }
 
     private func accessText(_ channel: MemberCommunity.Channel) -> String {
-        let write = isNewsChannel(channel) ? "Automatisch" : ChannelRole.label(channel.postRole)
-        return "Lesen \(ChannelRole.label(channel.readRole)) · Schreiben \(write)"
+        let write = isNewsChannel(channel) ? "Automatisch" : ChannelRole.label(channel.postRole ?? "member")
+        return "Lesen \(ChannelRole.label(channel.readRole ?? "member")) · Schreiben \(write)"
     }
 
     private func labeledField<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {
@@ -374,7 +389,7 @@ struct CommunitySettingsView: View {
             .trimmingCharacters(in: CharacterSet(charactersIn: "#"))
             .prefix(40)
         newTag = ""
-        guard !tag.isEmpty, !tags.contains(String(tag)), tags.count < 12 else { return }
+        guard !tag.isEmpty, !tags.contains(where: { $0.caseInsensitiveCompare(String(tag)) == .orderedSame }), tags.count < 12 else { return }
         tags.append(String(tag))
     }
 
@@ -427,15 +442,15 @@ struct CommunitySettingsView: View {
             linksAdminsOnly: linksAdminsOnly,
             noMemberDms: noMemberDms)
         if approval && !cleanQuestions.isEmpty { change.joinQuestions = cleanQuestions }
+        if let draft = newsDraft, draft.enabled, draft.channelId == nil {
+            errorText = "Wähle einen Kanal für die News."
+            return
+        }
         do {
             try await session.withAccess { token in
                 try await session.api.updateCommunitySettings(communityId: communityId, changes: change, token: token)
             }
             if let draft = newsDraft, draft != news?.news {
-                if draft.enabled && draft.channelId == nil {
-                    errorText = "Wähle einen Kanal für die News."
-                    return
-                }
                 try await session.withAccess { token in
                     try await session.api.saveCommunityNews(communityId: communityId, settings: draft, token: token)
                 }
@@ -475,6 +490,9 @@ struct CommunitySettingsView: View {
     }
 
     private func deleteCommunity() async {
+        guard !isDeleting else { return }
+        isDeleting = true
+        defer { isDeleting = false }
         do {
             try await session.withAccess { token in
                 try await session.api.deleteCommunity(communityId: communityId, token: token)

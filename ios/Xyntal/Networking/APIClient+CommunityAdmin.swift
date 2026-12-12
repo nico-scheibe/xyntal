@@ -146,7 +146,10 @@ struct CommunityUsage: Decodable, Equatable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let plan = try? c.nestedContainer(keyedBy: PlanKeys.self, forKey: .plan)
-        planName = plan?.lenient(String.self, .name) ?? plan?.lenient(String.self, .id) ?? "Starter"
+        guard let name = plan?.lenient(String.self, .name) ?? plan?.lenient(String.self, .id) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: [CodingKeys.plan], debugDescription: "Tarif fehlt"))
+        }
+        planName = name
         usage = c.lenient(LossyArray<Line>.self, .usage)?.elements ?? []
     }
 }
