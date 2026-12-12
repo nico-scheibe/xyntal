@@ -4,7 +4,7 @@
 // DIESELBEN REGELN stehen in:
 //   - App-Server:   xyntal-app-windows/server/src/auth/passwordPolicy.ts (verbindlich, plus Datenleck-Prüfung)
 //   - Desktop-App:  xyntal-app-windows/qml/components/PasswordRules.js
-//   - iPhone-App:   ios/Xyntal/Support/PasswordRules.swift
+//   - iPhone-App:   ios/Xyntal/Models/PasswordRules.swift
 // Für Website-Konten setzt Supabase dieselben Mindestregeln durch
 // (Auth > Passwort-Einstellungen, siehe ANMELDUNG-EINRICHTEN.md). Tests: tests/password-rules.cjs.
 (function (root) {

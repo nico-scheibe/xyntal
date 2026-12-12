@@ -618,6 +618,13 @@ final class APIClient {
         case (403, "SSO_REQUIRED"):
             return .message("Bitte melde dich über deine Organisation an.")
         case (400, "VALIDATION_FAILED"):
+            // Passwort-Regeln des Servers (auth/passwordPolicy.ts). Die Datenleck-Prüfung gibt es nur dort.
+            if message.contains("data breach") {
+                return .message("Dieses Passwort ist in einem bekannten Datenleck aufgetaucht. Bitte wähle ein anderes.")
+            }
+            if message.hasPrefix("The password needs") {
+                return .message("Dein Passwort erfüllt noch nicht alle Anforderungen.")
+            }
             return .message("Bitte prüfe E-Mail, Passwort und Anzeigename.")
         case (409, "EMAIL_TAKEN"):
             // Einheitlicher Text, egal ob das Konto von xyntal.de stammt. Der Server-Text wird nicht angezeigt.
