@@ -316,5 +316,6 @@
 @media (max-width: 899px) {
   .xp-sv__grid { grid-template-columns: 1fr; border-radius: 22px; }
   .xp-sv__cta { grid-template-columns: 1fr; }
+  .xp-sv__plans { border-radius: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .xp-sv__app, .xp-sv__app i { transition: none; } .xp-sv__app:hover { transform: none; } }
