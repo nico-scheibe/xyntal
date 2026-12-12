@@ -543,6 +543,9 @@ html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
 /* Das „x“ des Schriftzugs ist das Marken-X (zwei Bögen, türkis/creme), genauso blass wie die Buchstaben */
 .foot .foot__mark > .foot__x { display: inline-block; width: .66em; height: .66em; margin-right: .01em; vertical-align: -.04em; overflow: visible; opacity: .2; }
 .foot__main, .foot__base { position: relative; z-index: 1; }
+/* Logo oben links in der Fußzeile: X links neben „xyntal“ (wie footer-home.css; der alte .top-Kopf hatte die Regel mitgebracht) */
+.foot .top__logo { display: inline-flex; align-items: center; gap: 9px; font: 600 1.15rem/1 var(--f-display); font-stretch: 110%; letter-spacing: -.01em; color: var(--t-1); text-decoration: none; }
+.foot .top__logo > svg { flex: none; }
 @media (max-width: 760px) {
   .foot__main { grid-template-columns: 1fr; padding-bottom: var(--s-4); }
   .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
