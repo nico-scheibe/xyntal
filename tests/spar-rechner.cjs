@@ -9,27 +9,42 @@ const S = win.XySparen;
 assert.ok(S, 'spar-rechner.js gibt seine Rechnung frei');
 const by = (id) => S.APPS.find((a) => a.id === id);
 
-// Kleinstes bezahltes Abo, in das alle passen
-assert.equal(S.planFor(1).name, 'Growth');
-assert.equal(S.planFor(100).name, 'Growth');
+// Kleinstes Community-Abo, in das alle passen (Starter ist kostenlos bis 25)
+assert.equal(S.planFor(1).name, 'Starter');
+assert.equal(S.planFor(26).name, 'Growth');
 assert.equal(S.planFor(101).name, 'Scale');
 assert.equal(S.planFor(500).name, 'Scale');
+// Tarif für den Arbeitsbereich: nach Personen und nach dem kleinsten Tarif, der die Funktion hat
+assert.equal(S.teamFor(5).id, 'Free');
+assert.equal(S.teamFor(10).id, 'Plus');
+assert.equal(S.teamFor(3, 'Plus').id, 'Plus');
+assert.equal(S.teamFor(60).id, 'Ultra');
+assert.equal(S.teamFor(500).id, 'Enterprise');
 
-// 10 Leute, Slack + ChatGPT: pro Person × 10 × 12 Monate, dagegen Growth im Jahr (300 €)
+// 10 Leute, Slack + ChatGPT: Slack braucht ein Community-Abo (Starter, 0 €), ChatGPT einen Tarif mit KI (Plus, 120 €)
 const a = S.calc(['slack', 'chatgpt'], 10);
 assert.equal(a.todayCents, (by('slack').cents + 2300) * 10 * 12);
-assert.equal(a.xyntalCents, 30000);
-assert.equal(a.saveCents, a.todayCents - 30000);
+assert.deepEqual(JSON.parse(JSON.stringify(a.needs.map((x) => [x.kind, x.name, x.yearCents]))), [['com', 'Starter', 0], ['team', 'Plus', 12000]]);
+assert.equal(a.xyntalCents, 12000);
+assert.equal(a.saveCents, a.todayCents - 12000);
+// 50 Leute: Community Growth (300 €) + Ultra (790 €); Zoom und Linktree stecken in jedem Konto
+const b = S.calc(['slack', 'notion', 'zoom', 'linktree'], 50);
+assert.deepEqual(JSON.parse(JSON.stringify(b.needs.map((x) => [x.kind, x.name, x.yearCents, x.apps.map((q) => q.id).join('+')]))), [['com', 'Growth', 30000, 'slack'], ['team', 'Ultra', 79000, 'notion'], ['base', null, 0, 'zoom+linktree']]);
+// Nur Notion mit 4 Leuten: Free reicht; Dropbox dazu braucht Plus
+assert.equal(S.calc(['notion'], 4).needs[0].name, 'Free');
+assert.equal(S.calc(['notion', 'dropbox'], 4).needs[0].name, 'Plus');
+// Über 300 Leute im Arbeitsbereich: Enterprise, Preis „ab“
+assert.equal(S.calc(['trello'], 400).from, true);
+// Tarife aus /billing/plans ersetzen den Rückfall
+S.setPlans([{ id: 'Free', name: 'Free', yearlyPriceCents: 0, limits: { membersPerWorkspace: 5 } }, { id: 'Plus', name: 'Plus', yearlyPriceCents: 15000, limits: { membersPerWorkspace: 15 } }]);
+assert.equal(S.calc(['chatgpt'], 10).xyntalCents, 15000);
 // Zapier und Linktree zählen einmal pro Konto, nicht pro Person
 assert.equal(S.calc(['zapier'], 50).todayCents, by('zapier').cents * 12);
 // Grenzen: mindestens 1, höchstens MAX_PEOPLE; ohne Auswahl keine Ersparnis
 assert.equal(S.calc(['slack'], 0).people, 1);
 assert.equal(S.calc(['slack'], 99999).people, S.MAX_PEOPLE);
-assert.ok(S.calc([], 10).saveCents < 0);
-// „Vergleichen mit“: ein größeres Abo gilt, ein zu kleines rückt auf
-assert.equal(S.calc(['slack'], 10, 'Pro').plan.name, 'Scale');
-assert.equal(S.calc(['slack'], 300, 'Plus').plan.name, 'Scale');
-assert.equal(S.calc(['slack'], 10, 'Free').plan.name, 'Growth');
+assert.equal(S.calc([], 10).saveCents, 0);
+assert.equal(S.calc([], 10).needs.length, 0);
 // jedes App hat ein Logo
 for (const app of S.APPS) assert.ok(S.LOGOS[app.id] && S.LOGOS[app.id].d.length > 50, 'Logo fehlt: ' + app.id);
 // Dollarpreise sind umgerechnet: Slack Pro 8,75 $ zum Kurs 1,0846
@@ -42,5 +57,5 @@ assert.match(HTML, /<section class="xs-scene xp-sv" id="sparen"[^>]*data-sparen/
 assert.match(HTML, /01 \/ Tarife[\s\S]*Spar-Rechner[\s\S]*02 \/ KI-Guthaben/);
 const w2 = {};
 vm.runInContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), vm.createContext({ window: w2 }));
-for (const de of ['Spar-Rechner', 'Ein Abo statt vieler.', 'Wähle die Apps, die ihr heute nutzt', 'Vergleichen mit', 'Apps, die ihr ersetzt', 'Summe', 'Ersparnis', 'Angebot anfragen', 'Kostenlos starten', 'Wie viele seid ihr?']) assert.ok(w2.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
+for (const de of ['Spar-Rechner', 'Xyntal statt vieler Abos.', 'Wähle die Apps, die ihr heute nutzt', 'Das braucht ihr dafür bei Xyntal', 'Apps, die ihr ersetzt', 'Summe', 'Ersparnis', 'Angebot anfragen', 'Kostenlos starten', 'Wie viele seid ihr?']) assert.ok(w2.XYNTAL_EN[de], 'Übersetzung fehlt: ' + de);
 console.log('spar-rechner ok');

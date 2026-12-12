@@ -1,7 +1,10 @@
 // Spar-Rechner auf /preise (#sparen): Welche Apps nutzt ihr heute, für wie viele Leute – und was
-// kostet stattdessen ein Community-Abo von Xyntal (ein fester Preis für alle Mitglieder).
+// kostet stattdessen Xyntal. Ein Community-Abo ersetzt nur den Chat; Notizen, Aufgaben, Dateien, KI
+// und Automationen brauchen dazu einen Tarif (Free bis Enterprise), Anrufe und Profilseite stecken
+// in jedem Konto. Der Rechner zeigt deshalb alle Pläne, die für die Auswahl nötig sind.
 // Fremdpreise: Listenpreise der Anbieter bei monatlicher Abrechnung, Stand STAND. Dollarpreise sind
-// zum EZB-Referenzkurs USD_PER_EUR umgerechnet. Xyntal-Preise kommen aus COMMUNITY in preise.js.
+// zum EZB-Referenzkurs USD_PER_EUR umgerechnet. Xyntal-Preise: COMMUNITY in preise.js und die Tarife aus
+// /billing/plans (preise.js meldet sie mit „xyntal:plans“; bis dahin gilt TEAM als Rückfall).
 // Reine Rechnung: window.XySparen (tests/spar-rechner.cjs).
 (() => {
   const X = window.XyTarife;
@@ -13,17 +16,19 @@
   const USD_PER_EUR = 1.0846; // EZB-Referenzkurs vom 08.12.2026
   const usd = (dollars) => Math.round((dollars / USD_PER_EUR) * 100);
   // cents: Preis in Cent pro Monat · flat: pro Konto statt pro Person
+  // need: was bei Xyntal dafür nötig ist – com = Community-Abo, team = Tarif für den Arbeitsbereich
+  // (min: kleinster Tarif, der die Funktion hat), base = in jedem Konto enthalten
   const APPS = [
-    { id: "slack", name: "Slack", plan: "Pro", cents: usd(8.75), kind: () => T("Chat", "Chat") },
-    { id: "notion", name: "Notion", plan: "Plus", cents: usd(10), kind: () => T("Notizen", "Notes") },
-    { id: "chatgpt", name: "ChatGPT", plan: "Plus", cents: 2300, kind: () => T("KI", "AI") },
-    { id: "trello", name: "Trello", plan: "Standard", cents: usd(6), kind: () => T("Aufgaben", "Tasks") },
-    { id: "asana", name: "Asana", plan: "Starter", cents: usd(13.49), kind: () => T("Projekte", "Projects") },
-    { id: "dropbox", name: "Dropbox", plan: "Plus", cents: usd(11.99), kind: () => T("Dateien", "Files") },
-    { id: "zoom", name: "Zoom", plan: "Pro", cents: 1599, kind: () => T("Anrufe", "Calls") },
-    { id: "calendly", name: "Calendly", plan: "Standard", cents: usd(12), kind: () => T("Termine", "Scheduling") },
-    { id: "zapier", name: "Zapier", plan: "Professional", cents: usd(29.99), flat: true, kind: () => T("Automationen", "Automations") },
-    { id: "linktree", name: "Linktree", plan: "Pro", cents: usd(17), flat: true, kind: () => T("Profilseite", "Profile page") },
+    { id: "slack", name: "Slack", need: "com", plan: "Pro", cents: usd(8.75), kind: () => T("Chat", "Chat") },
+    { id: "notion", name: "Notion", need: "team", plan: "Plus", cents: usd(10), kind: () => T("Notizen", "Notes") },
+    { id: "chatgpt", name: "ChatGPT", need: "team", min: "Plus", plan: "Plus", cents: 2300, kind: () => T("KI", "AI") },
+    { id: "trello", name: "Trello", need: "team", plan: "Standard", cents: usd(6), kind: () => T("Aufgaben", "Tasks") },
+    { id: "asana", name: "Asana", need: "team", plan: "Starter", cents: usd(13.49), kind: () => T("Projekte", "Projects") },
+    { id: "dropbox", name: "Dropbox", need: "team", min: "Plus", plan: "Plus", cents: usd(11.99), kind: () => T("Dateien", "Files") },
+    { id: "zoom", name: "Zoom", need: "base", plan: "Pro", cents: 1599, kind: () => T("Anrufe", "Calls") },
+    { id: "calendly", name: "Calendly", need: "team", plan: "Standard", cents: usd(12), kind: () => T("Termine", "Scheduling") },
+    { id: "zapier", name: "Zapier", need: "team", min: "Plus", plan: "Professional", cents: usd(29.99), flat: true, kind: () => T("Automationen", "Automations") },
+    { id: "linktree", name: "Linktree", need: "base", plan: "Pro", cents: usd(17), flat: true, kind: () => T("Profilseite", "Profile page") },
   ];
   // Logos: einfarbige Marken-Glyphen aus Simple Icons (CC0), 24er-Raster, in der Markenfarbe.
   const LOGOS = {
@@ -42,65 +47,95 @@
   const DEFAULT_ON = ["slack", "notion", "chatgpt", "trello"];
   const MAX_PEOPLE = 500;
 
-  // Kleinstes bezahltes Community-Abo, in das alle passen (Starter hat keine KI und zählt hier nicht).
+  // Tarife für Arbeitsbereiche, kleinster zuerst: Mitglieder je Arbeitsbereich (null = unbegrenzt) und
+  // Jahrespreis. Rückfall, solange /billing/plans nicht geladen ist; setPlans() ersetzt ihn.
+  let TEAM = [
+    { id: "Free", name: "Free", members: 5, yearCents: 0 },
+    { id: "Plus", name: "Plus", members: 15, yearCents: 12000 },
+    { id: "Pro", name: "Pro", members: 25, yearCents: 29000 },
+    { id: "Ultra", name: "Ultra", members: 100, yearCents: 79000 },
+    { id: "Business", name: "Business", members: 300, yearCents: 299000 },
+    { id: "Enterprise", name: "Enterprise", members: null, yearCents: 990000, from: true },
+  ];
+  function setPlans(plans) {
+    const list = (Array.isArray(plans) ? plans : [])
+      .filter((p) => p && p.limits && Number.isFinite(p.yearlyPriceCents))
+      .map((p) => ({ id: String(p.id), name: String(p.name || p.id), members: p.limits.membersPerWorkspace ?? null, yearCents: p.yearlyPriceCents, from: !!p.contactSales }))
+      .sort((x, y) => x.yearCents - y.yearCents);
+    if (list.length) TEAM = list;
+  }
+  // Kleinstes Community-Abo, in das alle passen (Starter ist kostenlos bis 25 Mitglieder).
   function planFor(people) {
-    const paid = P.COMMUNITY.filter((c) => c.priceCents > 0).sort((a, b) => a.members - b.members);
-    return paid.find((c) => people <= c.members) || paid[paid.length - 1];
+    const all = [...P.COMMUNITY].sort((a, b) => a.members - b.members);
+    return all.find((c) => people <= c.members) || all[all.length - 1];
   }
-  // Alles in Cent pro Jahr. Fremd-Apps: 12 × Monatspreis; Xyntal: Jahrespreis des Abos.
-  // planId: gewünschtes Abo („Vergleichen mit“); zu kleine Abos rücken auf das kleinste passende auf.
-  function calc(ids, people, planId) {
+  // Kleinster Tarif, in dessen Arbeitsbereich alle passen und der mindestens `min` ist.
+  function teamFor(people, min) {
+    const from = Math.max(0, TEAM.findIndex((t) => t.id === min));
+    return TEAM.slice(from).find((t) => t.members === null || people <= t.members) || TEAM[TEAM.length - 1];
+  }
+  // Alles in Cent pro Jahr. Fremd-Apps: 12 × Monatspreis. Xyntal: Jahrespreise der nötigen Pläne.
+  // needs: [{ kind: "com"|"team"|"base", name, yearCents, from, apps: [App] }] – nur was die Auswahl braucht.
+  function calc(ids, people) {
     const n = Math.min(Math.max(Math.round(Number(people) || 1), 1), MAX_PEOPLE);
-    const rows = APPS.filter((a) => ids.includes(a.id)).map((a) => ({ app: a, yearCents: a.cents * 12 * (a.flat ? 1 : n) }));
+    const picked = APPS.filter((a) => ids.includes(a.id));
+    const rows = picked.map((a) => ({ app: a, yearCents: a.cents * 12 * (a.flat ? 1 : n) }));
     const todayCents = rows.reduce((sum, r) => sum + r.yearCents, 0);
-    const fit = planFor(n);
-    const want = P.COMMUNITY.find((c) => c.id === planId && c.priceCents > 0);
-    const plan = want && want.members >= fit.members ? want : fit;
-    const xyntalCents = plan.yearlyPriceCents;
-    return { people: n, rows, todayCents, plan, fit, xyntalCents, saveCents: todayCents - xyntalCents };
+    const of = (kind) => picked.filter((a) => a.need === kind);
+    const needs = [];
+    if (of("com").length) { const c = planFor(n); needs.push({ kind: "com", id: c.id, name: c.name, yearCents: c.yearlyPriceCents, from: false, apps: of("com") }); }
+    if (of("team").length) {
+      const min = of("team").reduce((m, a) => Math.max(m, TEAM.findIndex((t) => t.id === a.min)), 0);
+      const t = teamFor(n, TEAM[min].id);
+      needs.push({ kind: "team", id: t.id, name: t.name, yearCents: t.yearCents, from: !!t.from, apps: of("team") });
+    }
+    if (of("base").length) needs.push({ kind: "base", id: null, name: null, yearCents: 0, from: false, apps: of("base") });
+    const xyntalCents = needs.reduce((sum, x) => sum + x.yearCents, 0);
+    return { people: n, rows, todayCents, needs, xyntalCents, from: needs.some((x) => x.from), saveCents: todayCents - xyntalCents };
   }
-  window.XySparen = { APPS, LOGOS, STAND, USD_PER_EUR, MAX_PEOPLE, planFor, calc };
+  window.XySparen = { APPS, LOGOS, STAND, USD_PER_EUR, MAX_PEOPLE, planFor, teamFor, setPlans, calc };
 
   const box = document.querySelector("[data-sparen]");
   if (!box) return;
   const $ = (s) => box.querySelector(s);
   let on = new Set(DEFAULT_ON);
   let people = 10;
-  let planId = null; // null = das kleinste passende Abo
 
   const whole = (cents) => euro(Math.round(cents / 100) * 100);
   function paint() {
-    const s = calc([...on], people, planId);
+    const s = calc([...on], people);
     $("[data-sp-apps]").innerHTML = APPS.map((a) => `<button type="button" class="xp-sv__app" data-app="${a.id}" aria-pressed="${on.has(a.id)}" aria-label="${esc(`${a.name} (${a.kind()})`)}" title="${esc(`${a.name} · ${a.kind()}`)}" data-no-i18n>${logo(a.id)}<i aria-hidden="true"></i></button>`).join("");
     $("[data-sp-n]").textContent = s.people === 1 ? T("1 Person", "1 person") : T(`${count(s.people)} Personen`, `${count(s.people)} people`);
     $("[data-sp-range]").style.setProperty("--p", String(((s.people - 1) / (MAX_PEOPLE - 1)) * 100));
-    // „Vergleichen mit“: bezahlte Abos; zu kleine sind gesperrt
-    $("[data-sp-plans]").innerHTML = P.COMMUNITY.filter((c) => c.priceCents > 0).map((c) => `<button type="button" data-sp-plan="${c.id}" aria-pressed="${c.id === s.plan.id}"${c.members < s.fit.members ? " disabled" : ""} data-no-i18n>${esc(c.name)} <span>${esc(euro(c.priceCents))}</span></button>`).join("");
     $("[data-sp-count]").textContent = s.rows.length === 1 ? T("1 App", "1 app") : T(`${s.rows.length} Apps`, `${s.rows.length} apps`);
     $("[data-sp-rows]").innerHTML = s.rows.length
       ? s.rows.map((r) => `<li><span>${esc(r.app.name)}</span><span>${esc(euro(r.app.cents, 2))} <em>${esc(r.app.flat ? T("/ Konto", "/ account") : T("/ Person", "/ person"))}</em></span></li>`).join("")
       : `<li class="is-empty">${esc(T("Wähle links die Apps, die ihr heute nutzt.", "Pick the apps you use today on the left."))}</li>`;
     $("[data-sp-today]").textContent = `${whole(s.todayCents)} ${T("/ Jahr", "/ year")}`;
-    $("[data-sp-xy]").textContent = T(
-      `Xyntal ${s.plan.name} für ${s.people === 1 ? "1 Person" : `${count(s.people)} Personen`} = ${whole(s.xyntalCents)} / Jahr`,
-      `Xyntal ${s.plan.name} for ${s.people === 1 ? "1 person" : `${count(s.people)} people`} = ${whole(s.xyntalCents)} / year`);
+    // Was ihr bei Xyntal braucht: je nötigem Plan eine Zeile mit den Apps, die er ersetzt
+    const names = (x) => x.apps.map((a) => a.name).join(", ");
+    const label = (x) => x.kind === "com" ? T(`Community-Abo ${x.name}`, `Community plan ${x.name}`) : x.kind === "team" ? T(`Tarif ${x.name}`, `${x.name} plan`) : T("In jedem Konto enthalten", "Included in every account");
+    const price = (x) => `${x.from ? `${T("ab", "from")} ` : ""}${whole(x.yearCents)}`;
+    $("[data-sp-needs]").innerHTML = s.needs.length
+      ? s.needs.map((x) => `<li><span><b>${esc(label(x))}</b><small>${esc(T(`ersetzt ${names(x)}`, `replaces ${names(x)}`))}</small></span><span>${esc(price(x))} <em>${esc(T("/ Jahr", "/ year"))}</em></span></li>`).join("")
+      : `<li class="is-empty">${esc(T("Hier stehen die Xyntal-Pläne, die eure Auswahl ersetzen.", "The Xyntal plans that replace your selection show up here."))}</li>`;
+    $("[data-sp-xy]").textContent = `${s.from ? `${T("ab", "from")} ` : ""}${whole(s.xyntalCents)} ${T("/ Jahr", "/ year")}`;
     const win = s.saveCents > 0;
     $("[data-sp-save-box]").classList.toggle("is-none", !win);
     $("[data-sp-save]").textContent = win ? whole(s.saveCents) : "–";
     $("[data-sp-save-p]").textContent = win
-      ? T(`Mit Xyntal ${s.plan.name} ${s.people === 1 ? "sparst du" : `spart ihr mit ${count(s.people)} Personen`} ${whole(s.saveCents)} im Jahr gegenüber den Listenpreisen ${s.rows.length === 1 ? "dieser App" : "eurer Apps"}.`,
-          `Xyntal ${s.plan.name} saves ${s.people === 1 ? "you" : `your ${count(s.people)} people`} ${whole(s.saveCents)} per year compared to the list price of ${s.rows.length === 1 ? "this app" : "your apps"}.`)
+      ? T(`Mit Xyntal ${s.people === 1 ? "sparst du" : `spart ihr mit ${count(s.people)} Personen`} ${s.from ? "bis zu " : ""}${whole(s.saveCents)} im Jahr gegenüber den Listenpreisen ${s.rows.length === 1 ? "dieser App" : "eurer Apps"}.`,
+          `Xyntal saves ${s.people === 1 ? "you" : `your ${count(s.people)} people`} ${s.from ? "up to " : ""}${whole(s.saveCents)} per year compared to the list price of ${s.rows.length === 1 ? "this app" : "your apps"}.`)
       : s.rows.length
-        ? T("Mit dieser Auswahl ist Xyntal nicht günstiger. Der feste Preis lohnt sich, sobald mehr Leute oder mehr Apps dazukommen.", "With this selection Xyntal isn't cheaper. The fixed price pays off as soon as more people or more apps come in.")
+        ? T("Mit dieser Auswahl ist Xyntal nicht günstiger. Die festen Preise lohnen sich, sobald mehr Leute oder mehr Apps dazukommen.", "With this selection Xyntal isn't cheaper. The fixed prices pay off as soon as more people or more apps come in.")
         : T("Ohne Auswahl gibt es nichts zu vergleichen.", "Nothing to compare without a selection.");
-    $("[data-sp-offer]").href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal Community ${s.plan.name}`)}`;
+    const com = s.needs.find((x) => x.kind === "com");
+    $("[data-sp-offer]").href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(com ? `Xyntal Community ${com.name}` : "Xyntal Angebot")}`;
     $("[data-sp-stand]").textContent = T(
-      `Listenpreise der Anbieter bei monatlicher Abrechnung, Stand ${new Date(STAND).toLocaleDateString("de-DE")}. Dollarpreise umgerechnet zum EZB-Referenzkurs (1 € = ${String(USD_PER_EUR).replace(".", ",")} $). Xyntal ersetzt nicht jede Funktion dieser Apps, und KI ist als Monatskontingent für die Community enthalten. Alle Marken gehören ihren Inhabern.`,
-      `Vendors' list prices with monthly billing, as of ${new Date(STAND).toLocaleDateString("en-GB")}. Dollar prices converted at the ECB reference rate (€1 = $${USD_PER_EUR}). Xyntal doesn't replace every feature of these apps, and AI is included as a monthly allowance for the community. All trademarks belong to their owners.`);
+      `Listenpreise der Anbieter bei monatlicher Abrechnung, Stand ${new Date(STAND).toLocaleDateString("de-DE")}. Dollarpreise umgerechnet zum EZB-Referenzkurs (1 € = ${String(USD_PER_EUR).replace(".", ",")} $). Xyntal-Preise bei jährlicher Zahlung: Das Community-Abo zahlt der Besitzer für alle Mitglieder, der Tarif gilt für den Arbeitsbereich des Besitzers. Xyntal ersetzt nicht jede Funktion dieser Apps, und KI ist als Monatskontingent im Tarif enthalten. Alle Marken gehören ihren Inhabern.`,
+      `Vendors' list prices with monthly billing, as of ${new Date(STAND).toLocaleDateString("en-GB")}. Dollar prices converted at the ECB reference rate (€1 = $${USD_PER_EUR}). Xyntal prices with yearly billing: the owner pays the community plan for all members, the plan covers the owner's workspace. Xyntal doesn't replace every feature of these apps, and AI is included in the plan as a monthly allowance. All trademarks belong to their owners.`);
   }
   box.addEventListener("click", (e) => {
-    const pl = e.target.closest("[data-sp-plan]");
-    if (pl && !pl.disabled) { planId = pl.dataset.spPlan; paint(); box.querySelector(`[data-sp-plan="${planId}"]`)?.focus(); return; }
     const b = e.target.closest("[data-app]");
     if (!b) return;
     const id = b.dataset.app;
@@ -110,5 +145,7 @@
   });
   $("[data-sp-range]").addEventListener("input", (e) => { people = Number(e.target.value); paint(); });
   document.addEventListener("xyntal:lang", paint);
+  document.addEventListener("xyntal:plans", (e) => { setPlans(e.detail); paint(); });
+  if (P.plans) setPlans(P.plans);
   paint();
 })();
