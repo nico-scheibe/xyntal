@@ -113,7 +113,25 @@
     const xyntalCents = needs.reduce((sum, x) => sum + x.yearCents, 0);
     return { people: n, members: m, hasCom: !!c, rows, todayCents, needs, pack, xyntalCents, from: needs.some((x) => x.from), saveCents: todayCents - xyntalCents };
   }
-  window.XySparen = { APPS, WORDMARKS, STAND, USD_PER_EUR, MAX_PEOPLE, MAX_MEMBERS, planFor, teamFor, setPlans, calc };
+  // Mitglieder-Regler: jede Community-Stufe bekommt gleich viel Platz (0–1000 in gleichen Abschnitten),
+  // an den Stufengrenzen (25, 100, 500, 2.000) rastet er ein. STOPS: [1, 25, 100, 500, 2000].
+  const STOPS = () => [1, ...[...P.COMMUNITY].sort((a, b) => a.members - b.members).map((c) => c.members)];
+  const SNAP = 14;
+  function posToMembers(pos) {
+    const st = STOPS(), seg = 1000 / (st.length - 1);
+    const near = Math.round(pos / seg);
+    if (Math.abs(pos - near * seg) <= SNAP) return st[near];
+    const i = Math.min(Math.floor(pos / seg), st.length - 2);
+    return Math.round(st[i] + ((pos - i * seg) / seg) * (st[i + 1] - st[i]));
+  }
+  function membersToPos(m) {
+    const st = STOPS(), seg = 1000 / (st.length - 1);
+    const v = Math.min(Math.max(m, st[0]), st[st.length - 1]);
+    let i = st.findIndex((x, k) => k < st.length - 1 && v <= st[k + 1]);
+    if (i < 0) i = st.length - 2;
+    return Math.round((i + (v - st[i]) / (st[i + 1] - st[i])) * seg);
+  }
+  window.XySparen = { APPS, WORDMARKS, STAND, USD_PER_EUR, MAX_PEOPLE, MAX_MEMBERS, posToMembers, membersToPos, planFor, teamFor, setPlans, calc };
 
   const box = document.querySelector("[data-sparen]");
   if (!box) return;
@@ -126,11 +144,22 @@
   function paint() {
     const s = calc([...on], people, members);
     $("[data-sp-apps]").innerHTML = APPS.map((a) => `<button type="button" class="xp-sv__app" data-app="${a.id}" aria-pressed="${on.has(a.id)}" aria-label="${esc(`${a.name} (${a.kind()})`)}" title="${esc(`${a.name} · ${a.kind()}`)}" data-wm="${WORDMARKS.includes(a.id)}" data-no-i18n>${logo(a)}<i aria-hidden="true"></i></button>`).join("");
-    $("[data-sp-n]").textContent = s.people === 1 ? T("1 Person", "1 person") : T(`${count(s.people)} Personen`, `${count(s.people)} people`);
+    // Zahl rechts ist ein Eingabefeld; solange jemand darin tippt, wird es nicht überschrieben
+    const setNum = (el, v) => { if (document.activeElement !== el) el.value = String(v); el.style.width = `${Math.max(String(el.value).length, 1) + 0.6}ch`; };
+    setNum($("[data-sp-n-in]"), s.people);
+    $("[data-sp-n-in]").setAttribute("aria-label", T("Personen im Team", "People in the team"));
+    $("[data-sp-m-in]").setAttribute("aria-label", T("Mitglieder der Community", "Members of the community"));
+    $("[data-sp-n]").textContent = s.people === 1 ? T("Person", "person") : T("Personen", "people");
     $("[data-sp-range]").style.setProperty("--p", String(((s.people - 1) / (MAX_PEOPLE - 1)) * 100));
     $("[data-sp-mem-box]").hidden = !s.hasCom;
-    $("[data-sp-m]").textContent = s.members === 1 ? T("1 Mitglied", "1 member") : T(`${count(s.members)} Mitglieder`, `${count(s.members)} members`);
-    $("[data-sp-mem]").style.setProperty("--p", String(((s.members - 1) / (MAX_MEMBERS - 1)) * 100));
+    setNum($("[data-sp-m-in]"), s.members);
+    $("[data-sp-m]").textContent = s.members === 1 ? T("Mitglied", "member") : T("Mitglieder", "members");
+    const pos = membersToPos(s.members);
+    if (document.activeElement !== $("[data-sp-mem]")) $("[data-sp-mem]").value = String(pos);
+    $("[data-sp-mem]").style.setProperty("--p", String(pos / 10));
+    if (document.activeElement !== $("[data-sp-range]")) $("[data-sp-range]").value = String(s.people);
+    const tier = planFor(s.members);
+    $("[data-sp-ticks]").innerHTML = [...P.COMMUNITY].sort((a, b) => a.members - b.members).map((c) => `<span${c.id === tier.id ? ' class="is-on"' : ""}>${esc(c.name)} <i>${esc(count(c.members))}</i></span>`).join("");
     $("[data-sp-count]").textContent = s.rows.length === 1 ? T("1 App", "1 app") : T(`${s.rows.length} Apps`, `${s.rows.length} apps`);
     $("[data-sp-rows]").innerHTML = s.rows.length
       ? s.rows.map((r) => `<li><span>${esc(r.app.name)}</span><span>${esc(euro(r.app.cents, 2))} <em>${esc(r.app.flat ? T("/ Konto", "/ account") : r.app.need === "com" ? T("/ Mitglied", "/ member") : T("/ Person", "/ person"))}</em></span></li>`).join("")
@@ -178,7 +207,15 @@
     box.querySelector(`[data-app="${id}"]`)?.focus();
   });
   $("[data-sp-range]").addEventListener("input", (e) => { people = Number(e.target.value); paint(); });
-  $("[data-sp-mem]").addEventListener("input", (e) => { members = Number(e.target.value); paint(); });
+  $("[data-sp-mem]").addEventListener("input", (e) => { members = posToMembers(Number(e.target.value)); paint(); });
+  // Zahl direkt eintippen: beim Tippen rechnen, beim Verlassen auf den erlaubten Bereich setzen
+  for (const [sel, set, max] of [["[data-sp-n-in]", (v) => { people = v; }, MAX_PEOPLE], ["[data-sp-m-in]", (v) => { members = v; }, MAX_MEMBERS]]) {
+    const el = $(sel);
+    el.addEventListener("input", () => { const v = Math.round(Number(el.value)); if (v >= 1) { set(Math.min(v, max)); paint(); } });
+    el.addEventListener("blur", () => paint());
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") el.blur(); });
+    el.addEventListener("focus", () => el.select());
+  }
   document.addEventListener("xyntal:lang", paint);
   document.addEventListener("xyntal:plans", (e) => { setPlans(e.detail); paint(); });
   if (P.plans) setPlans(P.plans);

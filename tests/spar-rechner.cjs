@@ -48,6 +48,15 @@ assert.equal(S.calc(['slack', 'notion'], 20, 400).needs[0].yearCents, 65000);
 assert.equal(S.calc(['slack', 'notion'], 4, 100).pack, null);
 assert.equal(S.calc(['notion', 'chatgpt'], 10, 100).pack, null);
 assert.equal(S.calc(['slack'], 10, 100).pack, null);
+// Mitglieder-Regler: gleiche Abschnitte je Stufe, rastet an 25, 100, 500 und 2.000 ein
+assert.equal(S.posToMembers(0), 1);
+assert.equal(S.posToMembers(250), 25);
+assert.equal(S.posToMembers(258), 25);
+assert.equal(S.posToMembers(495), 100);
+assert.equal(S.posToMembers(750), 500);
+assert.equal(S.posToMembers(1000), 2000);
+assert.equal(S.posToMembers(625), 300);
+for (const m of [1, 12, 25, 60, 100, 300, 500, 1250, 2000]) assert.ok(Math.abs(S.posToMembers(S.membersToPos(m)) - m) <= Math.max(2, m * 0.02), 'hin und zurück: ' + m);
 // Tarife aus /billing/plans ersetzen den Rückfall
 S.setPlans([{ id: 'Free', name: 'Free', yearlyPriceCents: 0, limits: { membersPerWorkspace: 5 } }, { id: 'Plus', name: 'Plus', yearlyPriceCents: 15000, limits: { membersPerWorkspace: 15 } }]);
 assert.equal(S.calc(['chatgpt'], 10).xyntalCents, 15000);
