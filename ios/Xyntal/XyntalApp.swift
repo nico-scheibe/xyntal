@@ -25,9 +25,13 @@ struct XyntalApp: App {
         session.onWillSignOut = { [weak calls] in
             await calls?.releaseForSignOut()
         }
+        // Aufgaben nutzen die Sitzung für Anfragen (und fallen ohne sie auf den Schlüsselbund zurück).
+        TaskStore.shared.session = session
         // Jedes Sitzungsende (auch Kontolöschung oder abgelaufenes Token): Mikrofon und Kamera sofort aus.
         session.onSessionCleared = { [weak calls] token in
             calls?.sessionEnded(token: token)
+            // Aufgaben, Zwischenspeicher (auch fürs Widget) und Warteschlange gehören zur Anmeldung.
+            TaskStore.shared.clear()
         }
         _session = State(initialValue: session)
         _conversations = State(initialValue: conversations)
