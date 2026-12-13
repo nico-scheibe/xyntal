@@ -13,13 +13,15 @@ struct CommunityMemberView: View {
     let welcome: String?
     /// Meldet ein geändertes Logo an den Aufrufer, damit die Liste es ohne neuen Netzaufruf zeigt.
     var onAvatarChanged: (String?) -> Void = { _ in }
+    /// Die Community wurde gelöscht oder verlassen: der Aufrufer nimmt sie sofort aus seiner Liste.
+    var onGone: () -> Void = {}
 
     @State private var store: MemberCommunityStore?
 
     var body: some View {
         Group {
             if let store {
-                MemberFeedContent(community: community, store: store, welcome: welcome)
+                MemberFeedContent(community: community, store: store, welcome: welcome, onGone: onGone)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -48,6 +50,7 @@ private struct MemberFeedContent: View {
     let community: DiscoverCommunity
     let store: MemberCommunityStore
     let welcome: String?
+    let onGone: () -> Void
 
     /// Der Schreibanstoß im leeren Kanal setzt den Cursor ins Eingabefeld der Schreibzeile.
     @FocusState private var composerFocused: Bool
@@ -182,6 +185,7 @@ private struct MemberFeedContent: View {
             switch tool {
             case .info:
                 CommunityInfoView(store: store, community: community) {
+                    onGone()
                     Task {
                         try? await Task.sleep(for: .milliseconds(450))
                         dismiss()
@@ -202,6 +206,7 @@ private struct MemberFeedContent: View {
                     CommunitySettingsView(store: store, settings: settings) {
                         Task { await store.load() }
                     } onDeleted: {
+                        onGone()
                         // Erst die Einstellungen schließen lassen, dann die gelöschte Community.
                         Task {
                             try? await Task.sleep(for: .milliseconds(450))

@@ -437,6 +437,8 @@ struct CommunityDetailView: View {
             if current.isMember {
                 CommunityMemberView(community: current, welcome: welcomeName) { avatar in
                     store.updateAvatar(avatar, communityId: community.id)
+                } onGone: {
+                    store.remove(id: community.id)
                 }
             } else {
                 nonMemberList

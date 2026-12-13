@@ -195,9 +195,11 @@ extension APIClient {
     }
 
     /// DELETE /communities/:id: in den Papierkorb, nach 30 Tagen endgültig weg.
-    func deleteCommunity(communityId: String, token: String) async throws {
+    /// permanent: sofort endgültig löschen (?permanent=1), ohne Papierkorb und ohne Wiederherstellen.
+    func deleteCommunity(communityId: String, permanent: Bool = false, token: String) async throws {
         let id = try Self.validatedPathId(communityId)
         _ = try await send("communities/\(id)", method: "DELETE", token: token,
+                           query: permanent ? [URLQueryItem(name: "permanent", value: "1")] : nil,
                            as: AdminAck.self, mapFailure: Self.serverTextFailure)
     }
 }
