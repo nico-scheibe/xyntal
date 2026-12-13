@@ -64,7 +64,7 @@
         + `<a class="xp-pk__cta" href="mailto:admin@xyntal.com?subject=${encodeURIComponent(`Xyntal ${k.name()}`)}">${esc(T("Angebot anfragen", "Request an offer"))}</a></li>`;
     }).join("");
     if (!cards) return "";
-    return `<p class="xp-pk__h"><b>${esc(T("Abo-Pakete", "Bundles"))}</b> ${esc(T("Community-Abo und Tarif für euren Arbeitsbereich zusammen, günstiger als einzeln.", "Community plan and a plan for your workspace together, cheaper than separately."))}</p><ul class="xp-pk__list">${cards}</ul>`;
+    return `<p class="xp-pk__h"><b>${esc(T("Abo-Pakete", "Bundles"))}</b> ${esc(T("Community-Abo und Tarif für euren Arbeitsbereich zusammen, günstiger als einzeln.", "A community plan and a workspace plan together, for less than buying them separately."))}</p><ul class="xp-pk__list">${cards}</ul>`;
   }
   // verifies: Telefon-Verifizierungen pro Monat (SMS-Code). Standardmäßig aus, der Besitzer schaltet sie ein;
   // wer schon bestätigt ist (kontoweit), zählt nicht noch einmal.
