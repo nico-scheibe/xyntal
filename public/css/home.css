@@ -1,0 +1,271 @@
+/* Xyntal – Startseite. Ein ruhiger, vergrößerter Blick in die App.
+   Farben nur aus dem App-Code: Grund #0B0D10, Fläche #1C2028, Text #EDEFF2 / #C3C7CF / #A9AEB8,
+   Türkis #8CCFC6 ausschließlich für Klickbares. Flach: keine Schatten, kein Glas, keine Verläufe.
+   Raster 8 px. Bewegt werden nur transform und opacity (Ausnahme: clip-path beim Hero-Bild, einmalig). */
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/plusjakarta-400-latin.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(../fonts/plusjakarta-600-latin.woff2) format("woff2");
+}
+
+:root {
+  --bg: #0B0D10;
+  --surface: #1C2028;
+  --text: #EDEFF2;
+  --text-2: #C3C7CF;
+  --text-3: #A9AEB8;
+  --accent: #8CCFC6;
+  --accent-hover: color-mix(in srgb, #8CCFC6 84%, #EDEFF2);
+  --on-accent: #0B0D10;
+  --line: rgba(255, 255, 255, .08);
+  --line-strong: rgba(255, 255, 255, .10);
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --nav-h: 56px;
+  --sec-y: 120px;
+  --pad-x: 40px;
+  --font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--text); -webkit-text-size-adjust: 100%; scroll-padding-top: var(--nav-h); }
+body.hp { margin: 0; font: 400 17px/1.47 var(--font); color: var(--text); background: var(--bg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+:where(.hp) :where(h1, h2, h3, p, ul, ol, figure) { margin: 0; padding: 0; }
+:where(.hp) :where(ul, ol) { list-style: none; }
+.hp img { display: block; max-width: 100%; height: auto; }
+.hp b, .hp strong { font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+.hp-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- Raster ---------- */
+.hp-wrap { width: 100%; max-width: calc(1200px + 2 * var(--pad-x)); margin: 0 auto; padding: 0 var(--pad-x); }
+.hp-wide { width: 100%; max-width: calc(1440px + 2 * var(--pad-x)); margin: 0 auto; padding: 0 var(--pad-x); }
+.hp-sec { padding: var(--sec-y) 0; }
+.hp-story, .hp-safe { background: var(--surface); }
+
+/* ---------- Typo ---------- */
+.hp-hero__h, .hp-h2, .hp-step__h, .hp-safe__h { font-weight: 600; letter-spacing: -.02em; line-height: 1.08; color: var(--text); }
+.hp-hero__h { font-size: 72px; }
+.hp-h2 { font-size: 48px; max-width: 640px; text-wrap: balance; }
+.hp-step__h, .hp-safe__h { text-wrap: balance; }
+.hp-tag, .hp-body, .hp-step__p, .hp-safe__p { text-wrap: pretty; }
+.hp-tag, .hp-body { font-size: 17px; line-height: 1.47; color: var(--text-2); max-width: 640px; }
+.hp-small { font-size: 14px; line-height: 1.43; color: var(--text-3); }
+
+/* ---------- Fokus, gemeinsam für alles Klickbare ---------- */
+.hp a, .hp button { -webkit-tap-highlight-color: transparent; }
+.hp a:focus-visible, .hp button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hp .hp-btn:focus-visible { border-radius: 16px; }
+
+/* ---------- Knöpfe: primär = Akzentfläche ---------- */
+.hp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 48px; padding: 0 24px; border: 0; border-radius: 16px;
+  background: var(--accent); color: var(--on-accent);
+  font: 600 17px/1 var(--font); letter-spacing: -.005em; text-decoration: none; white-space: nowrap;
+  cursor: pointer; user-select: none;
+  transition: background-color 150ms ease, opacity 150ms ease, transform 150ms ease;
+}
+.hp-btn:hover { background: var(--accent-hover); }
+.hp-btn:active { transform: scale(.97); }
+.hp-btn--sm { height: 32px; padding: 0 16px; font-size: 14px; }
+.hp-btn[aria-disabled="true"], .hp-btn:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+/* Ladezustand (js/home.js): Text wechselt auf „Download startet …“, Knopf bleibt in seiner Breite */
+.hp-btn[aria-busy="true"] { cursor: progress; opacity: .72; pointer-events: none; }
+
+/* ---------- Sekundär: Text-Link mit Pfeil ---------- */
+.hp-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px;
+  color: var(--accent); font: 600 17px/1.2 var(--font); text-decoration: none; cursor: pointer;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.hp-link .hp-arr { display: inline-block; transition: transform 150ms ease; }
+.hp-link:hover .hp-arr { transform: translateX(4px); }
+.hp-link:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.hp-link:active { transform: scale(.97); opacity: .8; }
+.hp-link[aria-disabled="true"] { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.hp-link[aria-busy="true"] { cursor: progress; opacity: .72; pointer-events: none; }
+
+/* ---------- Skip-Link ---------- */
+.hp-skip { position: absolute; left: 16px; top: -64px; z-index: 100; padding: 8px 16px; border-radius: 16px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14px; text-decoration: none; transition: transform 150ms ease; }
+.hp-skip:focus { transform: translateY(80px); }
+
+/* ---------- 1 · Navigation ---------- */
+.hp-nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); background: var(--bg); border-bottom: 1px solid var(--line); }
+.hp-nav__in { display: flex; align-items: center; gap: 32px; height: 100%; max-width: calc(1200px + 2 * var(--pad-x)); margin: 0 auto; padding: 0 var(--pad-x); }
+.hp-word { color: var(--text); font: 600 20px/1 var(--font); letter-spacing: -.03em; text-decoration: none; }
+.hp-word:hover { color: var(--text); }
+.hp-nav__links { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.hp-nav__links a { color: var(--text-2); font-size: 14px; line-height: 1; text-decoration: none; padding: 8px 0; transition: color 150ms ease; }
+.hp-nav__links a:hover { color: var(--text); }
+.hp-nav__links a:active { color: var(--text-3); }
+.top__right { display: flex; align-items: center; gap: 16px; }
+/* DE/EN-Umschalter aus i18n.js */
+.hp .lang-switch { display: flex; align-items: center; gap: 2px; }
+.hp .lang-switch button { height: 32px; min-width: 32px; padding: 0 8px; border: 0; border-radius: 16px; background: none; color: var(--text-3); font: 400 14px/1 var(--font); cursor: pointer; transition: color 150ms ease, transform 150ms ease; }
+.hp .lang-switch button:hover { color: var(--text); }
+.hp .lang-switch button:active { transform: scale(.97); }
+.hp .lang-switch button[aria-pressed="true"] { color: var(--text); font-weight: 600; }
+.hp .lang-switch button:focus-visible { border-radius: 16px; }
+
+/* ---------- 2 · Hero ---------- */
+.hp-hero { padding-top: 96px; padding-bottom: var(--sec-y); }
+.hp-hero__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); align-items: end; gap: 48px 64px; margin-bottom: 64px; }
+.hp-line { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.hp-line > span { display: block; }
+.hp-tag { margin-bottom: 24px; }
+.hp-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+.hp-cta--win { display: none; }
+.os-win .hp-cta--mac { display: none; }
+.os-win .hp-cta--win { display: flex; }
+
+/* Screenshot-Rahmen: flach, frontal, Radius 24, eine Hairline */
+.hp-shot { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--line-strong); background: var(--bg); }
+.hp-shot img { width: 100%; height: auto; }
+.hp-hero__shot { aspect-ratio: 1920 / 1228; }
+.hp-shot--ph, .hp-story__ph { display: grid; place-items: center; aspect-ratio: 16 / 10; padding: 24px; text-align: center; color: var(--text-3); font-size: 14px; background: var(--bg); }
+
+/* ---------- 3 · Live-Story ---------- */
+.hp-story { padding: var(--sec-y) 0; }
+.hp-story__stage { max-width: calc(1200px + 2 * var(--pad-x)); margin: 0 auto; padding: 0 var(--pad-x); }
+.hp-story__rail, .hp-story__win { display: none; }
+.hp-story__steps { display: grid; gap: 96px; }
+.hp-step__n { font-size: 14px; line-height: 1; color: var(--text-3); margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+.hp-step__h { font-size: 32px; margin-bottom: 16px; max-width: 640px; }
+.hp-step__p { color: var(--text-2); max-width: 640px; }
+.hp-step__shot { margin-top: 40px; }
+
+/* Desktop mit JS: gepinnt, ein Fenster, vier Inhalte */
+@media (min-width: 960px) and (min-height: 620px) {
+  .js .hp-story { padding: 0; height: 400vh; }
+  .js .hp-story__stage {
+    position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
+    max-width: none; padding-left: max(var(--pad-x), calc((100vw - 1200px) / 2)); padding-right: var(--pad-x);
+    display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); align-items: center; gap: 80px;
+    padding-top: 64px; padding-bottom: 64px;
+  }
+  .js .hp-story__copy { position: relative; padding-left: 32px; align-self: center; }
+  .js .hp-story__rail { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: var(--line-strong); }
+  .js .hp-story__fill { position: absolute; inset: 0; background: var(--text-2); transform-origin: top; transform: scaleY(var(--story-p, .25)); transition: transform 300ms var(--ease); }
+  .js .hp-story__steps { display: grid; gap: 0; }
+  .js .hp-step { grid-area: 1 / 1; opacity: 0; transform: translateY(8px); transition: opacity 300ms ease, transform 300ms var(--ease); pointer-events: none; }
+  .js .hp-step.is-on { opacity: 1; transform: none; pointer-events: auto; }
+  .js .hp-step__h { font-size: 40px; }
+  .js .hp-step__shot { display: none; }
+  .js .hp-story__win { display: block; position: relative; aspect-ratio: 16 / 10; width: 100%; max-height: calc(100vh - var(--nav-h) - 128px); justify-self: center; }
+  .js .hp-story__win { width: min(100%, calc((100vh - var(--nav-h) - 128px) * 1.6)); }
+  .js .hp-story__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; opacity: 0; transition: opacity 300ms ease; }
+  .js .hp-story__img.is-on { opacity: 1; }
+  .js .hp-story__ph { aspect-ratio: auto; }
+}
+
+/* ---------- 4 · Discover ---------- */
+.hp-disc { min-height: calc(100vh - var(--nav-h)); display: flex; align-items: center; }
+.hp-disc__grid { max-width: none; padding-left: max(var(--pad-x), calc((100vw - 1200px) / 2)); display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; gap: 80px; }
+.hp-disc__copy .hp-h2 { margin-bottom: 24px; }
+.hp-disc__copy .hp-body { margin-bottom: 16px; }
+
+/* ---------- 5 · Sicherheit ---------- */
+.hp-safe .hp-h2 { margin-bottom: 80px; }
+.hp-safe__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.hp-safe__list li { padding-top: 24px; border-top: 1px solid var(--line-strong); }
+.hp-safe__h { font-size: 32px; margin-bottom: 16px; }
+.hp-safe__p { color: var(--text-2); max-width: 360px; }
+
+/* ---------- 6 · Abschluss ---------- */
+.hp-end { min-height: 72vh; display: flex; align-items: center; }
+.hp-end__in { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hp-end .hp-h2 { margin-bottom: 40px; }
+.hp-end .hp-cta { justify-content: center; margin-bottom: 24px; }
+
+/* ---------- 7 · Footer ---------- */
+.hp-foot { border-top: 1px solid var(--line); padding: 64px 0 40px; font-size: 14px; }
+.hp-foot__in { display: grid; grid-template-columns: 1fr 200px 200px; gap: 40px; padding-bottom: 64px; }
+.hp-foot__col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.hp-foot__h { color: var(--text); font-weight: 600; margin-bottom: 8px; }
+.hp-foot a:not(.hp-word) { color: var(--text-3); text-decoration: none; padding: 4px 0; transition: color 150ms ease; }
+.hp-foot a:not(.hp-word):hover { color: var(--text); }
+.hp-foot a:not(.hp-word):active { color: var(--text-2); }
+.hp-foot__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; color: var(--text-3); }
+.hp-foot__row { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+
+/* ---------- Bewegung ---------- */
+/* Hero: Headline Zeile für Zeile (Y 24 → 0, 700 ms, 100 ms Versatz), danach Screenshot per clip-path von unten (900 ms) */
+@keyframes hp-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes hp-clip { from { clip-path: inset(100% 0 0 0 round 24px); } to { clip-path: inset(0 0 0 0 round 24px); } }
+@keyframes hp-fade { from { opacity: 0; } to { opacity: 1; } }
+.js .hp-line > span, .js .hp-rise { animation: hp-rise 700ms var(--ease) both; }
+.js .hp-line:nth-child(2) > span { animation-delay: 100ms; }
+.js .hp-line:nth-child(3) > span { animation-delay: 200ms; }
+.js .hp-rise { animation-delay: 300ms; }
+.js .hp-hero__shot { animation: hp-clip 900ms var(--ease) 600ms both; }
+
+/* Übrige Abschnitte: einmal beim Einscrollen (Y 16, 500 ms), danach Ruhe */
+.js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease, transform 500ms var(--ease); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+.js .hp-disc__shot[data-reveal] { transition-delay: 100ms; }
+
+/* Reduzierte Bewegung: nur 200-ms-Überblendungen */
+@media (prefers-reduced-motion: reduce) {
+  .js .hp-line > span, .js .hp-rise, .js .hp-hero__shot { animation: hp-fade 200ms ease both; }
+  .js [data-reveal] { transform: none; transition: opacity 200ms ease; }
+  .js .hp-step { transform: none !important; transition: opacity 200ms ease !important; }
+  .js .hp-story__img { transition: opacity 200ms ease !important; }
+  .js .hp-story__fill { transition: none !important; }
+  .hp-btn, .hp-link, .hp-link .hp-arr, .hp-skip { transition: none; }
+  .hp-btn:active, .hp-link:active { transform: none; }
+  .hp-link:hover .hp-arr { transform: none; }
+}
+
+/* ---------- Responsiv ---------- */
+@media (max-width: 1199px) {
+  .hp-hero__h { font-size: 56px; }
+}
+@media (max-width: 959px) {
+  :root { --pad-x: 32px; }
+  .hp-hero__head { grid-template-columns: 1fr; align-items: start; gap: 32px; margin-bottom: 48px; }
+  .hp-disc { min-height: 0; }
+  .hp-disc__grid { grid-template-columns: 1fr; gap: 48px; }
+  .hp-safe__list { grid-template-columns: 1fr; gap: 40px; }
+  .hp-foot__in { grid-template-columns: 1fr 1fr; }
+  .hp-foot__in .hp-word { grid-column: 1 / -1; }
+}
+@media (max-width: 899px) {
+  .hp-hero__h { font-size: 40px; }
+}
+@media (max-width: 720px) {
+  .hp-nav__links { display: none; }
+  .top__right { margin-left: auto; gap: 8px; }
+}
+@media (max-width: 699px) {
+  :root { --sec-y: 64px; --pad-x: 24px; }
+  .hp-h2 { font-size: 32px; }
+  .hp-step__h { font-size: 28px; }
+  .hp-safe__h { font-size: 28px; }
+  .hp-hero { padding-top: 48px; }
+  .hp-safe .hp-h2 { margin-bottom: 48px; }
+  .hp-story__steps { gap: 64px; }
+  .hp-step__shot { margin-top: 32px; }
+  .hp-end { min-height: 0; }
+}
+@media (max-width: 599px) {
+  .hp-hero__h { font-size: 32px; }
+}
+
+/* Ladezustand der Download-Knöpfe: „Download startet …“ liegt über der Beschriftung */
+.hp-btn, .hp-link { position: relative; }
+.hp-t { display: inline-flex; align-items: center; gap: 6px; }
+.hp-busy { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; white-space: nowrap; }
+.hp-link .hp-busy { justify-content: flex-start; }
+[aria-busy="true"] > .hp-t { opacity: 0; }
+[aria-busy="true"] > .hp-busy { opacity: 1; }
