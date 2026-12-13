@@ -14,9 +14,12 @@ struct CommunityInfoView: View {
     @State private var members: [CommunityMemberEntry] = []
     @State private var askLeave = false
     @State private var isLeaving = false
-    @State private var errorText: String?
+    /// Fehler beim Verlassen. Erscheint als Hinweis, nicht dauerhaft auf der Seite.
+    @State private var leaveError: String?
 
     private var settings: MemberCommunity.Settings { store.settings ?? .empty }
+    /// Rolle und Rechte sind geladen. Vorher zeigt die Seite nichts an, das nur für Mitglieder gilt.
+    private var hasSettings: Bool { store.settings != nil }
     private var name: String { settings.name.isEmpty ? (community.name.nonEmptyText ?? "Community") : settings.name }
     private var about: String { settings.description.isEmpty ? (community.description ?? "") : settings.description }
     private var canInvite: Bool { settings.isAdmin }
@@ -26,8 +29,11 @@ struct CommunityInfoView: View {
             header
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
-            if let errorText {
-                Section { Text(errorText).foregroundStyle(.red) }
+            if !hasSettings, let loadError = store.loadError {
+                Section {
+                    Text(loadError).foregroundStyle(.red)
+                    Button("Erneut versuchen") { Task { await store.load() } }
+                }
             }
             channelSection
             Section {
@@ -70,7 +76,15 @@ struct CommunityInfoView: View {
                 }
             }
             Section {
-                if settings.isAdmin {
+                if !hasSettings {
+                    HStack {
+                        Label("Einstellungen", systemImage: "gearshape")
+                            .font(.body.weight(.medium))
+                        Spacer()
+                        if store.loadError == nil { ProgressView() }
+                    }
+                    .foregroundStyle(Theme.muted)
+                } else if settings.isAdmin {
                     NavigationLink {
                         CommunitySettingsView(store: store, settings: settings) {
                             Task { await store.load() }
@@ -93,7 +107,8 @@ struct CommunityInfoView: View {
                     .foregroundStyle(Theme.muted)
                 }
             }
-            if !settings.isAdmin && !community.official {
+            // Der Gründer kann nicht austreten (er kann die Community in den Einstellungen schließen), Admins auch nicht.
+            if hasSettings && !settings.isAdmin && !settings.founder && !community.official {
                 Section {
                     Button(role: .destructive) {
                         askLeave = true
@@ -114,6 +129,15 @@ struct CommunityInfoView: View {
             Button("Verlassen", role: .destructive) { Task { await leave() } }
         } message: {
             Text("Du siehst die Beiträge dann nicht mehr. Wenn die Community geschlossen ist, brauchst du für die Rückkehr eine neue Einladung.")
+        }
+        .alert("Verlassen hat nicht geklappt", isPresented: Binding(get: { leaveError != nil }, set: { if !$0 { leaveError = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(leaveError ?? "")
+        }
+        .task {
+            // Rolle und Kanäle fehlen noch (Laden lief nicht oder schlug fehl): hier nachladen.
+            if store.settings == nil { await store.load() }
         }
         .task {
             members = (try? await session.withAccess { token in
@@ -235,7 +259,7 @@ struct CommunityInfoView: View {
             }
             leaveScreen()
         } catch {
-            errorText = AppError.displayText(for: error)
+            leaveError = AppError.displayText(for: error)
         }
     }
 
