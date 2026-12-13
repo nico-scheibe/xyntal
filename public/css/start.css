@@ -75,7 +75,7 @@
 .st-app__pin { position: sticky; top: var(--st-top, 120px); height: calc(100vh - var(--st-top, 120px)); height: calc(100svh - var(--st-top, 120px)); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 4.5vw, 80px); align-items: center; padding: 0 var(--pad) 24px; }
 .st-app__stage { min-width: 0; }
 .st-pane .win { max-width: calc((100svh - var(--st-top, 120px) - 150px) * 1.5635); }
-.st-app .sec-title { font-size: clamp(2.1rem, 4.4vw, 4.6rem); }
+.st-app .sec-title { font-size: clamp(1.8rem, min(4.4vw, 7.2vh), 4.6rem); }
 .st-tabs { display: grid; margin-top: var(--s-4); border-top: 1px solid var(--line); }
 .st-tab { position: relative; display: flex; align-items: baseline; gap: 22px; width: 100%; padding: clamp(8px, 1.4vh, 14px) 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--t-3); font: 500 clamp(1.05rem, 1.4vw, 1.3rem)/1.2 var(--f-text); text-align: left; cursor: pointer; transition: color .25s var(--ease); }
 .st-tab__n { color: inherit; }
@@ -84,6 +84,14 @@
 .st-tab[aria-selected="true"] .st-tab__n { color: var(--ac); }
 .st-tab::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--ac); transform: scaleX(0); transform-origin: 0 50%; }
 .st-tab[aria-selected="true"]::after { transform: scaleX(var(--fill, 1)); }
+/* Niedrige, breite Bildschirme (Fernseher, Laptop mit Leisten): die linke Spalte darf nicht höher werden als der stehende
+   Bereich, sonst ragt sie in den Abschnitt darunter (Liste und Knopf lagen über der großen Zahl). Größen daher auch an der Höhe messen. */
+@media (min-width: 961px) {
+  .st-app .st-tab { padding: clamp(5px, 1.3vh, 14px) 0; font-size: clamp(.95rem, min(1.4vw, 2.3vh), 1.3rem); }
+  .st-app__pin > :first-child { max-height: 100%; }
+}
+@media (max-height: 900px) and (min-width: 961px) { .st-app .st-lead { display: none; } }
+@media (max-height: 640px) and (min-width: 961px) { .st-app .st-tabs, .st-app__demo { margin-top: 12px; } }
 @media (max-height: 760px) and (min-width: 961px) { .st-app .st-lead { display: none; } .st-app .st-tabs { margin-top: var(--s-3); } .st-app__demo { margin-top: var(--s-3); } }
 .st-tab:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
 .st-app__demo { margin-top: var(--s-4); }
