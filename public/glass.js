@@ -20,4 +20,5 @@
       (coarse && !apple && typeof n.hardwareConcurrency === 'number' && n.hardwareConcurrency <= 4);
   }
   html.classList.toggle('lg-lite', lite);
+  html.classList.toggle('lg-force', force === '1');
 })();
