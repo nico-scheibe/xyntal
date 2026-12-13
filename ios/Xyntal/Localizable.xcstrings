@@ -1,0 +1,206 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "Aufgaben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks"
+          }
+        }
+      }
+    },
+    "Überfällig": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overdue"
+          }
+        }
+      }
+    },
+    "Heute": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        }
+      }
+    },
+    "Demnächst": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upcoming"
+          }
+        }
+      }
+    },
+    "Ohne Datum": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No date"
+          }
+        }
+      }
+    },
+    "Aufgaben nicht geladen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tasks not loaded"
+          }
+        }
+      }
+    },
+    "Keine offenen Aufgaben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No open tasks"
+          }
+        }
+      }
+    },
+    "Tippe unten eine Aufgabe ein, zum Beispiel „Bericht morgen 9 Uhr #Arbeit“.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Type a task below, for example “Report tomorrow 9am #Work”."
+          }
+        }
+      }
+    },
+    "Änderungen werden gesendet, sobald du online bist.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes will be sent once you are online."
+          }
+        }
+      }
+    },
+    "Projekt für neue Aufgaben": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project for new tasks"
+          }
+        }
+      }
+    },
+    "Erledigt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        }
+      }
+    },
+    "Wiederholt sich": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeats"
+          }
+        }
+      }
+    },
+    "Neue Aufgabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New task"
+          }
+        }
+      }
+    },
+    "Aufgabe hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add task"
+          }
+        }
+      }
+    },
+    "Aufgabe": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task"
+          }
+        }
+      }
+    },
+    "Was möchtest du hinzufügen?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What would you like to add?"
+          }
+        }
+      }
+    },
+    "Legt eine Aufgabe in Xyntal an. Datum, Uhrzeit, #Labels, !Priorität und Wiederholung werden aus dem Text erkannt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adds a task to Xyntal. Date, time, #labels, !priority and repetition are recognised from the text."
+          }
+        }
+      }
+    },
+    "„%@“ wurde zu %@ hinzugefügt.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added “%1$@” to %2$@."
+          }
+        }
+      }
+    },
+    "Kein Projekt gefunden. Öffne Xyntal einmal angemeldet mit Netz, damit deine Projekte geladen werden.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No project found. Open Xyntal once while signed in and online so your projects are loaded."
+          }
+        }
+      }
+    },
+    "Die Aufgabe braucht einen Titel.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The task needs a title."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

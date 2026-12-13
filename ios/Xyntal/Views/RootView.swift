@@ -44,6 +44,7 @@ struct RootView: View {
 enum AppTab: Hashable {
     case forYou
     case messages
+    case tasks
     case community
     // "Mitglieder" ist raus. MembersView und MemberDetailView bleiben im Projekt:
     // Der Mitglieds-Bildschirm trägt die KI-Kurzinfo und die volle Xyntal-Karte und
@@ -78,6 +79,9 @@ struct MainTabView: View {
                 .tabItem { Label("Nachrichten", systemImage: "bubble.left.and.bubble.right") }
                 .badge(conversations.unreadTotal)
                 .tag(AppTab.messages)
+            TasksView()
+                .tabItem { Label("Aufgaben", systemImage: "checklist") }
+                .tag(AppTab.tasks)
             CommunityView()
                 .tabItem { Label("Community", systemImage: "person.3") }
                 .tag(AppTab.community)

@@ -1,0 +1,45 @@
+{
+  "sourceLanguage": "de",
+  "strings": {
+    "Aufgabe in ${applicationName} hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Add a task in ${applicationName}",
+              "Add task to ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Neue Aufgabe in ${applicationName}": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "New task in ${applicationName}",
+              "New ${applicationName} task"
+            ]
+          }
+        }
+      }
+    },
+    "${applicationName} Aufgabe hinzufügen": {
+      "localizations": {
+        "en": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "${applicationName} add task",
+              "Add a ${applicationName} task"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
