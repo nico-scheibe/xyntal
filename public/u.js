@@ -691,7 +691,7 @@
         await Promise.race([tr.p, new Promise((r) => setTimeout(r, 1500))]);
         if (tr.map === null) tr.p.then(() => { if (!editing && !trOriginal && shown && shown.handle === card.handle && trMapFor(card.handle)) load(); });
       }
-      if (card && card.name && !editing) { renderCard(card); trNote(); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (card.profile) loadAvatar(card.profile.avatar_path);
+      if (card && card.name && !editing) { renderCard(card); trNote(); applyLook(card); countView(card); window.XyntalCardHtml.hydrate?.(root); loadMatch(card.user_id); if (me && window.XyntalBadgeGrant) window.XyntalBadgeGrant.mount(root, card); if (card.profile) loadAvatar(card.profile.avatar_path);
         if (me && card.user_id === me.id) {
           // „Seite gestalten“ (#gestalten, von /profil und /meine-seite) und #baukasten öffnen immer den Baukasten –
           // eine bisherige freie Seite übernimmt er als „Freie Fläche“. Nur #frei öffnet den freien Editor.

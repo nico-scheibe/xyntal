@@ -1,6 +1,25 @@
 // Xyntal – englische Texte. Schlüssel = deutscher Originaltext (Leerzeichen zusammengefasst).
 // Neue deutsche Texte auf der Website hier ergänzen, sonst bleiben sie auf Englisch deutsch.
 window.XYNTAL_EN = {
+  // Abzeichen vergeben (badge-grant.js, nur Staff)
+  "Abzeichen vergeben": "Award badge",
+  "Auf der Karte erscheint es in wenigen Sekunden.": "It shows up on the card within a few seconds.",
+  "Begründung (fürs Audit-Log)": "Reason (for the audit log)",
+  "Dafür fehlt dir das Recht (users.verify) oder die Anmeldung mit zweitem Faktor.": "You lack the permission (users.verify) or a sign-in with a second factor.",
+  "Diese Person hat noch kein Konto in der App. Abzeichen lassen sich erst vergeben, wenn es eines gibt.": "This person has no app account yet. Badges can only be awarded once there is one.",
+  "Jetzt": "Now",
+  "Lädt …": "Loading …",
+  "Speichert …": "Saving …",
+  "Vergabe zurückgenommen.": "Award withdrawn.",
+  "Vergabe zurücknehmen": "Withdraw award",
+  "Zurücknehmen": "Withdraw",
+  "Vergeben": "Award",
+  "Vergeben ✓": "Awarded ✓",
+  "Zählt mindestens in der gewählten Stufe, auch wenn der Messwert darunter liegt. Gilt sofort und landet im Audit-Log.": "Counts at least at the chosen tier, even if the measured value is lower. Takes effect immediately and is written to the audit log.",
+  "keine Stufe": "no tier",
+  "vergeben": "awarded",
+  "von Xyntal vergeben": "awarded by Xyntal",
+  "z. B. Firma geprüft, Handelsregister vorgelegt": "e.g. company verified, commercial register shown",
   // Nachgetragen 13.12.2026: Texte, die auf Englisch deutsch blieben (Registrierung, Claude verbinden, Empfehlen, Mitglieder, Datenschutz)
   "Xyntal ist ab 16 Jahren. Andere Mitglieder sehen dein Geburtsdatum nicht.": "Xyntal is for people aged 16 and over. Other members can't see your date of birth.",
   "– fehlt noch": "– missing",
