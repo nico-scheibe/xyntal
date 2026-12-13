@@ -62,30 +62,29 @@ html .xy-ann li,
   background: var(--lg-sheen), rgba(var(--lg-rgb), var(--lg-a-2)) !important;
 }
 
-/* ---------- Kopfzeile: oben durchsichtig, beim Scrollen eine schwebende Glas-Leiste ----------
-   Die Unschärfe muss auf .nav selbst liegen: Chromium zeichnet backdrop-filter auf ::before oder einem Kind der
-   Kopfzeile nur über deren eigenem Inhalt (Text darunter blieb scharf, nico 13.12.). Deshalb schwebt die ganze
-   Kopfzeile: beim Scrollen 8 px von oben, 10 px vom Rand, runde Ecken. Klebend/fixiert, daher springt darunter nichts. */
-.nav { transition: top .45s var(--fx-ease, ease), margin .45s var(--fx-ease, ease), left .45s var(--fx-ease, ease), right .45s var(--fx-ease, ease), border-radius .45s var(--fx-ease, ease); }
+/* ---------- Kopfzeile: oben durchsichtig, beim Scrollen eine schwebende Glas-Leiste ---------- */
 .nav::before {
-  inset: 0; border-radius: inherit;
+  inset: 0;
+  border-radius: 0;
   background: var(--lg-sheen), rgba(var(--lg-rgb), var(--lg-a));
   box-shadow: inset 0 0 0 1px transparent;
-  -webkit-backdrop-filter: none; backdrop-filter: none;
-  transition: opacity .45s var(--fx-ease, ease), box-shadow .45s var(--fx-ease, ease);
+  -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter);
+  transition: opacity .45s var(--fx-ease, ease), inset .45s var(--fx-ease, ease), border-radius .45s var(--fx-ease, ease), box-shadow .45s var(--fx-ease, ease);
 }
-.nav:not(.is-top), .nav:has(.nav-links.open) { top: calc(env(safe-area-inset-top) * 0 + 8px); margin-inline: var(--lg-gap); border-radius: var(--lg-r-bar); }
-html body > header.nav:not(.is-top), html body > header.nav:has(.nav-links.open) { margin-inline: 0; left: var(--lg-gap); right: var(--lg-gap); top: 8px; }
-.nav:not(.is-top)::before, .nav:has(.nav-links.open)::before {
+.nav:not(.is-top)::before {
+  inset: calc(env(safe-area-inset-top) + 8px) var(--lg-gap) 0;
+  border-radius: var(--lg-r-bar);
   box-shadow: inset 0 0 0 1px var(--lg-edge), inset 0 1px 0 var(--lg-spec), var(--lg-shadow);
 }
-.nav:not(.is-top):not(:has(.open, details[open])) { -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter); }
-.nav:not(.is-top):not(:has(.open, details[open]))::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-/* Solange ein Menü offen ist, liegt keine Unschärfe auf der Kopfzeile (sonst säßen fixierte Panels falsch): dann deckender */
-.nav:has(.open, details[open])::before { background: var(--lg-sheen), rgba(var(--lg-rgb), var(--lg-a-2)); }
-/* Menüs in der Kopfzeile können aus demselben Grund nicht weichzeichnen: dichter, damit Text darunter nicht durchscheint */
-.nav .site-search__panel, .nav html .acct-menu, .nav .acct-menu, .nav .nav-links.open, .nav .notification-panel {
-  background: var(--lg-sheen), rgba(var(--lg-rgb), .9) !important;
+/* site-header.css legt die Unschärfe beim Scrollen auf .nav selbst (Chromium-Fehler mit ::before). Für die schwebende
+   Leiste muss sie wieder auf ::before, sonst wäre der ganze Streifen samt Rand unscharf. Siehe Kommentar unten. */
+.nav:not(.is-top):not(:has(.open, details[open])) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.nav:not(.is-top):not(:has(.open, details[open]))::before { -webkit-backdrop-filter: var(--lg-filter); backdrop-filter: var(--lg-filter); }
+/* Handy-Menü offen: Leiste bleibt schwebend, das Menü hängt als eigene Glas-Karte darunter */
+.nav:has(.nav-links.open)::before {
+  inset: calc(env(safe-area-inset-top) + 8px) var(--lg-gap) 0;
+  border-radius: var(--lg-r-bar);
+  box-shadow: inset 0 0 0 1px var(--lg-edge), inset 0 1px 0 var(--lg-spec), var(--lg-shadow);
 }
 
 /* ---------- Handy-Menü ---------- */
