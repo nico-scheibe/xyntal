@@ -278,8 +278,26 @@
     }
 
     const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
+    // Glas: In der Kopfzeile kann das Menü nicht weichzeichnen (Chromium nimmt dort nur die Kopfzeile als Hintergrund).
+    // Deshalb hängt es beim Öffnen direkt in <body> und wird fest unter dem Konto-Knopf platziert (nico 13.12.).
+    const place = () => {
+      if (menu.hidden) return;
+      const r = btn.getBoundingClientRect();
+      menu.style.position = "fixed";
+      menu.style.top = `${Math.round(r.bottom + 10)}px`;
+      menu.style.right = `${Math.max(12, Math.round(document.documentElement.clientWidth - r.right))}px`;
+      menu.style.left = "auto";
+    };
+    addEventListener("resize", place, { passive: true });
+    addEventListener("scroll", () => requestAnimationFrame(place), { passive: true });
     function open(focusFirst) {
+      if (menu.parentElement !== document.body) document.body.append(menu);
       menu.hidden = false;
+      place();
+      // Die Kopfzeile fährt beim Scrollen/Öffnen weich an ihren Platz: kurz mitführen
+      const t0 = performance.now();
+      const follow = () => { place(); if (!menu.hidden && performance.now() - t0 < 600) requestAnimationFrame(follow); };
+      requestAnimationFrame(follow);
       btn.setAttribute("aria-expanded", "true");
       if (focusFirst) items()[0]?.focus();
     }
@@ -300,7 +318,7 @@
       else if (e.key === "Escape") { e.preventDefault(); close(true); }
       else if (e.key === "Tab") close(false);
     });
-    document.addEventListener("click", (e) => { if (!root.contains(e.target)) close(false); });
+    document.addEventListener("click", (e) => { if (!root.contains(e.target) && !menu.contains(e.target)) close(false); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(true); });
 
     menu.addEventListener("click", async (e) => {
