@@ -6,7 +6,6 @@ Schriften der Website:
 - Archivo (variabel, wght 100–900, wdth 62–125; nur latin) – nur noch App-Demo (demo-app.css), früher Überschriften. 2026-11-05 aus der Xyntal-App (assets/fonts/Archivo-Variable.ttf) auf latin verkleinert.
 - IBM Plex Sans (variabel, wght 100–700, normal und kursiv; nur latin und latin-ext) – früher Fließtext; Fallback, bis alle Stellen auf Manrope sind.
   Source (2026-11-03): https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap
-- Plus Jakarta Sans (statisch, 400 und 600; latin) – Startseite (css/home.css), wie in der App. 2026-12-13 aus der Xyntal-App (assets/fonts/PlusJakartaSans-Regular/SemiBold.ttf) mit pyftsubset auf latin verkleinert: plusjakarta-400-latin.woff2, plusjakarta-600-latin.woff2, Lizenz plusjakarta-OFL.txt.
 - JetBrains Mono (400–500) – Etiketten. Downloaded 2026-10-20 from Google Fonts.
 
 Inter, Space Grotesk, Bricolage Grotesque und Source Serif 4 waren 2026-11-20 von der Website entfernt worden. Seit

@@ -55,11 +55,12 @@ const root = path.resolve(__dirname, '../public');
       }
       if (p !== 'mitglieder') assert.ok(sitemap.includes(`<loc>https://xyntal.com${en(p)}</loc>`), 'Sitemap ' + en(p));
     }
-    // Startseite ohne Rücksprung-Links auf index (die Geschenk-Karte gibt es auf der neuen Startseite nicht)
+    // Anmelden mit Rücksprung: auf /en zurück auf die englische Adresse, deutsch unverändert (Geschenk-Karte im Hero)
+    assert.match((await get('xyntal.com', '/en')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=en#registrieren">/);
     assert.doesNotMatch((await get('xyntal.com', '/en')).body, /login\?next=index/);
+    assert.match((await get('xyntal.com', '/')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
     // Stichproben für den Text
-    assert.match((await get('xyntal.com', '/en')).body, /<span>Together\.<\/span>/);
-    assert.match((await get('xyntal.com', '/en')).body, /Download for macOS/);
+    assert.match((await get('xyntal.com', '/en')).body, /You have the idea\./);
     assert.match((await get('xyntal.com', '/en/preise')).body, /Start for free\./);
     // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
     const enKoop = (await get('xyntal.com', '/en/kooperationen')).body;
