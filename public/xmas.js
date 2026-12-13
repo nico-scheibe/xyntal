@@ -66,7 +66,8 @@
     // ---------- Lichterkette ----------
     // Desktop / Handy (< 768): Höhe 30/24, Abstand 56/40, Durchhang 12/9, Glas 9×13 / 7×10,
     // Fassung 4×4 / 3×3, Schein-Radius 14/11. Einschalten 400 ms nach dem Laden von links nach rechts.
-    if (header) {
+    // nico 13.12.2026: keine Lichterkette mehr (auch nicht auf der Startseite)
+    if (header && false) {
       const box = document.createElement("div");
       box.className = "xmas-lights";
       box.setAttribute("aria-hidden", "true");
