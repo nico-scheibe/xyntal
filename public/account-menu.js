@@ -425,6 +425,8 @@
   if (q !== "1" && !(d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6))) return;
   if (/^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
   if (new URLSearchParams(location.search).has("embed")) return;
+  // nico 13.12.2026: keine Weihnachtsdeko auf Unterseiten (wirkte unseriös) – nur noch die Startseite (?xmas=1 erzwingt).
+  if (q !== "1" && !/^\/(en\/?)?(index\.html)?$/.test(location.pathname)) return;
   if (document.querySelector('main[data-profile], script[src^="/u.js"]')) window.__xyntalXmasHeaderOnly = true;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
