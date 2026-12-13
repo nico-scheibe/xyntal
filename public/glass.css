@@ -14,12 +14,12 @@
 
 :root {
   --lg-rgb: 24, 24, 23;                 /* Grundton der Flächen = Seitengrau, leicht angehoben */
-  --lg-a: .42;                          /* Deckkraft schmaler Ebenen (Kopfzeile, Menüs, Knopf) */
-  --lg-a-2: .66;                        /* Deckkraft großer Ebenen mit viel Text (Chat, Dialoge) */
-  --lg-filter: blur(20px) saturate(190%) brightness(1.08);
-  --lg-edge: rgba(255, 255, 255, .16);  /* feine Kante */
-  --lg-spec: rgba(255, 255, 255, .28);  /* Lichtkante oben */
-  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .05));
+  --lg-a: .56;                          /* Deckkraft schmaler Ebenen (Kopfzeile, Menüs, Knopf) */
+  --lg-a-2: .74;                        /* Deckkraft großer Ebenen mit viel Text (Chat, Dialoge) */
+  --lg-filter: blur(22px) saturate(180%);
+  --lg-edge: rgba(255, 255, 255, .10);  /* feine Kante */
+  --lg-spec: rgba(255, 255, 255, .16);  /* Lichtkante oben */
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 46%);
   --lg-shadow: 0 18px 50px rgba(0, 0, 0, .40), 0 2px 8px rgba(0, 0, 0, .16);
   --lg-gap: 10px;
   --lg-r-bar: 22px;                     /* Kopfzeile beim Scrollen */
@@ -38,11 +38,6 @@ html.xmas-night { --lg-rgb: 15, 25, 40; }   /* Winterblau #0B1320, leicht angeho
   :root { --lg-a: .97; --lg-a-2: .98; --lg-filter: none; --lg-sheen: none; }
 }
 html.lg-lite { --lg-a: .97; --lg-a-2: .98; --lg-filter: none; }
-/* ?glass=1 erzwingt Glas auch bei „Transparenz reduzieren“ (zum Vergleichen) */
-html.lg-force {
-  --lg-a: .42; --lg-a-2: .66; --lg-filter: blur(20px) saturate(190%) brightness(1.08);
-  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .02) 50%, rgba(255, 255, 255, .05));
-}
 
 /* ---------- Gemeinsame Glas-Fläche ---------- */
 .nav .nav-links.open,
