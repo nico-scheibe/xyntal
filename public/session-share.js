@@ -10,7 +10,7 @@
   try {
     const q = new URLSearchParams(location.search), x = q.get("xmas"), d = new Date();
     if (x === "0" || q.has("embed") || /^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
-    if (x === "1" || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6)) document.documentElement.classList.add("xmas-night");
+    if (x === "1" || d.getMonth() === 11 && d.getDate() <= 24) document.documentElement.classList.add("xmas-night");
   } catch { /* ohne Saison-Farbe */ }
 })();
 (() => {

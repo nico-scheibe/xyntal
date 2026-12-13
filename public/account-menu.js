@@ -414,7 +414,7 @@
   else { init(); initPartner(); initEnLogin(); }
 })();
 
-// Weihnachts-Look (xmas.js, xmas.css): nur vom 1. Dezember bis 6. Januar (Datum im Browser), danach
+// Weihnachts-Look (xmas.js, xmas.css): nur vom 1. bis 24. Dezember (Datum im Browser), danach
 // wird nichts geladen. Testen: ?xmas=1 erzwingt ihn, ?xmas=0 schaltet ihn ab. Nicht im Admin-Bereich,
 // nicht in eingebetteten Ansichten (iframe, ?embed=1). Auf Profilseiten xyntal.com/name (u.html, erkannt an
 // main[data-profile]) nur die Kopfzeile (Logo, Lichterkette) – Schnee ist dort ein exklusives Design.
@@ -422,7 +422,7 @@
   const q = new URLSearchParams(location.search).get("xmas");
   const d = new Date();
   if (q === "0") return;
-  if (q !== "1" && !(d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6))) return;
+  if (q !== "1" && !(d.getMonth() === 11 && d.getDate() <= 24)) return;
   if (/^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
   if (new URLSearchParams(location.search).has("embed")) return;
   // nico 13.12.2026: keine Weihnachtsdeko auf Unterseiten (wirkte unseriös) – nur noch die Startseite (?xmas=1 erzwingt).

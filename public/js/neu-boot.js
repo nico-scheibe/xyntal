@@ -12,7 +12,7 @@
   var xmas = false;
   try {
     var xp = new URLSearchParams(location.search), xq = xp.get('xmas'), xd = new Date();
-    xmas = xq !== '0' && !xp.has('embed') && window.top === window && (xq === '1' || xd.getMonth() === 11 || (xd.getMonth() === 0 && xd.getDate() <= 6));
+    xmas = xq !== '0' && !xp.has('embed') && window.top === window && (xq === '1' || xd.getMonth() === 11 && xd.getDate() <= 24);
     if (xmas) d.classList.add('xmas-hero');
     // Weihnachtsgeschenke (Geschenke stellt xmas.js nur auf der Startseite auf; Ende 24.12., 23:59 Uhr Berlin wie
     // public/xmas-gifts.js): Hinweis-Karte in p.hero__tag (css/neu.css). Abgemeldet steht sie so ab dem ersten Zeichnen
