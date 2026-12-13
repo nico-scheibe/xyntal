@@ -323,7 +323,7 @@
     svg.innerHTML = g;
     $("[data-chart-alt]").textContent = s.plan
       ? T(`Bei ${count(s.n)} Leuten: heute ${euroRound(s.today)} im Monat, mit Xyntal ${euroRound(s.monthly)} im Monat. Die Kosten pro Kopf steigen mit jeder Person, der Xyntal-Preis bleibt innerhalb eines Tarifs gleich.`,
-          `At ${count(s.n)} people: today ${euroRound(s.today)} a month, with Xyntal ${euroRound(s.monthly)} a month. Per-head costs rise with every person, the Xyntal price stays the same within a plan.`)
+          `With ${count(s.n)} people: today ${euroRound(s.today)} a month, with Xyntal ${euroRound(s.monthly)} a month. Per-seat costs rise with every person, the Xyntal price stays the same within a plan.`)
       : "";
   }
   if (chart) {
