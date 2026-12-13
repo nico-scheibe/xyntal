@@ -434,3 +434,10 @@ body.xp-locked { overflow:hidden; }
 .xi-bar-ok { background:#7DE6BF; } .xi-bar-warn { background:#D9B25F; } .xi-bar-danger { background:#E0705F; }
 .xi-amount { white-space:nowrap; font-variant-numeric:tabular-nums; }
 .xi-table .xv-link { text-align:left; }
+
+/* Knopf „Zu xyntal.com“ in der Kopfzeile (admin-home.js); öffentliche Menüpunkte und Suche hier ausgeblendet */
+.admin-app .nav .nav-links, .admin-app .nav .nav-toggle, .admin-app .nav .site-search { display:none !important; }
+.admin-app .nav .xa-home { margin-left:auto; }
+.xa-home { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 16px 0 12px; border:1px solid rgba(237,232,221,.16); border-radius:999px; background:rgba(237,232,221,.05); color:#EDE8DD !important; font:500 14px/1 var(--f-text, inherit); text-decoration:none; white-space:nowrap; }
+.xa-home svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.xa-home:hover { background:rgba(237,232,221,.1); border-color:rgba(140,207,198,.5); }
