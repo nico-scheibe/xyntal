@@ -458,12 +458,16 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(t.hero(), null);
   }
 
-  // 12) Geschenk-Hinweis: Klassen aus js/neu-boot.js, Aussehen in css/neu.css, Englisch im Wörterbuch.
-  //     Die neue Startseite (seit Dezember 2026, css/home.css) zeigt bewusst keine Geschenk-Karte und lädt
-  //     weder js/neu-boot.js noch account-menu.js (damit auch kein xmas.js).
+  // 12) Abgemeldete Karte in index.html, Klassen aus js/neu-boot.js, Aussehen in css/neu.css, Englisch im Wörterbuch
   {
     const html = fs.readFileSync('public/index.html', 'utf8');
-    assert.doesNotMatch(html, /xg-hint|neu-boot\.js|account-menu\.js/);
+    const tagHtml = /<p class="mono label hero__tag">([\s\S]*?)<\/p>/.exec(html)[1];
+    assert.match(tagHtml, /^<span class="hero__beta">Beta · App für Mac und Windows<\/span><a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
+    assert.match(tagHtml, /<span class="xg-hint__t">Dein Weihnachtsgeschenk wartet<\/span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo\. Konto anlegen und öffnen<\/span>/);
+    assert.match(tagHtml, /<span class="xg-hint__arr" aria-hidden="true">→<\/span><\/a>$/);
+    // erstes Kind des Hero nach Canvas/SVG bleibt p.hero__tag (Baum am Handy richtet sich daran aus)
+    const hero = /<section class="hero"[^>]*>([\s\S]*?)<\/section>/.exec(html)[1].replace(/<!--[\s\S]*?-->/g, '');
+    assert.match(hero.trim(), /^<canvas[^>]*><\/canvas>\s*<svg class="hero__fallback"[\s\S]*?<\/svg>\s*<p class="mono label hero__tag">/);
 
     const css = fs.readFileSync('public/css/neu.css', 'utf8');
     assert.match(css, /\.xg-hint \{ display: none; \}/);

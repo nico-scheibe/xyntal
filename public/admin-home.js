@@ -1,4 +1,4 @@
-// Admin-Bereich: klarer Weg zurück zu xyntal.com (nico 13.12.2026).
+// Admin-Bereich: Knopf „Zu xyntal.com“ und Website-Links auf xyntal.com (nico 13.12.2026, blieb beim Design-Rückbau).
 // Der Admin-Bereich liegt auf admin.xyntal.de: dort führen Links wie "/" oder "/profil" sonst ins Leere bzw. zurück
 // in den Admin-Bereich. Deshalb zeigen Logo, „Zu xyntal.com“ und alle Website-Links dort auf https://xyntal.com.
 // Lokal (localhost) bleibt alles auf derselben Adresse.
