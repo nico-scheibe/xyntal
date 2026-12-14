@@ -31,7 +31,7 @@
     root.classList.toggle("xmas-night", xmas && theme === "dark");
     if (root.dataset.xmasHero) root.classList.toggle("xmas-hero", theme === "dark");
     meta("color-scheme", theme === "light" ? "light dark" : "dark light");
-    meta("theme-color", theme === "light" ? "#F7F5F0" : xmas ? "#0B1320" : "#121211");
+    meta("theme-color", theme === "light" ? "#F7F5F0" : "#000000");
     document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
       b.setAttribute("aria-pressed", String(theme === "light"));   // feste Beschriftung „Helles Design“ (i18n übersetzt sie)
     });

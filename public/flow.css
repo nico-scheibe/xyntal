@@ -126,6 +126,22 @@ html:not(.xmas-gift-on) .hero__tag:not(.is-xg), html.beta-in .hero__tag:not(.is-
    stehen als var(--rolle-hex, alter Wert): im Dunkeln gilt der alte Wert unverändert, die hellen Werte stehen im
    generierten Block darunter (tools/theme-light.cjs). Hier nur, was sich nicht ableiten lässt. */
 html { color-scheme: dark; }
+/* Schwarz statt Grau (Dez 2026): im dunklen Design ist der Seitengrund aller Seiten reines Schwarz wie die Startseite
+   (css/produkte.css). Die Abzeichen-Seite hatte ein eigenes Nachtblau (css/abzeichen.css), das hier neutral wird.
+   Flächen darüber (#1B1B19 …) bleiben, damit Karten und Felder sich weiter abheben. */
+html:not([data-theme="light"]) {
+  --bg-121211: #000000; --rgb-bg-121211: 0, 0, 0;
+  --bg-0e0e0d: #050505; --bg-0b0b0a: #000000;
+  --bg-070e18: #000000; --bg-0b1422: #000000; --bg-101b2c: #111111; --bg-16233a: #1B1B1B; --bg-1e2c42: #2A2A2A;
+  --bd-1e2c42: #262626; --bd-2a3b56: #3A3A3A;
+  --bg-0f1928: #0A0A0B; --bg-182538: #1B1B1B; --bg-1c293a: #1B1B1B; --bg-2a394c: #2A2A2A;   /* Weihnachtszeit (blog.css) */
+  /* Weihnachtszeit auf Seiten mit css/neu.css (html.xmas-hero: Nachthimmel, Hauptfläche, Fußzeile) */
+  --bg-0b1320: #000000; --bg-0b1624: #000000; --bg-09101b: #050505; --bg-0b1220: #000000; --bg-0d1726: #000000;
+  --bg-111e2e: #000000; --bg-16232f: #111111; --bg-101a26: #0A0A0B; --bg-060a12: #000000; --bg-131e2d: #111111;
+  --rgb-bg-0b1320: 0, 0, 0; --rgb-bg-131e2d: 17, 17, 17; --rgb-bg-03060c: 0, 0, 0;
+  /* Anmelden (login.css): Fläche links ohne Blau */
+  --bg-10213f: #111111; --bg-0c131f: #0A0A0B;
+}
 html[data-theme="light"] {
   color-scheme: light;
   --sh-k: .45;                                   /* Schatten im Hellen weicher */
