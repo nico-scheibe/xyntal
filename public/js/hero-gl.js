@@ -330,11 +330,17 @@
   // (Lücke > 250 ms: die Bildraten-Messung des Lichtbaums verwirft das Fenster, also keine falsche Drosselung)
   var lastDraw = 0, scrollAt = -1e9;
   window.addEventListener('scroll', function () { scrollAt = performance.now(); }, { passive: true });
-  function frameStep() { return scene && mode === '2d' ? 1000 / 30 : 1000 / 60; }
+  // Nach dem Einflug und ohne Zeiger treibt nur der stille Störer langsam durchs Logo: 30 Bilder/s reichen dafür
+  // (halbiert die Leerlauf-Last); sim() gleicht die größeren Zeitschritte aus. Mit Zeiger wieder 60/s.
+  function frameStep(now) {
+    if (scene && mode === '2d') return 1000 / 30;
+    if (scene) return 1000 / 60;
+    return (now - t0 > 3000 && (!ptr.on || now - ptr.last > 2600)) ? 1000 / 30 : 1000 / 60;
+  }
   function frame(now) {
     raf = 0;
     if (!running) return;
-    if (now - scrollAt < 300 || (lastDraw && now - lastDraw < frameStep() * 0.8)) { raf = requestAnimationFrame(frame); return; }
+    if (now - scrollAt < 300 || (lastDraw && now - lastDraw < frameStep(now) * 0.8)) { raf = requestAnimationFrame(frame); return; }
     // Zeitmaß der Federn: 1 = ein Bild bei 60/s; bei 30/s doppelt so große Schritte (statt doppelt rechnen),
     // damit Einflug und Nachziehen gleich schnell bleiben – höchstens 2
     var steps = lastDraw ? Math.min(2, Math.max(1, (now - lastDraw) * 0.06)) : 1;
