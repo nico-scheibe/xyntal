@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- ENTWURF der neuen Startseite (Dez. 2026). Nicht verlinkt, nicht indexiert. Erst nach nicos Ja als index.html übernehmen. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Xyntal – Alles, was du baust. An einem Ort.</title>
+  <meta name="description" content="Xyntal ist das Builder Operating System: Projekte, Aufgaben, Dateien mit Versionsverlauf, Kalender, Notizen, KI-Agenten und deine eigene Seite in einer Desktop-App für Windows.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" hreflang="de" href="https://xyntal.com/">
+  <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
+  <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/v2.css?v=2">
+  <script src="/js/v2-boot.js?v=1"></script>
+</head>
+<body>
+
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-proj" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9 4v16M15 4v10"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h6.5L18 8v12a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M13 3.5V8.5h5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+  <symbol id="i-bot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9.5 13h0M14.5 13h0"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 6 13h5l-1 8 7-10h-5z"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.6 3.6-5.5 7-5.5s6 1.9 7 5.5"/></symbol>
+</svg>
+
+<header class="v2-nav" data-nav>
+  <div class="wrap">
+    <a class="v2-nav__mark" href="/" aria-label="Xyntal – Startseite">Xyntal</a>
+    <button class="v2-nav__menu" type="button" aria-expanded="false" aria-controls="v2-links" data-nav-toggle>Menü</button>
+    <nav class="v2-nav__links" id="v2-links" aria-label="Hauptnavigation">
+      <a class="link" href="#produkt">Produkt</a>
+      <a class="link" href="#agenten">Agenten</a>
+      <a class="link" href="#preise">Preise</a>
+      <a class="link" href="/changelog">Changelog</a>
+    </nav>
+    <a class="btn btn--primary btn--sm" href="https://api.xyntal.de/app/download?platform=windows" data-download><span class="btn__label">Laden</span><span class="btn__spin" aria-hidden="true"></span></a>
+  </div>
+</header>
+
+<main id="inhalt">
+
+  <!-- 1 · Hero -->
+  <section class="sec hero" aria-labelledby="hero-h">
+    <div class="wrap">
+      <p class="label" data-reveal>Builder Operating System</p>
+      <h1 class="t-hero" id="hero-h" data-reveal><span>Alles, was du baust.</span> <span>An einem Ort.</span></h1>
+      <p class="t-lead" data-reveal>Projekte, Aufgaben, Dateien, Kalender und KI-Agenten in einer Desktop-App. Für Leute, die Dinge bauen.</p>
+      <div class="hero__cta" data-reveal>
+        <a class="btn btn--primary" href="https://api.xyntal.de/app/download?platform=windows" data-download><span class="btn__label">Für Windows laden</span><span class="btn__spin" aria-hidden="true"></span></a>
+        <a class="btn btn--ghost" href="#produkt">Ansehen</a>
+      </div>
+
+      <figure class="hero__shot" data-reveal>
+        <div class="app" role="img" aria-label="Die Xyntal-App: Projekt-Board „Website-Relaunch“ mit den Spalten Zu erledigen, In Arbeit, Review und Erledigt.">
+          <div class="app__in" aria-hidden="true">
+            <div class="app__bar"><span class="app__dots"><i></i><i></i><i></i></span><span class="app__search"><span>Personen, Nachrichten, Dateien, Aufgaben, Befehle suchen …</span><kbd>Strg K</kbd></span></div>
+            <div class="app__side">
+              <div class="app__ws"><b>SN</b>Studio Nord</div>
+              <span class="app__nav"><svg><use href="#i-home"/></svg>Start</span>
+              <span class="app__nav is-on"><svg><use href="#i-proj"/></svg>Projekte</span>
+              <span class="app__nav"><svg><use href="#i-file"/></svg>Dateien</span>
+              <span class="app__nav"><svg><use href="#i-cal"/></svg>Kalender</span>
+              <span class="app__nav"><svg><use href="#i-note"/></svg>Notizen</span>
+              <span class="app__nav"><svg><use href="#i-bot"/></svg>Agenten</span>
+              <span class="app__nav"><svg><use href="#i-bolt"/></svg>Automationen</span>
+              <span class="app__sep"></span>
+              <span class="app__grouph">Projekte</span>
+              <span class="app__nav">Website-Relaunch</span>
+              <span class="app__nav">Pitchdeck Q1</span>
+              <span class="app__nav">App-Onboarding</span>
+            </div>
+            <div class="app__main">
+              <div>
+                <p class="app__crumb">Studio Nord / Projekte</p>
+                <div class="app__title"><span class="h">Website-Relaunch</span><span class="app__meta">Meilenstein „Launch“ · 19. Dez.</span></div>
+              </div>
+              <div class="app__tabs"><span class="is-on">Board</span><span>Liste</span><span>Meilensteine</span><span>Dateien</span></div>
+              <div class="board">
+                <div class="board__col">
+                  <p class="board__h">Zu erledigen <em>3</em></p>
+                  <div class="card"><p>Preisseite: Texte final</p><div class="card__f"><span class="tag">Text</span><small>18. Dez.</small></div></div>
+                  <div class="card"><p>OG-Bilder exportieren</p><div class="card__f"><span class="tag">Design</span><span class="av">LM</span></div></div>
+                  <div class="card"><p>Cookie-Hinweis prüfen</p><div class="card__f"><span class="tag">Recht</span><small>19. Dez.</small></div></div>
+                </div>
+                <div class="board__col">
+                  <p class="board__h">In Arbeit <em>2</em></p>
+                  <div class="card"><p>Hero-Screenshot bauen</p><div class="card__f"><span class="tag">Design</span><span class="av">LM</span></div></div>
+                  <div class="card"><p>Download-Knopf mit Ladezustand</p><div class="card__f"><span class="tag">Frontend</span><span class="av">JK</span></div></div>
+                </div>
+                <div class="board__col">
+                  <p class="board__h">Review <em>1</em></p>
+                  <div class="card"><p>Changelog-Seite</p><div class="card__f"><span class="tag">Frontend</span><span class="av">JK</span></div></div>
+                </div>
+                <div class="board__col">
+                  <p class="board__h">Erledigt <em>2</em></p>
+                  <div class="card card--done"><p>Farben als CSS-Variablen</p><div class="card__f"><span class="tag">Frontend</span><small>12. Dez.</small></div></div>
+                  <div class="card card--done"><p>Schrift selbst hosten</p><div class="card__f"><span class="tag">Frontend</span><small>11. Dez.</small></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 · Gepinnte Produkt-Tour -->
+  <section class="sec sec--alt tour" id="produkt" aria-labelledby="tour-h">
+    <div class="wrap">
+      <div class="tour__head measure">
+        <p class="label" data-reveal>Produkt</p>
+        <h2 class="t-display" id="tour-h" data-reveal>Vom Plan bis zur fertigen Datei.</h2>
+      </div>
+
+      <div class="tour__grid" data-tour>
+
+        <article class="tour__step" aria-labelledby="t1-h">
+          <figure class="tour__shot is-active" data-shot="0">
+            <div class="app" role="img" aria-label="Projektansicht: Workspace Studio Nord mit dem Projekt Website-Relaunch, Meilensteinen und offenen Aufgaben.">
+              <div class="app__in" aria-hidden="true">
+                <div class="app__bar"><span class="app__dots"><i></i><i></i><i></i></span><span class="app__search"><span>Personen, Nachrichten, Dateien, Aufgaben, Befehle suchen …</span><kbd>Strg K</kbd></span></div>
+                <div class="app__side">
+                  <div class="app__ws"><b>SN</b>Studio Nord</div>
+                  <span class="app__nav"><svg><use href="#i-home"/></svg>Start</span>
+                  <span class="app__nav is-on"><svg><use href="#i-proj"/></svg>Projekte</span>
+                  <span class="app__nav"><svg><use href="#i-file"/></svg>Dateien</span>
+                  <span class="app__nav"><svg><use href="#i-cal"/></svg>Kalender</span>
+                  <span class="app__nav"><svg><use href="#i-bot"/></svg>Agenten</span>
+                </div>
+                <div class="app__main">
+                  <div>
+                    <p class="app__crumb">Studio Nord / Projekte</p>
+                    <div class="app__title"><span class="h">Website-Relaunch</span><span class="app__btn">Neuer Task</span></div>
+                  </div>
+                  <div class="app__tabs"><span>Board</span><span>Liste</span><span class="is-on">Meilensteine</span></div>
+                  <ul class="mini-m" style="font-size:1em">
+                    <li><div class="mini-m__r"><b>Design fertig</b><span>5 von 5 · 10. Dez.</span></div><div class="mini-m__bar"><i style="width:100%"></i></div></li>
+                    <li><div class="mini-m__r"><b>Texte und Preise</b><span>3 von 5 · 16. Dez.</span></div><div class="mini-m__bar"><i style="width:60%"></i></div></li>
+                    <li><div class="mini-m__r"><b>Launch</b><span>2 von 8 · 19. Dez.</span></div><div class="mini-m__bar"><i style="width:25%"></i></div></li>
+                    <li><div class="mini-m__r"><b>Erste Rückmeldungen</b><span>0 von 3 · 9. Jan.</span></div><div class="mini-m__bar"><i style="width:0"></i></div></li>
+                  </ul>
+                  <div>
+                    <p class="app__sub">Diese Woche fällig</p>
+                    <ul class="tlist" style="margin-top:.6em">
+                      <li><i></i>Preisseite: Texte final<span class="tag">Text</span><small>18. Dez.</small></li>
+                      <li><i></i>Cookie-Hinweis prüfen<span class="tag">Recht</span><small>19. Dez.</small></li>
+                      <li><i></i>OG-Bilder exportieren<span class="av">LM</span><small>19. Dez.</small></li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <div class="tour__text" data-step="0">
+            <p class="label">01 · Projekte</p>
+            <h3 class="t-section" id="t1-h">Vom Ziel bis zur Aufgabe.</h3>
+            <p class="t-body">Workspaces halten deine Projekte zusammen, Projekte ihre Aufgaben und Meilensteine. Du siehst sofort, was als Nächstes fertig werden muss.</p>
+          </div>
+        </article>
+
+        <article class="tour__step" aria-labelledby="t2-h">
+          <figure class="tour__shot" data-shot="1">
+            <div class="app" role="img" aria-label="Dateien mit Versionsverlauf: Pitchdeck.pdf ist ausgewählt, rechts stehen die letzten Versionen mit Zeit und Person.">
+              <div class="app__in" aria-hidden="true">
+                <div class="app__bar"><span class="app__dots"><i></i><i></i><i></i></span><span class="app__search"><span>Personen, Nachrichten, Dateien, Aufgaben, Befehle suchen …</span><kbd>Strg K</kbd></span></div>
+                <div class="app__side">
+                  <div class="app__ws"><b>SN</b>Studio Nord</div>
+                  <span class="app__nav"><svg><use href="#i-home"/></svg>Start</span>
+                  <span class="app__nav"><svg><use href="#i-proj"/></svg>Projekte</span>
+                  <span class="app__nav is-on"><svg><use href="#i-file"/></svg>Dateien</span>
+                  <span class="app__nav"><svg><use href="#i-cal"/></svg>Kalender</span>
+                  <span class="app__nav"><svg><use href="#i-bot"/></svg>Agenten</span>
+                </div>
+                <div class="app__main">
+                  <div>
+                    <p class="app__crumb">Studio Nord / Dateien</p>
+                    <div class="app__title"><span class="h">Pitchdeck Q1</span><span class="app__btn app__btn--ghost">Hochladen</span></div>
+                  </div>
+                  <div class="files">
+                    <div class="ftable">
+                      <div class="ftable__r"><span>Name</span><span>Größe</span><span>Geändert</span><span>Ver.</span></div>
+                      <div class="ftable__r is-sel"><b><i></i>Pitchdeck.pdf</b><span>4,2 MB</span><span>Heute 14:20</span><span>12</span></div>
+                      <div class="ftable__r"><b><i></i>Finanzplan.xlsx</b><span>380 KB</span><span>Gestern</span><span>7</span></div>
+                      <div class="ftable__r"><b><i></i>Logo.svg</b><span>12 KB</span><span>9. Dez.</span><span>4</span></div>
+                      <div class="ftable__r"><b><i></i>Team-Foto.jpg</b><span>2,1 MB</span><span>8. Dez.</span><span>1</span></div>
+                      <div class="ftable__r"><b><i></i>Notizen-Interview.md</b><span>9 KB</span><span>5. Dez.</span><span>3</span></div>
+                    </div>
+                    <div class="vpanel">
+                      <h4>Versionsverlauf</h4>
+                      <ul class="vlist">
+                        <li class="is-now"><b>Version 12</b><span>Heute 14:20 · Lena M.</span><em>Folie 8 neu</em></li>
+                        <li><b>Version 11</b><span>Gestern 18:02 · Jonas K.</span><em>Zahlen aktualisiert</em></li>
+                        <li><b>Version 10</b><span>12. Dez. · Lena M.</span><em>Neue Gliederung</em></li>
+                        <li><b>Version 9</b><span>10. Dez. · Jonas K.</span></li>
+                      </ul>
+                      <span class="vlink">Version 11 wiederherstellen</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <div class="tour__text" data-step="1">
+            <p class="label">02 · Dateien</p>
+            <h3 class="t-section" id="t2-h">Jede Version bleibt.</h3>
+            <p class="t-body">Lade Dateien direkt ins Projekt. Xyntal speichert jede Änderung im Versionsverlauf, und du holst eine ältere Fassung mit einem Klick zurück.</p>
+          </div>
+        </article>
+
+        <article class="tour__step" aria-labelledby="t3-h">
+          <figure class="tour__shot" data-shot="2">
+            <div class="app" role="img" aria-label="Kalender, Woche vom 14. bis 20. Dezember: Termine und eingeplante Aufgaben liegen nebeneinander, freie Zeit ist markiert.">
+              <div class="app__in" aria-hidden="true">
+                <div class="app__bar"><span class="app__dots"><i></i><i></i><i></i></span><span class="app__search"><span>Personen, Nachrichten, Dateien, Aufgaben, Befehle suchen …</span><kbd>Strg K</kbd></span></div>
+                <div class="app__side">
+                  <div class="app__ws"><b>SN</b>Studio Nord</div>
+                  <span class="app__nav"><svg><use href="#i-home"/></svg>Start</span>
+                  <span class="app__nav"><svg><use href="#i-proj"/></svg>Projekte</span>
+                  <span class="app__nav"><svg><use href="#i-file"/></svg>Dateien</span>
+                  <span class="app__nav is-on"><svg><use href="#i-cal"/></svg>Kalender</span>
+                  <span class="app__nav"><svg><use href="#i-bot"/></svg>Agenten</span>
+                </div>
+                <div class="app__main">
+                  <div class="app__title"><span class="h">Dezember · Woche 51</span><span class="app__meta">Woche · Monat</span></div>
+                  <div class="cal">
+                    <div></div>
+                    <div class="cal__d is-today">Mo<b>14</b></div><div class="cal__d">Di<b>15</b></div><div class="cal__d">Mi<b>16</b></div><div class="cal__d">Do<b>17</b></div>
+                    <div class="cal__d cal__x">Fr<b>18</b></div><div class="cal__d cal__x">Sa<b>19</b></div><div class="cal__d cal__x">So<b>20</b></div>
+                    <div class="cal__t"><span>9</span><span>11</span><span>13</span><span>15</span><span>17</span></div>
+                    <div class="cal__col"><div class="ev" style="top:4%;height:14%">Stand-up<small>9:00</small></div><div class="ev ev--task" style="top:24%;height:26%">Preisseite: Texte final<small>Aufgabe · 2 h</small></div><div class="ev" style="top:62%;height:16%">Call mit Jonas<small>15:00</small></div></div>
+                    <div class="cal__col"><div class="ev" style="top:4%;height:14%">Stand-up<small>9:00</small></div><div class="ev ev--free" style="top:30%">2 h frei</div><div class="ev ev--task" style="top:56%;height:26%">OG-Bilder<small>Aufgabe</small></div></div>
+                    <div class="cal__col"><div class="ev" style="top:4%;height:14%">Stand-up<small>9:00</small></div><div class="ev" style="top:34%;height:22%">Review Website<small>12:00</small></div></div>
+                    <div class="cal__col"><div class="ev ev--task" style="top:10%;height:30%">Cookie-Hinweis<small>Aufgabe</small></div><div class="ev ev--free" style="top:60%">3 h frei</div></div>
+                    <div class="cal__col cal__x"><div class="ev" style="top:4%;height:14%">Stand-up<small>9:00</small></div><div class="ev" style="top:44%;height:30%">Launch vorbereiten<small>13:00</small></div></div>
+                    <div class="cal__col cal__x"><div class="ev" style="top:20%;height:20%">Launch<small>Meilenstein</small></div></div>
+                    <div class="cal__col cal__x"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <div class="tour__text" data-step="2">
+            <p class="label">03 · Kalender</p>
+            <h3 class="t-section" id="t3-h">Deine Woche, geplant.</h3>
+            <p class="t-body">Termine und Aufgaben liegen im selben Kalender. Die Wochenplanung zeigt dir, wo noch Zeit frei ist, und verteilt Aufgaben dorthin.</p>
+          </div>
+        </article>
+
+        <article class="tour__step" id="agenten" aria-labelledby="t4-h">
+          <figure class="tour__shot" data-shot="3">
+            <div class="app" role="img" aria-label="KI-Agenten: Der Projektmanager-Agent hat einen Bericht mit Blockern und Vorschlägen für das Projekt Website-Relaunch geschrieben.">
+              <div class="app__in" aria-hidden="true">
+                <div class="app__bar"><span class="app__dots"><i></i><i></i><i></i></span><span class="app__search"><span>Personen, Nachrichten, Dateien, Aufgaben, Befehle suchen …</span><kbd>Strg K</kbd></span></div>
+                <div class="app__side">
+                  <div class="app__ws"><b>SN</b>Studio Nord</div>
+                  <span class="app__nav"><svg><use href="#i-home"/></svg>Start</span>
+                  <span class="app__nav"><svg><use href="#i-proj"/></svg>Projekte</span>
+                  <span class="app__nav"><svg><use href="#i-file"/></svg>Dateien</span>
+                  <span class="app__nav"><svg><use href="#i-cal"/></svg>Kalender</span>
+                  <span class="app__nav is-on"><svg><use href="#i-bot"/></svg>Agenten</span>
+                </div>
+                <div class="app__main">
+                  <div class="app__title"><span class="h">Agenten</span><span class="app__btn app__btn--ghost">Neuer Agent</span></div>
+                  <div class="agents">
+                    <div class="alist">
+                      <div class="arow is-sel"><span class="av">PM</span><span><b>Projektmanager</b><small>Täglich · 9:00</small></span></div>
+                      <div class="arow"><span class="av">SM</span><span><b>Scrum Master</b><small>Täglich · 8:45</small></span></div>
+                      <div class="arow"><span class="av">QA</span><span><b>QA-Agent</b><small>Manuell</small></span></div>
+                      <div class="arow"><span class="av">DO</span><span><b>Doku-Agent</b><small>Bei neuem Meilenstein</small></span></div>
+                    </div>
+                    <div class="report">
+                      <div class="report__h"><b>Website-Relaunch</b><small>Heute 9:00</small></div>
+                      <ul>
+                        <li><span>Blocker</span>„Cookie-Hinweis prüfen“ hat seit 6 Tagen keine Bewegung.</li>
+                        <li><span>Termin</span>Meilenstein „Launch“ in 5 Tagen, 6 Aufgaben offen.</li>
+                        <li><span>Vorschlag</span>„Preisseite: Texte final“ heute einplanen, Mo 10–12 ist frei.</li>
+                      </ul>
+                      <div class="report__a"><span class="app__btn">Aufgabe einplanen</span><span class="app__btn app__btn--ghost">Verwerfen</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+          <div class="tour__text" data-step="3">
+            <p class="label">04 · Agenten</p>
+            <h3 class="t-section" id="t4-h">Agenten, die mitarbeiten.</h3>
+            <p class="t-body">KI-Agenten lesen Aufgaben und Meilensteine, finden Blocker und schlagen nächste Schritte vor. Automationen erledigen den Rest nach Zeitplan.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Detail-Raster -->
+  <section class="sec" aria-labelledby="grid-h">
+    <div class="wrap">
+      <div class="grid6__head">
+        <div>
+          <p class="label" data-reveal>Im Detail</p>
+          <h2 class="t-display" id="grid-h" data-reveal>Gebaut für jeden Tag.</h2>
+        </div>
+        <p class="t-body" data-reveal>Die kleinen Dinge entscheiden, ob du ein Werkzeug jeden Tag öffnest. Hier sind sechs davon.</p>
+      </div>
+
+      <div class="grid6">
+        <div class="cell" data-reveal>
+          <p class="label">Versionsverlauf</p>
+          <p>Jede Datei hat ihren Verlauf. Nichts geht verloren.</p>
+          <div class="mini" role="img" aria-label="Versionsverlauf einer Datei: Version 12 von heute, 11 von gestern, 10 vom 12. Dezember.">
+            <ul class="mini-v" aria-hidden="true">
+              <li><b>v12</b>Folie 8 neu<span>14:20</span></li>
+              <li><b>v11</b>Zahlen aktualisiert<span>Gestern</span></li>
+              <li><b>v10</b>Neue Gliederung<span>12. Dez.</span></li>
+              <li><b>v9</b>Erster Entwurf<span>10. Dez.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="cell" data-reveal>
+          <p class="label">Befehle</p>
+          <p>Strg K öffnet alles: Personen, Dateien, Aufgaben, Befehle.</p>
+          <div class="mini mini--flush" role="img" aria-label="Befehlspalette mit der Eingabe „neu“ und den Treffern Neuer Task, Neue Notiz und Neuer Termin.">
+            <div class="mini-cmd" aria-hidden="true">
+              <div class="mini-cmd__in"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>neu<span class="mini-cmd__caret"></span><kbd>Strg K</kbd></div>
+              <ul>
+                <li class="is-sel">Neuer Task<span>Website-Relaunch</span></li>
+                <li>Neue Notiz<span>Notizen</span></li>
+                <li>Neuer Termin<span>Kalender</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="cell" data-reveal>
+          <p class="label">Wochenleiste</p>
+          <p>Wie voll deine Woche ist, siehst du, bevor du zusagst.</p>
+          <div class="mini" role="img" aria-label="Wochenleiste von Montag bis Sonntag mit der verplanten Zeit pro Tag, heute ist Montag.">
+            <div class="mini-w" aria-hidden="true">
+              <div class="is-today"><i style="height:78%"></i><span>Mo</span></div>
+              <div><i style="height:52%"></i><span>Di</span></div>
+              <div><i style="height:64%"></i><span>Mi</span></div>
+              <div><i style="height:40%"></i><span>Do</span></div>
+              <div><i style="height:70%"></i><span>Fr</span></div>
+              <div><i style="height:14%"></i><span>Sa</span></div>
+              <div><i style="height:6%"></i><span>So</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="cell" data-reveal>
+          <p class="label">Meilensteine</p>
+          <p>Ziele mit Datum. Der Fortschritt kommt aus den Aufgaben.</p>
+          <div class="mini" role="img" aria-label="Zwei Meilensteine mit Fortschritt: Texte und Preise 3 von 5, Launch 2 von 8.">
+            <ul class="mini-m" aria-hidden="true">
+              <li><div class="mini-m__r"><b>Texte und Preise</b><span>3 / 5</span></div><div class="mini-m__bar"><i style="width:60%"></i></div></li>
+              <li><div class="mini-m__r"><b>Launch</b><span>2 / 8</span></div><div class="mini-m__bar"><i style="width:25%"></i></div></li>
+              <li><div class="mini-m__r"><b>Erste Rückmeldungen</b><span>0 / 3</span></div><div class="mini-m__bar"><i style="width:0"></i></div></li>
+            </ul>
+          </div>
+        </div>
+        <div class="cell" data-reveal>
+          <p class="label">Ausschreibungen</p>
+          <p>Schreib aus, wen du suchst, und finde Leute, die mitbauen.</p>
+          <div class="mini mini-o" role="img" aria-label="Ausschreibung: Frontend-Entwicklerin oder -Entwickler für das Projekt Website-Relaunch, remote.">
+            <div aria-hidden="true">
+              <b>Frontend für Website-Relaunch</b>
+              <p>Studio Nord sucht Unterstützung bis zum Launch.</p>
+              <div class="mini-o__tags"><span>Remote</span><span>HTML/CSS</span><span>Teilzeit</span></div>
+              <div class="mini-o__f"><span>Offen</span><a>Ansehen</a></div>
+            </div>
+          </div>
+        </div>
+        <div class="cell" data-reveal>
+          <p class="label">Claude per MCP</p>
+          <p>Verbinde Claude mit deinem Xyntal und arbeite aus dem Terminal.</p>
+          <div class="mini" role="img" aria-label="Terminal-Befehl, der Claude Code per MCP mit Xyntal verbindet.">
+            <p class="mini-c" aria-hidden="true"><span class="p">$</span> claude mcp add --transport http xyntal https://api.xyntal.de/mcp
+<span class="ok">Added HTTP MCP server xyntal</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Vollbild-Moment: öffentliche Seite -->
+  <section class="sec sec--alt sec--tall" aria-labelledby="page-h">
+    <div class="wrap">
+      <h2 class="t-hero page__line" id="page-h" data-reveal>Deine Seite. <span>xyntal.com/du.</span></h2>
+      <div class="page__shot">
+        <div data-reveal>
+          <p class="t-body">Jedes Konto bekommt eine öffentliche Seite mit Profil, Projekten und Links. Du gestaltest sie im Baukasten oder lässt die KI helfen.</p>
+          <p class="t-body">Besucher lesen sie in ihrer Sprache, und wer mitbauen will, schreibt dir direkt.</p>
+        </div>
+        <div class="pp" role="img" aria-label="Ausschnitt einer öffentlichen Profilseite unter xyntal.com/lena mit Name, Kurzbeschreibung, Projekten und Links." data-reveal>
+          <div class="pp__in" aria-hidden="true">
+            <div class="pp__url"><span class="app__dots"><i></i><i></i><i></i></span><span>xyntal.com/lena</span></div>
+            <div class="pp__body">
+              <div class="pp__who"><span class="av">LM</span><div><b>Lena Marx</b><span>Produktdesignerin · Leipzig</span></div></div>
+              <p class="pp__bio">Ich gestalte Apps, die man gern öffnet. Gerade baue ich mit Jonas eine Website für kleine Studios.</p>
+              <div class="pp__cols">
+                <div class="pp__box"><h4>Projekte</h4><ul><li>Website-Relaunch<span>Läuft</span></li><li>Pitchdeck Q1<span>Fertig</span></li></ul></div>
+                <div class="pp__box"><h4>Links</h4><ul><li><a>Portfolio</a><span>lenamarx.de</span></li><li><a>Nachricht schreiben</a><span>Xyntal</span></li></ul></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Preise -->
+  <section class="sec" id="preise" aria-labelledby="preise-h">
+    <div class="wrap">
+      <div class="prices__head">
+        <p class="label" data-reveal>Preise</p>
+        <h2 class="t-display" id="preise-h" data-reveal>Fang kostenlos an.</h2>
+        <p class="t-body" data-reveal>Free bleibt kostenlos. Wechsle, wenn du KI, Agenten oder mehr Platz brauchst.</p>
+      </div>
+
+      <div class="plans">
+        <div class="plan" data-reveal>
+          <h3 class="plan__name">Free</h3>
+          <p class="plan__for">Für dein erstes Projekt.</p>
+          <p class="plan__price"><span class="plan__amt">0 €</span><span class="plan__per">für immer</span></p>
+          <p class="plan__note">&nbsp;</p>
+          <a class="btn btn--ghost" href="https://api.xyntal.de/app/download?platform=windows" data-download><span class="btn__label">Kostenlos laden</span><span class="btn__spin" aria-hidden="true"></span></a>
+          <ul class="plan__list">
+            <li>3 Workspaces</li>
+            <li>5 Mitglieder pro Workspace</li>
+            <li>250 MB Speicher</li>
+            <li>5 Versionen pro Datei</li>
+            <li>1 aktive Automation</li>
+          </ul>
+        </div>
+        <div class="plan" data-reveal>
+          <h3 class="plan__name">Plus</h3>
+          <p class="plan__for">Für alle, die jede Woche liefern.</p>
+          <p class="plan__price"><span class="plan__amt">12 €</span><span class="plan__per">pro Monat</span></p>
+          <p class="plan__note">oder 120 € im Jahr</p>
+          <a class="btn btn--primary" href="/tarif">Plus wählen</a>
+          <ul class="plan__list">
+            <li>Unbegrenzt Workspaces</li>
+            <li>15 Mitglieder pro Workspace</li>
+            <li>5 GB Speicher</li>
+            <li>Claude in der App, 2 KI-Agenten</li>
+            <li>10 aktive Automationen, auch nach Zeitplan</li>
+          </ul>
+        </div>
+        <div class="plan" data-reveal>
+          <h3 class="plan__name">Pro</h3>
+          <p class="plan__for">Für Teams, die zusammen bauen.</p>
+          <p class="plan__price"><span class="plan__amt">29 €</span><span class="plan__per">pro Monat</span></p>
+          <p class="plan__note">oder 290 € im Jahr · 7 Tage kostenlos testen</p>
+          <a class="btn btn--ghost" href="/tarif">Pro wählen</a>
+          <ul class="plan__list">
+            <li>25 Mitglieder pro Workspace</li>
+            <li>25 GB Speicher</li>
+            <li>Eigene Rollen und Freigaben</li>
+            <li>10 KI-Agenten, stündlich</li>
+            <li>Unbegrenzt Versionen, 1 Jahr Verlauf</li>
+          </ul>
+        </div>
+      </div>
+      <div class="prices__foot">
+        <span>Endpreise in Euro. Keine Umsatzsteuer (Kleinunternehmer nach § 19 UStG).</span>
+        <a class="link" href="/preise">Alle Tarife vergleichen</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · Schluss-CTA -->
+  <section class="sec sec--alt final" aria-labelledby="final-h">
+    <div class="wrap">
+      <h2 class="t-display" id="final-h" data-reveal>Bau dein nächstes Ding.</h2>
+      <div data-reveal>
+        <a class="btn btn--primary" href="https://api.xyntal.de/app/download?platform=windows" data-download><span class="btn__label">Für Windows laden</span><span class="btn__spin" aria-hidden="true"></span></a>
+      </div>
+      <p class="final__req" data-reveal>Windows 10 oder 11, 64 Bit. Für den Mac ab macOS 13 mit Apple Silicon: <a class="link" href="/download">alle Downloads</a>.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="v2-foot">
+  <div class="wrap">
+    <div class="v2-foot__cols">
+      <nav aria-labelledby="f1"><h2 id="f1">Produkt</h2><ul><li><a class="link" href="/download">Download</a></li><li><a class="link" href="/preise">Preise</a></li><li><a class="link" href="/changelog">Changelog</a></li><li><a class="link" href="/demo">Demo</a></li><li><a class="link" href="/claude-verbinden">Claude verbinden</a></li></ul></nav>
+      <nav aria-labelledby="f2"><h2 id="f2">Community</h2><ul><li><a class="link" href="/xchange">Xchange</a></li><li><a class="link" href="/mitglieder">Mitglieder</a></li><li><a class="link" href="/abzeichen">Abzeichen</a></li><li><a class="link" href="/blog">Blog</a></li></ul></nav>
+      <nav aria-labelledby="f3"><h2 id="f3">Xyntal</h2><ul><li><a class="link" href="/ueber-uns">Über uns</a></li><li><a class="link" href="/unternehmen">Für Firmen</a></li><li><a class="link" href="/kooperationen">Kooperationen</a></li><li><a class="link" href="mailto:admin@xyntal.com">Kontakt</a></li></ul></nav>
+      <nav aria-labelledby="f4"><h2 id="f4">Rechtliches</h2><ul><li><a class="link" href="/impressum">Impressum</a></li><li><a class="link" href="/datenschutz">Datenschutz</a></li><li><a class="link" href="/agb">AGB</a></li><li><a class="link" href="/widerruf">Widerruf</a></li><li><a class="link" href="/kuendigen">Verträge kündigen</a></li></ul></nav>
+    </div>
+    <div class="v2-foot__base">
+      <span>© 2026 Xyntal</span>
+      <div class="v2-lang" role="group" aria-label="Sprache / Language" data-no-i18n>
+        <button type="button" data-lang="de" lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/i18n-en.js?v=257" defer></script>
+<script src="/i18n.js?v=36" defer></script>
+<script src="/js/v2.js?v=1" defer></script>
+</body>
+</html>
