@@ -542,6 +542,9 @@ html.xmas-hero body > header.nav { --nh-bg: var(--rgb-bg-0b1320, 11, 19, 32); }
 @media (max-width: 760px) { .foot__mark { font-size: 24cqw; } }
 /* Das „x“ des Schriftzugs ist das Marken-X (zwei Bögen, türkis/creme), genauso blass wie die Buchstaben */
 .foot .foot__mark > .foot__x { display: inline-block; width: .66em; height: .66em; margin-right: .01em; vertical-align: -.04em; overflow: visible; opacity: .2; }
+/* Wortmarke „XYNTAL“ statt Text in der Fußzeile, groß und blass dahinter (nico 14.12.2026) */
+.foot .top__logo > .logo-word { display: block; height: 17px; width: auto; max-width: none; }
+.foot .foot__mark > .foot__word { display: block; width: 88%; height: auto; max-width: none; margin: 0 auto; opacity: .16; user-select: none; -webkit-user-drag: none; }
 .foot__main, .foot__base { position: relative; z-index: 1; }
 /* Logo oben links in der Fußzeile: X links neben „xyntal“ (wie footer-home.css; der alte .top-Kopf hatte die Regel mitgebracht) */
 .foot .top__logo { display: inline-flex; align-items: center; gap: 9px; font: 600 1.15rem/1 var(--f-display); font-stretch: 110%; letter-spacing: -.01em; color: var(--t-1); text-decoration: none; }
