@@ -647,6 +647,10 @@
 .dp-demo { padding: 0 0 56px; }
 .dp-wide { width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 16px; }
 .dp-wide .xa-host { --xa-h: min(780px, max(620px, calc(100vh - 150px))); }
+/* Platz freihalten, bis demo-app.js das Fenster baut (sonst rutscht „Das kannst du ausprobieren“ nach unten).
+   Auf dem Handy wird die Demo lang: eine Bildschirmhöhe reicht, damit nichts Sichtbares verrutscht. */
+.dp-wide [data-app-demo]:empty { min-height: calc(min(780px, max(620px, calc(100vh - 150px))) + 46px); }
+@media (max-width: 700px) { .dp-wide [data-app-demo]:empty { min-height: 100vh; } }
 .dp-more { padding: 24px 0 80px; }
 .dp-more h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1.2; margin: 0 0 18px; }
 .dp-tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; list-style: none; }

@@ -43,7 +43,7 @@
       add("link", { rel: "stylesheet", href: `/design-overlay.css?v=${V}` }),
       add("link", { rel: "stylesheet", href: "/design-katalog.css?v=5-hd1" }),
       add("link", { rel: "stylesheet", href: "/card-look.css?v=5" }),
-      add("link", { rel: "stylesheet", href: "/xcard.css?v=109" }),
+      add("link", { rel: "stylesheet", href: "/xcard.css?v=110" }),
       window.XyntalLook ? null : add("script", { src: "/card-look.js?v=5", async: false }),
       window.XyntalKatalog ? null : add("script", { src: "/design-katalog.js?v=3", async: false }),
     ]);
