@@ -21,7 +21,7 @@
     // Weihnachtsgeschenke (Geschenke stellt xmas.js nur auf der Startseite auf; Ende 24.12., 23:59 Uhr Berlin wie
     // public/xmas-gifts.js): Hinweis-Karte in p.hero__tag (css/neu.css). Abgemeldet steht sie so ab dem ersten Zeichnen
     // da, angemeldet setzt sie xmas-gifts.js; die Zeile hat bis Aktionsende eine feste Mindesthöhe.
-    if (xmas && /^\/(en\/?)?(index\.html)?$|^\/weihnachten(\.html)?$/.test(location.pathname) && Date.now() <= Date.UTC(2026, 11, 24, 22, 59, 59)) d.classList.add('xmas-gift-on');
+    if (xmas && /^\/(en\/?)?(index\.html)?$/.test(location.pathname) && Date.now() <= Date.UTC(2026, 11, 24, 22, 59, 59)) d.classList.add('xmas-gift-on');
   } catch (e) {}
   // Englische Startseite (/en): „Konto anlegen“ in der Geschenk-Karte führt nach der Registrierung zurück auf /en
   // (pages/login.js löst next=en auf). Der Server schreibt das inzwischen selbst um; hier für den Fall, dass er

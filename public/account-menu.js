@@ -456,11 +456,11 @@
   if (/^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
   if (new URLSearchParams(location.search).has("embed")) return;
   // nico 13.12.2026: keine Weihnachtsdeko auf Unterseiten (wirkte unseriös) – nur noch die Startseite (?xmas=1 erzwingt).
-  if (q !== "1" && !/^\/weihnachten(\.html)?$/.test(location.pathname)) return; // seit 14.12. hat die neue Startseite keine Deko; Baum und Geschenke bis 24.12. unter /weihnachten
+  if (q !== "1" && !/^\/(en\/?)?(index\.html)?$/.test(location.pathname)) return;
   if (document.querySelector('main[data-profile], script[src^="/u.js"]')) window.__xyntalXmasHeaderOnly = true;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
-  s.src = "/xmas.js?v=23";
+  s.src = "/xmas.js?v=22";
   s.defer = true;
   document.head.append(s);
 })();

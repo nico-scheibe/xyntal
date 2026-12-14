@@ -99,7 +99,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(t.cards.length, 1);
     assert.equal(t.cards[0].title, 'Melde dich an, um dein Geschenk zu öffnen');
     assert.equal(t.cards[0].text, 'Mit deinem Xyntal-Konto kannst du ein Geschenk öffnen. Dahinter steckt ein Rabatt auf dein neues Abo.');
-    assert.equal(t.cards[0].ctaHref, '/login?next=weihnachten');
+    assert.equal(t.cards[0].ctaHref, '/login?next=index');
     assert.equal(t.cards[0].ctaLabel, 'Anmelden');
     assert.equal(t.cards[0].returnFocus, t.btns[1]);
   }
@@ -246,7 +246,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(t.calls.length, 0);
     assert.equal(t.cards[0].title, 'Bitte melde dich neu an');
     assert.equal(t.cards[0].text, 'Deine Sitzung ist abgelaufen. Dein Geschenk ist noch zu.');
-    assert.equal(t.cards[0].ctaHref, '/login?next=weihnachten');
+    assert.equal(t.cards[0].ctaHref, '/login?next=index');
   }
   {
     const t = setup({ rpc: (fn) => (fn === 'get_my_xmas_gift' ? ok(st('open')) : { data: null, error: { code: 'PGRST301', message: 'JWT expired' }, status: 401 }) });
@@ -297,7 +297,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     await tick();
     await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
     assert.equal(t.cards[0].title, 'Log in to open your gift');
-    assert.equal(t.cards[0].ctaHref, '/login?next=weihnachten');
+    assert.equal(t.cards[0].ctaHref, '/login?next=en');
     assert.equal(t.cards[0].ctaLabel, 'Log in');
   }
 
@@ -458,11 +458,11 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     assert.equal(t.hero(), null);
   }
 
-  // 12) Abgemeldete Karte in weihnachten.html (bis 24.12., seit 14.12. nicht mehr die Startseite), Klassen aus js/neu-boot.js, Aussehen in css/neu.css, Englisch im Wörterbuch
+  // 12) Abgemeldete Karte in index.html, Klassen aus js/neu-boot.js, Aussehen in css/neu.css, Englisch im Wörterbuch
   {
-    const html = fs.readFileSync('public/weihnachten.html', 'utf8');
+    const html = fs.readFileSync('public/index.html', 'utf8');
     const tagHtml = /<p class="mono label hero__tag">([\s\S]*?)<\/p>/.exec(html)[1];
-    assert.match(tagHtml, /^<span class="hero__beta">App für Windows und Mac<\/span><a class="xg-hint xg-hint--out" href="\/login\?next=weihnachten#registrieren">/);
+    assert.match(tagHtml, /^<span class="hero__beta">Beta · App für Mac und Windows<\/span><a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
     assert.match(tagHtml, /<span class="xg-hint__t">Dein Weihnachtsgeschenk wartet<\/span> <span class="xg-hint__s">10 bis 25&nbsp;% auf dein erstes Abo\. Konto anlegen und öffnen<\/span>/);
     assert.match(tagHtml, /<span class="xg-hint__arr" aria-hidden="true">→<\/span><\/a>$/);
     // erstes Kind des Hero nach Canvas/SVG bleibt p.hero__tag (Baum am Handy richtet sich daran aus)
