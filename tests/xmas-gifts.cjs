@@ -283,7 +283,7 @@ const claimed = (gift, percent, extra = {}) => st('claimed', { gift, percent, cl
     await t.ctx.XyntalXmasGifts.open(0, t.btns[0]);
     assert.equal(t.cards[0].title, `Merry Christmas! You won 10${NB}%`);
     assert.equal(t.cards[0].text, `You save 10${NB}% on the first 3 months of a new monthly subscription. It's taken off automatically at checkout, no code needed. After that, the regular price applies. Valid until Dec 24, 11:59 pm (CET). Valid for your first Xyntal subscription.`);
-    assert.equal(t.cards[0].ctaHref, '/en/preise');
+    assert.equal(t.cards[0].ctaHref, '/en/pricing');
     assert.equal(t.cards[0].ctaLabel, 'See plans');
     assert.equal(t.btns[0].getAttribute('aria-label'), `Your gift: 10${NB}% off`);
     await t.ctx.XyntalXmasGifts.open(1, t.btns[1]);

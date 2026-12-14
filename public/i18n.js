@@ -152,7 +152,9 @@
     if (next === lang) return;
     if (EN_URL) {
       try { localStorage.setItem(KEY, next); } catch { /* egal */ }
-      location.href = "/" + location.pathname.replace(/^\/en(?=\/|$)/, "").replace(/^\/+/, "") + location.search + location.hash;
+      // Deutsche Adresse aus dem hreflang-Link der Seite (/en/pricing -> /preise), sonst /en abschneiden
+      const deHref = document.querySelector('link[rel="alternate"][hreflang="de"]')?.getAttribute("href");
+      location.href = (deHref ? new URL(deHref, location.href).pathname : "/" + location.pathname.replace(/^\/en(?=\/|$)/, "").replace(/^\/+/, "")) + location.search + location.hash;
       return;
     }
     if (!HAS_DICT) {

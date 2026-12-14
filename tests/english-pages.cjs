@@ -23,7 +23,8 @@ const root = path.resolve(__dirname, '../public');
   try {
     // beta fehlt bewusst: seit „Beta-Bewerbung von der Website entfernen“ ist beta.html nur noch eine Weiterleitung (noindex, unten geprüft)
     const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren', 'xyntal-karte-erstellen-anleitung', 'xyntal-karte-design-anleitung', 'karten-vorlagen-nutzen-anleitung', 'profilseite-gestalten-baukasten', 'profilseite-elemente-frei-platzieren', 'warteliste-domain-statistik-seite', 'profilseite-mit-wirkung', 'so-funktioniert-das-matching', 'abzeichen-und-vertrauensstufe', 'xchange-discord-community-anleitung', 'claude-mit-xyntal-verbinden-mcp', 'xyntal-app-installieren-mac-windows', 'leute-einladen-und-praemien-bekommen', 'sites', 'automate', 'build', 'studio'];
-    const en = (p) => (p === 'index' ? '/en' : '/en/' + p), de = (p) => (p === 'index' ? '/' : '/' + p);
+    const slugs = { preise: 'pricing', mitglieder: 'members', abzeichen: 'badges', 'ueber-uns': 'about', unternehmen: 'companies', gruender: 'founders', entwickler: 'developers', designer: 'designers', kooperationen: 'partnerships' };
+    const en = (p) => (p === 'index' ? '/en' : '/en/' + (slugs[p] || p)), de = (p) => (p === 'index' ? '/' : '/' + p);
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     for (const p of pages) {
       const r = await get('xyntal.com', en(p));
@@ -47,7 +48,7 @@ const root = path.resolve(__dirname, '../public');
       // keine Pfade relativ zu /en/ (sie würden ins Leere zeigen), Dateien liegen nur einmal
       assert.doesNotMatch(r.body, /\s(?:href|src)="(?![a-z][a-z0-9+.-]*:|\/|#|\?)[^"]/i, 'relativer Pfad auf ' + en(p));
       // Hauptnavigation bleibt im Englischen
-      assert.match(r.body, /<a[^>]*\shref="\/en\/preise"/, 'Navigation ' + p);
+      assert.match(r.body, /<a[^>]*\shref="\/en\/pricing"/, 'Navigation ' + p);
       // strukturierte Daten bleiben gültig, ohne die deutsche Fragen-Liste
       for (const m of r.body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
         const graph = JSON.parse(m[1])['@graph'];
@@ -60,15 +61,15 @@ const root = path.resolve(__dirname, '../public');
     assert.doesNotMatch((await get('xyntal.com', '/en')).body, /login\?next=index/);
     assert.match((await get('xyntal.com', '/')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
     // Stichproben für den Text
-    assert.match((await get('xyntal.com', '/en')).body, /You have the idea\./);
-    assert.match((await get('xyntal.com', '/en/preise')).body, /Start for free\./);
+    assert.match((await get('xyntal.com', '/en')).body, /You already have the idea\./);
+    assert.match((await get('xyntal.com', '/en/pricing')).body, /Free costs nothing\./);
     // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
-    const enKoop = (await get('xyntal.com', '/en/kooperationen')).body;
+    const enKoop = (await get('xyntal.com', '/en/partnerships')).body;
     assert.match(enKoop, /<strong>A link on our website\.<\/strong> We link to you on our website, with a short description and your member deal\./);
     assert.match(enKoop, /<h2 id="koop-ablauf"[^>]*>How we get started<\/h2>/);
-    assert.match(enKoop, /<a href="\/en\/kooperationen">Partnerships<\/a>/);
+    assert.match(enKoop, /<a href="\/en\/partnerships">Partnerships<\/a>/);
     assert.doesNotMatch(enKoop.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ''), /Kooperation anfragen|Was ihr bekommt|Sonderkondition|Ablauf</);
-    assert.match((await get('xyntal.com', '/en/mitglieder')).body, /<meta name="robots" content="noindex, follow">/);
+    assert.match((await get('xyntal.com', '/en/members')).body, /<meta name="robots" content="noindex, follow">/);
     // App-Screenshots: jedes Bild der deutschen Startseite kommt auf /en in der englischen Fassung aus assets/img/en/,
     // sofern es die gibt (die App-Galerie zeigt seit „Bilder immer englisch“ auch auf Deutsch die englischen Bilder)
     const enHome = (await get('xyntal.com', '/en')).body;
@@ -88,17 +89,17 @@ const root = path.resolve(__dirname, '../public');
     } else assert.equal(enBeta.headers.location, '/beta');
     assert.ok(!sitemap.includes('/beta</loc>'), 'beta nicht in der Sitemap');
     // was unter data-no-i18n steht, bleibt unverändert
-    assert.match((await get('xyntal.com', '/en/ueber-uns')).body, /<a href="mailto:admin@xyntal.com" data-no-i18n>admin@xyntal.com<\/a>/);
+    assert.match((await get('xyntal.com', '/en/about')).body, /<a href="mailto:admin@xyntal.com" data-no-i18n>admin@xyntal.com<\/a>/);
 
     // Adressen: eine pro Seite, Rest leitet weiter
     for (const [host, url, status, to] of [
-      ['xyntal.com', '/en/', 301, '/en'], ['xyntal.com', '/en/index.html', 301, '/en'], ['xyntal.com', '/en/preise.html?jahr=1', 301, '/en/preise?jahr=1'],
-      ['xyntal.com', '/en/preise/', 301, '/en/preise'], ['www.xyntal.com', '/en/preise', 301, 'https://xyntal.com/en/preise'],
+      ['xyntal.com', '/en/', 301, '/en'], ['xyntal.com', '/en/index.html', 301, '/en'], ['xyntal.com', '/en/preise.html?jahr=1', 301, '/en/pricing?jahr=1'], ['xyntal.com', '/en/preise', 301, '/en/pricing'], ['xyntal.com', '/en/designer', 301, '/en/designers'], ['xyntal.com', '/en/kooperationen?x=1', 301, '/en/partnerships?x=1'],
+      ['xyntal.com', '/en/pricing/', 301, '/en/pricing'], ['www.xyntal.com', '/en/pricing', 301, 'https://xyntal.com/en/pricing'],
       // deutsche Seiten ohne englische Fassung (AGB, Login …): weiter zur deutschen Adresse
       // umgezogene Seite: der frühere Brief ist heute „Über uns“
-      ['xyntal.com', '/brief', 301, 'https://xyntal.com/ueber-uns'], ['xyntal.com', '/en/brief', 301, 'https://xyntal.com/en/ueber-uns'], ['xyntal.com', '/brief.html?x=1', 301, 'https://xyntal.com/ueber-uns?x=1'],
+      ['xyntal.com', '/brief', 301, 'https://xyntal.com/ueber-uns'], ['xyntal.com', '/en/brief', 301, 'https://xyntal.com/en/about'], ['xyntal.com', '/brief.html?x=1', 301, 'https://xyntal.com/ueber-uns?x=1'],
       // frühere Partnerseite: heute „Kooperationen“
-      ['xyntal.com', '/partner', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/partner.html', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/en/partner', 301, 'https://xyntal.com/en/kooperationen'],
+      ['xyntal.com', '/partner', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/partner.html', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/en/partner', 301, 'https://xyntal.com/en/partnerships'],
       ['xyntal.com', '/en/agb', 302, '/agb'], ['xyntal.com', '/en/login?next=beta', 302, '/login?next=beta'],
     ]) {
       const r = await get(host, url);

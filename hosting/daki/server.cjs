@@ -430,7 +430,11 @@ const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=ut
 const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren', 'xyntal-karte-erstellen-anleitung', 'xyntal-karte-design-anleitung', 'karten-vorlagen-nutzen-anleitung', 'profilseite-gestalten-baukasten', 'profilseite-elemente-frei-platzieren', 'warteliste-domain-statistik-seite', 'profilseite-mit-wirkung', 'so-funktioniert-das-matching', 'abzeichen-und-vertrauensstufe', 'xchange-discord-community-anleitung', 'claude-mit-xyntal-verbinden-mcp', 'xyntal-app-installieren-mac-windows', 'leute-einladen-und-praemien-bekommen', 'sites', 'automate', 'build', 'studio']);
 // Umgezogene Seiten: alte Adresse -> neue (dauerhaft). /brief war bis November 2026 der Brief, heute „Über uns“;
 // /partner war bis Dezember 2026 die Partnerseite, heute „Kooperationen“.
-const MOVED_PAGES = new Map([['/brief', '/ueber-uns'], ['/en/brief', '/en/ueber-uns'], ['/partner', '/kooperationen'], ['/en/partner', '/en/kooperationen']]);
+const MOVED_PAGES = new Map([['/brief', '/ueber-uns'], ['/en/brief', '/en/about'], ['/partner', '/kooperationen'], ['/en/partner', '/en/partnerships']]);
+// Englische Adressen mit englischem Namen (nico, 14.12.2026): /preise <-> /en/pricing usw. Die alten Adressen
+// /en/<deutscher Name> leiten dauerhaft weiter. Muss zu EN_SLUGS in public/account-menu.js und public/pages/login.js passen.
+const EN_SLUGS = new Map([['preise', 'pricing'], ['mitglieder', 'members'], ['abzeichen', 'badges'], ['ueber-uns', 'about'], ['unternehmen', 'companies'], ['gruender', 'founders'], ['entwickler', 'developers'], ['designer', 'designers'], ['kooperationen', 'partnerships']]);
+const EN_FROM_SLUG = new Map([...EN_SLUGS].map(([de, en]) => [en, de]));
 const enCache = new Map(); // "commit:seite" -> HTML
 let enDict = { commit: null, dict: {}, patterns: [] };
 function englishDict(currentRoot) {
@@ -509,7 +513,7 @@ function englishHtml(html, words) {
   }
   return out.join('');
 }
-const enPath = (name) => (name === 'index' ? '/en' : '/en/' + name);
+const enPath = (name) => (name === 'index' ? '/en' : '/en/' + (EN_SLUGS.get(name) || name));
 // Eine deutsche Seite als englische Fassung: Text, Kopfzeilen, Adressen und strukturierte Daten.
 function englishPage(currentRoot, name) {
   const cacheKey = commit + ':' + name;
@@ -782,7 +786,7 @@ function serve(req, res) {
     const search = new URL(req.url, 'http://localhost').search;
     const rest = pathname.slice(4);
     const clean = rest.replace(/\/$/, '').replace(/\.html$/, '');
-    const name = clean === '' ? 'index' : clean;
+    const name = clean === '' ? 'index' : (EN_FROM_SLUG.get(clean) || clean);
     const www = requestHost(req) === 'www.' + new URL(MAIN_SITE).hostname;
     if (EN_PAGES.has(name)) {
       if (www || pathname !== enPath(name)) {
