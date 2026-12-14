@@ -22,7 +22,9 @@
   const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren", "xyntal-karte-erstellen-anleitung", "xyntal-karte-design-anleitung", "karten-vorlagen-nutzen-anleitung", "profilseite-gestalten-baukasten", "profilseite-elemente-frei-platzieren", "warteliste-domain-statistik-seite", "profilseite-mit-wirkung", "so-funktioniert-das-matching", "abzeichen-und-vertrauensstufe", "xchange-discord-community-anleitung", "claude-mit-xyntal-verbinden-mcp", "xyntal-app-installieren-mac-windows", "leute-einladen-und-praemien-bekommen"]);
   function enNext(pathname) {
     const m = /^en(?:\/([a-z-]{2,30}))?$/.exec(String(pathname || "").replace(/^\/|\.html$|\/$/g, ""));
-    if (!m || !EN_NEXT_PAGES.has(m[1] || "index")) return null;
+    // Englische Namen wie /en/pricing (EN_SLUGS in hosting/daki/server.cjs) gelten auch
+    const slugs = new Set(["pricing", "members", "badges", "about", "companies", "founders", "developers", "designers", "partnerships"]);
+    if (!m || !(EN_NEXT_PAGES.has(m[1] || "index") || slugs.has(m[1]))) return null;
     return !m[1] || m[1] === "index" ? "en" : "en/" + m[1];
   }
   // Einfache Anmelde-Links ohne Ziel (/login, /login#registrieren) auf englischen Seiten: ?next= ergänzen, Anker
