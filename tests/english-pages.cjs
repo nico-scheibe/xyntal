@@ -55,10 +55,12 @@ const root = path.resolve(__dirname, '../public');
       }
       if (p !== 'mitglieder') assert.ok(sitemap.includes(`<loc>https://xyntal.com${en(p)}</loc>`), 'Sitemap ' + en(p));
     }
-    // Startseite seit 14.12.2026 (css/v2.css): Überschrift übersetzt, Weihnachtsgeschenke nur noch unter /weihnachten
-    assert.match((await get('xyntal.com', '/en')).body, /Everything you build\./);
-    assert.match((await get('xyntal.com', '/')).body, /href="\/weihnachten"/);
-    assert.match((await get('xyntal.com', '/weihnachten')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=weihnachten#registrieren">/);
+    // Anmelden mit Rücksprung: auf /en zurück auf die englische Adresse, deutsch unverändert (Geschenk-Karte im Hero)
+    assert.match((await get('xyntal.com', '/en')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=en#registrieren">/);
+    assert.doesNotMatch((await get('xyntal.com', '/en')).body, /login\?next=index/);
+    assert.match((await get('xyntal.com', '/')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
+    // Stichproben für den Text
+    assert.match((await get('xyntal.com', '/en')).body, /You have the idea\./);
     assert.match((await get('xyntal.com', '/en/preise')).body, /Start for free\./);
     // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
     const enKoop = (await get('xyntal.com', '/en/kooperationen')).body;
@@ -71,7 +73,7 @@ const root = path.resolve(__dirname, '../public');
     // sofern es die gibt (die App-Galerie zeigt seit „Bilder immer englisch“ auch auf Deutsch die englischen Bilder)
     const enHome = (await get('xyntal.com', '/en')).body;
     const shots = [...new Set([...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/assets\/img\/(?:en\/)?([a-z0-9-]+\.webp)/g)].map((m) => m[1]))];
-    // seit 14.12.2026 zeigt die Startseite die App als HTML-Ausschnitte (css/v2.css), ohne Bilddateien
+    assert.ok(shots.length >= 5, 'Screenshots auf der Startseite: ' + shots.length);
     for (const shot of shots) {
       assert.ok(fs.existsSync(path.join(root, 'assets/img/en', shot)), 'Datei en/' + shot);
       assert.ok(enHome.includes('/assets/img/en/' + shot), 'englisches Bild ' + shot);
