@@ -6,15 +6,21 @@ const { run, headerFor } = require('../tools/site-header.cjs');
 const problems = run(true);
 assert.deepEqual(problems, [], 'Kopfzeile weicht ab:\n' + problems.join('\n'));
 assert.match(headerFor('preise.html'), /<a class="nav-main" href="\/preise" aria-current="page">Preise<\/a>/);
-assert.match(headerFor('abzeichen.html'), /<a class="nav-main nav-end" href="\/abzeichen" aria-current="page">/);
+assert.match(headerFor('abzeichen.html'), /<a class="nav-dd__item" href="\/abzeichen" aria-current="page">/);
+// Dachmarke (docs/PLAN-DACHMARKE.md im App-Repo): Aufklapp-Menüs „Produkte“ und „Für Firmen“
+assert.match(headerFor('404.html'), /<summary>Produkte<\/summary>/);
+assert.match(headerFor('404.html'), /<summary>Für Firmen<\/summary>/);
+for (const item of ['/sites', '/automate', '/build']) assert.ok(headerFor('404.html').includes(`href="${item}"`), 'Für Firmen fehlt: ' + item);
+assert.match(headerFor('sites.html'), /<a class="nav-dd__item" href="\/sites" aria-current="page">/);
+assert.match(headerFor('index.html'), /<a class="nav-dd__item" href="\/" aria-current="page">/);
 assert.ok(!headerFor('404.html').includes('href="/ueber-uns"'), 'Über uns gehört in den Footer, nicht in die Kopfzeile');
 assert.match(headerFor('admin.html', 'href="/login?next=admin" data-account'), /href="\/login\?next=admin" data-account/);
-assert.ok(!headerFor('404.html').includes('href="/unternehmen"'), 'Für Firmen gehört in den Footer und auf die Preise-Seite, nicht in die Kopfzeile');
+assert.ok(!headerFor('404.html').includes('href="/unternehmen"'), 'Die Team-Tarife (/unternehmen) gehören in den Footer und auf die Preise-Seite, nicht in die Kopfzeile');
 for (const item of ['/preise', '/xchange', '/mitglieder', '/vorlagen', '/blog', '/abzeichen', '/login#registrieren']) {
   assert.ok(headerFor('404.html').includes(`href="${item}"`), 'Menüpunkt fehlt: ' + item);
 }
 for (const item of ['/demo', '/matching']) {
   assert.ok(!headerFor('404.html').includes(`href="${item}"`), item + ' gehört in Startseite und Footer, nicht in die Kopfzeile');
 }
-assert.match(headerFor('blog.html'), /<a class="nav-main" href="\/blog" aria-current="page">Blog<\/a>/);
+assert.match(headerFor('blog.html'), /<a class="nav-main nav-end" href="\/blog" aria-current="page">Blog<\/a>/);
 console.log('PASS: Kopfzeile auf allen Seiten gleich');

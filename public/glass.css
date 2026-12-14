@@ -162,3 +162,15 @@ html.lg-lite :is(.xm-dialog, .tpl-dialog, .tpl-modal, .beta-feedback-dialog, .xa
     box-shadow: inset 0 0 0 1px rgba(236, 234, 228, .40), -14px 0 12px -2px rgb(var(--lg-rgb));
   }
 }
+
+/* ---------- Aufklapp-Menüs der Kopfzeile (Produkte, Für Firmen; site-header.css) ----------
+   Nur am Desktop schwebend; im Handy-Menü stehen sie in der Liste. Dicht wie die anderen Kopfzeilen-Menüs. */
+@media (min-width: 1051px) {
+  .nav .nav-dd__menu {
+    padding: var(--lg-p-menu); border-radius: var(--lg-r-menu);
+    background: var(--lg-sheen), rgba(var(--lg-rgb), .9) !important;
+    border: 1px solid var(--lg-edge) !important;
+    box-shadow: inset 0 1px 0 var(--lg-spec), var(--lg-shadow) !important;
+  }
+  .nav .nav-links .nav-dd__item { border-radius: calc(var(--lg-r-menu) - var(--lg-p-menu)); }
+}
