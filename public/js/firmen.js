@@ -59,7 +59,10 @@
     const ok = { name: d.name.length >= 2, company: d.company.length >= 2, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email), goal: d.goal.length >= 10 };
     const bad = Object.keys(ok).filter((k) => !ok[k]);
     if (bad.length) { bad.forEach((k) => mark(k, true)); f[bad[0]].focus(); say(""); return; }
-    const text = `Leistung: ${service}\nBudget: ${d.budget || "noch offen"}\n\n${d.goal}`;
+    // Beschriftungen aus dem Formular (Studio fragt „Kanal oder Marke“ und „Paket“ statt „Firma“ und „Budget“)
+    const lab = (id, fb) => (form.querySelector(`label[for="${id}"]`)?.textContent || fb).trim();
+    const lCo = lab("f-company", "Firma"), lBu = lab("f-budget", "Budget");
+    const text = `Leistung: ${service}\n${lCo}: ${d.company}\n${lBu}: ${d.budget || "noch offen"}\n\n${d.goal}`;
     sending(true);
     say("");
     try {
@@ -69,7 +72,7 @@
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok) {
-        $("[data-fm-facts]").innerHTML = [["Leistung", service], ["Firma", d.company], ["Antwort an", d.email], ["Budget", d.budget || "noch offen"]]
+        $("[data-fm-facts]").innerHTML = [["Leistung", service], [lCo, d.company], ["Antwort an", d.email], [lBu, d.budget || "noch offen"]]
           .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
         form.reset();
         form.hidden = true;
