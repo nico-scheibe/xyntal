@@ -12,7 +12,7 @@
   var xmas = false;
   try {
     var xp = new URLSearchParams(location.search), xq = xp.get('xmas'), xd = new Date();
-    xmas = xq !== '0' && !xp.has('embed') && window.top === window && (xq === '1' || xd.getMonth() === 11 && xd.getDate() <= 24);
+    xmas = xq !== '0' && !xp.has('embed') && window.top === window && xq === '1'; // nico 14.12.2026: Weihnachts-Look komplett aus (Deko, Baum, Winterblau, Weihnachts-Logo, Geschenk-Hinweis). Nur ?xmas=1 zeigt ihn noch zum Testen.
     // Im hellen Design (session-share.js, läuft vorher) kein Nachthimmel und kein Lichtbaum; die Merke erlaubt
     // session-share.js, die Klasse beim Wechsel zurück ins Dunkle wieder zu setzen.
     if (xmas) d.dataset.xmasHero = '1';

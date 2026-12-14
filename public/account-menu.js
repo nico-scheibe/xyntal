@@ -454,7 +454,8 @@
   const q = new URLSearchParams(location.search).get("xmas");
   const d = new Date();
   if (q === "0") return;
-  if (q !== "1" && !(d.getMonth() === 11 && d.getDate() <= 24)) return;
+  // nico 14.12.2026: Weihnachts-Look komplett aus (Deko, Baum, Winterblau, Weihnachts-Logo, Geschenk-Hinweis). Nur ?xmas=1 zeigt ihn noch zum Testen.
+  if (q !== "1") return;
   if (/^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
   if (new URLSearchParams(location.search).has("embed")) return;
   // nico 13.12.2026: keine Weihnachtsdeko auf Unterseiten (wirkte unseriös) – nur noch die Startseite (?xmas=1 erzwingt).

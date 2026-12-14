@@ -17,7 +17,7 @@
   try {
     const q = new URLSearchParams(location.search), x = q.get("xmas"), d = new Date();
     xmas = !(x === "0" || q.has("embed") || /^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname))
-      && (x === "1" || d.getMonth() === 11 && d.getDate() <= 24);
+      && x === "1"; // nico 14.12.2026: Weihnachts-Look komplett aus (Deko, Baum, Winterblau, Weihnachts-Logo, Geschenk-Hinweis). Nur ?xmas=1 zeigt ihn noch zum Testen.
   } catch { /* ohne Saison-Farbe */ }
   const stored = () => { try { const v = localStorage.getItem(KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } };
   const wanted = () => root.dataset.themeLock || stored() || (media && media.matches ? "light" : "dark");
