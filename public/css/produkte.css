@@ -47,7 +47,7 @@ html.xmas-night .site-search__panel, html.xmas-night .notification-panel { backg
 /* ---------- Abschnitt ---------- */
 .px { padding: 160px var(--pad); scroll-margin-top: 64px; }
 .px--a { background: var(--px-a); }
-.px--b { background: var(--px-b); }
+.px--b { background: var(--px-a); }   /* durchgängig schwarz, keine Bänder zwischen Abschnitten */
 .px__in { max-width: var(--px-max); margin: 0 auto; }
 
 .px__eyebrow { margin: 0 0 16px; color: var(--t-3); font: 500 .8125rem/1.4 var(--f-text); letter-spacing: 0; }
