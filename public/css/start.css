@@ -147,3 +147,29 @@
 @keyframes st-run { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .st-many__col { animation: none !important; } }
 .no-js .st-app { height: auto; } .no-js .st-app__pin { position: relative; top: 0; height: auto; padding-top: var(--s-6); }
+
+/* ---------- Für Firmen (Dachmarke): drei Leistungen als Liste mit Haarlinien statt Karten ----------
+   Zeile = Nummer · Name · ein Satz · Einstiegspreis · Pfeil. Ganze Zeile ist der Link. */
+.st-biz { padding: var(--scene) var(--pad) 0; }
+.st-biz__h { max-width: 24ch; margin-top: 18px; font: 700 clamp(28px, 3.6vw, 48px)/1.08 var(--f-display); letter-spacing: -.03em; text-wrap: balance; }
+.st-biz__list { margin-top: var(--s-5); border-top: 1px solid rgba(var(--t-rgb), .16); }
+.st-biz__row {
+  display: grid; grid-template-columns: 56px minmax(0, 3fr) minmax(0, 6fr) minmax(0, 2fr) 24px; gap: 8px var(--gap); align-items: baseline;
+  padding: 24px 0; border-bottom: 1px solid rgba(var(--t-rgb), .09); color: var(--t-1); text-decoration: none; transition: background-color .15s var(--ease);
+}
+.st-biz__n { font-size: 13px; color: var(--t-3); }
+.st-biz__name { font: 600 clamp(20px, 2vw, 22px)/1.25 var(--f-display); letter-spacing: -.02em; }
+.st-biz__d { color: var(--t-2); font-size: 15px; line-height: 1.5; }
+.st-biz__p { font-size: 13px; letter-spacing: .02em; text-transform: none; color: var(--t-1); text-align: right; white-space: nowrap; }
+.st-biz__arr { color: var(--t-3); text-align: right; transition: transform .15s var(--ease), color .15s; }
+.st-biz__row:focus-visible { outline: 2px solid var(--ac); outline-offset: 4px; border-radius: 2px; }
+@media (hover: hover) {
+  .st-biz__row:hover { background: rgba(var(--t-rgb), .025); }
+  .st-biz__row:hover .st-biz__arr { color: var(--ac); transform: translateX(4px); }
+}
+@media (max-width: 760px) {
+  .st-biz__row { grid-template-columns: 40px minmax(0, 1fr) 24px; }
+  .st-biz__d, .st-biz__p { grid-column: 2; text-align: left; }
+  .st-biz__arr { grid-column: 3; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .st-biz__row, .st-biz__arr { transition: none; } }

@@ -178,3 +178,53 @@
   .nav .nav-links .nav-main + .nav-main { margin-left: 12px; }
   .nav .nav-links a.nav-main { font-size: 14px; }
 }
+
+/* ---------- Aufklapp-Menüs „Produkte“ und „Für Firmen“ (tools/site-header.html) ----------
+   <details> statt eigener Logik: geht ohne JS und mit Tastatur. account-menu.js schließt beim Klick daneben,
+   bei Escape und wenn ein anderes Menü aufgeht. Glasfläche ab 1051 px steht in glass.css. */
+.nav .nav-dd > summary {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; list-style: none; cursor: pointer;
+  color: var(--nh-2); font-size: 15px; font-weight: 500; line-height: 1.55; letter-spacing: -.005em; white-space: nowrap;
+  padding: 6px 0; transition: color .25s;
+}
+.nav .nav-dd > summary::-webkit-details-marker { display: none; }
+.nav .nav-dd > summary::after {
+  content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg); opacity: .7; transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+}
+.nav .nav-dd[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
+.nav .nav-dd > summary:hover, .nav .nav-dd[open] > summary, .nav .nav-dd:has([aria-current="page"]) > summary { color: var(--nh-1); }
+.nav .nav-dd > summary:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 4px; border-radius: 4px; }
+.nav .nav-links .nav-dd__item { display: grid; gap: 2px; white-space: normal; text-decoration: none; }
+.nav .nav-dd__t { color: var(--nh-1); font-size: 15px; font-weight: 500; line-height: 1.35; }
+.nav .nav-dd__d { color: var(--nh-3); font-size: 13px; font-weight: 400; line-height: 1.4; }
+.nav .nav-links .nav-dd__item[aria-current="page"] .nav-dd__t { color: #8CCFC6; }
+
+@media (min-width: 1051px) {
+  .nav .nav-dd { position: relative; }
+  /* Der erste Hauptpunkt rückt zur Mitte (vorher der erste Link); vor ihm kann die Glocke stehen */
+  .nav .nav-links a.nav-main:first-of-type { margin-left: clamp(18px, 2.4vw, 40px); }
+  .nav .nav-links .nav-dd:not(.nav-dd ~ .nav-dd) { margin-left: auto; }
+  .nav .nav-dd:has([aria-current="page"]) > summary { background: linear-gradient(#8CCFC6, #8CCFC6) 0 100% / calc(100% - 13px) 1px no-repeat; }
+  .nav .nav-dd__menu {
+    position: absolute; top: calc(100% + 14px); left: -12px; z-index: 5; width: 300px; padding: 6px; display: grid; gap: 2px;
+    border-radius: 18px; background: rgb(var(--nh-bg)); border: 1px solid var(--nh-line-2); box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
+  }
+  .nav .nav-dd[open] > .nav-dd__menu { animation: nav-dd-in .16s cubic-bezier(.2, .8, .2, 1) both; }
+  .nav .nav-links .nav-dd__item { padding: 10px 12px; border-radius: 12px; transition: background-color .15s; }
+  .nav .nav-links .nav-dd__item:hover, .nav .nav-links .nav-dd__item:focus-visible { background: rgba(255, 255, 255, .07); outline-offset: -2px; }
+}
+@media (min-width: 1051px) and (max-width: 1170px) { .nav .nav-dd > summary { font-size: 14px; } }
+@keyframes nav-dd-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } }
+
+/* Handy-Menü: die Menüs klappen als Gruppe in der Liste auf */
+@media (max-width: 1050px) {
+  .nav .nav-links.open .nav-dd { border-bottom: 1px solid var(--nh-line); }
+  .nav .nav-links.open .nav-dd > summary { display: flex; justify-content: space-between; padding: 14px 0; font-size: 17px; color: var(--nh-1); }
+  .nav .nav-links.open .nav-dd__menu { display: grid; gap: 2px; padding: 0 0 10px; }
+  .nav .nav-links.open a.nav-dd__item { padding: 9px 0 9px 14px; border-bottom: 0; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav .nav-dd[open] > .nav-dd__menu { animation: none; }
+  .nav .nav-dd > summary::after { transition: none; }
+}

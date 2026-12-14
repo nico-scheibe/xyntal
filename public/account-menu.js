@@ -71,6 +71,18 @@
       nav.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); toggle.focus(); } });
     }
+    // Aufklapp-Menüs „Produkte“ und „Für Firmen“ (<details class="nav-dd">): immer nur eins offen,
+    // zu bei Klick daneben, bei Escape (Fokus zurück auf den Menüpunkt) und nach Klick auf einen Eintrag
+    const dds = [...document.querySelectorAll("#main-nav .nav-dd")];
+    if (dds.length && !document.documentElement.dataset.navDd) {
+      document.documentElement.dataset.navDd = "1";
+      dds.forEach((dd) => dd.addEventListener("toggle", () => { if (dd.open) dds.forEach((o) => { if (o !== dd) o.open = false; }); }));
+      document.addEventListener("click", (e) => dds.forEach((dd) => { if (dd.open && (!dd.contains(e.target) || e.target.closest(".nav-dd__item"))) dd.open = false; }));
+      document.addEventListener("keydown", (e) => {
+        const dd = e.key === "Escape" && dds.find((d) => d.open);
+        if (dd) { dd.open = false; dd.querySelector("summary").focus(); }
+      });
+    }
     // Oben liegt die Kopfzeile frei auf der Seite, beim Scrollen bekommt sie ihre Glasfläche (site-header.css)
     const bar = document.querySelector("header.nav");
     if (bar && !bar.dataset.scroll) {
