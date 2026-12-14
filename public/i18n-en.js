@@ -7778,7 +7778,7 @@ window.XYNTAL_EN = {
   "Was soll die Software können, für wen, und auf welchen Geräten?": "What should the software do, for whom, and on which devices?",
   "Xyntal Build entwickelt Software auf Anfrage: Desktop-Programme mit Qt und C++, Server in TypeScript, Web-Anwendungen und iOS-Apps. 480 € pro Tag oder Festpreis, 30 % Anzahlung, Code ab Tag 1 in Ihrem Repository.": "Xyntal Build develops custom software: desktop programs with Qt and C++, servers in TypeScript, web applications and iOS apps. €480 per day or fixed price, 30% deposit, code in your repository from day 1.",
   "480 € pro Tag oder Festpreis, 30 % Anzahlung. Qt und C++, TypeScript, Web und Swift: derselbe Stack, mit dem wir die Xyntal-App bauen.": "€480 per day or fixed price, 30% deposit. Qt and C++, TypeScript, web and Swift: the same stack we use to build the Xyntal app.",
-  // Startseite, Entwurf Dez. 2026 (start-entwurf.html)
+  // Startseite seit 14.12.2026 (index.html, css/v2.css) und /changelog
   "Agenten": "Agents",
   "Laden": "Download",
   "Alles, was du baust.": "Everything you build.",
@@ -7946,6 +7946,7 @@ window.XYNTAL_EN = {
   "Jede Version der Desktop-App, neueste zuerst.": "Every version of the desktop app, newest first.",
   "Changelog – Xyntal": "Changelog – Xyntal",
   "Was sich in der Xyntal-App geändert hat: neue Funktionen, Verbesserungen und Fehlerbehebungen je Version.": "What changed in the Xyntal app: new features, improvements and fixes per version.",
+  "Dein Weihnachtsgeschenk wartet noch bis 24.12.": "Your Christmas gift is waiting until Dec 24.",
 };
 
 // Texte mit eingesetzten Werten (Zahlen, Namen). Gruppen werden selbst wieder übersetzt.

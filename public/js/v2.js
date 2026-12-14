@@ -4,6 +4,9 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const html = document.documentElement;
 
+  /* ---------- Befristete Hinweise (data-until, ISO-Zeit) nach Ablauf ausblenden ---------- */
+  document.querySelectorAll("[data-until]").forEach((el) => { const t = Date.parse(el.dataset.until); if (t && Date.now() > t) el.hidden = true; });
+
   /* ---------- Reveal: Y 24 → 0, Opacity 0 → 1, 600 ms, Geschwister 80 ms versetzt, einmalig ---------- */
   const items = [...document.querySelectorAll("[data-reveal]")];
   const showAll = () => items.forEach((el) => el.classList.add("is-in"));
