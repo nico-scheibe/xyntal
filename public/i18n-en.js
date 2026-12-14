@@ -7947,6 +7947,8 @@ window.XYNTAL_EN = {
   "Changelog – Xyntal": "Changelog – Xyntal",
   "Was sich in der Xyntal-App geändert hat: neue Funktionen, Verbesserungen und Fehlerbehebungen je Version.": "What changed in the Xyntal app: new features, improvements and fixes per version.",
   "Dein Weihnachtsgeschenk wartet noch bis 24.12.": "Your Christmas gift is waiting until Dec 24.",
+  "12 €": "€12",
+  "29 €": "€29",
 };
 
 // Texte mit eingesetzten Werten (Zahlen, Namen). Gruppen werden selbst wieder übersetzt.
