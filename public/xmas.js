@@ -2,17 +2,15 @@
 // Wird nur vom Lader am Ende von account-menu.js eingebunden; der prüft Datum, ?xmas=1 / ?xmas=0,
 // Admin-Seiten, Profilseiten (xyntal.com/name) und eingebettete Ansichten. Läuft ohne Bibliotheken.
 // Leitidee (Vorgabe ux-designer): Warmes Gold ist die einzige Lichtquelle. Die Lichterkette schaltet sich
-// ein, ihr Schein fällt auf die Seite, dann beginnt der Schnee. Schnee bleibt am Seitenende liegen.
+// ein, ihr Schein fällt auf die Seite. Keine fallenden Schneeflocken (seit Dez. 2026 entfernt).
 // Teile:
 //   - Lichterkette an der Unterkante der Kopfzeile, Lichtschein darunter
 //   - Weihnachts-Logo als animiertes WebP im Logo-Link (Platz reserviert, Navigation rückt mit)
-//   - Schnee in drei Tiefen (hinten klein/blass, Mitte, vorn groß und unscharf), vorn über der Textspalte blasser
 //   - Schneedecke mit Weihnachtsdorf (Menschen, Netzwerk-Linien) und kleinem Wald um eine geschmückte Tanne
 //     oben in footer.foot (nicht auf /nachrichten)
 //   - Grußkarte unten links, blendet sich nach 8 s (Handy 6 s) aus (nicht auf /nachrichten)
 // Deko fängt keine Klicks ab (außer dem Schließen-Knopf; das Logo-Bild gehört zum Logo-Link).
-// Bewegung reduzieren: kein Schnee, kein Einschalten, kein Funkeln; Logo als Standbild; der Rest steht still da.
-// Bildrate: unter 40 fps über 2 s halbiert die Flocken, ein zweiter Einbruch beendet den Schnee.
+// Bewegung reduzieren: kein Einschalten, kein Funkeln; Logo als Standbild; der Rest steht still da.
 (() => {
   // ---- Geschenke der Startseite ----
   // Rabattcodes stehen nicht in dieser Datei: Sie kommen vom Server über public/xmas-gifts.js (Haken unten,
@@ -29,7 +27,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=17-fx1";
+  css.href = "/xmas.css?v=18-fx1";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -310,7 +308,7 @@
       // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
       if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
         const gs = document.createElement("script");
-        gs.src = "/xmas-gifts.js?v=4";
+        gs.src = "/xmas-gifts.js?v=5";
         gs.defer = true;
         gs.dataset.xmasGifts = "";
         document.head.append(gs);
@@ -658,122 +656,6 @@
         check();
       } else setTimeout(show, 1800);
     }
-
-    // ---------- Schnee ----------
-    if (still) return;
-    const cv = document.createElement("canvas");
-    cv.className = "xmas-snow";
-    cv.setAttribute("aria-hidden", "true");
-    document.body.append(cv);
-    const g = cv.getContext("2d");
-    if (!g) { cv.remove(); return; }
-    // Erst nach dem Einschalten der Kette: ab 1,0 s einblenden (1600 ms, xmas.css)
-    setTimeout(() => cv.classList.add("is-on"), 1000);
-
-    const sprite = (size, rgb, stops) => {
-      const c = document.createElement("canvas"); c.width = c.height = size;
-      const x = c.getContext("2d"), m = size / 2, gr = x.createRadialGradient(m, m, 0, m, m, m);
-      for (const [o, a] of stops) gr.addColorStop(o, `rgba(${rgb},${a})`);
-      x.fillStyle = gr; x.fillRect(0, 0, size, size);
-      return c;
-    };
-    const DOT = sprite(32, "245,243,238", [[0, 1], [0.55, 0.9], [1, 0]]);                 // hinten, Mitte: #F5F3EE
-    const BLUR = sprite(64, "255,246,230", [[0, 1], [0.35, 0.8], [0.7, 0.3], [1, 0]]);    // vorn, unscharf: #FFF6E6
-
-    // Anzahl je Ebene (hinten, Mitte, vorn), Desktop / Handy; auf der Startseite ohne hintere Ebene
-    // Handy oder nicht: nur bei fit() (Größenänderung) lesen – innerWidth je Bild erzwingt sonst ein Layout
-    let mob = mobile();
-    const plan = () => {
-      const p = mob ? [22, 14, 2] : [60, 36, 6];
-      if (home) p[0] = 0;
-      return p;
-    };
-    let w = 0, h = 0, dpr = 1, flakes = [], raf = 0, last = 0, t = 0, win = null, level = 0;
-    if ((navigator.hardwareConcurrency || 8) <= 4) level = 1;
-
-    // L: 0 hinten, 1 Mitte, 2 vorn. s: Größe px, v: Fallen px/s, a: Deckkraft, z: Windanteil, sw: Taumeln px
-    const make = (L, y) => {
-      const f = { L, x: Math.random() * w, y: y == null ? Math.random() * h : y, P: rnd(5, 10), ph: Math.random() * 6.283 };
-      if (L === 0) Object.assign(f, { s: rnd(1.5, 2.5), v: rnd(14, 26), a: rnd(0.3, 0.5), z: 0.35, sw: rnd(4, 9) });
-      else if (L === 1) Object.assign(f, { s: rnd(3, 4.5), v: rnd(30, 48), a: rnd(0.6, 0.8), z: 0.7, sw: rnd(8, 16) });
-      else Object.assign(f, { s: mob ? rnd(12, 16) : rnd(18, 28), v: rnd(55, 80), a: rnd(0.18, 0.28), z: 1, sw: rnd(14, 26) });
-      return f;
-    };
-    const fill = () => {
-      const p = plan().map((n) => (level ? Math.ceil(n / 2) : n));
-      const keep = [], have = [0, 0, 0];
-      for (const f of flakes) { if (have[f.L] < p[f.L]) { keep.push(f); have[f.L]++; } }
-      for (let L = 0; L < 3; L++) while (have[L]++ < p[L]) keep.push(make(L));
-      flakes = keep;
-    };
-    const fit = () => {
-      // Schärfe: Die Flocken sind weiche Lichtpunkte, an ihnen sieht man keinen Unterschied zwischen 1- und 2-facher
-      // Auflösung. Am Desktop (Retina, z. B. MacBook) hieße 2-fach aber 4-mal so viele Bildpunkte, die 30-mal pro
-      // Sekunde über die ganze Seite neu an die Grafikkarte gehen – das ließ das Scrollen ruckeln. Daher Desktop 1-fach.
-      mob = mobile(); w = cv.clientWidth; h = cv.clientHeight; dpr = Math.min(mob ? 1.5 : 1, devicePixelRatio || 1);
-      const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
-      if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
-      fill();
-      return w > 0 && h > 0;
-    };
-    // Lesbarkeit: vordere Flocken über der mittleren Textspalte (Desktop) bzw. überall (Handy) blasser
-    const readable = (f, x, m) => {
-      if (f.L < 2) return 1;
-      if (m) return 0.6;
-      const k = Math.max(0, 1 - Math.abs(x - w / 2) / (w * 0.38));
-      return 1 - 0.55 * k * k * (3 - 2 * k);
-    };
-    const draw = () => {
-      const m = mob;
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        const x = f.x + f.sw * Math.sin((6.283 * t) / f.P + f.ph);
-        g.globalAlpha = f.a * readable(f, x, m);
-        g.drawImage(f.L === 2 ? BLUR : DOT, x - f.s / 2, f.y - f.s / 2, f.s, f.s);
-      }
-      g.globalAlpha = 1;
-    };
-    // 30 Bilder/s reichen für langsam fallende Flocken und halbieren die Arbeit im Leerlauf
-    const STEP = 1000 / 30;
-    const frame = (ms) => {
-      raf = 0;
-      if (document.hidden) return;
-      if (last && ms - last < STEP - 4) { raf = requestAnimationFrame(frame); return; }
-      const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0.016;
-      last = ms; t += dt;
-      // Wind: langsam wechselnde Böen, meist leicht nach rechts
-      const wind = 10 + 14 * Math.sin(t / 9) + 6 * Math.sin(t / 3.3);
-      for (const f of flakes) {
-        f.x += wind * f.z * dt; f.y += f.v * dt;
-        if (f.x > w + 30) f.x = -30; else if (f.x < -30) f.x = w + 30;
-        if (f.y > h + 20) Object.assign(f, make(f.L, -20));
-      }
-      draw();
-      if (!win) win = { t0: ms, n: 0 };
-      win.n++;
-      if (ms - win.t0 >= 2000) {
-        const fps = (win.n * 1000) / (ms - win.t0);
-        win = null;
-        if (fps < 22) {   // Ziel 30/s – darunter erst weniger Flocken, dann aus
-          if (!level) { level = 1; fill(); }
-          else { stop(); return; }
-        }
-      }
-      raf = requestAnimationFrame(frame);
-    };
-    const kick = () => { if (!raf && !document.hidden && cv.isConnected) { last = 0; win = null; raf = requestAnimationFrame(frame); } };
-    const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else kick(); };
-    const onResize = () => { fit(); kick(); };
-    function stop() {
-      cancelAnimationFrame(raf); raf = 0;
-      document.removeEventListener("visibilitychange", onVis);
-      removeEventListener("resize", onResize);
-      cv.remove();
-    }
-    document.addEventListener("visibilitychange", onVis);
-    addEventListener("resize", onResize, { passive: true });
-    if (fit()) kick();
   }
 
   // ---------- Geschenke der Startseite: 3/4-Ansicht (Front, rechte Seite, Deckel), Muster, Satinband, Schleife ----------
