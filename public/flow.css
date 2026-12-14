@@ -141,6 +141,8 @@ html:not([data-theme="light"]) {
   --rgb-bg-0b1320: 0, 0, 0; --rgb-bg-131e2d: 17, 17, 17; --rgb-bg-03060c: 0, 0, 0;
   /* Anmelden (login.css): Fläche links ohne Blau */
   --bg-10213f: #111111; --bg-0c131f: #0A0A0B;
+  /* Glas (Kopfzeile, Menüs) im Winter: neutral statt Nachtblau 15, 25, 40 */
+  --rgb-bg-0f1928: 20, 20, 20;
 }
 html[data-theme="light"] {
   color-scheme: light;
