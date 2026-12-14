@@ -25,10 +25,10 @@
   const service = form.dataset.fmForm;
   const api = () => (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de";
   const MSG = {
-    name: "Bitte geben Sie Ihren Namen an.",
-    company: "Bitte geben Sie den Namen Ihrer Firma an.",
-    email: "Bitte geben Sie eine gültige E-Mail-Adresse an.",
-    goal: "Bitte beschreiben Sie Ihr Vorhaben in ein, zwei Sätzen.",
+    name: "Bitte gib deinen Namen an.",
+    company: "Bitte gib den Namen deiner Firma an.",
+    email: "Bitte gib eine gültige E-Mail-Adresse an.",
+    goal: "Bitte beschreib dein Vorhaben in ein, zwei Sätzen.",
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const say = (t, err) => { status.textContent = t; status.classList.toggle("is-error", !!err); };
@@ -82,9 +82,9 @@
         mark(json.error.details.field, true);
         f[json.error.details.field].focus();
       } else if (res.status === 429) {
-        say("Von hier kamen heute schon mehrere Anfragen. Schreiben Sie uns bitte direkt an admin@xyntal.com.", true);
+        say("Von hier kamen heute schon mehrere Anfragen. Schreib uns bitte direkt an admin@xyntal.com.", true);
       } else if (res.status === 404 || res.status >= 500) mailto(d, text);
-      else say("Das hat nicht geklappt. Schreiben Sie uns bitte an admin@xyntal.com.", true);
+      else say("Das hat nicht geklappt. Schreib uns bitte an admin@xyntal.com.", true);
     } catch { mailto(d, text); } finally { sending(false); }
   });
 

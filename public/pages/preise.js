@@ -33,13 +33,13 @@
   // Tarifs (Speicher, KI, Rollen aus /billing/plans).
   const COMMUNITY = [
     { id: "Free", name: "Starter", verifies: 0, members: 25, priceCents: 0, yearlyPriceCents: 0, onboarding: false,
-      blurb: () => T("Für den Start einer kleinen Gruppe.", "For getting a small group started.") },
+      blurb: () => T("Für eine Gruppe bis 25 Leute, die erst mal ausprobieren will.", "For a group of up to 25 that wants to try things out first.") },
     { id: "Plus", name: "Growth", verifies: 100, members: 100, priceCents: 3000, yearlyPriceCents: 30000, trialDays: 0, onboarding: false,
-      blurb: () => T("Für wachsende Communities bis 100 Leute.", "For growing communities up to 100 people.") },
+      blurb: () => T("Bis 100 Mitglieder, davon bis zu 100 per Telefon verifiziert.", "Up to 100 members, with up to 100 phone-verified.") },
     { id: "Pro", name: "Scale", verifies: 500, members: 500, priceCents: 5000, yearlyPriceCents: 50000, trialDays: 7, onboarding: false,
-      blurb: () => T("Für aktive Communities mit Rollen und Automationen.", "For active communities with roles and automations.") },
+      blurb: () => T("500 Mitglieder mit Rollen und Automationen, 7 Tage zum Testen.", "500 members with roles and automations, and 7 days to try it.") },
     { id: "Ultra", name: "Max", verifies: 2000, members: 2000, priceCents: 13000, yearlyPriceCents: 130000, trialDays: 7, onboarding: true,
-      blurb: () => T("Für große Communities bis 2.000 Mitglieder.", "For large communities up to 2,000 members.") },
+      blurb: () => T("2.000 Mitglieder, und wir richten die Community mit dir ein.", "2,000 members, and we set the community up with you.") },
   ];
   // Abo-Pakete: Community-Abo und Tarif für den Arbeitsbereich zusammen, günstiger als einzeln.
   // com/team: Ids aus COMMUNITY bzw. /billing/plans. Wie die Community-Abos erst auf Anfrage buchbar.
@@ -70,6 +70,18 @@
   // wer schon bestätigt ist (kontoweit), zählt nicht noch einmal.
   // Anzeige-Objekte: Preisfelder wie in /billing/plans, Texte in der aktuellen Sprache
   const communityPlans = () => COMMUNITY.map((c) => ({ ...c, blurb: c.blurb(), contactSales: false, businessOnly: false, yearlyOnly: false, community: true }));
+
+  // Ein Satz pro Tarif: was er konkret bringt (ersetzt den Kurztext aus dem Katalog).
+  const PLAN_LINES = {
+    Free: ["Drei Arbeitsbereiche mit je fünf Leuten, 250 MB Speicher und eine Automation, ohne Zeitlimit.", "Three workspaces with five people each, 250 MB of storage and one automation, no time limit."],
+    Plus: ["Claude ist eingebaut, und Arbeitsbereiche gibt es so viele, wie du brauchst.", "Claude is built in, and you get as many workspaces as you need."],
+    Pro: ["Bis 25 Leute pro Arbeitsbereich, eigene Rollen mit Freigaben und Claude Sonnet für die Planung.", "Up to 25 people per workspace, custom roles with approvals, and Claude Sonnet for planning."],
+    Ultra: ["100 Leute pro Arbeitsbereich, 100 GB Speicher und so viele KI-Agenten, wie ihr wollt.", "100 people per workspace, 100 GB of storage and as many AI agents as you want."],
+    Business: ["300 Leute, 5 Jahre Audit-Log und eine persönliche Einführung, die ersten 60 Tage kostenlos.", "300 people, a 5-year audit log and a personal onboarding, with the first 60 days free."],
+    Enterprise: ["Ein Jahresvertrag auf Rechnung mit Bestellnummer, und wir ziehen eure Daten mit euch um.", "An annual contract invoiced with your PO number, and we move your data over with you."],
+    "Enterprise+": ["Eigene Vertragsbedingungen, auf Wunsch eine eigene Instanz, dazu Schulung jedes Quartal.", "Custom contract terms, a dedicated instance on request, and training every quarter."],
+  };
+  const planLine = (p) => (!p.community && PLAN_LINES[p.id] ? T(PLAN_LINES[p.id][0], PLAN_LINES[p.id][1]) : (p.blurb || ""));
 
   // ---- Zellen -----------------------------------------------------------------------------
   const yes = () => `<span class="xs-y" role="img" aria-label="${esc(T("Enthalten", "Included"))}" data-no-i18n></span>`;
@@ -267,7 +279,7 @@
         ? [T("Funktionen vergleichen", "Compare features"), T("Alle Leistungen, Zeile für Zeile", "Every feature, line by line")]
         : [T("Firmen-Tarife vergleichen", "Compare company plans"), baseOf()];
     const head = list.map((p, i) => `<th scope="col"${cls(p, i, true)}><span class="xp-vs__top"><span class="xp-vs__name">${esc(p.name)}</span>${p === hot && kind !== "co" ? `<span class="xp-vs__tag">${esc(T("Empfohlen", "Recommended"))}</span>` : ""}</span></th>`).join("");
-    const blurbs = list.map((p, i) => `<td${cls(p, i, true)}><p class="xp-vs__blurb">${esc(p.blurb || "")}</p></td>`).join("");
+    const blurbs = list.map((p, i) => `<td${cls(p, i, true)}><p class="xp-vs__blurb">${esc(planLine(p))}</p></td>`).join("");
     const costs = list.map((p, i) => {
       const pr = priceOf(p, cycle);
       return `<td${cls(p, i, true)} data-plan-id="${esc(p.id)}"><div class="xp-vs__cost">

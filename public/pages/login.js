@@ -12,7 +12,10 @@ function nextTarget(raw) {
   const english = !!m[1] || m[2] === "en";
   const page = m[2] === "en" ? "index" : m[2];
   if (page === "login") return null;
-  if (english && NEXT_EN_PAGES.has(page)) return page === "index" ? "/en" : "/en/" + page;
+  // Englische Namen (wie EN_SLUGS in hosting/daki/server.cjs): /en/pricing statt /en/preise
+  const slugs = { preise: "pricing", mitglieder: "members", abzeichen: "badges", "ueber-uns": "about", unternehmen: "companies", gruender: "founders", entwickler: "developers", designer: "designers", kooperationen: "partnerships" };
+  if (english && NEXT_EN_PAGES.has(page)) return page === "index" ? "/en" : "/en/" + (slugs[page] || page);
+  if (english && Object.values(slugs).includes(page)) return "/en/" + page;
   return "/" + page;
 }
 const NEXT_TARGET = nextTarget(new URLSearchParams(location.search).get("next"));

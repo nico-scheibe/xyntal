@@ -23,7 +23,7 @@ for (const [raw, want] of [
   // deutsch wie bisher
   ['index', '/index'], ['preise', '/preise'], ['profil', '/profil'], ['tarif', '/tarif'], ['meine-karte', '/meine-karte'],
   // englisch
-  ['en', '/en'], ['en/index', '/en'], ['en/preise', '/en/preise'], ['en/xchange', '/en/xchange'], ['en/ueber-uns', '/en/ueber-uns'],
+  ['en', '/en'], ['en/index', '/en'], ['en/preise', '/en/pricing'], ['en/pricing', '/en/pricing'], ['en/xchange', '/en/xchange'], ['en/ueber-uns', '/en/ueber-uns'],
   // englisch gewünscht, aber keine englische Fassung: deutsche Adresse
   ['en/profil', '/profil'], ['en/tarif', '/tarif'], ['en/agb', '/agb'],
   // kein Ziel: Standard

@@ -309,7 +309,7 @@
       // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
       if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
         const gs = document.createElement("script");
-        gs.src = "/xmas-gifts.js?v=4";
+        gs.src = "/xmas-gifts.js?v=5";
         gs.defer = true;
         gs.dataset.xmasGifts = "";
         document.head.append(gs);
@@ -514,7 +514,7 @@
       const demo = !over && q.get("xmas") === "1" && q.get("gift") === "1";   // nur Test: Platzhalter-Code
       const ownCard = (b) => {
         const E = en();
-        const plans = { ctaHref: E && /^\/en/.test(location.pathname) ? "/en/preise" : "/preise", ctaLabel: E ? "View plans" : "Tarife ansehen", returnFocus: b };
+        const plans = { ctaHref: E && /^\/en/.test(location.pathname) ? "/en/pricing" : "/preise", ctaLabel: E ? "View plans" : "Tarife ansehen", returnFocus: b };
         if (over) return openCard({ ...plans, title: E ? "Happy holidays" : "Frohe Feiertage", text: E ? "The promotion has ended – thanks for stopping by and happy holidays!" : "Die Aktion ist vorbei – danke fürs Vorbeischauen und frohe Feiertage!" });
         if (!demo) return openCard({ ...plans, title: E ? "Merry Christmas" : "Frohe Weihnachten", text: E ? "Merry Christmas from the Xyntal team! Check back soon – there's a surprise waiting here." : "Frohe Weihnachten vom Xyntal-Team! Schau bald wieder rein – hier wartet noch eine Überraschung." });
         openCard({

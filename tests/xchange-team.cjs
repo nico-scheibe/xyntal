@@ -209,10 +209,10 @@ assert.doesNotMatch(css, /\.xc-(tier|plans|offer|lib|formats|pill|status|role|bi
 
 // Wörterbuch: jeder Text des Skripts und der neue Zähler haben eine englische Fassung
 const w = {}; vm.runInNewContext(fs.readFileSync(path.join(root, 'i18n-en.js'), 'utf8'), { window: w });
-const texts = [...Object.values(MSG), 'Du bewirbst dich als', 'Im Team mitmachen', 'Was als Nächstes kommt', 'Mehr ist geplant.', 'Ein Konto, automatisch freigeschaltet.',
+const texts = [...Object.values(MSG), 'Du bewirbst dich als', 'Im Team mitmachen', 'Was als Nächstes kommt', 'Mehr ist geplant.', 'Einmal verknüpfen, dann schreibst du.',
   'Wir planen weitere Funktionen für Xchange und arbeiten gerade an der Umsetzung. Sobald etwas startet, steht es auf dem Server in #announcements.',
   'Nein. Der Server ist kostenlos, du brauchst nur ein Xyntal-Konto, ein Free-Konto reicht.', 'Xyntal Pro gratis, solange du aktiv moderierst',
-  'Xchange ist für Leute, die mitmachen.', 'Mitmachen statt nur dabei sein.', 'Xchange lebt von Leuten, die sich einbringen: fragen, antworten, Feedback geben.'];
+  'Ehrlich gesagt', 'Mitmachen statt nur dabei sein.', 'Xchange lebt von Leuten, die sich einbringen: fragen, antworten, Feedback geben.'];
 for (const role of Object.values(ROLES)) texts.push(role.label, role.placeholder, role.link, role.linkHelp, role.help);
 for (const de of texts.filter(Boolean)) assert.equal(typeof w.XYNTAL_EN[de], 'string', 'fehlt im Wörterbuch: ' + de);
 const pattern = w.XYNTAL_EN_PATTERNS.find(([re]) => re.test('12 von mindestens 80 Zeichen'));
