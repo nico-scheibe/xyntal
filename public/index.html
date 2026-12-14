@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="/site-header.css?v=28-hd1">
   <link rel="stylesheet" href="/winter.css?v=1">
   <link rel="stylesheet" href="css/start.css?v=7-hd1">
+  <link rel="stylesheet" href="css/produkte.css?v=1">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=8-hd1"></script>
@@ -38,7 +39,7 @@
   <link rel="alternate" hreflang="de" href="https://xyntal.com/">
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
   <link rel="alternate" hreflang="x-default" href="https://xyntal.com/">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal zeigt dir Mitgründer und Projektpartner, die zu deinem Vorhaben passen, und begründet jeden Vorschlag. Danach arbeitet ihr in derselben App: Arbeitsbereiche mit Projekten und Aufgaben, Nachrichten, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Wie komme ich rein?","acceptedAnswer":{"@type":"Answer","text":"Lade die App für Windows oder Mac direkt herunter. Ohne Bewerbung."}},{"@type":"Question","name":"Worauf läuft es?","acceptedAnswer":{"@type":"Answer","text":"Auf Mac und Windows. Linux und Handy gibt es noch nicht."}},{"@type":"Question","name":"Was kann die App außer Matching?","acceptedAnswer":{"@type":"Answer","text":"Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen."}},{"@type":"Question","name":"Kann ich Claude mit Xyntal verbinden?","acceptedAnswer":{"@type":"Answer","text":"Ja. Xyntal hat einen MCP-Server für Claude Code, Claude Desktop und claude.ai. Die Anleitung steht unter xyntal.com/claude-verbinden."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Nichts für den Einstieg: Free ist dauerhaft kostenlos. Für mehr Funktionen gibt es bezahlte Tarife, siehe Preise."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal zeigt dir Mitgründer und Projektpartner, die zu deinem Vorhaben passen, und begründet jeden Vorschlag. Danach arbeitet ihr in derselben App: Arbeitsbereiche mit Projekten und Aufgaben, Nachrichten, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Wie komme ich rein?","acceptedAnswer":{"@type":"Answer","text":"Lade die App für Windows oder Mac direkt herunter. Ohne Bewerbung."}},{"@type":"Question","name":"Worauf läuft es?","acceptedAnswer":{"@type":"Answer","text":"Auf Mac und Windows. Linux und Handy gibt es noch nicht."}},{"@type":"Question","name":"Was kann die App außer Matching?","acceptedAnswer":{"@type":"Answer","text":"Alles, was nach dem Match kommt: Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen, Nachrichten privat und im Team, Dateien, Kalender, Fokus-Timer, KI-Center und Automationen."}},{"@type":"Question","name":"Kann ich Claude mit Xyntal verbinden?","acceptedAnswer":{"@type":"Answer","text":"Ja. Xyntal hat einen MCP-Server für Claude Code, Claude Desktop und claude.ai. Die Anleitung steht unter xyntal.com/claude-verbinden."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Der Start ist kostenlos. Alles Weitere steht unter Preise."}}]}]}</script>
   <link rel="stylesheet" href="/flow.css?v=3">
   <link rel="stylesheet" href="/glass.css?v=5-lg5-hd1">
   <script src="/glass.js?v=3-lg3"></script>
@@ -142,457 +143,280 @@
     </div>
   </section>
 
-  <!-- ============ AUF EINEN BLICK ============ -->
-  <!-- Für Besucher, die Xyntal nicht kennen: was es ist, was man damit macht, für wen es ist (css/start.css). -->
-  <section class="st-over" id="was-ist-xyntal" aria-labelledby="over-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>Xyntal in 30 Sekunden</p>
-      <h2 class="sec-title" data-rv data-words id="over-title">Was ist Xyntal?</h2>
-      <p class="st-lead" data-rv>Eine App, die zwei Dinge verbindet: die richtigen Leute für dein Vorhaben finden und es danach gemeinsam umsetzen. Ohne zwischen sechs Tools zu springen.</p>
-    </header>
-    <div class="st-over__grid" data-rv-group>
-      <article class="st-card" data-rv>
-        <p class="mono st-card__n">01 · Was du machen kannst</p>
-        <h3 class="st-card__h">Leute finden und zusammen bauen.</h3>
-        <ul class="st-list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Mitgründer und Projektpartner finden, mit Begründung, warum sie passen</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Projekte, Aufgaben und Meilensteine im Team planen</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Chatten, Dateien teilen und Termine planen</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Mit der Xyntal-KI oder deinem eigenen Claude arbeiten</span></li>
-        </ul>
-        <a class="st-card__more" href="/matching">So berechnet das Matching, wer zu dir passt <span aria-hidden="true">→</span></a>
-      </article>
-      <article class="st-card" data-rv>
-        <p class="mono st-card__n">02 · Für wen</p>
-        <h3 class="st-card__h">Für alle, die etwas aufbauen.</h3>
-        <ul class="st-list">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Gründer:innen mit einer Idee, denen das Team fehlt</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Entwickler, Designer und Kreative, die mitbauen wollen</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Freelancer, Studierende und kleine Teams</span></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Firmen, die Talente für ein Vorhaben suchen</span></li>
-        </ul>
-      </article>
-      <article class="st-card" data-rv>
-        <p class="mono st-card__n">03 · So startest du</p>
-        <h3 class="st-card__h">In wenigen Minuten dabei.</h3>
-        <ol class="st-steps">
-          <li><span class="st-steps__n mono">1</span><span>App für Windows oder Mac laden</span></li>
-          <li><span class="st-steps__n mono">2</span><span>Konto anlegen und Xyntal-Karte ausfüllen</span></li>
-          <li><span class="st-steps__n mono">3</span><span>Vorschläge ansehen und direkt schreiben</span></li>
-          <li><span class="st-steps__n mono">4</span><span>Arbeitsbereich anlegen und loslegen</span></li>
-        </ol>
-      </article>
+  <!-- ============ PRODUKTE (Index) ============ -->
+  <!-- Startseite, Fassung Dezember 2026: je Produkt ein Abschnitt, schwarz, flach (css/produkte.css).
+       Ein Reveal-Muster für alles (data-rv aus js/neu.js). Keine Abo-Preise auf dieser Seite. -->
+  <nav class="px-index" id="produkte" aria-label="Produkte von Xyntal">
+    <p class="px-index__k mono">Produkte</p>
+    <ul class="px-index__list">
+      <li><a href="#app">Xyntal App</a></li>
+      <li><a href="#xchange">Xchange</a></li>
+      <li><a href="#marktplatz">Marktplatz</a></li>
+      <li><a href="#abzeichen">Abzeichen</a></li>
+      <li><a href="#sites">Xyntal Sites</a></li>
+      <li><a href="#automate">Xyntal Automate</a></li>
+      <li><a href="#build">Xyntal Build</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============ XYNTAL APP ============ -->
+  <section class="px px--a" id="app" aria-labelledby="app-title">
+    <div class="px__in">
+      <header class="px__head px__head--split">
+        <div>
+          <p class="px__eyebrow" data-rv>Xyntal App · Windows und Mac</p>
+          <h2 class="px__h px__h--xl" id="app-title" data-rv>Leute finden. Dann gemeinsam bauen.</h2>
+        </div>
+        <div class="px__aside">
+          <p class="px__p" data-rv>Die App zeigt dir, wer zu deinem Vorhaben passt, und sagt bei jedem Vorschlag, warum. Danach plant ihr im selben Fenster weiter.</p>
+          <ul class="px__facts" data-rv>
+            <li>Vorschläge ab 65 Punkten Passung, gewichtet über zehn Bereiche</li>
+            <li>Arbeitsbereiche mit Projekten, Aufgaben und Meilensteinen</li>
+            <li>Nachrichten, Dateien, Kalender und Fokus-Timer</li>
+          </ul>
+          <p class="px__links" data-rv><a class="px__link" href="/matching">So rechnet das Matching <span aria-hidden="true">→</span></a><a class="px__link px__link--quiet" href="/demo">Demo im Browser</a></p>
+        </div>
+      </header>
+      <figure class="px-shot px-shot--wide" data-rv>
+        <div class="px-shot__win"><img src="assets/img/app-home-1920.webp?v=2" srcset="assets/img/app-home-960.webp?v=2 960w, assets/img/app-home-1920.webp?v=2 1920w" sizes="92vw" width="1920" height="1228" loading="lazy" decoding="async" alt="Xyntal-App, Startseite: Begrüßung, offene Tasks, Fokus für heute, Meilensteine und Projektstand."></div>
+      </figure>
     </div>
   </section>
 
-  <!-- ============ DIE APP ============ -->
-  <!-- Bereiche der App: links die Liste, rechts das Bild. Auf dem Desktop schaltet Scrollen weiter (js/start.js), auf dem Handy stehen alle Bilder untereinander. -->
-  <section class="st-app" id="funktionen" aria-labelledby="feat-title" data-app-scroll>
-    <div class="st-app__pin">
-    <div class="st-app__side">
-      <p class="mono label" data-rv>Die App</p>
-      <h2 class="sec-title" data-rv data-words id="feat-title">Alles an einem Ort.</h2>
-      <p class="st-lead" data-rv>Wer zu dir passt, mit wem du schreibst und woran ihr arbeitet, liegt in einer App für Windows und Mac.</p>
-      <div class="st-tabs" role="tablist" aria-label="Bereiche der App" data-tabs>
-          <button class="st-tab" type="button" role="tab" id="tab-discover" aria-controls="pane-discover" aria-selected="true"><span class="st-tab__n mono" data-no-i18n>01</span><span class="st-tab__t">Entdecken</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-workspaces" aria-controls="pane-workspaces" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>02</span><span class="st-tab__t">Arbeitsbereiche</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-messages" aria-controls="pane-messages" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>03</span><span class="st-tab__t">Nachrichten</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-files" aria-controls="pane-files" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>04</span><span class="st-tab__t">Dateien</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-calendar" aria-controls="pane-calendar" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>05</span><span class="st-tab__t">Kalender</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-ai-center" aria-controls="pane-ai-center" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>06</span><span class="st-tab__t">KI-Center</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-automation" aria-controls="pane-automation" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>07</span><span class="st-tab__t">Automationen</span></button>
-          <button class="st-tab" type="button" role="tab" id="tab-focus" aria-controls="pane-focus" aria-selected="false" tabindex="-1"><span class="st-tab__n mono" data-no-i18n>08</span><span class="st-tab__t">Fokus</span></button>
+  <!-- ============ IN DER APP ============ -->
+  <section class="px px--b" id="funktionen" aria-labelledby="fn-title">
+    <div class="px__in">
+      <header class="px__head">
+        <p class="px__eyebrow" data-rv>In der App</p>
+        <h2 class="px__h" id="fn-title" data-rv>Alles, was nach dem Match kommt.</h2>
+      </header>
+      <div class="px-trio" data-rv-group>
+        <figure class="px-trio__item" data-rv>
+          <div class="px-shot__win"><img src="assets/img/app-discover-960.webp?v=2" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung."></div>
+          <figcaption><strong>Entdecken</strong>Bei jedem Vorschlag steht, warum er passt.</figcaption>
+        </figure>
+        <figure class="px-trio__item" data-rv>
+          <div class="px-shot__win"><img src="assets/img/app-messages-960.webp?v=3" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Nachrichten: Liste der Gespräche links, daneben ein Chat."></div>
+          <figcaption><strong>Nachrichten</strong>Privat und im Team, mit Threads, Reaktionen und Dateianhängen.</figcaption>
+        </figure>
+        <figure class="px-trio__item" data-rv>
+          <div class="px-shot__win"><img src="assets/img/app-ai-center-960.webp?v=3" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich KI-Center: Die KI beantwortet Fragen zum Projekt, daneben die passenden Dateien."></div>
+          <figcaption><strong>KI-Center</strong>Frag Xyntal zu deinen Projekten. Du siehst, was die KI vorschlägt.</figcaption>
+        </figure>
       </div>
-      <a class="pill st-app__demo" href="/demo">App-Demo im Browser ausprobieren <span class="pill__arr" aria-hidden="true">→</span></a>
-    </div>
-    <div class="st-app__stage" data-rv="fade">
-        <figure class="st-pane" role="tabpanel" id="pane-discover" aria-labelledby="tab-discover">
-          <div class="win"><img src="assets/img/app-discover-960.webp?v=2" srcset="assets/img/app-discover-960.webp?v=2 960w, assets/img/app-discover-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Entdecken: Profilkarten mit Passung in Prozent und Begründung."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Entdecken</strong><span class="st-pane__d">Vorschläge ab 65 Punkten Passung, gewichtet über zehn Bereiche. Bei jedem steht, warum er passt.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-workspaces" aria-labelledby="tab-workspaces" hidden>
-          <div class="win"><img src="assets/img/app-workspaces-960.webp?v=2" srcset="assets/img/app-workspaces-960.webp?v=2 960w, assets/img/app-workspaces-1920.webp?v=2 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Arbeitsbereiche: Übersicht eines Arbeitsbereichs mit Fortschritt, Projekten und Meilensteinen."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Arbeitsbereiche</strong><span class="st-pane__d">Projekte, Aufgaben und Meilensteine. Ändert jemand etwas, sehen es alle im Team sofort.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-messages" aria-labelledby="tab-messages" hidden>
-          <div class="win"><img src="assets/img/app-messages-960.webp?v=3" srcset="assets/img/app-messages-960.webp?v=3 960w, assets/img/app-messages-1920.webp?v=3 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Nachrichten: Liste der Gespräche links, daneben ein Chat."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Nachrichten</strong><span class="st-pane__d">Privat und im Team, mit Threads, Reaktionen und Dateianhängen.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-files" aria-labelledby="tab-files" hidden>
-          <div class="win"><img src="assets/img/app-files-960.webp?v=3" srcset="assets/img/app-files-960.webp?v=3 960w, assets/img/app-files-1920.webp?v=3 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Dateien: Dateiliste mit Ordnern, Arbeitsbereich, Größe und Version."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Dateien</strong><span class="st-pane__d">Alles zum Projekt an einem Ort, mit Typ und Status.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-calendar" aria-labelledby="tab-calendar" hidden>
-          <div class="win"><img src="assets/img/app-calendar-960.webp?v=3" srcset="assets/img/app-calendar-960.webp?v=3 960w, assets/img/app-calendar-1920.webp?v=3 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Kalender: Wochenansicht mit Terminen und Fokusblöcken, rechts das Tagesbriefing."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Kalender</strong><span class="st-pane__d">Termine und Fokusblöcke in einer Wochenansicht, dazu ein Briefing für den Tag.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-ai-center" aria-labelledby="tab-ai-center" hidden>
-          <div class="win"><img src="assets/img/app-ai-center-960.webp?v=3" srcset="assets/img/app-ai-center-960.webp?v=3 960w, assets/img/app-ai-center-1920.webp?v=3 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich KI-Center: Die KI beantwortet Fragen zum Projekt, daneben die passenden Dateien."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">KI-Center</strong><span class="st-pane__d">Frag Xyntal zu deinen Projekten. Du siehst, was die KI vorschlägt und was sie sich gemerkt hat.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-automation" aria-labelledby="tab-automation" hidden>
-          <div class="win"><img src="assets/img/app-automation-960.webp?v=3" srcset="assets/img/app-automation-960.webp?v=3 960w, assets/img/app-automation-1920.webp?v=3 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Automationen: Ein Wochenbericht als Automation mit Auslöser, Bedingung und Schritten."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Automationen</strong><span class="st-pane__d">Routine läuft von allein. Vorlagen helfen beim Start.</span></figcaption>
-        </figure>
-        <figure class="st-pane" role="tabpanel" id="pane-focus" aria-labelledby="tab-focus" hidden>
-          <div class="win"><img src="assets/img/app-focus-960.webp?v=3" srcset="assets/img/app-focus-960.webp?v=3 960w, assets/img/app-focus-1920.webp?v=3 1920w" sizes="(min-width: 961px) 58vw, 92vw" width="960" height="614" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Fokus: Timer für eine Aufgabe, daneben was solange stumm bleibt."></div>
-          <figcaption class="st-pane__cap"><strong class="st-pane__h">Fokus</strong><span class="st-pane__d">Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</span></figcaption>
-        </figure>
-    </div>
-    </div>
-  </section>
-
-  <!-- ============ ALLES, WAS XYNTAL KANN ============ -->
-  <!-- Zahl zählt beim Scrollen hoch, rechts laufen die Funktionen in drei Spalten (js/start.js, css/start.css). -->
-  <section class="st-many" id="alles" aria-labelledby="many-title" data-many>
-    <div class="st-many__pin">
-      <div class="st-many__side">
-        <p class="mono label">Alles, was Xyntal kann</p>
-        <p class="st-many__num" aria-hidden="true"><span data-many-num data-no-i18n>89</span></p>
-        <h2 class="st-many__h" id="many-title"><span class="st-sr" data-no-i18n>89 </span>Funktionen in einer App.</h2>
-        <p class="st-many__p">Matching, Projekte, Chat, Dateien, Kalender, KI und Claude. Was du sonst über sechs Tools verteilst, steckt hier in einer App.</p>
-        <a class="pill st-many__cta" href="https://api.xyntal.de/app/download?platform=windows">Kostenlos für Windows laden <span class="pill__arr" aria-hidden="true">↓</span></a>
-      </div>
-      <div class="st-many__cols">
-        <ul class="st-sr">
-          <li>Entdecken</li>
-          <li>Passung in Prozent</li>
-          <li>Begründung zu jedem Vorschlag</li>
-          <li>Xyntal-Karte</li>
-          <li>Arbeitsstil-Test</li>
-          <li>Communities</li>
-          <li>Mitgliederliste</li>
-          <li>Ausschreibungen</li>
-          <li>Builder finden</li>
-          <li>Ruhige Kontaktanfragen</li>
-          <li>Arbeitsbereiche</li>
-          <li>Projekte</li>
-          <li>Aufgaben</li>
-          <li>Meilensteine</li>
-          <li>Live für das ganze Team</li>
-          <li>Nachrichten</li>
-          <li>Team-Chat</li>
-          <li>Threads</li>
-          <li>Reaktionen</li>
-          <li>Dateianhänge</li>
-          <li>Anrufe in der App</li>
-          <li>Dateien</li>
-          <li>Dateiversionen</li>
-          <li>Papierkorb</li>
-          <li>Upload-Links</li>
-          <li>Notizen</li>
-          <li>Kalender</li>
-          <li>Fokusblöcke</li>
-          <li>Tagesbriefing</li>
-          <li>Wochenplanung</li>
-          <li>Freie Zeiten finden</li>
-          <li>Fokus-Timer</li>
-          <li>Für mich</li>
-          <li>Dein Tag auf einen Blick</li>
-          <li>KI-Center</li>
-          <li>KI-Gedächtnis</li>
-          <li>KI-Agenten</li>
-          <li>Automationen</li>
-          <li>Vorlagen für Automationen</li>
-          <li>Claude-Konnektor (MCP)</li>
-          <li>Claude Code</li>
-          <li>Claude Desktop</li>
-          <li>claude.ai</li>
-          <li>Abzeichen</li>
-          <li>Bestenliste</li>
-          <li>Xchange</li>
-          <li>Kooperationen</li>
-          <li>Empfehlen</li>
-          <li>App-Designs</li>
-          <li>Karten-Effekte</li>
-          <li>Avatare</li>
-          <li>Community-Feed</li>
-          <li>Benachrichtigungen</li>
-          <li>Suche über alles</li>
-          <li>Zwei-Faktor-Anmeldung</li>
-          <li>Deutsch und Englisch</li>
-          <li>Windows-App</li>
-          <li>Mac-App</li>
-          <li>App-Demo im Browser</li>
-          <li>Kostenlos starten</li>
-          <li>Für-dich-Feed</li>
-          <li>Gesuche und Angebote</li>
-          <li>Einladungen</li>
-          <li>Prämien fürs Empfehlen</li>
-          <li>Eigene Link-Seite</li>
-          <li>Eigene Profilseite</li>
-          <li>Karten-Story</li>
-          <li>Karte als Bild teilen</li>
-          <li>Projekte mit offenen Rollen</li>
-          <li>Bewerbungen auf Projekte</li>
-          <li>Projekt-Kommentare</li>
-          <li>Projekt-Links</li>
-          <li>Link-Vorschau im Chat</li>
-          <li>Chat-Hintergründe</li>
-          <li>Erwähnungen</li>
-          <li>Freigaben</li>
-          <li>Agenda</li>
-          <li>Offene Arbeit</li>
-          <li>Kalender umplanen</li>
-          <li>Posteingang für Agenten</li>
-          <li>Projekte archivieren</li>
-          <li>Wiederherstellen</li>
-          <li>Dateisuche</li>
-          <li>Download-Links</li>
-          <li>Nutzung im Blick</li>
-          <li>Firmentarife</li>
-          <li>Talente für Firmen</li>
-          <li>Gerät merken</li>
-          <li>Konto selbst löschen</li>
-        </ul>
-      <ul class="st-many__col st-many__col--0" aria-hidden="true">
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Entdecken</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Xyntal-Karte</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Mitgliederliste</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Ruhige Kontaktanfragen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Aufgaben</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Nachrichten</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Reaktionen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateien</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Upload-Links</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Fokusblöcke</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Freie Zeiten finden</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dein Tag auf einen Blick</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>KI-Agenten</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Claude-Konnektor (MCP)</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>claude.ai</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Xchange</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>App-Designs</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Community-Feed</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Zwei-Faktor-Anmeldung</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Mac-App</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Für-dich-Feed</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Prämien fürs Empfehlen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Karten-Story</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Bewerbungen auf Projekte</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Link-Vorschau im Chat</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Freigaben</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kalender umplanen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Wiederherstellen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Nutzung im Blick</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Gerät merken</span></li>
-      </ul>
-      <ul class="st-many__col st-many__col--1" aria-hidden="true">
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Passung in Prozent</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Arbeitsstil-Test</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Ausschreibungen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Arbeitsbereiche</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Meilensteine</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Team-Chat</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateianhänge</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateiversionen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Notizen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Tagesbriefing</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Fokus-Timer</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>KI-Center</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Automationen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Claude Code</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Abzeichen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kooperationen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Karten-Effekte</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Benachrichtigungen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Deutsch und Englisch</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>App-Demo im Browser</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Gesuche und Angebote</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Eigene Link-Seite</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Karte als Bild teilen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Projekt-Kommentare</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Chat-Hintergründe</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Agenda</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Posteingang für Agenten</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Dateisuche</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Firmentarife</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Konto selbst löschen</span></li>
-      </ul>
-      <ul class="st-many__col st-many__col--2" aria-hidden="true">
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Begründung zu jedem Vorschlag</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Communities</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Builder finden</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Projekte</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Live für das ganze Team</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Threads</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Anrufe in der App</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Papierkorb</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kalender</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Wochenplanung</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Für mich</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>KI-Gedächtnis</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Vorlagen für Automationen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Claude Desktop</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Bestenliste</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Empfehlen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Avatare</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Suche über alles</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Windows-App</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Kostenlos starten</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Einladungen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Eigene Profilseite</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Projekte mit offenen Rollen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Projekt-Links</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Erwähnungen</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Offene Arbeit</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Projekte archivieren</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Download-Links</span></li>
-        <li class="st-chip"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg><span>Talente für Firmen</span></li>
-      </ul>
-      </div>
+      <dl class="px-rows" data-rv-group>
+        <div class="px-rows__r" data-rv><dt>Arbeitsbereiche</dt><dd>Projekte, Aufgaben und Meilensteine. Ändert jemand etwas, sehen es alle im Team sofort.</dd></div>
+        <div class="px-rows__r" data-rv><dt>Dateien</dt><dd>Alles zum Projekt an einem Ort, mit Versionen und Papierkorb.</dd></div>
+        <div class="px-rows__r" data-rv><dt>Kalender</dt><dd>Termine und Fokusblöcke in einer Wochenansicht, dazu ein Briefing für den Tag.</dd></div>
+        <div class="px-rows__r" data-rv><dt>Automationen</dt><dd>Routine läuft von allein. Vorlagen helfen beim Start.</dd></div>
+        <div class="px-rows__r" data-rv><dt>Fokus</dt><dd>Ein Timer für eine Aufgabe. Was ablenkt, bleibt solange stumm.</dd></div>
+      </dl>
     </div>
   </section>
 
   <!-- ============ CLAUDE ============ -->
   <!-- MCP-Server von Xyntal: Befehl wie auf /claude-verbinden. Kopieren über js/start.js. -->
-  <section class="st-claude" id="claude" aria-labelledby="claude-title">
-    <div class="st-claude__text">
-      <p class="mono label" data-rv>Für Profis · MCP</p>
-      <h2 class="sec-title" data-rv data-words id="claude-title">Claude Code direkt verbinden.</h2>
-      <p class="st-lead" data-rv>Xyntal hat einen eigenen MCP-Server. Damit arbeitet dein Claude mit deinen Dateien, Projekten, Aufgaben und deinem Kalender in Xyntal. Das geht mit Claude Code, Claude Desktop und claude.ai.</p>
-      <p class="st-claude__note" data-rv>Kein eigenes Claude? Die Xyntal-KI ist direkt in der App eingebaut, für dein ganzes Team.</p>
-    </div>
-    <div class="st-claude__box" data-rv="fade">
-      <p class="mono st-claude__k">Claude Code · im Terminal</p>
-      <div class="st-code"><code data-no-i18n id="mcp-cmd">claude mcp add --transport http xyntal https://api.xyntal.de/mcp</code><button class="st-copy" type="button" data-copy="#mcp-cmd" data-done="Kopiert">Kopieren</button></div>
-      <p class="st-claude__s">Danach in Claude Code <code data-no-i18n>/mcp</code> öffnen, „xyntal“ wählen und mit deinem Xyntal-Konto anmelden.</p>
-      <p class="mono st-claude__k">Claude Web und Desktop</p>
-      <p class="st-claude__s">Einstellungen → Konnektoren → „Eigenen Konnektor hinzufügen“ und diese Adresse eintragen:</p>
-      <div class="st-code"><code data-no-i18n id="mcp-url">https://api.xyntal.de/mcp</code><button class="st-copy" type="button" data-copy="#mcp-url" data-done="Kopiert">Kopieren</button></div>
-      <a class="tlink st-claude__more" href="/claude-verbinden">Ganze Anleitung ansehen</a>
-    </div>
-  </section>
-
-  <!-- ============ STATT ============ -->
-  <!-- Vergleich als Liste: wofür man heute welches Tool nimmt und wo es in Xyntal liegt. Neutral, ohne Wertung der anderen. -->
-  <section class="cmp" id="statt" aria-labelledby="statt-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>Der Unterschied</p>
-      <h2 class="sec-title" data-rv data-words id="statt-title">Sechs Tabs. Oder eine App.</h2>
-      <p class="cmp__lead" data-rv>Wer mit anderen etwas aufbaut, springt heute zwischen Tools: suchen hier, schreiben dort, planen woanders. Jedes davon ist gut in seinem Teil. Xyntal verbindet die Suche nach Leuten mit der Arbeit danach.</p>
-    </header>
-    <div class="cmp__table">
-      <div class="cmp__head mono" aria-hidden="true"><span>Wofür</span><span>Meist mit</span><span>In Xyntal</span></div>
-      <ol class="cmp__list" data-rv-group>
-        <li class="cmp__row" data-rv>
-          <h3 class="cmp__task">Leute finden, die passen</h3>
-          <p class="cmp__old"><span class="cmp__lbl mono">Meist mit</span>LinkedIn, Discord-Server, „Sucht wer …?“-Posts</p>
-          <p class="cmp__new"><span class="cmp__lbl mono">In Xyntal</span><strong>Entdecken</strong> Vorschläge mit Begründung, ab 65 Punkten Passung.</p>
-        </li>
-        <li class="cmp__row" data-rv>
-          <h3 class="cmp__task">Erster Kontakt</h3>
-          <p class="cmp__old"><span class="cmp__lbl mono">Meist mit</span>Direktnachrichten, WhatsApp</p>
-          <p class="cmp__new"><span class="cmp__lbl mono">In Xyntal</span><strong>Nachrichten</strong> Direkt in der App. Höchstens drei neue Gespräche pro Stunde, damit es ruhig bleibt.</p>
-        </li>
-        <li class="cmp__row" data-rv>
-          <h3 class="cmp__task">Projekte und Aufgaben</h3>
-          <p class="cmp__old"><span class="cmp__lbl mono">Meist mit</span>Notion, Trello</p>
-          <p class="cmp__new"><span class="cmp__lbl mono">In Xyntal</span><strong>Arbeitsbereiche</strong> Projekte, Aufgaben und Meilensteine, live für das ganze Team.</p>
-        </li>
-        <li class="cmp__row" data-rv>
-          <h3 class="cmp__task">Austausch im Team</h3>
-          <p class="cmp__old"><span class="cmp__lbl mono">Meist mit</span>Slack, Discord</p>
-          <p class="cmp__new"><span class="cmp__lbl mono">In Xyntal</span><strong>Team-Chat</strong> Threads, Reaktionen und Dateianhänge.</p>
-        </li>
-        <li class="cmp__row" data-rv>
-          <h3 class="cmp__task">Dateien</h3>
-          <p class="cmp__old"><span class="cmp__lbl mono">Meist mit</span>Google Drive, Dropbox</p>
-          <p class="cmp__new"><span class="cmp__lbl mono">In Xyntal</span><strong>Dateien</strong> Nach Projekt sortiert, mit Status.</p>
-        </li>
-        <li class="cmp__row" data-rv>
-          <h3 class="cmp__task">Termine und Fokus</h3>
-          <p class="cmp__old"><span class="cmp__lbl mono">Meist mit</span>Google Kalender, Timer-Apps</p>
-          <p class="cmp__new"><span class="cmp__lbl mono">In Xyntal</span><strong>Kalender und Fokus</strong> Termine, Fokusblöcke und ein Timer für die eine Aufgabe.</p>
-        </li>
-      </ol>
-    </div>
-    <p class="cmp__close" data-rv>Der eigentliche Unterschied: Die anderen Tools starten mit Leuten, die du schon kennst. Xyntal startet mit denen, die zu deinem Vorhaben passen.</p>
-
-    <aside class="gate" data-rv aria-labelledby="gate-title">
-      <p class="mono gate__tag">Wichtig</p>
-      <h3 class="gate__h" id="gate-title">Ohne Xyntal-Karte findet dich niemand.</h3>
-      <p class="gate__p">Vorschläge entstehen nur aus Xyntal-Karten. Wer keine hat, taucht bei anderen nicht auf und bekommt selbst keine passenden Leute. Deine Karte steht in ein paar Minuten, auf der Website oder in der App: dein Vorhaben, deine Skills, deine Zeit.</p>
-      <div class="gate__cta">
-        <a class="pill" href="/login#registrieren" data-apply>Konto anlegen und Karte erstellen <span class="pill__arr" aria-hidden="true">→</span></a>
-        <a class="pill" href="/meine-karte" data-if="in">Karte jetzt erstellen <span class="pill__arr" aria-hidden="true">→</span></a>
-        <p class="gate__alt">Geht direkt hier auf der Website oder in der App.</p>
+  <section class="px px--a" id="claude" aria-labelledby="claude-title">
+    <div class="px__in px-split">
+      <div class="px-split__text">
+        <p class="px__eyebrow" data-rv>Xyntal App · MCP</p>
+        <h2 class="px__h" id="claude-title" data-rv>Dein Claude arbeitet in Xyntal mit.</h2>
+        <p class="px__p" data-rv>Xyntal hat einen eigenen MCP-Server. Damit liest und ändert Claude deine Dateien, Projekte, Aufgaben und Termine in Xyntal. Mit Claude Code, Claude Desktop und claude.ai.</p>
+        <p class="px__note" data-rv>Kein eigenes Claude? Die Xyntal-KI ist in der App eingebaut, für dein ganzes Team.</p>
       </div>
-    </aside>
+      <div class="px-panel px-claude" data-rv>
+        <p class="px-panel__k mono">Claude Code · im Terminal</p>
+        <div class="st-code"><code data-no-i18n id="mcp-cmd">claude mcp add --transport http xyntal https://api.xyntal.de/mcp</code><button class="st-copy" type="button" data-copy="#mcp-cmd" data-done="Kopiert">Kopieren</button></div>
+        <p class="px-panel__s">Danach in Claude Code <code data-no-i18n>/mcp</code> öffnen, „xyntal“ wählen und mit deinem Xyntal-Konto anmelden.</p>
+        <p class="px-panel__k mono">Claude Web und Desktop</p>
+        <p class="px-panel__s">Einstellungen → Konnektoren → „Eigenen Konnektor hinzufügen“ und diese Adresse eintragen:</p>
+        <div class="st-code"><code data-no-i18n id="mcp-url">https://api.xyntal.de/mcp</code><button class="st-copy" type="button" data-copy="#mcp-url" data-done="Kopiert">Kopieren</button></div>
+        <a class="px__link" href="/claude-verbinden">Ganze Anleitung ansehen <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
   </section>
 
-  <!-- ============ FÜR WEN ============ -->
-  <section class="who" id="fuer-wen" aria-labelledby="who-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>Für wen</p>
-      <h2 class="sec-title" data-rv data-words id="who-title">Für alle, die etwas vorhaben.</h2>
-    </header>
-    <ul class="who__grid" data-rv-group>
-      <li class="who__card" data-rv>
-        <h3 class="who__name">Der junge Hungrige</h3>
-        <p class="mono who__age">16–21</p>
-        <p class="who__say">Du fängst gerade an? Finde Leute, die auch etwas vorhaben.</p>
-      </li>
-      <li class="who__card" data-rv>
-        <h3 class="who__name">Der Aufsteiger</h3>
-        <p class="mono who__age">22–35</p>
-        <p class="who__say">Du baust etwas auf? Finde Mitgründer:innen oder jemanden für eine klare Aufgabe.</p>
-      </li>
-      <li class="who__card" data-rv>
-        <h3 class="who__name">Der etablierte Unternehmer</h3>
-        <p class="mono who__age">35+</p>
-        <p class="who__say">Du hast schon etwas aufgebaut? Finde Talente, die zu deinem Vorhaben passen.</p>
-      </li>
-    </ul>
+  <!-- ============ XCHANGE ============ -->
+  <section class="px px--b" id="xchange" aria-labelledby="xc-title">
+    <div class="px__in px-split">
+      <div class="px-split__text">
+        <p class="px__eyebrow" data-rv>Xchange · Discord-Community</p>
+        <h2 class="px__h" id="xc-title" data-rv>Hier triffst du Leute, die bauen.</h2>
+        <p class="px__p" data-rv>Zeig, woran du arbeitest, hol dir ehrliches Feedback und such Leute fürs Team. Kostenlos, mit deinem Xyntal-Konto.</p>
+        <ul class="px__facts" data-rv>
+          <li>Team-Suche mit klaren Bedingungen: Zeit, Geld oder Anteile</li>
+          <li>Ein eigener Bot erkennt Scam, Phishing und Raids</li>
+          <li>Discord einmal verknüpfen, der Bot schaltet dich frei</li>
+        </ul>
+        <p class="px__links" data-rv><a class="px__link" href="/xchange">Xchange ansehen <span aria-hidden="true">→</span></a></p>
+      </div>
+      <figure class="px-panel px-dc" data-rv>
+        <div class="px-dc__side" aria-hidden="true">
+          <p class="px-dc__srv">Xchange</p>
+          <p class="px-dc__grp mono">Bauen</p>
+          <span class="px-dc__ch is-on"><span>#</span>team-search</span>
+          <span class="px-dc__ch"><span>#</span>showcase</span>
+          <span class="px-dc__ch"><span>#</span>projects</span>
+          <p class="px-dc__grp mono">Community</p>
+          <span class="px-dc__ch"><span>#</span>introductions</span>
+          <span class="px-dc__ch"><span>#</span>feedback</span>
+        </div>
+        <div class="px-dc__main">
+          <p class="px-dc__top" data-no-i18n><span>#</span>team-search</p>
+          <div class="px-dc__msg">
+            <span class="px-dc__av" aria-hidden="true">L</span>
+            <div><p class="px-dc__who" data-no-i18n>Lena</p><p class="px-dc__txt" data-no-i18n>SaaS for physio practices, first 12 paying customers. Looking for backend (Node) · 10 hrs/week · equity</p></div>
+          </div>
+          <div class="px-dc__msg">
+            <span class="px-dc__av px-dc__av--b" aria-hidden="true">M</span>
+            <div><p class="px-dc__who" data-no-i18n>Malik</p><p class="px-dc__txt" data-no-i18n>Sounds exciting. I've done two years of Node &amp; Postgres. DM?</p></div>
+          </div>
+          <div class="px-dc__msg">
+            <span class="px-dc__av px-dc__av--c" aria-hidden="true">J</span>
+            <div><p class="px-dc__who" data-no-i18n>Jonas</p><p class="px-dc__txt" data-no-i18n>Tip: add when you want to start. Made a big difference for my post.</p></div>
+          </div>
+        </div>
+        <figcaption class="px-panel__cap">Beispielansicht mit erfundenen Namen. Die Hauptsprache auf dem Server ist Englisch.</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <!-- ============ VERTRAUEN ============ -->
-  <section class="facts" id="fakten" aria-labelledby="facts-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>Vertrauen</p>
-      <h2 class="sec-title" data-rv data-words id="facts-title">Klar auf den Tisch.</h2>
-    </header>
-    <ul class="facts__grid" data-rv-group data-count>
-      <li class="fact" data-rv>
-        <p class="fact__v">Offen</p>
-        <p class="fact__t">Ohne Bewerbung. Einfach herunterladen.</p>
-      </li>
-      <li class="fact" data-rv>
-        <p class="fact__v">Windows + Mac</p>
-        <p class="fact__t">Kein Linux, kein Handy.</p>
-      </li>
-      <li class="fact" data-rv>
-        <p class="fact__v">0 €</p>
-        <p class="fact__t">Kostenlos starten. Zahlen, wenn du mehr willst.</p>
-      </li>
-      <li class="fact" data-rv>
-        <p class="fact__v">10 Bereiche</p>
-        <p class="fact__t">Gewichtet. Vorschlag ab 65 Punkten.</p>
-      </li>
-      <li class="fact" data-rv>
-        <p class="fact__v">MCP</p>
-        <p class="fact__t">Claude Code und Claude Desktop verbinden.</p>
-      </li>
-      <li class="fact" data-rv>
-        <p class="fact__v">3 pro Stunde</p>
-        <p class="fact__t">Höchstens drei neue Gespräche.</p>
-      </li>
-    </ul>
+  <!-- ============ MARKTPLATZ ============ -->
+  <section class="px px--a" id="marktplatz" aria-labelledby="mp-title">
+    <div class="px__in px-split px-split--flip">
+      <div class="px-split__text">
+        <p class="px__eyebrow" data-rv>Marktplatz · Xyntal-Karte</p>
+        <h2 class="px__h" id="mp-title" data-rv>Deine Karte. Dein Look.</h2>
+        <p class="px__p" data-rv>Jedes Mitglied hat eine Xyntal-Karte mit eigener Adresse. Im Marktplatz findest du Designs von Xyntal und aus der Community und probierst sie direkt auf deiner Karte aus.</p>
+        <ul class="px__facts" data-rv>
+          <li>Offizielle Looks und Vorlagen aus der Community</li>
+          <li>Alles übernehmen oder nur Banner, Hintergrund und Form</li>
+          <li>Name, Bild, Texte und Links bleiben immer deine</li>
+        </ul>
+        <p class="px__links" data-rv><a class="px__link" href="/vorlagen">Marktplatz öffnen <span aria-hidden="true">→</span></a></p>
+      </div>
+      <figure class="px-card-stage" data-rv>
+        <div class="px-card">
+          <div class="px-card__banner" aria-hidden="true"></div>
+          <img class="px-card__av" src="samples/amira.jpg" width="160" height="160" loading="lazy" decoding="async" alt="">
+          <p class="px-card__name" data-no-i18n>Amira Haddad</p>
+          <p class="px-card__role">Produktdesignerin · Köln</p>
+          <p class="px-card__pitch">Baut gerade eine App für Wochenmärkte. Sucht jemanden für Backend und Daten.</p>
+          <ul class="px-card__tags" aria-label="Fähigkeiten">
+            <li data-no-i18n>Figma</li><li>Design-Systeme</li><li>Prototyping</li>
+          </ul>
+          <p class="px-card__seek"><span class="mono">Sucht</span> Mitgründer:in Tech</p>
+          <p class="px-card__url mono" data-no-i18n>xyntal.com/deinname</p>
+        </div>
+        <figcaption class="px-panel__cap">Beispielkarte mit erfundenem Profil.</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <!-- ============ FÜR FIRMEN ============ -->
-  <!-- Dachmarke: drei Leistungen für Firmen als Liste, nicht als Karten (css/start.css „Für Firmen“). Details auf /sites, /automate, /build. -->
-  <section class="st-biz" id="fuer-firmen" aria-labelledby="biz-title">
-    <header class="sec-head">
-      <p class="mono label" data-rv>Xyntal für Firmen</p>
-      <h2 class="st-biz__h" data-rv id="biz-title">Software, mit der kleine Teams arbeiten, und Websites, mit denen sie gefunden werden.</h2>
-      <p class="st-lead" data-rv>Neben der App bauen wir für Firmen: Websites zum Festpreis, KI-Automationen fürs Büro und Software auf Anfrage. Mit denselben Werkzeugen, mit denen Xyntal entsteht.</p>
-    </header>
-    <ul class="st-biz__list" data-rv-group>
-      <li data-rv><a class="st-biz__row" href="/sites"><span class="st-biz__n mono" data-no-i18n>01</span><span class="st-biz__name">Xyntal Sites</span><span class="st-biz__d">Websites für kleine Firmen, fertig in 10 Werktagen.</span><span class="st-biz__p mono">ab 790 €</span><span class="st-biz__arr" aria-hidden="true">→</span></a></li>
-      <li data-rv><a class="st-biz__row" href="/automate"><span class="st-biz__n mono" data-no-i18n>02</span><span class="st-biz__name">Xyntal Automate</span><span class="st-biz__d">Anfragen, Termine und Belege laufen automatisch. Ein Mensch gibt frei, was zählt.</span><span class="st-biz__p mono">Check kostenlos</span><span class="st-biz__arr" aria-hidden="true">→</span></a></li>
-      <li data-rv><a class="st-biz__row" href="/build"><span class="st-biz__n mono" data-no-i18n>03</span><span class="st-biz__name">Xyntal Build</span><span class="st-biz__d">Desktop, Web, Server und iOS, gebaut wie die Xyntal-App.</span><span class="st-biz__p mono">480 € pro Tag</span><span class="st-biz__arr" aria-hidden="true">→</span></a></li>
-    </ul>
+  <!-- ============ ABZEICHEN ============ -->
+  <section class="px px--b" id="abzeichen" aria-labelledby="ab-title">
+    <div class="px__in">
+      <header class="px__head px__head--split">
+        <div>
+          <p class="px__eyebrow" data-rv>Abzeichen · Vertrauensstufe</p>
+          <h2 class="px__h" id="ab-title" data-rv>Zeig, wie du arbeitest.</h2>
+        </div>
+        <div class="px__aside">
+          <p class="px__p" data-rv>Zwölf Abzeichen machen sichtbar, worauf man sich bei dir verlassen kann: Pünktlichkeit, Bewertungen, abgeschlossene Projekte. Jedes hat fünf Stufen.</p>
+          <ul class="px__facts" data-rv>
+            <li>Live-Abzeichen messen einen aktuellen Zeitraum und können sinken</li>
+            <li>Zähl-Abzeichen behalten, was du einmal erreicht hast</li>
+            <li>Ab Gold wirst du in Entdecken und bei Ausschreibungen hervorgehoben</li>
+          </ul>
+          <p class="px__links" data-rv><a class="px__link" href="/abzeichen">Alle Abzeichen <span aria-hidden="true">→</span></a></p>
+        </div>
+      </header>
+      <ol class="px-tiers" aria-label="Die fünf Stufen am Beispiel Chronomaster" data-rv-group>
+        <li data-rv><img src="assets/img/abzeichen/uhrwerk-1.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span class="px-tiers__n mono">Stufe I</span><span class="px-tiers__t">Bronze</span><span class="px-tiers__d">Kreis</span></li>
+        <li data-rv><img src="assets/img/abzeichen/uhrwerk-2.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span class="px-tiers__n mono">Stufe II</span><span class="px-tiers__t">Silber</span><span class="px-tiers__d">Sechseck</span></li>
+        <li data-rv><img src="assets/img/abzeichen/uhrwerk-3.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span class="px-tiers__n mono">Stufe III</span><span class="px-tiers__t">Gold</span><span class="px-tiers__d">Wappenschild</span></li>
+        <li data-rv><img src="assets/img/abzeichen/uhrwerk-4.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span class="px-tiers__n mono">Stufe IV</span><span class="px-tiers__t">Platin</span><span class="px-tiers__d">achtzackiger Stern</span></li>
+        <li data-rv><img src="assets/img/abzeichen/uhrwerk-5.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span class="px-tiers__n mono">Stufe V</span><span class="px-tiers__t">Mythisch</span><span class="px-tiers__d">Raute mit doppeltem Rahmen</span></li>
+      </ol>
+      <p class="px-tiers__cap">Chronomaster, alle fünf Stufen: Anteil rechtzeitig erledigter Aufgaben aus den letzten 30.</p>
+    </div>
+  </section>
+
+  <!-- ============ FÜR FIRMEN: SITES ============ -->
+  <section class="px px--a" id="sites" aria-labelledby="si-title">
+    <div class="px__in">
+      <p class="px-biz mono" data-rv>Xyntal für Firmen</p>
+      <div class="px-split">
+        <div class="px-split__text">
+          <p class="px__eyebrow" data-rv>Xyntal Sites</p>
+          <h2 class="px__h" id="si-title" data-rv>Websites für kleine Firmen. Fertig in zehn Werktagen.</h2>
+          <p class="px__p" data-rv>Wir bauen die Website zum Festpreis, mit festen Terminen statt offener Schleifen. Am Ende gehören Code und Domain der Firma.</p>
+          <p class="px__links" data-rv><a class="px__link" href="/sites">Xyntal Sites ansehen <span aria-hidden="true">→</span></a></p>
+        </div>
+        <ol class="px-panel px-steps" aria-label="Ablauf in zehn Werktagen" data-rv>
+          <li><span class="px-steps__d mono">Tag 1</span><span class="px-steps__t">Briefing</span><span class="px-steps__s">45 Minuten per Video: Ziel, Inhalte, Termine.</span></li>
+          <li><span class="px-steps__d mono">Tag 3</span><span class="px-steps__t">Entwurf</span><span class="px-steps__s">Klickbar im Browser, mit echten Inhalten.</span></li>
+          <li><span class="px-steps__d mono">Tag 5</span><span class="px-steps__t">Korrektur</span><span class="px-steps__s">Änderungen direkt am Punkt sammeln.</span></li>
+          <li><span class="px-steps__d mono">Tag 8</span><span class="px-steps__t">Testadresse</span><span class="px-steps__s">Mit Messwerten zu Ladezeit und Barrierefreiheit.</span></li>
+          <li><span class="px-steps__d mono">Tag 10</span><span class="px-steps__t">Übergabe</span><span class="px-steps__s">Live auf der eigenen Domain, mit allen Zugängen.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FÜR FIRMEN: AUTOMATE ============ -->
+  <section class="px px--b" id="automate" aria-labelledby="au-title">
+    <div class="px__in">
+      <header class="px__head px__head--split">
+        <div>
+          <p class="px__eyebrow" data-rv>Xyntal Automate</p>
+          <h2 class="px__h" id="au-title" data-rv>Anfragen, Termine und Belege laufen automatisch.</h2>
+        </div>
+        <div class="px__aside">
+          <p class="px__p" data-rv>Wir finden die Abläufe im Büro, die jede Woche Stunden kosten, und richten Automationen oder einen KI-Agenten dafür ein. Was Geld, Fristen oder Zusagen betrifft, gibt vorher ein Mensch frei.</p>
+          <p class="px__links" data-rv><a class="px__link" href="/automate">Xyntal Automate ansehen <span aria-hidden="true">→</span></a></p>
+        </div>
+      </header>
+      <figure class="px-panel px-log" data-rv>
+        <div class="px-log__head mono"><span>Lauf</span><span>Ablauf</span><span>Ergebnis</span><span>Status</span></div>
+        <div class="px-log__row"><span class="mono" data-no-i18n>09:12</span><span>Anfrage-Agent</span><span>Frage zu Öffnungszeiten beantwortet</span><span class="px-log__st">erledigt</span></div>
+        <div class="px-log__row"><span class="mono" data-no-i18n>09:40</span><span>Terminbuchung</span><span>Termin am Donnerstag, 14 Uhr, eingetragen</span><span class="px-log__st">erledigt</span></div>
+        <div class="px-log__row"><span class="mono" data-no-i18n>10:05</span><span>Beleg-Sortierung</span><span>Rechnung erkannt, benannt und abgelegt</span><span class="px-log__st">erledigt</span></div>
+        <div class="px-log__row is-hold"><span class="mono" data-no-i18n>10:31</span><span>Anfrage-Agent</span><span>Angebot mit Rabatt angefragt</span><span class="px-log__st px-log__st--hold">wartet auf Freigabe</span></div>
+        <figcaption class="px-panel__cap">Beispiel aus einem Testlauf. 14 Tage lang wird jeder Lauf protokolliert.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ FÜR FIRMEN: BUILD ============ -->
+  <section class="px px--a" id="build" aria-labelledby="bu-title">
+    <div class="px__in px-split px-split--flip">
+      <div class="px-split__text">
+        <p class="px__eyebrow" data-rv>Xyntal Build</p>
+        <h2 class="px__h" id="bu-title" data-rv>Software auf Anfrage, gebaut wie Xyntal.</h2>
+        <p class="px__p" data-rv>Desktop, Server, Web und iOS, mit denselben Werkzeugen, mit denen die Xyntal-App entsteht. Jede Woche gibt es einen Stand, den man öffnen kann.</p>
+        <p class="px__links" data-rv><a class="px__link" href="/build">Xyntal Build ansehen <span aria-hidden="true">→</span></a></p>
+      </div>
+      <dl class="px-panel px-stack" data-rv>
+        <div><dt class="mono">Desktop</dt><dd>Qt 6, QML und C++</dd></div>
+        <div><dt class="mono">Server</dt><dd>TypeScript und Node.js</dd></div>
+        <div><dt class="mono">Web</dt><dd>HTML, CSS und JavaScript</dd></div>
+        <div><dt class="mono">iOS</dt><dd>Swift und SwiftUI</dd></div>
+        <div><dt class="mono">Code</dt><dd>Im eigenen Git-Repository ab Tag 1</dd></div>
+        <div><dt class="mono">Übergabe</dt><dd>Doku, Build-Anleitung, Einweisung</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ EIN SYSTEM ============ -->
+  <section class="px px--b px-one" id="ein-konto" aria-labelledby="one-title">
+    <div class="px__in">
+      <h2 class="px__h px__h--xl px-one__h" id="one-title" data-rv>Ein Konto für alles.</h2>
+      <p class="px__p px-one__p" data-rv>Mit deinem Xyntal-Konto bist du in der App, in Xchange, im Marktplatz und auf deiner eigenen Karte. Was du an einer Stelle anlegst, ist überall da.</p>
+      <figure class="px-shot px-shot--wide" data-rv>
+        <div class="px-shot__win"><img src="assets/img/app-workspaces-1920.webp?v=2" srcset="assets/img/app-workspaces-960.webp?v=2 960w, assets/img/app-workspaces-1920.webp?v=2 1920w" sizes="92vw" width="1920" height="1228" loading="lazy" decoding="async" alt="Xyntal-App, Bereich Arbeitsbereiche: Übersicht eines Arbeitsbereichs mit Fortschritt, Projekten und Meilensteinen."></div>
+      </figure>
+    </div>
   </section>
 
   <!-- ============ FRAGEN ============ -->
@@ -617,7 +441,7 @@
       </div>
       <div class="qa" data-rv>
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-3">Was kostet das?<span class="qa__icon" aria-hidden="true"></span></button></h3>
-        <div class="qa__a" id="qa-3"><p>Für den Einstieg nichts. Wer mehr will, findet die Tarife unter <a href="/preise">Preise</a>.</p></div>
+        <div class="qa__a" id="qa-3"><p>Der Start ist kostenlos. Alles Weitere steht unter <a href="/preise">Preise</a>.</p></div>
       </div>
     </div>
   </section>
