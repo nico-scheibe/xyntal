@@ -61,8 +61,8 @@ const root = path.resolve(__dirname, '../public');
     assert.doesNotMatch((await get('xyntal.com', '/en')).body, /login\?next=index/);
     assert.match((await get('xyntal.com', '/')).body, /<a class="xg-hint xg-hint--out" href="\/login\?next=index#registrieren">/);
     // Stichproben für den Text
-    assert.match((await get('xyntal.com', '/en')).body, /You have the idea\./);
-    assert.match((await get('xyntal.com', '/en/pricing')).body, /Start for free\./);
+    assert.match((await get('xyntal.com', '/en')).body, /You already have the idea\./);
+    assert.match((await get('xyntal.com', '/en/pricing')).body, /Free costs nothing\./);
     // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
     const enKoop = (await get('xyntal.com', '/en/partnerships')).body;
     assert.match(enKoop, /<strong>A link on our website\.<\/strong> We link to you on our website, with a short description and your member deal\./);
