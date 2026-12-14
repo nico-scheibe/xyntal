@@ -460,7 +460,7 @@
   if (document.querySelector('main[data-profile], script[src^="/u.js"]')) window.__xyntalXmasHeaderOnly = true;
   try { if (window.top !== window) return; } catch { return; }
   const s = document.createElement("script");
-  s.src = "/xmas.js?v=22";
+  s.src = "/xmas.js?v=23";
   s.defer = true;
   document.head.append(s);
 })();

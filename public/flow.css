@@ -166,7 +166,7 @@ html[data-theme="light"] #xb stop, html[data-theme="light"] #xhb stop { stop-col
 html[data-theme="light"] #xa stop, html[data-theme="light"] #xha stop { stop-color: #2E8277; }
 html[data-theme="light"] #xa stop + stop, html[data-theme="light"] #xha stop + stop { stop-color: #1F6E64; }
 /* Winter-Deko (xmas.js): Schnee und Abdunklung sind auf Papier unsichtbar bzw. falsch; im Hellen aus */
-html[data-theme="light"] .xmas-snow, html[data-theme="light"] .xmas-wash { display: none !important; }
+html[data-theme="light"] .xmas-wash { display: none !important; }
 /* Weihnachts-Logo ist ein Bild mit heller Schrift: im Hellen steht die normale Wortmarke */
 html[data-theme="light"] .xmas-logo { display: none !important; }
 html[data-theme="light"].xmas .xmas-logo-on { gap: 9px !important; font-size: 18.4px !important; line-height: 1 !important; color: var(--nh-1, #141413) !important; }
