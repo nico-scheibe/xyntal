@@ -3,8 +3,8 @@
    Wird als letztes Stylesheet geladen. Verhalten: account-menu.js (Menü, aktive Seite),
    site-search.js (Suche), i18n.js (DE/EN), account-menu.js (Konto). */
 .nav {
-  --nh-bg: 18, 18, 17; --nh-1: #ECEAE4; --nh-2: #B9B7B0; --nh-3: #918F89;
-  --nh-line: rgba(236, 234, 228, .10); --nh-line-2: rgba(236, 234, 228, .22);
+  --nh-bg: var(--rgb-bg-121211, 18, 18, 17); --nh-1: var(--fg-eceae4, #ECEAE4); --nh-2: var(--fg-b9b7b0, #B9B7B0); --nh-3: var(--fg-918f89, #918F89);
+  --nh-line: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.1); --nh-line-2: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.22);
   --nh-pad: clamp(20px, 4.2vw, 76px); --nh-h: 76px;
   --nh-grad: linear-gradient(#8CCFC6, #8CCFC6);
   position: sticky; top: 0; z-index: 50;
@@ -85,18 +85,18 @@
   .nav .nav-links .notifications { order: 6; flex: none; margin-left: 10px; }
   .nav .nav-links .notifications summary {
     position: relative; justify-content: center; gap: 0; width: 32px; height: 32px; padding: 0; box-sizing: border-box;
-    border-radius: 50%; background: rgba(236, 234, 228, .08); color: var(--nh-1); transition: background-color .3s ease;
+    border-radius: 50%; background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.08); color: var(--nh-1); transition: background-color .3s ease;
   }
-  .nav .nav-links .notifications summary:hover, .nav .nav-links .notifications[open] summary { background: rgba(236, 234, 228, .18); }
-  .nav .nav-links .notifications summary:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 4px; }
+  .nav .nav-links .notifications summary:hover, .nav .nav-links .notifications[open] summary { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.18); }
+  .nav .nav-links .notifications summary:focus-visible { outline: 2px solid var(--fg-8ccfc6, #8CCFC6); outline-offset: 4px; }
   .nav .nav-links .notifications summary svg { width: 18px; height: 18px; }
   .nav .nav-links .notifications .badge { position: absolute; top: -5px; right: -7px; margin: 0; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }
   .nav .nav-links .notification-panel { left: auto; right: 0; }
 }
 /* Login steckt im Konto-Symbol; als Text nur im ausgeklappten Menü */
 .nav .nav-links:not(.open) [data-account] { display: none; }
-.nav a:focus-visible, .nav button:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 4px; border-radius: 4px; }
-.nav .nav-cta:focus-visible, .nav .nav-toggle:focus-visible { border-radius: 999px; }
+.nav a:focus-visible, .nav button:focus-visible { outline: 2px solid var(--fg-8ccfc6, #8CCFC6); outline-offset: 4px; border-radius: 4px; }
+.nav .nav-cta:focus-visible, .nav .nav-toggle:focus-visible, .nav .theme-switch:focus-visible { border-radius: 999px; }
 
 /* Menü-Knopf (bis 1050 px: sechs Hauptlinks passen erst darüber in eine Zeile) */
 .nav .nav-toggle {
@@ -137,19 +137,19 @@
 }
 .nav .lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--nh-3); font: 500 12px/1 "JetBrains Mono", ui-monospace, monospace; cursor: pointer; transition: color .2s, background .2s; }
 .nav .lang-switch button:hover { color: var(--nh-1); }
-.nav .lang-switch button[aria-pressed="true"] { background: rgba(236, 234, 228, .12); color: var(--nh-1); }
+.nav .lang-switch button[aria-pressed="true"] { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.12); color: var(--nh-1); }
 .nav .lang-switch button:focus-visible { outline-offset: 2px; border-radius: 999px; }
 /* Bis 1050 px (Menü-Knopf) nur die andere Sprache als runder Knopf wie die Lupe (wie auf der Startseite) */
 @media (max-width: 1050px) {
   .nav .wrap > .lang-switch { margin-left: 12px; padding: 0; box-shadow: none; }
   .nav .lang-switch button[aria-pressed="true"] { display: none; }
-  .nav .lang-switch button { width: 32px; height: 32px; min-width: 0; padding: 0; background: rgba(236, 234, 228, .08); color: var(--nh-1); }
-  .nav .lang-switch button:hover { background: rgba(236, 234, 228, .18); }
+  .nav .lang-switch button { width: 32px; height: 32px; min-width: 0; padding: 0; background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.08); color: var(--nh-1); }
+  .nav .lang-switch button:hover { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.18); }
 }
 @media (max-width: 480px) { .nav .lang-switch button { width: 36px; height: 36px; } }
 .nav .wrap > .acct { order: 8; margin-left: 16px !important; }
 @media (min-width: 1051px) { .nav .wrap > .acct { margin-left: 22px !important; } }
-.nav .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--nh-1); color: #0B0B0A; font-size: 12px; font-weight: 700; }
+.nav .badge { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--nh-1); color: var(--fg-0b0b0a, #0B0B0A); font-size: 12px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { .nav::before, .nav .nav-links a, .nav .nav-links .nav-cta, .nav .nav-links .nav-cta::after { transition: none; } }
 
@@ -168,11 +168,11 @@
 .nav .nav-links .notification-panel { white-space: normal; }
 .nav .nav-links .notification-panel a.notification-item {
   display: grid; gap: 4px; padding: 12px; margin: 4px 0 0; white-space: normal; overflow-wrap: anywhere;
-  font-size: 14px; line-height: 1.45; color: #ECEAE4; box-shadow: none; border-radius: 2px; border-bottom: 0;
+  font-size: 14px; line-height: 1.45; color: var(--fg-eceae4, #ECEAE4); box-shadow: none; border-radius: 2px; border-bottom: 0;
 }
-.nav .nav-links .notification-panel a.notification-item:hover { color: #ECEAE4; background: #1B1B19; }
-.nav .nav-links .notification-panel a.notification-item.unread { background: rgba(236, 234, 228, .10); }
-.nav .nav-links .notification-panel a.notification-item small { color: #A09E98; font-size: 12px; }
+.nav .nav-links .notification-panel a.notification-item:hover { color: var(--fg-eceae4, #ECEAE4); background: var(--bg-1b1b19, #1B1B19); }
+.nav .nav-links .notification-panel a.notification-item.unread { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.1); }
+.nav .nav-links .notification-panel a.notification-item small { color: var(--fg-a09e98, #A09E98); font-size: 12px; }
 /* Sechs Hauptlinks: zwischen 1051 und 1170 px enger setzen, damit nichts ans Logo stößt */
 @media (min-width: 1051px) and (max-width: 1170px) {
   .nav .nav-links .nav-main + .nav-main { margin-left: 12px; }
@@ -194,11 +194,11 @@
 }
 .nav .nav-dd[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
 .nav .nav-dd > summary:hover, .nav .nav-dd[open] > summary, .nav .nav-dd:has([aria-current="page"]) > summary { color: var(--nh-1); }
-.nav .nav-dd > summary:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 4px; border-radius: 4px; }
+.nav .nav-dd > summary:focus-visible { outline: 2px solid var(--fg-8ccfc6, #8CCFC6); outline-offset: 4px; border-radius: 4px; }
 .nav .nav-links .nav-dd__item { display: grid; gap: 2px; white-space: normal; text-decoration: none; }
 .nav .nav-dd__t { color: var(--nh-1); font-size: 15px; font-weight: 500; line-height: 1.35; }
 .nav .nav-dd__d { color: var(--nh-3); font-size: 13px; font-weight: 400; line-height: 1.4; }
-.nav .nav-links .nav-dd__item[aria-current="page"] .nav-dd__t { color: #8CCFC6; }
+.nav .nav-links .nav-dd__item[aria-current="page"] .nav-dd__t { color: var(--fg-8ccfc6, #8CCFC6); }
 
 @media (min-width: 1051px) {
   .nav .nav-dd { position: relative; }
@@ -208,11 +208,11 @@
   .nav .nav-dd:has([aria-current="page"]) > summary { background: linear-gradient(#8CCFC6, #8CCFC6) 0 100% / calc(100% - 13px) 1px no-repeat; }
   .nav .nav-dd__menu {
     position: absolute; top: calc(100% + 14px); left: -12px; z-index: 5; width: 300px; padding: 6px; display: grid; gap: 2px;
-    border-radius: 18px; background: rgb(var(--nh-bg)); border: 1px solid var(--nh-line-2); box-shadow: 0 18px 50px rgba(0, 0, 0, .4);
+    border-radius: 18px; background: rgb(var(--nh-bg)); border: 1px solid var(--nh-line-2); box-shadow: 0 18px 50px rgba(0, 0, 0, calc(0.4 * var(--sh-k, 1)));
   }
   .nav .nav-dd[open] > .nav-dd__menu { animation: nav-dd-in .16s cubic-bezier(.2, .8, .2, 1) both; }
   .nav .nav-links .nav-dd__item { padding: 10px 12px; border-radius: 12px; transition: background-color .15s; }
-  .nav .nav-links .nav-dd__item:hover, .nav .nav-links .nav-dd__item:focus-visible { background: rgba(255, 255, 255, .07); outline-offset: -2px; }
+  .nav .nav-links .nav-dd__item:hover, .nav .nav-links .nav-dd__item:focus-visible { background: rgba(var(--rgb-fg-ffffff, 255, 255, 255), 0.07); outline-offset: -2px; }
 }
 @media (min-width: 1051px) and (max-width: 1170px) { .nav .nav-dd > summary { font-size: 14px; } }
 @keyframes nav-dd-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } }
@@ -228,3 +228,18 @@
   .nav .nav-dd[open] > .nav-dd__menu { animation: none; }
   .nav .nav-dd > summary::after { transition: none; }
 }
+
+/* Hell/Dunkel (session-share.js setzt html[data-theme]): runder Knopf wie die Sprache am Handy, neben der Sprache.
+   Zeigt das Ziel: im Dunkeln die Sonne, im Hellen den Mond. Seiten mit festem Aussehen blenden ihn aus. */
+.nav .theme-switch {
+  order: 7; flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; margin-left: 10px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1px var(--nh-line); color: var(--nh-2); cursor: pointer;
+  transition: color .15s, background-color .15s;
+}
+.nav .theme-switch:hover { color: var(--nh-1); background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.08); }
+.nav .theme-switch svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.nav .theme-switch__moon, html[data-theme="light"] .nav .theme-switch__sun { display: none; }
+html[data-theme="light"] .nav .theme-switch__moon { display: block; }
+html[data-theme-lock] .nav .theme-switch { display: none; }
+@media (max-width: 1050px) { .nav .theme-switch { margin-left: 8px; box-shadow: none; background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.08); color: var(--nh-1); } }
+@media (max-width: 480px) { .nav .theme-switch { width: 36px; height: 36px; } }

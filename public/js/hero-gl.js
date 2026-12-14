@@ -131,6 +131,9 @@
   var CURVE_A = [[140, 140], [300, 212], [372, 372]];
   // Farben „Tinte & Signal“: Linie B Türkis (#5FB3A9 → #8CCFC6), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
   var OR1 = [0.37, 0.70, 0.66], OR2 = [0.55, 0.81, 0.78], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
+  // Helles Design (html[data-theme="light"], session-share.js): dunkles Türkis und Tinte, normal gemischt statt Licht addiert
+  var OR1L = [0.12, 0.43, 0.39], OR2L = [0.18, 0.51, 0.47], PAL = [0.08, 0.08, 0.075], SBL = [0.24, 0.235, 0.22];
+  function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
 
   function bez(c, t) {
     var u = 1 - t;
@@ -156,6 +159,7 @@
   var home = new Float32Array(N * 2), pos = new Float32Array(N * 3), vel = new Float32Array(N * 2);
   var col = new Float32Array(N * 3), meta = new Float32Array(N * 2), phase = new Float32Array(N);
   var css = new Array(N);               // Farbe als CSS-Text, nur für den 2D-Zeichner
+  var kind = new Uint8Array(N), kt = new Float32Array(N);   // 0 Linie A, 1 Linie B, 2 Staub; Lage auf der Linie (für den Farbwechsel)
 
   (function build() {
     var i = 0;
@@ -172,8 +176,7 @@
       var x = p[0] + n[0] * off, y = p[1] + n[1] * off;
       if (!onB && !halo && distToB(x, y) < 48) continue;  // Lücke in Linie A
       unit[i * 2] = (x - 256) / 312; unit[i * 2 + 1] = (y - 256) / 312;
-      var cc = onB ? mix3(OR1, OR2, t) : mix3(PA, SB, t);
-      col[i * 3] = cc[0]; col[i * 3 + 1] = cc[1]; col[i * 3 + 2] = cc[2];
+      kind[i] = onB ? 1 : 0; kt[i] = t;
       meta[i * 2] = halo ? 1.2 + Math.random() * 1.0 : 1.3 + Math.random() * 1.9;
       meta[i * 2 + 1] = halo ? Math.random() * 0.3 : 0.3 + Math.random() * 0.7;
       phase[i] = Math.random() * 6.283;
@@ -181,13 +184,27 @@
     }
     for (; i < N; i++) {                                    // Staub im ganzen Bild
       unit[i * 2] = Math.random(); unit[i * 2 + 1] = Math.random();
-      var g = 0.4 + Math.random() * 0.2;
-      col[i * 3] = g; col[i * 3 + 1] = g; col[i * 3 + 2] = g + 0.1;
+      kind[i] = 2; kt[i] = Math.random();
       meta[i * 2] = 1 + Math.random() * 1.1; meta[i * 2 + 1] = Math.random() * 0.2;
       phase[i] = Math.random() * 6.283;
     }
-    for (i = 0; i < N; i++) css[i] = 'rgb(' + Math.round(col[i * 3] * 255) + ',' + Math.round(col[i * 3 + 1] * 255) + ',' + Math.round(col[i * 3 + 2] * 255) + ')';
+    paint();
   })();
+  function paint() { // Farben je Design; der Lichtbaum (Weihnachten) färbt selbst
+    var L = isLight();
+    for (var i = 0; i < N; i++) {
+      var t = kt[i], cc;
+      if (kind[i] === 1) cc = L ? mix3(OR1L, OR2L, t) : mix3(OR1, OR2, t);
+      else if (kind[i] === 0) cc = L ? mix3(PAL, SBL, t) : mix3(PA, SB, t);
+      else { var g = L ? 0.80 + t * 0.06 : 0.4 + t * 0.2; cc = [g, g * 0.99, L ? g * 0.96 : g + 0.1]; }   // Staub: im Hellen kaum dunkler als Papier
+      col[i * 3] = cc[0]; col[i * 3 + 1] = cc[1]; col[i * 3 + 2] = cc[2];
+      css[i] = 'rgb(' + Math.round(cc[0] * 255) + ',' + Math.round(cc[1] * 255) + ',' + Math.round(cc[2] * 255) + ')';
+    }
+  }
+  window.addEventListener('xyntal:theme', function () {
+    if (!tree) { paint(); if (gl && bCol) { gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferSubData(gl.ARRAY_BUFFER, 0, col); } }
+    if (!running && (gl || ctx)) { try { draw(); } catch (e) {} }
+  });
 
   var look = tree ? new Float32Array(N * 2).fill(1) : null, bLook = null, bCol = null;
   function uploadGL() {
@@ -261,6 +278,7 @@
       gl.bindBuffer(gl.ARRAY_BUFFER, bLook); gl.bufferSubData(gl.ARRAY_BUFFER, 0, look);
       if (scene.colDirty) { gl.bindBuffer(gl.ARRAY_BUFFER, bCol); gl.bufferSubData(gl.ARRAY_BUFFER, 0, col); scene.colDirty = false; }
     }
+    if (isLight()) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.POINTS, 0, scene ? scene.nDraw : N);
   }
@@ -269,7 +287,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = isLight() ? 'source-over' : 'lighter';
     if (fade <= 0.004) return;
     var n = scene.nDraw, mp = scene.mp, si = scene.si, spr = scene.sprites;
     for (var i = 0; i < n; i++) {
@@ -287,7 +305,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';              // Licht addiert sich, wie in der WebGL-Fassung
+    ctx.globalCompositeOperation = isLight() ? 'source-over' : 'lighter';   // Licht addiert sich (im Hellen normal gemischt)
+    var spark = isLight() ? '#141413' : '#EDE8DD';
     var dim = fade * (1 - spread * 0.85);
     if (dim <= 0.004) return;
     for (var i = 0; i < N; i++) {
@@ -295,7 +314,7 @@
       var k = 1 + spread * (0.25 + rnd * 2.2);
       var s = meta[m] * (1 + e * 1.6) * 0.95;
       ctx.globalAlpha = Math.min(1, dim * (0.5 + 0.6 * rnd) * (1 + e));
-      ctx.fillStyle = e > 0.45 ? '#EDE8DD' : css[i];
+      ctx.fillStyle = e > 0.45 ? spark : css[i];
       ctx.fillRect(cx + (pos[j] - cx) * k - s / 2, cy + (pos[j + 1] - cy) * k - s / 2, s, s);
     }
     ctx.globalAlpha = 1;

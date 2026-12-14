@@ -82,7 +82,7 @@
 .st-tab:hover { color: var(--t-2); }
 .st-tab[aria-selected="true"] { color: var(--t-1); }
 .st-tab[aria-selected="true"] .st-tab__n { color: var(--ac); }
-.st-tab::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--ac); transform: scaleX(0); transform-origin: 0 50%; }
+.st-tab::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 1px; width: 100%; background: var(--fill-ac, var(--ac)); transform: scaleX(0); transform-origin: 0 50%; }
 .st-tab[aria-selected="true"]::after { transform: scaleX(var(--fill, 1)); }
 /* Niedrige, breite Bildschirme (Fernseher, Laptop mit Leisten): die linke Spalte darf nicht höher werden als der stehende
    Bereich, sonst ragt sie in den Abschnitt darunter (Liste und Knopf lagen über der großen Zahl). Größen daher auch an der Höhe messen. */

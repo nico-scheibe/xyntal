@@ -16,27 +16,27 @@
 :root {
   /* Farben: Seitengrund, Text, Akzent, heller Akzent (Verlauf nur fürs Logo und als Linie) */
   /* Tinte & Signal: Grau mit blauem Stich, ein einziger Akzent (Türkis, #8CCFC6): dunkel als Fläche, im hellen Ton als Text und Linie */
-  --g-0: #0B0B0A;
-  --g-1: #0E0E0D;
-  --g-2: #121211;   /* Seitengrund */
-  --g-3: #1B1B19;
-  --g-4: #262624;
-  --g-5: #363632;
-  --t-1: #EDE8DD;   /* Text */
-  --t-2: #D3CFC5;   /* Text gedämpft (heller für mehr Kontrast) */
-  --t-3: #ABAA9E;   /* Etiketten, Nebensätze */
-  --t-rgb: 237, 232, 221;
-  --ac: #8CCFC6;    /* Akzent als Text, Linie, Fokus: Türkis */
-  --ac-2: #A6DDD5;  /* derselbe Ton, noch heller */
+  --g-0: var(--bg-0b0b0a, #0B0B0A);
+  --g-1: var(--bg-0e0e0d, #0E0E0D);
+  --g-2: var(--bg-121211, #121211);   /* Seitengrund */
+  --g-3: var(--bg-1b1b19, #1B1B19);
+  --g-4: var(--bg-262624, #262624);
+  --g-5: var(--bg-363632, #363632);
+  --t-1: var(--fg-ede8dd, #EDE8DD);   /* Text */
+  --t-2: var(--fg-d3cfc5, #D3CFC5);   /* Text gedämpft (heller für mehr Kontrast) */
+  --t-3: var(--fg-abaa9e, #ABAA9E);   /* Etiketten, Nebensätze */
+  --t-rgb: var(--rgb-fg-ede8dd, 237, 232, 221);
+  --ac: var(--fg-8ccfc6, #8CCFC6);    /* Akzent als Text, Linie, Fokus: Türkis */
+  --ac-2: var(--fg-a6ddd5, #A6DDD5);  /* derselbe Ton, noch heller */
   --ac-rgb: 140, 207, 198;
   --ac-fill: #8CCFC6;   /* Akzent als Fläche: Türkis */
   --ac-fill-2: #A6DDD5; /* Fläche, heller (Hover) */
-  --ac-edge: #8CCFC6;   /* feine Kante um Akzentflächen */
+  --ac-edge: var(--bd-8ccfc6, #8CCFC6);   /* feine Kante um Akzentflächen */
   --ink: #121211;   /* Text auf der (hellen) Akzentfläche */
-  --bl: #8CCFC6;    /* nur noch im Logo */
+  --bl: var(--fg-8ccfc6, #8CCFC6);    /* nur noch im Logo */
   --cy: var(--ac);
   --soft: var(--ac); /* Hervorhebung im großen Satz: „fehlenden Menschen“ */
-  --pu: #5FB3A9;    /* nur noch im Logo */
+  --pu: var(--fg-5fb3a9, #5FB3A9);    /* nur noch im Logo */
   --grad: linear-gradient(var(--ac), var(--ac));
   /* Haarlinien */
   --line: rgba(var(--t-rgb), .15);
@@ -115,9 +115,9 @@ a { color: inherit; text-decoration: none; }
 /* App-Fenster: Rahmen mit Licht von oben und Tiefe nach unten */
 .win {
   position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-win);
-  background: #0E0D0D; isolation: isolate;
+  background: var(--bg-0e0d0d, #0E0D0D); isolation: isolate;
   box-shadow: 0 0 0 1px rgba(237,232,221,.09), 0 1px 0 0 rgba(237,232,221,.22) inset,
-              0 2px 4px rgba(0,0,0,.4), 0 24px 48px -12px rgba(0,0,0,.55);
+              0 2px 4px rgba(0, 0, 0, calc(0.4 * var(--sh-k, 1))), 0 24px 48px -12px rgba(0, 0, 0, calc(0.55 * var(--sh-k, 1)));
 }
 .win::before { /* Lichtkante oben in Logo-Farben */
   content: ""; position: absolute; left: 8%; right: 8%; top: 0; height: 1px; z-index: 3;
@@ -183,7 +183,7 @@ a { color: inherit; text-decoration: none; }
 .js .cmp__row[data-rv].is-in::after { transform: none; transition: transform 1.2s var(--ease-o); transition-delay: calc(var(--d, 0ms) + 300ms); }
 
 /* App-Fenster: nach dem Einblenden zieht einmal ein Lichtstreif über jedes Fenster. */
-.win::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(237, 232, 221, .16) 50%, transparent 65%); transform: translate3d(-100%, 0, 0); }
+.win::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 35%, rgba(var(--rgb-fg-ede8dd, 237, 232, 221), 0.16) 50%, transparent 65%); transform: translate3d(-100%, 0, 0); }
 .js .app__shots.is-in .win::after { animation: win-glint 1.5s var(--ease) .7s 1 both; }
 .js .app__shots.is-in .app__shot:nth-child(2) .win::after { animation-delay: .85s; }
 .js .app__shots.is-in .app__shot:nth-child(3) .win::after { animation-delay: 1s; }
@@ -219,7 +219,7 @@ a { color: inherit; text-decoration: none; }
 /* Kopfzeile: gemeinsamer Kopf aller Seiten (<header class="nav">, Aussehen site-header.css, Vorlage tools/site-header.html).
    Auf den Seiten mit diesem Stylesheet liegt er fest über dem Einstieg statt im Fluss. */
 html body > header.nav { position: fixed; left: 0; right: 0; top: 0; z-index: 80; }
-html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
+html.xmas-hero body > header.nav { --nh-bg: var(--rgb-bg-0b1320, 11, 19, 32); }
 .foot nav a { position: relative; transition: color .25s; padding: 6px 0; }
 .foot nav a:hover { color: var(--t-1); }
 
@@ -368,12 +368,12 @@ html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
   --ink: #121211;
   background: #C9C1B1; color: var(--ink);
   --t-1: #121211; --t-2: rgba(18, 18, 17, .72); --t-3: rgba(18, 18, 17, .72); --t-rgb: 18, 18, 17;
-  --line: rgba(18, 18, 17, .22); --line-2: rgba(18, 18, 17, .38);
+  --line: rgba(var(--rgb-fg-121211, 18, 18, 17), 0.22); --line-2: rgba(var(--rgb-fg-121211, 18, 18, 17), 0.38);
   /* Auf der Akzentfläche nie Akzent und kein Papier: Akzent, Fokus und Hervorhebung sind hier dunkel */
-  --ac: #121211; --ac-2: #121211; --ac-rgb: 18, 18, 17; --ac-edge: #121211; --cy: #121211; --soft: #121211;
+  --ac: #121211; --ac-2: #121211; --ac-rgb: 18, 18, 17; --ac-edge: var(--bd-121211, #121211); --cy: #121211; --soft: #121211;
   --grad: linear-gradient(#121211, #121211);
 }
-.facts ::selection { background: #121211; color: #C9C1B1; }
+.facts ::selection { background: var(--bg-121211, #121211); color: var(--fg-c9c1b1, #C9C1B1); }
 .facts__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--s-5); border-top: 1px solid var(--line-2); }
 .fact { padding: clamp(22px, 2.6vw, 36px) clamp(12px, 2vw, 28px) clamp(22px, 2.6vw, 36px) 0; border-bottom: 1px solid var(--line); }
 .fact__v { font: 700 clamp(1.5rem, 3.2vw, 3rem)/1.02 var(--f-display); font-stretch: 70%; letter-spacing: -.01em; }
@@ -423,7 +423,7 @@ html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
   .is-3d .app__shot.is-on { cursor: grab; }
   .is-3d .app__shot.is-far { opacity: 0; pointer-events: none; }
   .is-3d .app__shot .win { filter: brightness(calc(1 - var(--a, 0) * .3)); transition: transform .7s var(--ease-o), filter .28s var(--ease-o), box-shadow .28s var(--ease-o); }
-  .is-3d .app__shot.is-on .win { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .8), 0 0 120px -40px rgba(140, 207, 198, .35); }
+  .is-3d .app__shot.is-on .win { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, calc(0.8 * var(--sh-k, 1))), 0 0 120px -40px rgba(140, 207, 198, .35); }
   .is-3d .app__fig figcaption { opacity: 0; transition: opacity .4s var(--ease); }
   .is-3d .app__shot.is-on figcaption { opacity: 1; transition-delay: .25s; }
   /* Auftritt: erst liegen alle Fenster klein in der Mitte, dann fächern sie sich auf */
@@ -504,7 +504,7 @@ html.xmas-hero body > header.nav { --nh-bg: 11, 19, 32; }
 .waitlist-status { font-size: .9rem; line-height: 1.5; max-width: 32rem; }
 .waitlist-status:empty { display: none; }
 .waitlist-status.is-ok { color: var(--t-1); }
-.waitlist-status.is-error { color: #E8907F; }
+.waitlist-status.is-error { color: var(--fg-e8907f, #E8907F); }
 .waitlist-status span + span { display: block; margin-top: 4px; }
 .invite { display: grid; gap: 10px; max-width: 32rem; padding: 16px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line-2); font-size: .9rem; }
 .invite[hidden] { display: none; }
@@ -587,7 +587,7 @@ html.xmas-tree-none .hero__gl { display: none; }
    unten Schnee, der Lichtbaum ist die einzige warme Lichtquelle. Fußpunkt des Baums (--xm-fx/--xm-fy) setzt xmas.js;
    bis dahin gilt der Ersatz. Kein Blur, keine Filter auf Flächen. */
 html.xmas-hero {
-  --g-0: #060A12; --g-1: #09101B; --g-2: #0B1320; --g-3: #131E2D; --g-4: #1C293A; --g-5: #2A394C;
+  --g-0: var(--bg-060a12, #060A12); --g-1: var(--bg-09101b, #09101B); --g-2: var(--bg-0b1320, #0B1320); --g-3: var(--bg-131e2d, #131E2D); --g-4: var(--bg-1c293a, #1C293A); --g-5: var(--bg-2a394c, #2A394C);
 }
 html.xmas-hero body { background: var(--g-2); }
 html.xmas-hero body::after { opacity: .03; }
@@ -598,12 +598,12 @@ html.xmas-hero .hero {
   /* Oberste Ebene (Ergänzung zur Vorgabe): Die letzten 120 px laufen genau in den Seitengrund #0B1320 aus –
      sonst bliebe an der Unterkante eine Stufe zu .problem (Boden, Nachtdunst, Vignette enden dort hart). */
   background:
-    linear-gradient(180deg, transparent calc(100% - 120px), #0B1320 100%),
-    radial-gradient(130% 100% at 55% 40%, transparent 60%, rgba(3, 6, 12, .5) 100%),
-    radial-gradient(var(--xm-glow), rgba(242, 200, 121, .13), rgba(242, 200, 121, .05) 45%, transparent 72%),
-    radial-gradient(var(--xm-haze), rgba(19, 30, 45, .45), transparent 70%),
-    linear-gradient(180deg, transparent calc(var(--xm-fy) - 24px), #16232F calc(var(--xm-fy) + 6px), #101A26 calc(var(--xm-fy) + 140px), #0B1320 100%),
-    linear-gradient(180deg, #0B1220 0%, #0D1726 40%, #111E2E var(--xm-fy));
+    linear-gradient(180deg, transparent calc(100% - 120px), var(--bg-0b1320, #0B1320) 100%),
+    radial-gradient(130% 100% at 55% 40%, transparent 60%, rgba(var(--rgb-bg-03060c, 3, 6, 12), 0.5) 100%),
+    radial-gradient(var(--xm-glow), rgba(var(--rgb-fg-f2c879, 242, 200, 121), 0.13), rgba(var(--rgb-fg-f2c879, 242, 200, 121), 0.05) 45%, transparent 72%),
+    radial-gradient(var(--xm-haze), rgba(var(--rgb-bg-131e2d, 19, 30, 45), 0.45), transparent 70%),
+    linear-gradient(180deg, transparent calc(var(--xm-fy) - 24px), var(--bg-16232f, #16232F) calc(var(--xm-fy) + 6px), var(--bg-101a26, #101A26) calc(var(--xm-fy) + 140px), var(--bg-0b1320, #0B1320) 100%),
+    linear-gradient(180deg, var(--bg-0b1220, #0B1220) 0%, var(--bg-0d1726, #0D1726) 40%, var(--bg-111e2e, #111E2E) var(--xm-fy));
 }
 @media (max-width: 859px) {
   html.xmas-hero .hero {
@@ -614,9 +614,9 @@ html.xmas-hero .hero {
 }
 /* Durchgehend nachtblau: main endet genau in der Startfarbe von .foot; der Goldschein von .end ist an der
    Unterkante schon ganz ausgelaufen (Mitte 45 % über dem Rand > 70 % von 60 % Höhe), sonst Kante über .xmas-foot. */
-html.xmas-hero main { background: linear-gradient(180deg, #0B1320 0%, #0B1320 12%, #0B1624 55%, #09101B 100%); }
-html.xmas-hero .end { background: radial-gradient(70% 60% at 50% 55%, rgba(242, 200, 121, .07), transparent 70%); }
-html.xmas-hero .foot { background: linear-gradient(180deg, #09101B, #060A12); }
+html.xmas-hero main { background: linear-gradient(180deg, var(--bg-0b1320, #0B1320) 0%, var(--bg-0b1320, #0B1320) 12%, var(--bg-0b1624, #0B1624) 55%, var(--bg-09101b, #09101B) 100%); }
+html.xmas-hero .end { background: radial-gradient(70% 60% at 50% 55%, rgba(var(--rgb-fg-f2c879, 242, 200, 121), 0.07), transparent 70%); }
+html.xmas-hero .foot { background: linear-gradient(180deg, var(--bg-09101b, #09101B), var(--bg-060a12, #060A12)); }
 
 /* Weihnachtsgeschenk-Hinweis (bis 24.12., 23:59 Uhr Berlin): flache Karte an Stelle von „Beta · App für Mac und Windows“
    in p.hero__tag – kein eigenes Element davor im Hero, weil xmas.js / js/hero-gl.js den Baum am Handy an der Oberkante
@@ -634,12 +634,12 @@ html.xmas-gift-on:not(.beta-in) .hero__tag > .hero__beta, .hero__tag.is-xg > .he
 html.xmas-gift-on:not(.beta-in) .hero__tag > .xg-hint--out, .hero__tag.is-xg > .xg-hint--in { display: inline-flex; }
 .xg-hint {
   align-items: center; gap: 10px; max-width: 100%; padding: 10px 16px 10px 12px;
-  border: 1px solid rgba(140, 207, 198, .4); border-radius: var(--r-win); background: rgba(140, 207, 198, .08);
+  border: 1px solid rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.4); border-radius: var(--r-win); background: rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.08);
   color: var(--t-1); text-transform: none; letter-spacing: normal; text-align: left;
   transition: background-color .25s var(--ease), border-color .25s var(--ease);
 }
-a.xg-hint:hover { border-color: var(--ac); background: rgba(140, 207, 198, .14); }
-.xg-hint__icon { flex: none; width: 18px; height: 18px; fill: none; stroke: #F2C879; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+a.xg-hint:hover { border-color: var(--ac); background: rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.14); }
+.xg-hint__icon { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--fg-f2c879, #F2C879); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .xg-hint__txt { display: grid; min-width: 0; }
 .xg-hint__t { font: 600 15px/18px var(--f-text); color: var(--t-1); }
 .xg-hint__s { font: 400 13px/16px var(--f-text); color: var(--t-2); }

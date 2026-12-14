@@ -4,9 +4,9 @@
 .fd {
   --fd-accent: var(--accent, #8CCFC6);
   --fd-on-accent: var(--on-accent, #121211);
-  --fd-open: #E8C47A;
+  --fd-open: var(--fg-e8c47a, #E8C47A);
   --fd-text: var(--text, #ECEAE4);
-  --fd-muted: #9BA19E;
+  --fd-muted: var(--fg-9ba19e, #9BA19E);
   --fd-panel: var(--panel, #171716);
   --fd-panel-2: var(--panel-3, #20201E);
   --fd-line: var(--border, #2B2B28);

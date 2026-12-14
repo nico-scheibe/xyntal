@@ -62,7 +62,7 @@
 }
 /* Speichern bleibt beim Scrollen durch lange Formulare unten sichtbar */
 @media (min-width: 900px) { #profile > button[type="submit"], .pp-save { position: sticky; bottom: 16px; z-index: 2; } }
-#profile > button[type="submit"] { justify-self: start; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); }
+#profile > button[type="submit"] { justify-self: start; box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--sh-k, 1))); }
 
 /* ---------- Persönliche Angaben (pages/profil-personal.js) ---------- */
 /* Abschnitte untereinander: links Titel und Hinweis, rechts die Felder; schmal stapelt beides */
@@ -105,8 +105,8 @@
 .pb-invoice-side { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pb-amount { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pb-invoices .xm-pill.pb-paid { color: var(--xm-high); border-color: var(--xm-high); background: color-mix(in srgb, var(--xm-high) 12%, transparent); }
-.pb-invoices .xm-pill.pb-open { color: #F2555A; border-color: #F2555A; background: color-mix(in srgb, #F2555A 12%, transparent); }
-.pb-invoice-warn { flex-basis: 100%; margin: 0; padding: 8px 12px; border-left: 2px solid #F2555A; background: color-mix(in srgb, #F2555A 8%, transparent); color: #F7A1A4; font-size: 13px; }
+.pb-invoices .xm-pill.pb-open { color: #F2555A; border-color: var(--bd-f2555a, #F2555A); background: color-mix(in srgb, #F2555A 12%, transparent); }
+.pb-invoice-warn { flex-basis: 100%; margin: 0; padding: 8px 12px; border-left: 2px solid var(--bd-f2555a, #F2555A); background: color-mix(in srgb, #F2555A 8%, transparent); color: #F7A1A4; font-size: 13px; }
 
 /* Profil-Symbol wählen (avatar-form, avatars.js: setupAvatarEditor) */
 .profile-avatar-controls .avatar-items { flex: 1 1 100%; min-width: 0; max-width: 100%; margin: 8px 0 0; padding: 0; border: 0; gap: 12px; }
@@ -134,7 +134,7 @@
 .pov-strength-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .pov-pct { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pov-bar { height: 8px; border: 1px solid var(--border); border-radius: 2px; background: var(--panel-2); overflow: hidden; }
-.pov-bar i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .4s ease; }
+.pov-bar i { display: block; width: 0; height: 100%; background: var(--fill-ac, var(--accent)); transition: width .4s ease; }
 @media (prefers-reduced-motion: reduce) { .pov-bar i { transition: none; } }
 .pov-strength .hint { margin: 0; color: var(--text-2); font-size: 14px; }
 .pov-steps { list-style: none; margin: 0; padding: 0; display: grid; }

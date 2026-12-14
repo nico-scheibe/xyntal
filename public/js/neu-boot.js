@@ -13,6 +13,10 @@
   try {
     var xp = new URLSearchParams(location.search), xq = xp.get('xmas'), xd = new Date();
     xmas = xq !== '0' && !xp.has('embed') && window.top === window && (xq === '1' || xd.getMonth() === 11 && xd.getDate() <= 24);
+    // Im hellen Design (session-share.js, läuft vorher) kein Nachthimmel und kein Lichtbaum; die Merke erlaubt
+    // session-share.js, die Klasse beim Wechsel zurück ins Dunkle wieder zu setzen.
+    if (xmas) d.dataset.xmasHero = '1';
+    if (xmas && d.getAttribute('data-theme') === 'light') xmas = false;
     if (xmas) d.classList.add('xmas-hero');
     // Weihnachtsgeschenke (Geschenke stellt xmas.js nur auf der Startseite auf; Ende 24.12., 23:59 Uhr Berlin wie
     // public/xmas-gifts.js): Hinweis-Karte in p.hero__tag (css/neu.css). Abgemeldet steht sie so ab dem ersten Zeichnen
