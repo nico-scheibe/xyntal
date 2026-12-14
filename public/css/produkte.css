@@ -24,6 +24,17 @@ html:not(.xmas-hero) .hero { background: var(--px-a); }
 html.xmas-hero main { background: var(--px-a); }
 html.xmas-hero .faq, html.xmas-hero .end { background: var(--px-a); }
 
+/* Weihnachtszeit (winter.css, html.xmas-night / html.xmas-hero aus neu.css): auf der Startseite kein Nachtblau,
+   sondern dasselbe Schwarz. Baum, Geschenke, Schnee und Dorf bleiben, nur die blauen Flächen werden schwarz. */
+html.xmas-night { background: #000 !important; --bg: #000; --panel: #0A0A0B; --panel-2: #111111; --panel-3: #1B1B1B; --border: #262626; --border-2: #3A3A3A; --on-accent: #000; --on-bright: #000; }
+html.xmas-night, html.xmas-hero, html.xmas-night .foot, html.xmas-hero .foot {
+  --g-0: #000000; --g-1: #050505; --g-2: #000000; --g-3: #111111; --g-4: #1B1B1B; --g-5: #2A2A2A;
+}
+html.xmas-night body, html.xmas-hero body { background: #000; }
+html.xmas-hero .hero, html.xmas-hero main, html.xmas-hero .end, html.xmas-hero .foot, html.xmas-night .foot { background: #000; }
+html.xmas-night .nav { --nh-bg: 0, 0, 0; }
+html.xmas-night .site-search__panel, html.xmas-night .notification-panel { background: #111111; }
+
 /* ---------- Produktindex ---------- */
 .px-index { display: flex; align-items: center; gap: 12px 32px; flex-wrap: wrap; padding: 28px var(--pad); background: var(--px-a); }
 .px-index__k { color: var(--t-3); }
