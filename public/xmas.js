@@ -29,7 +29,7 @@
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
-  css.href = "/xmas.css?v=17-fx1";
+  css.href = "/xmas.css?v=18-logo";
   // Alles Sichtbare erst, wenn das Aussehen da ist (sonst kurz ungestaltet am Seitenende)
   css.addEventListener("load", start, { once: true });
   document.head.append(css);
@@ -142,7 +142,8 @@
     // die Navigation rückt mit (Größen in xmas.css). Klick führt zur Startseite, der Name kommt aus aria-label.
     // Hintergrund im Bild ist #111, fast der Seitengrund; lighten lässt ihn über hellerem Grund verschwinden.
     // Bewegung reduzieren: nur das Standbild (JPG), das animierte Bild wird nicht geladen.
-    if (logo) {
+    // nico 14.12.2026: neues Logo „XYNTAL“ überall, auch auf der Startseite – kein Weihnachts-Logo mehr
+    if (logo && false) {
       const img = document.createElement("img");
       img.className = "xmas-logo";
       img.src = still ? "/assets/xmas/logo-poster.jpg?v=1" : "/assets/xmas/logo.webp?v=1";

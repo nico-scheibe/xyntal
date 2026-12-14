@@ -63,6 +63,7 @@ html.xmas {
 /* Das X-Zeichen bleibt vorne stehen (nico 12.12.: die X-Form überall), nur die Wortmarke weicht dem Bild */
 html.xmas .xmas-logo-on { gap: 6px !important; font-size: 0 !important; line-height: 0 !important; color: transparent !important; }
 html.xmas .xmas-logo-on > span { display: none !important; }
+html.xmas .xmas-logo-on > .logo-word { display: none !important; }
 html.xmas .xmas-logo-on > svg { flex: none; width: 22px; height: 22px; }
 .xmas-logo {
   position: static; display: block; flex: none;
