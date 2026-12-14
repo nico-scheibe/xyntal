@@ -226,19 +226,19 @@ let todo = 0;
 for (const f of files) {
   if (SKIP.test(path.basename(f))) continue;
   const p = path.join(PUB, f);
-  let src = fs.readFileSync(p, 'utf8');
+  let src = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
   src = unconvert(src);
   ACCENT_VAR = f !== 'css/abzeichen.css';
   if (f === 'flow.css') { const i = src.indexOf(BEGIN); if (i >= 0) src = src.slice(0, i).trimEnd() + '\n'; }
   const { css, changed } = convertCss(src);
-  const orig = fs.readFileSync(p, 'utf8');
+  const orig = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
   const next = f === 'flow.css' ? css.trimEnd() + '\n\n' + orig.slice(orig.indexOf(BEGIN) >= 0 ? orig.indexOf(BEGIN) : orig.length) : css;
   if (next !== orig) { todo += changed; if (!CHECK) fs.writeFileSync(p, next); console.log(`${f}: ${changed}`); }
 }
 // <style> in den Seiten (ohne Seiten mit festem Aussehen)
 const LOCKED_HTML = /^(admin.*|u|meine-karte|cosmetics.*|xp-widget|index-neu|beta|demo|google.*)\.html$/;
 for (const f of fs.readdirSync(PUB).filter((x) => x.endsWith('.html') && !LOCKED_HTML.test(x))) {
-  const p = path.join(PUB, f), orig = fs.readFileSync(p, 'utf8');
+  const p = path.join(PUB, f), orig = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
   if (!orig.includes('<style')) continue;
   ACCENT_VAR = true;
   const next = orig.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, body, b) => a + convertCss(unconvert(body)).css + b);
