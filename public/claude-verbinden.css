@@ -23,8 +23,8 @@
   top: 13px;
   width: 9px;
   height: 5px;
-  border-left: 2px solid #8CCFC6;
-  border-bottom: 2px solid #8CCFC6;
+  border-left: 2px solid var(--bd-8ccfc6, #8CCFC6);
+  border-bottom: 2px solid var(--bd-8ccfc6, #8CCFC6);
   transform: rotate(-45deg);
 }
 .grant-not,
@@ -35,7 +35,7 @@
   max-width: 30em;
   padding: 10px 14px;
   border-radius: var(--r-ctl);
-  border: 1px solid rgba(255, 107, 129, 0.35);
+  border: 1px solid rgba(var(--rgb-fg-ff6b81, 255, 107, 129), 0.35);
   color: var(--pink);
   font-size: 14px;
 }

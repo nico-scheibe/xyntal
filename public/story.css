@@ -28,7 +28,7 @@
 
 /* Alles auf der Bühne liegt absolut; story.js setzt translate/width/height */
 .story-stage {
-  --no: #E0705F;
+  --no: var(--fg-e0705f, #E0705F);
   --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
   --move: 720ms;
 }
@@ -87,17 +87,17 @@
 .sp-a.is-no .sp-v { text-decoration: line-through; text-decoration-thickness: 1px; }
 
 /* Zustände der Karte */
-.sp.is-scan { border-color: var(--text-3); background: #282828; }
+.sp.is-scan { border-color: var(--text-3); background: var(--bg-282828, #282828); }
 /* Abdunkeln nur den Inhalt, damit die Karte deckend bleibt und keine Linien durchscheinen */
 .sp > * { transition: opacity 450ms ease; }
 .sp.is-dim > * { opacity: 0.3; }
 .sp.is-focus { border-color: var(--text-2); box-shadow: 0 0 0 3px rgba(236, 234, 228, 0.06); }
-.sp.is-failed { border-color: rgba(224, 112, 95, 0.35); }
+.sp.is-failed { border-color: rgba(var(--rgb-fg-e0705f, 224, 112, 95), 0.35); }
 .sp.is-failed > * { opacity: 0.6; }
-.sp.is-out { border-color: #1B1B19; }
+.sp.is-out { border-color: var(--bd-1b1b19, #1B1B19); }
 .sp.is-out > * { opacity: 0.2; }
-.sp.is-match { border-color: rgba(140, 207, 198, 0.5); }
-.sp.is-match .st-av { background: var(--key); color: var(--bg); }
+.sp.is-match { border-color: rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.5); }
+.sp.is-match .st-av { background: var(--fill-ac, var(--key)); color: var(--bg); }
 .sp.is-gone { opacity: 0; pointer-events: none; }
 
 /* Als Zeile (Vorschlag mit Begründung) */
@@ -149,7 +149,7 @@
   font-size: 12px; color: var(--no);
 }
 .st-mark.is-end .st-mark-why { left: auto; right: -2px; translate: 0 0; }
-.st-mark-good { border-color: var(--key); background: var(--key); }
+.st-mark-good { border-color: var(--key); background: var(--fill-ac, var(--key)); }
 
 .story-stage[data-step="0"] .st-hint { opacity: 1; }
 .story-stage[data-step="1"] .st-bad { opacity: 1; transition-delay: 3200ms; color: var(--text-2); }
@@ -157,8 +157,8 @@
 .story-stage[data-step="5"] .st-time-bar,
 .story-stage[data-step="1"] .st-time-wk,
 .story-stage[data-step="5"] .st-time-wk { opacity: 1; }
-.story-stage[data-step="1"] .st-time-bar > i { background: rgba(224, 112, 95, 0.55); }
-.story-stage[data-step="5"] .st-time-bar > i { background: var(--key); }
+.story-stage[data-step="1"] .st-time-bar > i { background: rgba(var(--rgb-bg-e0705f, 224, 112, 95), 0.55); }
+.story-stage[data-step="5"] .st-time-bar > i { background: var(--fill-ac, var(--key)); }
 .story-stage[data-step="5"] .st-good { opacity: 1; color: var(--key); transition-delay: 400ms; }
 .story-stage[data-step="5"] .st-mark-good { opacity: 1; scale: 1; transition-delay: 400ms; }
 .story-stage:not([data-step="1"]) .st-mark:not(.st-mark-good) { opacity: 0; }
@@ -176,7 +176,7 @@
 .story-stage[data-step="3"] .st-count { opacity: 1; transition-delay: 1100ms; }
 
 /* ---------- Vorschläge: Linie vom Vorhaben ---------- */
-.st-rail { stroke: rgba(140, 207, 198, 0.55); stroke-width: 1; }
+.st-rail { stroke: rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.55); stroke-width: 1; }
 .st-link { stroke: url(#st-grad); stroke-width: 2; }
 .story-stage[data-step="4"] .st-rail { opacity: 1; transition-delay: 250ms; }
 .story-stage[data-step="5"] .st-link { opacity: 1; transition-delay: 200ms; }
@@ -191,7 +191,7 @@
   opacity: 0; translate: 0 8px; transition: opacity 320ms ease, translate 420ms var(--ease);
 }
 .st-bubble.is-me { align-self: flex-end; background: var(--text); color: var(--bg); border-color: var(--text); }
-.st-bubble.is-them { align-self: flex-start; border-color: rgba(140, 207, 198, 0.45); }
+.st-bubble.is-them { align-self: flex-start; border-color: rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.45); }
 .st-bubble.is-on { opacity: 1; translate: 0 0; }
 .st-typing { display: none; gap: 4px; padding: 12px; }
 .st-typing.is-on { display: flex; opacity: 1; translate: 0 0; }
@@ -269,13 +269,13 @@
 .sp.is-scan { border-color: var(--text-3); }
 .sp.is-out { border-color: transparent; }
 .sp-q { border: 0; padding: 0; }
-.story-dots span:nth-child(n+3).is-on { background: var(--key); }
+.story-dots span:nth-child(n+3).is-on { background: var(--fill-ac, var(--key)); }
 .story-title { text-wrap: balance; }
 .story-step { opacity: 0.25; }
 @media (min-width: 900px) {
   .story-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 40px; gap: 0 40px; }
   .story-steps { grid-column: 1 / 5; }
-  .story-stage { grid-column: 5 / 13; border-color: transparent; background: #202020; }
+  .story-stage { grid-column: 5 / 13; border-color: transparent; background: var(--bg-202020, #202020); }
   .story-phase { display: none; }
   .story-step { min-height: 70vh; }
 }

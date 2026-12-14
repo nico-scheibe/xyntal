@@ -9,8 +9,8 @@
 .rule-list { margin: 12px 0 0; padding: 0; list-style: none; }
 .rule-list li { position: relative; margin: 10px 0; padding-left: 30px; }
 .rule-list li::before { position: absolute; left: 0; top: .1em; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
-.rule-list .ok::before { content: "✓"; color: var(--green); background: rgba(60, 207, 142, .14); }
-.rule-list .no::before { content: "✕"; color: var(--pink); background: rgba(255, 107, 129, .14); }
+.rule-list .ok::before { content: "✓"; color: var(--green); background: rgba(var(--rgb-fg-3ccf8e, 60, 207, 142), 0.14); }
+.rule-list .no::before { content: "✕"; color: var(--pink); background: rgba(var(--rgb-fg-ff6b81, 255, 107, 129), 0.14); }
 .rule-list .info::before { content: "i"; color: var(--accent); background: var(--accent-soft); font-style: italic; font-family: Georgia, serif; }
 .rule-list .ok strong { color: var(--green); }
 .rule-list .no strong { color: var(--pink); }

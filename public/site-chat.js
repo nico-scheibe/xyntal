@@ -28,7 +28,7 @@
   let confirmPII = null, confirmClear = false, editId = null, fbOpen = null, att = null, attErr = "", listening = null, speakingId = null;
 
   const css = document.createElement("link");
-  css.rel = "stylesheet"; css.href = "/site-chat.css?v=19-fx1";
+  css.rel = "stylesheet"; css.href = "/site-chat.css?v=19-fx1-hd1";
   document.head.append(css);
 
   const root = document.createElement("div");

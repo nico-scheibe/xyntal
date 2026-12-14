@@ -10,7 +10,7 @@
 .xmas-gifts__hint {
   position: absolute; left: 0; right: 0; top: calc(100% + 6px); margin: 0; pointer-events: none;
   text-align: center; font: 500 12px/1.3 "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: .01em; color: rgba(245, 243, 238, .66); text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+  letter-spacing: .01em; color: rgba(var(--rgb-fg-f5f3ee, 245, 243, 238), 0.66); text-shadow: 0 1px 3px rgba(0, 0, 0, calc(0.6 * var(--sh-k, 1)));
 }
 .xmas-gifts__hint[hidden] { display: none; }
 .xmas-gifts.is-row .xmas-gifts__hint { top: calc(100% + 2px); font-size: 11.5px; }

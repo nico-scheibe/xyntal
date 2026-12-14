@@ -1,6 +1,6 @@
 /* Xyntal-Assistent (site-chat.js). Eigenständig, damit er auf allen Seiten gleich aussieht –
    Farben, Schrift und eckige Formen wie die Website (front.css, site-header.css). */
-.sc { --sc-bg: #181817; --sc-bg-2: #171716; --sc-text: #ECEAE4; --sc-text-2: #A09E98; --sc-text-3: #73716B; --sc-line: #2B2B28; --sc-line-2: #45453F; --sc-key: #8CCFC6;
+.sc { --sc-bg: var(--bg-181817, #181817); --sc-bg-2: var(--bg-171716, #171716); --sc-text: var(--fg-eceae4, #ECEAE4); --sc-text-2: var(--fg-a09e98, #A09E98); --sc-text-3: var(--fg-73716b, #73716B); --sc-line: var(--bd-2b2b28, #2B2B28); --sc-line-2: var(--bd-45453f, #45453F); --sc-key: #8CCFC6;
   position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 60;
   font: 400 15px/1.5 "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--sc-text); }
 .sc *, .sc *::before, .sc *::after { box-sizing: border-box; }
@@ -12,7 +12,7 @@
 .sc-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .sc-mono { margin: 0; font: 500 12px/1 "JetBrains Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-text-3); }
 
-.sc-open { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border: 1px solid var(--sc-line-2); border-radius: var(--r-ctl, 12px); background: var(--sc-bg); font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); transition: border-color 0.15s, background 0.15s; }
+.sc-open { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border: 1px solid var(--sc-line-2); border-radius: var(--r-ctl, 12px); background: var(--sc-bg); font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, calc(0.45 * var(--sh-k, 1))); transition: border-color 0.15s, background 0.15s; }
 .sc-open:hover { border-color: var(--sc-text); }
 .sc-open:focus-visible, .sc button:focus-visible, .sc textarea:focus-visible, .sc a:focus-visible { outline: 2px solid var(--sc-text); outline-offset: 2px; }
 .sc-id { display: flex; align-items: center; gap: 12px; }
@@ -21,8 +21,8 @@
 .sc-orb { position: relative; display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; color: var(--sc-key); }
 .sc-id .sc-orb { width: 36px; height: 36px; }
 .sc-orb svg { width: 100%; height: 100%; overflow: visible; }
-.sc-orb-hex { fill: rgba(237, 232, 221, 0.1); stroke: currentColor; stroke-opacity: 0.6; stroke-width: 2.4; stroke-linejoin: round; }
-.sc-orb-sweep { fill: none; stroke: #A6DDD5; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 78; opacity: 0; }
+.sc-orb-hex { fill: rgba(var(--rgb-fg-ede8dd, 237, 232, 221), 0.1); stroke: currentColor; stroke-opacity: 0.6; stroke-width: 2.4; stroke-linejoin: round; }
+.sc-orb-sweep { fill: none; stroke: var(--fg-a6ddd5, #A6DDD5); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22 78; opacity: 0; }
 /* Auge: Kreis mit 13/48 des Sechsecks in der Mitte (wie die frühere SVG-Ellipse r = 6,5 von 48), als HTML-Element,
    damit Atmen und Blinzeln auf der Grafikkarte laufen statt jedes Bild neu gezeichnet zu werden */
 .sc-orb-eye { position: absolute; left: 36.458%; top: 36.458%; width: 27.083%; height: 27.083%; border-radius: 50%; background: currentColor; pointer-events: none; }
@@ -38,7 +38,7 @@
 @keyframes sc-sweep { to { stroke-dashoffset: -100; } }
 .sc.is-open .sc-open { display: none; }
 
-.sc-panel { display: flex; padding: 0; flex-direction: column; width: min(400px, calc(100vw - 32px)); height: min(600px, calc(100dvh - 32px)); border: 1px solid var(--sc-line-2); border-radius: var(--r-card, 16px); background: var(--sc-bg); box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); }
+.sc-panel { display: flex; padding: 0; flex-direction: column; width: min(400px, calc(100vw - 32px)); height: min(600px, calc(100dvh - 32px)); border: 1px solid var(--sc-line-2); border-radius: var(--r-card, 16px); background: var(--sc-bg); box-shadow: 0 30px 80px rgba(0, 0, 0, calc(0.6 * var(--sh-k, 1))); }
 .sc-panel[hidden] { display: none; }
 .sc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 16px 14px; border-bottom: 1px solid var(--sc-line); }
 .sc-head h2 { margin: 6px 0 0; font: 600 22px/1.1 "Manrope", sans-serif; letter-spacing: -0.01em; }
@@ -60,7 +60,7 @@
 .sc-bot .sc-bubble { background: var(--sc-bg-2); border: 1px solid var(--sc-line); }
 .sc-me { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; }
 .sc-me .sc-bubble { background: var(--sc-text); color: var(--sc-bg); }
-.sc-err .sc-bubble { border-color: #6B4A3A; color: var(--sc-text-2); }
+.sc-err .sc-bubble { border-color: var(--bd-6b4a3a, #6B4A3A); color: var(--sc-text-2); }
 .sc-reason { display: block; margin-top: 4px; font-size: 13px; color: var(--sc-text-3); }
 .sc-flag { display: inline-block; margin-top: 6px; font: 500 11px/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-text-3); }
 .sc-attchip, .sc-att span { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12px; opacity: 0.8; }
@@ -92,7 +92,7 @@
 .sc-chips button:disabled { opacity: 0.4; cursor: default; }
 .sc-toast { position: absolute; left: 50%; bottom: 120px; translate: -50% 0; padding: 6px 12px; background: var(--sc-text); color: var(--sc-bg); font-size: 13px; font-weight: 600; border-radius: var(--r-card, 16px); pointer-events: none; }
 .sc-toast[hidden] { display: none; }
-.sc-drop { position: absolute; inset: 8px; display: grid; place-items: center; border: 2px dashed var(--sc-key); background: rgba(28, 28, 28, 0.92); font-weight: 600; z-index: 2; pointer-events: none; }
+.sc-drop { position: absolute; inset: 8px; display: grid; place-items: center; border: 2px dashed var(--sc-key); background: rgba(var(--rgb-bg-1c1c1c, 28, 28, 28), 0.92); font-weight: 600; z-index: 2; pointer-events: none; }
 .sc-drop[hidden] { display: none; }
 .sc-plan { display: grid; gap: 4px; margin-top: 8px; padding: 12px; border: 1px solid var(--sc-key); border-radius: var(--r-card, 16px); }
 .sc-plan b { font: 600 20px/1.1 "Manrope", sans-serif; }
@@ -109,12 +109,12 @@
 .sc-form { display: block; border-radius: 0; background: none; padding: 10px 16px 12px; border-top: 1px solid var(--sc-line); }
 .sc-row { display: flex; align-items: flex-end; gap: 6px; }
 .sc-row > .sc-tool { height: 40px; min-width: 32px; }
-.sc-mic.is-on { color: #FF6B5B; border-color: #FF6B5B; }
+.sc-mic.is-on { color: var(--fg-ff6b5b, #FF6B5B); border-color: var(--bd-ff6b5b, #FF6B5B); }
 .sc-att { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--sc-text-2); }
 .sc-att[hidden] { display: none; }
 .sc-att span { margin: 0; }
 .sc-count { min-height: 16px; margin: 4px 0 0; font-size: 12px; color: var(--sc-text-3); text-align: right; }
-.sc-count.is-over, .sc-count.is-err { color: #FF6B5B; text-align: left; }
+.sc-count.is-over, .sc-count.is-err { color: var(--fg-ff6b5b, #FF6B5B); text-align: left; }
 .sc-send:disabled { opacity: 0.4; cursor: default; }
 .sc-send:disabled:hover { background: var(--sc-text); color: var(--sc-bg) !important; }
 .sc-send[hidden], .sc-stop[hidden] { display: none; }
@@ -161,7 +161,7 @@
 .sc-ticket-body input:focus-visible, .sc-ticket-body textarea:focus-visible { outline: 2px solid var(--sc-text); outline-offset: 2px; }
 .sc-ticket-note { margin: 0; color: var(--sc-text-3); font-size: 12px; line-height: 1.45; }
 .sc-ticket-ok { margin: 0; font-size: 16px; font-weight: 600; }
-.sc-ticket-err { margin: 0; padding: 8px 10px; border: 1px solid #E05E6D; border-radius: var(--r-card, 16px); font-size: 13px; }
+.sc-ticket-err { margin: 0; padding: 8px 10px; border: 1px solid var(--bd-e05e6d, #E05E6D); border-radius: var(--r-card, 16px); font-size: 13px; }
 .sc-ticket-act { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 .sc-ticket-alt { height: 40px; padding: 0 14px; border: 1px solid var(--sc-line-2); border-radius: var(--r-card, 16px); background: none; font-size: 14px; }
 .sc-ticket-alt:hover:not(:disabled) { border-color: var(--sc-text); }
@@ -188,8 +188,8 @@
 /* Startknopf: runder Knopf mit dem Kern in der Ecke. Die Beschriftung steht im Knopf (für Screenreader) und
    erscheint mit Maus oder Tastatur als kleines Schild links daneben – so steht kein drittes Rechteck neben
    den Knöpfen der Seite. */
-.sc-open { position: relative; width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; border-color: var(--sc-line-2); background: var(--sc-bg); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(140, 207, 198, 0.07); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
-.sc-open:hover, .sc-open:focus-visible { border-color: var(--sc-key); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(140, 207, 198, 0.14); transform: translateY(-2px); }
+.sc-open { position: relative; width: 56px; height: 56px; padding: 0; gap: 0; justify-content: center; border-radius: 50%; border-color: var(--sc-line-2); background: var(--sc-bg); box-shadow: 0 12px 32px rgba(0, 0, 0, calc(0.55 * var(--sh-k, 1))), 0 0 0 6px rgba(140, 207, 198, 0.07); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+.sc-open:hover, .sc-open:focus-visible { border-color: var(--sc-key); box-shadow: 0 12px 32px rgba(0, 0, 0, calc(0.55 * var(--sh-k, 1))), 0 0 0 8px rgba(140, 207, 198, 0.14); transform: translateY(-2px); }
 .sc-open .sc-core-btn { margin: 0; }
 .sc-open-label { position: absolute; right: calc(100% + 12px); top: 50%; translate: 8px -50%; padding: 8px 14px; border-radius: 999px; background: var(--sc-text); color: var(--sc-bg); font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.2s; }
 .sc-open:hover .sc-open-label, .sc-open:focus-visible .sc-open-label { opacity: 1; translate: 0 -50%; }

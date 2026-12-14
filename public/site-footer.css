@@ -1,10 +1,10 @@
 /* ---------- Gemeinsame Fußzeile (alle Seiten) ---------- */
 .site-footer {
-  --sf-text: #ECEAE4;
-  --sf-text-2: #A09E98;
-  --sf-text-3: #73716B;
-  --sf-line: #2B2B28;
-  --sf-accent: #ECEAE4;
+  --sf-text: var(--fg-eceae4, #ECEAE4);
+  --sf-text-2: var(--fg-a09e98, #A09E98);
+  --sf-text-3: var(--fg-73716b, #73716B);
+  --sf-line: var(--bd-2b2b28, #2B2B28);
+  --sf-accent: var(--fg-eceae4, #ECEAE4);
   position: relative;
   margin-top: 64px;
   padding: 0 0 calc(28px + env(safe-area-inset-bottom));
@@ -32,12 +32,12 @@
 .sf-btn {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 10px 18px; border-radius: 999px;
-  border: 1px solid #45453F; color: var(--sf-text) !important;
+  border: 1px solid var(--bd-45453f, #45453F); color: var(--sf-text) !important;
   font-family: inherit; font-weight: 600; font-size: 14px;
   transition: border-color 160ms ease, background 160ms ease;
 }
 .sf-btn:hover { border-color: var(--sf-text-2); }
-.sf-btn-primary { background: var(--sf-accent); border-color: var(--sf-accent); color: #181817 !important; }
+.sf-btn-primary { background: var(--sf-accent); border-color: var(--sf-accent); color: var(--fg-181817, #181817) !important; }
 .sf-btn-primary:hover { background: transparent; color: var(--sf-accent) !important; }
 
 /* Hauptbereich */

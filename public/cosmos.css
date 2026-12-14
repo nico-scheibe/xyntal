@@ -5,28 +5,28 @@
    keine Verläufe, kein Glas, keine Effekte im Hintergrund.
    ===================================================================== */
 :root {
-  --bg: #121211;
-  --panel: #171716;
-  --panel-2: #1B1B19;
-  --panel-3: #20201E;
-  --border: #2B2B28;
-  --border-2: #45453F;
-  --text: #ECEAE4;
-  --text-2: #A09E98;
-  --text-3: #918F89;
+  --bg: var(--bg-121211, #121211);
+  --panel: var(--bg-171716, #171716);
+  --panel-2: var(--bg-1b1b19, #1B1B19);
+  --panel-3: var(--bg-20201e, #20201E);
+  --border: var(--bd-2b2b28, #2B2B28);
+  --border-2: var(--bd-45453f, #45453F);
+  --text: var(--fg-eceae4, #ECEAE4);
+  --text-2: var(--fg-a09e98, #A09E98);
+  --text-3: var(--fg-918f89, #918F89);
   /* Akzent Türkis: Fläche dunkel mit heller Schrift, Text/Linie/Fokus im hellen Ton (siehe style.css) */
-  --accent: #8CCFC6;
-  --accent-2: #A6DDD5;
-  --accent-soft: rgba(237, 232, 221, 0.12);
+  --accent: var(--fg-8ccfc6, #8CCFC6);
+  --accent-2: var(--fg-a6ddd5, #A6DDD5);
+  --accent-soft: rgba(var(--rgb-fg-ede8dd, 237, 232, 221), 0.12);
   --accent-fill: #8CCFC6;
   --accent-fill-2: #A6DDD5;
-  --accent-edge: #8CCFC6;
-  --cyan: #8CCFC6;
-  --grad: #8CCFC6;
+  --accent-edge: var(--bd-8ccfc6, #8CCFC6);
+  --cyan: var(--fg-8ccfc6, #8CCFC6);
+  --grad: var(--fg-8ccfc6, #8CCFC6);
   --grad-btn: #8CCFC6;
   --on-accent: #121211;
   --on-bright: #121211;
-  --x-violet: #ECEAE4; --x-pink: #ECEAE4; --x-blue: #ECEAE4; --x-cyan: #ECEAE4;
+  --x-violet: var(--fg-eceae4, #ECEAE4); --x-pink: var(--fg-eceae4, #ECEAE4); --x-blue: var(--fg-eceae4, #ECEAE4); --x-cyan: var(--fg-eceae4, #ECEAE4);
   --x-grad: var(--grad);
   --r-card: 16px; --r-ctl: 12px; --r-modal: 20px;
   --f: "Manrope", sans-serif;
@@ -106,7 +106,7 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 @keyframes caret { 50% { opacity: 0; } }
 .prompt { color: var(--cyan); font-family: var(--mono); }
 
-.label-dot, .eyebrow::before { background: var(--accent); box-shadow: none; }
+.label-dot, .eyebrow::before { background: var(--fill-ac, var(--accent)); box-shadow: none; }
 
 @media (forced-colors: active) {
   h1 em, h2 em, .grad-text { background: none; color: LinkText; }
@@ -139,7 +139,7 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 .sec-state { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--text-2); }
 .sec-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--border-2); }
 .sec-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .7; }
-.sec-badge.on { color: #34D399; background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); }
+.sec-badge.on { color: var(--fg-34d399, #34D399); background: rgba(var(--rgb-fg-34d399, 52, 211, 153), 0.12); border-color: rgba(var(--rgb-fg-34d399, 52, 211, 153), 0.35); }
 .sec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .sec-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 14px; border-radius: var(--r-ctl); background: var(--panel); border: 1px solid var(--border); }
 .sec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--grad); flex: none; }
@@ -148,6 +148,6 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 .mfa-qr { justify-self: start; padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-ctl); line-height: 0; }
 .mfa-qr img { width: 176px; height: 176px; display: block; }
 .mfa-secret { font-family: var(--mono); font-size: 13px; color: var(--text); background: var(--panel-2); padding: 2px 6px; border-radius: 6px; word-break: break-all; }
-.sec-danger { border-color: rgba(248, 113, 113, 0.28) !important; }
-.sec-danger h2 { color: #FCA5A5; }
+.sec-danger { border-color: rgba(var(--rgb-fg-f87171, 248, 113, 113), 0.28) !important; }
+.sec-danger h2 { color: var(--fg-fca5a5, #FCA5A5); }
 .xcard-frame { width: 100%; min-height: 480px; border: 0; display: block; background: transparent; color-scheme: dark; }

@@ -9,11 +9,11 @@ details.site-bell[hidden] { display: none !important; }
 details.site-bell > summary {
   position: relative; display: flex; align-items: center; justify-content: center; gap: 0;
   width: 32px; height: 32px; padding: 0; box-sizing: border-box; list-style: none; cursor: pointer;
-  border-radius: 50%; background: rgba(236, 234, 228, .08); color: #ECEAE4; transition: background-color .3s ease;
+  border-radius: 50%; background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.08); color: var(--fg-eceae4, #ECEAE4); transition: background-color .3s ease;
 }
 details.site-bell > summary::-webkit-details-marker { display: none; }
-details.site-bell > summary:hover, details.site-bell[open] > summary { background: rgba(236, 234, 228, .18); }
-details.site-bell > summary:focus-visible { outline: 2px solid #8CCFC6; outline-offset: 4px; }
+details.site-bell > summary:hover, details.site-bell[open] > summary { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.18); }
+details.site-bell > summary:focus-visible { outline: 2px solid var(--fg-8ccfc6, #8CCFC6); outline-offset: 4px; }
 details.site-bell > summary svg { width: 18px; height: 18px; }
 details.site-bell > summary .badge {
   position: absolute; top: -5px; right: -7px; display: inline-grid; place-items: center; box-sizing: border-box;
@@ -25,26 +25,26 @@ details.site-bell > summary .badge[hidden] { display: none; }
 details.site-bell .notification-panel {
   position: absolute; top: calc(100% + 12px); right: 0; left: auto; z-index: 60; box-sizing: border-box;
   width: min(380px, calc(100vw - 32px)); max-height: min(70vh, 560px); overflow-y: auto; margin: 0; padding: 14px;
-  background: #171716; border: 1px solid rgba(236, 234, 228, .30); border-radius: var(--r-card, 16px); box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
-  color: #ECEAE4; text-align: left; white-space: normal; font-size: 14px; font-weight: 400; line-height: 1.45; letter-spacing: 0;
+  background: var(--bg-171716, #171716); border: 1px solid rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.3); border-radius: var(--r-card, 16px); box-shadow: 0 18px 50px rgba(0, 0, 0, calc(0.55 * var(--sh-k, 1)));
+  color: var(--fg-eceae4, #ECEAE4); text-align: left; white-space: normal; font-size: 14px; font-weight: 400; line-height: 1.45; letter-spacing: 0;
 }
 details.site-bell .notification-head { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin: 0 0 8px; }
 details.site-bell .notification-head strong { font-size: 14px; font-weight: 600; }
 details.site-bell .notification-head button {
   margin: 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer;
-  font: inherit; font-size: 12px; color: #B9B7B0;
+  font: inherit; font-size: 12px; color: var(--fg-b9b7b0, #B9B7B0);
 }
-details.site-bell .notification-head button:hover { color: #ECEAE4; }
-details.site-bell .notification-head button:disabled { color: #6F6D68; cursor: default; }
+details.site-bell .notification-head button:hover { color: var(--fg-eceae4, #ECEAE4); }
+details.site-bell .notification-head button:disabled { color: var(--fg-6f6d68, #6F6D68); cursor: default; }
 details.site-bell .notification-panel a.notification-item {
   display: grid; gap: 4px; margin: 4px 0 0; padding: 12px; border: 0; border-radius: 2px;
-  color: #ECEAE4; text-decoration: none; white-space: normal; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45;
+  color: var(--fg-eceae4, #ECEAE4); text-decoration: none; white-space: normal; overflow-wrap: anywhere; font-size: 14px; line-height: 1.45;
 }
-details.site-bell .notification-panel a.notification-item:hover { background: #1B1B19; }
-details.site-bell .notification-panel a.notification-item.unread { background: rgba(236, 234, 228, .10); }
-details.site-bell .notification-item small { color: #A09E98; font-size: 12px; }
+details.site-bell .notification-panel a.notification-item:hover { background: var(--bg-1b1b19, #1B1B19); }
+details.site-bell .notification-panel a.notification-item.unread { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.1); }
+details.site-bell .notification-item small { color: var(--fg-a09e98, #A09E98); font-size: 12px; }
 details.site-bell .notification-item b { font-weight: 600; }
-details.site-bell .empty-small { margin: 10px 0 4px; color: #A09E98; font-size: 13.5px; }
+details.site-bell .empty-small { margin: 10px 0 4px; color: var(--fg-a09e98, #A09E98); font-size: 13.5px; }
 details.site-bell .form-status:empty { display: none; }
 
 /* Startseite: so dicht an der Lupe wie auf den Unterseiten */

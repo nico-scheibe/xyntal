@@ -22,5 +22,6 @@ for (const item of ['/preise', '/xchange', '/mitglieder', '/vorlagen', '/blog', 
 for (const item of ['/demo', '/matching']) {
   assert.ok(!headerFor('404.html').includes(`href="${item}"`), item + ' gehört in Startseite und Footer, nicht in die Kopfzeile');
 }
+assert.match(headerFor('404.html'), /<button class="theme-switch" type="button" data-theme-toggle aria-pressed="false" aria-label="Helles Design"/, 'Hell/Dunkel-Umschalter fehlt in der Kopfzeile');
 assert.match(headerFor('blog.html'), /<a class="nav-main nav-end" href="\/blog" aria-current="page">Blog<\/a>/);
 console.log('PASS: Kopfzeile auf allen Seiten gleich');

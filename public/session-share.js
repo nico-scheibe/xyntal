@@ -6,12 +6,56 @@
 // Weihnachtszeit (1.12.–6.1., ?xmas=1 erzwingt, ?xmas=0 schaltet ab): Winterblau auf allen Seiten (winter.css).
 // Läuft hier, weil diese Datei auf jeder Seite als erstes Skript im <head> steht: so ist die Farbe schon beim
 // ersten Zeichnen da. Dieselbe Regel wie js/neu-boot.js und der Lader am Ende von account-menu.js.
+// Hell/Dunkel: <html data-theme="light|dark"> vor dem ersten Zeichnen. Erst die eigene Wahl (localStorage
+// "xyntal-theme"), sonst das System. Seiten mit eigenem festen Aussehen (Karte, Baukasten, Admin) tragen
+// data-theme-lock="dark" und bleiben dunkel. Knopf: [data-theme-toggle] in der Kopfzeile (tools/site-header.html).
+// Die Winterfarbe (html.xmas-night) gibt es nur im Dunkeln.
 (() => {
+  const root = document.documentElement, KEY = "xyntal-theme";
+  const media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
+  let xmas = false;
   try {
     const q = new URLSearchParams(location.search), x = q.get("xmas"), d = new Date();
-    if (x === "0" || q.has("embed") || /^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname)) return;
-    if (x === "1" || d.getMonth() === 11 && d.getDate() <= 24) document.documentElement.classList.add("xmas-night");
+    xmas = !(x === "0" || q.has("embed") || /^admin\./.test(location.hostname) || /^\/admin/.test(location.pathname))
+      && (x === "1" || d.getMonth() === 11 && d.getDate() <= 24);
   } catch { /* ohne Saison-Farbe */ }
+  const stored = () => { try { const v = localStorage.getItem(KEY); return v === "light" || v === "dark" ? v : null; } catch { return null; } };
+  const wanted = () => root.dataset.themeLock || stored() || (media && media.matches ? "light" : "dark");
+  function meta(name, content) {
+    let m = document.querySelector(`meta[name="${name}"]`);
+    if (!m) { m = document.createElement("meta"); m.name = name; document.head.appendChild(m); }
+    m.content = content;
+  }
+  function apply(theme) {
+    root.dataset.theme = theme;
+    root.classList.toggle("xmas-night", xmas && theme === "dark");
+    if (root.dataset.xmasHero) root.classList.toggle("xmas-hero", theme === "dark");
+    meta("color-scheme", theme === "light" ? "light dark" : "dark light");
+    meta("theme-color", theme === "light" ? "#F7F5F0" : xmas ? "#0B1320" : "#121211");
+    document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(theme === "light"));   // feste Beschriftung „Helles Design“ (i18n übersetzt sie)
+    });
+  }
+  apply(wanted());
+  if (root.dataset.themeLock) return;
+  function set(theme) {
+    try { localStorage.setItem(KEY, theme); } catch { /* nur für diese Seite */ }
+    // Überblendung nur beim Wechsel, 150 ms, nur Farben (flow.css: html.theme-anim)
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("theme-anim");
+      clearTimeout(set.t); set.t = setTimeout(() => root.classList.remove("theme-anim"), 220);
+    }
+    apply(theme);
+    window.dispatchEvent(new CustomEvent("xyntal:theme", { detail: theme }));
+  }
+  window.XyntalTheme = { get: () => root.dataset.theme, set };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-theme-toggle]");
+    if (b) set(root.dataset.theme === "light" ? "dark" : "light");
+  });
+  document.addEventListener("DOMContentLoaded", () => apply(root.dataset.theme));
+  if (media) media.addEventListener("change", () => { if (!stored()) apply(wanted()); });
+  window.addEventListener("storage", (e) => { if (e.key === KEY) apply(wanted()); });   // andere Tabs
 })();
 (() => {
   const KEY = "sb-db-auth-token";        // Sitzung von supabase-js im localStorage

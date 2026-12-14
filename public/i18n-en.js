@@ -2176,6 +2176,8 @@ window.XYNTAL_EN = {
   "Hintergrund": "Background",
   "Dunkel": "Dark",
   "Hell": "Light",
+  // Hell/Dunkel-Umschalter (session-share.js, Kopfzeile)
+  "Helles Design": "Light mode",
   "Foto": "Photo",
   "Rund": "Round",
   "Eckig": "Square",
