@@ -1,23 +1,25 @@
-/* Xyntal – Winterblau auf allen Seiten (1. Dezember bis 6. Januar, ?xmas=1 erzwingt, ?xmas=0 schaltet ab).
+/* Xyntal – Weihnachtszeit auf allen Seiten. Seit Dez 2026 schwarz statt Winterblau (wie die Startseite);
+   Klassen und Ladereihenfolge bleiben, damit Baum, Schnee und Dorf weiter funktionieren.
+   Früher: Winterblau auf allen Seiten (1. Dezember bis 6. Januar, ?xmas=1 erzwingt, ?xmas=0 schaltet ab).
    Die Klasse html.xmas-night setzt session-share.js vor dem ersten Zeichnen (dieselbe Datumsregel wie
    js/neu-boot.js und der Lader in account-menu.js). Seitengrund, Flächen, Linien und Kopfzeile nehmen dann
    die Farben der Winternacht der Startseite an (css/neu.css, html.xmas-hero), damit Logo und Text überall auf
    demselben Grund stehen. Wird auf jeder Seite direkt nach site-header.css geladen (tools/site-header.cjs prüft das).
    Außerhalb der Weihnachtszeit wirkt hier nichts. */
 html.xmas-night {
-  background: #0B1320 !important;
+  background: #000000 !important;
   /* style.css, cosmos.css, home.css, landing.css */
-  --bg: #0B1320;
-  --panel: #0F1928;
-  --panel-2: #131E2D;
-  --panel-3: #182538;
-  --border: #22324A;
-  --border-2: #3A4C66;
-  --on-accent: #0B1320;
-  --on-bright: #0B1320;
+  --bg: #000000;
+  --panel: #0A0A0B;
+  --panel-2: #111111;
+  --panel-3: #1B1B1B;
+  --border: #262626;
+  --border-2: #3A3A3A;
+  --on-accent: #000000;
+  --on-bright: #000000;
   /* ueber-uns.css */
-  --paper: #0B1320;
-  --paper-2: #182538;
+  --paper: #000000;
+  --paper-2: #1B1B1B;
 }
 /* Flächen-Stufen der neuen Seiten (css/neu.css, xchange.css, tarife.css, footer-home.css, css/abzeichen.css):
    dort stehen sie an eigenen Wurzeln, deshalb auch an diesen gesetzt. */
@@ -26,16 +28,16 @@ html.xmas-night .xs,
 html.xmas-night .xt,
 html.xmas-night .foot,
 html.xmas-night .abz {
-  --g-0: #060A12; --g-1: #09101B; --g-2: #0B1320; --g-3: #131E2D; --g-4: #1C293A; --g-5: #2A394C;
+  --g-0: #000000; --g-1: #050505; --g-2: #000000; --g-3: #111111; --g-4: #1B1B1B; --g-5: #2A2A2A;
 }
-html.xmas-night .abz { --surf: #131E2D; --line: #1C293A; --line-2: #2A394C; }
-html.xmas-night body { background: #0B1320; }
-html.xmas-night .foot { background: linear-gradient(180deg, #09101B, #060A12); }
+html.xmas-night .abz { --surf: #111111; --line: #1B1B1B; --line-2: #2A2A2A; }
+html.xmas-night body { background: #000000; }
+html.xmas-night .foot { background: linear-gradient(180deg, #050505, #000000); }
 
 /* Kopfzeile (site-header.css): Glas und Handy-Menü in Nachtblau */
-html.xmas-night .nav { --nh-bg: 11, 19, 32; }
+html.xmas-night .nav { --nh-bg: 0, 0, 0; }
 
 /* Feste Grautöne einzelner Seiten */
-html.xmas-night .auth-panel { --nm-base: #131E2D; }
+html.xmas-night .auth-panel { --nm-base: #111111; }
 html.xmas-night .site-search__panel,
-html.xmas-night .notification-panel { background: #0F1928; }
+html.xmas-night .notification-panel { background: #0A0A0B; }
