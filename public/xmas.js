@@ -59,7 +59,7 @@
     const en = () => (root.lang || "").toLowerCase().startsWith("en");
     // Auf /nachrichten liegt unten das Eingabefeld (.xc-composer): dort keine Szene und kein Gruß
     const chatPage = /^(\/en)?\/nachrichten(\.html)?\/?$/.test(location.pathname);
-    const home = location.pathname === "/" || location.pathname === "/en" || location.pathname === "/index.html" || /^\/weihnachten(\.html)?$/.test(location.pathname);
+    const home = location.pathname === "/" || location.pathname === "/en" || location.pathname === "/index.html";
     const header = document.querySelector("header.nav, .nav") || document.querySelector(".top[data-top], header.top");
     const logo = document.querySelector(".nav .logo") || document.querySelector(".top > .top__logo");
 
@@ -270,7 +270,7 @@
     // echte Knöpfe: Lage aus dem Ereignis „xmas:tree“ (phase „layout“: Fuß des Baums), Einblenden bei phase „gifts“.
     // Geht kein Canvas (phase „none“ oder nach 4 s nichts gehört): SVG-Baum als Ersatz, Geschenke sofort da.
     const heroEl = document.querySelector(".hero[data-hero]");
-    const homePath = /^\/(en\/?)?(index\.html)?$|^\/weihnachten(\.html)?$/.test(location.pathname);
+    const homePath = /^\/(en\/?)?(index\.html)?$/.test(location.pathname);
     if (heroEl && homePath && root.classList.contains("xmas-hero")) {
       const gifts = document.createElement("div");
       gifts.className = "xmas-gifts";
@@ -310,7 +310,7 @@
       // Rabatte je Konto (andere Sitzung): xmas-gifts.js einmal nachladen, fester Pfad
       if (LOAD_GIFTS_SCRIPT && !document.querySelector('script[data-xmas-gifts]')) {
         const gs = document.createElement("script");
-        gs.src = "/xmas-gifts.js?v=5";
+        gs.src = "/xmas-gifts.js?v=4";
         gs.defer = true;
         gs.dataset.xmasGifts = "";
         document.head.append(gs);
