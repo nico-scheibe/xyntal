@@ -23,6 +23,10 @@ struct CommunityDirectoryView: View {
     /// Navigationspfad. Nach dem Gründen öffnet die App damit direkt die neue Community.
     @State private var path: [DiscoverCommunity] = []
     @State private var showCreate = false
+    @State private var showJoinLink = false
+    /// Der eingegebene Link. Erst nach dem Schließen des Blatts an InviteStore, damit RootView den
+    /// Beitritt nicht zeigen will, während das Blatt noch offen ist.
+    @State private var joinLinkCode: String?
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -47,13 +51,33 @@ struct CommunityDirectoryView: View {
             .toolbar {
                 if store != nil {
                     ToolbarItem(placement: .primaryAction) {
-                        Button {
-                            showCreate = true
+                        Menu {
+                            Button {
+                                showJoinLink = true
+                            } label: {
+                                Label("Mit Einladungslink beitreten", systemImage: "link")
+                            }
+                            Button {
+                                showCreate = true
+                            } label: {
+                                Label("Community gründen", systemImage: "plus.circle")
+                            }
                         } label: {
                             Image(systemName: "plus")
                         }
-                        .accessibilityLabel("Community gründen")
+                        .accessibilityLabel("Beitreten oder gründen")
                     }
+                }
+            }
+            .sheet(isPresented: $showJoinLink, onDismiss: {
+                if let code = joinLinkCode {
+                    joinLinkCode = nil
+                    InviteStore.shared.start(code: code)
+                }
+            }) {
+                JoinWithLinkSheet { code in
+                    joinLinkCode = code
+                    showJoinLink = false
                 }
             }
             .sheet(isPresented: $showCreate) {
@@ -606,5 +630,71 @@ fileprivate extension String {
     /// In der Detailansicht bleibt der Text ungekürzt und mit seinen Absätzen stehen, dort tragen sie.
     var communityRowSummary: String {
         split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+}
+
+/// Beitritt per Einladungslink, wenn man schon angemeldet ist: Link (oder nur den Code) einsetzen,
+/// dann läuft derselbe Beitritt wie beim Öffnen des Links (JoinFlowView über RootView).
+private struct JoinWithLinkSheet: View {
+    let onCode: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var text = ""
+    @State private var errorText: String?
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField("xyntal.com/j/…", text: $text)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                        .submitLabel(.join)
+                        .focused($focused)
+                        .onSubmit(submit)
+                    PasteButton(payloadType: String.self) { strings in
+                        guard let pasted = strings.first else { return }
+                        Task { @MainActor in
+                            text = pasted
+                            submit()
+                        }
+                    }
+                    .labelStyle(.titleAndIcon)
+                } header: {
+                    Text("Einladungslink")
+                } footer: {
+                    if let errorText {
+                        Text(errorText)
+                            .foregroundStyle(.red)
+                    } else {
+                        Text("Füge den Link ein, den du bekommen hast, zum Beispiel aus WhatsApp.")
+                    }
+                }
+            }
+            .navigationTitle("Beitreten")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Abbrechen") { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Weiter", action: submit)
+                        .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+            }
+            .onAppear { focused = true }
+        }
+        .presentationDetents([.medium])
+    }
+
+    private func submit() {
+        guard let code = InviteLinks.code(in: text) else {
+            errorText = "Das ist kein Einladungslink. Er sieht so aus: xyntal.com/j/abc123def4"
+            return
+        }
+        errorText = nil
+        onCode(code)
     }
 }
