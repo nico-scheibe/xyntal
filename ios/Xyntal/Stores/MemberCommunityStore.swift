@@ -35,6 +35,9 @@ final class MemberCommunityStore {
     private(set) var bannerImage: UIImage?
     /// Nur der Eigentümer darf Logo und Banner ändern. Steuert das „…“-Menü der Innenansicht.
     private(set) var canEdit = false
+    /// Rolle, Regeln und Status. nil bis zum ersten Laden.
+    private(set) var settings: MemberCommunity.Settings?
+    var id: String { communityId }
     /// nil, solange keine Kanäle bekannt sind.
     private(set) var selectedChannelId: String?
     /// Alle Beiträge des gewählten Kanals, neueste zuerst.
@@ -146,6 +149,7 @@ final class MemberCommunityStore {
             avatar = community.avatar
             setBanner(community.banner)
             canEdit = community.canEdit
+            settings = community.settings
             for channel in channels where drafts[channel.id] == nil {
                 drafts[channel.id] = PostDraft(channelId: channel.id)
             }

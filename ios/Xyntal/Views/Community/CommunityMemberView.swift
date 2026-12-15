@@ -43,6 +43,7 @@ struct CommunityMemberView: View {
 /// Kopf, Hinweis, Kanal-Kapseln, Fehlerzeilen und die Beiträge.
 private struct MemberFeedContent: View {
     @Environment(OutgoingStore.self) private var outgoing
+    @Environment(\.dismiss) private var dismiss
 
     let community: DiscoverCommunity
     let store: MemberCommunityStore
@@ -50,8 +51,8 @@ private struct MemberFeedContent: View {
 
     /// Der Schreibanstoß im leeren Kanal setzt den Cursor ins Eingabefeld der Schreibzeile.
     @FocusState private var composerFocused: Bool
-    /// Das „…“-Blatt mit Logo und Banner. Nur erreichbar, wenn du Eigentümer bist.
-    @State private var showImages = false
+    /// Geöffnetes Werkzeug aus dem „…“-Menü.
+    @State private var tool: CommunityTool?
 
     var body: some View {
         List {
@@ -85,6 +86,31 @@ private struct MemberFeedContent: View {
                     .frame(maxWidth: .infinity)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear)
+            }
+
+            if let settings = store.settings {
+                // Pause: Mitglieder sehen einen neutralen Hinweis, Admins auch den Grund.
+                if settings.isPaused {
+                    Label(settings.isAdmin && !settings.statusReason.isEmpty
+                          ? "Pausiert: \(settings.statusReason)"
+                          : "Die Community macht gerade eine Pause. Lesen geht weiter.",
+                          systemImage: "pause.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.muted)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                }
+                if settings.canApprove && settings.pendingRequests > 0 {
+                    Button {
+                        tool = .requests
+                    } label: {
+                        Label(settings.pendingRequests == 1 ? "1 neue Beitrittsanfrage" : "\(settings.pendingRequests) neue Beitrittsanfragen",
+                              systemImage: "person.badge.plus")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
             }
 
             // Hat die Community nur einen Kanal, entfällt die Leiste: es wirkt wie ein einfacher Feed.
@@ -138,23 +164,52 @@ private struct MemberFeedContent: View {
         .onAppear {
             store.dropDeliveredPosts()
         }
+        // In einer Community sollen neue Beiträge ankommen: hier um Mitteilungen bitten (einmal, das System merkt es sich).
+        .task { await PushManager.shared.requestAuthorizationIfNeeded() }
         .toolbar {
-            // Nur der Eigentümer sieht das Menü. Der Server prüft jede Änderung trotzdem noch einmal.
-            if store.canEdit {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Button("Logo und Banner") {
-                            showImages = true
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                    }
-                    .accessibilityLabel("Mehr")
+            // Die Info-Seite bündelt Mitteilungen, Kanäle, Medien, Mitglieder, Moderation und Einstellungen.
+            // Der Server prüft jede Änderung trotzdem noch einmal.
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    tool = .info
+                } label: {
+                    Image(systemName: "info.circle")
                 }
+                .accessibilityLabel("Community-Info")
             }
         }
-        .sheet(isPresented: $showImages) {
-            CommunityImagesSheet(store: store, name: community.name.nonEmptyText ?? "Community")
+        .navigationDestination(item: $tool) { tool in
+            switch tool {
+            case .info:
+                CommunityInfoView(store: store, community: community) {
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(450))
+                        dismiss()
+                    }
+                }
+            case .notifications:
+                CommunityNotificationSettingsView(communityId: store.id)
+            case .requests:
+                JoinRequestsView(communityId: store.id) { Task { await store.load() } }
+            case .reports:
+                CommunityReportsView(communityId: store.id)
+            case .members:
+                CommunityMembersManageView(communityId: store.id, isAdmin: store.settings?.isAdmin ?? false)
+            case .inviteLinks:
+                InviteLinksView(communityId: store.id)
+            case .settings:
+                if let settings = store.settings {
+                    CommunitySettingsView(store: store, settings: settings) {
+                        Task { await store.load() }
+                    } onDeleted: {
+                        // Erst die Einstellungen schließen lassen, dann die gelöschte Community.
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(450))
+                            dismiss()
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -211,6 +266,9 @@ private struct MemberFeedContent: View {
                                canDelete: store.canDelete(post),
                                canClosePoll: store.canManage,
                                pollBusy: store.isPollBusy(post),
+                               canReact: store.selectedChannel?.can("react") ?? true,
+                               canComment: store.selectedChannel?.can("comment") ?? true,
+                               canVote: store.selectedChannel?.can("vote") ?? true,
                                onToggleLike: { Task { await store.toggleLike(post) } },
                                onDelete: { Task { await store.delete(post) } },
                                onVote: { option in Task { await store.vote(on: post, option: option) } },
@@ -340,12 +398,21 @@ private struct PostComposer: View {
             }
 
             HStack(alignment: .bottom, spacing: 8) {
-                AttachmentMenu(isFull: composer.isFull,
-                               cameraAvailable: UIImagePickerController.isSourceTypeAvailable(.camera),
-                               onPhotos: { showPhotoPicker = true },
-                               onCamera: openCamera,
-                               onFiles: { showFileImporter = true },
-                               onPoll: store.canPoll ? openPoll : nil)
+                if store.selectedChannel?.can("attach") ?? true {
+                    AttachmentMenu(isFull: composer.isFull,
+                                   cameraAvailable: UIImagePickerController.isSourceTypeAvailable(.camera),
+                                   onPhotos: { showPhotoPicker = true },
+                                   onCamera: openCamera,
+                                   onFiles: { showFileImporter = true },
+                                   onPoll: canStartPoll ? openPoll : nil)
+                } else if canStartPoll {
+                    Button(action: openPoll) {
+                        Image(systemName: "chart.bar.xaxis")
+                            .font(.title3)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Umfrage starten")
+                }
 
                 TextField(composer.items.isEmpty ? "Schreib einen Beitrag" : "Beschriftung (optional)",
                           text: $draft.text, axis: .vertical)
@@ -459,6 +526,12 @@ private struct PostComposer: View {
     }
 
     /// Umfrage-Blatt für den Kanal dieses Entwurfs.
+    /// Umfragen: das Kanal-Recht, bei älterem Server das alte Community-Recht.
+    private var canStartPoll: Bool {
+        guard let channel = store.selectedChannel, channel.abilities["polls"] != nil else { return store.canPoll }
+        return channel.can("polls")
+    }
+
     private func openPoll() {
         showPoll = true
     }
@@ -851,4 +924,17 @@ struct CommunityEmptyCard: View {
         .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.primary.opacity(0.18), lineWidth: 1))
     }
+}
+
+/// Werkzeuge aus dem „…“-Menü einer Community.
+enum CommunityTool: String, Hashable, Identifiable {
+    case info
+    case notifications
+    case requests
+    case reports
+    case members
+    case inviteLinks
+    case settings
+
+    var id: String { rawValue }
 }

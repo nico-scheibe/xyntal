@@ -10,9 +10,23 @@ struct MemberCommunity: Decodable {
         let id: String
         var name: String
         var canPost: Bool
+        /// Wer lesen und wer schreiben darf: "member", "moderator" oder "owner".
+        /// nil, wenn der Server die Rolle nicht mitgeschickt hat. Dann wird sie beim Bearbeiten nicht überschrieben.
+        var readRole: String?
+        var postRole: String?
+        /// Feine Rechte: Schlüssel (comment, attach, openFiles, links, polls, vote, react) → niedrigste Rolle.
+        var permissions: [String: String]
+        /// Schlüssel, die der Kanal selbst setzt. Der Rest folgt den Standard-Rechten der Community.
+        var overrides: [String]
+        /// Neue Beiträge anderer seit deinem letzten Besuch (höchstens 99).
+        var unread: Int
+        /// Was du hier darfst, gleiche Schlüssel. Fehlt ein Schlüssel (älterer Server), gilt er als erlaubt.
+        var abilities: [String: Bool]
+
+        func can(_ key: String) -> Bool { abilities[key] ?? true }
 
         private enum CodingKeys: String, CodingKey {
-            case id, name, canPost
+            case id, name, canPost, readRole, postRole, permissions, can, overrides, unread
         }
 
         init(from decoder: Decoder) throws {
@@ -20,6 +34,12 @@ struct MemberCommunity: Decodable {
             id = try container.decodeIdentifier(forKey: .id)
             name = (container.lenient(String.self, .name) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             canPost = container.lenient(Bool.self, .canPost) ?? false
+            readRole = container.lenient(String.self, .readRole)
+            postRole = container.lenient(String.self, .postRole)
+            permissions = container.lenient([String: String].self, .permissions) ?? [:]
+            abilities = container.lenient([String: Bool].self, .can) ?? [:]
+            overrides = container.lenient(LossyArray<String>.self, .overrides)?.elements ?? []
+            unread = clampedCount(container.lenient(Int.self, .unread))
         }
     }
 
@@ -35,6 +55,74 @@ struct MemberCommunity: Decodable {
     var banner: String?
     /// true nur für den Eigentümer. Steuert das „…“-Menü für Logo und Banner. Der Server prüft es bei jeder Änderung noch einmal.
     var canEdit: Bool
+    /// Rolle, Regeln und Einstellungen der Community (geschlossene Communitys wie GoVital).
+    var settings: Settings
+
+    /// Was die App über Rolle und Regeln wissen muss. Admins bekommen mehr Felder als Mitglieder; fehlende bleiben leer.
+    struct Settings: Decodable, Equatable {
+        /// "owner" (Admin), "moderator" oder "member".
+        var role: String
+        var name: String
+        var description: String
+        var category: String
+        var tags: [String]
+        /// Darf die Community löschen (Gründer oder Xyntal-Team).
+        var canDelete: Bool
+        /// Standard-Rechte der Rolle „Mitglied“ (nur Admins bekommen sie).
+        var defaultPermissions: [String: String]
+        /// Deine Beiträge in dieser Community.
+        var myPostCount: Int
+        var welcomeMessage: String
+        var rules: String
+        var joinPolicy: String
+        var status: String
+        var statusReason: String
+        var linksAdminsOnly: Bool
+        var noMemberDms: Bool
+        var joinQuestions: [String]
+        var pendingRequests: Int
+        var canApprove: Bool
+        var canRemoveMembers: Bool
+        var founder: Bool
+
+        /// Ohne lesbare Angaben: einfaches Mitglied, keine Regeln.
+        static let empty: Settings = {
+            // swiftlint:disable:next force_try
+            try! JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
+        }()
+
+        var isAdmin: Bool { role == "owner" }
+        var isPaused: Bool { status == "paused" }
+
+        private enum CodingKeys: String, CodingKey {
+            case role, name, description, category, tags, canDelete, defaultPermissions, myPostCount, welcomeMessage, rules, joinPolicy, status, statusReason, linksAdminsOnly, noMemberDms,
+                 joinQuestions, pendingRequests, canApprove, canRemoveMembers, founder
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            role = c.lenient(String.self, .role) ?? "member"
+            name = c.lenient(String.self, .name) ?? ""
+            description = c.lenient(String.self, .description) ?? ""
+            category = c.lenient(String.self, .category) ?? ""
+            tags = c.lenient(LossyArray<String>.self, .tags)?.elements ?? []
+            canDelete = c.lenient(Bool.self, .canDelete) ?? false
+            defaultPermissions = c.lenient([String: String].self, .defaultPermissions) ?? [:]
+            myPostCount = clampedCount(c.lenient(Int.self, .myPostCount))
+            welcomeMessage = c.lenient(String.self, .welcomeMessage) ?? ""
+            rules = c.lenient(String.self, .rules) ?? ""
+            joinPolicy = c.lenient(String.self, .joinPolicy) ?? "open"
+            status = c.lenient(String.self, .status) ?? "active"
+            statusReason = c.lenient(String.self, .statusReason) ?? ""
+            linksAdminsOnly = c.lenient(Bool.self, .linksAdminsOnly) ?? false
+            noMemberDms = c.lenient(Bool.self, .noMemberDms) ?? false
+            joinQuestions = c.lenient(LossyArray<String>.self, .joinQuestions)?.elements ?? []
+            pendingRequests = clampedCount(c.lenient(Int.self, .pendingRequests))
+            canApprove = c.lenient(Bool.self, .canApprove) ?? false
+            canRemoveMembers = c.lenient(Bool.self, .canRemoveMembers) ?? false
+            founder = c.lenient(Bool.self, .founder) ?? false
+        }
+    }
 
     private enum CodingKeys: String, CodingKey {
         case community, channels
@@ -70,6 +158,7 @@ struct MemberCommunity: Decodable {
         avatar = info?.avatar
         banner = info?.banner
         canEdit = info?.canEdit ?? false
+        settings = container.lenient(Settings.self, .community) ?? .empty
         channels = (container.lenient(LossyArray<Channel>.self, .channels)?.elements ?? [])
             .filter { !$0.name.isEmpty }
     }
@@ -113,9 +202,13 @@ struct ChannelPost: Decodable, Identifiable, Equatable {
     var reactions: [ChannelReaction]
     var attachments: [Attachment]
     var poll: CommunityPoll?
+    /// Kommentare unter dem Beitrag (Server: commentCount).
+    var commentCount: Int
+    /// Anhänge, die du ohne das Recht „Anhänge öffnen“ nicht siehst.
+    var hiddenAttachments: Int
 
     private enum CodingKeys: String, CodingKey {
-        case id, author, authorId, authorIsTeam, mine, body, createdAt, reactions, attachments, poll
+        case id, author, authorId, authorIsTeam, mine, body, createdAt, reactions, attachments, poll, commentCount, hiddenAttachments
     }
 
     init(from decoder: Decoder) throws {
@@ -130,6 +223,8 @@ struct ChannelPost: Decodable, Identifiable, Equatable {
         reactions = container.lenient(LossyArray<ChannelReaction>.self, .reactions)?.elements ?? []
         attachments = container.lenient(LossyArray<Attachment>.self, .attachments)?.elements ?? []
         poll = container.lenient(CommunityPoll.self, .poll)
+        commentCount = clampedCount(container.lenient(Int.self, .commentCount))
+        hiddenAttachments = clampedCount(container.lenient(Int.self, .hiddenAttachments))
     }
 
     var authorName: String { author.nonEmptyText ?? "Mitglied" }

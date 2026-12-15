@@ -14,6 +14,8 @@ struct LoginView: View {
     @State private var errorText: String?
     /// Öffentliche Community als Gast, ohne Konto.
     @State private var showsCommunity = false
+    /// Der Nutzer hat „Mit E-Mail anmelden“ getippt.
+    @State private var showsEmail = false
 
     /// Anbieter, die der Server gerade meldet. nil, solange die Konfiguration lädt oder nicht lesbar war: dann gibt es keine Anbieter-Knöpfe.
     @State private var providers: OAuthProviderAvailability?
@@ -25,6 +27,10 @@ struct LoginView: View {
     @State private var pendingExternal: PendingExternalTwoFactor?
     /// Erste Anmeldung über einen Anbieter ohne Konto: das Geburtsdatum wird im Blatt abgefragt.
     @State private var birthDateRequest: PendingExternalBirthDate?
+    /// Anbieter des Website-Kontos (Supabase), z. B. "google". Leer, solange unbekannt.
+    @State private var websiteProviders: Set<String> = []
+    /// Website-Anmeldung, die noch den Zwei-Faktor-Code der App braucht. Hält das Website-Token bis dahin.
+    @State private var pendingWebsiteToken: String?
     @State private var webSignIn = WebSignInRunner()
 
     @FocusState private var focusedField: Field?
@@ -39,7 +45,7 @@ struct LoginView: View {
         guard !isWorking, !isExternalWorking else { return false }
         let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
         // Anbieter-2FA: E-Mail und Passwort sind gesperrt, also zählt nur der Code.
-        if pendingExternal != nil {
+        if pendingExternal != nil || pendingWebsiteToken != nil {
             return !trimmedCode.isEmpty
         }
         // Passwort-Anmeldung, ggf. mit 2FA-Code.
@@ -48,107 +54,123 @@ struct LoginView: View {
             && (!needsCode || !trimmedCode.isEmpty)
     }
 
+    /// E-Mail-Felder sind eingeklappt, bis jemand sie öffnet oder ein 2FA-Code nötig ist.
+    private var showsEmailFields: Bool {
+        showsEmail || needsCode || pendingExternal != nil || pendingWebsiteToken != nil
+    }
+
+    /// E-Mail und Passwort sind gesperrt, solange eine Anbieter-Anmeldung auf den Code wartet.
+    private var isAwaitingProviderCode: Bool {
+        pendingExternal != nil || pendingWebsiteToken != nil
+    }
+
+    /// Google über den App-Server oder, wie in der Desktop-App, über das Website-Konto.
+    private var showsGoogle: Bool {
+        (providers?.google ?? false) || (providers?.website != nil && websiteProviders.contains("google"))
+    }
+
+    private var hasProviders: Bool {
+        guard let providers else { return false }
+        return providers.apple || showsGoogle || providers.discord
+    }
+
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    TextField("E-Mail", text: $email)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.next)
-                        .focused($focusedField, equals: .email)
-                        .onSubmit { focusedField = .password }
-                        .disabled(pendingExternal != nil)
+            ScrollView {
+                VStack(spacing: 28) {
+                    header
 
-                    SecureField("Passwort", text: $password)
-                        .textContentType(.password)
-                        .submitLabel(needsCode ? .next : .go)
-                        .focused($focusedField, equals: .password)
-                        .onSubmit {
-                            if needsCode {
-                                focusedField = .code
-                            } else {
-                                submit()
-                            }
-                        }
-                        .disabled(pendingExternal != nil)
-
-                    if needsCode {
-                        TextField("Zwei-Faktor-Code", text: $code)
-                            .textContentType(.oneTimeCode)
-                            .keyboardType(.numberPad)
-                            .submitLabel(.go)
-                            .focused($focusedField, equals: .code)
-                            .onSubmit { submit() }
-                    }
-                }
-
-                if let message = errorText ?? session.notice {
-                    Section {
-                        Text(message)
+                    if let message = errorText ?? session.notice {
+                        Label(message, systemImage: "exclamationmark.circle.fill")
+                            .font(.subheadline)
                             .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .background(Color.red.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                }
 
-                Section {
-                    PrimaryButton(title: "Anmelden", isBusy: isWorking) {
-                        submit()
+                    VStack(spacing: 12) {
+                        NavigationLink {
+                            PhoneSignInView()
+                        } label: {
+                            Label("Mit Handynummer weiter", systemImage: "phone.fill")
+                        }
+                        .buttonStyle(LoginFilledButtonStyle())
+                        .disabled(isWorking || isExternalWorking)
+
+                        Text("Wir schicken dir einen Code per SMS. Kein Passwort nötig.")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.center)
                     }
-                    .disabled(!canSubmit)
-                }
 
-                if let providers, providers.apple || providers.google || providers.discord {
-                    Section {
+                    VStack(spacing: 12) {
                         ExternalSignInDivider()
 
-                        if providers.apple {
-                            SignInWithAppleButton(.signIn, onRequest: prepareAppleRequest, onCompletion: finishAppleSignIn)
-                                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                                .frame(height: 50)
-                                .disabled(isExternalWorking)
-                        }
-
-                        if providers.google {
-                            Button {
-                                startWebSignIn(.google)
-                            } label: {
-                                Text("Mit Google anmelden")
+                        if let providers, hasProviders {
+                            if providers.apple {
+                                SignInWithAppleButton(.signIn, onRequest: prepareAppleRequest, onCompletion: finishAppleSignIn)
+                                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                                    .frame(height: ProviderSignInButtonStyle.height)
+                                    .clipShape(RoundedRectangle(cornerRadius: ProviderSignInButtonStyle.cornerRadius, style: .continuous))
+                                    .disabled(isExternalWorking)
                             }
-                            .buttonStyle(ProviderSignInButtonStyle(provider: .google))
-                            .disabled(isExternalWorking)
-                        }
-
-                        if providers.discord {
-                            Button {
-                                startWebSignIn(.discord)
-                            } label: {
-                                Text("Mit Discord anmelden")
+                            if showsGoogle {
+                                Button("Mit Google anmelden") {
+                                    if providers.google {
+                                        startWebSignIn(.google)
+                                    } else if let website = providers.website {
+                                        startWebsiteSignIn(website, provider: "google")
+                                    }
+                                }
+                                    .buttonStyle(ProviderSignInButtonStyle(provider: .google))
+                                    .disabled(isExternalWorking)
                             }
-                            .buttonStyle(ProviderSignInButtonStyle(provider: .discord))
-                            .disabled(isExternalWorking)
+                            if providers.discord {
+                                Button("Mit Discord anmelden") { startWebSignIn(.discord) }
+                                    .buttonStyle(ProviderSignInButtonStyle(provider: .discord))
+                                    .disabled(isExternalWorking)
+                            }
                         }
-                    }
-                }
 
-                Section {
-                    NavigationLink("Konto erstellen") {
-                        RegisterView()
+                        emailSection
                     }
+
+                    inviteCard
+
+                    HStack(spacing: 4) {
+                        Text("Neu bei Xyntal?")
+                            .foregroundStyle(Theme.muted)
+                        NavigationLink("Konto erstellen") {
+                            RegisterView()
+                        }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Theme.accentText)
+                    }
+                    .font(.subheadline)
                 }
-            }
-            // Unauffällige Fußzeile am unteren Bildschirmrand statt mitten im Formular.
-            .safeAreaInset(edge: .bottom) {
-                Button("Community ansehen – ohne Konto") {
-                    showsCommunity = true
-                }
-                .font(.footnote)
-                .foregroundStyle(Theme.muted)
+                .padding(.horizontal, 24)
+                .padding(.top, 32)
+                .padding(.bottom, 16)
+                .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
             }
-            .navigationTitle("Xyntal")
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+            // Eigene Leiste am unteren Rand: liegt unter dem Inhalt, nie darüber.
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    showsCommunity = true
+                } label: {
+                    Label("Community ansehen – ohne Konto", systemImage: "eye")
+                        .font(.footnote.weight(.medium))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .foregroundStyle(Theme.muted)
+                .background(.bar)
+            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showsCommunity) {
                 CommunityView(onDone: { showsCommunity = false })
             }
@@ -161,8 +183,132 @@ struct LoginView: View {
             }
             .task {
                 providers = try? await session.api.authConfig()
+                if let website = providers?.website {
+                    websiteProviders = await website.providers()
+                }
             }
         }
+    }
+
+    /// Marke oben: Zeichen, Name und eine Zeile, worum es geht.
+    private var header: some View {
+        VStack(spacing: 14) {
+            Text("X")
+                .font(.system(size: 40, weight: .heavy, design: .rounded))
+                .foregroundStyle(Theme.ink)
+                .frame(width: 76, height: 76)
+                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: Theme.accent.opacity(0.35), radius: 14, y: 6)
+                .accessibilityHidden(true)
+            Text("Willkommen bei Xyntal")
+                .font(.title.weight(.bold))
+                .multilineTextAlignment(.center)
+            Text("Deine Communitys, Gruppen und Projekte an einem Ort.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.top, 8)
+    }
+
+    /// E-Mail-Anmeldung: eingeklappt als ruhiger Knopf, ausgeklappt als Felder mit „Anmelden“.
+    @ViewBuilder
+    private var emailSection: some View {
+        if showsEmailFields {
+            VStack(spacing: 10) {
+                TextField("E-Mail", text: $email)
+                    .textContentType(.emailAddress)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.next)
+                    .focused($focusedField, equals: .email)
+                    .onSubmit { focusedField = .password }
+                    .disabled(isAwaitingProviderCode)
+                    .modifier(LoginFieldStyle())
+
+                SecureField("Passwort", text: $password)
+                    .textContentType(.password)
+                    .submitLabel(needsCode ? .next : .go)
+                    .focused($focusedField, equals: .password)
+                    .onSubmit {
+                        if needsCode {
+                            focusedField = .code
+                        } else {
+                            submit()
+                        }
+                    }
+                    .disabled(isAwaitingProviderCode)
+                    .modifier(LoginFieldStyle())
+
+                if needsCode {
+                    TextField("Zwei-Faktor-Code", text: $code)
+                        .textContentType(.oneTimeCode)
+                        .keyboardType(.numberPad)
+                        .submitLabel(.go)
+                        .focused($focusedField, equals: .code)
+                        .onSubmit { submit() }
+                        .modifier(LoginFieldStyle())
+                }
+
+                Button {
+                    submit()
+                } label: {
+                    if isWorking {
+                        ProgressView()
+                    } else {
+                        Text("Anmelden")
+                    }
+                }
+                .buttonStyle(LoginFilledButtonStyle())
+                .disabled(!canSubmit)
+                .accessibilityLabel("Anmelden")
+            }
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        } else {
+            Button {
+                withAnimation(.snappy) { showsEmail = true }
+                focusedField = .email
+            } label: {
+                Label("Mit E-Mail anmelden", systemImage: "envelope")
+            }
+            .buttonStyle(LoginOutlineButtonStyle())
+            .disabled(isExternalWorking)
+        }
+    }
+
+    /// Nach der Installation aus einem Einladungslink: Die Webseite hat den Link kopiert.
+    /// PasteButton liest die Zwischenablage erst auf Tipp, ohne Rückfrage des Systems.
+    private var inviteCard: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "envelope.open.fill")
+                .font(.title3)
+                .foregroundStyle(Theme.accentText)
+                .frame(width: 44, height: 44)
+                .background(Theme.accent.opacity(0.15), in: Circle())
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Eingeladen worden?")
+                    .font(.subheadline.weight(.semibold))
+                Text("Link kopiert? Dann hier einsetzen.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 8)
+            PasteButton(payloadType: String.self) { strings in
+                guard let text = strings.first else { return }
+                Task { @MainActor in
+                    if !InviteStore.shared.handle(text: text) {
+                        errorText = "In der Zwischenablage ist kein Einladungslink."
+                    }
+                }
+            }
+            .labelStyle(.titleOnly)
+            .buttonBorderShape(.capsule)
+            .tint(Theme.accent)
+        }
+        .padding(14)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     /// Setzt "isWorking" synchron, damit ein zweiter Tipp vor dem Start der Anmeldung ignoriert wird.
@@ -170,6 +316,17 @@ struct LoginView: View {
         guard canSubmit else { return }
         if let pending = pendingExternal {
             completePendingExternalSignIn(pending)
+            return
+        }
+        if let accessToken = pendingWebsiteToken {
+            let enteredCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+            isExternalWorking = true
+            errorText = nil
+            Task {
+                await finishWebsiteSignIn(accessToken: accessToken) {
+                    try await session.api.websiteLogin(accessToken: accessToken, code: enteredCode)
+                }
+            }
             return
         }
         isWorking = true
@@ -264,6 +421,7 @@ struct LoginView: View {
     private func beginExternalSignIn() {
         errorText = nil
         pendingExternal = nil
+        pendingWebsiteToken = nil
         needsCode = false
         code = ""
         isExternalWorking = true
@@ -290,6 +448,58 @@ struct LoginView: View {
             errorText = AppError.displayText(for: error)
         }
     }
+
+    /// Abschluss der Website-Anmeldung: Sitzung speichern, bei 2FA das Code-Feld zeigen, bei neuem Konto nach dem Geburtsdatum fragen.
+    fileprivate func finishWebsiteSignIn(accessToken: String, _ work: () async throws -> String) async {
+        defer { isExternalWorking = false }
+        do {
+            let token = try await work()
+            try await session.signIn(withToken: token)
+            pendingWebsiteToken = nil
+            code = ""
+        } catch is CancellationError {
+            return
+        } catch AppError.twoFactor(let text, _) {
+            pendingWebsiteToken = accessToken
+            needsCode = true
+            errorText = text
+        } catch AppError.birthDateRequired {
+            birthDateRequest = PendingExternalBirthDate(provider: .google, ticket: "", websiteAccessToken: accessToken)
+        } catch {
+            errorText = AppError.displayText(for: error)
+        }
+    }
+}
+
+extension LoginView {
+    /// Google (oder ein anderer Anbieter) über das Website-Konto, wie in der Desktop-App.
+    fileprivate func startWebsiteSignIn(_ website: WebsiteAuthConfig, provider: String) {
+        let verifier = WebsiteAuthConfig.newVerifier()
+        guard let url = website.authorizeURL(provider: provider, challenge: WebsiteAuthConfig.challenge(for: verifier)) else {
+            errorText = AppError.genericMessage
+            return
+        }
+        beginExternalSignIn()
+        Task {
+            var accessToken: String?
+            do {
+                let callbackURL = try await webSignIn.run(url: url)
+                let authCode = try WebsiteAuthConfig.code(from: callbackURL)
+                accessToken = try await website.exchange(code: authCode, verifier: verifier)
+            } catch is CancellationError {
+                isExternalWorking = false
+                return
+            } catch {
+                isExternalWorking = false
+                errorText = AppError.displayText(for: error)
+                return
+            }
+            guard let accessToken else { return }
+            await finishWebsiteSignIn(accessToken: accessToken) {
+                try await session.api.websiteLogin(accessToken: accessToken)
+            }
+        }
+    }
 }
 
 /// Anbieter-Anmeldung wartet auf den 2FA-Code. Das Ticket gehört zu diesem Anbieter und läuft beim Server ab.
@@ -303,8 +513,10 @@ private struct PendingExternalTwoFactor {
 private struct PendingExternalBirthDate: Identifiable {
     let provider: ExternalSignInProvider
     let ticket: String
+    /// Gesetzt bei der Anmeldung über das Website-Konto: Das Datum geht dann mit diesem Token an /auth/supabase.
+    var websiteAccessToken: String? = nil
 
-    var id: String { ticket }
+    var id: String { websiteAccessToken ?? ticket }
 }
 
 /// Blatt für das Geburtsdatum bei der ersten Anmeldung über einen Anbieter. Abbrechen oder Wischen verwirft den Fahrschein ohne Meldung.
@@ -313,6 +525,7 @@ private struct ExternalBirthDateSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     let provider: ExternalSignInProvider
+    let websiteAccessToken: String?
     /// Wird ersetzt, wenn der Server das Datum noch einmal verlangt und einen neuen Fahrschein gibt.
     @State private var ticket: String
     @State private var birthDate: Date?
@@ -324,6 +537,7 @@ private struct ExternalBirthDateSheet: View {
 
     init(request: PendingExternalBirthDate, onUnderage: @escaping (String) -> Void) {
         provider = request.provider
+        websiteAccessToken = request.websiteAccessToken
         _ticket = State(initialValue: request.ticket)
         self.onUnderage = onUnderage
     }
@@ -392,9 +606,13 @@ private struct ExternalBirthDateSheet: View {
     private func signUp(birthDate: Date) async {
         defer { isWorking = false }
         do {
-            let token = try await session.api.signupExternal(provider: provider,
-                                                            ticket: ticket,
-                                                            birthdate: BirthDateRules.isoDate(birthDate))
+            let iso = BirthDateRules.isoDate(birthDate)
+            let token: String
+            if let websiteAccessToken {
+                token = try await session.api.websiteLogin(accessToken: websiteAccessToken, birthdate: iso)
+            } else {
+                token = try await session.api.signupExternal(provider: provider, ticket: ticket, birthdate: iso)
+            }
             try await session.signIn(withToken: token)
             dismiss()
         } catch is CancellationError {
@@ -428,5 +646,46 @@ private struct ExternalSignInDivider: View {
                 .frame(height: 1)
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Eingabefeld der Anmeldeseite: helle Fläche mit runden Ecken auf dem grauen Grund.
+private struct LoginFieldStyle: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, 16)
+            .frame(minHeight: 52)
+            .background(Color(uiColor: .secondarySystemGroupedBackground),
+                        in: RoundedRectangle(cornerRadius: ProviderSignInButtonStyle.cornerRadius + 4, style: .continuous))
+    }
+}
+
+/// Hauptknopf in Akzentfarbe. Gesperrt wird er blasser, behält aber seine Farbe.
+private struct LoginFilledButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Theme.ink)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+    }
+}
+
+/// Ruhiger Knopf mit Rand, für die E-Mail-Anmeldung.
+private struct LoginOutlineButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: ProviderSignInButtonStyle.cornerRadius, style: .continuous)
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, minHeight: ProviderSignInButtonStyle.height)
+            .background(shape.fill(Color(uiColor: .secondarySystemGroupedBackground)))
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.15), lineWidth: 1))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
     }
 }

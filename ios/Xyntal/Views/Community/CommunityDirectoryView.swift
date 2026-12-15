@@ -17,6 +17,7 @@ import SwiftUI
 /// Tab „Community“ für angemeldete Nutzer: alle Communitys. Die offizielle Xyntal-Community öffnet den bestehenden Feed.
 struct CommunityDirectoryView: View {
     @Environment(SessionStore.self) private var session
+    @Environment(PushManager.self) private var pushManager
 
     @State private var store: CommunityDirectoryStore?
     /// Navigationspfad. Nach dem Gründen öffnet die App damit direkt die neue Community.
@@ -68,6 +69,20 @@ struct CommunityDirectoryView: View {
                 }
                 if let store, !store.hasLoaded {
                     await store.load()
+                }
+            }
+            // Aus einer Mitteilung oder nach dem Beitritt: die Community öffnen. Neu laden, denn nach einer
+            // Freigabe steht sie erst jetzt in der Liste.
+            .task(id: pushManager.pendingCommunityId) {
+                guard let communityId = pushManager.pendingCommunityId else { return }
+                if store == nil {
+                    store = CommunityDirectoryStore(session: session)
+                }
+                guard let store else { return }
+                await store.load()
+                pushManager.pendingCommunityId = nil
+                if let community = store.community(id: communityId) {
+                    path = [community]
                 }
             }
         }

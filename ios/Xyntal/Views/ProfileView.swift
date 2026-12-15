@@ -82,7 +82,10 @@ struct ProfileView: View {
             if let me {
                 DetailRow(title: "Name", value: me.displayName)
                 DetailRow(title: "Handle", value: "@\(me.handle)")
-                DetailRow(title: "E-Mail", value: me.email)
+                // Per Handynummer angelegte Konten haben keine E-Mail.
+                if !me.email.isEmpty {
+                    DetailRow(title: "E-Mail", value: me.email)
+                }
             } else if let loadError {
                 Text(loadError)
                     .foregroundStyle(.secondary)
@@ -241,6 +244,11 @@ private struct DeleteAccountSheet: View {
     @State private var isWorking = false
     @State private var errorText: String?
     @State private var showConfirmation = false
+    /// Konten ohne E-Mail (per Handynummer angelegt) bestätigen mit einem SMS-Code.
+    @State private var phoneVerificationId: String?
+    @State private var maskedPhone = ""
+
+    private var usesPhone: Bool { email.isEmpty }
 
     private var canDelete: Bool {
         !isWorking && !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -254,19 +262,19 @@ private struct DeleteAccountSheet: View {
                 }
 
                 Section {
-                    Button(codeSent ? "Code erneut senden" : "Code per E-Mail senden") {
+                    Button(codeSent ? "Code erneut senden" : usesPhone ? "Code per SMS senden" : "Code per E-Mail senden") {
                         Task { await requestCode() }
                     }
                     .disabled(isWorking)
                 } footer: {
                     if codeSent {
-                        Text("Wir haben einen Code an \(email) geschickt.")
+                        Text("Wir haben einen Code an \(usesPhone ? maskedPhone : email) geschickt.")
                     }
                 }
 
                 if codeSent {
                     Section("Bestätigung") {
-                        TextField("Code aus der E-Mail", text: $code)
+                        TextField(usesPhone ? "Code aus dem SMS" : "Code aus der E-Mail", text: $code)
                             .textContentType(.oneTimeCode)
                             .keyboardType(.numberPad)
                         TextField("Zwei-Faktor-Code (falls aktiv)", text: $totpCode)
@@ -313,7 +321,15 @@ private struct DeleteAccountSheet: View {
         errorText = nil
         defer { isWorking = false }
         do {
-            try await session.api.requestDeletionCode(email: email)
+            if usesPhone {
+                let started = try await session.withAccess { token in
+                    try await session.api.requestPhoneDeletionCode(token: token)
+                }
+                phoneVerificationId = started.verificationId
+                maskedPhone = started.phone
+            } else {
+                try await session.api.requestDeletionCode(email: email)
+            }
             codeSent = true
         } catch is CancellationError {
             return
@@ -330,8 +346,13 @@ private struct DeleteAccountSheet: View {
         let trimmedTotp = totpCode.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
             // Nach Erfolg wechselt die Root-Ansicht zur Anmeldung und schließt dieses Blatt.
-            try await session.deleteAccount(code: code.trimmingCharacters(in: .whitespacesAndNewlines),
-                                            totpCode: trimmedTotp.isEmpty ? nil : trimmedTotp)
+            let trimmedCode = code.trimmingCharacters(in: .whitespacesAndNewlines)
+            if usesPhone, let phoneVerificationId {
+                try await session.deleteAccount(phoneVerificationId: phoneVerificationId, phoneCode: trimmedCode,
+                                                totpCode: trimmedTotp.isEmpty ? nil : trimmedTotp)
+            } else {
+                try await session.deleteAccount(code: trimmedCode, totpCode: trimmedTotp.isEmpty ? nil : trimmedTotp)
+            }
         } catch is CancellationError {
             return
         } catch {
