@@ -36,7 +36,7 @@
       blurb: () => T("Für eine Gruppe bis 25 Leute, die erst mal ausprobieren will.", "For a group of up to 25 that wants to try things out first.") },
     { id: "Plus", name: "Growth", verifies: 100, members: 100, priceCents: 3000, yearlyPriceCents: 30000, trialDays: 0, onboarding: false,
       blurb: () => T("Bis 100 Mitglieder, davon bis zu 100 per Telefon verifiziert.", "Up to 100 members, with up to 100 phone-verified.") },
-    { id: "Pro", name: "Scale", verifies: 500, members: 500, priceCents: 5000, yearlyPriceCents: 50000, trialDays: 7, onboarding: false,
+    { id: "Pro", name: "Scale", verifies: 200, members: 500, priceCents: 5000, yearlyPriceCents: 50000, trialDays: 7, onboarding: false,
       blurb: () => T("500 Mitglieder mit Rollen und Automationen, 7 Tage zum Testen.", "500 members with roles and automations, and 7 days to try it.") },
     { id: "Ultra", name: "Max", verifies: 2000, members: 2000, priceCents: 13000, yearlyPriceCents: 130000, trialDays: 7, onboarding: true,
       blurb: () => T("2.000 Mitglieder, und wir richten die Community mit dir ein.", "2,000 members, and we set the community up with you.") },
