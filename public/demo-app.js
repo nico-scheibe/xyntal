@@ -632,7 +632,7 @@
         : `<p class="xa-op-checks">✓ ${T("Muss-Skills", "Must-have skills")}   ◐ ${T("Zeit", "Time")}   ✓ ${T("Sprache", "Language")}</p><div class="xa-op-foot">${hbtn("Details", 'data-act="app-only" data-v="opening" data-k="op-d-' + o.id + '"')}<span class="xa-grow"></span><button type="button" class="xa-ghost" data-act="app-only" data-v="opening" data-k="op-n-${o.id}">${T("Nicht für mich", "Not for me")}</button><button type="button" class="xa-hbtn is-primary${s.requested[o.id] ? " is-sent" : ""}" data-act="disc-req" data-id="${o.id}" data-k="op-a-${o.id}" aria-pressed="${!!s.requested[o.id]}">${s.requested[o.id] ? T("Beworben", "Applied") : T("Bewerben", "Apply")}</button></div>`}</li>`;
 
   // Projekt im Arbeitsbereich: Die Modulleiste zeigt dann die Abschnitte des Projekts
-  const P_NAV = [["overview", "gauge", ["Übersicht", "Overview"]], ["work", "kanban", ["Arbeit", "Work"]], ["social", "message", ["Social", "Social"]], ["team", "users", ["Team", "Team"]], ["files", "folder", ["Dateien", "Files"]], ["notes", "file", ["Notizen", "Notes"]], ["insights", "pulse", ["Insights", "Insights"]], ["settings", "settings", ["Einstellungen", "Settings"]]];
+  const P_NAV = [["overview", "gauge", ["Übersicht", "Overview"]], ["work", "kanban", ["Arbeit", "Work"]], ["team", "users", ["Team", "Team"]], ["files", "folder", ["Dateien", "Files"]], ["notes", "file", ["Notizen", "Notes"]], ["insights", "pulse", ["Insights", "Insights"]], ["settings", "settings", ["Einstellungen", "Settings"]]];
   const COLS = () => [["todo", T("Zu erledigen", "To do")], ["doing", T("In Arbeit", "In progress")], ["review", T("In Prüfung", "In review")], ["done", T("Erledigt", "Done")]];
   function wsProject(s, w, id) {
     const p = proj(s, id) || s.projects[0];
