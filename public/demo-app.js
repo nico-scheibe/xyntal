@@ -531,8 +531,8 @@
     { items: [{ id: "overview", icon: "gauge", label: ["Übersicht", "Overview"] }] },
     { label: ["Plan", "Plan"], items: [{ id: "projects", icon: "kanban", label: ["Projekte", "Projects"] }, { id: "milestones", icon: "flag", label: ["Meilensteine", "Milestones"] }, { id: "roadmap", icon: "map", label: ["Roadmap", "Roadmap"] }, { id: "calendar", icon: "calendar", label: ["Kalender", "Calendar"] }] },
     { label: ["Personen", "People"], items: [{ id: "team", icon: "users", label: ["Team", "Team"] }, { id: "roles", icon: "shield", label: ["Rollen & Zugriff", "Roles & access"] }] },
-    { label: ["Wissen", "Knowledge"], items: [{ id: "files", icon: "folder", label: ["Dateien", "Files"] }, { id: "notes", icon: "file", label: ["Notizen", "Notes"] }, { id: "journal", icon: "book", label: ["Journal", "Journal"] }] },
-    { label: ["Wachstum", "Growth"], items: [{ id: "okrs", icon: "target", label: ["Ziele & OKRs", "Goals & OKRs"] }, { id: "decisions", icon: "clip", label: ["Entscheidungen", "Decisions"] }, { id: "risks", icon: "alert", label: ["Risiken", "Risks"] }, { id: "funding", icon: "receipt", label: ["Funding", "Funding"] }] },
+    { label: ["Wissen", "Knowledge"], items: [{ id: "files", icon: "folder", label: ["Dateien", "Files"] }, { id: "notes", icon: "file", label: ["Notizen", "Notes"] }] },
+    { label: ["Wachstum", "Growth"], items: [{ id: "okrs", icon: "target", label: ["Ziele & OKRs", "Goals & OKRs"] }, { id: "decisions", icon: "clip", label: ["Entscheidungen", "Decisions"] }, { id: "risks", icon: "alert", label: ["Risiken", "Risks"] }] },
     { label: ["System", "System"], items: [{ id: "insights", icon: "pulse", label: ["Insights", "Insights"] }, { id: "analytics", icon: "chart", label: ["Analysen", "Analytics"] }, { id: "ai", icon: "sparkle", label: ["Xyntal KI", "Xyntal AI"] }, { id: "briefs", icon: "zap", label: ["KI-Briefings", "AI briefings"] }, { id: "memory", icon: "bulb", label: ["Team-Gedächtnis", "Team memory"] }, { id: "activity", icon: "pulse", label: ["Aktivität", "Activity"] }] },
   ];
   const ROLE = { owner: ["Inhaber", "Owner"], admin: ["Admin", "Admin"], member: ["Mitglied", "Member"] };
