@@ -467,6 +467,7 @@
     ["gutschein", "", "gutschein [Einlösungen] [Tage] [Notiz]", "Gutschein-Code für das Gestaltungspaket (Premium-Designs, Schriften, Effekte, Musik) erstellen. Ohne Angaben: einmal einlösbar, ohne Ablauf. Beispiel: gutschein 10 30 Gewinnspiel Dezember. Die Person löst den Code im Baukasten unter „Vorlagen“ oder bei „Aussehen“ ein."],
     ["gutscheine", "", "gutscheine", "Die letzten 50 Gutscheine mit Einlösungen, Ablauf und wer sie eingelöst hat."],
     ["gutschein-sperren", "", "gutschein-sperren <Code>", "Gutschein sperren: Er lässt sich nicht mehr einlösen. Schon freigeschaltete Pakete bleiben (zurücknehmen: lock <Konto> gestaltung)."],
+    ["sms", "billing.manage", "sms <Community> [Anzahl] [Grund]", "Zusätzliche SMS-Codes für die Handynummer-Anmeldung einer Community vergeben (300; negativ korrigiert). Sie kommen zum Monatskontingent des Tarifs dazu, verfallen nicht und werden erst genutzt, wenn das Monatskontingent aufgebraucht ist. Ohne Anzahl zeigt der Befehl Tarif, Verbrauch und übrige Codes. Ohne SMS im Tarif und ohne vergebene Codes schickt eine Community keine Codes."],
     ["alts", "users.ban", "alts <Konto>", "Andere Konten, die dasselbe Gerät oder Netzwerk genutzt haben."],
     ["reports", "reports.handle", "reports", "Offene Meldungen auflisten."],
     ["note", "users.notes", "note <Konto> [Text]", "Staff-Notiz zu einem Konto; ohne Text werden die Notizen gelistet."],
@@ -855,6 +856,34 @@
           const who = accountLabel(r, args[0]);
           const designs = Array.isArray(r.designs) ? r.designs : [];
           print("info", designs.length ? `${who}: ${designNames(designs)}` : `${who} hat keine exklusiven Designs freigeschaltet.`);
+          return;
+        }
+        case "sms": {
+          if (!need(1)) return;
+          // Der Name darf Leerzeichen haben: alles bis zur ersten Zahl ist die Community.
+          const at = args.findIndex((a, i) => i > 0 && /^[-+]?\d+$/.test(a));
+          const term = (at < 0 ? args : args.slice(0, at)).join(" ");
+          const amount = at < 0 ? undefined : Number(args[at]);
+          const why = at < 0 ? "" : args.slice(at + 1).join(" ").trim();
+          const { communities } = await api("GET", `/admin/communities${q({ q: term })}`);
+          const exact = communities.filter((c) => c.id === term || String(c.name).toLowerCase() === term.toLowerCase());
+          const hits = exact.length ? exact : communities;
+          if (!hits.length) { print("error", "Keine Community passt dazu."); return; }
+          if (hits.length > 1) {
+            print("error", "Mehrere Communities passen. Nimm den genauen Namen oder die ID:");
+            for (const c of hits.slice(0, 10)) print("info", `  ${c.name} · ${c.id} · ${c.planName} · ${c.memberCount} Mitglieder`);
+            return;
+          }
+          const c = hits[0];
+          if (amount === undefined) {
+            print("info", `${c.name} · Tarif ${c.planName} · ${c.memberCount} Mitglieder · ${c.smsCredits ?? 0} vergebene SMS-Codes übrig.`);
+            return;
+          }
+          if (!Number.isInteger(amount) || amount === 0) { print("error", `Die Anzahl ist eine ganze Zahl, nicht 0. Aufruf: ${cmd[2]}`); return; }
+          if (!why) { print("error", "Gib einen Grund an – er landet im Audit-Log."); return; }
+          const r = await api("POST", `/admin/communities/${encodeURIComponent(c.id)}/sms-credits`, { amount, reason: why });
+          const month = (r.usage || []).find((u) => u.kind === "verificationsPerMonth");
+          print("ok", `${c.name} hat jetzt ${r.smsCredits} zusätzliche SMS-Codes${month ? ` (Tarif ${r.plan.name}: ${month.used} von ${month.limit} in diesem Monat genutzt)` : ""}.`);
           return;
         }
         case "alts": { if (!need(1)) return; const u = await resolveUser(args[0]); if (!u) return;
