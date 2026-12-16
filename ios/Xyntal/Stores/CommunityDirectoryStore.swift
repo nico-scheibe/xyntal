@@ -30,6 +30,11 @@ final class CommunityDirectoryStore {
         communities.first { $0.id == id }
     }
 
+    /// Nimmt eine gelöschte oder verlassene Community sofort aus der Liste, ohne auf das nächste Laden zu warten.
+    func remove(id: String) {
+        communities.removeAll { $0.id == id }
+    }
+
     /// Lädt die Liste neu und ersetzt sie. Die bisherige Liste bleibt bei einem Fehler stehen.
     func load() async {
         loadGeneration += 1

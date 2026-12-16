@@ -88,9 +88,11 @@ struct CommunitySettingsView: View {
             Button("Abbrechen", role: .cancel) { newTag = "" }
         }
         .confirmationDialog("Community wirklich löschen?", isPresented: $askDelete, titleVisibility: .visible) {
-            Button("Community löschen", role: .destructive) { Task { await deleteCommunity() } }
+            Button("Sofort endgültig löschen", role: .destructive) { Task { await deleteCommunity(permanent: true) } }
+            Button("In den Papierkorb (30 Tage)") { Task { await deleteCommunity(permanent: false) } }
+            Button("Abbrechen", role: .cancel) {}
         } message: {
-            Text("Sie verschwindet sofort für alle. 30 Tage lang kannst du sie noch wiederherstellen oder herunterladen.")
+            Text("Sie verschwindet in beiden Fällen sofort für alle. „Sofort endgültig löschen“ entfernt sie mit allen Beiträgen, das lässt sich nicht rückgängig machen. Im Papierkorb kannst du sie 30 Tage lang noch wiederherstellen oder herunterladen.")
         }
         .task { await loadExtras() }
         .onAppear {
@@ -358,7 +360,7 @@ struct CommunitySettingsView: View {
         } header: {
             Text("Gefahrenzone")
         } footer: {
-            Text("Die Community verschwindet sofort für alle und wird nach 30 Tagen endgültig gelöscht. Bis dahin kannst du sie wiederherstellen und herunterladen.")
+            Text("Die Community verschwindet sofort für alle. Du wählst, ob sie gleich endgültig gelöscht wird oder 30 Tage im Papierkorb bleibt, wo du sie wiederherstellen und herunterladen kannst.")
         }
     }
 
@@ -493,13 +495,13 @@ struct CommunitySettingsView: View {
         }
     }
 
-    private func deleteCommunity() async {
+    private func deleteCommunity(permanent: Bool) async {
         guard !isDeleting else { return }
         isDeleting = true
         defer { isDeleting = false }
         do {
             try await session.withAccess { token in
-                try await session.api.deleteCommunity(communityId: communityId, token: token)
+                try await session.api.deleteCommunity(communityId: communityId, permanent: permanent, token: token)
             }
             dismiss()
             onDeleted()
