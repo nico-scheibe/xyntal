@@ -531,8 +531,8 @@
     { items: [{ id: "overview", icon: "gauge", label: ["Übersicht", "Overview"] }] },
     { label: ["Plan", "Plan"], items: [{ id: "projects", icon: "kanban", label: ["Projekte", "Projects"] }, { id: "milestones", icon: "flag", label: ["Meilensteine", "Milestones"] }, { id: "roadmap", icon: "map", label: ["Roadmap", "Roadmap"] }, { id: "calendar", icon: "calendar", label: ["Kalender", "Calendar"] }] },
     { label: ["Personen", "People"], items: [{ id: "team", icon: "users", label: ["Team", "Team"] }, { id: "roles", icon: "shield", label: ["Rollen & Zugriff", "Roles & access"] }] },
-    { label: ["Wissen", "Knowledge"], items: [{ id: "files", icon: "folder", label: ["Dateien", "Files"] }, { id: "notes", icon: "file", label: ["Notizen", "Notes"] }, { id: "journal", icon: "book", label: ["Journal", "Journal"] }] },
-    { label: ["Wachstum", "Growth"], items: [{ id: "okrs", icon: "target", label: ["Ziele & OKRs", "Goals & OKRs"] }, { id: "decisions", icon: "clip", label: ["Entscheidungen", "Decisions"] }, { id: "risks", icon: "alert", label: ["Risiken", "Risks"] }, { id: "funding", icon: "receipt", label: ["Funding", "Funding"] }] },
+    { label: ["Wissen", "Knowledge"], items: [{ id: "files", icon: "folder", label: ["Dateien", "Files"] }, { id: "notes", icon: "file", label: ["Notizen", "Notes"] }] },
+    { label: ["Wachstum", "Growth"], items: [{ id: "okrs", icon: "target", label: ["Ziele & OKRs", "Goals & OKRs"] }, { id: "decisions", icon: "clip", label: ["Entscheidungen", "Decisions"] }, { id: "risks", icon: "alert", label: ["Risiken", "Risks"] }] },
     { label: ["System", "System"], items: [{ id: "insights", icon: "pulse", label: ["Insights", "Insights"] }, { id: "analytics", icon: "chart", label: ["Analysen", "Analytics"] }, { id: "ai", icon: "sparkle", label: ["Xyntal KI", "Xyntal AI"] }, { id: "briefs", icon: "zap", label: ["KI-Briefings", "AI briefings"] }, { id: "memory", icon: "bulb", label: ["Team-Gedächtnis", "Team memory"] }, { id: "activity", icon: "pulse", label: ["Aktivität", "Activity"] }] },
   ];
   const ROLE = { owner: ["Inhaber", "Owner"], admin: ["Admin", "Admin"], member: ["Mitglied", "Member"] };
@@ -632,7 +632,7 @@
         : `<p class="xa-op-checks">✓ ${T("Muss-Skills", "Must-have skills")}   ◐ ${T("Zeit", "Time")}   ✓ ${T("Sprache", "Language")}</p><div class="xa-op-foot">${hbtn("Details", 'data-act="app-only" data-v="opening" data-k="op-d-' + o.id + '"')}<span class="xa-grow"></span><button type="button" class="xa-ghost" data-act="app-only" data-v="opening" data-k="op-n-${o.id}">${T("Nicht für mich", "Not for me")}</button><button type="button" class="xa-hbtn is-primary${s.requested[o.id] ? " is-sent" : ""}" data-act="disc-req" data-id="${o.id}" data-k="op-a-${o.id}" aria-pressed="${!!s.requested[o.id]}">${s.requested[o.id] ? T("Beworben", "Applied") : T("Bewerben", "Apply")}</button></div>`}</li>`;
 
   // Projekt im Arbeitsbereich: Die Modulleiste zeigt dann die Abschnitte des Projekts
-  const P_NAV = [["overview", "gauge", ["Übersicht", "Overview"]], ["work", "kanban", ["Arbeit", "Work"]], ["social", "message", ["Social", "Social"]], ["team", "users", ["Team", "Team"]], ["files", "folder", ["Dateien", "Files"]], ["notes", "file", ["Notizen", "Notes"]], ["insights", "pulse", ["Insights", "Insights"]], ["settings", "settings", ["Einstellungen", "Settings"]]];
+  const P_NAV = [["overview", "gauge", ["Übersicht", "Overview"]], ["work", "kanban", ["Arbeit", "Work"]], ["team", "users", ["Team", "Team"]], ["files", "folder", ["Dateien", "Files"]], ["notes", "file", ["Notizen", "Notes"]], ["insights", "pulse", ["Insights", "Insights"]], ["settings", "settings", ["Einstellungen", "Settings"]]];
   const COLS = () => [["todo", T("Zu erledigen", "To do")], ["doing", T("In Arbeit", "In progress")], ["review", T("In Prüfung", "In review")], ["done", T("Erledigt", "Done")]];
   function wsProject(s, w, id) {
     const p = proj(s, id) || s.projects[0];
