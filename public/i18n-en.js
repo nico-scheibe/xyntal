@@ -1300,6 +1300,7 @@ window.XYNTAL_EN = {
   "Die Discord-Community von Xyntal": "The Xyntal Discord community",
   "Designs für deine Xyntal-Karte": "Designs for your Xyntal card",
   "Stufen, Vertrauen und Bestenlisten": "Levels, trust and leaderboards",
+  "Tarife von Free bis Enterprise": "Plans from Free to Enterprise",
   "Websites zum Festpreis, ab 790 €": "Fixed-price websites, from €790",
   "Anfragen, Termine und Belege automatisch": "Inquiries, bookings and receipts on autopilot",
   "Software auf Anfrage, 480 € pro Tag": "Custom software, €480 per day",

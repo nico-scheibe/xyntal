@@ -5,7 +5,10 @@ const { run, headerFor } = require('../tools/site-header.cjs');
 
 const problems = run(true);
 assert.deepEqual(problems, [], 'Kopfzeile weicht ab:\n' + problems.join('\n'));
-assert.match(headerFor('preise.html'), /<a class="nav-main" href="\/preise" aria-current="page">Preise<\/a>/);
+// Preise gehören zu Xyntal selbst: letzter Eintrag im Aufklapp-Menü „Produkte“, kein eigener Hauptlink
+assert.match(headerFor('preise.html'), /<a class="nav-dd__item" href="\/preise" aria-current="page"><span class="nav-dd__t">Preise<\/span>/);
+assert.ok(!headerFor('404.html').includes('class="nav-main" href="/preise"'), 'Preise stehen im Menü „Produkte“, nicht als eigener Hauptlink');
+assert.match(headerFor('404.html'), /<summary>Produkte<\/summary>[\s\S]*?href="\/abzeichen"[^\n]*\n\s*<a class="nav-dd__item" href="\/preise">[^\n]*\n\s*<\/div>/, 'Preise ist der letzte Eintrag unter „Produkte“');
 assert.match(headerFor('abzeichen.html'), /<a class="nav-dd__item" href="\/abzeichen" aria-current="page">/);
 // Dachmarke (docs/PLAN-DACHMARKE.md im App-Repo): Aufklapp-Menüs „Produkte“ und „Für Firmen“
 assert.match(headerFor('404.html'), /<summary>Produkte<\/summary>/);
