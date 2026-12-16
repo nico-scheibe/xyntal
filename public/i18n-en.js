@@ -1556,7 +1556,7 @@ window.XYNTAL_EN = {
   "Xyntal für Mac und Windows laden: Mac-App für Apple Silicon (M1 und neuer) ab macOS 13, signiert und von Apple notarisiert, und Windows-App für Windows 10 und 11.": "Download Xyntal for Mac and Windows: Mac app for Apple silicon (M1 and later) on macOS 13 or later, signed and notarized by Apple, and a Windows app for Windows 10 and 11.",
   "Xyntal für Mac und Windows": "Xyntal for Mac and Windows",
   "Die Xyntal-App für macOS und Windows: dein Profil, die Vorschläge, die Gespräche und deine Projekte an einem Ort.": "The Xyntal app for macOS and Windows: your profile, your suggestions, your conversations and your projects in one place.",
-  "Version 0.2.49 · DMG · 110,6 MB": "Version 0.2.49 · DMG · 110.6 MB",
+  "Version 0.2.52 · DMG · 110,8 MB": "Version 0.2.52 · DMG · 110.8 MB",
   "Version 0.2.48 · Installer · 48,1 MB": "Version 0.2.48 · Installer · 48.1 MB",
   "Windows 10 oder 11, 64 Bit.": "Windows 10 or 11, 64-bit.",
   "Zeigt Windows beim Start des Installers „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.": "If Windows shows “Windows protected your PC” when you start the installer, click “More info” and then “Run anyway”.",
