@@ -154,7 +154,7 @@ html.xmas-night .site-search__panel, html.xmas-night .notification-panel { backg
 .px-steps { margin: 0; padding: 8px 28px; list-style: none; }
 .px-steps li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 2px 16px; padding: 18px 0; border-bottom: 1px solid var(--px-hair); }
 .px-steps li:last-child { border-bottom: 0; }
-.px-steps__d { grid-row: span 2; color: var(--ac); padding-top: 3px; }
+.px-steps__d { grid-row: span 2; color: var(--t-2); font-size: .875rem; font-weight: 600; padding-top: 1px; }
 .px-steps__t { color: var(--t-1); font-weight: 600; }
 .px-steps__s { color: var(--t-2); font-size: .94rem; line-height: 1.45; }
 

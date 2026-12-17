@@ -10,7 +10,7 @@
 .sc button { font: inherit; color: inherit; cursor: pointer; }
 .sc a { color: var(--sc-key); }
 .sc-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.sc-mono { margin: 0; font: 500 12px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--sc-text-3); font-variant-numeric: tabular-nums; }
+.sc-mono { margin: 0; font: 500 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--sc-text-3); font-variant-numeric: tabular-nums; }
 
 .sc-open { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border: 1px solid var(--sc-line-2); border-radius: var(--r-ctl, 12px); background: var(--sc-bg); font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, calc(0.45 * var(--sh-k, 1))); transition: border-color 0.15s, background 0.15s; }
 .sc-open:hover { border-color: var(--sc-text); }
@@ -62,7 +62,7 @@
 .sc-me .sc-bubble { background: var(--sc-text); color: var(--sc-bg); }
 .sc-err .sc-bubble { border-color: var(--bd-6b4a3a, #6B4A3A); color: var(--sc-text-2); }
 .sc-reason { display: block; margin-top: 4px; font-size: 13px; color: var(--sc-text-3); }
-.sc-flag { display: inline-block; margin-top: 6px; font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--sc-text-3); font-variant-numeric: tabular-nums; }
+.sc-flag { display: inline-block; margin-top: 6px; font: 500 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--sc-text-3); font-variant-numeric: tabular-nums; }
 .sc-attchip, .sc-att span { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 12px; opacity: 0.8; }
 .sc-attchip svg, .sc-att svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
 .sc-me .sc-attchip { display: flex; }
@@ -76,7 +76,7 @@
 .sc-tool:disabled { opacity: 0.35; cursor: default; }
 .sc-tool[aria-pressed="true"] { color: var(--sc-key); }
 .sc-tool svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sc-ver { display: inline-flex; align-items: center; gap: 0; font: 12px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--sc-text-3); font-variant-numeric: tabular-nums; }
+.sc-ver { display: inline-flex; align-items: center; gap: 0; font: 13px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--sc-text-3); font-variant-numeric: tabular-nums; }
 .sc-btn { padding: 6px 10px; border: 1px solid var(--sc-line-2); border-radius: 999px; background: none; font-size: 13px !important; }
 .sc-btn:hover:not(:disabled) { border-color: var(--sc-text); }
 .sc-btn:disabled { opacity: 0.4; cursor: default; }

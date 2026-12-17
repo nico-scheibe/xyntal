@@ -92,7 +92,7 @@
 .xs-diag summary { padding:10px 0; cursor:pointer; color:var(--xs-ink); }
 .xs-diag dl { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px 18px; margin:0 0 12px; }
 .xs-diag dt { font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--xs-faint); }
-.xs-diag dd { margin:2px 0 0; color:var(--xs-ink); font:12px/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-wrap:anywhere; font-variant-numeric: tabular-nums; }
+.xs-diag dd { margin:2px 0 0; color:var(--xs-ink); font:13px/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow-wrap:anywhere; font-variant-numeric: tabular-nums; }
 .xs-diag ul { list-style:none; margin:0 0 12px; padding:0; display:flex; flex-wrap:wrap; gap:8px 14px; }
 
 /* Gespräch: die Person links, das Team rechts, Notizen gelb */

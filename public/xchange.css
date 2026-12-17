@@ -50,7 +50,7 @@ a:hover { text-decoration-color: var(--t-1); }
   background: linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 25% 100%;
   border-right: 1px solid var(--line); opacity: .4;
 }
-.xc-mono, .xc-label, .xc-kicker { font: 400 .72rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
+.xc-mono, .xc-label, .xc-kicker { font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 .xc-label, .xc-kicker { display: flex; align-items: center; gap: 12px; }
 .xc-label::before, .xc-kicker::before { content: ""; flex: none; width: 28px; height: 1px; background: var(--grad); }
 /* Zweite Zeile einer Überschrift: dünn und breit gegen die fette, schmale erste */
@@ -90,7 +90,7 @@ a:hover { text-decoration-color: var(--t-1); }
 .xc-facts li { display: grid; gap: 5px; padding: 0 clamp(14px, 1.8vw, 26px); border-left: 1px solid var(--line); }
 .xc-facts li:first-child { padding-left: 0; border-left: 0; }
 .xc-facts b { font: 700 clamp(1.15rem, 1.7vw, 1.6rem)/1.05 var(--f-display); font-stretch: 70%; letter-spacing: -.005em; }
-.xc-facts span { font: 400 .66rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
+.xc-facts span { font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .xc-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; } .xc-facts li:nth-child(3) { padding-left: 0; border-left: 0; } }
 
 /* Discord-Fenster: Rahmen wie die App-Fenster der Startseite, innen Discords Grautöne */
@@ -113,7 +113,7 @@ a:hover { text-decoration-color: var(--t-1); }
 .xc-msg__who { font-weight: 600; color: var(--fg-f2f3f5, #F2F3F5); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .xc-mock__react { display: flex; gap: 6px; margin-left: 48px; }
 .xc-mock__react span { font-size: 12.5px; padding: 2px 8px; border-radius: 8px; background: var(--bg-2b2d31, #2B2D31); border: 1px solid var(--bd-3f4147, #3F4147); }
-.xc-mock figcaption { margin-top: 12px; font: 400 .66rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); text-align: right; font-variant-numeric: tabular-nums; }
+.xc-mock figcaption { margin-top: 12px; font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .xc-mock__body { grid-template-columns: minmax(0, 1fr); } .xc-mock__side { display: none; } }
 
 /* ---------- Abschnitte: Etikett, große Zeile, daneben der erklärende Satz ---------- */
@@ -131,7 +131,7 @@ a:hover { text-decoration-color: var(--t-1); }
 @media (min-width: 720px) { .xc-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .xc-grid--3 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .xc-card { counter-increment: xc; display: grid; align-content: start; gap: 10px; padding: 22px 0 clamp(28px, 3.4vw, 48px); border-top: 1px solid var(--line-2); }
-.xc-grid--3 .xc-card::before { content: counter(xc, decimal-leading-zero); margin-bottom: 6px; font: 400 .72rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
+.xc-grid--3 .xc-card::before { content: counter(xc, decimal-leading-zero); margin-bottom: 6px; font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 .xc-card h3 { font: 700 clamp(1.25rem, 1.7vw, 1.6rem)/1.08 var(--f-display); font-stretch: 78%; letter-spacing: -.005em; }
 .xc-card p { color: var(--t-2); font-size: .97rem; line-height: 1.5; max-width: 42ch; }
 
@@ -140,7 +140,7 @@ a:hover { text-decoration-color: var(--t-1); }
 @media (min-width: 760px) { .xc-flow { grid-template-columns: repeat(4, minmax(0, 1fr)); } .xc-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .xc-flow::before, .xc-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 1px; background: var(--line-2); }
 .xc-flow li, .xc-steps li { position: relative; display: grid; align-content: start; justify-items: start; gap: 8px; max-width: 34ch; }
-.xc-flow__n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px; background: var(--g-2); box-shadow: inset 0 0 0 1px var(--line-2); font: 400 .8rem/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--t-1); font-variant-numeric: tabular-nums; }
+.xc-flow__n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px; background: var(--g-2); box-shadow: inset 0 0 0 1px var(--line-2); font: 400 .8125rem/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--t-1); font-variant-numeric: tabular-nums; }
 .xc-flow h3, .xc-steps h3 { font: 700 clamp(1.15rem, 1.5vw, 1.4rem)/1.1 var(--f-display); font-stretch: 78%; letter-spacing: -.005em; }
 .xc-flow p, .xc-steps p { font-size: .94rem; line-height: 1.5; color: var(--t-2); }
 .xc-steps .xc-btn { margin-top: 10px; }
@@ -169,7 +169,7 @@ a:hover { text-decoration-color: var(--t-1); }
 .xc-job header { display: grid; align-content: start; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .xc-job h3 { font: 800 clamp(1.7rem, 2.4vw, 2.3rem)/1 var(--f-display); font-stretch: 66%; letter-spacing: -.005em; overflow-wrap: anywhere; }
 .xc-job__about, .xc-job__time { font-size: .94rem; line-height: 1.45; color: var(--t-2); }
-.xc-job h4 { margin: 8px 0 0; font: 400 .66rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
+.xc-job h4 { margin: 8px 0 0; font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 .xc-job ul { display: grid; align-content: start; gap: 10px; font-size: .94rem; line-height: 1.45; }
 .xc-job li { position: relative; padding-left: 24px; color: var(--t-2); }
 .xc-job li::before { content: ""; position: absolute; left: 2px; top: .42em; width: 11px; height: 6px; border-left: 1.5px solid var(--t-3); border-bottom: 1.5px solid var(--t-3); transform: rotate(-45deg); }
@@ -193,7 +193,7 @@ a:hover { text-decoration-color: var(--t-1); }
 .xc-field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .xc-field label, .xc-field legend { padding: 0; font-weight: 600; font-size: .97rem; line-height: 1.35; color: var(--t-1); }
 .xc-field legend { margin-bottom: 8px; }
-.xc-opt { margin-left: 6px; font: 400 .66rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xc-opt { margin-left: 6px; font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xc-field input[type="text"], .xc-field input[type="email"], .xc-field input[type="url"], .xc-field select, .xc-field textarea {
   width: 100%; min-width: 0; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 10px;
   background: var(--g-3); color: var(--t-1); font: 400 1rem/1.45 var(--f-text);
@@ -293,7 +293,7 @@ html:not(.xmas) .xc-xm { display: none; }
 .xc-xm-pill {
   display: inline-flex; flex: none; align-items: center; gap: 8px; margin-block: -6px; padding: 5px 12px 5px 10px;
   border: 1px solid var(--xm-gold, #F2C879); border-radius: 999px;
-  font: 400 .66rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--xm-gold, #F2C879); font-variant-numeric: tabular-nums; }
+  font: 400 .8125rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--xm-gold, #F2C879); font-variant-numeric: tabular-nums; }
 .xc-xm-twinkle { animation: xc-xm-twinkle 3.6s ease-in-out infinite; }
 @keyframes xc-xm-twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .5; transform: scale(.78); } }
 @media (max-width: 640px) { .xc-xm-pill { position: absolute; left: 0; top: calc(100% + 10px); margin: 0; } html.xmas .xc-hero .xc-kicker { margin-bottom: 35px; } }
@@ -315,7 +315,7 @@ html.xmas .xc-xm-band { display: flex; }
 .xc-xm-band h2 { font: 700 clamp(1.4rem, 2.2vw, 2rem)/1.05 var(--f-display); font-stretch: 78%; letter-spacing: -.005em; }
 .xc-xm-band p { color: var(--fg-c9d3cf, #C9D3CF); font-size: .97rem; line-height: 1.5; max-width: 64ch; }
 .xc-xm-band__chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.xc-xm-band__chips li { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(242, 200, 121, .4); font: 400 .78rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--xm-gold, #F2C879); font-variant-numeric: tabular-nums; }
+.xc-xm-band__chips li { padding: 8px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(242, 200, 121, .4); font: 400 .8125rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--xm-gold, #F2C879); font-variant-numeric: tabular-nums; }
 /* Mehrwert-Nummern mit goldenem Stern */
 html.xmas .xc-grid--3 .xc-card::before { content: "\2726  " counter(xc, decimal-leading-zero); white-space: pre; color: var(--xm-gold, #F2C879); }
 /* 4. Dünne zweite Zeile unter „Mehr ist geplant.“ */
@@ -323,7 +323,7 @@ html.xmas .xc-grid--3 .xc-card::before { content: "\2726  " counter(xc, decimal-
 /* 5. Gruß unter dem Schluss (Stern darüber) */
 .xc-final .xc-xm-wish {
   display: grid; justify-items: start; gap: 12px; width: auto; max-width: 62ch; margin-top: clamp(28px, 4vw, 48px); padding-top: 0; border-top: 0;
-  font: 400 .72rem/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--xm-gold, #F2C879); font-variant-numeric: tabular-nums; }
+  font: 400 .8125rem/1.5 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--xm-gold, #F2C879); font-variant-numeric: tabular-nums; }
 /* 6. Schluss als tannengrüne Fläche mit goldenem Rand und Schein */
 html.xmas .xc-final {
   padding: clamp(36px, 6vw, 88px) clamp(22px, 5vw, 72px); border-radius: 24px;

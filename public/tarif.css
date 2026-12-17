@@ -24,7 +24,7 @@
 
 /* Große Zeilen: Archivo, schmal gesetzt */
 .tf h2 { font-family: var(--tf-display) !important; font-weight: 800 !important; letter-spacing: -.01em !important; font-stretch: 62%; font-size: clamp(2rem, 4vw, 3.5rem); line-height: .95; margin: 0; color: var(--tf-t1); }
-.tf h2.tf-label, .tf-label { font: 400 .75rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em !important; font-stretch: 100%; color: var(--tf-t3); font-variant-numeric: tabular-nums; }
+.tf h2.tf-label, .tf-label { font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em !important; font-stretch: 100%; color: var(--tf-t3); font-variant-numeric: tabular-nums; }
 .tf-big { margin: 0; font: 800 clamp(2.6rem, 5vw, 4.5rem)/.95 var(--tf-display); font-stretch: 62%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tf-big--acc { color: var(--tf-acc); }
 .tf .xm-billing-text { font-size: 1rem; color: var(--tf-t2); }
