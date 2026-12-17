@@ -11,7 +11,7 @@
   --fd-panel-2: var(--panel-3, #20201E);
   --fd-line: var(--border, #2B2B28);
   --fd-line-2: var(--border-2, #45453F);
-  --fd-mono: var(--mono, "JetBrains Mono", ui-monospace, Menlo, monospace);
+  --fd-mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 .fd [hidden] { display: none !important; }
 .fd :focus-visible { outline: 2px solid var(--fd-accent); outline-offset: 2px; }
@@ -36,7 +36,7 @@
 }
 .fd-tab:hover { color: var(--fd-text); }
 .fd-tab[aria-pressed="true"] { color: var(--fd-text); font-weight: 700; border-bottom-color: var(--fd-accent); }
-.fd-count { color: var(--fd-muted); font-family: var(--fd-mono); font-size: 13px; font-weight: 400; }
+.fd-count { color: var(--fd-muted); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .fd-count:empty { display: none; }
 .fd-sort { margin: 0; padding: 12px 0; color: var(--fd-muted); font-size: 13px; }
 
@@ -74,14 +74,14 @@
 .fd-ring circle { fill: none; stroke-width: 3; }
 .fd-ring .fd-ring-track { stroke: var(--fd-line-2); }
 .fd-ring .fd-ring-value { stroke: var(--fd-accent); }
-.fd-ring-num { position: relative; color: var(--fd-text); font-family: var(--fd-mono); font-size: 16px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.fd-ring-num { position: relative; color: var(--fd-text); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .fd-ring-num small { color: var(--fd-muted); font-size: 11px; font-weight: 400; }
 .fd-ring-lg { width: 112px; height: 112px; }
 .fd-ring-lg circle { stroke-width: 2.4; }
 .fd-ring-lg .fd-ring-num { font-size: 32px; }
 .fd-ring-lg .fd-ring-num small { font-size: 16px; }
 
-.fd-label { margin: 0; color: var(--fd-muted); font-family: var(--fd-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.fd-label { margin: 0; color: var(--fd-muted); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .fd-label-fit { color: var(--fd-accent); }
 .fd-label-open { color: var(--fd-open); }
 .fd-seek { display: grid; gap: 8px; }
@@ -161,7 +161,7 @@
 .fd-factors { display: grid; gap: 20px; }
 .fd-factor { display: grid; gap: 8px; min-width: 0; }
 .fd-factor-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--fd-text); font-size: 14px; font-weight: 600; }
-.fd-factor-head b { font-family: var(--fd-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.fd-factor-head b { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 500; font-variant-numeric: tabular-nums; }
 .fd-bar-track { display: block; height: 6px; border-radius: 3px; background: var(--fd-line-2); overflow: hidden; }
 .fd-bar-track i { display: block; height: 100%; border-radius: inherit; background: var(--fd-accent); }
 .fd-bar-track.fd-is-open i { background: var(--fd-open); }
@@ -176,7 +176,7 @@
   padding: 12px 16px; border: 1px solid var(--fd-line-2); border-radius: var(--r-card, 16px); background: var(--fd-panel-2);
 }
 .fd-bar-who { flex: 1 1 200px; min-width: 0; margin: 0; color: var(--fd-text); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-.fd-bar-who span { color: var(--fd-muted); font-family: var(--fd-mono); font-size: 13px; font-weight: 400; white-space: nowrap; }
+.fd-bar-who span { color: var(--fd-muted); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 400; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fd-bar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .fd-bar-actions .fd-btn { position: relative; }
 

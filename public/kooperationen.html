@@ -31,7 +31,7 @@
   <script src="cosmos.js?v=45" defer></script>
   <style>
     .koop { padding-bottom: 72px; }
-    .koop-mono { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .koop-mono { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
     .koop-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 56px; padding: 88px 0 96px; }
     .koop-hero-text { flex: 999 1 520px; min-width: 0; }
     .koop-pill { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 28px; padding: 7px 14px; border: 1px solid rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.3); border-radius: 999px; color: var(--ice); }
@@ -46,7 +46,7 @@
     .koop-actions .btn-quiet { padding: 0 24px; font-size: 15px; font-weight: 500; color: var(--text); border-color: var(--line-2); background: transparent; }
     .koop-actions .btn-quiet:hover { border-color: var(--text-2); background: transparent; }
     .koop-arrow { width: 16px; height: 16px; flex: none; }
-    .koop-checks { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 44px 0 0; padding: 0; list-style: none; font-family: var(--f-mono); font-size: 12.5px; color: var(--text-2); }
+    .koop-checks { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 44px 0 0; padding: 0; list-style: none; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12.5px; color: var(--text-2); font-variant-numeric: tabular-nums; }
     .koop-checks li { display: inline-flex; align-items: center; gap: 8px; }
     .koop-checks svg { width: 14px; height: 14px; color: var(--ice); }
     .koop-preview { flex: 1 1 340px; min-width: 0; max-width: 440px; position: relative; }
@@ -54,18 +54,18 @@
     .koop-card { position: relative; padding: 28px; background: var(--bg-1a1a18, #1A1A18); border: 1px solid var(--bd-2e2e2a, #2E2E2A); border-radius: 22px; box-shadow: 0 30px 80px rgba(0, 0, 0, calc(0.45 * var(--sh-k, 1))); }
     .koop-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .koop-card-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
-    .koop-logo { flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--bg-24302e, #24302E); border: 1px dashed rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.5); display: flex; align-items: center; justify-content: center; font-family: var(--f-mono); font-size: 11px; color: var(--ice); }
+    .koop-logo { flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--bg-24302e, #24302E); border: 1px dashed rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.5); display: flex; align-items: center; justify-content: center; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; color: var(--ice); font-variant-numeric: tabular-nums; }
     .koop-card-name { font-weight: 600; font-size: 17px; color: var(--text); }
     .koop-card-cat { font-size: 13px; color: var(--text-2); }
-    .koop-badge { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--fill-ac, var(--ice)); color: var(--ice-ink); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .koop-badge { flex: none; padding: 5px 10px; border-radius: 999px; background: var(--fill-ac, var(--ice)); color: var(--ice-ink); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
     .koop-card-text { margin-top: 22px; font-size: 15px; color: var(--fg-b8b5ae, #B8B5AE); }
     .koop-deal { margin-top: 22px; padding: 18px 20px; border-radius: 14px; background: var(--bg); border: 1px solid var(--bd-2e2e2a, #2E2E2A); }
     .koop-deal .koop-mono { font-size: 11px; color: var(--text-2); }
     .koop-deal-value { margin-top: 6px; font-family: var(--f-display); font-weight: 700; font-size: 24px; letter-spacing: -0.02em; color: var(--text); }
     .koop-card-foot { margin-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-    .koop-card-foot span:first-child { font-family: var(--f-mono); font-size: 12px; color: var(--text-2); }
+    .koop-card-foot span:first-child { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
     .koop-card-foot span:last-child { color: var(--ice); font-weight: 600; white-space: nowrap; }
-    .koop-preview-note { position: relative; margin: 22px 0 0 4px; font-family: var(--f-mono); font-size: 12px; color: var(--text-2); }
+    .koop-preview-note { position: relative; margin: 22px 0 0 4px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
     .koop-section { padding: 88px 0; border-top: 1px solid rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.08); }
     .koop-split { display: flex; flex-wrap: wrap; gap: 40px 64px; }
     .koop-split > :first-child { flex: 1 1 280px; }
@@ -91,7 +91,7 @@
     .koop-list strong { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; color: var(--text); }
     .koop-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; background: rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.12); display: flex; align-items: center; justify-content: center; color: var(--ice); }
     .koop-ico svg { width: 18px; height: 18px; }
-    .koop-letter { flex: none; width: 40px; padding-top: 2px; font-family: var(--f-mono); font-size: 13px; color: var(--ice); }
+    .koop-letter { flex: none; width: 40px; padding-top: 2px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--ice); font-variant-numeric: tabular-nums; }
     .koop-steps { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 24px; counter-reset: koop; }
     .koop-steps li { position: relative; padding-top: 28px; border-top: 2px solid var(--line-2); color: var(--text-2); font-size: 15px; line-height: 1.6; counter-increment: koop; }
     .koop-steps li:first-child { border-top-color: var(--ice); }
@@ -115,7 +115,7 @@
     .koop-cta .koop-actions { margin-top: 0; flex-direction: column; align-items: flex-start; gap: 10px; }
     .koop-cta .btn-primary { background: var(--ice-ink) !important; border-color: var(--ice-ink) !important; color: var(--text) !important; }
     .koop-cta .btn-primary:hover { background: var(--bg-000000, #000) !important; border-color: var(--bd-000000, #000) !important; }
-    .koop-mail { font-family: var(--f-mono); font-size: 13px; color: #1F3A36 !important; }
+    .koop-mail { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: #1F3A36 !important; font-variant-numeric: tabular-nums; }
     .koop-fine { margin-top: 40px; font-size: 13px; color: var(--text-2); }
     @media (min-width: 560px) {
       .koop-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }

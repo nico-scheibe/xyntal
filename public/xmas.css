@@ -264,7 +264,7 @@ html.xmas .top > .top__logo.xmas-logo-on { margin-right: max(0px, calc(28px - va
 .xmas-gift-card__code {
   flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 12px;
   border: 1px dashed rgba(242, 200, 121, .6); border-radius: var(--r-card, 16px); background: rgba(0, 0, 0, .18);
-  font: 600 26px/1 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; letter-spacing: .08em; color: #fff;
+  font: 600 26px/1 ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; letter-spacing: .08em; color: #fff;
   user-select: all; -webkit-user-select: all;
 }
 .xmas-gift-card__copy, .xmas-gift-card__cta {

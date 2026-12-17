@@ -6,7 +6,7 @@
 .tpl-steps li { display: flex; align-items: center; gap: 8px; }
 .tpl-steps .mono { color: var(--accent); font-size: 12px; }
 .tpl-keep { margin-top: 10px !important; font-size: 13px; color: var(--text-3) !important; }
-.mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.mono { font-family: "IBM Plex Mono", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .tpl-muted { color: var(--text-2); font-size: 13px; line-height: 1.5; margin: 0; }
 .tpl-h2 { font-size: 18px; margin: 0 0 12px; display: flex; gap: 10px; align-items: baseline; }
 

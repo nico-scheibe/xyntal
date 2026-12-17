@@ -19,7 +19,7 @@
   --err: var(--fg-e8907f, #E8907F);
   --f-display: "Manrope", sans-serif;
   --f-text: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --f-serif: "Manrope", sans-serif;
   --pad: clamp(20px, 4.2vw, 76px);
   --gap: clamp(16px, 2vw, 32px);
@@ -49,7 +49,7 @@
    hier gehen sie über --fw und --ls, die jede Überschrift selbst setzen kann. */
 .xs :is(h1, h2, h3) { font-family: var(--f-display) !important; font-weight: var(--fw, 800) !important; letter-spacing: var(--ls, -.01em) !important; text-wrap: balance; }
 .xs legend { font-family: inherit !important; font-weight: inherit !important; letter-spacing: inherit !important; }
-.xs legend.xs-mono { font-family: var(--f-mono) !important; font-weight: 400 !important; letter-spacing: .06em !important; }
+.xs legend.xs-mono { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; font-weight: 400 !important; letter-spacing: .01em !important; font-variant-numeric: tabular-nums; }
 :where(.xs) :is(p, dd, li) { text-wrap: pretty; }
 :where(.xs) :is(ul, ol) { list-style: none; }
 :where(.xs) a { color: inherit; text-decoration: none; }
@@ -81,7 +81,7 @@
 .xs-skip:focus { top: 12px; }
 
 /* ---------- 3 Bausteine ---------- */
-.xs-mono { font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); font-variant-numeric: tabular-nums; }
+.xs-mono { font: 400 .72rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 .xs-label { display: flex; align-items: center; gap: 12px; }
 .xs-label::before { content: ""; flex: none; width: 28px; height: 1px; background: var(--grad); transform-origin: 0 50%; }
 .xs-label b { color: var(--t-1); font-weight: 400; }
@@ -155,7 +155,7 @@
 .xs-seg button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 999px; color: var(--t-2); font: 500 .94rem/1 var(--f-text); white-space: nowrap; transition: color .25s; }
 .xs-seg button:hover { color: var(--t-1); }
 .xs-seg button[aria-pressed="true"] { color: var(--g-0); }
-.xs-seg button small { font: 400 .68rem/1 var(--f-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--cy); transition: color .25s; }
+.xs-seg button small { font: 400 .68rem/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--cy); transition: color .25s; font-variant-numeric: tabular-nums; }
 .xs-seg button[aria-pressed="true"] small { color: var(--g-0); }
 .xs-seg__thumb { position: absolute; z-index: 0; inset: 4px; border-radius: 999px; background: var(--t-1); clip-path: inset(0 var(--r, 50%) 0 var(--l, 0px) round 999px); transition: clip-path .5s var(--ease); }
 .xs-seg:not(.is-ready) .xs-seg__thumb { opacity: 0; }
@@ -194,7 +194,7 @@
 .xs-cmp tbody th, .xs-cmp tbody td { padding: 13px 14px; border-bottom: 1px solid var(--line); line-height: 1.35; }
 .xs-cmp tbody th { padding-left: 0; color: var(--t-2); font-weight: 400; }
 .xs-cmp tbody td { font-variant-numeric: tabular-nums; }
-.xs-cmp tbody tr.is-group th { padding-top: 34px; border-bottom-color: var(--line-2); font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.xs-cmp tbody tr.is-group th { padding-top: 34px; border-bottom-color: var(--line-2); font: 400 .72rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 .xs-cmp td, .xs-cmp thead th { transition: background-color .35s, color .35s; }
 .xs-cmp .is-sel { background: rgba(var(--t-rgb), .045); }
 .xs-cmp thead th.is-sel { background: var(--g-3); box-shadow: 0 1px 0 var(--line-2), inset 0 2px 0 0 var(--cy); }
@@ -249,7 +249,7 @@
 .xs-q[open] summary i { transform: rotate(180deg); box-shadow: inset 0 0 0 1px var(--t-2); }
 .xs-q[open] summary i::after { transform: rotate(0deg); }
 .xs-q__a { display: grid; gap: 14px; justify-items: start; padding: 2px 48px 28px 0; color: var(--t-2); max-width: 62ch; }
-.xs-q__link { font: 400 .7rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); transition: color .2s; }
+.xs-q__link { font: 400 .7rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); transition: color .2s; font-variant-numeric: tabular-nums; }
 .xs-q__link:hover { color: var(--t-1); }
 @media (max-width: 860px) {
   .xs-faq__head, .xs-faq__list { grid-column: 1 / -1; }
@@ -292,7 +292,7 @@
   --spring: cubic-bezier(.3, 1.35, .5, 1);
   --f-display: "Manrope", sans-serif;
   --f-text: "Manrope", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--t-1); font-family: var(--f-text);
 }
 :where(.xt) *, :where(.xt) *::before, :where(.xt) *::after { box-sizing: border-box; }
@@ -307,7 +307,7 @@
 .xt-cycle__w { color: var(--t-3); cursor: pointer; user-select: none; transition: color .25s; }
 .xt-cycle__w.is-on { color: var(--t-1); }
 .xt .xt-switch { min-height: 44px; padding: 0; }
-.xt-cycle__save { padding: 5px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .45); color: var(--cy); font: 400 .72rem/1.2 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; }
+.xt-cycle__save { padding: 5px 11px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(140, 207, 198, .45); color: var(--cy); font: 400 .72rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 
 /* /tarif: eigener Abschnitt mit Überschrift und Schalter in einer Zeile */
 .xt-section { margin-top: 36px; }
@@ -316,7 +316,7 @@
 
 /* Reihen und Raster */
 .xt-row + .xt-row { margin-top: clamp(40px, 5vw, 64px); }
-.xt-row__label { margin-bottom: 18px; font: 400 .72rem/1.4 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--t-3); }
+.xt-row__label { margin-bottom: 18px; font: 400 .72rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
 .xt-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch; padding-top: 8px; }
 .xt-co { display: grid; align-content: start; gap: 14px; justify-items: start; padding: 24px 4px 0 0; }
 .xt-co__h { font: 800 clamp(1.8rem, 2.6vw, 2.6rem)/.95 var(--f-display); font-stretch: 62%; letter-spacing: -.01em; }
@@ -343,7 +343,7 @@
 .xt-card__head { display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--head); color: var(--ink); }
 .xt-card__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; min-height: 2.4rem; }
 .xt .xt-card__name { font-family: var(--f-display) !important; font-weight: 800 !important; letter-spacing: -.01em !important; font-size: 2.4rem; line-height: 1; font-stretch: 62%; color: inherit; overflow-wrap: anywhere; }
-.xt-card__tag { flex: none; padding: 5px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; font: 400 .68rem/1.2 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+.xt-card__tag { flex: none; padding: 5px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px currentColor; font: 400 .68rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xt-card__blurb { min-height: calc(2 * 1.45em); font-size: .95rem; line-height: 1.45; }
 .xt-card__cost { display: grid; gap: 6px; }
 .xt-card__price { font: 800 clamp(2.2rem, 22cqi, 3.2rem)/1 var(--f-display); font-stretch: 62%; letter-spacing: -.01em; min-height: 1em; }
