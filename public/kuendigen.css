@@ -21,7 +21,7 @@
 .kd-done h2 { margin: 6px 0 20px; font: 600 clamp(1.6rem, 3vw, 2.2rem)/1.1 var(--f); }
 .kd-done dl { margin: 0 0 20px; border-top: 1px solid var(--border); }
 .kd-done dl > div { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.kd-done dt { color: var(--text-3); font: 500 12px/1.6 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.kd-done dt { color: var(--text-3); font: 500 13px/1.6 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .kd-done dd { margin: 0; overflow-wrap: anywhere; }
 .kd-done > p { color: var(--text-2); }
 .kd-done-act { display: flex; flex-wrap: wrap; gap: 12px; }

@@ -584,7 +584,7 @@ legend { font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; 
   gap: 10px 20px;
   margin-top: 28px;
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3); font-variant-numeric: tabular-nums; }
 .quote figcaption a {
   color: var(--text-2);
@@ -615,7 +615,7 @@ legend { font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; 
 }
 .rail-idx {
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--accent);
   padding-top: 6px; font-variant-numeric: tabular-nums; }
 .rail h3 {
@@ -627,7 +627,7 @@ legend { font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; 
 .rail-note {
   margin: 28px 0 0;
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-3); font-variant-numeric: tabular-nums; }
 .stack {
   display: grid;
@@ -641,7 +641,7 @@ legend { font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 700; 
 }
 .stack-label {
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: .01em;
   color: var(--text-3);
   padding: 10px 18px 14px;
@@ -944,7 +944,7 @@ body::before {
 /* Labels: Monospace, Zahl in Akzent, kein Leuchtpunkt */
 .eyebrow {
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
@@ -979,19 +979,19 @@ kbd {
 .hero h1 em { background: none; color: var(--accent); -webkit-text-fill-color: currentColor; }
 .hero .lead { margin: 0 0 32px; max-width: 34rem; }
 .hero .btn-row { justify-content: flex-start; }
-.hero-meta { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-3); margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-variant-numeric: tabular-nums; }
+.hero-meta { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--text-3); margin-top: 28px; display: flex; flex-wrap: wrap; gap: 6px 20px; font-variant-numeric: tabular-nums; }
 .hero-meta span { margin: 0; color: var(--text-3); }
 .hero-meta i { font-style: normal; color: var(--green); }
 .cursor-blink { display: inline-block; width: 0.5ch; background: var(--fill-ac, var(--accent)); animation: blink 1.1s steps(1) infinite; margin-left: 2px; }
 @keyframes blink { 50% { opacity: 0; } }
-.graph-hint { position: absolute; right: 16px; bottom: 16px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-3); pointer-events: none; font-variant-numeric: tabular-nums; }
+.graph-hint { position: absolute; right: 16px; bottom: 16px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--text-3); pointer-events: none; font-variant-numeric: tabular-nums; }
 @media (max-width: 719px) { .graph-hint { display: none; } }
 
 /* App-Vorschau: eigener Abschnitt, neigt sich zur Maus */
 .preview-stage { perspective: 1600px; padding: 0 0 40px; }
 .app-preview { margin: 0 auto; transform-style: preserve-3d; transition: transform 0.4s cubic-bezier(.2,.7,.2,1); will-change: transform; }
 .app-titlebar { align-items: center; }
-.app-titlebar .path { margin-left: 12px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.app-titlebar .path { margin-left: 12px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- Spotlight auf Karten ---------- */
 .feature, .card, .plan, .perk, .list li { position: relative; overflow: hidden; }
@@ -1006,7 +1006,7 @@ kbd {
   background: none;
 }
 .feature:hover::after, .card:hover::after, .plan:hover::after, .perk:hover::after, .list li:hover::after { opacity: 1; }
-.feature .idx, .card .idx { position: absolute; top: 18px; right: 20px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.feature .idx, .card .idx { position: absolute; top: 18px; right: 20px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 
 /* ---------- Einblenden beim Scrollen ---------- */
 .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s cubic-bezier(.2,.7,.2,1), transform 0.6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
@@ -1081,7 +1081,7 @@ main > section, .card, .feature, .plan { animation: none; }
 
 /* Ticker unter dem Hero: echte Kategorien aus dem Matching */
 .ticker { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: hidden; background: var(--panel); }
-.ticker-track { display: flex; gap: 40px; width: max-content; padding: 14px 0; animation: tick 48s linear infinite; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.ticker-track { display: flex; gap: 40px; width: max-content; padding: 14px 0; animation: tick 48s linear infinite; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .ticker-track span b { color: var(--text-2); font-weight: 500; }
 .ticker:hover .ticker-track { animation-play-state: paused; }
 @keyframes tick { to { transform: translateX(-50%); } }
@@ -1256,7 +1256,7 @@ html[lang="de"] .legal-en-note { display: none; }
   gap: 0;
   margin: 0;
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   letter-spacing: .01em;
   color: var(--text-2); font-variant-numeric: tabular-nums; }
@@ -1300,11 +1300,11 @@ html[lang="de"] .legal-en-note { display: none; }
 }
 #eintragen .check {
   font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--text-2); font-variant-numeric: tabular-nums; }
 #eintragen .check a { color: var(--text); text-decoration: none; border-bottom: 1px solid var(--border-2); }
-#eintragen .waitlist-next { margin: 0; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-variant-numeric: tabular-nums; }
+#eintragen .waitlist-next { margin: 0; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-variant-numeric: tabular-nums; }
 #eintragen .waitlist-next a { color: var(--text-2); text-decoration: none; }
 #eintragen .waitlist-next a:hover { color: var(--text); }
 @media (max-width: 559px) {
@@ -1330,7 +1330,7 @@ html[lang="de"] .legal-en-note { display: none; }
 .project-pitch { margin: 0; font-size: 16px; color: var(--text); line-height: 1.45; }
 .project-more summary { cursor: pointer; color: var(--text-2); font-size: 14px; }
 .project-more p { margin: 8px 0 0; color: var(--text-2); font-size: 14px; overflow-wrap: anywhere; }
-.project-roles h3 { margin: 6px 0 8px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: .01em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.project-roles h3 { margin: 6px 0 8px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .01em; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .project-roles ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .role-row {
   display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center;
@@ -1386,11 +1386,11 @@ html[lang="de"] .legal-en-note { display: none; }
   .join-layout { grid-template-columns: 300px minmax(0, 1fr); gap: 64px; align-items: start; }
   .join-aside { position: sticky; top: 96px; }
 }
-.join-section-head { margin: 0 0 16px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 500; letter-spacing: .01em; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.join-section-head { margin: 0 0 16px; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: .01em; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .join-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .join-steps li { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--border); }
 .join-steps li:last-child { border-bottom: 1px solid var(--border); }
-.join-steps li > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.45); color: var(--accent); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-variant-numeric: tabular-nums; }
+.join-steps li > span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.45); color: var(--accent); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-variant-numeric: tabular-nums; }
 .join-steps strong { display: block; font-size: 15px; }
 .join-steps p { margin: 4px 0 0; font-size: 13.5px; color: var(--text-2); line-height: 1.5; }
 .join-honest { margin: 18px 0 0; font-size: 13px; color: var(--text-3); }
@@ -1491,14 +1491,14 @@ html[lang="de"] .legal-en-note { display: none; }
   grid-row: span 2;
   display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
   border: 1px solid rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.45); color: var(--accent);
-  font: 12px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+  font: 13px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .beta-steps b { color: var(--text); font-weight: 600; }
 
 .beta-apply { margin-top: 40px; max-width: 760px; }
 .beta-form-head { font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0; }
 .beta-form-head .prompt { margin-right: 4px; }
 .beta-why textarea { min-height: 170px; }
-.why-count { font-weight: 400; font-size: 12px; color: var(--text-3); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; justify-self: end; font-variant-numeric: tabular-nums; }
+.why-count { font-weight: 400; font-size: 13px; color: var(--text-3); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; justify-self: end; font-variant-numeric: tabular-nums; }
 .why-count.is-ok { color: var(--accent); }
 .beta-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .beta-done { gap: 10px; }

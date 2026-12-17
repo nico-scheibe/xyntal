@@ -55,7 +55,7 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
   font-style: normal; color: var(--accent);
   background: none; -webkit-text-fill-color: currentColor;
 }
-.eyebrow, .label, .chapter-no { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em; font-size: 12px; font-variant-numeric: tabular-nums; }
+.eyebrow, .label, .chapter-no { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em; font-size: 13px; font-variant-numeric: tabular-nums; }
 .eyebrow b { color: var(--text); }
 
 /* Kopfzeile */
@@ -71,7 +71,7 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
 
 /* Sprachumschalter */
 .lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 2px; border-radius: 999px; background: transparent; border: 1px solid var(--border-2); margin-left: auto; margin-right: 8px; }
-.lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 12px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
+.lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
 .lang-switch button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
 /* Buttons */

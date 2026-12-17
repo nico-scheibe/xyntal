@@ -250,7 +250,7 @@ body.messages-page .site-footer { display: none; }
 .xc-composer > [data-composer-top]:not(:empty) { display: grid; gap: 6px; padding: 4px 4px 0; }
 .xc-compose-row { display: flex; align-items: flex-end; gap: 1px; }
 .xc-compose-row .xc-icon { width: 32px; height: 32px; margin-bottom: 2px; border-radius: 8px; }
-.xc-gif-btn { width: auto !important; min-width: 34px; height: 22px !important; margin: 0 2px 7px !important; padding: 0 6px; border: 1px solid var(--xc-line-2) !important; border-radius: 6px !important; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px !important; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.xc-gif-btn { width: auto !important; min-width: 34px; height: 22px !important; margin: 0 2px 7px !important; padding: 0 6px; border: 1px solid var(--xc-line-2) !important; border-radius: 6px !important; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px !important; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xc-gif-btn:hover { border-color: var(--xc-line-3) !important; }
 .xc-input-wrap { position: relative; flex: 1; min-width: 0; margin: 0 4px; }
 .xc-input-wrap textarea { display: block; width: 100%; min-height: 36px; max-height: 180px; padding: 8px 6px; border: 0; background: none; box-shadow: none !important; resize: none; font-size: 14.5px; line-height: 1.4; color: var(--xc-text); }
