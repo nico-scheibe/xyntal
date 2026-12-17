@@ -55,6 +55,26 @@ struct CommunityInfoView: View {
                     infoRow("Meine Beiträge", value: "\(settings.myPostCount)")
                 }
             }
+            if !community.official {
+                Section {
+                    NavigationLink {
+                        CommunityEventsView(communityId: store.id,
+                                            canManage: settings.role == "owner" || settings.role == "moderator")
+                    } label: {
+                        Label("Events", systemImage: "calendar").font(.body.weight(.medium))
+                    }
+                    NavigationLink {
+                        CommunityPartnersView(communityId: store.id)
+                    } label: {
+                        Label("Partner", systemImage: "storefront").font(.body.weight(.medium))
+                    }
+                    NavigationLink {
+                        MyEventTicketsView()
+                    } label: {
+                        Label("Meine Tickets", systemImage: "ticket").font(.body.weight(.medium))
+                    }
+                }
+            }
             if settings.canApprove {
                 Section("Moderation") {
                     NavigationLink {
