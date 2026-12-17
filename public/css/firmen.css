@@ -70,7 +70,7 @@
 .fm-table td ul { padding: 0; list-style: none; }
 .fm-table td li { position: relative; padding-left: 16px; }
 .fm-table td li + li { margin-top: 4px; }
-.fm-table td li::before { content: "+"; position: absolute; left: 0; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ac); font-variant-numeric: tabular-nums; }
+.fm-table td li::before { content: "+"; position: absolute; left: 0; font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); color: var(--ac); font-variant-numeric: tabular-nums; }
 .fm-table td.fm-no li::before { content: "–"; color: var(--t-3); }
 .fm-table td.fm-no { color: var(--t-3); }
 .fm-table .fm-num { font: var(--fm-mono); color: var(--t-1); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -123,7 +123,7 @@
 .fm-ms .is-done span:nth-child(2) { color: var(--t-3); }
 .fm-ms .is-now i { box-shadow: inset 0 0 0 3px var(--ac); }
 .fm-ms .is-now span:nth-child(2) { color: var(--t-1); }
-.fm-tag { font: 400 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 5px 7px; border-radius: 4px; border: 1px solid var(--fm-row); color: var(--t-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fm-tag { font: 400 13px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); padding: 5px 7px; border-radius: 4px; border: 1px solid var(--fm-row); color: var(--t-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .fm-tag--ac { border-color: rgba(var(--ac-rgb), .45); color: var(--ac); }
 .fm-files { padding: 0; list-style: none; border-top: 1px solid var(--fm-row); }
 .fm-files li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--fm-row); color: var(--t-2); }
@@ -145,7 +145,7 @@
 .fm-q { border-bottom: 1px solid var(--fm-row); }
 .fm-q summary { display: flex; justify-content: space-between; align-items: center; gap: 24px; min-height: 56px; padding: 20px 0; cursor: pointer; list-style: none; font: 600 22px/1.25 var(--f-display); letter-spacing: -.02em; color: var(--t-1); }
 .fm-q summary::-webkit-details-marker { display: none; }
-.fm-q summary::after { content: "+"; flex: none; font: 400 22px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--t-3); transition: transform .2s var(--ease); font-variant-numeric: tabular-nums; }
+.fm-q summary::after { content: "+"; flex: none; font: 400 22px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); color: var(--t-3); transition: transform .2s var(--ease); font-variant-numeric: tabular-nums; }
 .fm-q[open] summary::after { transform: rotate(45deg); color: var(--ac); }
 .fm-q summary:hover::after { color: var(--t-1); }
 .fm-q p { max-width: 62ch; padding: 0 0 24px; font-size: 17px; line-height: 1.6; color: var(--t-2); }

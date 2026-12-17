@@ -263,7 +263,7 @@ a.pc-ib:hover, button.pc-ib:hover { transform: translateY(-2px); filter: brightn
 /* ---- Countdown ---- */
 .pc-cd { display: grid; place-content: center; justify-items: center; gap: .15em; height: 100%; padding: .3em .6em; box-sizing: border-box; text-align: center; overflow: hidden; }
 .pc-cd-l { font-size: .42em; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
-.pc-cd-n { font: 700 1em/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.pc-cd-n { font: 700 1em/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .pc-cd.is-done .pc-cd-n { animation: pc-hover-pulse 1.2s ease-in-out infinite; }
 
 /* ---- Hintergrund: bewegter Verlauf, Video ---- */

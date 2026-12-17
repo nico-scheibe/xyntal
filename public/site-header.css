@@ -137,7 +137,7 @@
   display: inline-flex; align-items: center; flex: none; order: 6; height: 32px; padding: 3px; box-sizing: border-box;
   border-radius: 999px; background: transparent; border: 0; box-shadow: inset 0 0 0 1px var(--nh-line); margin: 0 0 0 22px;
 }
-.nav .lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--nh-3); font: 500 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; cursor: pointer; transition: color .2s, background .2s; font-variant-numeric: tabular-nums; }
+.nav .lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--nh-3); font: 500 13px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); cursor: pointer; transition: color .2s, background .2s; font-variant-numeric: tabular-nums; }
 .nav .lang-switch button:hover { color: var(--nh-1); }
 .nav .lang-switch button[aria-pressed="true"] { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.12); color: var(--nh-1); }
 .nav .lang-switch button:focus-visible { outline-offset: 2px; border-radius: 999px; }

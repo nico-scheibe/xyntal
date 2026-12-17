@@ -31,7 +31,7 @@
   --r-card: 16px; --r-ctl: 12px; --r-modal: 20px;
   --f: "Manrope", sans-serif;
   --f-text: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   --f-hack: var(--f);
 }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-color: #45453F transparent; }
@@ -55,7 +55,7 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
   font-style: normal; color: var(--accent);
   background: none; -webkit-text-fill-color: currentColor;
 }
-.eyebrow, .label, .chapter-no { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em; font-size: 13px; font-variant-numeric: tabular-nums; }
+.eyebrow, .label, .chapter-no { font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif) !important; letter-spacing: .01em; font-size: 13px; font-variant-numeric: tabular-nums; }
 .eyebrow b { color: var(--text); }
 
 /* Kopfzeile */
@@ -71,7 +71,7 @@ h1 em, h2 em, .grad-text, .page-head h1 em {
 
 /* Sprachumschalter */
 .lang-switch { display: inline-flex; align-items: center; flex: none; height: 32px; padding: 2px; border-radius: 999px; background: transparent; border: 1px solid var(--border-2); margin-left: auto; margin-right: 8px; }
-.lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
+.lang-switch button { height: 26px; min-width: 34px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: 500 13px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); cursor: pointer; font-variant-numeric: tabular-nums; }
 .lang-switch button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
 /* Buttons */
@@ -104,7 +104,7 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 .beta-term pre { font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace !important; }
 .caret { display: inline-block; width: 0.55em; height: 1.05em; margin-left: 3px; vertical-align: -0.2em; background: var(--text-2); animation: caret 1.05s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
-.prompt { color: var(--cyan); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+.prompt { color: var(--cyan); font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-variant-numeric: tabular-nums; }
 
 .label-dot, .eyebrow::before { background: var(--fill-ac, var(--accent)); box-shadow: none; }
 
@@ -147,7 +147,7 @@ input, select, textarea { font-family: var(--f-text); font-size: 16px; border-ra
 .sec-steps { margin: 0; padding-left: 20px; color: var(--text-2); display: grid; gap: 4px; }
 .mfa-qr { justify-self: start; padding: 12px; background: #fff; border: 1px solid var(--border); border-radius: var(--r-ctl); line-height: 0; }
 .mfa-qr img { width: 176px; height: 176px; display: block; }
-.mfa-secret { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; color: var(--text); background: var(--panel-2); padding: 2px 6px; border-radius: 6px; word-break: break-all; font-variant-numeric: tabular-nums; }
+.mfa-secret { font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 13px; color: var(--text); background: var(--panel-2); padding: 2px 6px; border-radius: 6px; word-break: break-all; font-variant-numeric: tabular-nums; }
 .sec-danger { border-color: rgba(var(--rgb-fg-f87171, 248, 113, 113), 0.28) !important; }
 .sec-danger h2 { color: var(--fg-fca5a5, #FCA5A5); }
 .xcard-frame { width: 100%; min-height: 480px; border: 0; display: block; background: transparent; color-scheme: dark; }

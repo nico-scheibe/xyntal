@@ -4,9 +4,9 @@
 .tpl-head-actions { margin-top: 26px; }
 .tpl-steps { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; margin: 30px auto 0; padding: 0; color: var(--text-2); font-size: 14px; }
 .tpl-steps li { display: flex; align-items: center; gap: 8px; }
-.tpl-steps .mono { color: var(--text-2); font-size: 13px; font-weight: 600; }
+.tpl-steps .mono { color: var(--accent); font-size: 13px; font-weight: 600; }
 .tpl-keep { margin-top: 10px !important; font-size: 13px; color: var(--text-3) !important; }
-.mono { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-variant-numeric: tabular-nums; }
 .tpl-muted { color: var(--text-2); font-size: 13px; line-height: 1.5; margin: 0; }
 .tpl-h2 { font-size: 18px; margin: 0 0 12px; display: flex; gap: 10px; align-items: baseline; }
 
