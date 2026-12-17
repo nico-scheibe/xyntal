@@ -31,6 +31,13 @@ final class GoVitalCommunityStore {
     private(set) var brandName: String?
     /// Zuletzt gewählter Tab, damit ein Wechsel der Community nicht auf „Start“ zurückspringt.
     var lastTab: GVTab = .start
+    /// Unterbereiche (Kanäle) der anderen Communitys, in denen du Mitglied bist (Schlüssel: Id klein geschrieben).
+    private(set) var otherChannels: [String: [MemberCommunity.Channel]] = [:]
+    private var otherChannelsLoadedAt: [String: Date] = [:]
+    private var otherChannelsGeneration = 0
+    /// Ziel im Tab „Bereiche“ nach einem Wechsel der Community (der Tab wird dabei neu aufgebaut).
+    private(set) var pendingAreaRoute: GVPendingAreaRoute?
+
     /// Zeitpunkt des letzten erfolgreichen Ladens (Bereiche laden beim Erscheinen nur, wenn das länger her ist).
     private(set) var lastLoadedAt: Date?
 
@@ -113,7 +120,35 @@ final class GoVitalCommunityStore {
         userId = nil
         lastTab = .start
         lastLoadedAt = nil
+        otherChannels = [:]
+        otherChannelsLoadedAt = [:]
+        otherChannelsGeneration += 1
+        pendingAreaRoute = nil
         GVCoverLoader.shared.clear()
+    }
+
+    /// Wie select, öffnet danach im Tab „Bereiche“ das Ziel. Klappt der Wechsel nicht (kein Mitglied, Fehler,
+    /// inzwischen andere Community), wird das Ziel verworfen.
+    func select(communityId id: String, openingArea route: GVAreaRoute, session: SessionStore) async {
+        pendingAreaRoute = GVPendingAreaRoute(communityId: id, route: route)
+        lastTab = .areas
+        await select(communityId: id, session: session)
+        if phase != .member || pendingAreaRoute?.communityId.caseInsensitiveCompare(communityId) != .orderedSame {
+            pendingAreaRoute = nil
+        }
+    }
+
+    /// Ziel für den Tab „Bereiche“ abholen: nur, wenn es zur aktiven, geladenen Community gehört. Einmalig.
+    func takePendingAreaRoute() -> GVAreaRoute? {
+        guard let pending = pendingAreaRoute else { return nil }
+        pendingAreaRoute = nil
+        guard phase == .member, pending.communityId.caseInsensitiveCompare(communityId) == .orderedSame else { return nil }
+        return pending.route
+    }
+
+    /// Ziel verwerfen (z. B. wenn ein Beitritt danach scheitert).
+    func discardPendingAreaRoute() {
+        pendingAreaRoute = nil
     }
 
     /// Wechselt die aktive Community und lädt sie. Die Auswahl merkt sich die App je Konto.
@@ -129,6 +164,48 @@ final class GoVitalCommunityStore {
         joinNeedsAssessment = false
         phase = .loading
         await load(session: session)
+    }
+
+    /// Unterbereiche einer Community: die aktive aus den geladenen Daten, andere aus dem Zwischenspeicher.
+    func channels(of id: String) -> [MemberCommunity.Channel]? {
+        if id.caseInsensitiveCompare(communityId) == .orderedSame, detail != nil { return channels }
+        return otherChannels[id.lowercased()]
+    }
+
+    /// Lädt die Kanäle der anderen Mitglieds-Communitys über GET /communities/:id: höchstens drei gleichzeitig,
+    /// je Community höchstens einmal pro Minute (force: immer). Antworten eines älteren Durchlaufs werden verworfen.
+    func loadOtherChannels(session: SessionStore, force: Bool = false) async {
+        otherChannelsGeneration += 1
+        let current = otherChannelsGeneration
+        let now = Date.now
+        let ids = brandCommunities
+            .filter { $0.myStatus == "member" && $0.id.caseInsensitiveCompare(communityId) != .orderedSame }
+            .map(\.id)
+            .filter { force || now.timeIntervalSince(otherChannelsLoadedAt[$0.lowercased()] ?? .distantPast) > 60 }
+        var index = 0
+        while index < ids.count {
+            let chunk = Array(ids[index..<min(index + 3, ids.count)])
+            index += 3
+            let results: [(String, [MemberCommunity.Channel]?)] = await withTaskGroup(of: (String, [MemberCommunity.Channel]?).self) { group in
+                for id in chunk {
+                    group.addTask {
+                        let loaded = try? await session.withAccess { token in
+                            try await session.api.goVitalMemberCommunity(id: id, token: token)
+                        }
+                        return (id, loaded?.channels)
+                    }
+                }
+                var collected: [(String, [MemberCommunity.Channel]?)] = []
+                for await result in group { collected.append(result) }
+                return collected
+            }
+            guard current == otherChannelsGeneration else { return }
+            for (id, channels) in results {
+                guard let channels else { continue }
+                otherChannels[id.lowercased()] = channels
+                otherChannelsLoadedAt[id.lowercased()] = .now
+            }
+        }
     }
 
     /// Nur die Markenliste neu holen (Sheet „Meine Communitys“).
@@ -544,3 +621,15 @@ struct GVJoinQuestion: Hashable, Identifiable {
 
 private struct GVJoinRequestBody: Encodable { var answers: [String] }
 private struct GVJoinRequestResult: Decodable { var status: String? }
+
+/// Ziel im Tab „Bereiche“: die Seite der aktiven Community oder direkt ein Kanal-Feed darin.
+enum GVAreaRoute: Hashable {
+    case community
+    case channel(String)
+}
+
+/// Ziel nach einem Wechsel: gilt nur, wenn danach genau diese Community aktiv (und geladen) ist.
+struct GVPendingAreaRoute {
+    let communityId: String
+    let route: GVAreaRoute
+}

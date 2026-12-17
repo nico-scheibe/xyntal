@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Tab „Bereiche“: je Kanal eine Glas-Karte mit Farbe, Symbol, Beschreibung und ungelesenen Beiträgen.
-/// Antippen öffnet den vorhandenen Kanal-Feed. Admins legen Bereiche an, bearbeiten und sortieren sie.
-struct GoVitalAreasView: View {
+/// Seite einer Community (der aktiven): Kopf mit Logo, Name, Beschreibung, Banner, Begrüßung und Regeln,
+/// darunter je Unterbereich (Kanal) eine Glas-Karte mit Farbe, Symbol, Beschreibung und ungelesenen Beiträgen.
+/// Antippen öffnet den vorhandenen Kanal-Feed. Admins legen Unterbereiche an, bearbeiten und sortieren sie.
+struct GoVitalCommunityAreasView: View {
     @Environment(SessionStore.self) private var session
     @Environment(GoVitalCommunityStore.self) private var community
 
@@ -12,7 +13,7 @@ struct GoVitalAreasView: View {
     private let columns = [GridItem(.adaptive(minimum: 158), spacing: 12)]
 
     var body: some View {
-        NavigationStack {
+        Group {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     header
@@ -39,7 +40,8 @@ struct GoVitalAreasView: View {
             }
             .background(GVBackground())
             .refreshable { await community.load(session: session) }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle(community.name)
+            .navigationBarTitleDisplayMode(.inline)
             // Zurück aus einem Kanal: ungelesene Zahlen frisch holen, aber höchstens einmal pro Minute.
             .onAppear {
                 if Date.now.timeIntervalSince(community.lastLoadedAt ?? .distantPast) > 60 {
@@ -61,26 +63,24 @@ struct GoVitalAreasView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Bereiche")
-                        .font(GVStyle.font(28, .bold, relativeTo: .largeTitle))
-                        .foregroundStyle(GVStyle.text)
-                    GVCommunitySwitcherButton(compact: true)
-                }
+            GVCommunityHeader()
+                .padding(.top, 8)
+            HStack {
+                Text("Unterbereiche")
+                    .font(GVStyle.font(18, .bold, relativeTo: .title3))
+                    .foregroundStyle(GVStyle.text)
                 Spacer()
                 if community.isAdmin {
                     GVBadge(text: "Admin")
                 }
             }
-            .padding(.top, 12)
 
             if community.isAdmin {
                 HStack(spacing: 10) {
                     Button {
                         editing = AreaEditTarget(channel: nil)
                     } label: {
-                        Label("Bereich anlegen", systemImage: "plus")
+                        Label("Unterbereich anlegen", systemImage: "plus")
                             .font(GVStyle.font(14, .bold, relativeTo: .subheadline))
                             .foregroundStyle(GVStyle.background)
                             .padding(.horizontal, 14)
@@ -623,5 +623,91 @@ struct GoVitalAreaSortView: View {
         } catch {
             errorText = AppError.displayText(for: error)
         }
+    }
+}
+
+/// Kopf der Community-Seite: nur Felder, die das vorhandene Community-JSON liefert (Banner, Logo, Name,
+/// Beschreibung, Begrüßung, Regeln).
+struct GVCommunityHeader: View {
+    @Environment(GoVitalCommunityStore.self) private var community
+
+    @State private var banner: UIImage?
+    @State private var showsRules = false
+
+    private var settings: MemberCommunity.Settings? { community.detail?.settings }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let banner {
+                // Das Bild füllt die Fläche, bestimmt aber nicht die Breite (sonst ragt die Karte über den Rand).
+                Color.clear
+                    .frame(height: 130)
+                    .frame(maxWidth: .infinity)
+                    .overlay {
+                        Image(uiImage: banner)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipped()
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 14) {
+                    GVCommunityLogo(name: community.name, logo: community.logo, size: 60)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(community.name)
+                            .font(GVStyle.font(22, .bold, relativeTo: .title2))
+                            .foregroundStyle(GVStyle.text)
+                        if let count = community.activeCard?.memberCount {
+                            Text(count == 1 ? "1 Mitglied" : "\(count) Mitglieder")
+                                .font(GVStyle.font(13))
+                                .foregroundStyle(GVStyle.muted)
+                        }
+                    }
+                }
+                if let about = (settings?.description).nonEmptyText ?? community.activeCard?.description {
+                    Text(about)
+                        .font(GVStyle.font(15))
+                        .foregroundStyle(GVStyle.text.opacity(0.9))
+                }
+                if let welcome = (settings?.welcomeMessage.trimmingCharacters(in: .whitespacesAndNewlines)).nonEmptyText {
+                    Label(welcome, systemImage: "hand.wave.fill")
+                        .font(GVStyle.font(14, .medium))
+                        .foregroundStyle(GVStyle.mint)
+                }
+                if let rules = (settings?.rules.trimmingCharacters(in: .whitespacesAndNewlines)).nonEmptyText {
+                    Button {
+                        withAnimation(.snappy) { showsRules.toggle() }
+                    } label: {
+                        Label(showsRules ? "Regeln ausblenden" : "Regeln lesen", systemImage: "list.bullet.rectangle")
+                            .font(GVStyle.font(14, .semibold))
+                            .foregroundStyle(GVStyle.gold)
+                    }
+                    .buttonStyle(.plain)
+                    if showsRules {
+                        Text(rules)
+                            .font(GVStyle.font(14))
+                            .foregroundStyle(GVStyle.text.opacity(0.85))
+                    }
+                }
+            }
+            .padding(16)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(GVStyle.hairline, lineWidth: 1))
+        .task(id: community.detail?.banner?.count ?? 0) {
+            banner = await Self.decode(community.detail?.banner)
+        }
+    }
+
+    /// Banner als data-URL über die vorhandene Banner-Dekodierung (nur JPEG/PNG, Pixelgrenze, Thumbnail per ImageIO),
+    /// außerhalb des Haupt-Threads.
+    private static func decode(_ dataURL: String?) async -> UIImage? {
+        guard let dataURL else { return nil }
+        return await Task.detached(priority: .utility) {
+            CommunityBannerImage.image(from: dataURL)
+        }.value
     }
 }
