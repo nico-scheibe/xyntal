@@ -101,7 +101,7 @@ html.xmas-night .site-search__panel, html.xmas-night .notification-panel { backg
 .px-panel__k { margin: 0 0 10px; color: var(--t-3); }
 .px-panel__k:not(:first-child) { margin-top: 28px; }
 .px-panel__s { margin: 12px 0 0; color: var(--t-2); font-size: .94rem; line-height: 1.5; }
-.px-panel__s code { font: 400 .88em var(--f-mono); color: var(--t-1); }
+.px-panel__s code { font: 400 .88em ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; color: var(--t-1); }
 .px-panel__cap { margin-top: 16px; color: var(--t-3); font-size: .82rem; line-height: 1.45; }
 .px-panel > .px__link { margin-top: 20px; }
 .px-claude .st-code { background: var(--px-a); }

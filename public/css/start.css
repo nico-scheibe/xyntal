@@ -60,9 +60,9 @@
 .st-claude__k { color: var(--ac); }
 .st-claude__k:not(:first-child) { margin-top: 14px; }
 .st-claude__s { color: var(--t-2); line-height: 1.5; }
-.st-claude__s code { font: 500 .9em var(--f-mono); color: var(--t-1); padding: 1px 6px; border-radius: 6px; background: rgba(var(--t-rgb), .08); }
+.st-claude__s code { font: 500 .9em ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; color: var(--t-1); padding: 1px 6px; border-radius: 6px; background: rgba(var(--t-rgb), .08); }
 .st-code { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-radius: 10px; background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px var(--line); }
-.st-code code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 400 .86rem/1.6 var(--f-mono); color: var(--t-1); scrollbar-width: thin; }
+.st-code code { flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; font: 400 .86rem/1.6 ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; color: var(--t-1); scrollbar-width: thin; }
 .st-copy { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: rgba(var(--t-rgb), .1); color: var(--t-1); font: 500 .85rem/1 var(--f-text); cursor: pointer; transition: background .2s var(--ease); }
 .st-copy:hover { background: rgba(var(--t-rgb), .18); }
 .st-copy:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }

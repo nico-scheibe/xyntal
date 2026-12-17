@@ -112,7 +112,7 @@ body.xb-active { overflow: hidden; }
 .xb input[type="text"], .xb input[type="url"], .xb select, .xb textarea { width: 100%; padding: 9px 11px; border: 1px solid rgba(237, 232, 221, .14); border-radius: 9px; background: #0f0f0e; resize: vertical; }
 .xb input:focus, .xb select:focus, .xb textarea:focus { border-color: #8ccfc6; outline: none; }
 .xb textarea:disabled { opacity: .5; }
-.xb-code { font: 12.5px/1.55 "JetBrains Mono", ui-monospace, monospace !important; tab-size: 2; white-space: pre; }
+.xb-code { font: 12.5px/1.55 ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace!important; tab-size: 2; white-space: pre; }
 .xb-count { margin: -4px 0 0; color: #6f6d68; font-size: 12px; text-align: right; }
 .xb-check { display: flex; align-items: flex-start; gap: 9px; cursor: pointer; }
 .xb-check input { margin-top: 3px; accent-color: #8ccfc6; }
@@ -354,7 +354,7 @@ body.xb-dragging, body.xb-dragging * { user-select: none !important; }
 .xb-pack b svg { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; }
 .xb-pack-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .xb-voucher { display: flex; gap: 6px; flex: 1 1 200px; }
-.xb-voucher input { flex: 1; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid rgba(237, 232, 221, .18); border-radius: 9px; background: #121211; color: #ede8dd; font: 600 13px/1 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+.xb-voucher input { flex: 1; min-width: 0; min-height: 34px; padding: 0 10px; border: 1px solid rgba(237, 232, 221, .18); border-radius: 9px; background: #121211; color: #ede8dd; font: 600 13px/1 ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; letter-spacing: .06em; text-transform: uppercase; }
 .xb-voucher input:focus { outline: 2px solid #8ccfc6; outline-offset: 1px; }
 .xb-range { display: flex; align-items: center; gap: 10px; }
 .xb-range input { flex: 1; accent-color: #8ccfc6; }

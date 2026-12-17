@@ -12,7 +12,7 @@
   --xa-r: 12px; --xa-r-sm: 10px; --xa-r-lg: 16px; --xa-r-panel: 16px; --xa-pill: 999px;
   --xa-f: "Archivo", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
   --xa-fd: "Archivo", var(--xa-f);
-  --xa-fm: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --xa-fm: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --xa-h: 720px;
   container: xa / inline-size;
   display: flex; flex-direction: column; gap: 12px;
@@ -35,7 +35,7 @@
 .xa-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .xa-grow { flex: 1 1 auto; min-width: 0; }
 .xa-muted { color: var(--xa-muted); }
-.xa-mono { font-family: var(--xa-fm); font-size: 11.5px; color: var(--xa-muted); }
+.xa-mono { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11.5px; color: var(--xa-muted); font-variant-numeric: tabular-nums; }
 .xa-nowrap { white-space: nowrap; }
 .xa-right { text-align: right; }
 .xa-mt { margin-top: 16px !important; }
@@ -82,7 +82,7 @@
 .xa-ask-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid rgba(139, 108, 255, 0.45); background: rgba(139, 108, 255, 0.12); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .xa-ask-btn .xa-i { width: 13px; height: 13px; color: #B7A3FF; }
 .xa-ask-btn:hover { background: rgba(139, 108, 255, 0.2); }
-.xa-demo-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(255, 106, 61, 0.4); color: #FFB199; font: 600 10.5px/1 var(--xa-fm); letter-spacing: 0.06em; }
+.xa-demo-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid rgba(255, 106, 61, 0.4); color: #FFB199; font: 600 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-demo-pill i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
 .xa-bell-wrap { position: relative; }
 .xa-bell { position: relative; }
@@ -160,7 +160,7 @@
 .xa-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .xa-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
 .xa-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--xa-line); background: var(--xa-chip); color: var(--xa-muted); font-size: 12.5px; font-weight: 600; }
-.xa-chip span { color: var(--xa-faint); font: 500 10.5px/1 var(--xa-fm); }
+.xa-chip span { color: var(--xa-faint); font: 500 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-chip:hover:not(:disabled) { color: var(--xa-text); }
 .xa-chip[aria-pressed="true"] { background: var(--xa-acc-soft); border-color: rgba(140, 207, 198, 0.65); color: var(--xa-text); }
 .xa-chip .xa-i { width: 13px; height: 13px; color: #B7A3FF; }
@@ -201,7 +201,7 @@
 .xa-col { display: grid; gap: 12px; align-content: start; }
 .xa-card { min-width: 0; padding: 16px; border-radius: var(--xa-r); border: 1px solid var(--xa-line); background: var(--xa-panel); }
 .xa-kicker { display: flex; align-items: center; gap: 6px; margin-bottom: 12px !important; color: var(--xa-muted) !important; font: 600 11.5px/1.2 var(--xa-f) !important; letter-spacing: 0.06em !important; text-transform: uppercase; }
-.xa-kicker span { color: var(--xa-faint); font-family: var(--xa-fm); }
+.xa-kicker span { color: var(--xa-faint); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-kicker .xa-i { width: 13px; height: 13px; color: #B7A3FF; }
 .xa-strong { font-size: 15px; font-weight: 600; margin: 4px 0 !important; }
 .xa-strong.xa-lg { font-size: 18px; }
@@ -231,7 +231,7 @@
 .xa-task-t { font-size: 13.5px; }
 .is-done .xa-task-t { color: var(--xa-faint); text-decoration: line-through; text-decoration-color: rgba(237, 234, 227, 0.3); }
 .xa-task-meta, .xa-kmeta { display: flex; align-items: center; gap: 8px; color: var(--xa-muted); font-size: 12px; }
-.xa-due { font-family: var(--xa-fm); font-size: 11px; color: var(--xa-faint); }
+.xa-due { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; color: var(--xa-faint); font-variant-numeric: tabular-nums; }
 .xa-prio { height: 20px; padding: 0 7px; border-radius: 5px; font: 600 11px/20px var(--xa-f); }
 .xa-prio-high { background: rgba(224, 94, 109, 0.14); color: #F08A96; }
 .xa-prio-mid { background: rgba(255, 106, 61, 0.13); color: var(--xa-warn); }
@@ -253,7 +253,7 @@
 .xa-timer .xa-ring { position: absolute; inset: 0; }
 .xa-timer .xa-ring-fg { stroke: var(--xa-acc); transition: none; }
 .xa-timer-t { position: relative; display: grid; justify-items: center; gap: 3px; }
-.xa-timer-t b { font: 500 26px/1 var(--xa-fm); }
+.xa-timer-t b { font: 500 26px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-timer-t small { color: var(--xa-muted); font-size: 11.5px; }
 .xa-session .xa-muted { display: flex; align-items: center; gap: 6px; }
 .xa-tags { margin-top: 10px; }
@@ -415,7 +415,7 @@
 .xa-flip { transform: rotate(180deg); }
 .xa-table { border-radius: var(--xa-r); border: 1px solid var(--xa-line); background: var(--xa-panel); overflow: hidden; }
 .xa-tr { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.1fr) minmax(0, 1fr) 40px 70px 100px 36px; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border-top: 1px solid var(--xa-line2); font-size: 13px; }
-.xa-tr.xa-th { border-top: 0; min-height: 34px; color: var(--xa-faint); font: 600 10.5px/1 var(--xa-fm); letter-spacing: 0.06em; text-transform: uppercase; }
+.xa-tr.xa-th { border-top: 0; min-height: 34px; color: var(--xa-faint); font: 600 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-tr.is-sel { background: var(--xa-acc-soft); }
 .xa-tr > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .xa-fname { display: inline-flex; align-items: center; gap: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
@@ -456,7 +456,7 @@
 .xa-ai-sugg { margin: 0 16px 10px; }
 .xa-ai-main .xa-composer .xa-btn { height: 32px; }
 .xa-ai-side { display: grid; align-content: start; gap: 2px; padding: 16px 14px; border-left: 1px solid var(--xa-line2); background: rgba(12, 12, 13, 0.5); overflow-y: auto; }
-.xa-ai-side .xa-kicker { margin: 12px 0 8px !important; font-size: 10.5px !important; font-family: var(--xa-fm) !important; }
+.xa-ai-side .xa-kicker { margin: 12px 0 8px !important; font-size: 10.5px !important; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; font-variant-numeric: tabular-nums; }
 .xa-ai-side .xa-kicker:first-child { margin-top: 0 !important; }
 .xa-boxed { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--xa-line); background: var(--xa-panel); font-size: 13px; }
 .xa-flist { display: grid; gap: 6px; }
@@ -472,7 +472,7 @@
 .xa-mini-cal > b { display: block; margin-bottom: 10px; font: 600 14px/1 var(--xa-fd); }
 .xa-mc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11.5px; }
 .xa-mc-grid span { display: grid; place-items: center; height: 24px; border-radius: 6px; }
-.xa-mc-h { color: var(--xa-faint); font-family: var(--xa-fm); font-size: 10px; }
+.xa-mc-h { color: var(--xa-faint); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; font-variant-numeric: tabular-nums; }
 .xa-mc-grid .is-out { color: var(--xa-faint); opacity: 0.6; }
 .xa-mc-grid .is-week { background: rgba(237, 232, 221, 0.04); }
 .xa-mc-grid .is-sel { background: var(--xa-acc); color: var(--xa-on-acc); font-weight: 700; }
@@ -486,14 +486,14 @@
 .xa-days { display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--xa-line2); }
 .xa-days::before { content: ""; }
 .xa-days button { position: relative; display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 9px 4px; border-left: 1px solid var(--xa-line2); }
-.xa-days small { color: var(--xa-faint); font: 500 10.5px/1 var(--xa-fm); text-transform: uppercase; }
+.xa-days small { color: var(--xa-faint); font: 500 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-days b { font-size: 14px; font-weight: 600; }
 .xa-days button:hover { background: var(--xa-hover); }
 .xa-days button[aria-pressed="true"] b { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 4px; border-radius: 6px; background: var(--xa-acc); color: var(--xa-on-acc); }
 .xa-ms-dot { position: absolute; top: 6px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--xa-warn); }
 .xa-week { flex: 1; overflow-y: auto; min-height: 0; }
 .xa-wgrid { display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); }
-.xa-hours span { display: block; height: var(--hh); padding: 4px 6px 0 0; color: var(--xa-faint); font: 500 10px/1 var(--xa-fm); text-align: right; }
+.xa-hours span { display: block; height: var(--hh); padding: 4px 6px 0 0; color: var(--xa-faint); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
 .xa-wcol { position: relative; height: calc(var(--rows) * var(--hh)); border-left: 1px solid var(--xa-line2); cursor: copy;
   background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--hh) - 1px), rgba(237, 234, 227, 0.06) calc(var(--hh) - 1px), rgba(237, 234, 227, 0.06) var(--hh)); }
 .xa-wcol.is-day { background-color: rgba(140, 207, 198, 0.04); }
@@ -503,7 +503,7 @@
 .xa-ev:hover { background: color-mix(in srgb, var(--c) 28%, var(--xa-app)); }
 .xa-ev.is-sel { box-shadow: 0 0 0 2px var(--c); }
 .xa-ev b { display: block; font-size: 11.5px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xa-ev small { display: block; color: var(--xa-muted); font: 500 10px/1.3 var(--xa-fm); }
+.xa-ev small { display: block; color: var(--xa-muted); font: 500 10px/1.3 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-ev, .xa-ag, .xa-evcard { --c: #8CCFC6; }
 .xa-ev-personal { --c: #8B6CFF; }
 .xa-ev-work { --c: #8CCFC6; }
@@ -675,13 +675,13 @@
 /* ---------- Stand der App vom November 2026 (Titelleiste, Seitenleiste, neue Bereiche) ---------- */
 .xa-search { width: min(360px, 34%); margin-left: 0; border-radius: 14px; background: var(--xa-panel); }
 .xa-keys { display: inline-flex; gap: 3px; flex: none; }
-.xa-keys kbd { height: 16px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--xa-line); background: var(--xa-chip); color: var(--xa-faint); font: 600 9px/14px var(--xa-fm); }
+.xa-keys kbd { height: 16px; padding: 0 4px; border-radius: 4px; border: 1px solid var(--xa-line); background: var(--xa-chip); color: var(--xa-faint); font: 600 9px/14px ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace; }
 .xa-search:focus-within .xa-keys { display: none; }
 .xa-ask-btn { border-radius: 8px; border-color: rgba(139, 108, 255, 0.5); background: rgba(139, 108, 255, 0.14); }
 .xa-ask-btn .xa-i { color: #B7A3FF; }
 .xa-ask-btn:hover { background: rgba(139, 108, 255, 0.22); }
 .xa-chip .xa-i { color: #B7A3FF; }
-.xa-focus-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 8px; border: 1px solid rgba(69, 201, 155, 0.45); background: rgba(69, 201, 155, 0.1); color: var(--xa-ok); font: 600 11.5px/1 var(--xa-fm); }
+.xa-focus-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 8px; border: 1px solid rgba(69, 201, 155, 0.45); background: rgba(69, 201, 155, 0.1); color: var(--xa-ok); font: 600 11.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-focus-pill .xa-i { width: 13px; height: 13px; }
 button.xa-me { position: relative; width: 24px; height: 24px; cursor: pointer; }
 button.xa-me i { position: absolute; right: -2px; bottom: -2px; width: 8px; height: 8px; border-radius: 50%; background: var(--h); box-shadow: 0 0 0 2px var(--xa-shell); }
@@ -689,7 +689,7 @@ button.xa-me i { position: absolute; right: -2px; bottom: -2px; width: 8px; heig
 .xa-acct-head { display: flex; align-items: center; gap: 10px; padding: 4px 4px 10px; margin-bottom: 6px; border-bottom: 1px solid var(--xa-line2); }
 .xa-acct-head b { display: block; font-size: 13px; }
 .xa-acct-head small { display: block; }
-.xa-plan { height: 20px; padding: 0 7px; border-radius: 5px; background: var(--xa-chip); color: var(--xa-muted); font: 600 10.5px/20px var(--xa-fm); }
+.xa-plan { height: 20px; padding: 0 7px; border-radius: 5px; background: var(--xa-chip); color: var(--xa-muted); font: 600 10.5px/20px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-acct .xa-kicker { margin: 4px 8px 2px !important; }
 .xa-acct button[aria-checked="true"] { color: var(--xa-text); }
 .xa-acct button .xa-dot { flex: none; }
@@ -699,7 +699,7 @@ button.xa-me i { position: absolute; right: -2px; bottom: -2px; width: 8px; heig
 .xa-nav.xa-upgrade, .xa-nav.xa-upgrade .xa-i { color: var(--xa-gold); }
 .xa-nav.xa-upgrade:hover { background: rgba(211, 183, 135, 0.1); }
 
-.xa-score-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: rgba(140, 207, 198, 0.1); border: 1px solid rgba(140, 207, 198, 0.3); color: var(--xa-acc2); font: 600 11px/1 var(--xa-fm); white-space: nowrap; }
+.xa-score-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: rgba(140, 207, 198, 0.1); border: 1px solid rgba(140, 207, 198, 0.3); color: var(--xa-acc2); font: 600 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xa-match-row { display: grid; gap: 4px; }
 .xa-match-act { display: flex; gap: 6px; padding-left: 52px; }
 .xa-now-list { display: grid; gap: 10px; margin-bottom: 4px !important; }
@@ -707,11 +707,11 @@ button.xa-me i { position: absolute; right: -2px; bottom: -2px; width: 8px; heig
 .xa-now-list b { display: block; font-size: 13px; }
 .xa-now-list small { display: block; color: var(--xa-muted); font-size: 11.5px; }
 .xa-now-list .xa-why { color: var(--xa-faint); }
-.xa-now-n { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--xa-acc-soft); color: var(--xa-acc2); font: 700 11px/1 var(--xa-fm); }
+.xa-now-n { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: var(--xa-acc-soft); color: var(--xa-acc2); font: 700 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-toolbar { align-items: center; flex-wrap: wrap; }
 .xa-toolbar .xa-chips { margin-bottom: 0; }
 .xa-toolbar .xa-input { flex: 1 1 200px; }
-.xa-sort { color: var(--xa-faint); font: 500 11px/1 var(--xa-fm); white-space: nowrap; }
+.xa-sort { color: var(--xa-faint); font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xa-ws-open { border-style: dashed; }
 .xa-status.is-bad { background: rgba(224, 94, 109, 0.12); color: var(--xa-bad); }
 .xa-status.is-acc { background: rgba(140, 207, 198, 0.1); color: var(--xa-acc2); }
@@ -763,8 +763,8 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 /* ---------- Design 2026-11: Bausteine wie in der App (Pillen, Mono-Labels, Archivo-Display) ---------- */
 .xa-host :is(h3, h4) { font-family: var(--xa-f); }
 .xa-title { font: 800 34px/0.9 var(--xa-fd) !important; font-stretch: 62% !important; letter-spacing: 0 !important; text-transform: uppercase; }
-.xa-sub { color: var(--xa-faint); font: 500 11px/1.4 var(--xa-fm); letter-spacing: 0.08em; text-transform: uppercase; }
-.xa-kicker { color: var(--xa-faint) !important; font: 500 11px/1.2 var(--xa-fm) !important; letter-spacing: 0.08em !important; }
+.xa-sub { color: var(--xa-faint); font: 500 11px/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.xa-kicker { color: var(--xa-faint) !important; font: 500 11px/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em !important; font-variant-numeric: tabular-nums; }
 .xa-card { border-radius: var(--xa-r-lg); border-color: var(--xa-line2); background: var(--xa-panel); }
 .xa-btn { height: 36px; padding: 0 16px; border-radius: var(--xa-pill); border-color: var(--xa-line3); background: transparent; font-weight: 600; }
 .xa-btn:hover:not(:disabled) { background: var(--xa-hover); }
@@ -826,14 +826,14 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 /* ---------- Start im Design 2026-11 ---------- */
 .xa-content[data-area="home"], .xa-content[data-area="forme"] { padding: 0 0 32px; }
 .xa-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 64px; padding: 0 32px; border-bottom: 1px solid var(--xa-line); }
-.xa-mono-line { margin: 0; font: 500 12px/1 var(--xa-fm); letter-spacing: 0.9px; color: var(--xa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xa-mono-line { margin: 0; font: 500 12px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--xa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 .xa-mono-line span { color: var(--xa-faint); }
 .xa-topbar-act { display: flex; gap: 8px; }
-.xa-sq { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--xa-line3); border-radius: 0; background: transparent; color: var(--xa-text); font: 500 12px/1 var(--xa-fm); letter-spacing: 0.9px; text-transform: uppercase; transition: background 0.14s, color 0.14s; }
+.xa-sq { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid var(--xa-line3); border-radius: 0; background: transparent; color: var(--xa-text); font: 500 12px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; transition: background 0.14s, color 0.14s; font-variant-numeric: tabular-nums; }
 .xa-sq:hover { background: var(--xa-text); color: var(--xa-app); }
 .xa-sq.is-primary { border-color: var(--xa-acc); background: var(--xa-acc); color: var(--xa-on-acc); font-weight: 700; }
 .xa-sq.is-primary:hover { background: #5E99FF; }
-.xa-sq-badge { display: inline-grid; place-items: center; height: 18px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--xa-warn); color: var(--xa-on-acc); font: 700 11px/1 var(--xa-fm); font-style: normal; }
+.xa-sq-badge { display: inline-grid; place-items: center; height: 18px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--xa-warn); color: var(--xa-on-acc); font: 700 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; }
 .xa-hero { margin: 0 !important; padding: 36px 32px 28px !important; border-bottom: 1px solid var(--xa-line); font: 800 88px/0.88 var(--xa-fd) !important; font-stretch: 62% !important; text-transform: uppercase; color: var(--xa-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xa-hero:focus { outline: none; }
 .xa-hero-sm { font-size: 64px !important; }
@@ -842,7 +842,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-kpi + .xa-kpi { padding-left: 24px; }
 .xa-kpi + .xa-kpi::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 1px; background: var(--xa-line); }
 .xa-kpi b { font: 800 30px/1 var(--xa-fd); font-stretch: 62%; color: var(--xa-text); }
-.xa-kpi small { font: 500 11px/1 var(--xa-fm); letter-spacing: 0.9px; color: var(--xa-faint); }
+.xa-kpi small { font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; color: var(--xa-faint); font-variant-numeric: tabular-nums; }
 .xa-kpi.is-zero b { color: var(--xa-dim); }
 .xa-kpi.is-warn b, .xa-kpi.is-warn small { color: var(--xa-warn); }
 .xa-kpi.is-warn.is-zero b { color: var(--xa-dim); }
@@ -851,7 +851,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-board-main, .xa-board-side { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .xa-w { min-width: 0; padding: 18px; border-radius: 16px; border: 1px solid var(--xa-line2); background: var(--xa-panel); }
 .xa-w-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; margin-bottom: 12px; }
-.xa-w-head .xa-mono, .xa-wsec .xa-mono { margin: 0 !important; font: 500 11px/1 var(--xa-fm) !important; letter-spacing: 0.9px; text-transform: uppercase; color: var(--xa-faint) !important; }
+.xa-w-head .xa-mono, .xa-wsec .xa-mono { margin: 0 !important; font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em; color: var(--xa-faint) !important; font-variant-numeric: tabular-nums; }
 .xa-w-meta { color: var(--xa-muted); font-size: 13px; }
 .xa-w .xa-progress { height: 4px; border-radius: 4px; }
 .xa-frows, .xa-trows, .xa-srows, .xa-prows, .xa-qrows, .xa-mrows { display: grid; gap: 8px; margin-top: 12px !important; }
@@ -920,7 +920,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-pgroup-lg button { height: 34px; padding: 0 13px; }
 .xa-pgroup-lg .xa-mono { font-size: 10.5px; color: inherit; opacity: 0.7; }
 .xa-toolbar .xa-input { height: 40px; max-width: 360px; }
-.xa-pinned-l { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px !important; color: var(--xa-faint); font: 500 11px/1 var(--xa-fm); letter-spacing: 0.9px; }
+.xa-pinned-l { display: flex; align-items: center; gap: 8px; margin: 6px 0 10px !important; color: var(--xa-faint); font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-pinned-l i { width: 7px; height: 7px; background: var(--xa-acc); }
 .xa-cgrid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)) !important; margin-bottom: 12px !important; }
 .xa-cgrid-1 { grid-template-columns: minmax(0, 1fr) !important; }
@@ -933,10 +933,10 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-cnew { border-style: dashed; border-color: var(--xa-line3); background: transparent; place-items: center; min-height: 160px; }
 .xa-cnew .xa-plain { justify-items: center; color: var(--xa-muted); }
 .xa-cnew .xa-i { width: 22px; height: 22px; }
-.xa-aside .xa-w .xa-mono { margin-bottom: 12px !important; font: 500 11px/1 var(--xa-fm) !important; letter-spacing: 0.9px; color: var(--xa-faint) !important; }
+.xa-aside .xa-w .xa-mono { margin-bottom: 12px !important; font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em; color: var(--xa-faint) !important; font-variant-numeric: tabular-nums; }
 .xa-content[data-area="communities"][data-sub="detail"] { padding: 0; }
 .xa-ed { --line: var(--xa-line); }
-.xa-ed .xa-mono { font: 500 12px/1 var(--xa-fm); letter-spacing: 0.9px; text-transform: uppercase; }
+.xa-ed .xa-mono { font: 500 12px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-faint { color: var(--xa-faint); }
 .xa-acc-t { color: var(--xa-acc) !important; }
 .xa-ed-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px; padding: 0 32px; border-bottom: 1px solid var(--line); }
@@ -951,8 +951,8 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-ed-info dl > div:nth-child(odd) { padding-right: 12px; border-right: 1px solid var(--line); }
 .xa-ed-info dl > div:nth-child(even) { padding-left: 12px; }
 .xa-ed-info dt { color: var(--xa-faint); margin-bottom: 6px; font-size: 11px !important; }
-.xa-ed-info dd { margin: 0; font: 600 15px/1 var(--xa-fm); }
-.xa-framed { display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; padding: 0 24px; border: 1px solid var(--xa-text); background: transparent; color: var(--xa-text); font: 700 12px/1 var(--xa-fm); letter-spacing: 0.9px; transition: background 0.14s, color 0.14s; }
+.xa-ed-info dd { margin: 0; font: 600 15px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+.xa-framed { display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; padding: 0 24px; border: 1px solid var(--xa-text); background: transparent; color: var(--xa-text); font: 700 12px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; transition: background 0.14s, color 0.14s; font-variant-numeric: tabular-nums; }
 .xa-framed:hover, .xa-framed.is-primary { background: var(--xa-text); color: var(--xa-app); }
 .xa-ed-cols { display: grid; grid-template-columns: 240px minmax(320px, 1fr) 280px; }
 .xa-ed-cols > * { min-width: 0; }
@@ -1051,7 +1051,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-modh { font: 600 20px/1.2 var(--xa-f) !important; }
 .xa-acc-link { color: var(--xa-acc); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .xa-acc-link:hover { text-decoration: underline; }
-.xa-mtag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--xa-line3); color: var(--xa-muted); font: 500 9.5px/1 var(--xa-fm); letter-spacing: 0.8px; text-transform: uppercase; white-space: nowrap; }
+.xa-mtag { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--xa-line3); color: var(--xa-muted); font: 500 9.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xa-otag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--xa-line3); color: var(--xa-muted); font-size: 11px; white-space: nowrap; }
 .xa-hbtn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 13px; border-radius: var(--xa-pill); border: 1px solid var(--xa-line3); background: transparent; color: var(--xa-text); font-size: 12.5px; font-weight: 600; white-space: nowrap; transition: background 0.14s, border-color 0.14s; }
 .xa-hbtn:hover { background: var(--xa-hover); }
@@ -1089,7 +1089,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-host .xa-ws-bar .xa-input { flex: 0 1 220px; height: 30px; border-radius: 6px; font-size: 12.5px; }
 .xa-mchips { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .xa-mchips button { height: 26px; padding: 0 9px; border-radius: 6px; border: 1px solid var(--xa-line3); color: var(--xa-muted); font-size: 12px; }
-.xa-mchips button span { margin-left: 4px; color: var(--xa-faint); font: 500 10px/1 var(--xa-fm); }
+.xa-mchips button span { margin-left: 4px; color: var(--xa-faint); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-mchips button[aria-pressed="true"] { border-color: var(--xa-acc); background: var(--xa-acc-soft); color: var(--xa-text); }
 .xa-wsgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .xa-wscard { min-width: 0; padding: 14px 16px 12px; border-radius: 12px; border: 1px solid var(--xa-line2); background: var(--xa-panel); transition: border-color 0.14s; }
@@ -1107,7 +1107,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-wscard .xa-ws-stats small { font-size: 10.5px; color: var(--xa-faint); }
 .xa-ws-prog { display: flex; align-items: center; gap: 10px; }
 .xa-ws-prog .xa-progress { flex: 1; height: 3px; }
-.xa-ws-prog span { color: var(--xa-faint); font: 500 10px/1 var(--xa-fm); }
+.xa-ws-prog span { color: var(--xa-faint); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-wscard .xa-ws-foot { margin-top: 14px; color: var(--xa-faint); font-size: 11.5px; }
 
 /* Arbeitsbereich: Modulleiste und Inhalt */
@@ -1120,10 +1120,10 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-wsswitch b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xa-wsswitch small { display: flex; align-items: center; gap: 6px; color: var(--xa-muted); font-size: 11px; white-space: nowrap; }
 .xa-wsswitch > .xa-i { width: 14px; height: 14px; color: var(--xa-faint); }
-.xa-wsnav-h { padding: 12px 10px 5px; color: var(--xa-faint); font: 500 9.5px/1 var(--xa-fm); letter-spacing: 1.1px; text-transform: uppercase; }
+.xa-wsnav-h { padding: 12px 10px 5px; color: var(--xa-faint); font: 500 9.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-wsnav-i, .xa-wsnav-back { position: relative; display: flex; align-items: center; gap: 10px; flex: none; height: 29px; padding: 0 10px; border-radius: 8px; color: var(--xa-muted); font-size: 13px; }
 .xa-wsnav-i .xa-i, .xa-wsnav-back .xa-i { width: 15px; height: 15px; }
-.xa-wsnav-i small { color: var(--xa-faint); font: 500 10px/1 var(--xa-fm); }
+.xa-wsnav-i small { color: var(--xa-faint); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-wsnav-i:hover, .xa-wsnav-back:hover { background: var(--xa-hover); color: var(--xa-text); }
 .xa-wsnav-i[aria-current="page"] { background: var(--xa-acc-soft); color: var(--xa-text); font-weight: 600; }
 .xa-wsnav-i[aria-current="page"] .xa-i { color: var(--xa-acc); }
@@ -1135,7 +1135,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-wshead-l .xa-code { width: 26px; height: 26px; border-radius: 7px; font-size: 10px; }
 .xa-wsname { font: 600 17px/1.2 var(--xa-f) !important; }
 .xa-wsname:focus { outline: none; }
-.xa-wsurl { color: var(--xa-faint); font: 500 10.5px/1 var(--xa-fm); letter-spacing: 0.6px; }
+.xa-wsurl { color: var(--xa-faint); font: 500 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-wshead-l .xa-stack { margin-left: 6px; }
 .xa-wshead-r { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .xa-wsdesc { flex: 1 1 100%; color: var(--xa-muted); font-size: 13px; }
@@ -1157,7 +1157,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-wstats-sm .xa-wstat { min-height: 76px; }
 .xa-ostats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 .xa-ostat { display: grid; align-content: center; gap: 3px; min-height: 84px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--xa-line2); background: var(--xa-panel2); }
-.xa-ostat small { color: var(--xa-faint); font: 500 9px/1 var(--xa-fm); letter-spacing: 1px; text-transform: uppercase; }
+.xa-ostat small { color: var(--xa-faint); font: 500 9px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-ostat b { font-size: 24px; font-weight: 500; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xa-ostat span { color: var(--xa-muted); font-size: 12px; }
 .xa-wsline { margin: 0 0 14px !important; color: var(--xa-muted); font-size: 13px; }
@@ -1181,7 +1181,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-aprows b { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .xa-aprows .xa-dot { width: 6px; height: 6px; }
 .xa-aprows .xa-progress { flex: 0 0 70px; }
-.xa-aprows small { flex: 0 0 34px; color: var(--xa-muted); font: 500 10px/1 var(--xa-fm); text-align: right; }
+.xa-aprows small { flex: 0 0 34px; color: var(--xa-muted); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
 .xa-st-active { border-color: var(--xa-acc); color: var(--xa-acc); } .xa-st-done { border-color: var(--xa-ok); color: var(--xa-ok); }
 .xa-wcard .xa-people { gap: 8px; font-size: 13px; }
 .xa-wcard .xa-people li, .xa-msg-info .xa-people li { display: flex; align-items: center; gap: 8px; }
@@ -1191,7 +1191,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-act-ic .xa-i { width: 12px; height: 12px; }
 .xa-actrows b { display: block; font-size: 12.5px; font-weight: 600; }
 .xa-actrows small { display: block; color: var(--xa-faint); font-size: 11px; }
-.xa-actrows time, .xa-audit time { color: var(--xa-faint); font: 500 10px/1 var(--xa-fm); white-space: nowrap; }
+.xa-actrows time, .xa-audit time { color: var(--xa-faint); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xa-mods { display: flex; flex-wrap: wrap; gap: 10px; }
 .xa-mods li { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 12px; border-radius: 26px; border: 1px solid var(--xa-line2); background: var(--xa-panel); }
 .xa-mod-l { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--xa-acc-soft); color: var(--xa-acc); font-size: 13px; font-weight: 700; }
@@ -1210,8 +1210,8 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-pj-open small { display: block; color: var(--xa-muted); font-size: 11.5px; }
 .xa-pj .xa-star { position: absolute; top: 14px; right: 10px; }
 .xa-pj-desc { min-height: 34px; margin: 10px 0 8px !important; color: var(--xa-muted); font-size: 12px; }
-.xa-pj-prog { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--xa-muted); font: 500 10px/1 var(--xa-fm); }
-.xa-pj-prog small { color: var(--xa-faint); font: 500 8.5px/1 var(--xa-fm); letter-spacing: 1px; }
+.xa-pj-prog { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; color: var(--xa-muted); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
+.xa-pj-prog small { color: var(--xa-faint); font: 500 8.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-pj-prog b { color: var(--xa-text); }
 .xa-pj-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; min-height: 24px; color: var(--xa-muted); font-size: 12px; }
 /* Zeilenlisten: Meilensteine, Roadmap, Funding */
@@ -1249,7 +1249,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-perm .is-yes { color: var(--xa-ok); } .xa-perm .is-no { color: var(--xa-dim); }
 .xa-perm .xa-mono { margin-left: 6px; font-style: normal; }
 .xa-tlist .xa-tt-h, .xa-tlist .xa-tt-r { grid-template-columns: 124px 96px minmax(0, 1fr) 128px 92px; }
-.xa-tlist .xa-tt-h { font: 500 9.5px/1 var(--xa-fm); letter-spacing: 1px; }
+.xa-tlist .xa-tt-h { font: 500 9.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-tlist .xa-tt-r { min-height: 44px; }
 .xa-tlist .is-done b { color: var(--xa-faint); text-decoration: line-through; }
 .xa-stbtn { --t: var(--xa-muted); display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 12px; background: color-mix(in srgb, var(--t) 14%, transparent); font-size: 11.5px; white-space: nowrap; }
@@ -1346,7 +1346,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-gbars span { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 3px; flex: 1; height: calc(100% - 18px); margin-bottom: 18px; }
 .xa-gbars i { width: 38%; max-width: 14px; border-radius: 3px 3px 0 0; background: var(--xa-acc); opacity: 0.45; }
 .xa-gbars i.is-ok { background: var(--xa-ok); opacity: 1; }
-.xa-gbars small { position: absolute; bottom: -18px; color: var(--xa-faint); font: 500 9px/1 var(--xa-fm); }
+.xa-gbars small { position: absolute; bottom: -18px; color: var(--xa-faint); font: 500 9px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-legend { display: flex; align-items: center; gap: 6px; margin-top: 10px !important; color: var(--xa-muted); font-size: 11.5px; }
 .xa-legend i { width: 8px; height: 8px; border-radius: 2px; }
 .xa-legend i:not(:first-child) { margin-left: 10px; }
@@ -1445,10 +1445,10 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-ib-head .xa-iconbtn { align-self: center; }
 .xa-ib-title { font: 600 20px/1.2 var(--xa-f) !important; }
 .xa-ib-title:focus { outline: none; }
-.xa-ib-hint { margin: 6px 0 16px !important; color: var(--xa-faint); font: 500 12px/1.4 var(--xa-fm); }
+.xa-ib-hint { margin: 6px 0 16px !important; color: var(--xa-faint); font: 500 12px/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-ib-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .xa-ib-chips button { height: 28px; padding: 0 12px; border-radius: var(--xa-pill); border: 1px solid var(--xa-line3); color: var(--xa-muted); font-size: 12.5px; }
-.xa-ib-chips button span { margin-left: 3px; color: var(--xa-faint); font: 500 10.5px/1 var(--xa-fm); }
+.xa-ib-chips button span { margin-left: 3px; color: var(--xa-faint); font: 500 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-ib-chips button[aria-pressed="true"] { border-color: var(--xa-acc); background: var(--xa-acc-soft); color: var(--xa-text); font-weight: 600; }
 .xa-ib-g { margin: 18px 0 6px !important; color: var(--xa-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; }
 .xa-ibs { display: grid; gap: 2px; }
@@ -1527,7 +1527,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-disc-bar .xa-seg button { height: 30px; padding: 0 13px; }
 .xa-disc-bar .xa-seg button[aria-pressed="true"] { background: var(--xa-acc-soft); color: var(--xa-text); box-shadow: inset 0 0 0 1px var(--xa-acc); }
 .xa-disc-count { margin: 0 0 10px !important; font-size: 16px; font-weight: 600; }
-.xa-disc-count span { margin-left: 4px; color: var(--xa-faint); font: 500 11px/1 var(--xa-fm); }
+.xa-disc-count span { margin-left: 4px; color: var(--xa-faint); font: 500 11px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .xa-disc-intro { margin: 0 0 12px !important; font-size: 12.5px; }
 .xa-pcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; align-items: start; }
 .xa-pc { --h: #8CCFC6; --h2: #7B5BFF; position: relative; display: grid; justify-items: center; gap: 8px; padding: 0 16px 12px; border-radius: 24px; border: 1.5px solid color-mix(in srgb, var(--h) 60%, #2A2926); background: linear-gradient(180deg, #232320 0%, #171715 38%, #121211 100%); text-align: center; overflow: hidden; box-shadow: 0 18px 40px -24px color-mix(in srgb, var(--h) 70%, transparent); transition: transform 0.16s, box-shadow 0.16s; }
@@ -1566,7 +1566,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-pc-yes .xa-i { width: 13px; height: 13px; }
 .xa-pc-no { border: 1px solid rgba(237, 232, 221, 0.4); color: var(--xa-text); }
 .xa-pc-no:hover { background: rgba(237, 232, 221, 0.08); }
-.xa-pc-url { justify-self: stretch; padding-top: 8px; border-top: 1px solid rgba(237, 232, 221, 0.1); color: var(--xa-faint); font: 500 10.5px/1 var(--xa-fm); text-align: right; }
+.xa-pc-url { justify-self: stretch; padding-top: 8px; border-top: 1px solid rgba(237, 232, 221, 0.1); color: var(--xa-faint); font: 500 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
 .xa-rcard { padding: 16px; border-radius: 20px; border: 1px solid var(--xa-line2); background: var(--xa-panel); }
 .xa-rcard h4 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px !important; font-size: 13.5px !important; }
 .xa-rcard .xa-rc-ic { width: 28px; height: 28px; border-radius: 8px; }
@@ -1589,7 +1589,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 /* Dateien, KI-Center, Automationen */
 .xa-subnav-add { color: var(--xa-faint) !important; }
 .xa-subnav .xa-select { margin: 0 2px 4px; height: 34px !important; border-radius: var(--xa-pill) !important; }
-.xa-subnav .xa-subnav-h.xa-mt { margin-top: 10px !important; padding-top: 12px; border-top: 1px solid var(--xa-line2); font: 500 10px/1 var(--xa-fm) !important; letter-spacing: 1px; }
+.xa-subnav .xa-subnav-h.xa-mt { margin-top: 10px !important; padding-top: 12px; border-top: 1px solid var(--xa-line2); font: 500 10px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-host .xa-files-bar .xa-input { max-width: none; height: 34px; border-radius: 8px; }
 .xa-files-bar .xa-btn { height: 34px; }
 .xa-viewtog { display: inline-flex; gap: 2px; }
@@ -1625,7 +1625,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-unplanned small { display: block; color: var(--xa-faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xa-cal-head { gap: 10px; }
 .xa-cal-head .xa-hbtn { height: 28px; }
-.xa-day-load { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--xa-faint); font: 500 9.5px/1 var(--xa-fm); font-style: normal; }
+.xa-day-load { display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; color: var(--xa-faint); font: 500 9.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-style: normal; font-variant-numeric: tabular-nums; }
 .xa-day-load i { position: relative; width: 22px; height: 2px; border-radius: 1px; background: var(--xa-track); }
 .xa-day-load i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--v); background: var(--xa-acc); }
 .xa-cal-foot { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
@@ -1636,7 +1636,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 .xa-loadtiles button[aria-pressed="true"] { border-color: var(--xa-line3); background: var(--xa-panel); }
 .xa-loadtiles i { display: flex; align-items: flex-end; width: 6px; height: 18px; border-radius: 3px; background: var(--xa-track); overflow: hidden; }
 .xa-loadtiles u { width: 100%; background: var(--xa-acc); }
-.xa-loadtiles b { font: 500 9px/1 var(--xa-fm); } .xa-loadtiles small { color: var(--xa-faint); font-size: 9.5px; }
+.xa-loadtiles b { font: 500 9px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; } .xa-loadtiles small { color: var(--xa-faint); font-size: 9.5px; }
 .xa-suggest { display: grid; gap: 6px; margin-bottom: 8px; }
 .xa-suggest li { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 10px; border-radius: 12px; border: 1px solid var(--xa-line2); }
 .xa-suggest b { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1736,7 +1736,7 @@ p.xa-ai-pane { flex: none; padding-top: 0; }
 
 /* Stand App 0.2.35: Seitenleiste mit sechs Bereichen und Arbeitsbereich-Block, Start-Reiter, Meine Notizen, KI-Aktionen */
 .xa-side-h { margin: 14px 0 4px; padding: 0 12px; }
-.xa-side-h .xa-plain { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--xa-faint); font: 600 10.5px/1 var(--xa-fm); letter-spacing: 0.08em; text-transform: uppercase; }
+.xa-side-h .xa-plain { display: flex; align-items: center; gap: 8px; width: 100%; color: var(--xa-faint); font: 600 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xa-side-h .xa-plain > span:first-child { flex: 1; text-align: left; }
 .xa-side-h .xa-plain:hover { color: var(--xa-text); }
 .xa-side-h .xa-i { width: 14px; height: 14px; }

@@ -9,7 +9,7 @@
   --tf-panel: var(--bg-171716, #171716); --tf-line: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.12); --tf-line-2: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.32);
   --tf-t1: var(--fg-eceae4, #ECEAE4); --tf-t2: var(--fg-d3cfc5, #D3CFC5); --tf-t3: var(--fg-a9a7a0, #A9A7A0); --tf-acc: var(--fg-8ccfc6, #8CCFC6); --tf-up: var(--fg-d9b25f, #D9B25F);
   --tf-display: "Manrope", sans-serif;
-  --tf-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --tf-mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   gap: clamp(40px, 6vw, 72px);
 }
 .tf #notice:empty, .tf #tarif-notice:empty { display: none; }
@@ -24,7 +24,7 @@
 
 /* Große Zeilen: Archivo, schmal gesetzt */
 .tf h2 { font-family: var(--tf-display) !important; font-weight: 800 !important; letter-spacing: -.01em !important; font-stretch: 62%; font-size: clamp(2rem, 4vw, 3.5rem); line-height: .95; margin: 0; color: var(--tf-t1); }
-.tf h2.tf-label, .tf-label { font: 400 .75rem/1.4 var(--tf-mono) !important; letter-spacing: .06em !important; font-stretch: 100%; text-transform: uppercase; color: var(--tf-t3); }
+.tf h2.tf-label, .tf-label { font: 400 .75rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; letter-spacing: .01em !important; font-stretch: 100%; color: var(--tf-t3); font-variant-numeric: tabular-nums; }
 .tf-big { margin: 0; font: 800 clamp(2.6rem, 5vw, 4.5rem)/.95 var(--tf-display); font-stretch: 62%; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .tf-big--acc { color: var(--tf-acc); }
 .tf .xm-billing-text { font-size: 1rem; color: var(--tf-t2); }
@@ -65,7 +65,7 @@
 .tf-meters { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 .tf-meter { display: grid; gap: 14px; padding: 24px 28px; border: 1px solid var(--tf-line); border-radius: 16px; background: var(--tf-panel); }
 .tf-meter p { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin: 0; color: var(--tf-t2); }
-.tf-meter b { font: 400 .95rem/1.2 var(--tf-mono); font-variant-numeric: tabular-nums; color: var(--tf-t1); }
+.tf-meter b { font: 400 .95rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; color: var(--tf-t1); }
 .tf-meter b.xm-warn-text { color: var(--xm-low, #E8907F); }
 .tf .xm-billing-limits { gap: 0 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); border-top: 1px solid var(--tf-line-2); }
 .tf .xm-billing-limits > div { align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--tf-line); font-size: 1rem; }
@@ -95,14 +95,14 @@
 .tf .xt-card.is-light .xt-card__head :focus-visible { outline-color: var(--tf-t1); }
 
 /* Gutschein */
-.tf .xm-voucher-row input { flex: 1 1 200px; max-width: none; min-height: 48px; padding: 0 18px; border: 1px solid var(--tf-line-2); border-radius: 999px; background: var(--bg-121211, #121211); font-family: var(--tf-mono); }
-.tf .xm-voucher-row input::placeholder { font-family: var(--tf-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tf-t3); }
+.tf .xm-voucher-row input { flex: 1 1 200px; max-width: none; min-height: 48px; padding: 0 18px; border: 1px solid var(--tf-line-2); border-radius: 999px; background: var(--bg-121211, #121211); font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace; }
+.tf .xm-voucher-row input::placeholder { font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--tf-t3); }
 .tf .xm-voucher-row input:focus-visible { outline: 2px solid var(--tf-acc); outline-offset: 3px; }
 
 /* Eingebettet im Profil (profil.html, Reiter „Tarif & Rechnungen“): Sprungleiste und Rechnungen */
 .tf [id^="tf-"] { scroll-margin-top: 96px; }
 .tf .xm-voucher { margin-top: 0; }
-.tf-jump { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-top: 12px; border-top: 1px solid rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.12); font: 400 .8125rem/1.4 "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+.tf-jump { display: flex; flex-wrap: wrap; gap: 4px 8px; padding-top: 12px; border-top: 1px solid rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.12); font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .tf-jump a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; color: var(--fg-d3cfc5, #D3CFC5); text-decoration: none; }
 .tf-jump a:first-child { padding-left: 0; }
 .tf-jump a:hover { color: var(--fg-eceae4, #ECEAE4); }
@@ -112,8 +112,8 @@
 .tf-invoices .pb-invoices { border-top: 1px solid var(--tf-line-2); }
 .tf-invoices .pb-invoice { padding: 16px 0; border-top: 0; border-bottom: 1px solid var(--tf-line); }
 .tf-invoices .pb-invoice-main b { font-weight: 500; }
-.tf-invoices .pb-invoice-main small { font: 400 .8125rem/1.4 var(--tf-mono); color: var(--tf-t3); }
-.tf-invoices .pb-amount { font: 400 1rem/1.2 var(--tf-mono); }
+.tf-invoices .pb-invoice-main small { font: 400 .8125rem/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--tf-t3); font-variant-numeric: tabular-nums; }
+.tf-invoices .pb-amount { font: 400 1rem/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-variant-numeric: tabular-nums; }
 .tf-invoices .btn { min-height: 44px; padding: 0 18px !important; }
 
 /* Community-Abos (pages/tarif-community.js): Stufen als Zeilen, Umschalter Monat/Jahr */

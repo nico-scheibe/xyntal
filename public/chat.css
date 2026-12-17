@@ -161,7 +161,7 @@ body.messages-page .site-footer { display: none; }
 .xc-msg.is-flash .xc-bubble { box-shadow: 0 0 0 2px var(--amber, #F5B454); }
 .xc-body { font-size: 14.5px; line-height: 1.5; }
 .xc-body a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.xc-body pre { margin: 0; padding: 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .35); font-family: var(--mono, ui-monospace, monospace); font-size: 12.5px; white-space: pre-wrap; }
+.xc-body pre { margin: 0; padding: 8px 10px; border-radius: 9px; background: rgba(0, 0, 0, .35); font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; font-size: 12.5px; white-space: pre-wrap; }
 .xc-mention { padding: 0 4px; border-radius: 5px; background: rgba(var(--rgb-fg-ede8dd, 237, 232, 221), 0.14); font-weight: 600; }
 .xc-meta { justify-self: end; color: var(--xc-text-3); font-size: 12px; font-variant-numeric: tabular-nums; }
 .xc-msg.is-mine .xc-meta { color: rgba(var(--rgb-fg-121211, 18, 18, 17), 0.7); }
@@ -250,7 +250,7 @@ body.messages-page .site-footer { display: none; }
 .xc-composer > [data-composer-top]:not(:empty) { display: grid; gap: 6px; padding: 4px 4px 0; }
 .xc-compose-row { display: flex; align-items: flex-end; gap: 1px; }
 .xc-compose-row .xc-icon { width: 32px; height: 32px; margin-bottom: 2px; border-radius: 8px; }
-.xc-gif-btn { width: auto !important; min-width: 34px; height: 22px !important; margin: 0 2px 7px !important; padding: 0 6px; border: 1px solid var(--xc-line-2) !important; border-radius: 6px !important; font-family: var(--mono, ui-monospace, monospace); font-size: 12px !important; font-weight: 600; letter-spacing: .06em; }
+.xc-gif-btn { width: auto !important; min-width: 34px; height: 22px !important; margin: 0 2px 7px !important; padding: 0 6px; border: 1px solid var(--xc-line-2) !important; border-radius: 6px !important; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px !important; font-weight: 600; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .xc-gif-btn:hover { border-color: var(--xc-line-3) !important; }
 .xc-input-wrap { position: relative; flex: 1; min-width: 0; margin: 0 4px; }
 .xc-input-wrap textarea { display: block; width: 100%; min-height: 36px; max-height: 180px; padding: 8px 6px; border: 0; background: none; box-shadow: none !important; resize: none; font-size: 14.5px; line-height: 1.4; color: var(--xc-text); }
