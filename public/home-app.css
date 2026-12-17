@@ -6,7 +6,7 @@
   --accent: #ECEAE4; --accent-soft: rgba(236, 234, 228, 0.12);
   --pink: #E0705F; --green: #3CCF8E;
   --r-ctl: 10px; --r-modal: 18px;
-  --mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
 }
 
 /* Reihenfolge in der Kopfzeile wie auf den anderen Seiten:

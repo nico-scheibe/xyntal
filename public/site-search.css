@@ -44,14 +44,14 @@
   color: var(--ss-1); text-align: left;
 }
 .site-search__panel[hidden] { display: none; }
-.site-search__group { padding: 10px 10px 4px; font: 500 13px/1.4 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ss-3); font-variant-numeric: tabular-nums; }
+.site-search__group { padding: 10px 10px 4px; font: 500 13px/1.4 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); color: var(--ss-3); font-variant-numeric: tabular-nums; }
 .site-search .site-search__item {
   display: flex; align-items: baseline; justify-content: space-between; gap: 14px; width: 100%; margin: 0; padding: 9px 10px;
   border: 0; border-radius: var(--r-card, 16px); background: transparent; box-shadow: none; cursor: pointer;
   font-family: inherit; font-size: 14.5px; font-weight: 400; line-height: 1.35; letter-spacing: 0; color: var(--ss-2); text-align: left;
 }
 .site-search__item span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.site-search__item span:last-child { flex: none; font: 13px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ss-3); font-variant-numeric: tabular-nums; }
+.site-search__item span:last-child { flex: none; font: 13px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); color: var(--ss-3); font-variant-numeric: tabular-nums; }
 .site-search .site-search__item[aria-selected="true"] { background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), 0.09); color: var(--ss-1); }
 .site-search__empty { padding: 22px 12px; text-align: center; font-size: 14px; color: var(--ss-3); }
 

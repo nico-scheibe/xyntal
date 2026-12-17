@@ -132,7 +132,7 @@
 .profile-head #notice .notice { margin: 0; max-width: none; }
 .pov-strength { gap: 14px; }
 .pov-strength-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.pov-pct { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pov-pct { font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 22px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pov-bar { height: 8px; border: 1px solid var(--border); border-radius: 2px; background: var(--panel-2); overflow: hidden; }
 .pov-bar i { display: block; width: 0; height: 100%; background: var(--fill-ac, var(--accent)); transition: width .4s ease; }
 @media (prefers-reduced-motion: reduce) { .pov-bar i { transition: none; } }
@@ -170,7 +170,7 @@
 .xm-step > .xm-field { gap: 14px; padding: 18px 20px; border: 1px solid var(--border); border-radius: var(--r-ctl); background: var(--panel-2); }
 .xm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .xm-head .xm-label { font-size: 15px; font-weight: 600; letter-spacing: -.01em; color: var(--text); }
-.xm-count { flex: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-3); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.xm-count { flex: none; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-3); font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 13px; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .xm-count.is-full { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .xm-step .xm-tags { gap: 14px; }
 .xm-step .xm-chosen .xm-chip { min-height: 34px; padding: 6px 10px 6px 12px; border-color: color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--text); font-weight: 500; }
@@ -191,7 +191,7 @@
 .xm-step .xm-chip[role="radio"]::before { content: ""; width: 12px; height: 12px; flex: none; border: 1px solid var(--border-2); border-radius: 50%; }
 .xm-step .xm-chip[role="radio"][aria-checked="true"] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .xm-step .xm-chip[role="radio"][aria-checked="true"]::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 3px, transparent 3.5px); }
-.xm-step > legend::before { content: counter(xm-step); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 50%; color: var(--accent); font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.xm-step > legend::before { content: counter(xm-step); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 50%; color: var(--accent); font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 13px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
 /* ---------- Tarif: hervorgehobener Block über Rechnungen und Einladung ---------- */
 

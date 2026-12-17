@@ -16,11 +16,11 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/fonts/fonts.css?v=34">
   <link rel="stylesheet" href="/fonts/kit-fonts.css?v=1">
-  <link rel="stylesheet" href="/home.css?v=53-m1">
+  <link rel="stylesheet" href="/home.css?v=53-m1-m3">
   <link rel="stylesheet" href="/banners.css?v=4">
   <link rel="stylesheet" href="/linkpage.css?v=21-m1">
-  <link rel="stylesheet" href="/card-look.css?v=5-m1">
-  <link rel="stylesheet" href="/page-canvas.css?v=26-m1">
+  <link rel="stylesheet" href="/card-look.css?v=5-m1-m3">
+  <link rel="stylesheet" href="/page-canvas.css?v=26-m1-m3">
   <link rel="stylesheet" href="/profile-kit.css?v=14-m1">
   <script src="/i18n-en.js?v=262" defer></script>
   <script src="/i18n.js?v=38" defer></script>
@@ -162,7 +162,7 @@
 
 /* Admin-Profil: exklusive Seite für Konten mit is_admin – ruhig, dunkel, in den Farben des Xyntal-Zeichens (Violett, Blau, Cyan) */
 @property --pfa-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-body.admin-profile { --pfa-v: #5FB3A9; --pfa-b: #8CCFC6; --pfa-c: #A6DDD5; --pfa-hair: rgba(140, 207, 198, .16); --pfa-mono: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body.admin-profile { --pfa-v: #5FB3A9; --pfa-b: #8CCFC6; --pfa-c: #A6DDD5; --pfa-hair: rgba(140, 207, 198, .16); --pfa-mono: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); }
 /* Bühne: Lichtkegel von oben und ein feines Raster, das nach unten ausläuft */
 body.admin-profile::before { content: ""; position: fixed; inset: 0 0 auto; height: 90vh; z-index: -1; pointer-events: none;
   background: radial-gradient(42% 55% at 24% -6%, rgba(237, 232, 221, .2), transparent 70%), radial-gradient(40% 50% at 76% -8%, rgba(237, 232, 221, .16), transparent 70%),
@@ -190,15 +190,15 @@ body.admin-profile::before { content: ""; position: fixed; inset: 0 0 auto; heig
 
 /* Kopf: Adresse mit Kennzeichen, Überschrift, Linie im Verlauf */
 .pf-address { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-body.admin-profile .pf-address > span:first-child { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+body.admin-profile .pf-address > span:first-child { font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 12px; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 .pf-admin-chip { display: inline-flex; align-items: center; gap: 8px; height: 24px; padding: 0 11px 0 9px; border-radius: 999px; border: 1px solid var(--pfa-hair); background: rgba(237, 232, 221, .03);
-  color: #A6DDD5; font: 500 10.5px/1 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+  color: #A6DDD5; font: 500 10.5px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .pf-admin-chip i, .pf-admin-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--pfa-c); animation: pfa-pulse 2.4s ease-out infinite; }
 body.admin-profile .pf-head { border-bottom: 0; padding-bottom: 28px; background: linear-gradient(90deg, var(--pfa-v), var(--pfa-b) 40%, var(--pfa-c) 65%, transparent) bottom / 100% 1px no-repeat; }
 body.admin-profile .pf-headline { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; letter-spacing: -.03em; }
 body.admin-profile .pf-facts, body.admin-profile .pf-tile, body.admin-profile .pf-links a, body.admin-profile .pf-chips li { border-color: var(--pfa-hair); }
 body.admin-profile .pf-facts div { box-shadow: -1px 0 0 var(--pfa-hair), 0 -1px 0 var(--pfa-hair); }
-body.admin-profile .pf-section > h2, body.admin-profile .pf-tile h2, body.admin-profile .pf-facts dt { color: #A09E98; font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+body.admin-profile .pf-section > h2, body.admin-profile .pf-tile h2, body.admin-profile .pf-facts dt { color: #A09E98; font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 11px; font-weight: 500; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 
 /* Ausweis „Team Xyntal“: Siegel, Titel, Kennzahlen unten in einer Leiste */
 .pf-admin { position: relative; display: grid; border-radius: 20px; overflow: hidden;
@@ -213,17 +213,17 @@ body.admin-profile .pf-section > h2, body.admin-profile .pf-tile h2, body.admin-
 .pf-admin-seal::before { content: ""; position: absolute; inset: -1px; border-radius: 50%; padding: 1px; background: conic-gradient(from var(--pfa-angle), var(--pfa-v), var(--pfa-b), var(--pfa-c), transparent 70%, var(--pfa-v));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: pfa-spin 6s linear infinite; }
 .pf-admin-ring { position: absolute; inset: 0; width: 100%; height: 100%; animation: pfa-rotate 40s linear infinite; }
-.pf-admin-ring text { fill: #B6B4AD; font: 500 8.4px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.pf-admin-ring text { fill: #B6B4AD; font: 500 8.4px var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .pf-admin-logo { position: relative; width: 40px; height: 40px; filter: drop-shadow(0 0 12px rgba(140, 207, 198, .6)); }
 @keyframes pfa-rotate { to { transform: rotate(360deg); } }
 .pf-admin-body { position: relative; display: grid; gap: 8px; min-width: 0; }
-.pf-admin-kicker { display: inline-flex; align-items: center; gap: 9px; color: #9FDDF0; font: 500 11px/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.pf-admin-kicker { display: inline-flex; align-items: center; gap: 9px; color: #9FDDF0; font: 500 11px/1.2 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .pf-admin h2 { font: 650 clamp(24px, 3vw, 32px)/1.1 var(--f); letter-spacing: -.03em; background: linear-gradient(100deg, #EDE8DD, #A6DDD5 45%, #A6DDD5 75%, #A6DDD5); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .pf-admin-body > p:not(.pf-admin-kicker) { color: var(--text-2); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
 .pf-admin-specs { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; border-top: 1px solid var(--pfa-hair); background: rgba(0, 0, 0, .18); }
 .pf-admin-specs div { display: grid; gap: 6px; padding: 14px 28px 16px; min-width: 0; }
 .pf-admin-specs div + div { border-left: 1px solid var(--pfa-hair); }
-.pf-admin-specs dt { color: #888574; font: 500 10.5px/1.2 "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.pf-admin-specs dt { color: #888574; font: 500 10.5px/1.2 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 .pf-admin-specs dd { margin: 0; color: var(--text); font: 600 14px/1.35 var(--f-text); overflow-wrap: anywhere; }
 /* Links auf der Admin-Seite: Verlaufsrahmen in den Farben des Zeichens, Glanz läuft durch, Symbol leuchtet */
 body.admin-profile .lp-link { position: relative; isolation: isolate; overflow: hidden; border-color: var(--pfa-hair); background: rgba(17, 17, 15, .55);
@@ -260,15 +260,15 @@ body.admin-profile .lp-link:hover .lp-arrow { color: var(--pfa-c); }
 }
 </style>
   <link rel="stylesheet" href="/backdrop.css?v=9-hd1">
-  <link rel="stylesheet" href="/site-footer.css?v=6-fx1-hd1-m1-m2">
-  <link rel="stylesheet" href="/site-header.css?v=29-logo-m1-m2">
+  <link rel="stylesheet" href="/site-footer.css?v=6-fx1-hd1-m1-m2-m3">
+  <link rel="stylesheet" href="/site-header.css?v=29-logo-m1-m2-m3">
   <link rel="stylesheet" href="/winter.css?v=2">
-  <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2">
+  <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
   <link rel="stylesheet" href="/matching.css?v=111-fx1-m1">
   <link rel="stylesheet" href="/card-fx.css?v=3">
   <link rel="stylesheet" href="/card-bg.css?v=5-fx1">
   <link rel="stylesheet" href="/card-extras.css?v=1">
-  <link rel="stylesheet" href="/footer-home.css?v=13-logo-m1-m2">
+  <link rel="stylesheet" href="/footer-home.css?v=13-logo-m1-m2-m3">
   <link rel="stylesheet" href="/flow.css?v=6">
   <link rel="stylesheet" href="/glass.css?v=5-lg5-hd1">
   <script src="/glass.js?v=3-lg3"></script>
