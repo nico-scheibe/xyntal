@@ -210,14 +210,21 @@ struct ChannelChange: Encodable {
     /// Feine Rechte, nur die geänderten (Server: PATCH /channels/:id permissions).
     /// Ein Wert nil im Wörterbuch wird als null gesendet und setzt den Kanal auf den Standard zurück.
     var permissions: [String: String?]?
+    /// Darstellung als Bereich (GoVital). nil wird nicht gesendet.
+    var description: String?
+    var color: String?
+    var icon: String?
 
-    private enum CodingKeys: String, CodingKey { case name, readRole, postRole, permissions }
+    private enum CodingKeys: String, CodingKey { case name, readRole, postRole, permissions, description, color, icon }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encodeIfPresent(name, forKey: .name)
         try c.encodeIfPresent(readRole, forKey: .readRole)
         try c.encodeIfPresent(postRole, forKey: .postRole)
+        try c.encodeIfPresent(description, forKey: .description)
+        try c.encodeIfPresent(color, forKey: .color)
+        try c.encodeIfPresent(icon, forKey: .icon)
         if let permissions {
             var nested = c.nestedContainer(keyedBy: AnyKey.self, forKey: .permissions)
             for (key, value) in permissions {

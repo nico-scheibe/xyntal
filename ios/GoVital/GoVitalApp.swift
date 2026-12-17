@@ -27,7 +27,7 @@ struct GoVitalApp: App {
         session.onWillSignOut = { [weak calls] in
             await calls?.releaseForSignOut()
         }
-        let community = GoVitalCommunityStore(communityId: GoVitalConfig.communityId)
+        let community = GoVitalCommunityStore(communityId: GoVitalConfig.communityId, brandId: GoVitalConfig.brandId)
         session.onSessionCleared = { [weak calls, weak community] token in
             calls?.sessionEnded(token: token)
             community?.reset()

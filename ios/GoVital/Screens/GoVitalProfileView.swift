@@ -27,8 +27,7 @@ struct GoVitalProfileView: View {
 
                     group(title: "Community") {
                         row("Partner-Verzeichnis", symbol: "storefront.fill") {
-                            CommunityPartnersView(communityId: community.communityId)
-                                .gvScreenBackground()
+                            GoVitalPartnersView()
                         }
                         row("Meine Tickets", symbol: "ticket.fill") {
                             MyEventTicketsView()
@@ -50,8 +49,7 @@ struct GoVitalProfileView: View {
                                 .gvScreenBackground()
                             }
                             row("Partner freigeben", symbol: "checkmark.seal.fill", tint: GVStyle.gold) {
-                                CommunityPartnersView(communityId: community.communityId)
-                                    .gvScreenBackground()
+                                GoVitalPartnersView()
                             }
                             row("Meldungen", symbol: "flag.fill", tint: GVStyle.gold) {
                                 CommunityReportsView(communityId: community.communityId)
@@ -85,6 +83,12 @@ struct GoVitalProfileView: View {
             }
             .background(GVBackground())
             .navigationTitle("Profil")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    GVCommunitySwitcherButton(compact: true)
+                }
+            }
             .refreshable { await load() }
             .task { await load() }
             .confirmationDialog("Abmelden?", isPresented: $confirmsSignOut, titleVisibility: .visible) {

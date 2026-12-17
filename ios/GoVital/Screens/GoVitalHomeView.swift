@@ -11,10 +11,11 @@ struct GoVitalHomeView: View {
     /// Kommende und laufende Events (ohne abgesagte). Welches davon oben steht, entscheidet die Uhrzeit beim Anzeigen.
     @State private var events: [CommunityEvent] = []
     @State private var posts: [HomePost] = []
-    @State private var partner: CommunityPartner?
+    @State private var partner: GVPartner?
     @State private var loaded = false
     @State private var errorText: String?
     @State private var userName: String?
+    @State private var creatingEvent = false
 
     struct HomePost: Identifiable {
         let post: ChannelPost
@@ -54,6 +55,11 @@ struct GoVitalHomeView: View {
             .refreshable { await load() }
             .task { if !loaded { await load() } }
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $creatingEvent) {
+                NavigationStack {
+                    GoVitalEventFormView(mode: .create) { _ in Task { await load() } }
+                }
+            }
         }
     }
 
@@ -65,10 +71,7 @@ struct GoVitalHomeView: View {
                 Text(greeting)
                     .font(GVStyle.font(15, .medium))
                     .foregroundStyle(GVStyle.muted)
-                Text(community.name)
-                    .font(GVStyle.font(28, .bold, relativeTo: .largeTitle))
-                    .foregroundStyle(GVStyle.text)
-                    .lineLimit(2)
+                GVCommunitySwitcherButton()
             }
             Spacer()
             GVLogo(size: 46)
@@ -101,8 +104,7 @@ struct GoVitalHomeView: View {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 if let event = Self.nextEvent(in: events, at: context.date) {
                     NavigationLink {
-                        CommunityEventDetailView(eventId: event.id) { Task { await load() } }
-                            .gvScreenBackground()
+                        GoVitalEventDetailView(eventId: event.id) { Task { await load() } }
                     } label: {
                         NextEventCard(event: event)
                     }
@@ -110,6 +112,14 @@ struct GoVitalHomeView: View {
                 } else {
                     placeholder(loaded ? "Gerade ist kein Event geplant." : "Events werden geladen …", symbol: "calendar")
                 }
+            }
+            if community.canManageEvents {
+                Button {
+                    creatingEvent = true
+                } label: {
+                    Label("Event anlegen", systemImage: "plus")
+                }
+                .buttonStyle(GVGlassButtonStyle())
             }
         }
     }
@@ -162,13 +172,18 @@ struct GoVitalHomeView: View {
     @ViewBuilder
     private var partnerSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            GVSectionTitle(title: "Partner im Fokus")
+            HStack {
+                GVSectionTitle(title: "Partner im Fokus")
+                NavigationLink("Alle") { GoVitalPartnersView() }
+                    .font(GVStyle.font(14, .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(GVStyle.mint)
+            }
             if let partner {
                 NavigationLink {
-                    CommunityPartnersView(communityId: community.communityId)
-                        .gvScreenBackground()
+                    GoVitalPartnerDetailView(partner: partner, canManage: community.isAdmin,
+                                             categories: GVPartnerCategory.fallback) { Task { await load() } }
                 } label: {
-                    PartnerCard(partner: partner)
+                    GVPartnerCard(partner: partner)
                 }
                 .buttonStyle(.plain)
             } else {
@@ -228,9 +243,9 @@ struct GoVitalHomeView: View {
 
         do {
             let list = try await session.withAccess { token in
-                try await session.api.communityPartners(communityId: id, token: token)
+                try await session.api.goVitalPartners(communityId: id, token: token)
             }
-            let approved = list.partners.filter { $0.status == "approved" || $0.status.isEmpty }
+            let approved = list.partners.filter(\.isApproved)
             partner = approved.first { $0.featured } ?? approved.first ?? list.partners.first
         } catch is CancellationError {
             if Task.isCancelled { return }
@@ -251,9 +266,16 @@ private struct NextEventCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
+            if GVCover.url(event.coverUrl) != nil {
+                GVCoverImage(urlString: event.coverUrl, height: 120)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
             HStack {
                 GVBadge(text: event.me.ticket != nil ? "Ticket vorhanden" : (event.me.rsvp == "going" ? "Zugesagt" : "Bald"),
                         color: GVStyle.mint)
+                if let kind = GVEventKind(serverValue: event.kind) {
+                    GVKindBadge(kind: kind)
+                }
                 Spacer()
                 Text(EventFormat.when(event.start))
                     .font(GVStyle.font(13, .medium))
@@ -374,45 +396,5 @@ private struct PostTeaser: View {
             }
         }
         .gvGlassCard(cornerRadius: 18, padding: 14)
-    }
-}
-
-private struct PartnerCard: View {
-    let partner: CommunityPartner
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Image(systemName: "storefront.fill")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(GVStyle.background)
-                .frame(width: 48, height: 48)
-                .background(GVStyle.mintGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(partner.name)
-                        .font(GVStyle.font(17, .bold, relativeTo: .headline))
-                        .foregroundStyle(GVStyle.text)
-                    if partner.featured {
-                        GVBadge(text: "Empfohlen")
-                    }
-                }
-                Text([partner.category, partner.city].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(GVStyle.font(13, .medium))
-                    .foregroundStyle(GVStyle.muted)
-                if !partner.description.isEmpty {
-                    Text(partner.description)
-                        .font(GVStyle.font(14))
-                        .foregroundStyle(GVStyle.text.opacity(0.85))
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
-                }
-            }
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .foregroundStyle(GVStyle.muted)
-                .accessibilityHidden(true)
-        }
-        .gvGlassCard(cornerRadius: 22, padding: 16)
     }
 }

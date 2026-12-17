@@ -22,11 +22,16 @@ struct MemberCommunity: Decodable {
         var unread: Int
         /// Was du hier darfst, gleiche Schlüssel. Fehlt ein Schlüssel (älterer Server), gilt er als erlaubt.
         var abilities: [String: Bool]
+        /// Darstellung als Bereich (GoVital): Farbe als #RRGGBB, SF-Symbol und kurze Beschreibung.
+        /// Ältere Server schicken sie nicht; dann nil bzw. leer.
+        var color: String?
+        var icon: String?
+        var description: String
 
         func can(_ key: String) -> Bool { abilities[key] ?? true }
 
         private enum CodingKeys: String, CodingKey {
-            case id, name, canPost, readRole, postRole, permissions, can, overrides, unread
+            case id, name, canPost, readRole, postRole, permissions, can, overrides, unread, color, icon, description
         }
 
         init(from decoder: Decoder) throws {
@@ -40,6 +45,9 @@ struct MemberCommunity: Decodable {
             abilities = container.lenient([String: Bool].self, .can) ?? [:]
             overrides = container.lenient(LossyArray<String>.self, .overrides)?.elements ?? []
             unread = clampedCount(container.lenient(Int.self, .unread))
+            color = container.lenient(String.self, .color).nonEmptyText
+            icon = container.lenient(String.self, .icon).nonEmptyText
+            description = (container.lenient(String.self, .description) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         }
     }
 

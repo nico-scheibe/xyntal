@@ -39,6 +39,7 @@ struct GoVitalMainView: View {
     @Environment(PushManager.self) private var pushManager
     @Environment(CallStore.self) private var calls
     @Environment(GoVitalCommunityStore.self) private var community
+    @Environment(SessionStore.self) private var session
 
     @State private var selection: GVTab = .start
     @State private var keyboardVisible = false
@@ -61,11 +62,8 @@ struct GoVitalMainView: View {
             ConversationsListView()
                 .gvScreenBackground()
                 .gvTabPage(.chat)
-            NavigationStack {
-                CommunityEventsView(communityId: community.communityId, canManage: community.canManageEvents)
-                    .gvScreenBackground()
-            }
-            .gvTabPage(.events)
+            GoVitalEventsView()
+                .gvTabPage(.events)
             GoVitalProfileView()
                 .gvTabPage(.profile)
         }
@@ -84,14 +82,33 @@ struct GoVitalMainView: View {
         }
         // Push auf ein Gespräch: Chat-Tab, die Liste öffnet das Gespräch selbst.
         .onChange(of: pushManager.pendingConversationId, initial: true) { _, conversationId in
-            if conversationId != nil { selection = .chat }
+            if conversationId != nil {
+                community.lastTab = .chat
+                selection = .chat
+            }
         }
-        // Push auf die Community: Bereiche. Andere Communitys gibt es in dieser App nicht.
+        // Push auf eine Community: Bereiche.
+        // Gehört die Mitteilung zu einer anderen Community der Marke, wird dorthin gewechselt.
         .onChange(of: pushManager.pendingCommunityId, initial: true) { _, communityId in
-            guard communityId != nil else { return }
+            guard let communityId else { return }
+            community.lastTab = .areas
             selection = .areas
             pushManager.pendingCommunityId = nil
+            if communityId.caseInsensitiveCompare(community.communityId) != .orderedSame,
+               community.brandCommunities.contains(where: { $0.id.caseInsensitiveCompare(communityId) == .orderedSame }) {
+                Task { await community.select(communityId: communityId, session: session) }
+            }
         }
+        // Gemerkten Tab nur übernehmen, wenn keine Mitteilung gerade einen Tab vorgibt (die setzt lastTab selbst).
+        .onAppear {
+            if pushManager.pendingConversationId == nil {
+                selection = community.lastTab
+            } else {
+                community.lastTab = .chat
+                selection = .chat
+            }
+        }
+        .onChange(of: selection) { _, tab in community.lastTab = tab }
         .safeAreaInset(edge: .top, spacing: 0) {
             CallMinimizedBar()
         }
@@ -104,18 +121,13 @@ struct GoVitalMainView: View {
         }
     }
 
-    /// Kanäle und Beiträge der Community: die vorhandene Mitglieder-Ansicht.
+    /// Kanäle als Bereiche; ein Bereich öffnet den vorhandenen Kanal-Feed.
     @ViewBuilder
     private var areas: some View {
-        NavigationStack {
-            if let entry = community.community {
-                CommunityMemberView(community: entry, welcome: nil)
-                    .navigationTitle(community.name)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .gvScreenBackground()
-            } else {
-                ProgressView()
-            }
+        if community.community != nil {
+            GoVitalAreasView()
+        } else {
+            ProgressView()
         }
     }
 }

@@ -48,7 +48,9 @@ private struct GoVitalGateView: View {
         Group {
             switch community.phase {
             case .member:
+                // Neue Community: alle Tabs neu aufbauen und laden.
                 GoVitalMainView()
+                    .id(community.communityId)
             case .notMember:
                 GoVitalJoinView()
             case .pendingApproval:
@@ -85,12 +87,17 @@ private struct GoVitalJoinView: View {
     @State private var showsAssessment = false
     /// Der Test wurde im Blatt gespeichert. Nach dem Schließen tritt die App dann gleich erneut bei.
     @State private var assessmentDone = false
+    /// Community mit Freigabe: Anfrage mit Beitrittsfragen statt direktem Beitritt.
+    @State private var requesting: GVBrandCommunity?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
                 GVLogo(size: 84)
                     .padding(.top, 60)
+                if community.hasSwitcher {
+                    GVCommunitySwitcherButton(compact: true)
+                }
                 Text("Fast geschafft")
                     .font(GVStyle.font(28, .bold, relativeTo: .title))
                     .foregroundStyle(GVStyle.text)
@@ -114,7 +121,17 @@ private struct GoVitalJoinView: View {
                         .multilineTextAlignment(.center)
                 }
 
-                if community.joinNeedsAssessment {
+                if let card = community.activeCard, card.needsApproval {
+                    if card.canRequest {
+                        Button("Anfrage stellen") { requesting = card }
+                            .buttonStyle(GVPrimaryButtonStyle())
+                    } else {
+                        Text("Für diese Community brauchst du eine Einladung.")
+                            .font(GVStyle.font(15, .medium))
+                            .foregroundStyle(GVStyle.muted)
+                            .multilineTextAlignment(.center)
+                    }
+                } else if community.joinNeedsAssessment {
                     Button("Arbeitsstil-Test machen") {
                         assessmentDone = false
                         showsAssessment = true
@@ -142,6 +159,11 @@ private struct GoVitalJoinView: View {
             .padding(.horizontal, 24)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
+        }
+        .sheet(item: $requesting) { card in
+            NavigationStack {
+                GoVitalJoinRequestSheet(card: card)
+            }
         }
         .sheet(isPresented: $showsAssessment, onDismiss: {
             guard assessmentDone else { return }
@@ -174,6 +196,9 @@ private struct GoVitalPendingView: View {
             VStack(spacing: 22) {
                 GVLogo(size: 84)
                     .padding(.top, 60)
+                if community.hasSwitcher {
+                    GVCommunitySwitcherButton(compact: true)
+                }
                 Text("Anfrage gesendet")
                     .font(GVStyle.font(28, .bold, relativeTo: .title))
                     .foregroundStyle(GVStyle.text)

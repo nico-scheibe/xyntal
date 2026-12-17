@@ -13,6 +13,8 @@ struct CommunityMemberView: View {
     let welcome: String?
     /// Meldet ein geändertes Logo an den Aufrufer, damit die Liste es ohne neuen Netzaufruf zeigt.
     var onAvatarChanged: (String?) -> Void = { _ in }
+    /// Kanal, der beim Öffnen gewählt ist. nil: der erste Kanal.
+    var initialChannelId: String? = nil
 
     @State private var store: MemberCommunityStore?
 
@@ -31,6 +33,7 @@ struct CommunityMemberView: View {
                                              communityId: community.id,
                                              outgoing: outgoing,
                                              avatar: community.avatar,
+                                             initialChannelId: initialChannelId,
                                              onAvatarChanged: onAvatarChanged)
             }
             if let store, !store.hasLoaded {

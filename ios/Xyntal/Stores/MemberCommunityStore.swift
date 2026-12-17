@@ -71,8 +71,11 @@ final class MemberCommunityStore {
          communityId: String,
          outgoing: OutgoingStore,
          avatar: String? = nil,
+         initialChannelId: String? = nil,
          onAvatarChanged: @escaping (String?) -> Void = { _ in }) {
         self.session = session
+        // Gibt es den Kanal nach dem Laden nicht, fällt load() auf den ersten zurück.
+        self.selectedChannelId = initialChannelId
         self.communityId = communityId
         self.outgoing = outgoing
         self.avatar = avatar

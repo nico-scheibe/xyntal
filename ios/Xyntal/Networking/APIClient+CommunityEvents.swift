@@ -201,6 +201,9 @@ struct CommunityEvent: Decodable, Hashable, Identifiable {
     var counts: EventCounts
     var ticketTypes: [EventTicketType]
     var me: EventMe
+    /// Titelbild und Art (live_call, workshop, meetup, challenge, hybrid). Ältere Server schicken beides nicht.
+    var coverUrl: String?
+    var kind: String?
 
     var start: Date? { ISODate.parse(startsAt) }
     var end: Date? { ISODate.parse(endsAt) }
