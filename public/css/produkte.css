@@ -152,11 +152,11 @@ html.xmas-night .site-search__panel, html.xmas-night .notification-panel { backg
 /* Für Firmen */
 .px-biz { margin: 0 0 72px; padding-bottom: 20px; border-bottom: 1px solid var(--px-hair); }
 .px-steps { margin: 0; padding: 8px 28px; list-style: none; }
-.px-steps li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 2px 16px; padding: 18px 0; border-bottom: 1px solid var(--px-hair); }
+.px-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 18px 0; border-bottom: 1px solid var(--px-hair); }
 .px-steps li:last-child { border-bottom: 0; }
-.px-steps__d { grid-row: span 2; color: var(--ac); font-size: .9375rem; font-weight: 600; padding-top: 1px; }
-.px-steps__t { color: var(--t-1); font-weight: 600; }
-.px-steps__s { color: var(--t-2); font-size: .94rem; line-height: 1.45; }
+.px-steps__d { color: var(--ac); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.px-steps__t { color: var(--t-1); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.px-steps__s { grid-column: 1 / -1; color: var(--t-2); font-size: .94rem; line-height: 1.45; }
 
 .px-log { padding: 8px 0 0; overflow: hidden; }
 .px-log__head, .px-log__row { display: grid; grid-template-columns: 80px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2.4fr); gap: 16px; align-items: center; padding: 14px 28px; }
@@ -213,7 +213,7 @@ html.xmas-night .site-search__panel, html.xmas-night .notification-panel { backg
   .px-tiers img { grid-row: 1 / span 3; width: 56px; margin: 0; align-self: center; }
   .px-stack > div:nth-last-child(2) { border-bottom: 1px solid var(--px-hair); }
   .px-steps { padding: 4px 20px; }
-  .px-steps li { grid-template-columns: 60px minmax(0, 1fr); }
+  .px-steps li { grid-template-columns: auto minmax(0, 1fr); }
   .px-card-stage { padding: 40px 16px 20px; }
 }
 
