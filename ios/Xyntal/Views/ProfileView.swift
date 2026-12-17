@@ -232,7 +232,7 @@ private struct BlockedMembersSection: View {
 }
 
 /// Kontolöschung in zwei Schritten: Code an die Adresse des Kontos anfordern, dann Code (und 2FA, falls aktiv) eingeben.
-private struct DeleteAccountSheet: View {
+struct DeleteAccountSheet: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.dismiss) private var dismiss
 

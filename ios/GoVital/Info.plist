@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>GoVitalCommunityID</key>
+	<string>$(GOVITAL_COMMUNITY_ID)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>GoVital nutzt die Kamera, damit du Fotos direkt im Chat aufnehmen kannst und in Videoanrufen dein Bild zeigst.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>GoVital nutzt das Mikrofon, um Sprachnachrichten aufzunehmen und in Anrufen zu sprechen.</string>
+	<key>UIAppFonts</key>
+	<array>
+		<string>PlusJakartaSans-Regular.ttf</string>
+		<string>PlusJakartaSans-Medium.ttf</string>
+		<string>PlusJakartaSans-SemiBold.ttf</string>
+		<string>PlusJakartaSans-Bold.ttf</string>
+	</array>
+</dict>
+</plist>
