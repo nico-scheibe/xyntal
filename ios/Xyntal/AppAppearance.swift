@@ -52,7 +52,9 @@ final class AppAppearance {
     private init() {
         let defaults = UserDefaults.standard
         mode = AppearanceMode(rawValue: defaults.string(forKey: Self.modeKey) ?? "") ?? .system
-        accent = AccentColor(rawValue: defaults.string(forKey: Self.accentKey) ?? "") ?? .xyntalBlue
+        // Nur wählbare Akzente aus dem Speicher übernehmen; Gold setzt GoVital beim Start selbst.
+        let stored = AccentColor(rawValue: defaults.string(forKey: Self.accentKey) ?? "")
+        accent = stored.flatMap { $0.isSelectable ? $0 : nil } ?? .xyntalBlue
         gifAutoplay = defaults.object(forKey: Self.gifAutoplayKey) as? Bool ?? true
     }
 }

@@ -3,10 +3,11 @@ import UIKit
 
 /// Farben und Symbole für Bereiche (Kanäle) und die Arten von Events.
 enum GVAreaPalette {
-    /// Die acht Vorgaben zum Auswählen. Die ersten vier sind auch der Ersatz, wenn ein Kanal keine Farbe hat.
+    /// Die Vorgaben zum Auswählen, passend zum Logo: Gold, Champagner, Bronze, Nachtblau, Blattgrün, Weinrot, Stahlgrau.
+    /// Früher gespeicherte Farben außerhalb der Liste bleiben gültig und werden weiter angezeigt.
     static let colors: [String] = [
-        "#7CF7C0", "#22C38E", "#5AD8E6", "#F2C879",
-        "#A78BFA", "#F87171", "#60A5FA", "#F59E9E"
+        "#DFB664", "#F1DDB0", "#B07A3B", "#7C9BD6",
+        "#5DBB46", "#C9677A", "#8A93A6"
     ]
 
     /// Ersatz in den Markenfarben (Gold-Töne und gedämpftes Blatt-Grün), stabil je Kanal-Id.
@@ -24,6 +25,17 @@ enum GVAreaPalette {
     static func color(for channel: MemberCommunity.Channel) -> Color {
         if let hex = channel.color, let color = Color(gvHex: hex) { return color }
         return Color(gvHex: fallbackColors[stableIndex(channel.id, count: fallbackColors.count)]) ?? GVStyle.mint
+    }
+
+    /// Schrift/Symbol auf einer Fläche dieser Farbe: dunkel auf hellen Tönen, Weiß auf dunklen (Nachtblau, Weinrot).
+    /// Gewählt wird, was den höheren WCAG-Kontrast hat.
+    static func contentColor(onHex hex: String) -> Color {
+        var raw = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if raw.hasPrefix("#") { raw.removeFirst() }
+        guard raw.count == 6, let value = UInt32(raw, radix: 16) else { return GVStyle.onAccent }
+        let dark = AccentContrast.contrast(0x1A1407, value)
+        let white = AccentContrast.contrast(0xFFFFFF, value)
+        return dark >= white ? GVStyle.onAccent : .white
     }
 
     static func icon(for channel: MemberCommunity.Channel) -> String {

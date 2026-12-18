@@ -50,9 +50,9 @@ enum GVStyle {
 
     /// Navigationsleisten und Tab-freie Bereiche bekommen die Hausschrift, auch in den geteilten Ansichten.
     static func applyAppearance() {
-        // Akzent und Modus der geteilten Ansichten: Orange liegt dem Gold am nächsten. Wirkt nur im GoVital-Sandbox.
+        // Akzent und Modus der geteilten Ansichten: das Logo-Gold. Wirkt nur im GoVital-Sandbox.
         AppAppearance.shared.mode = .dark
-        AppAppearance.shared.accent = .orange
+        AppAppearance.shared.accent = .gold
 
         let nav = UINavigationBarAppearance()
         nav.configureWithTransparentBackground()

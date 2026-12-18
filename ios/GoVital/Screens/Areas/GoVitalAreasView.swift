@@ -316,7 +316,7 @@ struct GoVitalAreaEditView: View {
                                     .overlay(Circle().strokeBorder(Color.white, lineWidth: selected ? 3 : 0))
                                     .overlay {
                                         if selected {
-                                            Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(GVStyle.onAccent)
+                                            Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(GVAreaPalette.contentColor(onHex: hex))
                                         }
                                     }
                             }

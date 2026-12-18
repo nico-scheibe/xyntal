@@ -27,7 +27,7 @@ struct SettingsView: View {
                     Text("Akzentfarbe")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
-                    ForEach(AccentColor.allCases) { accent in
+                    ForEach(AccentColor.selectable) { accent in
                         AccentRow(accent: accent,
                                   isSelected: appearance.accent == accent,
                                   dark: colorScheme == .dark) {

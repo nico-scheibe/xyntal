@@ -1,6 +1,7 @@
 import Foundation
 
 /// Die sechs Akzentfarben wie in der Windows-App. Je Modus (Hell/Dunkel) gibt es einen eigenen Wert.
+/// Dazu `gold`, die Logo-Farbe der GoVital-App: nicht wählbar in Xyntal, nur von GoVital gesetzt.
 enum AccentColor: String, CaseIterable, Identifiable {
     case xyntalBlue
     case violet
@@ -8,8 +9,15 @@ enum AccentColor: String, CaseIterable, Identifiable {
     case green
     case orange
     case red
+    case gold
 
     var id: String { rawValue }
+
+    /// Steht in der Akzentauswahl der Einstellungen. Gold gehört zu GoVital und bleibt dort draußen.
+    var isSelectable: Bool { self != .gold }
+
+    /// Die Akzente für die Auswahl in den Einstellungen.
+    static var selectable: [AccentColor] { allCases.filter(\.isSelectable) }
 
     /// Name in der Auswahl.
     var name: String {
@@ -20,6 +28,7 @@ enum AccentColor: String, CaseIterable, Identifiable {
         case .green: return "Grün"
         case .orange: return "Orange"
         case .red: return "Rot"
+        case .gold: return "Gold"
         }
     }
 
@@ -32,6 +41,7 @@ enum AccentColor: String, CaseIterable, Identifiable {
         case .green: return 0x22C55E
         case .orange: return 0xF97316
         case .red: return dark ? 0xFF4D6A : 0xE11D48
+        case .gold: return 0xDFB664
         }
     }
 

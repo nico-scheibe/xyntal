@@ -48,14 +48,14 @@ struct GoVitalCommunityCreateView: View {
     }
 
     static let suggestions: [ChannelSuggestion] = [
-        ChannelSuggestion(name: "Allgemein", icon: "bubble.left.and.bubble.right.fill", color: "#7CF7C0"),
-        ChannelSuggestion(name: "Business", icon: "briefcase.fill", color: "#F2C879"),
-        ChannelSuggestion(name: "Gesundheit", icon: "heart.fill", color: "#F87171"),
-        ChannelSuggestion(name: "Fitness", icon: "dumbbell.fill", color: "#60A5FA"),
-        ChannelSuggestion(name: "Ernährung", icon: "fork.knife", color: "#22C38E"),
-        ChannelSuggestion(name: "Mindset", icon: "brain.head.profile", color: "#A78BFA"),
-        ChannelSuggestion(name: "Beziehung", icon: "person.2.fill", color: "#F59E9E"),
-        ChannelSuggestion(name: "Events", icon: "calendar", color: "#5AD8E6")
+        ChannelSuggestion(name: "Allgemein", icon: "bubble.left.and.bubble.right.fill", color: "#DFB664"),
+        ChannelSuggestion(name: "Business", icon: "briefcase.fill", color: "#F1DDB0"),
+        ChannelSuggestion(name: "Gesundheit", icon: "heart.fill", color: "#B07A3B"),
+        ChannelSuggestion(name: "Fitness", icon: "dumbbell.fill", color: "#8A93A6"),
+        ChannelSuggestion(name: "Ernährung", icon: "fork.knife", color: "#5DBB46"),
+        ChannelSuggestion(name: "Mindset", icon: "brain.head.profile", color: "#F1DDB0"),
+        ChannelSuggestion(name: "Beziehung", icon: "person.2.fill", color: "#DFB664"),
+        ChannelSuggestion(name: "Events", icon: "calendar", color: "#B07A3B")
     ]
 
     private static let nameLimit = 120
@@ -356,7 +356,7 @@ struct GoVitalCommunityCreateView: View {
                                 if color == hex {
                                     Image(systemName: "checkmark")
                                         .font(.system(size: 13, weight: .bold))
-                                        .foregroundStyle(GVStyle.onAccent)
+                                        .foregroundStyle(GVAreaPalette.contentColor(onHex: hex))
                                 }
                             }
                             .frame(minWidth: 44, minHeight: 44)
