@@ -8,7 +8,7 @@ struct GVCommunityLogo: View {
 
     var body: some View {
         if let logo, !logo.hasPrefix("data:"), GVCover.url(logo) != nil {
-            GVCoverImage(urlString: logo, symbol: "leaf.fill", height: size)
+            GVCoverImage(urlString: logo, symbol: "person.3.fill", height: size)
                 .frame(width: size, height: size)
                 .clipShape(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
         } else {

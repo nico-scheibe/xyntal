@@ -153,42 +153,19 @@ struct GVGlassButtonStyle: ButtonStyle {
 
 // MARK: - Marke
 
-/// Das Blatt aus dem App-Icon als Form im Einheitsquadrat.
-struct GVLeafShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
-            // Das Icon ist in CoreGraphics (y nach oben) gezeichnet, hier y nach unten.
-            CGPoint(x: rect.minX + x * rect.width, y: rect.minY + (1 - y) * rect.height)
-        }
-        var path = Path()
-        path.move(to: p(0.26, 0.24))
-        path.addCurve(to: p(0.76, 0.78), control1: p(0.16, 0.66), control2: p(0.42, 0.86))
-        path.addCurve(to: p(0.26, 0.24), control1: p(0.86, 0.46), control2: p(0.58, 0.16))
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// Logo: dunkle Kachel mit grünem Blatt, goldenem Schein und Schriftzug daneben (optional).
+/// Logo: das echte Marken-Logo rund mit dezentem goldenem Schein und Schriftzug daneben (optional).
 struct GVLogo: View {
     var size: CGFloat = 64
     var showsWordmark = false
 
     var body: some View {
         HStack(spacing: size * 0.22) {
-            ZStack {
-                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(GVStyle.background)
-                RoundedRectangle(cornerRadius: size * 0.28, style: .continuous)
-                    .fill(RadialGradient(colors: [GVStyle.accentDeep.opacity(0.4), .clear],
-                                         center: .center, startRadius: 0, endRadius: size * 0.6))
-                GVLeafShape()
-                    .fill(GVStyle.leaf)
-                    .padding(size * 0.08)
-            }
-            .frame(width: size, height: size)
-            .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).strokeBorder(GVStyle.hairline, lineWidth: 1))
-            .shadow(color: GVStyle.accentDeep.opacity(0.30), radius: size * 0.25, y: size * 0.08)
+            Image("GVFinanceLogo")
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .shadow(color: GVStyle.accentDeep.opacity(0.35), radius: size * 0.2)
 
             if showsWordmark {
                 (Text("Go").foregroundStyle(GVStyle.text) + Text("Vital").foregroundStyle(GVStyle.accent))

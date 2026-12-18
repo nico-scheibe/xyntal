@@ -176,8 +176,7 @@ struct GoVitalHomeView: View {
                     .foregroundStyle(GVStyle.muted)
                 GVCommunitySwitcherButton()
             }
-            Spacer()
-            GVLogo(size: 46)
+            Spacer(minLength: 0)
         }
         .padding(.top, 12)
     }
