@@ -72,6 +72,14 @@ struct GoVitalWelcomeView: View {
                 }
                 .ignoresSafeArea(edges: .top)
                 .scrollBounceBehavior(.basedOnSize)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    (Text("Demo · powered by ") + Text("Xyntal").foregroundStyle(GVStyle.mint.opacity(0.8)))
+                        .font(GVStyle.font(12))
+                        .foregroundStyle(GVStyle.muted.opacity(0.8))
+                        .frame(maxWidth: .infinity)
+                        .padding(.bottom, 8)
+                        .accessibilityLabel("Demo, powered by Xyntal")
+                }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
