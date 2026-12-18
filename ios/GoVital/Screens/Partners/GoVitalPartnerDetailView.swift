@@ -113,7 +113,7 @@ struct GoVitalPartnerDetailView: View {
                         Spacer()
                         Label("Vorzeigen", systemImage: "qrcode")
                             .font(GVStyle.font(14, .bold))
-                            .foregroundStyle(GVStyle.background)
+                            .foregroundStyle(GVStyle.onAccent)
                             .padding(.horizontal, 12)
                             .frame(minHeight: 36)
                             .background(GVStyle.mintGradient, in: Capsule())

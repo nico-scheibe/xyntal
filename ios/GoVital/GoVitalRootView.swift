@@ -142,7 +142,7 @@ private struct GoVitalJoinView: View {
                         Task { await community.join(session: session) }
                     } label: {
                         if community.isJoining {
-                            ProgressView().tint(GVStyle.background)
+                            ProgressView().tint(GVStyle.onAccent)
                         } else {
                             Text("Beitreten")
                         }
@@ -211,7 +211,7 @@ private struct GoVitalPendingView: View {
                     Task { await community.load(session: session) }
                 } label: {
                     if community.isRefreshing {
-                        ProgressView().tint(GVStyle.background)
+                        ProgressView().tint(GVStyle.onAccent)
                     } else {
                         Text("Neu laden")
                     }

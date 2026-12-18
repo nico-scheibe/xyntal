@@ -80,7 +80,7 @@ struct GoVitalWelcomeView: View {
                 .ignoresSafeArea(edges: .top)
                 .scrollBounceBehavior(.basedOnSize)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
-                    (Text("Demo · powered by ") + Text("Xyntal").foregroundStyle(GVStyle.mint.opacity(0.8)))
+                    (Text("Demo · powered by ") + Text("Xyntal").foregroundStyle(GVStyle.accent.opacity(0.9)))
                         .font(GVStyle.font(12))
                         .foregroundStyle(GVStyle.muted.opacity(0.8))
                         .frame(maxWidth: .infinity)
@@ -93,19 +93,20 @@ struct GoVitalWelcomeView: View {
     }
 }
 
-/// Titelbild als gezeichnete Grafik: Mint-Lichter, Ringe und Blätter auf dunklem Grund. Keine Fotos.
+/// Titelbild als gezeichnete Grafik wie das Logo: leises Gold-Licht, dezente goldene Ringe und ein Lichtschweif
+/// auf nachtblau-schwarzem Grund. Keine Fotos.
 struct GVHeroArt: View {
     var body: some View {
         Canvas { context, size in
             let w = size.width
             let h = size.height
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(GVStyle.background))
+            // Kein eigener Grund: GVBackground liegt darunter, so entsteht keine Kante zum Rest der Seite.
 
-            // Große Lichtflecken.
+            // Große, leise Lichtflecken: Gold oben, Nachtblau unten.
             let blobs: [(CGPoint, CGFloat, Color, Double)] = [
-                (CGPoint(x: w * 0.82, y: h * 0.18), w * 0.65, GVStyle.mintDeep, 0.55),
-                (CGPoint(x: w * 0.12, y: h * 0.42), w * 0.55, GVStyle.mint, 0.25),
-                (CGPoint(x: w * 0.55, y: h * 0.78), w * 0.50, GVStyle.mintDeep, 0.30)
+                (CGPoint(x: w * 0.82, y: h * 0.18), w * 0.65, GVStyle.accentDeep, 0.28),
+                (CGPoint(x: w * 0.12, y: h * 0.42), w * 0.55, Color(hex: 0x24304A), 0.55),
+                (CGPoint(x: w * 0.55, y: h * 0.78), w * 0.50, GVStyle.accent, 0.12)
             ]
             for (center, radius, color, alpha) in blobs {
                 let rect = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
@@ -114,39 +115,43 @@ struct GVHeroArt: View {
                                                    center: center, startRadius: 0, endRadius: radius))
             }
 
-            // Konzentrische Ringe, wie Wellen.
+            // Dezente goldene Ringe, wie der Ring im Logo.
             let ringCenter = CGPoint(x: w * 0.5, y: h * 0.62)
-            for index in 1...6 {
-                let radius = CGFloat(index) * w * 0.12
+            for index in 1...5 {
+                let radius = CGFloat(index) * w * 0.13
                 let rect = CGRect(x: ringCenter.x - radius, y: ringCenter.y - radius, width: radius * 2, height: radius * 2)
                 context.stroke(Path(ellipseIn: rect),
-                               with: .color(GVStyle.mint.opacity(0.16 - Double(index) * 0.02)),
+                               with: .color(GVStyle.accent.opacity(0.14 - Double(index) * 0.02)),
                                lineWidth: 1)
             }
 
-            // Verstreute Blätter.
-            let leaves: [(CGPoint, CGFloat, Double, Double)] = [
-                (CGPoint(x: w * 0.16, y: h * 0.22), 46, -20, 0.55),
-                (CGPoint(x: w * 0.80, y: h * 0.48), 64, 35, 0.45),
-                (CGPoint(x: w * 0.30, y: h * 0.70), 30, 70, 0.35),
-                (CGPoint(x: w * 0.68, y: h * 0.16), 26, -60, 0.4)
-            ]
-            for (center, side, degrees, alpha) in leaves {
-                var leafContext = context
-                leafContext.translateBy(x: center.x, y: center.y)
-                leafContext.rotate(by: .degrees(degrees))
-                let rect = CGRect(x: -side / 2, y: -side / 2, width: side, height: side)
-                leafContext.opacity = alpha
-                leafContext.fill(GVLeafShape().path(in: rect),
-                                 with: .linearGradient(Gradient(colors: [GVStyle.mint, GVStyle.mintDeep]),
-                                                       startPoint: rect.origin,
-                                                       endPoint: CGPoint(x: rect.maxX, y: rect.maxY)))
-            }
+            // Lichtschweif: ein glänzender Bogen auf dem innersten großen Ring, zur Mitte hin am hellsten.
+            let trailRadius = w * 0.39
+            var trail = Path()
+            trail.addArc(center: ringCenter, radius: trailRadius,
+                         startAngle: .degrees(200), endAngle: .degrees(320), clockwise: false)
+            let trailStart = CGPoint(x: ringCenter.x + trailRadius * cos(200 * .pi / 180),
+                                     y: ringCenter.y + trailRadius * sin(200 * .pi / 180))
+            let trailEnd = CGPoint(x: ringCenter.x + trailRadius * cos(320 * .pi / 180),
+                                   y: ringCenter.y + trailRadius * sin(320 * .pi / 180))
+            let shine = Gradient(stops: [
+                .init(color: GVStyle.accentDeep.opacity(0), location: 0),
+                .init(color: GVStyle.accent.opacity(0.55), location: 0.6),
+                .init(color: Color(hex: 0xF5DFA0).opacity(0.9), location: 0.85),
+                .init(color: GVStyle.accentLight.opacity(0), location: 1)
+            ])
+            var glow = context
+            glow.addFilter(.blur(radius: 6))
+            glow.stroke(trail, with: .linearGradient(shine, startPoint: trailStart, endPoint: trailEnd),
+                        style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            context.stroke(trail, with: .linearGradient(shine, startPoint: trailStart, endPoint: trailEnd),
+                           style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
         }
-        // Weicher Übergang in den Grund.
-        .overlay(alignment: .bottom) {
-            LinearGradient(colors: [GVStyle.background.opacity(0), GVStyle.background], startPoint: .top, endPoint: .bottom)
-                .frame(height: 140)
+        // Weicher Übergang in den Grund: unten ausblenden statt mit einer Farbe zu überdecken.
+        .mask {
+            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.6),
+                                   .init(color: .clear, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
         }
         .accessibilityHidden(true)
     }
@@ -220,7 +225,7 @@ struct GoVitalEmailLoginView: View {
 
                 Button(action: submit) {
                     if isWorking {
-                        ProgressView().tint(GVStyle.background)
+                        ProgressView().tint(GVStyle.onAccent)
                     } else {
                         Text("Anmelden")
                     }

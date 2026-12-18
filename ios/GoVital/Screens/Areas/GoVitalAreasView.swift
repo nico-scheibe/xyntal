@@ -82,7 +82,7 @@ struct GoVitalCommunityAreasView: View {
                     } label: {
                         Label("Unterbereich anlegen", systemImage: "plus")
                             .font(GVStyle.font(14, .bold, relativeTo: .subheadline))
-                            .foregroundStyle(GVStyle.background)
+                            .foregroundStyle(GVStyle.onAccent)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 40)
                             .background(GVStyle.mintGradient, in: Capsule())
@@ -187,7 +187,7 @@ struct GVAreaCard: View {
             HStack(alignment: .top) {
                 Image(systemName: icon)
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(GVStyle.background)
+                    .foregroundStyle(GVStyle.onAccent)
                     .frame(width: 46, height: 46)
                     .background(
                         LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing),
@@ -218,7 +218,7 @@ struct GVAreaCard: View {
                 if channel.unread > 0 {
                     Text(channel.unread >= 99 ? "99+ neu" : "\(channel.unread) neu")
                         .font(GVStyle.font(12, .bold, relativeTo: .caption))
-                        .foregroundStyle(GVStyle.background)
+                        .foregroundStyle(GVStyle.onAccent)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3)
                         .background(GVStyle.mint, in: Capsule())
@@ -316,7 +316,7 @@ struct GoVitalAreaEditView: View {
                                     .overlay(Circle().strokeBorder(Color.white, lineWidth: selected ? 3 : 0))
                                     .overlay {
                                         if selected {
-                                            Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(GVStyle.background)
+                                            Image(systemName: "checkmark").font(.system(size: 11, weight: .heavy)).foregroundStyle(GVStyle.onAccent)
                                         }
                                     }
                             }
@@ -332,7 +332,7 @@ struct GoVitalAreaEditView: View {
                             Button { icon = symbol } label: {
                                 Image(systemName: symbol)
                                     .font(.system(size: 18, weight: .semibold))
-                                    .foregroundStyle(selected ? GVStyle.background : GVStyle.text)
+                                    .foregroundStyle(selected ? GVStyle.onAccent : GVStyle.text)
                                     .frame(maxWidth: .infinity, minHeight: 48)
                                     .background {
                                         RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -372,7 +372,7 @@ struct GoVitalAreaEditView: View {
                 Button {
                     Task { await save() }
                 } label: {
-                    if saving { ProgressView().tint(GVStyle.background) } else { Text(channel == nil ? "Bereich anlegen" : "Speichern") }
+                    if saving { ProgressView().tint(GVStyle.onAccent) } else { Text(channel == nil ? "Bereich anlegen" : "Speichern") }
                 }
                 .buttonStyle(GVPrimaryButtonStyle())
                 .disabled(cleanName.isEmpty || saving)
@@ -421,7 +421,7 @@ struct GoVitalAreaEditView: View {
                 HStack(spacing: 14) {
                     Image(systemName: icon)
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(GVStyle.background)
+                        .foregroundStyle(GVStyle.onAccent)
                         .frame(width: 46, height: 46)
                         .background(Color(gvHex: color) ?? GVStyle.mint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                     VStack(alignment: .leading, spacing: 3) {
@@ -564,7 +564,7 @@ struct GoVitalAreaSortView: View {
                     HStack(spacing: 12) {
                         Image(systemName: GVAreaPalette.icon(for: channel))
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(GVStyle.background)
+                            .foregroundStyle(GVStyle.onAccent)
                             .frame(width: 34, height: 34)
                             .background(GVAreaPalette.color(for: channel), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityHidden(true)

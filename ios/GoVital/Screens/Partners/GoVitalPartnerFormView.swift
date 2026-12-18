@@ -150,7 +150,7 @@ struct GoVitalPartnerFormView: View {
                     Task { await save() }
                 } label: {
                     if saving {
-                        ProgressView().tint(GVStyle.background)
+                        ProgressView().tint(GVStyle.onAccent)
                     } else {
                         Text(isEdit ? "Speichern" : (isSuggestion ? "Vorschlag senden" : "Partner anlegen"))
                     }

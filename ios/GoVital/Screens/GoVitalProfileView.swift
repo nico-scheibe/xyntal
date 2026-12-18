@@ -126,7 +126,7 @@ struct GoVitalProfileView: View {
                         .font(GVStyle.font(20, .bold, relativeTo: .title3))
                         .foregroundStyle(GVStyle.text)
                         .lineLimit(1)
-                    GVBadge(text: roleTitle, color: community.isAdmin ? GVStyle.gold : GVStyle.mint)
+                    GVBadge(text: roleTitle, color: community.isAdmin ? GVStyle.gold : GVStyle.leaf)
                 }
                 if let me {
                     Text("@\(me.handle)")
@@ -193,7 +193,7 @@ struct GoVitalProfileView: View {
             if badge > 0 {
                 Text("\(badge)")
                     .font(GVStyle.font(12, .bold, relativeTo: .caption))
-                    .foregroundStyle(GVStyle.background)
+                    .foregroundStyle(GVStyle.onAccent)
                     .padding(.horizontal, 7)
                     .frame(minHeight: 20)
                     .background(tint, in: Capsule())

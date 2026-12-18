@@ -318,7 +318,7 @@ struct GVPartnerLogo: View {
             } else {
                 Image(systemName: GVPartnerCategory.symbol(for: categoryKey))
                     .font(.system(size: size * 0.38, weight: .semibold))
-                    .foregroundStyle(GVStyle.background)
+                    .foregroundStyle(GVStyle.onAccent)
                     .frame(width: size, height: size)
                     .background(GVStyle.mintGradient)
             }

@@ -72,7 +72,7 @@ struct GoVitalAreasView: View {
                             HStack(spacing: 12) {
                                 Image(systemName: "plus")
                                     .font(.system(size: 18, weight: .bold))
-                                    .foregroundStyle(GVStyle.background)
+                                    .foregroundStyle(GVStyle.onAccent)
                                     .frame(width: 44, height: 44)
                                     .background(GVStyle.mintGradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
                                     .accessibilityHidden(true)
@@ -369,7 +369,7 @@ struct GVAreaCommunityCard: View {
     private var statusBadge: some View {
         switch item.myStatus {
         case "member":
-            GVBadge(text: item.role == "owner" ? "Admin" : "Mitglied", color: GVStyle.gold)
+            GVBadge(text: item.role == "owner" ? "Admin" : "Mitglied", color: item.role == "owner" ? GVStyle.gold : GVStyle.leaf)
         case "pending":
             GVBadge(text: "Anfrage offen", color: GVStyle.muted)
         default:
@@ -430,7 +430,7 @@ struct GVAreaCommunityCard: View {
                 }
             } else {
                 Button(action: join) {
-                    if busy { ProgressView().tint(GVStyle.background) } else { Text("Beitreten") }
+                    if busy { ProgressView().tint(GVStyle.onAccent) } else { Text("Beitreten") }
                 }
                 .buttonStyle(GVPrimaryButtonStyle())
                 .disabled(busy)
@@ -451,7 +451,7 @@ struct GVSubAreaRow: View {
         HStack(spacing: 10) {
             Image(systemName: GVAreaPalette.icon(for: channel))
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(GVStyle.background)
+                .foregroundStyle(GVStyle.onAccent)
                 .frame(width: 30, height: 30)
                 .background(GVAreaPalette.color(for: channel), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .accessibilityHidden(true)
@@ -469,7 +469,7 @@ struct GVSubAreaRow: View {
             if channel.unread > 0 {
                 Text(channel.unread >= 99 ? "99+" : "\(channel.unread)")
                     .font(GVStyle.font(12, .bold, relativeTo: .caption))
-                    .foregroundStyle(GVStyle.background)
+                    .foregroundStyle(GVStyle.onAccent)
                     .padding(.horizontal, 7)
                     .frame(minHeight: 20)
                     .background(GVStyle.mint, in: Capsule())

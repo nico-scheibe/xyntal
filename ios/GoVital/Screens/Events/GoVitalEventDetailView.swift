@@ -470,7 +470,7 @@ struct GVTicketTypeRow: View {
             Button(action: action) {
                 Text(type.soldOut ? "Ausverkauft" : (type.isFree ? "Holen" : "Kaufen"))
                     .font(GVStyle.font(14, .bold))
-                    .foregroundStyle(GVStyle.background)
+                    .foregroundStyle(GVStyle.onAccent)
                     .padding(.horizontal, 16)
                     .frame(minHeight: 38)
                     .background(GVStyle.mintGradient, in: Capsule())
@@ -491,7 +491,7 @@ struct GVKindBadge: View {
     var body: some View {
         Label(kind.title, systemImage: kind.symbol)
             .font(GVStyle.font(12, .bold, relativeTo: .caption))
-            .foregroundStyle(GVStyle.background)
+            .foregroundStyle(GVStyle.onAccent)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(GVStyle.mintGradient, in: Capsule())

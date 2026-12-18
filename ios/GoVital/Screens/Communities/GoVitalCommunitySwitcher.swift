@@ -166,7 +166,7 @@ struct GoVitalCommunitiesSheet: View {
     private func status(_ card: GVBrandCommunity) -> some View {
         switch card.myStatus {
         case "member":
-            GVBadge(text: card.role == "owner" ? "Admin" : "Mitglied", color: card.role == "owner" ? GVStyle.gold : GVStyle.mint)
+            GVBadge(text: card.role == "owner" ? "Admin" : "Mitglied", color: card.role == "owner" ? GVStyle.gold : GVStyle.leaf)
         case "pending":
             GVBadge(text: "Anfrage offen", color: GVStyle.muted)
         default:
@@ -175,7 +175,7 @@ struct GoVitalCommunitiesSheet: View {
             } else {
                 Text(card.needsApproval ? "Anfragen" : "Beitreten")
                 .font(GVStyle.font(13, .bold))
-                .foregroundStyle(GVStyle.background)
+                .foregroundStyle(GVStyle.onAccent)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 30)
                 .background(GVStyle.mintGradient, in: Capsule())
@@ -283,7 +283,7 @@ struct GoVitalJoinRequestSheet: View {
                         Button {
                             Task { await send() }
                         } label: {
-                            if sending { ProgressView().tint(GVStyle.background) } else { Text("Anfrage senden") }
+                            if sending { ProgressView().tint(GVStyle.onAccent) } else { Text("Anfrage senden") }
                         }
                         .buttonStyle(GVPrimaryButtonStyle())
                         .disabled(sending || missingRequired)

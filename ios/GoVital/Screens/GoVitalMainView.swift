@@ -182,10 +182,10 @@ struct GVFloatingTabBar: View {
                                 if tab == .chat && chatBadge > 0 {
                                     Text(chatBadge > 99 ? "99+" : "\(chatBadge)")
                                         .font(GVStyle.font(10, .bold, relativeTo: .caption2))
-                                        .foregroundStyle(GVStyle.background)
+                                        .foregroundStyle(GVStyle.onAccent)
                                         .padding(.horizontal, 5)
                                         .frame(minWidth: 17, minHeight: 17)
-                                        .background(GVStyle.mint, in: Capsule())
+                                        .background(GVStyle.accent, in: Capsule())
                                         .offset(x: 12, y: -6)
                                 }
                             }
@@ -194,7 +194,7 @@ struct GVFloatingTabBar: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(selected ? AnyShapeStyle(GVStyle.mintGradient) : AnyShapeStyle(Color.white.opacity(0.55)))
+                    .foregroundStyle(selected ? AnyShapeStyle(GVStyle.accentGradient) : AnyShapeStyle(Color.white.opacity(0.55)))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background {
                         if selected {

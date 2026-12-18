@@ -85,7 +85,7 @@ struct GoVitalEventsView: View {
                     } label: {
                         Label("Event anlegen", systemImage: "plus")
                             .font(GVStyle.font(14, .bold, relativeTo: .subheadline))
-                            .foregroundStyle(GVStyle.background)
+                            .foregroundStyle(GVStyle.onAccent)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 40)
                             .background(GVStyle.mintGradient, in: Capsule())
@@ -157,7 +157,7 @@ struct GVEventCard: View {
                     if event.me.ticket?.isPending == false {
                         GVBadge(text: "Ticket", color: GVStyle.mint)
                     } else if event.me.rsvp == "going" {
-                        GVBadge(text: "Dabei", color: GVStyle.mint)
+                        GVBadge(text: "Dabei", color: GVStyle.leaf)
                     }
                     Text("\(event.attending) dabei")
                     if let left = event.spotsLeft {

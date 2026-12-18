@@ -9,8 +9,9 @@ enum GVAreaPalette {
         "#A78BFA", "#F87171", "#60A5FA", "#F59E9E"
     ]
 
-    /// Ersatz aus der Mint-Palette, stabil je Kanal-Id.
-    private static let fallbackColors: [String] = ["#7CF7C0", "#22C38E", "#5AD8E6", "#3FE0A5"]
+    /// Ersatz in den Markenfarben (Gold-Töne und gedämpftes Blatt-Grün), stabil je Kanal-Id.
+    /// Gilt nur für Kanäle ohne eigene Farbe; von Admins gewählte Farben bleiben unverändert.
+    private static let fallbackColors: [String] = ["#DFB664", "#C9963B", "#F4D58D", "#8FB57A"]
 
     /// Passende SF Symbols für eine Gesundheits-Community.
     static let icons: [String] = [
@@ -239,7 +240,7 @@ struct GVChip: View {
                 if let symbol { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)) }
                 Text(title).font(GVStyle.font(14, .semibold, relativeTo: .subheadline))
             }
-            .foregroundStyle(selected ? GVStyle.background : GVStyle.text)
+            .foregroundStyle(selected ? GVStyle.onAccent : GVStyle.text)
             .padding(.horizontal, 14)
             .frame(minHeight: 38)
             .background {

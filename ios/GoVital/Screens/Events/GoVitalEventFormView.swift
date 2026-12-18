@@ -150,7 +150,7 @@ struct GoVitalEventFormView: View {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             Label(draft.coverUrl == nil && localCover == nil ? "Titelbild wählen" : "Ändern", systemImage: "photo.on.rectangle")
                                 .font(GVStyle.font(14, .bold, relativeTo: .subheadline))
-                                .foregroundStyle(GVStyle.background)
+                                .foregroundStyle(GVStyle.onAccent)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 38)
                                 .background(GVStyle.mintGradient, in: Capsule())
@@ -598,7 +598,7 @@ struct GoVitalEventPreviewView: View {
                     Task { await save() }
                 } label: {
                     if saving {
-                        ProgressView().tint(GVStyle.background)
+                        ProgressView().tint(GVStyle.onAccent)
                     } else {
                         Text(mode.isEdit ? "Änderungen speichern" : "Veröffentlichen")
                     }

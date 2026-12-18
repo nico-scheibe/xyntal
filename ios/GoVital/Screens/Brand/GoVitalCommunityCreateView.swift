@@ -137,7 +137,7 @@ struct GoVitalCommunityCreateView: View {
                     } label: {
                         if saving {
                             HStack(spacing: 10) {
-                                ProgressView().tint(GVStyle.background)
+                                ProgressView().tint(GVStyle.onAccent)
                                 Text("Wird angelegt …")
                             }
                         } else {
@@ -356,7 +356,7 @@ struct GoVitalCommunityCreateView: View {
                                 if color == hex {
                                     Image(systemName: "checkmark")
                                         .font(.system(size: 13, weight: .bold))
-                                        .foregroundStyle(GVStyle.background)
+                                        .foregroundStyle(GVStyle.onAccent)
                                 }
                             }
                             .frame(minWidth: 44, minHeight: 44)
@@ -382,7 +382,7 @@ struct GoVitalCommunityCreateView: View {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: option.symbol)
                             .font(.system(size: 15, weight: .semibold))
-                            .foregroundStyle(visibility == option ? GVStyle.background : GVStyle.mint)
+                            .foregroundStyle(visibility == option ? GVStyle.onAccent : GVStyle.mint)
                             .frame(width: 34, height: 34)
                             .background(visibility == option ? AnyShapeStyle(GVStyle.mintGradient) : AnyShapeStyle(Color.white.opacity(0.07)),
                                         in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -497,7 +497,7 @@ struct GoVitalCommunityCreateView: View {
                             Text(channel).font(GVStyle.font(14, .semibold, relativeTo: .subheadline))
                             Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
                         }
-                        .foregroundStyle(GVStyle.background)
+                        .foregroundStyle(GVStyle.onAccent)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 38)
                         .background(Capsule().fill(GVStyle.mintGradient))
@@ -514,7 +514,7 @@ struct GoVitalCommunityCreateView: View {
                 Button(action: addCustomChannel) {
                     Image(systemName: "plus")
                         .font(.system(size: 16, weight: .bold))
-                        .foregroundStyle(GVStyle.background)
+                        .foregroundStyle(GVStyle.onAccent)
                         .frame(width: 46, height: 46)
                         .background(GVStyle.mintGradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
@@ -543,7 +543,7 @@ struct GoVitalCommunityCreateView: View {
                 Image(systemName: suggestion.icon).font(.system(size: 12, weight: .bold))
                 Text(suggestion.name).font(GVStyle.font(14, .semibold, relativeTo: .subheadline))
             }
-            .foregroundStyle(selected ? GVStyle.background : tint)
+            .foregroundStyle(selected ? GVStyle.onAccent : tint)
             .padding(.horizontal, 12)
             .frame(minHeight: 38)
             .background(Capsule().fill(selected ? tint : tint.opacity(0.12)))
@@ -720,7 +720,7 @@ private struct GVCommunityCreatePreview: View {
                         HStack(spacing: 10) {
                             Image(systemName: channel.icon)
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundStyle(GVStyle.background)
+                                .foregroundStyle(GVStyle.onAccent)
                                 .frame(width: 30, height: 30)
                                 .background(channel.color, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                             Text(channel.name)
