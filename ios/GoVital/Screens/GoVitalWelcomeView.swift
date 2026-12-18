@@ -15,8 +15,15 @@ struct GoVitalWelcomeView: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: 340)
                             .overlay(alignment: .bottom) {
-                                GVLogo(size: 88)
-                                    .offset(y: 44)
+                                // Logo der Marke (GoVital Finance, goldener Ring), rund mit dezentem Gold-Schein.
+                                Image("GVFinanceLogo")
+                                    .resizable()
+                                    .scaledToFill()
+                                    .frame(width: 132, height: 132)
+                                    .clipShape(Circle())
+                                    .shadow(color: Color(red: 0.95, green: 0.75, blue: 0.35).opacity(0.45), radius: 18)
+                                    .accessibilityLabel("GoVital")
+                                    .offset(y: 46)
                             }
 
                     VStack(spacing: 0) {
