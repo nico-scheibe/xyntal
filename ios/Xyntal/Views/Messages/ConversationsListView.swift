@@ -19,10 +19,92 @@ extension EnvironmentValues {
     }
 }
 
+/// Eigene Farben für Gesprächsliste und Chat. Jeder Wert `nil` heißt: System wie bisher.
+/// Xyntal setzt nichts (`.standard`), GoVital setzt seinen Nachtblau-Grund.
+struct ChatAppearance {
+    /// Grund hinter Liste und Verlauf (sollte selbst `ignoresSafeArea` setzen).
+    var background: AnyView?
+    /// Navigationsleiste im Gespräch und Eingabeleiste unten. Die Liste lässt ihre Leiste dann transparent.
+    var barColor: Color?
+    /// Flächen auf dem Grund: Eingabefeld, Tages-Trenner, Reaktionen, Antwort-Leiste.
+    var surfaceColor: Color?
+    /// Blasen der Gegenseite.
+    var incomingBubbleColor: Color?
+
+    static let standard = ChatAppearance()
+}
+
+private struct ChatAppearanceKey: EnvironmentKey {
+    static let defaultValue = ChatAppearance.standard
+}
+
+extension EnvironmentValues {
+    var chatAppearance: ChatAppearance {
+        get { self[ChatAppearanceKey.self] }
+        set { self[ChatAppearanceKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Grund hinter Liste/Verlauf aus `chatAppearance`. Ohne eigenen Grund unverändert.
+    @ViewBuilder
+    func chatScreenBackground(_ appearance: ChatAppearance) -> some View {
+        if let background = appearance.background {
+            self.background { background }
+        } else {
+            self
+        }
+    }
+
+    /// Gesprächsliste: Mit eigener Leistenfarbe bleibt die Navigationsleiste transparent über dem Grund
+    /// (der Inhalt läuft unter dem Filter nicht darunter durch). Sonst unverändert.
+    @ViewBuilder
+    func chatListToolbarBackground(_ appearance: ChatAppearance) -> some View {
+        if appearance.barColor != nil {
+            self.toolbarBackground(.hidden, for: .navigationBar)
+        } else {
+            self
+        }
+    }
+
+    /// Zeilen der Gesprächsliste: Mit eigenem Grund transparent und mit dezenter Trennlinie. Sonst unverändert.
+    @ViewBuilder
+    func chatListRowStyle(_ appearance: ChatAppearance) -> some View {
+        if appearance.background != nil {
+            self.listRowBackground(Color.clear)
+                .listRowSeparatorTint(Color.white.opacity(0.06))
+        } else {
+            self
+        }
+    }
+
+    /// Offenes Gespräch: Navigationsleiste in der eigenen Farbe, immer sichtbar. Sonst unverändert.
+    @ViewBuilder
+    func chatToolbarBackground(_ appearance: ChatAppearance) -> some View {
+        if let color = appearance.barColor {
+            self.toolbarBackground(color, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
+        } else {
+            self
+        }
+    }
+
+    /// Hintergrund einer Leiste unten (Eingabe, Aufnahme): eigene Farbe oder wie bisher `.bar`.
+    @ViewBuilder
+    func chatBarBackground(_ appearance: ChatAppearance) -> some View {
+        if let color = appearance.barColor {
+            self.background(color)
+        } else {
+            self.background(.bar)
+        }
+    }
+}
+
 /// Liste aller Gespräche mit Filter, Ungelesen-Zählern und Einstieg in neue Gespräche.
 struct ConversationsListView: View {
     @Environment(ConversationsStore.self) private var store
     @Environment(PushManager.self) private var push
+    @Environment(\.chatAppearance) private var appearance
 
     private enum Filter: String, CaseIterable, Identifiable {
         case all = "Alle"
@@ -70,6 +152,8 @@ struct ConversationsListView: View {
 
                 content
             }
+            .chatScreenBackground(appearance)
+            .chatListToolbarBackground(appearance)
             .reservesBottomBar()
             .safeAreaInset(edge: .top) {
                 if let loadError = store.loadError, !store.conversations.isEmpty {
@@ -179,8 +263,11 @@ struct ConversationsListView: View {
                                     typingNames: store.typingNames(in: conversation.id),
                                     currentUserId: store.currentUserId)
                 }
+                .chatListRowStyle(appearance)
             }
             .listStyle(.plain)
+            // Mit eigenem Grund scheint er durch die Liste. Sonst wie bisher (.automatic ist der Standard).
+            .scrollContentBackground(appearance.background == nil ? .automatic : .hidden)
         }
     }
 
@@ -220,6 +307,10 @@ private struct ConversationRow: View {
     let currentUserId: String?
 
     @Environment(\.conversationPreviewStyle) private var previewStyle
+    @Environment(\.chatAppearance) private var appearance
+
+    /// Ring um den Online-Punkt in der Farbe des Grunds.
+    private var onlineRingColor: Color { appearance.barColor ?? Color(.systemBackground) }
 
     /// Ungelesenes hervorheben, nur in der Vorschau-Darstellung.
     private var emphasizesUnread: Bool {
@@ -235,7 +326,7 @@ private struct ConversationRow: View {
                         Circle()
                             .fill(.green)
                             .frame(width: 12, height: 12)
-                            .overlay(Circle().stroke(Color(.systemBackground), lineWidth: 2))
+                            .overlay(Circle().stroke(onlineRingColor, lineWidth: 2))
                     }
                 }
 

@@ -34,6 +34,17 @@ enum GVStyle {
     static let muted = Color.white.opacity(0.62)
     static let hairline = Color.white.opacity(0.10)
 
+    /// Blasen der Gegenseite im Chat: eine Stufe heller als die Karten, damit sie sich vom Grund abheben.
+    static let bubbleIncoming = Color(hex: 0x232838)
+
+    /// Farben der geteilten Gesprächsliste und des Chats.
+    static var chatAppearance: ChatAppearance {
+        ChatAppearance(background: AnyView(GVBackground()),
+                       barColor: backgroundBottom,
+                       surfaceColor: card,
+                       incomingBubbleColor: bubbleIncoming)
+    }
+
     // MARK: Schrift (Plus Jakarta Sans, im Bundle, per UIAppFonts registriert)
 
     enum Weight: String {

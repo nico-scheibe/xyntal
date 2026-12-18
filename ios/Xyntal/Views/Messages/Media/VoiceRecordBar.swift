@@ -10,6 +10,7 @@ struct VoiceRecordBar: View {
     let onSend: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.chatAppearance) private var appearance
     @State private var pulse = false
 
     private var elapsed: TimeInterval { recorder.elapsed }
@@ -37,7 +38,7 @@ struct VoiceRecordBar: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.bar)
+        .chatBarBackground(appearance)
         .onAppear {
             if !reduceMotion { pulse = true }
         }

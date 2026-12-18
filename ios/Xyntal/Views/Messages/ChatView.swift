@@ -10,6 +10,7 @@ struct ChatView: View {
     @Environment(CallStore.self) private var calls
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.chatAppearance) private var appearance
 
     let conversation: Conversation
 
@@ -40,6 +41,7 @@ struct ChatView: View {
                 ProgressView()
             }
         }
+        .chatScreenBackground(appearance)
         // Beitreten-Leiste, solange hier ein Anruf läuft und ich nicht dabei bin.
         .safeAreaInset(edge: .top, spacing: 0) {
             if calls.active == nil, calls.runningCalls[conversation.id] != nil {
@@ -47,6 +49,7 @@ struct ChatView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .chatToolbarBackground(appearance)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button {
@@ -172,6 +175,7 @@ private struct ChatTranscriptView: View {
     @Environment(ConversationsStore.self) private var conversations
     @Environment(OutgoingStore.self) private var outgoing
     @Environment(\.allowsVideoAttachments) private var allowsVideo
+    @Environment(\.chatAppearance) private var appearance
 
     let store: ChatStore
     let conversation: Conversation
@@ -632,7 +636,7 @@ private struct ChatTranscriptView: View {
                     .lineLimit(1...5)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
-                    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+                    .background(appearance.surfaceColor ?? Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
                     .focused($inputFocused)
 
                 trailingButton
@@ -640,7 +644,7 @@ private struct ChatTranscriptView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.bar)
+        .chatBarBackground(appearance)
     }
 
     private func contextBar(title: String, detail: String, symbol: String?, cancel: @escaping () -> Void) -> some View {
@@ -665,7 +669,7 @@ private struct ChatTranscriptView: View {
             .accessibilityLabel("Abbrechen")
         }
         .padding(8)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
+        .background(appearance.surfaceColor ?? Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 10))
     }
 
     private var hasText: Bool {
@@ -907,6 +911,7 @@ private struct ChatTranscriptView: View {
 // MARK: - Bausteine
 
 private struct DaySeparator: View {
+    @Environment(\.chatAppearance) private var appearance
     let day: Date
 
     var body: some View {
@@ -915,7 +920,7 @@ private struct DaySeparator: View {
             .foregroundStyle(Theme.muted)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Color(.secondarySystemBackground), in: Capsule())
+            .background(appearance.surfaceColor ?? Color(.secondarySystemBackground), in: Capsule())
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
     }
@@ -948,6 +953,7 @@ private struct MessageBubble: View {
     @Environment(SessionStore.self) private var session
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.chatAppearance) private var appearance
 
     let message: Message
     let isMine: Bool
@@ -996,7 +1002,7 @@ private struct MessageBubble: View {
 
     private var hasMedia: Bool { message.isGif || message.isVoice || !message.attachments.isEmpty }
     private var foreground: Color { isMine ? Theme.ink : .primary }
-    private var bubbleColor: Color { isMine ? Theme.accent : Color(.systemGray5) }
+    private var bubbleColor: Color { isMine ? Theme.accent : (appearance.incomingBubbleColor ?? Color(.systemGray5)) }
     private var caption: String? { message.body.nonEmptyText }
     private var gifPlays: Bool {
         GIFPolicy.animates(gifPlayback, isActive: scenePhase == .active, reduceMotion: reduceMotion)
@@ -1252,6 +1258,7 @@ private struct MessageBubble: View {
 }
 
 private struct ReactionsRow: View {
+    @Environment(\.chatAppearance) private var appearance
     let reactions: [Reaction]
     let onTap: (String) -> Void
 
@@ -1271,7 +1278,7 @@ private struct ReactionsRow: View {
                     .font(.caption)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(reaction.mine ? Theme.accent.opacity(0.35) : Color(.secondarySystemBackground), in: Capsule())
+                    .background(reaction.mine ? Theme.accent.opacity(0.35) : (appearance.surfaceColor ?? Color(.secondarySystemBackground)), in: Capsule())
                     .overlay(Capsule().stroke(reaction.mine ? Theme.accent : .clear, lineWidth: 1))
                 }
                 .buttonStyle(.plain)

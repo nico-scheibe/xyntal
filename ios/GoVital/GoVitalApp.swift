@@ -52,6 +52,8 @@ struct GoVitalApp: App {
                 .environment(\.conversationPreviewStyle, .lastMessage)
                 // Videos in Chat und Community-Beiträgen auswählen und aufnehmen. Xyntal lässt es aus.
                 .environment(\.allowsVideoAttachments, true)
+                // Gesprächsliste und Chat auf dem Nachtblau-Grund statt Schwarz mit grauen Leisten.
+                .environment(\.chatAppearance, GVStyle.chatAppearance)
                 .preferredColorScheme(.dark)
                 .tint(GVStyle.mint)
         }
