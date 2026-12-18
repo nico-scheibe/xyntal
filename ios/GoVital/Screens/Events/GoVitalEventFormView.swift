@@ -628,6 +628,7 @@ struct GoVitalEventPreviewView: View {
                                                                 input: draft.input(forUpdate: false), token: token)
             }
             onSaved(saved)
+            GVEventSignals.postChanged(communityId: saved.communityId)
         } catch {
             errorText = AppError.displayText(for: error)
         }

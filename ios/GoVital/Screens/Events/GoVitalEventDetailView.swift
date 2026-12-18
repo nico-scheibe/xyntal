@@ -83,6 +83,7 @@ struct GoVitalEventDetailView: View {
                         noticeText = "Die Kopie ist veröffentlicht."
                     }
                     Task { await load() }
+                    // Anlegen/Bearbeiten/Duplizieren meldet das Formular selbst (GVEventSignals).
                     onChange()
                 }
             }
@@ -208,6 +209,12 @@ struct GoVitalEventDetailView: View {
 
     // MARK: Aktionen (wie CommunityEventDetailView)
 
+    /// Nach Zusage, Ticket oder Absage: Rückruf an die öffnende Liste und app-weites Signal (Start- und Events-Tab).
+    private func changed() {
+        onChange()
+        if let id = event?.communityId { GVEventSignals.postChanged(communityId: id) }
+    }
+
     private func load() async {
         do {
             let detail = try await session.withAccess { token in
@@ -240,7 +247,7 @@ struct GoVitalEventDetailView: View {
             event?.counts = updated.counts
             event?.spotsLeft = updated.spotsLeft
             errorText = nil
-            onChange()
+            changed()
         } catch {
             errorText = AppError.displayText(for: error)
         }
@@ -263,7 +270,7 @@ struct GoVitalEventDetailView: View {
                 await load()
                 showTicket = event?.me.ticket != nil
             }
-            onChange()
+            changed()
         } catch {
             errorText = AppError.displayText(for: error)
         }
@@ -281,7 +288,7 @@ struct GoVitalEventDetailView: View {
                 noticeText = "Bezahlt. Dein Ticket ist da."
                 await load()
                 showTicket = true
-                onChange()
+                changed()
             case "cancelled":
                 awaitingTicketId = nil
                 noticeText = nil
@@ -304,7 +311,7 @@ struct GoVitalEventDetailView: View {
                 try await session.api.cancelCommunityEvent(eventId: eventId, token: token)
             }
             await load()
-            onChange()
+            changed()
         } catch {
             errorText = AppError.displayText(for: error)
         }

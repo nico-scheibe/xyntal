@@ -1,3 +1,4 @@
+import QuickLook
 import SwiftUI
 
 /// Die Anhänge einer Nachricht in fester Reihenfolge: GIF oder Sprache, dann Fotos, dann Dateien.
@@ -42,8 +43,15 @@ struct MessageMediaContent: View {
                       isStranger: !senderTrusted,
                       onOpen: onOpenImage)
             ForEach(files, id: \.attachment.id) { model in
-                FileAttachmentRow(model: model, foreground: foreground) {
-                    Task { await model.open(session: session) }
+                if model.attachment.isPlayableVideo {
+                    // Video als Kachel mit eigenem Player. Die Schnellansicht bleibt für VoiceOver („Öffnen“) erreichbar.
+                    VideoAttachmentTile(attachment: model.attachment, foreground: foreground)
+                        .frame(minWidth: 240)
+                        .quickLookPreview(Binding(get: { model.previewURL }, set: { model.previewURL = $0 }))
+                } else {
+                    FileAttachmentRow(model: model, foreground: foreground) {
+                        Task { await model.open(session: session) }
+                    }
                 }
             }
         }

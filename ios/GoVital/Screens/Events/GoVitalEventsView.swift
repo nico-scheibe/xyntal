@@ -37,7 +37,8 @@ struct GoVitalEventsView: View {
                     LazyVStack(spacing: 14) {
                         ForEach(events) { event in
                             NavigationLink {
-                                GoVitalEventDetailView(eventId: event.id) { Task { await load() } }
+                                // Änderungen im Detail kommen über GVEventSignals zurück (siehe onReceive).
+                                GoVitalEventDetailView(eventId: event.id) {}
                             } label: {
                                 GVEventCard(event: event)
                             }
@@ -51,13 +52,19 @@ struct GoVitalEventsView: View {
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
             }
+            .reservesBottomBar()
             .background(GVBackground())
             .refreshable { await load() }
             .task(id: showPast) { await load() }
+            .onReceive(NotificationCenter.default.publisher(for: .gvEventsChanged)) { note in
+                guard GVEventSignals.concerns(note, communityId: community.communityId) else { return }
+                Task { await load() }
+            }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $creating) {
                 NavigationStack {
-                    GoVitalEventFormView(mode: .create) { _ in Task { await load() } }
+                    // Neu angelegt: sofort in die Liste, das Signal lädt danach den Serverstand.
+                    GoVitalEventFormView(mode: .create) { saved in insertCreated(saved) }
                 }
             }
         }
@@ -91,6 +98,15 @@ struct GoVitalEventsView: View {
                 GVChip(title: "Vergangen", selected: showPast) { showPast = true }
             }
         }
+    }
+
+    /// Das gerade angelegte Event direkt anzeigen (nur in „Anstehend“), nach Beginn sortiert.
+    private func insertCreated(_ event: CommunityEvent) {
+        guard !showPast,
+              event.communityId.caseInsensitiveCompare(community.communityId) == .orderedSame,
+              !events.contains(where: { $0.id == event.id }) else { return }
+        events.append(event)
+        events.sort { ($0.start ?? .distantFuture) < ($1.start ?? .distantFuture) }
     }
 
     private func load() async {

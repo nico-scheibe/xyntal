@@ -17,4 +17,26 @@ enum GoVitalConfig {
 
     /// Anzeigename, solange der Server noch keinen Namen geliefert hat.
     static let displayName = "GoVital"
+
+    /// Websites von GoVital (Community-Seite und Profil, „Über GoVital“). Fest in der App, kein Server-Feld.
+    /// Bewusst ohne Query-Parameter (kein Tracking); geöffnet im SFSafariViewController.
+    static let websites: [GVWebsite] = [
+        GVWebsite(title: "GoVital", host: "www.govital.care"),
+        GVWebsite(title: "Sutiflor", host: "www.sutiflor.com")
+    ]
+}
+
+/// Eine Website aus der App-Konfiguration. Die URL besteht nur aus https und Host, ohne Pfad und Parameter.
+struct GVWebsite: Identifiable, Hashable {
+    let title: String
+    let host: String
+
+    var id: String { host }
+
+    var url: URL? {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = host
+        return components.url
+    }
 }

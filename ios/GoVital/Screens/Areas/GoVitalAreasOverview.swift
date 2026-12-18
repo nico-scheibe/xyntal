@@ -10,6 +10,8 @@ struct GoVitalAreasView: View {
     @State private var path: [GVAreaRoute] = []
     @State private var requesting: GVBrandCommunity?
     @State private var busyId: String?
+    @State private var creating = false
+    @State private var managing = false
 
     /// Karten der Übersicht. Ohne Markenliste: nur die aktive Community.
     private var items: [GVAreaCommunityItem] {
@@ -23,13 +25,31 @@ struct GoVitalAreasView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Bereiche")
-                            .font(GVStyle.font(28, .bold, relativeTo: .largeTitle))
-                            .foregroundStyle(GVStyle.text)
-                        Text(community.brandName.map { "Die Communitys von \($0)" } ?? "Deine Communitys und ihre Unterbereiche")
-                            .font(GVStyle.font(14, .medium))
-                            .foregroundStyle(GVStyle.muted)
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Bereiche")
+                                .font(GVStyle.font(28, .bold, relativeTo: .largeTitle))
+                                .foregroundStyle(GVStyle.text)
+                            Text(community.brandName.map { "Die Communitys von \($0)" } ?? "Deine Communitys und ihre Unterbereiche")
+                                .font(GVStyle.font(14, .medium))
+                                .foregroundStyle(GVStyle.muted)
+                        }
+                        Spacer(minLength: 0)
+                        if community.brandCanManage {
+                            Button {
+                                managing = true
+                            } label: {
+                                Label("Marke verwalten", systemImage: "slider.horizontal.3")
+                                    .labelStyle(.iconOnly)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(GVStyle.gold)
+                                    .frame(width: 44, height: 44)
+                                    .background(GVStyle.gold.opacity(0.12), in: Circle())
+                                    .overlay(Circle().strokeBorder(GVStyle.gold.opacity(0.4), lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Marke verwalten")
+                        }
                     }
                     .padding(.top, 12)
 
@@ -38,10 +58,38 @@ struct GoVitalAreasView: View {
                                             channels: community.channels(of: item.id),
                                             isActive: item.id.caseInsensitiveCompare(community.communityId) == .orderedSame,
                                             busy: busyId == item.id,
+                                            showsOwnerBadges: community.brandCanManage,
                                             openCommunity: { open(item, route: .community) },
                                             openChannel: { channelId in open(item, route: .channel(channelId)) },
                                             join: { Task { await join(item) } },
                                             request: { if let card = item.card { requesting = card } })
+                    }
+
+                    if community.brandCanCreate {
+                        Button {
+                            creating = true
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 18, weight: .bold))
+                                    .foregroundStyle(GVStyle.background)
+                                    .frame(width: 44, height: 44)
+                                    .background(GVStyle.mintGradient, in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+                                    .accessibilityHidden(true)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Community hinzufügen")
+                                        .font(GVStyle.font(17, .bold, relativeTo: .headline))
+                                        .foregroundStyle(GVStyle.text)
+                                    Text("Neuer Bereich in deiner Marke")
+                                        .font(GVStyle.font(13))
+                                        .foregroundStyle(GVStyle.muted)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .gvGlassCard(cornerRadius: 26, padding: 16)
                     }
                 }
                 .padding(.horizontal, 18)
@@ -49,6 +97,7 @@ struct GoVitalAreasView: View {
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
             }
+            .reservesBottomBar()
             .background(GVBackground())
             .toolbar(.hidden, for: .navigationBar)
             .refreshable {
@@ -65,6 +114,12 @@ struct GoVitalAreasView: View {
                 }
                 await community.loadOtherChannels(session: session)
             }
+            // Ziel aus dem Start-Tab für die aktive Community (ohne Wechsel, der Tab bleibt bestehen).
+            .onChange(of: community.activeAreaRouteReady) { _, ready in
+                if ready, let route = community.takePendingAreaRoute() {
+                    path = [route]
+                }
+            }
             .navigationDestination(for: GVAreaRoute.self) { route in
                 switch route {
                 case .community:
@@ -80,6 +135,20 @@ struct GoVitalAreasView: View {
             .sheet(item: $requesting) { card in
                 NavigationStack {
                     GoVitalJoinRequestSheet(card: card)
+                }
+            }
+            .sheet(isPresented: $creating) {
+                NavigationStack {
+                    GoVitalCommunityCreateView()
+                }
+            }
+            .sheet(isPresented: $managing) {
+                NavigationStack {
+                    GoVitalBrandManageView { id in
+                        managing = false
+                        guard let item = items.first(where: { $0.id == id }) else { return }
+                        open(item, route: .community)
+                    }
                 }
             }
         }
@@ -121,6 +190,11 @@ struct GVAreaCommunityItem: Identifiable {
     let needsApproval: Bool
     let canRequest: Bool
     let card: GVBrandCommunity?
+    /// Akzentfarbe #RRGGBB, Titelbild (data-URL) und Status für den Inhaber. Ohne Markenliste leer.
+    let color: String?
+    let banner: String?
+    let hidden: Bool
+    let archived: Bool
 
     init(card: GVBrandCommunity) {
         id = card.id
@@ -133,6 +207,10 @@ struct GVAreaCommunityItem: Identifiable {
         needsApproval = card.needsApproval
         canRequest = card.canRequest
         self.card = card
+        color = card.color
+        banner = card.banner
+        hidden = card.hidden
+        archived = card.archived
     }
 
     @MainActor
@@ -147,6 +225,10 @@ struct GVAreaCommunityItem: Identifiable {
         needsApproval = store.detail?.settings.joinPolicy == "approval"
         canRequest = false
         card = nil
+        color = nil
+        banner = nil
+        hidden = false
+        archived = false
     }
 
     var isMember: Bool { myStatus == "member" }
@@ -158,6 +240,8 @@ struct GVAreaCommunityCard: View {
     let channels: [MemberCommunity.Channel]?
     let isActive: Bool
     let busy: Bool
+    /// Inhaber der Marke: „Versteckt“ und „Archiviert“ stehen auf der Karte.
+    var showsOwnerBadges = false
     let openCommunity: () -> Void
     let openChannel: (String) -> Void
     let join: () -> Void
@@ -165,7 +249,63 @@ struct GVAreaCommunityCard: View {
 
     private static let visibleChannels = 4
 
+    @State private var bannerImage: UIImage?
+
+    private var accent: Color? { item.color.flatMap { Color(gvHex: $0) } }
+
+    private var borderColor: Color {
+        if let accent { return accent.opacity(isActive ? 0.75 : 0.45) }
+        return isActive ? GVStyle.mint.opacity(0.45) : Color.clear
+    }
+
     var body: some View {
+        ZStack(alignment: .top) {
+            if let bannerImage {
+                // Titelbild als Streifen hinter dem Kopf; der Verlauf hält Name und Status lesbar.
+                Color.clear
+                    .frame(height: 96)
+                    .frame(maxWidth: .infinity)
+                    .overlay {
+                        Image(uiImage: bannerImage)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipped()
+                    .overlay(LinearGradient(colors: [GVStyle.background.opacity(0.15), GVStyle.background.opacity(0.85)],
+                                            startPoint: .top, endPoint: .bottom))
+                    .opacity(0.8)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            } else if let accent {
+                LinearGradient(colors: [accent.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 80)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            content
+                .padding(16)
+        }
+        .gvGlassCard(cornerRadius: 26, padding: 0)
+        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(borderColor, lineWidth: isActive ? 1.4 : 1.1)
+        )
+        .opacity(item.archived ? 0.7 : 1)
+        .task(id: item.banner?.count ?? 0) {
+            bannerImage = await Self.decodeBanner(item.banner)
+        }
+    }
+
+    /// Titelbild über die vorhandene Banner-Dekodierung (nur JPEG/PNG, Pixelgrenze), außerhalb des Haupt-Threads.
+    private static func decodeBanner(_ dataURL: String?) async -> UIImage? {
+        guard let dataURL else { return nil }
+        return await Task.detached(priority: .utility) {
+            CommunityBannerImage.image(from: dataURL)
+        }.value
+    }
+
+    private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
             Button(action: item.isMember ? openCommunity : {}) {
                 HStack(alignment: .top, spacing: 14) {
@@ -185,6 +325,11 @@ struct GVAreaCommunityCard: View {
                         }
                         HStack(spacing: 8) {
                             statusBadge
+                            if showsOwnerBadges && item.archived {
+                                GVBadge(text: "Archiviert", color: GVStyle.muted)
+                            } else if showsOwnerBadges && item.hidden {
+                                GVBadge(text: "Versteckt", color: GVStyle.muted)
+                            }
                             if let count = item.memberCount {
                                 Text(count == 1 ? "1 Mitglied" : "\(count) Mitglieder")
                                     .font(GVStyle.font(12, .medium))
@@ -218,11 +363,6 @@ struct GVAreaCommunityCard: View {
                 joinRow
             }
         }
-        .gvGlassCard(cornerRadius: 26, padding: 16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
-                .strokeBorder(isActive ? GVStyle.mint.opacity(0.45) : Color.clear, lineWidth: 1.2)
-        )
     }
 
     @ViewBuilder

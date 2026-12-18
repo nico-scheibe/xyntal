@@ -68,6 +68,38 @@ final class AttachmentComposer {
         append(accepted, limits: limits)
     }
 
+    /// Videos, die gerade geladen und verkleinert werden. Solange es welche gibt, zeigt die Eingabe einen Hinweis
+    /// und sperrt das Senden, damit die Nachricht nicht ohne das Video rausgeht.
+    private(set) var preparingVideos = 0
+    var isPreparingVideo: Bool { preparingVideos > 0 }
+
+    /// Videos aus Mediathek oder Kamera. `load` holt die Dateien (kann dauern, etwa aus iCloud), danach wird jedes
+    /// Video auf 720p/H.264 verkleinert (VideoPreparation). Die Quelldateien werden danach gelöscht.
+    func addVideos(count: Int, limits: UploadLimits?, load: () async -> [URL]) async {
+        guard count > 0 else { return }
+        preparingVideos += count
+        defer { preparingVideos -= count }
+        let sources = await load()
+        if sources.count < count {
+            errorText = AttachmentRules.videoPreparationFailedText
+        }
+        for source in sources {
+            defer { AttachmentFiles.remove(source) }
+            if isFull {
+                errorText = AttachmentRules.tooManyText
+                continue
+            }
+            do {
+                let video = try await VideoPreparation.attachment(fromMovie: source, limit: limits?.perFile)
+                append([video], limits: limits)
+            } catch VideoPreparation.Failure.tooLarge(let limit) {
+                errorText = VideoPreparation.tooLargeText(limit: limit)
+            } catch {
+                errorText = AttachmentRules.videoPreparationFailedText
+            }
+        }
+    }
+
     /// Entfernt einen Anhang aus der Leiste und löscht seine Datei.
     func remove(_ attachment: ComposerAttachment) {
         items.removeAll { $0.id == attachment.id }

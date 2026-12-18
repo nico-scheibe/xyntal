@@ -48,6 +48,10 @@ struct GoVitalApp: App {
                 .environment(calls)
                 .environment(community)
                 .environment(PushManager.shared)
+                // Gesprächsliste mit Vorschau der letzten Nachricht statt „Direktnachricht“/„Online“.
+                .environment(\.conversationPreviewStyle, .lastMessage)
+                // Videos in Chat und Community-Beiträgen auswählen und aufnehmen. Xyntal lässt es aus.
+                .environment(\.allowsVideoAttachments, true)
                 .preferredColorScheme(.dark)
                 .tint(GVStyle.mint)
         }

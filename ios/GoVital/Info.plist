@@ -10,6 +10,8 @@
 	<string>GoVital nutzt die Kamera, damit du Fotos direkt im Chat aufnehmen kannst und in Videoanrufen dein Bild zeigst.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>GoVital nutzt das Mikrofon, um Sprachnachrichten aufzunehmen und in Anrufen zu sprechen.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>GoVital speichert Fotos aus dem Chat in deiner Mediathek, wenn du „Bild sichern“ wählst.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PlusJakartaSans-Regular.ttf</string>

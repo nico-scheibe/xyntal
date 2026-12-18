@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Tab „Profil“: eigenes Konto, Partner-Verzeichnis, Meine Tickets, Mitteilungen und – nur für Admins –
-/// die Freigaben. Die Unterseiten sind die vorhandenen Community-Ansichten.
+/// Tab „Profil“: eigenes Konto, Partner-Verzeichnis, Meine Tickets, Mitteilungen, „Über GoVital“ (Websites) und –
+/// nur für Admins – die Freigaben. Die Unterseiten sind die vorhandenen Community-Ansichten.
 struct GoVitalProfileView: View {
     @Environment(SessionStore.self) private var session
     @Environment(GoVitalCommunityStore.self) private var community
@@ -58,6 +58,17 @@ struct GoVitalProfileView: View {
                         }
                     }
 
+                    group(title: "Über GoVital") {
+                        Text("Websites")
+                            .font(GVStyle.font(13, .semibold))
+                            .foregroundStyle(GVStyle.muted)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 10)
+                            .padding(.top, 6)
+                            .accessibilityAddTraits(.isHeader)
+                        GVWebsitesSection()
+                    }
+
                     group(title: "Konto") {
                         Button {
                             confirmsSignOut = true
@@ -65,6 +76,12 @@ struct GoVitalProfileView: View {
                             rowLabel("Abmelden", symbol: "rectangle.portrait.and.arrow.right", tint: GVStyle.mint)
                         }
                         .buttonStyle(.plain)
+                        // Direkt am Knopf, damit der Popover (iOS 26+/iPad/Mac) dort ankert statt oben am Kopf.
+                        .confirmationDialog("Abmelden?", isPresented: $confirmsSignOut, titleVisibility: .visible) {
+                            Button("Abmelden", role: .destructive) {
+                                Task { await session.signOut() }
+                            }
+                        }
                         Divider().overlay(GVStyle.hairline)
                         Button {
                             showsDelete = true
@@ -81,6 +98,7 @@ struct GoVitalProfileView: View {
                 .frame(maxWidth: 640)
                 .frame(maxWidth: .infinity)
             }
+            .reservesBottomBar()
             .background(GVBackground())
             .navigationTitle("Profil")
             .navigationBarTitleDisplayMode(.inline)
@@ -91,11 +109,6 @@ struct GoVitalProfileView: View {
             }
             .refreshable { await load() }
             .task { await load() }
-            .confirmationDialog("Abmelden?", isPresented: $confirmsSignOut, titleVisibility: .visible) {
-                Button("Abmelden", role: .destructive) {
-                    Task { await session.signOut() }
-                }
-            }
             .sheet(isPresented: $showsDelete) {
                 if let me {
                     DeleteAccountSheet(email: me.email)

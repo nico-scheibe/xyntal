@@ -123,9 +123,11 @@ struct AttachmentMenu: View {
     /// Nur in Communitys mit Umfrage-Recht gesetzt. Im Chat bleibt der Eintrag weg (nil).
     var onPoll: (() -> Void)? = nil
 
+    @Environment(\.allowsVideoAttachments) private var allowsVideo
+
     var body: some View {
         Menu {
-            Button("Fotos", systemImage: "photo.on.rectangle", action: onPhotos)
+            Button(allowsVideo ? "Fotos & Videos" : "Fotos", systemImage: "photo.on.rectangle", action: onPhotos)
                 .disabled(isFull)
             if cameraAvailable {
                 Button("Kamera", systemImage: "camera", action: onCamera)

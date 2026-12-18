@@ -1,5 +1,24 @@
 import SwiftUI
 
+/// Was die Unterzeile einer Zeile in der Gesprächsliste zeigt.
+/// `.standard` (Xyntal): Beschreibung, „Gruppe“, „Online“ oder „Direktnachricht“.
+/// `.lastMessage` (GoVital): Vorschau der letzten Nachricht, Tipp-Hinweis und Fettdruck bei Ungelesenem.
+enum ConversationPreviewStyle {
+    case standard
+    case lastMessage
+}
+
+private struct ConversationPreviewStyleKey: EnvironmentKey {
+    static let defaultValue: ConversationPreviewStyle = .standard
+}
+
+extension EnvironmentValues {
+    var conversationPreviewStyle: ConversationPreviewStyle {
+        get { self[ConversationPreviewStyleKey.self] }
+        set { self[ConversationPreviewStyleKey.self] = newValue }
+    }
+}
+
 /// Liste aller Gespräche mit Filter, Ungelesen-Zählern und Einstieg in neue Gespräche.
 struct ConversationsListView: View {
     @Environment(ConversationsStore.self) private var store
@@ -51,6 +70,7 @@ struct ConversationsListView: View {
 
                 content
             }
+            .reservesBottomBar()
             .safeAreaInset(edge: .top) {
                 if let loadError = store.loadError, !store.conversations.isEmpty {
                     ReloadErrorBanner(message: loadError) { Task { await store.load() } }
@@ -155,7 +175,9 @@ struct ConversationsListView: View {
                     ConversationRow(conversation: conversation,
                                     title: store.title(for: conversation),
                                     avatar: store.avatar(for: conversation),
-                                    isOnline: store.isPartnerOnline(conversation))
+                                    isOnline: store.isPartnerOnline(conversation),
+                                    typingNames: store.typingNames(in: conversation.id),
+                                    currentUserId: store.currentUserId)
                 }
             }
             .listStyle(.plain)
@@ -194,6 +216,15 @@ private struct ConversationRow: View {
     let title: String
     let avatar: String?
     let isOnline: Bool
+    let typingNames: [String]
+    let currentUserId: String?
+
+    @Environment(\.conversationPreviewStyle) private var previewStyle
+
+    /// Ungelesenes hervorheben, nur in der Vorschau-Darstellung.
+    private var emphasizesUnread: Bool {
+        previewStyle == .lastMessage && conversation.unreadCount > 0
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -212,6 +243,7 @@ private struct ConversationRow: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title)
                         .font(.headline)
+                        .fontWeight(emphasizesUnread ? .bold : nil)
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     if let date = conversation.updatedDate {
@@ -223,7 +255,8 @@ private struct ConversationRow: View {
                 HStack {
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(Theme.muted)
+                        .fontWeight(emphasizesUnread ? .semibold : nil)
+                        .foregroundStyle(emphasizesUnread ? AnyShapeStyle(.primary) : AnyShapeStyle(Theme.muted))
                         .lineLimit(1)
                     Spacer(minLength: 8)
                     if conversation.unreadCount > 0 {
@@ -244,6 +277,23 @@ private struct ConversationRow: View {
     }
 
     private var subtitle: String {
+        previewStyle == .lastMessage ? lastMessageSubtitle : standardSubtitle
+    }
+
+    /// Vorschau der letzten Nachricht mit „Du:“ bzw. Vorname in Gruppen (sofern der Server den Absender liefert).
+    /// Ohne Vorschau wie bisher.
+    private var lastMessageSubtitle: String {
+        if !typingNames.isEmpty {
+            if conversation.isDirect { return "schreibt …" }
+            return typingNames.count == 1 ? "\(typingNames[0]) schreibt …" : "Mehrere schreiben …"
+        }
+        // Anfragen von Fremden zeigen keinen Text, bevor man sie öffnet (Schutz u. a. für junge Mitglieder).
+        if conversation.isMessageRequest { return "Anfrage" }
+        let preview = conversation.lastMessagePreview(currentUserId: currentUserId)
+        return preview ?? standardSubtitle
+    }
+
+    private var standardSubtitle: String {
         if conversation.isGroup {
             if let description = conversation.description.nonEmptyText { return description }
             return "Gruppe"

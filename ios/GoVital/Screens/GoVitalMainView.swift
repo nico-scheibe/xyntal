@@ -43,6 +43,11 @@ struct GoVitalMainView: View {
 
     @State private var selection: GVTab = .start
     @State private var keyboardVisible = false
+    /// Sichtbare Ansichten mit eigener Eingabeleiste unten (offenes Gespräch, Schreibzeile im Kanal).
+    /// Solange eine da ist, ist die schwebende Leiste weg, sonst läge sie über dem Eingabefeld.
+    @State private var composerScreens: Set<UUID> = []
+
+    private var showsTabBar: Bool { !keyboardVisible && composerScreens.isEmpty }
 
     private var showsCallScreen: Binding<Bool> {
         Binding(
@@ -56,24 +61,33 @@ struct GoVitalMainView: View {
     var body: some View {
         TabView(selection: $selection) {
             GoVitalHomeView(selection: $selection)
-                .gvTabPage(.start)
+                .gvTabPage(.start, reservesTabBar: showsTabBar)
             areas
-                .gvTabPage(.areas)
+                .gvTabPage(.areas, reservesTabBar: showsTabBar)
             ConversationsListView()
                 .gvScreenBackground()
-                .gvTabPage(.chat)
+                .gvTabPage(.chat, reservesTabBar: showsTabBar)
             GoVitalEventsView()
-                .gvTabPage(.events)
+                .gvTabPage(.events, reservesTabBar: showsTabBar)
             GoVitalProfileView()
-                .gvTabPage(.profile)
+                .gvTabPage(.profile, reservesTabBar: showsTabBar)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !keyboardVisible {
+        .environment(\.bottomComposerReporter, BottomComposerReporter { id, visible in
+            if visible {
+                composerScreens.insert(id)
+            } else {
+                composerScreens.remove(id)
+            }
+        })
+        // Die Leiste schwebt als Overlay; den Platz dafür reserviert jede Tab-Seite selbst (gvTabPage),
+        // weil ein Inset an der TabView nicht zuverlässig in die Seiten durchgereicht wird.
+        .overlay(alignment: .bottom) {
+            if showsTabBar {
                 GVFloatingTabBar(selection: $selection, chatBadge: conversations.unreadTotal)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy(duration: 0.25), value: keyboardVisible)
+        .animation(.snappy(duration: 0.25), value: showsTabBar)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }
@@ -133,8 +147,11 @@ struct GoVitalMainView: View {
 }
 
 private extension View {
-    func gvTabPage(_ tab: GVTab) -> some View {
-        tag(tab)
+    /// `reservesTabBar`: unten Platz für die schwebende Leiste, damit der letzte Eintrag jeder Liste
+    /// über ihr bleibt. Entfällt, solange die Leiste weg ist (Tastatur, Eingabeleiste), sonst rutscht der Composer hoch.
+    func gvTabPage(_ tab: GVTab, reservesTabBar: Bool) -> some View {
+        environment(\.bottomBarInset, reservesTabBar ? GVFloatingTabBar.reservedHeight : 0)
+            .tag(tab)
             .toolbar(.hidden, for: .tabBar)
     }
 }
@@ -143,6 +160,9 @@ private extension View {
 struct GVFloatingTabBar: View {
     @Binding var selection: GVTab
     var chatBadge: Int = 0
+
+    /// Höhe über dem unteren Sicherheitsbereich: Knöpfe (50) + Innenabstand (2 × 6) + Abstand unten (4) + Luft.
+    static let reservedHeight: CGFloat = 74
 
     var body: some View {
         HStack(spacing: 2) {

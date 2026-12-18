@@ -21,10 +21,22 @@ struct Conversation: Decodable, Identifiable, Hashable {
     var updatedTs: String?
     /// true, wenn der Server das Gespräch als Anfrage einer fremden Person führt. Fehlt das Feld, ist es false.
     var messageRequest: Bool?
+    /// Anfang der letzten Nachricht (höchstens 120 Zeichen, vom Server gekürzt). Leer bei Sprachnachricht, GIF oder Anhang.
+    var lastSnippet: String?
+    /// Art der letzten Nachricht laut Server: "text", "voice", "gif" oder "system". Leer, wenn es keine gibt.
+    var lastKind: String?
+    /// Absender der letzten Nachricht. Fehlt bei älteren Servern.
+    var lastAuthorId: String?
+    var lastAuthorName: String?
+    /// Mime-Typ des ersten Anhangs der letzten Nachricht, nil ohne Anhang oder bei älteren Servern.
+    var lastAttachmentMime: String?
+    /// Dauer der letzten Nachricht, falls sie eine Sprachnachricht ist (Millisekunden).
+    var lastVoiceMs: Int?
 
     private enum CodingKeys: String, CodingKey {
         case id, kind, title, name, description, avatar, emoji, partnerId, unread, mentions, archived
-        case pendingRequests, visibility, updatedTs, messageRequest
+        case pendingRequests, visibility, updatedTs, messageRequest, lastSnippet, lastKind
+        case lastAuthorId, lastAuthorName, lastAttachmentMime, lastVoiceMs
     }
 
     init(id: String,
@@ -41,7 +53,13 @@ struct Conversation: Decodable, Identifiable, Hashable {
          pendingRequests: Int? = nil,
          visibility: String? = nil,
          updatedTs: String? = nil,
-         messageRequest: Bool? = nil) {
+         messageRequest: Bool? = nil,
+         lastSnippet: String? = nil,
+         lastKind: String? = nil,
+         lastAuthorId: String? = nil,
+         lastAuthorName: String? = nil,
+         lastAttachmentMime: String? = nil,
+         lastVoiceMs: Int? = nil) {
         self.id = id
         self.kind = kind
         self.title = title
@@ -57,6 +75,12 @@ struct Conversation: Decodable, Identifiable, Hashable {
         self.visibility = visibility
         self.updatedTs = updatedTs
         self.messageRequest = messageRequest
+        self.lastSnippet = lastSnippet
+        self.lastKind = lastKind
+        self.lastAuthorId = lastAuthorId
+        self.lastAuthorName = lastAuthorName
+        self.lastAttachmentMime = lastAttachmentMime
+        self.lastVoiceMs = lastVoiceMs
     }
 
     init(from decoder: Decoder) throws {
@@ -76,6 +100,12 @@ struct Conversation: Decodable, Identifiable, Hashable {
         visibility = container.lenient(String.self, .visibility)
         updatedTs = container.lenient(String.self, .updatedTs)
         messageRequest = container.lenient(Bool.self, .messageRequest)
+        lastSnippet = container.lenient(String.self, .lastSnippet)
+        lastKind = container.lenient(String.self, .lastKind)
+        lastAuthorId = container.lenient(String.self, .lastAuthorId)
+        lastAuthorName = container.lenient(String.self, .lastAuthorName)
+        lastAttachmentMime = container.lenient(String.self, .lastAttachmentMime)
+        lastVoiceMs = container.lenient(Int.self, .lastVoiceMs)
     }
 
     /// Direktnachricht mit genau einer anderen Person.
@@ -93,6 +123,48 @@ struct Conversation: Decodable, Identifiable, Hashable {
     }
 
     var updatedDate: Date? { ISODate.parse(updatedTs) }
+
+    /// Einzeilige Vorschau der letzten Nachricht für die Gesprächsliste, nil ohne letzte Nachricht.
+    /// Eigene Nachrichten beginnen mit „Du:“, in Gruppen steht der Vorname des Absenders davor.
+    /// Ältere Server liefern weder Absender noch Anhang-Mime oder Dauer; dann ohne Präfix, Anhang als „📎 Anhang“.
+    func lastMessagePreview(currentUserId: String?) -> String? {
+        guard let content = lastMessageContent else { return nil }
+        guard lastKind != "system" else { return content }
+        if let author = lastAuthorId.nonEmptyText, author == currentUserId {
+            return "Du: \(content)"
+        }
+        if isGroup, let firstName = lastAuthorName?
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .split(separator: " ").first.map(String.init) {
+            return "\(firstName): \(content)"
+        }
+        return content
+    }
+
+    /// Inhalt der letzten Nachricht ohne Absender.
+    private var lastMessageContent: String? {
+        let text = lastSnippet?
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        if let text = text.nonEmptyText { return text }
+        switch lastKind {
+        case "voice":
+            guard let ms = lastVoiceMs, ms > 0 else { return "🎤 Sprachnachricht" }
+            let seconds = min(ms / 1000, 359_999)
+            return "🎤 Sprachnachricht (\(seconds / 60):\(String(format: "%02d", seconds % 60)))"
+        case "gif":
+            return "GIF"
+        case "text":
+            guard let mime = lastAttachmentMime.nonEmptyText?.lowercased() else { return "📎 Anhang" }
+            if mime.hasPrefix("image/") { return "📷 Foto" }
+            if mime.hasPrefix("video/") { return "🎬 Video" }
+            return "📎 Datei"
+        default:
+            return nil
+        }
+    }
 }
 
 /// Reaktion unter einer Nachricht.
@@ -185,6 +257,7 @@ struct Attachment: Decodable, Identifiable, Hashable {
 
     var isImage: Bool { mimeType?.lowercased().hasPrefix("image/") == true }
     var isAudio: Bool { mimeType?.lowercased().hasPrefix("audio/") == true }
+    var isVideo: Bool { mimeType?.lowercased().hasPrefix("video/") == true }
     /// Anzeigename. Ohne Namen heißt die Datei "Datei".
     var displayName: String { name.nonEmptyText ?? "Datei" }
 }
@@ -352,6 +425,7 @@ struct Message: Decodable, Identifiable, Hashable {
         let files = fileAttachments
         if files.isEmpty { return images == 1 ? "Foto" : "\(images) Fotos" }
         if images == 0 {
+            if files.allSatisfy(\.isVideo) { return files.count == 1 ? "Video" : "\(files.count) Videos" }
             return files.count == 1 ? "Datei: \(files[0].displayName)" : "\(files.count) Dateien"
         }
         return "\(attachments.count) Anhänge"
@@ -366,6 +440,7 @@ struct Message: Decodable, Identifiable, Hashable {
         let images = imageAttachments.count
         let files = fileAttachments
         if files.isEmpty { return images == 1 ? "photo" : "photo.stack" }
+        if images == 0, files.allSatisfy(\.isVideo) { return "video" }
         if images == 0 { return files.count == 1 ? MediaFormat.fileSymbol(for: files[0]) : "doc.on.doc" }
         return "paperclip"
     }

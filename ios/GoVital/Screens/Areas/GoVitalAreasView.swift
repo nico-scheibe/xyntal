@@ -388,6 +388,7 @@ struct GoVitalAreaEditView: View {
             .frame(maxWidth: 640)
             .frame(maxWidth: .infinity)
         }
+        .reservesBottomBar()
         .background(GVBackground())
         .navigationTitle(channel == nil ? "Neuer Bereich" : "Bereich bearbeiten")
         .navigationBarTitleDisplayMode(.inline)
@@ -627,7 +628,7 @@ struct GoVitalAreaSortView: View {
 }
 
 /// Kopf der Community-Seite: nur Felder, die das vorhandene Community-JSON liefert (Banner, Logo, Name,
-/// Beschreibung, Begrüßung, Regeln).
+/// Beschreibung, Begrüßung, Regeln), dazu die festen Websites aus GoVitalConfig.
 struct GVCommunityHeader: View {
     @Environment(GoVitalCommunityStore.self) private var community
 
@@ -690,6 +691,7 @@ struct GVCommunityHeader: View {
                             .foregroundStyle(GVStyle.text.opacity(0.85))
                     }
                 }
+                GVWebsitesSection(compact: true)
             }
             .padding(16)
         }

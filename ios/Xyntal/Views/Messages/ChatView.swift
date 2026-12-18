@@ -111,6 +111,8 @@ struct ChatView: View {
         .blockConfirmation($blockUserId) {
             dismiss()
         }
+        // Ohne Empfänger (Xyntal) wirkungslos. GoVital blendet damit seine schwebende Tab-Leiste aus.
+        .reportsBottomComposer()
         .onAppear {
             isVisible = true
             // Offenes Gespräch: dafür zeigt die App im Vordergrund kein Push-Banner.
@@ -169,6 +171,7 @@ struct ChatView: View {
 private struct ChatTranscriptView: View {
     @Environment(ConversationsStore.self) private var conversations
     @Environment(OutgoingStore.self) private var outgoing
+    @Environment(\.allowsVideoAttachments) private var allowsVideo
 
     let store: ChatStore
     let conversation: Conversation
@@ -275,7 +278,7 @@ private struct ChatTranscriptView: View {
             .photosPicker(isPresented: $showPhotoPicker,
                           selection: $photoItems,
                           maxSelectionCount: max(1, composer.remaining),
-                          matching: .images)
+                          matching: allowsVideo ? .any(of: [.images, .videos]) : .images)
             .onChange(of: photoItems) { _, items in
                 guard !items.isEmpty else { return }
                 photoItems = []
@@ -288,12 +291,20 @@ private struct ChatTranscriptView: View {
                 Task { await addFiles(urls) }
             }
             .fullScreenCover(isPresented: $showCamera) {
-                CameraCapture { image in
-                    showCamera = false
-                    guard let image, let data = image.jpegData(compressionQuality: 0.95) else { return }
-                    Task { await addPhotoData([data]) }
+                if allowsVideo {
+                    MediaCameraCapture { media in
+                        showCamera = false
+                        Task { await addCameraMedia(media) }
+                    }
+                    .ignoresSafeArea()
+                } else {
+                    CameraCapture { image in
+                        showCamera = false
+                        guard let image, let data = image.jpegData(compressionQuality: 0.95) else { return }
+                        Task { await addPhotoData([data]) }
+                    }
+                    .ignoresSafeArea()
                 }
-                .ignoresSafeArea()
             }
             .fullScreenCover(item: $previewAttachment) { attachment in
                 AttachmentPreview(attachment: attachment)
@@ -592,6 +603,16 @@ private struct ChatTranscriptView: View {
                 }
             }
 
+            if editingMessage == nil && composer.isPreparingVideo {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text(VideoPreparation.preparingText)
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                    Spacer()
+                }
+            }
+
             if editingMessage == nil && !composer.items.isEmpty {
                 AttachmentStrip(attachments: composer.items,
                                 onRemove: { composer.remove($0) },
@@ -654,6 +675,8 @@ private struct ChatTranscriptView: View {
     private var canSend: Bool {
         guard !store.isSending else { return false }
         if editingMessage != nil { return hasText }
+        // Während ein Video vorbereitet wird, würde die Nachricht ohne es rausgehen.
+        if composer.isPreparingVideo { return false }
         return hasText || !composer.items.isEmpty
     }
 
@@ -730,13 +753,32 @@ private struct ChatTranscriptView: View {
     }
 
     private func addPhotos(_ items: [PhotosPickerItem]) async {
+        let movies = items.filter(PickedMovie.isMovie)
         var datas: [Data] = []
-        for item in items {
+        for item in items where !PickedMovie.isMovie(item) {
             if let data = try? await item.loadTransferable(type: Data.self) {
                 datas.append(data)
             }
         }
         await addPhotoData(datas)
+        guard !movies.isEmpty else { return }
+        await composer.addVideos(count: movies.count, limits: outgoing.limits) {
+            await PickedMovie.load(movies)
+        }
+    }
+
+    /// Foto oder Video aus der Kamera (nur mit Video-Schalter).
+    private func addCameraMedia(_ media: CameraMedia?) async {
+        switch media {
+        case .photo(let image):
+            guard let data = image.jpegData(compressionQuality: 0.95) else { return }
+            await addPhotoData([data])
+        case .movie(let url):
+            await outgoing.refreshLimits()
+            await composer.addVideos(count: 1, limits: outgoing.limits) { [url] }
+        case nil:
+            break
+        }
     }
 
     private func addPhotoData(_ datas: [Data]) async {

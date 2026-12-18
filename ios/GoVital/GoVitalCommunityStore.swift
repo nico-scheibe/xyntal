@@ -29,6 +29,10 @@ final class GoVitalCommunityStore {
     private(set) var brandCommunities: [GVBrandCommunity] = []
     /// Name der Marke, falls der Server ihn schickt.
     private(set) var brandName: String?
+    /// Darf neue Communitys in der Marke anlegen (brand.canCreate, älterer Server: fehlt).
+    private(set) var brandCanCreate = false
+    /// Inhaber der Marke: sortieren, verstecken, färben, archivieren (brand.canManage).
+    private(set) var brandCanManage = false
     /// Zuletzt gewählter Tab, damit ein Wechsel der Community nicht auf „Start“ zurückspringt.
     var lastTab: GVTab = .start
     /// Unterbereiche (Kanäle) der anderen Communitys, in denen du Mitglied bist (Schlüssel: Id klein geschrieben).
@@ -37,6 +41,8 @@ final class GoVitalCommunityStore {
     private var otherChannelsGeneration = 0
     /// Ziel im Tab „Bereiche“ nach einem Wechsel der Community (der Tab wird dabei neu aufgebaut).
     private(set) var pendingAreaRoute: GVPendingAreaRoute?
+    /// Event, das der Start-Tab nach einem Wechsel der Community öffnen soll (der Tab wird dabei neu aufgebaut).
+    private(set) var pendingHomeEventId: String?
 
     /// Zeitpunkt des letzten erfolgreichen Ladens (Bereiche laden beim Erscheinen nur, wenn das länger her ist).
     private(set) var lastLoadedAt: Date?
@@ -65,7 +71,8 @@ final class GoVitalCommunityStore {
     /// Erhöht sich bei jedem Laden und beim Abmelden. Antworten eines älteren Ladens werden verworfen.
     private var generation = 0
     /// Erhöht sich nur beim Abmelden. Ein Beitritt aus der alten Anmeldung setzt danach nichts mehr.
-    private var sessionGeneration = 0
+    /// Lesbar, damit Ansichten (Start-Tab) Antworten einer alten Anmeldung verwerfen können.
+    private(set) var sessionGeneration = 0
 
     init(communityId: String, brandId: String = "") {
         self.communityId = communityId
@@ -115,6 +122,8 @@ final class GoVitalCommunityStore {
         communityId = defaultCommunityId
         brandCommunities = []
         brandName = nil
+        brandCanCreate = false
+        brandCanManage = false
         brandLoaded = false
         didChooseActive = false
         userId = nil
@@ -124,6 +133,7 @@ final class GoVitalCommunityStore {
         otherChannelsLoadedAt = [:]
         otherChannelsGeneration += 1
         pendingAreaRoute = nil
+        pendingHomeEventId = nil
         GVCoverLoader.shared.clear()
     }
 
@@ -149,6 +159,45 @@ final class GoVitalCommunityStore {
     /// Ziel verwerfen (z. B. wenn ein Beitritt danach scheitert).
     func discardPendingAreaRoute() {
         pendingAreaRoute = nil
+    }
+
+    /// Ziel im Tab „Bereiche“ der aktiven Community setzen (aus einem anderen Tab, ohne Wechsel der Community).
+    func openArea(_ route: GVAreaRoute) {
+        pendingAreaRoute = GVPendingAreaRoute(communityId: communityId, route: route)
+        lastTab = .areas
+    }
+
+    /// Ein Ziel für die aktive, geladene Community wartet (der Tab „Bereiche“ holt es dann ab).
+    var activeAreaRouteReady: Bool {
+        guard let pending = pendingAreaRoute else { return false }
+        return phase == .member && pending.communityId.caseInsensitiveCompare(communityId) == .orderedSame
+    }
+
+    /// Wechselt in die Community eines Events und öffnet es danach im Start-Tab.
+    /// Klappt der Wechsel nicht (kein Mitglied, Fehler, inzwischen andere Community), wird das Ziel verworfen.
+    /// Lädt gerade noch jemand (der neu aufgebaute Start-Tab lädt mit), bleibt das Ziel bis zum Ergebnis stehen.
+    func select(communityId id: String, openingEvent eventId: String, session: SessionStore) async {
+        pendingHomeEventId = eventId
+        lastTab = .start
+        await select(communityId: id, session: session)
+        if id.caseInsensitiveCompare(communityId) != .orderedSame {
+            pendingHomeEventId = nil
+            return
+        }
+        switch phase {
+        case .member, .loading, .idle: break
+        default: pendingHomeEventId = nil
+        }
+    }
+
+    /// Ein Event für den Start-Tab wartet und die Community ist geladen.
+    var pendingHomeEventReady: Bool { pendingHomeEventId != nil && phase == .member }
+
+    /// Event für den Start-Tab abholen. Einmalig, nur wenn die Community geladen ist.
+    func takePendingHomeEventId() -> String? {
+        guard pendingHomeEventReady else { return nil }
+        defer { pendingHomeEventId = nil }
+        return pendingHomeEventId
     }
 
     /// Wechselt die aktive Community und lädt sie. Die Auswahl merkt sich die App je Konto.
@@ -213,6 +262,58 @@ final class GoVitalCommunityStore {
         await loadBrand(session: session)
     }
 
+    // MARK: Marke verwalten
+
+    /// POST /brands/:id/communities. Danach wird die Markenliste neu geladen; die neue Karte steht darin.
+    /// Fehler gehen an die Ansicht (Server-Text, assessmentRequired, „kommt mit dem nächsten Server-Update“).
+    @discardableResult
+    func createCommunity(_ input: GVNewCommunityInput, session: SessionStore) async throws -> GVBrandCommunity? {
+        let session0 = sessionGeneration
+        let created = try await session.withAccess { token in
+            try await session.api.goVitalCreateBrandCommunity(brandId: brandId, input: input, token: token)
+        }
+        guard session0 == sessionGeneration else { return nil }
+        await loadBrand(session: session)
+        guard session0 == sessionGeneration else { return nil }
+        // Kennt die neu geladene Liste die Karte noch nicht (Zwischenspeicher, Netzfehler): vorerst anhängen.
+        if let created, !brandCommunities.contains(where: { $0.id.caseInsensitiveCompare(created.id) == .orderedSame }) {
+            brandCommunities.append(created)
+        }
+        return created
+    }
+
+    /// PUT /brands/:id/communities/order mit allen Communitys der Marke (auch archivierten).
+    /// Die Liste ändert sich sofort; scheitert der Aufruf, springt sie zurück.
+    func reorderCommunities(_ ids: [String], session: SessionStore) async throws {
+        let session0 = sessionGeneration
+        let previous = brandCommunities
+        let moved = ids.compactMap { id in previous.first { $0.id == id } }
+        brandCommunities = moved + previous.filter { card in !ids.contains(card.id) }
+        do {
+            try await session.withAccess { token in
+                try await session.api.goVitalReorderBrandCommunities(brandId: brandId, ids: ids, token: token)
+            }
+        } catch {
+            if session0 == sessionGeneration { brandCommunities = previous }
+            throw error
+        }
+    }
+
+    /// PATCH /brands/:id/communities/:communityId (archiviert, versteckt, Farbe). Sofort lokal, danach neu laden.
+    func updateCommunity(id: String, change: GVBrandCommunityChange, session: SessionStore) async throws {
+        let session0 = sessionGeneration
+        try await session.withAccess { token in
+            try await session.api.goVitalUpdateBrandCommunity(brandId: brandId, communityId: id, change: change, token: token)
+        }
+        guard session0 == sessionGeneration else { return }
+        if let index = brandCommunities.firstIndex(where: { $0.id == id }) {
+            if let archived = change.archived { brandCommunities[index].archived = archived }
+            if let hidden = change.hidden { brandCommunities[index].hidden = hidden }
+            if let color = change.color { brandCommunities[index].color = color }
+        }
+        await loadBrand(session: session)
+    }
+
     private var defaultsKey: String? {
         guard let userId, !brandId.isEmpty else { return nil }
         return "govital.activeCommunity.\(brandId).\(userId)"
@@ -239,8 +340,11 @@ final class GoVitalCommunityStore {
             }
             guard session0 == sessionGeneration else { return }
             brandLoaded = true
+            // Reihenfolge wie vom Server (er sortiert nach sortOrder).
             brandCommunities = list?.communities ?? []
             brandName = list?.brandName
+            brandCanManage = list?.canManage ?? false
+            brandCanCreate = (list?.canCreate ?? false) || brandCanManage
             for card in brandCommunities {
                 if card.myStatus == "pending" { pendingIds.insert(card.id.lowercased()) }
                 if card.myStatus == "member" { pendingIds.remove(card.id.lowercased()) }
@@ -531,16 +635,29 @@ extension APIClient {
 struct GVBrandList: Decodable {
     var brandName: String?
     var communities: [GVBrandCommunity]
+    /// brand.canCreate: darf Communitys anlegen. Fehlt bei älteren Servern.
+    var canCreate: Bool
+    /// brand.canManage: Inhaber der Marke.
+    var canManage: Bool
 
     private enum CodingKeys: String, CodingKey { case brand, communities }
-    private struct Brand: Decodable { var name: String? }
+    private struct Brand: Decodable {
+        var name: String?
+        var canCreate: Bool?
+        var canManage: Bool?
+    }
 
     init(from decoder: Decoder) throws {
         if let c = try? decoder.container(keyedBy: CodingKeys.self) {
-            brandName = c.lenient(Brand.self, .brand)?.name.nonEmptyText
+            let brand = c.lenient(Brand.self, .brand)
+            brandName = brand?.name.nonEmptyText
+            canCreate = brand?.canCreate ?? false
+            canManage = brand?.canManage ?? false
             communities = c.lenient(LossyArray<GVBrandCommunity>.self, .communities)?.elements ?? []
         } else {
             brandName = nil
+            canCreate = false
+            canManage = false
             communities = (try? decoder.singleValueContainer().decode(LossyArray<GVBrandCommunity>.self))?.elements ?? []
         }
     }
@@ -563,11 +680,21 @@ struct GVBrandCommunity: Decodable, Identifiable, Hashable {
     /// der Server meldet dann selbst, dass eine Einladung nötig ist.
     var canRequest: Bool
     var requirePhone: Bool
+    /// Akzentfarbe #RRGGBB (nil: keine). Die folgenden Felder fehlen bei älteren Servern.
+    var color: String?
+    /// Versteckt: nicht im Verzeichnis, nur mit Einladung (für Inhaber sichtbar markiert).
+    var hidden: Bool
+    /// Archiviert: nur der Inhaber sieht sie noch.
+    var archived: Bool
+    var sortOrder: Int?
+    /// Titelbild als data-URL.
+    var banner: String?
 
     var needsApproval: Bool { joinPolicy == "approval" }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, description, avatar, iconUrl, memberCount, joinPolicy, questions, joinQuestions, myStatus, role, canRequest, requirePhone
+        case color, hidden, archived, sortOrder, banner
     }
 
     private struct RawQuestion: Decodable {
@@ -606,6 +733,11 @@ struct GVBrandCommunity: Decodable, Identifiable, Hashable {
         role = c.lenient(String.self, .role)
         canRequest = c.lenient(Bool.self, .canRequest) ?? (joinPolicy == "approval")
         requirePhone = c.lenient(Bool.self, .requirePhone) ?? false
+        color = c.lenient(String.self, .color).nonEmptyText
+        hidden = c.lenient(Bool.self, .hidden) ?? false
+        archived = c.lenient(Bool.self, .archived) ?? false
+        sortOrder = c.lenient(Int.self, .sortOrder)
+        banner = c.lenient(String.self, .banner).nonEmptyText
     }
 }
 
