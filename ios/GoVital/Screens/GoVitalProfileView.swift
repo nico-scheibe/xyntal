@@ -10,6 +10,13 @@ struct GoVitalProfileView: View {
     @State private var loadError: String?
     @State private var showsDelete = false
     @State private var confirmsSignOut = false
+    /// Der Server kennt die Termin-Routen (sonst bleiben „Meine Termine“ und „Termine verwalten“ ausgeblendet).
+    @State private var bookingsAvailable = false
+
+    /// Die neuen Admin-Zeilen (Übersicht, Termine verwalten) gibt es auch für die Rolle admin.
+    private var showsNewAdminRows: Bool {
+        community.isOwnerOrAdmin
+    }
 
     private var roleTitle: String {
         switch community.role {
@@ -29,6 +36,11 @@ struct GoVitalProfileView: View {
                         row("Partner-Verzeichnis", symbol: "storefront.fill") {
                             GoVitalPartnersView()
                         }
+                        if bookingsAvailable {
+                            row("Meine Termine", symbol: "calendar.badge.clock") {
+                                GoVitalMyBookingsView()
+                            }
+                        }
                         row("Meine Tickets", symbol: "ticket.fill") {
                             MyEventTicketsView()
                                 .gvScreenBackground()
@@ -39,8 +51,15 @@ struct GoVitalProfileView: View {
                         }
                     }
 
-                    if community.isAdmin || community.canApprove {
+                    if community.isAdmin || community.canApprove || showsNewAdminRows {
                         group(title: "Admin", tint: GVStyle.gold) {
+                            // Immer für owner/admin; geladen wird erst beim Öffnen (404/403 → freundlicher leerer Zustand).
+                            if community.isOwnerOrAdmin {
+                                row("Übersicht", symbol: "chart.line.uptrend.xyaxis", tint: GVStyle.gold) {
+                                    GoVitalInsightsView()
+                                }
+                            }
+                            if community.isAdmin || community.canApprove {
                             row("Beitrittsanfragen", symbol: "person.badge.plus", tint: GVStyle.gold,
                                 badge: community.pendingRequests) {
                                 JoinRequestsView(communityId: community.communityId) {
@@ -54,6 +73,12 @@ struct GoVitalProfileView: View {
                             row("Meldungen", symbol: "flag.fill", tint: GVStyle.gold) {
                                 CommunityReportsView(communityId: community.communityId)
                                     .gvScreenBackground()
+                            }
+                            }
+                            if community.isOwnerOrAdmin && bookingsAvailable {
+                                row("Termine verwalten", symbol: "calendar.badge.plus", tint: GVStyle.gold) {
+                                    GoVitalBookingAdminView(communityId: community.communityId)
+                                }
                             }
                         }
                     }
@@ -211,6 +236,7 @@ struct GoVitalProfileView: View {
     }
 
     private func load() async {
+        await probeFeatures()
         do {
             me = try await session.withAccess { token in try await session.api.me(token: token) }
             loadError = nil
@@ -219,5 +245,19 @@ struct GoVitalProfileView: View {
         } catch {
             loadError = AppError.displayText(for: error)
         }
+    }
+
+    /// Fragt über die leichte Route GET /communities/:id/booking ab, ob der Server Termine schon kennt (404 → ausblenden).
+    /// Andere Fehler ändern nichts.
+    private func probeFeatures() async {
+        let id = community.communityId
+        do {
+            let info = try await session.withAccess { token in
+                try await session.api.goVitalBookingInfo(communityId: id, token: token)
+            }
+            bookingsAvailable = info != nil
+        } catch is CancellationError {
+            return
+        } catch {}
     }
 }

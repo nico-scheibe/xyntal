@@ -17,6 +17,8 @@ struct GoVitalHomeView: View {
     @State private var loaded = false
     @State private var errorText: String?
     @State private var userName: String?
+    /// Eigene Konto-Id: Der Gastgeber sieht die Termin-Karte nicht (bei sich selbst buchen lehnt der Server mit 400 ab).
+    @State private var myUserId: String?
     @State private var creatingEvent = false
     /// Zeitpunkt der letzten vollständigen Ladung; beim erneuten Erscheinen wird nach 30 s neu geladen.
     @State private var lastLoad: Date?
@@ -24,6 +26,12 @@ struct GoVitalHomeView: View {
     /// Erhöht sich bei jedem Laden. Antworten eines älteren Durchlaufs werden verworfen.
     @State private var loadGeneration = 0
     @State private var eventsGeneration = 0
+    /// Termin-Buchung der aktiven Community (nil: aus oder Server kennt die Route noch nicht).
+    @State private var bookingInfo: GVBookingInfo?
+    @State private var nextBooking: GVBooking?
+    /// Kennzahlen der letzten 7 Tage, nur für Admins.
+    @State private var adminInsights: GVInsights?
+    @State private var bookingFlow = false
 
     static let reloadAfter: TimeInterval = 30
     /// Höchstens so viele Communitys werden gleichzeitig geladen.
@@ -62,6 +70,8 @@ struct GoVitalHomeView: View {
 
     enum HomeRoute: Hashable {
         case event(String)
+        case myBookings
+        case insights
     }
 
     /// Was eine Community geliefert hat. nil heißt: der Aufruf ist gescheitert (Text in …Error).
@@ -116,6 +126,19 @@ struct GoVitalHomeView: View {
                             .gvGlassCard(cornerRadius: 16, padding: 14)
                     }
 
+                    if let adminInsights {
+                        Button { path.append(.insights) } label: {
+                            GVInsightsHomeCard(insights: adminInsights)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    if let bookingInfo, bookingInfo.isBookable, !isHost(bookingInfo) {
+                        GVBookingHomeCard(info: bookingInfo, next: nextBooking,
+                                          onBook: { bookingFlow = true },
+                                          onOpenNext: { path.append(.myBookings) })
+                    }
+
                     eventSection
                     postsSection
                     partnerSection
@@ -154,9 +177,18 @@ struct GoVitalHomeView: View {
                 switch route {
                 case .event(let id):
                     GoVitalEventDetailView(eventId: id) {}
+                case .myBookings:
+                    GoVitalMyBookingsView()
+                case .insights:
+                    GoVitalInsightsView()
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+            .sheet(isPresented: $bookingFlow, onDismiss: { Task { await loadBookingExtras() } }) {
+                if let bookingInfo {
+                    GoVitalBookingFlowView(communityId: community.communityId, info: bookingInfo)
+                }
+            }
             .sheet(isPresented: $creatingEvent) {
                 NavigationStack {
                     // Das Formular sendet nach dem Speichern GVEventSignals; darauf lädt onReceive die Events.
@@ -362,7 +394,12 @@ struct GoVitalHomeView: View {
         events = []
         posts = []
         partner = nil
+        bookingInfo = nil
+        nextBooking = nil
+        adminInsights = nil
+        bookingFlow = false
         userName = nil
+        myUserId = nil
         errorText = nil
         loaded = false
         lastLoad = nil
@@ -384,6 +421,7 @@ struct GoVitalHomeView: View {
         if let me = try? await session.withAccess({ token in try await session.api.me(token: token) }) {
             guard !stale() else { return }
             userName = me.displayName
+            myUserId = me.id
         }
 
         let jobs = sources.map { source in
@@ -418,6 +456,46 @@ struct GoVitalHomeView: View {
             ?? (partnersFailed ? batches.compactMap(\.partnersError).first : nil)
         loaded = true
         lastLoad = .now
+        await loadBookingExtras()
+    }
+
+    private func isHost(_ info: GVBookingInfo) -> Bool {
+        guard let hostId = info.host?.id, !hostId.isEmpty, let myUserId else { return false }
+        return hostId.caseInsensitiveCompare(myUserId) == .orderedSame
+    }
+
+    /// Termin-Karte, nächster eigener Termin und (für Admins) Kennzahlen. Fehler und 404 blenden die Karten nur aus.
+    /// Nach jedem await: Anmeldung und Community müssen noch dieselben sein, sonst wird das Ergebnis verworfen.
+    private func loadBookingExtras() async {
+        let id = community.communityId
+        let session0 = community.sessionGeneration
+        let admin = community.isOwnerOrAdmin
+        let info = try? await session.withAccess { token in
+            try await session.api.goVitalBookingInfo(communityId: id, token: token)
+        }
+        guard session0 == community.sessionGeneration, id == community.communityId else { return }
+        bookingInfo = info ?? nil
+        if let current = bookingInfo, current.isBookable, !isHost(current) {
+            let mine = try? await session.withAccess { token in
+                try await session.api.goVitalMyBookings(upcoming: true, token: token)
+            }
+            guard session0 == community.sessionGeneration, id == community.communityId else { return }
+            nextBooking = (mine ?? nil)?
+                .filter { $0.isOpen && ($0.communityId.isEmpty || $0.communityId.caseInsensitiveCompare(id) == .orderedSame) }
+                .filter { ($0.endDate ?? .distantFuture) > .now }
+                .min { ($0.startDate ?? .distantFuture) < ($1.startDate ?? .distantFuture) }
+        } else {
+            nextBooking = nil
+        }
+        if admin {
+            let insights = try? await session.withAccess { token in
+                try await session.api.goVitalInsights(communityId: id, days: 7, token: token)
+            }
+            guard session0 == community.sessionGeneration, id == community.communityId else { return }
+            adminInsights = insights ?? nil
+        } else {
+            adminInsights = nil
+        }
     }
 
     /// Hervorgehoben vor freigegeben; die aktive Community zuerst.

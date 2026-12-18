@@ -6,6 +6,8 @@
 	<string>$(GOVITAL_BRAND_ID)</string>
 	<key>GoVitalCommunityID</key>
 	<string>$(GOVITAL_COMMUNITY_ID)</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>GoVital trägt deine gebuchten Termine auf Wunsch in deinen Kalender ein.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>GoVital nutzt die Kamera, damit du Fotos direkt im Chat aufnehmen kannst und in Videoanrufen dein Bild zeigst.</string>
 	<key>NSMicrophoneUsageDescription</key>
