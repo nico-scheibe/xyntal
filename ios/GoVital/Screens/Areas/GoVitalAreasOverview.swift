@@ -53,6 +53,8 @@ struct GoVitalAreasView: View {
                     }
                     .padding(.top, 12)
 
+                    GVTipBubble(tip: .areas)
+
                     ForEach(items) { item in
                         GVAreaCommunityCard(item: item,
                                             channels: community.channels(of: item.id),

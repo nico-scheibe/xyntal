@@ -36,6 +36,9 @@ enum GoVitalFeatures {
     /// „Zugang anfragen“, Einladungen im Profil (Admins) und „Jemanden einladen“ (Mitglieder).
     /// Aus: Willkommen und Beitritt wie bisher, Links werden ignoriert.
     static let inviteOnly = true
+    /// Einführung beim ersten Öffnen der Tabs (je Konto einmal), einmalige Tipp-Blasen und im Profil
+    /// „Einführung erneut ansehen“. Aus: nichts davon, der Passwort-Hinweis kommt wie bisher sofort.
+    static let onboardingTutorial = true
 }
 
 /// Eine Website aus der App-Konfiguration. Die URL besteht nur aus https und Host, ohne Pfad und Parameter.

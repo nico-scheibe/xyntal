@@ -40,6 +40,7 @@ struct GoVitalMainView: View {
     @Environment(CallStore.self) private var calls
     @Environment(GoVitalCommunityStore.self) private var community
     @Environment(SessionStore.self) private var session
+    @Environment(GVInviteCenter.self) private var invite
 
     @State private var selection: GVTab = .start
     @State private var keyboardVisible = false
@@ -48,6 +49,10 @@ struct GoVitalMainView: View {
     @State private var composerScreens: Set<UUID> = []
     /// Einmal nach der Anmeldung mit E-Mail-Code („Passwort vergessen?“).
     @State private var showsPasswordHint = false
+    /// Der Passwort-Hinweis steht an, wartet aber, bis die Einführung entschieden bzw. geschlossen ist.
+    @State private var passwordHintWaiting = false
+    /// Einführung und Tipp-Blasen (je Konto einmal), für alle Tabs über die Umgebung.
+    @State private var onboarding = GVOnboardingStore()
 
     private var showsTabBar: Bool { !keyboardVisible && composerScreens.isEmpty }
 
@@ -56,6 +61,16 @@ struct GoVitalMainView: View {
             get: { calls.active != nil && !calls.isMinimized },
             set: { shown in
                 if !shown { calls.minimize() }
+            }
+        )
+    }
+
+    /// Die Einführung erscheint erst, wenn kein Einladungsablauf und keine Code-Eingabe mehr darüber liegen.
+    private var showsTutorial: Binding<Bool> {
+        Binding(
+            get: { onboarding.showsTutorial && invite.active == nil && !invite.showsCodeEntry },
+            set: { shown in
+                if !shown && onboarding.showsTutorial { onboarding.finishTutorial() }
             }
         )
     }
@@ -90,10 +105,21 @@ struct GoVitalMainView: View {
             }
         }
         .animation(.snappy(duration: 0.25), value: showsTabBar)
+        .environment(onboarding)
         .onAppear {
             if GVPasswordHint.pending {
                 GVPasswordHint.pending = false
-                showsPasswordHint = true
+                passwordHintWaiting = true
+                showPasswordHintIfReady()
+            }
+        }
+        .task {
+            await onboarding.start(session: session)
+            showPasswordHintIfReady()
+        }
+        .fullScreenCover(isPresented: showsTutorial, onDismiss: showPasswordHintIfReady) {
+            GVOnboardingTutorialView(showsAdminPage: community.isAdmin || community.isOwnerOrAdmin) {
+                onboarding.finishTutorial()
             }
         }
         .alert("Du bist angemeldet", isPresented: $showsPasswordHint) {
@@ -147,6 +173,13 @@ struct GoVitalMainView: View {
         .fullScreenCover(isPresented: showsCallScreen) {
             CallScreenView()
         }
+    }
+
+    /// Passwort-Hinweis erst nach der Einführung (oder sofort, wenn keine kommt).
+    private func showPasswordHintIfReady() {
+        guard passwordHintWaiting, onboarding.resolved, !onboarding.showsTutorial else { return }
+        passwordHintWaiting = false
+        showsPasswordHint = true
     }
 
     /// Kanäle als Bereiche; ein Bereich öffnet den vorhandenen Kanal-Feed.

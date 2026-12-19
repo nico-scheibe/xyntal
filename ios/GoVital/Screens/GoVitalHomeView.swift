@@ -134,11 +134,13 @@ struct GoVitalHomeView: View {
                     }
 
                     if let bookingInfo, bookingInfo.isBookable, !isHost(bookingInfo) {
+                        GVTipBubble(tip: .booking)
                         GVBookingHomeCard(info: bookingInfo, next: nextBooking,
                                           onBook: { bookingFlow = true },
                                           onOpenNext: { path.append(.myBookings) })
                     }
 
+                    GVTipBubble(tip: .start)
                     eventSection
                     postsSection
                     partnerSection

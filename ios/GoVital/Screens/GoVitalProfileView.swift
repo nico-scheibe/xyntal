@@ -5,6 +5,8 @@ import SwiftUI
 struct GoVitalProfileView: View {
     @Environment(SessionStore.self) private var session
     @Environment(GoVitalCommunityStore.self) private var community
+    /// Einführung der Tab-Ansicht; fehlt außerhalb der Tabs.
+    @Environment(GVOnboardingStore.self) private var onboarding: GVOnboardingStore?
 
     @State private var me: CurrentUser?
     @State private var loadError: String?
@@ -124,6 +126,16 @@ struct GoVitalProfileView: View {
                         }
                         .buttonStyle(.plain)
                         .disabled(me == nil)
+                        if GoVitalFeatures.onboardingTutorial, let onboarding {
+                            Divider().overlay(GVStyle.hairline)
+                            Button {
+                                onboarding.replay()
+                            } label: {
+                                rowLabel("Einführung erneut ansehen", symbol: "sparkles", tint: GVStyle.mint)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Zeigt die Einführung und alle Tipps noch einmal")
+                        }
                         Divider().overlay(GVStyle.hairline)
                         Button {
                             confirmsSignOut = true
