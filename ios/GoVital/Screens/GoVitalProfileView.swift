@@ -14,6 +14,12 @@ struct GoVitalProfileView: View {
     @State private var confirmsSignOut = false
     /// Der Server kennt die Termin-Routen (sonst bleiben „Meine Termine“ und „Termine verwalten“ ausgeblendet).
     @State private var bookingsAvailable = false
+    /// Der Server kennt die Einladungen der Marke (GET /brands/:id/settings; 404/403 → „Einladungen“ ausgeblendet).
+    @State private var invitesAvailable = false
+    /// Offene Anfragen auf der Warteliste (Badge an „Einladungen“).
+    @State private var waitlistCount = 0
+    /// Mitglieder dürfen einladen (GET /communities/:id/member-invites → enabled).
+    @State private var memberInvitesEnabled = false
 
     /// Die neuen Admin-Zeilen (Übersicht, Termine verwalten) gibt es auch für die Rolle admin.
     private var showsNewAdminRows: Bool {
@@ -41,6 +47,11 @@ struct GoVitalProfileView: View {
                         if bookingsAvailable {
                             row("Meine Termine", symbol: "calendar.badge.clock") {
                                 GoVitalMyBookingsView()
+                            }
+                        }
+                        if GoVitalFeatures.inviteOnly && !community.isAdmin && memberInvitesEnabled {
+                            row("Jemanden einladen", symbol: "person.badge.plus") {
+                                GoVitalMemberInviteView(communityId: community.communityId)
                             }
                         }
                         row("Meine Tickets", symbol: "ticket.fill") {
@@ -76,6 +87,15 @@ struct GoVitalProfileView: View {
                                 CommunityReportsView(communityId: community.communityId)
                                     .gvScreenBackground()
                             }
+                            }
+                            // Nur Gründer (owner), nicht die Rolle admin.
+                            if GoVitalFeatures.inviteOnly && community.isAdmin && invitesAvailable {
+                                row("Einladungen", symbol: "envelope.badge.person.crop", tint: GVStyle.gold,
+                                    badge: waitlistCount) {
+                                    GoVitalInvitesView(communityId: community.communityId) { count in
+                                        waitlistCount = count
+                                    }
+                                }
                             }
                             if community.isOwnerOrAdmin && bookingsAvailable {
                                 row("Termine verwalten", symbol: "calendar.badge.plus", tint: GVStyle.gold) {
@@ -255,6 +275,7 @@ struct GoVitalProfileView: View {
 
     private func load() async {
         await probeFeatures()
+        await probeInvites()
         do {
             me = try await session.withAccess { token in try await session.api.me(token: token) }
             loadError = nil
@@ -263,6 +284,33 @@ struct GoVitalProfileView: View {
         } catch {
             loadError = AppError.displayText(for: error)
         }
+    }
+
+    /// Einladungen: Gründer fragen die Marken-Einstellungen ab (404/403 → ausblenden) und zählen die Warteliste;
+    /// Mitglieder fragen ab, ob sie einladen dürfen. Andere Fehler ändern nichts.
+    private func probeInvites() async {
+        guard GoVitalFeatures.inviteOnly, !GoVitalConfig.brandId.isEmpty else { return }
+        let id = community.communityId
+        do {
+            if community.isAdmin {
+                let settings = try await session.withAccess { token in
+                    try await session.api.goVitalBrandSettings(brandId: GoVitalConfig.brandId, token: token)
+                }
+                invitesAvailable = settings != nil
+                guard settings != nil else { return }
+                let page = try await session.withAccess { token in
+                    try await session.api.goVitalAccessRequests(brandId: GoVitalConfig.brandId, limit: 1, token: token)
+                }
+                waitlistCount = page.total ?? page.requests.count
+            } else {
+                let invites = try await session.withAccess { token in
+                    try await session.api.goVitalMemberInvites(communityId: id, token: token)
+                }
+                memberInvitesEnabled = invites?.enabled ?? false
+            }
+        } catch is CancellationError {
+            return
+        } catch {}
     }
 
     /// Fragt über die leichte Route GET /communities/:id/booking ab, ob der Server Termine schon kennt (404 → ausblenden).

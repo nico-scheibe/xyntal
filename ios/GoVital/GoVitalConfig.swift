@@ -32,6 +32,10 @@ enum GoVitalFeatures {
     static let phoneLogin = false
     /// Antippbare Kacheln in der Admin-Übersicht mit Detaillisten. Aus: Übersicht wie bisher.
     static let insightsDrilldown = true
+    /// GoVital nur auf Einladung: Code-Eingabe und QR-Scanner auf dem Willkommensbildschirm, Links govital://j/<code>,
+    /// „Zugang anfragen“, Einladungen im Profil (Admins) und „Jemanden einladen“ (Mitglieder).
+    /// Aus: Willkommen und Beitritt wie bisher, Links werden ignoriert.
+    static let inviteOnly = true
 }
 
 /// Eine Website aus der App-Konfiguration. Die URL besteht nur aus https und Host, ohne Pfad und Parameter.

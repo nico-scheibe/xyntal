@@ -33,6 +33,8 @@ final class GoVitalCommunityStore {
     private(set) var brandCanCreate = false
     /// Inhaber der Marke: sortieren, verstecken, färben, archivieren (brand.canManage).
     private(set) var brandCanManage = false
+    /// Die Marke ist nur auf Einladung (inviteOnly in GET /brands/:id/communities; älterer Server: fehlt, also false).
+    private(set) var brandInviteOnly = false
     /// Zuletzt gewählter Tab, damit ein Wechsel der Community nicht auf „Start“ zurückspringt.
     var lastTab: GVTab = .start
     /// Unterbereiche (Kanäle) der anderen Communitys, in denen du Mitglied bist (Schlüssel: Id klein geschrieben).
@@ -124,6 +126,7 @@ final class GoVitalCommunityStore {
         brandName = nil
         brandCanCreate = false
         brandCanManage = false
+        brandInviteOnly = false
         brandLoaded = false
         didChooseActive = false
         userId = nil
@@ -345,6 +348,7 @@ final class GoVitalCommunityStore {
             brandName = list?.brandName
             brandCanManage = list?.canManage ?? false
             brandCanCreate = (list?.canCreate ?? false) || brandCanManage
+            brandInviteOnly = list?.inviteOnly ?? false
             for card in brandCommunities {
                 if card.myStatus == "pending" { pendingIds.insert(card.id.lowercased()) }
                 if card.myStatus == "member" { pendingIds.remove(card.id.lowercased()) }
@@ -520,6 +524,34 @@ final class GoVitalCommunityStore {
         return false
     }
 
+    /// Mitglied in keiner Community der Marke, und die Marke ist nur auf Einladung: „Fast geschafft“ mit Code-Eingabe.
+    var needsInvite: Bool {
+        GoVitalFeatures.inviteOnly && brandInviteOnly && !brandCommunities.contains { $0.myStatus == "member" }
+    }
+
+    /// Eine Anfrage in der Marke ist offen (aktive Community oder eine andere).
+    var hasPendingRequest: Bool {
+        phase == .pendingApproval || !pendingIds.isEmpty || brandCommunities.contains { $0.myStatus == "pending" }
+    }
+
+    /// Nach dem Einlösen einer Einladung (POST /join/:code oder Anmeldung mit Code): in diese Community wechseln
+    /// und neu laden. pending: Anfrage wartet auf Freigabe.
+    func inviteRedeemed(communityId id: String, pending: Bool, session: SessionStore) async {
+        if pending {
+            pendingIds.insert(id.lowercased())
+        } else {
+            pendingIds.remove(id.lowercased())
+        }
+        // Die Marke neu holen (neue Mitgliedschaft), dann wählen bzw. die aktive neu laden.
+        brandLoaded = false
+        didChooseActive = true
+        if id.caseInsensitiveCompare(communityId) == .orderedSame {
+            await load(session: session)
+        } else {
+            await select(communityId: id, session: session)
+        }
+    }
+
     /// Nach dem Arbeitsstil-Test: der Hinweis zum fehlenden Test ist überholt, „Beitreten“ ist wieder frei.
     func assessmentCompleted() {
         joinError = nil
@@ -596,8 +628,8 @@ extension APIClient {
                                             return .assessmentRequired("Bevor du anfragst, machst du den Arbeitsstil-Test. Danach kannst du die Anfrage senden.")
                                         case (403, "PHONE_REQUIRED"):
                                             return .message("Bestätige zuerst deine Handynummer.")
-                                        case (403, "FORBIDDEN"), (404, _):
-                                            return .message("Für diese Community brauchst du eine Einladung.")
+                                        case (403, "FORBIDDEN"), (403, "INVITE_REQUIRED"), (404, _):
+                                            return .message(APIClient.goVitalInviteRequiredText)
                                         case (403, _):
                                             return Self.serverTextFailure(status: status, code: code, message: message)
                                                 ?? .message("Für diese Community brauchst du eine Einladung.")
@@ -623,6 +655,8 @@ extension APIClient {
                                             return .assessmentRequired("Bevor du beitrittst, machst du den Arbeitsstil-Test. Danach kannst du hier beitreten.")
                                         case (404, "NOT_FOUND"):
                                             return .message("Diese Community gibt es nicht mehr.")
+                                        case (403, "INVITE_REQUIRED"):
+                                            return .message(APIClient.goVitalInviteRequiredText)
                                         default:
                                             return nil
                                         }
@@ -639,8 +673,10 @@ struct GVBrandList: Decodable {
     var canCreate: Bool
     /// brand.canManage: Inhaber der Marke.
     var canManage: Bool
+    /// inviteOnly: Marke nur auf Einladung. Fehlt bei älteren Servern.
+    var inviteOnly: Bool?
 
-    private enum CodingKeys: String, CodingKey { case brand, communities }
+    private enum CodingKeys: String, CodingKey { case brand, communities, inviteOnly }
     private struct Brand: Decodable {
         var name: String?
         var canCreate: Bool?
@@ -654,6 +690,7 @@ struct GVBrandList: Decodable {
             canCreate = brand?.canCreate ?? false
             canManage = brand?.canManage ?? false
             communities = c.lenient(LossyArray<GVBrandCommunity>.self, .communities)?.elements ?? []
+            inviteOnly = c.lenient(Bool.self, .inviteOnly)
         } else {
             brandName = nil
             canCreate = false

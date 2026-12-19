@@ -5,6 +5,10 @@ import SwiftUI
 struct GoVitalWelcomeView: View {
     @Environment(SessionStore.self) private var session
 
+    /// Nur auf Einladung: Code-Feld, QR-Scanner, „Ich habe schon ein Konto“, „Zugang anfragen“.
+    /// „Ich habe schon ein Konto“ funktioniert auch mit einem älteren Server.
+    private var showsInviteEntry: Bool { GoVitalFeatures.inviteOnly }
+
     var body: some View {
         NavigationStack {
             ZStack(alignment: .top) {
@@ -32,7 +36,9 @@ struct GoVitalWelcomeView: View {
                                 .font(GVStyle.font(30, .bold, relativeTo: .largeTitle))
                                 .foregroundStyle(GVStyle.text)
                                 .multilineTextAlignment(.center)
-                            Text("Schön, dass du da bist. Events, Austausch und Partner deiner Community – alles an einem Ort.")
+                            Text(showsInviteEntry
+                                 ? "GoVital ist nur auf Einladung. Gib deinen Einladungscode ein oder scanne den QR-Code, den du bekommen hast."
+                                 : "Schön, dass du da bist. Events, Austausch und Partner deiner Community – alles an einem Ort.")
                                 .font(GVStyle.font(16))
                                 .foregroundStyle(GVStyle.muted)
                                 .multilineTextAlignment(.center)
@@ -48,7 +54,9 @@ struct GoVitalWelcomeView: View {
                         }
 
                         VStack(spacing: 12) {
-                            if GoVitalFeatures.phoneLogin {
+                            if showsInviteEntry {
+                                inviteEntry
+                            } else if GoVitalFeatures.phoneLogin {
                                 NavigationLink {
                                     PhoneSignInView()
                                         .gvScreenBackground()
@@ -77,6 +85,7 @@ struct GoVitalWelcomeView: View {
                                     Label("Mit E-Mail anmelden", systemImage: "envelope.fill")
                                 }
                                 .buttonStyle(GVPrimaryButtonStyle())
+
                             }
                         }
                         .padding(.top, 32)
@@ -99,6 +108,36 @@ struct GoVitalWelcomeView: View {
                 }
             }
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    /// Code-Feld, „Weiter“, „QR-Code scannen“, dann die Textlinks.
+    @ViewBuilder
+    private var inviteEntry: some View {
+        GVInviteCodeForm()
+
+        NavigationLink {
+            GoVitalEmailLoginView()
+        } label: {
+            Text("Ich habe schon ein Konto")
+                .font(GVStyle.font(15, .semibold))
+                .foregroundStyle(GVStyle.accent)
+                .frame(minHeight: 44)
+        }
+        .padding(.top, 4)
+
+        HStack(spacing: 4) {
+            Text("Noch keine Einladung?")
+                .font(GVStyle.font(13))
+                .foregroundStyle(GVStyle.muted)
+            NavigationLink {
+                GoVitalAccessRequestView()
+            } label: {
+                Text("Zugang anfragen")
+                    .font(GVStyle.font(13, .semibold))
+                    .foregroundStyle(GVStyle.accent)
+                    .frame(minHeight: 44)
+            }
         }
     }
 }
