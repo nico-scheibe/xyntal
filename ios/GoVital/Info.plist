@@ -2,12 +2,33 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>care.govital.invite</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>govital</string>
+			</array>
+		</dict>
+	</array>
+	<key>GoVitalBrandID</key>
+	<string>$(GOVITAL_BRAND_ID)</string>
 	<key>GoVitalCommunityID</key>
 	<string>$(GOVITAL_COMMUNITY_ID)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>GoVital trägt deine gebuchten Termine auf Wunsch in deinen Kalender ein.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>GoVital nutzt die Kamera, damit du Fotos direkt im Chat aufnehmen kannst und in Videoanrufen dein Bild zeigst.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>GoVital nutzt das Mikrofon, um Sprachnachrichten aufzunehmen und in Anrufen zu sprechen.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>GoVital speichert Fotos aus dem Chat in deiner Mediathek, wenn du „Bild sichern“ wählst.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>PlusJakartaSans-Regular.ttf</string>

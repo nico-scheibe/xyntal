@@ -33,6 +33,8 @@ struct PhotoTile: View {
     @State private var image: UIImage?
     @State private var isLoading = false
     @State private var failed = false
+    /// Fortschritt des Downloads (0...1). 0, solange noch nichts gemeldet wurde.
+    @State private var progress: Double = 0
 
     private var constrained: Bool { LowDataMonitor.shared.isConstrained }
 
@@ -70,7 +72,11 @@ struct PhotoTile: View {
     @ViewBuilder
     private var placeholder: some View {
         if isLoading {
-            ProgressView()
+            if progress > 0 {
+                DownloadProgressRing(fraction: progress)
+            } else {
+                ProgressView()
+            }
         } else if failed {
             Label("Erneut laden", systemImage: "arrow.clockwise")
                 .font(.caption.weight(.semibold))
@@ -92,9 +98,12 @@ struct PhotoTile: View {
         guard !isLoading, image == nil else { return }
         isLoading = true
         failed = false
+        progress = 0
         defer { isLoading = false }
         do {
-            let data = try await MediaLoader.shared.fileData(for: attachment, session: session)
+            let data = try await MediaLoader.shared.fileData(for: attachment, session: session) { value in
+                progress = value
+            }
             guard let decoded = UIImage(data: data) else {
                 failed = true
                 return
@@ -105,6 +114,36 @@ struct PhotoTile: View {
         } catch {
             failed = true
         }
+    }
+}
+
+/// Kreis mit Prozentzahl für einen laufenden Download (statt eines endlosen Kreisels bei langsamer Verbindung).
+struct DownloadProgressRing: View {
+    let fraction: Double
+
+    private var percent: Int { Int((min(max(fraction, 0), 1) * 100).rounded(.down)) }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(.black.opacity(0.35))
+            Circle()
+                .stroke(Color.white.opacity(0.3), lineWidth: 3)
+                .padding(3)
+            Circle()
+                .trim(from: 0, to: min(max(fraction, 0), 1))
+                .stroke(Color.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .padding(3)
+                .animation(.linear(duration: 0.2), value: fraction)
+            Text("\(percent) %")
+                .font(.caption2.weight(.bold))
+                .monospacedDigit()
+                .foregroundStyle(.white)
+        }
+        .frame(width: 48, height: 48)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Foto wird geladen, \(percent) Prozent")
     }
 }
 

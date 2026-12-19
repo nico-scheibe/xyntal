@@ -358,20 +358,28 @@ struct PostFileList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(models, id: \.attachment.id) { model in
-                let open: () -> Void = { Task { await model.open(session: session) } }
-                let shape = RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
-                // Die ganze Fläche ist das Tipp-Ziel. Die Zeile selbst öffnet über ihren Knopf, der Rand über die Geste.
-                // Farben: Fläche primary 4 % (hell #F5F5F5, dunkel #0A0A0A), Linie primary 18 % (hell #D1D1D1, dunkel #2E2E2E).
-                // Linie gegen die Seite: 1,53:1 hell (Weiß), 1,55:1 dunkel (Schwarz), Ziel 1,5:1. Die Fläche kommt nur auf
-                // 1,09:1 bzw. 1,06:1, sie trägt die Kante nicht; die Linie tut es. Theme.muted hält auf der Fläche 5,1:1 hell, 5,8:1 dunkel.
-                FileAttachmentRow(model: model, foreground: .primary, onTap: open)
-                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .background(Color.primary.opacity(0.04), in: shape)
-                    .overlay { shape.stroke(Color.primary.opacity(0.18), lineWidth: 1) }
-                    .contentShape(shape)
-                    .onTapGesture(perform: open)
+                if model.attachment.isPlayableVideo {
+                    VideoAttachmentTile(attachment: model.attachment, foreground: .primary, cornerRadius: Self.corner)
+                } else {
+                    fileRow(model)
+                }
             }
         }
+    }
+
+    private func fileRow(_ model: AttachmentFileModel) -> some View {
+        let open: () -> Void = { Task { await model.open(session: session) } }
+        let shape = RoundedRectangle(cornerRadius: Self.corner, style: .continuous)
+        // Die ganze Fläche ist das Tipp-Ziel. Die Zeile selbst öffnet über ihren Knopf, der Rand über die Geste.
+        // Farben: Fläche primary 4 % (hell #F5F5F5, dunkel #0A0A0A), Linie primary 18 % (hell #D1D1D1, dunkel #2E2E2E).
+        // Linie gegen die Seite: 1,53:1 hell (Weiß), 1,55:1 dunkel (Schwarz), Ziel 1,5:1. Die Fläche kommt nur auf
+        // 1,09:1 bzw. 1,06:1, sie trägt die Kante nicht; die Linie tut es. Theme.muted hält auf der Fläche 5,1:1 hell, 5,8:1 dunkel.
+        return FileAttachmentRow(model: model, foreground: .primary, onTap: open)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .background(Color.primary.opacity(0.04), in: shape)
+            .overlay { shape.stroke(Color.primary.opacity(0.18), lineWidth: 1) }
+            .contentShape(shape)
+            .onTapGesture(perform: open)
     }
 }
 

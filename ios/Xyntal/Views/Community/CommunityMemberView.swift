@@ -13,6 +13,8 @@ struct CommunityMemberView: View {
     let welcome: String?
     /// Meldet ein geändertes Logo an den Aufrufer, damit die Liste es ohne neuen Netzaufruf zeigt.
     var onAvatarChanged: (String?) -> Void = { _ in }
+    /// Kanal, der beim Öffnen gewählt ist. nil: der erste Kanal.
+    var initialChannelId: String? = nil
 
     @State private var store: MemberCommunityStore?
 
@@ -31,6 +33,7 @@ struct CommunityMemberView: View {
                                              communityId: community.id,
                                              outgoing: outgoing,
                                              avatar: community.avatar,
+                                             initialChannelId: initialChannelId,
                                              onAvatarChanged: onAvatarChanged)
             }
             if let store, !store.hasLoaded {
@@ -152,6 +155,8 @@ private struct MemberFeedContent: View {
             if store.canPostHere, let draft = store.selectedDraft {
                 PostComposer(store: store, draft: draft, isFocused: $composerFocused)
                     .id(draft.channelId)
+                    // Ohne Empfänger (Xyntal) wirkungslos. GoVital blendet damit seine schwebende Tab-Leiste aus.
+                    .reportsBottomComposer()
             }
         }
         .onChange(of: store.deliveredCount) { _, _ in
@@ -333,6 +338,7 @@ private struct MemberFeedContent: View {
 /// Sie zeigt immer den Entwurf des gewählten Kanals.
 private struct PostComposer: View {
     @Environment(OutgoingStore.self) private var outgoing
+    @Environment(\.allowsVideoAttachments) private var allowsVideo
 
     let store: MemberCommunityStore
     @Bindable var draft: PostDraft
@@ -356,7 +362,9 @@ private struct PostComposer: View {
     private var composer: AttachmentComposer { draft.composer }
 
     private var canSend: Bool {
-        !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !composer.items.isEmpty
+        // Während ein Video vorbereitet wird, würde der Beitrag ohne es rausgehen.
+        guard !composer.isPreparingVideo else { return false }
+        return !draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !composer.items.isEmpty
     }
 
     var body: some View {
@@ -388,6 +396,16 @@ private struct PostComposer: View {
                         Image(systemName: "xmark.circle.fill")
                     }
                     .accessibilityLabel("Fehler ausblenden")
+                }
+            }
+
+            if composer.isPreparingVideo {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text(VideoPreparation.preparingText)
+                        .font(.caption)
+                        .foregroundStyle(Theme.muted)
+                    Spacer()
                 }
             }
 
@@ -452,7 +470,7 @@ private struct PostComposer: View {
         .photosPicker(isPresented: $showPhotoPicker,
                       selection: $photoItems,
                       maxSelectionCount: max(1, composer.remaining),
-                      matching: .images)
+                      matching: allowsVideo ? .any(of: [.images, .videos]) : .images)
         .onChange(of: photoItems) { _, items in
             guard !items.isEmpty else { return }
             photoItems = []
@@ -465,12 +483,20 @@ private struct PostComposer: View {
             Task { await addFiles(urls) }
         }
         .fullScreenCover(isPresented: $showCamera) {
-            CameraCapture { image in
-                showCamera = false
-                guard let image, let data = image.jpegData(compressionQuality: 0.95) else { return }
-                Task { await addPhotoData([data]) }
+            if allowsVideo {
+                MediaCameraCapture { media in
+                    showCamera = false
+                    Task { await addCameraMedia(media) }
+                }
+                .ignoresSafeArea()
+            } else {
+                CameraCapture { image in
+                    showCamera = false
+                    guard let image, let data = image.jpegData(compressionQuality: 0.95) else { return }
+                    Task { await addPhotoData([data]) }
+                }
+                .ignoresSafeArea()
             }
-            .ignoresSafeArea()
         }
         .fullScreenCover(item: $previewAttachment) { attachment in
             AttachmentPreview(attachment: attachment)
@@ -506,13 +532,32 @@ private struct PostComposer: View {
     }
 
     private func addPhotos(_ items: [PhotosPickerItem]) async {
+        let movies = items.filter(PickedMovie.isMovie)
         var datas: [Data] = []
-        for item in items {
+        for item in items where !PickedMovie.isMovie(item) {
             if let data = try? await item.loadTransferable(type: Data.self) {
                 datas.append(data)
             }
         }
         await addPhotoData(datas)
+        guard !movies.isEmpty else { return }
+        await composer.addVideos(count: movies.count, limits: outgoing.limits) {
+            await PickedMovie.load(movies)
+        }
+    }
+
+    /// Foto oder Video aus der Kamera (nur mit Video-Schalter).
+    private func addCameraMedia(_ media: CameraMedia?) async {
+        switch media {
+        case .photo(let image):
+            guard let data = image.jpegData(compressionQuality: 0.95) else { return }
+            await addPhotoData([data])
+        case .movie(let url):
+            await outgoing.refreshLimits()
+            await composer.addVideos(count: 1, limits: outgoing.limits) { [url] }
+        case nil:
+            break
+        }
     }
 
     private func addPhotoData(_ datas: [Data]) async {

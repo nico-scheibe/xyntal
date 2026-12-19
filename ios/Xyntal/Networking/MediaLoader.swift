@@ -27,7 +27,24 @@ final class MediaLoader {
     ]
     private static let maxGifBytes = 20 * 1024 * 1024
 
+    /// Ein laufender Download eines Anhangs. Alle, die dieselbe Datei wollen, warten auf ihn (statt parallel zu laden)
+    /// und bekommen denselben Fortschritt.
+    private final class SharedDownload {
+        let token = UUID()
+        var waiters: [UUID: CheckedContinuation<Data, Error>] = [:]
+        var observers: [UUID: (Double) -> Void] = [:]
+        /// Höchster bisher gemeldeter Fortschritt (0...1). Neue Wartende starten damit.
+        var fraction: Double = 0
+        var task: Task<Void, Never>?
+    }
+
+    /// Laufende Downloads je attachment.id.
+    private var downloads: [String: SharedDownload] = [:]
+
     /// Bytes eines Anhangs. progress meldet 0...1 während des Ladens.
+    /// Läuft für dieselbe Datei schon ein Download, wartet der Aufruf auf ihn (kein zweiter paralleler Download).
+    /// Bricht ein Aufrufer ab (z. B. die Kachel scrollt weg), endet nur sein Warten; der Download läuft weiter und
+    /// landet im Zwischenspeicher, damit die Kachel beim Wiedererscheinen nicht von vorn anfängt.
     func fileData(for attachment: Attachment,
                   session: SessionStore,
                   progress: @escaping (Double) -> Void = { _ in }) async throws -> Data {
@@ -38,13 +55,84 @@ final class MediaLoader {
         if let problem = Self.sizeProblem(for: attachment) {
             throw AppError.message(problem)
         }
-        let data = try await session.withAccess { token in
-            try await session.api.downloadFile(id: attachment.id, token: token) { value in
-                Task { @MainActor in progress(value) }
+        try Task.checkCancellation()
+        let key = attachment.id
+        let download = downloads[key] ?? startDownload(key: key, session: session)
+        let token = download.token
+        let waiterId = UUID()
+        download.observers[waiterId] = progress
+        if download.fraction > 0 { progress(download.fraction) }
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                guard !Task.isCancelled else {
+                    download.observers[waiterId] = nil
+                    continuation.resume(throwing: CancellationError())
+                    return
+                }
+                // Schon fertig (oder nach clear() verworfen), bevor dieser Aufrufer warten konnte.
+                guard downloads[key]?.token == token else {
+                    if let cached = cache.object(forKey: key as NSString) {
+                        continuation.resume(returning: cached as Data)
+                    } else {
+                        continuation.resume(throwing: AppError.network)
+                    }
+                    return
+                }
+                download.waiters[waiterId] = continuation
             }
+        } onCancel: {
+            Task { @MainActor [weak self] in self?.dropWaiter(waiterId, key: key, token: token) }
         }
-        cache.setObject(data as NSData, forKey: attachment.id as NSString, cost: data.count)
-        return data
+    }
+
+    private func startDownload(key: String, session: SessionStore) -> SharedDownload {
+        let download = SharedDownload()
+        let token = download.token
+        downloads[key] = download
+        download.task = Task { [weak self] in
+            let result: Result<Data, Error>
+            do {
+                let data = try await session.withAccess { accessToken in
+                    try await session.api.downloadFile(id: key, token: accessToken) { value in
+                        Task { @MainActor [weak self] in self?.report(value, key: key, token: token) }
+                    }
+                }
+                result = .success(data)
+            } catch {
+                result = .failure(error)
+            }
+            self?.finish(key: key, token: token, result: result)
+        }
+        return download
+    }
+
+    private func report(_ value: Double, key: String, token: UUID) {
+        guard let download = downloads[key], download.token == token else { return }
+        // Die Meldungen springen über Tasks auf den Main Actor und können überholen: nur Fortschritt nach vorn.
+        let clamped = min(max(value, 0), 1)
+        guard clamped > download.fraction else { return }
+        download.fraction = clamped
+        for observer in download.observers.values { observer(clamped) }
+    }
+
+    private func finish(key: String, token: UUID, result: Result<Data, Error>) {
+        // Nach clear() (Abmelden) gehört das Ergebnis zur alten Sitzung: nicht speichern, niemanden mehr bedienen.
+        guard let download = downloads[key], download.token == token else { return }
+        downloads[key] = nil
+        if case .success(let data) = result {
+            cache.setObject(data as NSData, forKey: key as NSString, cost: data.count)
+        }
+        let waiters = download.waiters
+        download.waiters = [:]
+        download.observers = [:]
+        for continuation in waiters.values { continuation.resume(with: result) }
+    }
+
+    /// Ein Aufrufer wurde abgebrochen: nur sein Warten endet.
+    private func dropWaiter(_ waiterId: UUID, key: String, token: UUID) {
+        guard let download = downloads[key], download.token == token else { return }
+        download.observers[waiterId] = nil
+        download.waiters.removeValue(forKey: waiterId)?.resume(throwing: CancellationError())
     }
 
     /// Bytes eines GIFs von GIPHY.
@@ -102,6 +190,15 @@ final class MediaLoader {
 
     /// Leert den Zwischenspeicher und löscht die Dateien. Aufruf beim Abmelden, solange die Sitzung endet.
     func clear() {
+        let running = downloads.values
+        downloads = [:]
+        for download in running {
+            download.task?.cancel()
+            let waiters = download.waiters
+            download.waiters = [:]
+            download.observers = [:]
+            for continuation in waiters.values { continuation.resume(throwing: CancellationError()) }
+        }
         cache.removeAllObjects()
         Self.removeDownloadedFiles()
     }

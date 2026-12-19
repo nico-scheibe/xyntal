@@ -39,9 +39,22 @@ struct GoVitalMainView: View {
     @Environment(PushManager.self) private var pushManager
     @Environment(CallStore.self) private var calls
     @Environment(GoVitalCommunityStore.self) private var community
+    @Environment(SessionStore.self) private var session
+    @Environment(GVInviteCenter.self) private var invite
 
     @State private var selection: GVTab = .start
     @State private var keyboardVisible = false
+    /// Sichtbare Ansichten mit eigener Eingabeleiste unten (offenes Gespräch, Schreibzeile im Kanal).
+    /// Solange eine da ist, ist die schwebende Leiste weg, sonst läge sie über dem Eingabefeld.
+    @State private var composerScreens: Set<UUID> = []
+    /// Einmal nach der Anmeldung mit E-Mail-Code („Passwort vergessen?“).
+    @State private var showsPasswordHint = false
+    /// Der Passwort-Hinweis steht an, wartet aber, bis die Einführung entschieden bzw. geschlossen ist.
+    @State private var passwordHintWaiting = false
+    /// Einführung und Tipp-Blasen (je Konto einmal), für alle Tabs über die Umgebung.
+    @State private var onboarding = GVOnboardingStore()
+
+    private var showsTabBar: Bool { !keyboardVisible && composerScreens.isEmpty }
 
     private var showsCallScreen: Binding<Bool> {
         Binding(
@@ -52,30 +65,69 @@ struct GoVitalMainView: View {
         )
     }
 
+    /// Die Einführung erscheint erst, wenn kein Einladungsablauf und keine Code-Eingabe mehr darüber liegen.
+    private var showsTutorial: Binding<Bool> {
+        Binding(
+            get: { onboarding.showsTutorial && invite.active == nil && !invite.showsCodeEntry },
+            set: { shown in
+                if !shown && onboarding.showsTutorial { onboarding.finishTutorial() }
+            }
+        )
+    }
+
     var body: some View {
         TabView(selection: $selection) {
             GoVitalHomeView(selection: $selection)
-                .gvTabPage(.start)
+                .gvTabPage(.start, reservesTabBar: showsTabBar)
             areas
-                .gvTabPage(.areas)
+                .gvTabPage(.areas, reservesTabBar: showsTabBar)
             ConversationsListView()
                 .gvScreenBackground()
-                .gvTabPage(.chat)
-            NavigationStack {
-                CommunityEventsView(communityId: community.communityId, canManage: community.canManageEvents)
-                    .gvScreenBackground()
-            }
-            .gvTabPage(.events)
+                .gvTabPage(.chat, reservesTabBar: showsTabBar)
+            GoVitalEventsView()
+                .gvTabPage(.events, reservesTabBar: showsTabBar)
             GoVitalProfileView()
-                .gvTabPage(.profile)
+                .gvTabPage(.profile, reservesTabBar: showsTabBar)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !keyboardVisible {
+        .environment(\.bottomComposerReporter, BottomComposerReporter { id, visible in
+            if visible {
+                composerScreens.insert(id)
+            } else {
+                composerScreens.remove(id)
+            }
+        })
+        // Die Leiste schwebt als Overlay; den Platz dafür reserviert jede Tab-Seite selbst (gvTabPage),
+        // weil ein Inset an der TabView nicht zuverlässig in die Seiten durchgereicht wird.
+        .overlay(alignment: .bottom) {
+            if showsTabBar {
                 GVFloatingTabBar(selection: $selection, chatBadge: conversations.unreadTotal)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .animation(.snappy(duration: 0.25), value: keyboardVisible)
+        .animation(.snappy(duration: 0.25), value: showsTabBar)
+        .environment(onboarding)
+        .onAppear {
+            if GVPasswordHint.pending {
+                GVPasswordHint.pending = false
+                passwordHintWaiting = true
+                showPasswordHintIfReady()
+            }
+        }
+        .task {
+            await onboarding.start(session: session)
+            showPasswordHintIfReady()
+        }
+        .fullScreenCover(isPresented: showsTutorial, onDismiss: showPasswordHintIfReady) {
+            GVOnboardingTutorialView(showsAdminPage: community.isAdmin || community.isOwnerOrAdmin) {
+                onboarding.finishTutorial()
+            }
+        }
+        .alert("Du bist angemeldet", isPresented: $showsPasswordHint) {
+            Button("Zum Profil") { selection = .profile }
+            Button("Später", role: .cancel) {}
+        } message: {
+            Text("Setz dir im Profil ein neues Passwort.")
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }
@@ -84,14 +136,33 @@ struct GoVitalMainView: View {
         }
         // Push auf ein Gespräch: Chat-Tab, die Liste öffnet das Gespräch selbst.
         .onChange(of: pushManager.pendingConversationId, initial: true) { _, conversationId in
-            if conversationId != nil { selection = .chat }
+            if conversationId != nil {
+                community.lastTab = .chat
+                selection = .chat
+            }
         }
-        // Push auf die Community: Bereiche. Andere Communitys gibt es in dieser App nicht.
+        // Push auf eine Community: Bereiche.
+        // Gehört die Mitteilung zu einer anderen Community der Marke, wird dorthin gewechselt.
         .onChange(of: pushManager.pendingCommunityId, initial: true) { _, communityId in
-            guard communityId != nil else { return }
+            guard let communityId else { return }
+            community.lastTab = .areas
             selection = .areas
             pushManager.pendingCommunityId = nil
+            if communityId.caseInsensitiveCompare(community.communityId) != .orderedSame,
+               community.brandCommunities.contains(where: { $0.id.caseInsensitiveCompare(communityId) == .orderedSame }) {
+                Task { await community.select(communityId: communityId, session: session) }
+            }
         }
+        // Gemerkten Tab nur übernehmen, wenn keine Mitteilung gerade einen Tab vorgibt (die setzt lastTab selbst).
+        .onAppear {
+            if pushManager.pendingConversationId == nil {
+                selection = community.lastTab
+            } else {
+                community.lastTab = .chat
+                selection = .chat
+            }
+        }
+        .onChange(of: selection) { _, tab in community.lastTab = tab }
         .safeAreaInset(edge: .top, spacing: 0) {
             CallMinimizedBar()
         }
@@ -104,25 +175,30 @@ struct GoVitalMainView: View {
         }
     }
 
-    /// Kanäle und Beiträge der Community: die vorhandene Mitglieder-Ansicht.
+    /// Passwort-Hinweis erst nach der Einführung (oder sofort, wenn keine kommt).
+    private func showPasswordHintIfReady() {
+        guard passwordHintWaiting, onboarding.resolved, !onboarding.showsTutorial else { return }
+        passwordHintWaiting = false
+        showsPasswordHint = true
+    }
+
+    /// Kanäle als Bereiche; ein Bereich öffnet den vorhandenen Kanal-Feed.
     @ViewBuilder
     private var areas: some View {
-        NavigationStack {
-            if let entry = community.community {
-                CommunityMemberView(community: entry, welcome: nil)
-                    .navigationTitle(community.name)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .gvScreenBackground()
-            } else {
-                ProgressView()
-            }
+        if community.community != nil {
+            GoVitalAreasView()
+        } else {
+            ProgressView()
         }
     }
 }
 
 private extension View {
-    func gvTabPage(_ tab: GVTab) -> some View {
-        tag(tab)
+    /// `reservesTabBar`: unten Platz für die schwebende Leiste, damit der letzte Eintrag jeder Liste
+    /// über ihr bleibt. Entfällt, solange die Leiste weg ist (Tastatur, Eingabeleiste), sonst rutscht der Composer hoch.
+    func gvTabPage(_ tab: GVTab, reservesTabBar: Bool) -> some View {
+        environment(\.bottomBarInset, reservesTabBar ? GVFloatingTabBar.reservedHeight : 0)
+            .tag(tab)
             .toolbar(.hidden, for: .tabBar)
     }
 }
@@ -131,6 +207,9 @@ private extension View {
 struct GVFloatingTabBar: View {
     @Binding var selection: GVTab
     var chatBadge: Int = 0
+
+    /// Höhe über dem unteren Sicherheitsbereich: Knöpfe (50) + Innenabstand (2 × 6) + Abstand unten (4) + Luft.
+    static let reservedHeight: CGFloat = 74
 
     var body: some View {
         HStack(spacing: 2) {
@@ -150,10 +229,10 @@ struct GVFloatingTabBar: View {
                                 if tab == .chat && chatBadge > 0 {
                                     Text(chatBadge > 99 ? "99+" : "\(chatBadge)")
                                         .font(GVStyle.font(10, .bold, relativeTo: .caption2))
-                                        .foregroundStyle(GVStyle.background)
+                                        .foregroundStyle(GVStyle.onAccent)
                                         .padding(.horizontal, 5)
                                         .frame(minWidth: 17, minHeight: 17)
-                                        .background(GVStyle.mint, in: Capsule())
+                                        .background(GVStyle.accent, in: Capsule())
                                         .offset(x: 12, y: -6)
                                 }
                             }
@@ -162,7 +241,7 @@ struct GVFloatingTabBar: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                     }
-                    .foregroundStyle(selected ? AnyShapeStyle(GVStyle.mintGradient) : AnyShapeStyle(Color.white.opacity(0.55)))
+                    .foregroundStyle(selected ? AnyShapeStyle(GVStyle.accentGradient) : AnyShapeStyle(Color.white.opacity(0.55)))
                     .frame(maxWidth: .infinity, minHeight: 50)
                     .background {
                         if selected {

@@ -368,6 +368,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				GOVITAL_BRAND_ID = govital;
 				GOVITAL_COMMUNITY_ID = "f45f8e2d-8c52-4787-8f38-5843e17bba83";
 				INFOPLIST_FILE = GoVital/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GoVital;
@@ -399,6 +400,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				GOVITAL_BRAND_ID = govital;
 				GOVITAL_COMMUNITY_ID = "f45f8e2d-8c52-4787-8f38-5843e17bba83";
 				INFOPLIST_FILE = GoVital/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = GoVital;

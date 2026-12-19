@@ -8,9 +8,11 @@ struct GoVitalRootView: View {
     @Environment(OutgoingStore.self) private var outgoing
     @Environment(CallStore.self) private var calls
     @Environment(GoVitalCommunityStore.self) private var community
+    @Environment(GVInviteCenter.self) private var invite
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
+        @Bindable var invite = invite
         ZStack {
             GVBackground()
             switch session.state {
@@ -25,6 +27,14 @@ struct GoVitalRootView: View {
                 GoVitalGateView()
             }
         }
+        // Einladungsablauf über allem: bleibt offen, während die Anmeldung darunter vom Willkommen zur Community wechselt.
+        .fullScreenCover(item: $invite.active) { start in
+            GoVitalInviteFlowView(start: start)
+        }
+        .sheet(isPresented: $invite.showsCodeEntry, onDismiss: { invite.sheetDismissed() }) {
+            GVInviteCodeEntrySheet()
+        }
+        .gvToast($invite.toast)
         .task { await session.restore() }
         .onChange(of: scenePhase, initial: true) { _, phase in
             conversations.update(isSceneActive: phase == .active)
@@ -48,11 +58,18 @@ private struct GoVitalGateView: View {
         Group {
             switch community.phase {
             case .member:
+                // Neue Community: alle Tabs neu aufbauen und laden.
                 GoVitalMainView()
-            case .notMember:
-                GoVitalJoinView()
-            case .pendingApproval:
-                GoVitalPendingView()
+                    .id(community.communityId)
+            case .notMember, .pendingApproval:
+                if community.needsInvite {
+                    // Marke nur auf Einladung, noch in keiner ihrer Communitys.
+                    GoVitalInviteWaitingView()
+                } else if community.phase == .notMember {
+                    GoVitalJoinView()
+                } else {
+                    GoVitalPendingView()
+                }
             case .misconfigured:
                 GoVitalProblemView(title: "GoVital ist nicht eingerichtet",
                                    message: "In dieser App-Version fehlt die Community. Bitte installiere die aktuelle Version aus dem App Store.",
@@ -81,16 +98,22 @@ private struct GoVitalGateView: View {
 private struct GoVitalJoinView: View {
     @Environment(SessionStore.self) private var session
     @Environment(GoVitalCommunityStore.self) private var community
+    @Environment(GVInviteCenter.self) private var invite
 
     @State private var showsAssessment = false
     /// Der Test wurde im Blatt gespeichert. Nach dem Schließen tritt die App dann gleich erneut bei.
     @State private var assessmentDone = false
+    /// Community mit Freigabe: Anfrage mit Beitrittsfragen statt direktem Beitritt.
+    @State private var requesting: GVBrandCommunity?
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
                 GVLogo(size: 84)
                     .padding(.top, 60)
+                if community.hasSwitcher {
+                    GVCommunitySwitcherButton(compact: true)
+                }
                 Text("Fast geschafft")
                     .font(GVStyle.font(28, .bold, relativeTo: .title))
                     .foregroundStyle(GVStyle.text)
@@ -114,7 +137,17 @@ private struct GoVitalJoinView: View {
                         .multilineTextAlignment(.center)
                 }
 
-                if community.joinNeedsAssessment {
+                if let card = community.activeCard, card.needsApproval {
+                    if card.canRequest {
+                        Button("Anfrage stellen") { requesting = card }
+                            .buttonStyle(GVPrimaryButtonStyle())
+                    } else {
+                        Text("Für diese Community brauchst du eine Einladung.")
+                            .font(GVStyle.font(15, .medium))
+                            .foregroundStyle(GVStyle.muted)
+                            .multilineTextAlignment(.center)
+                    }
+                } else if community.joinNeedsAssessment {
                     Button("Arbeitsstil-Test machen") {
                         assessmentDone = false
                         showsAssessment = true
@@ -125,13 +158,18 @@ private struct GoVitalJoinView: View {
                         Task { await community.join(session: session) }
                     } label: {
                         if community.isJoining {
-                            ProgressView().tint(GVStyle.background)
+                            ProgressView().tint(GVStyle.onAccent)
                         } else {
                             Text("Beitreten")
                         }
                     }
                     .buttonStyle(GVPrimaryButtonStyle())
                     .disabled(community.isJoining)
+                }
+
+                if GoVitalFeatures.inviteOnly {
+                    Button("Einladungscode eingeben") { invite.showsCodeEntry = true }
+                        .buttonStyle(GVGlassButtonStyle())
                 }
 
                 Button("Abmelden") {
@@ -142,6 +180,11 @@ private struct GoVitalJoinView: View {
             .padding(.horizontal, 24)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
+        }
+        .sheet(item: $requesting) { card in
+            NavigationStack {
+                GoVitalJoinRequestSheet(card: card)
+            }
         }
         .sheet(isPresented: $showsAssessment, onDismiss: {
             guard assessmentDone else { return }
@@ -168,12 +211,16 @@ private struct GoVitalJoinView: View {
 private struct GoVitalPendingView: View {
     @Environment(SessionStore.self) private var session
     @Environment(GoVitalCommunityStore.self) private var community
+    @Environment(GVInviteCenter.self) private var invite
 
     var body: some View {
         ScrollView {
             VStack(spacing: 22) {
                 GVLogo(size: 84)
                     .padding(.top, 60)
+                if community.hasSwitcher {
+                    GVCommunitySwitcherButton(compact: true)
+                }
                 Text("Anfrage gesendet")
                     .font(GVStyle.font(28, .bold, relativeTo: .title))
                     .foregroundStyle(GVStyle.text)
@@ -186,7 +233,7 @@ private struct GoVitalPendingView: View {
                     Task { await community.load(session: session) }
                 } label: {
                     if community.isRefreshing {
-                        ProgressView().tint(GVStyle.background)
+                        ProgressView().tint(GVStyle.onAccent)
                     } else {
                         Text("Neu laden")
                     }
@@ -194,10 +241,57 @@ private struct GoVitalPendingView: View {
                 .buttonStyle(GVPrimaryButtonStyle())
                 .disabled(community.isRefreshing)
 
+                if GoVitalFeatures.inviteOnly {
+                    Button("Einladungscode eingeben") { invite.showsCodeEntry = true }
+                        .buttonStyle(GVGlassButtonStyle())
+                }
+
                 Button("Abmelden") {
                     Task { await session.signOut() }
                 }
                 .buttonStyle(GVGlassButtonStyle())
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
+        }
+        .refreshable { await community.load(session: session) }
+    }
+}
+
+/// Angemeldet, aber in keiner Community der Marke (nur auf Einladung): „Fast geschafft“ mit Code-Eingabe.
+/// Ziehen zum Aktualisieren zeigt, ob eine offene Anfrage inzwischen freigegeben ist.
+private struct GoVitalInviteWaitingView: View {
+    @Environment(SessionStore.self) private var session
+    @Environment(GoVitalCommunityStore.self) private var community
+    @Environment(GVInviteCenter.self) private var invite
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 22) {
+                GVLogo(size: 84)
+                    .padding(.top, 60)
+                Text("Fast geschafft")
+                    .font(GVStyle.font(28, .bold, relativeTo: .title))
+                    .foregroundStyle(GVStyle.text)
+                Text(community.hasPendingRequest ? "Deine Anfrage wird geprüft." : "Du bist noch in keiner GoVital-Community.")
+                    .font(GVStyle.font(16))
+                    .foregroundStyle(GVStyle.muted)
+                    .multilineTextAlignment(.center)
+
+                if community.isRefreshing {
+                    ProgressView().tint(GVStyle.accent)
+                }
+
+                Button("Einladungscode eingeben") { invite.showsCodeEntry = true }
+                    .buttonStyle(GVGlassButtonStyle())
+
+                Button("Abmelden") {
+                    Task { await session.signOut() }
+                }
+                .font(GVStyle.font(15, .semibold))
+                .foregroundStyle(GVStyle.accent)
+                .frame(minHeight: 44)
             }
             .padding(.horizontal, 24)
             .frame(maxWidth: 520)
