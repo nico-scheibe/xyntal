@@ -63,6 +63,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return candidate
             # Wunsch-Links dürfen ä, ö, ü enthalten (kommen kodiert an: /j%C3%BCrgen)
             handle = unicodedata.normalize("NFC", unquote(parsed))
+            # Termin buchen: /termin/<slug>, /termin/bestaetigen/<token>, /termin/verwalten/<token> (pages/termin.js liest den Pfad)
+            if re.fullmatch(r"/termin/(?:(?:bestaetigen|verwalten)/[A-Za-z0-9_-]{20,128}|[a-z2-7]{10})/?", parsed):
+                return os.path.join(PUBLIC, "termin.html")
             # Seite einer Karten-Vorlage: /vorlagen/<kurzname> (pages/vorlagen.js liest den Kurznamen)
             if re.fullmatch(r"/vorlagen/[a-z0-9][a-z0-9-]{1,47}/?", parsed):
                 return os.path.join(PUBLIC, "vorlagen.html")

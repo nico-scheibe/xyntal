@@ -5,7 +5,7 @@ const status = document.getElementById("status");
 // („preise“) oder mit „en/“ davor bzw. „en“ allein die englische Fassung (/en/preise, /en). Nur Kleinbuchstaben
 // und Bindestrich: kein Punkt, kein zweiter Schrägstrich, kein Schema, kein fremder Host. Englisch nur für Seiten,
 // die es unter /en gibt (wie EN_PAGES in hosting/daki/server.cjs), sonst die deutsche Adresse. null = kein Ziel.
-const NEXT_EN_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren", "xyntal-karte-erstellen-anleitung", "xyntal-karte-design-anleitung", "karten-vorlagen-nutzen-anleitung", "profilseite-gestalten-baukasten", "profilseite-elemente-frei-platzieren", "warteliste-domain-statistik-seite", "profilseite-mit-wirkung", "so-funktioniert-das-matching", "abzeichen-und-vertrauensstufe", "xchange-discord-community-anleitung", "claude-mit-xyntal-verbinden-mcp", "xyntal-app-installieren-mac-windows", "leute-einladen-und-praemien-bekommen"]);
+const NEXT_EN_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren", "xyntal-karte-erstellen-anleitung", "xyntal-karte-design-anleitung", "karten-vorlagen-nutzen-anleitung", "profilseite-gestalten-baukasten", "profilseite-elemente-frei-platzieren", "warteliste-domain-statistik-seite", "profilseite-mit-wirkung", "so-funktioniert-das-matching", "abzeichen-und-vertrauensstufe", "xchange-discord-community-anleitung", "claude-mit-xyntal-verbinden-mcp", "xyntal-app-installieren-mac-windows", "leute-einladen-und-praemien-bekommen", "dienstleistungen"]);
 function nextTarget(raw) {
   const m = /^(en\/)?([a-z-]{2,30})$/.exec(String(raw || ""));
   if (!m) return null;
@@ -13,7 +13,7 @@ function nextTarget(raw) {
   const page = m[2] === "en" ? "index" : m[2];
   if (page === "login") return null;
   // Englische Namen (wie EN_SLUGS in hosting/daki/server.cjs): /en/pricing statt /en/preise
-  const slugs = { preise: "pricing", mitglieder: "members", abzeichen: "badges", "ueber-uns": "about", unternehmen: "companies", gruender: "founders", entwickler: "developers", designer: "designers", kooperationen: "partnerships" };
+  const slugs = { preise: "pricing", mitglieder: "members", abzeichen: "badges", "ueber-uns": "about", unternehmen: "companies", gruender: "founders", entwickler: "developers", designer: "designers", kooperationen: "partnerships", dienstleistungen: "services" };
   if (english && NEXT_EN_PAGES.has(page)) return page === "index" ? "/en" : "/en/" + (slugs[page] || page);
   if (english && Object.values(slugs).includes(page)) return "/en/" + page;
   return "/" + page;
