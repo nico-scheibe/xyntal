@@ -4,13 +4,25 @@ import Foundation
 /// liefern die Lese-Aufrufe nil und die App blendet die Funktion aus, statt einen Fehler zu zeigen.
 extension APIClient {
     /// Text für 409 SLOT_UNAVAILABLE. Die Ansicht erkennt ihn über isGoVitalSlotUnavailable und lädt die Zeiten neu.
-    static let goVitalSlotUnavailableText = "Diese Zeit ist gerade vergeben worden. Such dir eine andere aus – die Liste ist aktualisiert."
+    static let goVitalSlotUnavailableText = "Diese Zeit hat sich gerade jemand anderes geschnappt. Such dir eine andere aus – die Liste ist aktualisiert."
+    /// 429 beim Buchen oder Verschieben.
+    static let goVitalTooManyAttemptsText = "Kurz durchatmen: zu viele Versuche auf einmal. Probier's in ein paar Minuten nochmal."
+    /// Offline beim Laden der freien Zeiten.
+    static let goVitalOfflineText = "Keine Verbindung. Prüf dein Internet und versuch's nochmal."
     /// 409 CONFLICT beim Buchen: schon drei offene künftige Termine.
     static let goVitalTooManyOpenText = "Du hast schon 3 offene Termine. Sag einen ab, um neu zu buchen."
-    /// 403 FORBIDDEN beim Absagen (Frist vorbei). Die Ansicht ergänzt die Stunden, wenn sie sie kennt.
+    /// 403 TOO_LATE (ältere Server: FORBIDDEN) beim Absagen oder Verschieben (Frist vorbei). Die Ansicht ergänzt die Stunden, wenn sie sie kennt.
     static let goVitalCancelTooLateMarker = "govital.cancel-too-late"
     /// 409 CONFLICT beim Bestätigen/Ablehnen/Absagen durch Admins: Status hat sich geändert.
     static let goVitalBookingChangedText = "Diese Buchung wurde inzwischen geändert. Die Liste ist aktualisiert."
+    /// 409 RESCHEDULE_LIMIT beim Verschieben. Nicht direkt anzeigen, siehe AppError.goVitalRescheduleLimitText.
+    static let goVitalRescheduleLimitMarker = "govital.reschedule-limit"
+    /// 409 NOT_MOVABLE beim Verschieben.
+    static let goVitalNotMovableText = "Diesen Termin kannst du nicht mehr verschieben. Sag ihn ab und buch einen neuen."
+    /// 409 ALREADY_CLOSED beim Verschieben. Die Ansicht lädt danach die Liste neu.
+    static let goVitalAlreadyClosedText = "Dieser Termin ist schon abgesagt oder abgelehnt."
+    /// 409 CHANGED (und unbekannte 409) beim Verschieben. Die Ansicht lädt danach die Liste neu.
+    static let goVitalRescheduleChangedText = "Der Termin wurde inzwischen geändert. Die Liste ist aktualisiert."
 
     // MARK: Mitglieder
 
@@ -34,10 +46,25 @@ extension APIClient {
                               as: GVBookingSlotsResult.self, mapFailure: Self.serverTextFailure).days
     }
 
-    /// POST /communities/:id/bookings { typeId, start, note? } → Buchung (pending oder confirmed).
-    func goVitalCreateBooking(communityId: String, typeId: String, start: String, note: String?, token: String) async throws -> GVBooking? {
+    /// GET /communities/:id/booking/days?typeId=&month=YYYY-MM → freie Tage des Monats.
+    /// nil: der Server kennt die Route noch nicht (dann fragt die App die Zeiten des Monats über /slots ab).
+    func goVitalBookingDays(communityId: String, typeId: String, month: String, token: String) async throws -> GVBookingMonth? {
         let id = try Self.validatedPathId(communityId)
-        let body = GVCreateBookingBody(typeId: try Self.validatedPathId(typeId), start: start, note: note)
+        let type = try Self.validatedPathId(typeId)
+        let query = [URLQueryItem(name: "typeId", value: type), URLQueryItem(name: "month", value: month)]
+        return try await Self.nilOnMissingRoute {
+            try await send("communities/\(id)/booking/days", token: token, query: query,
+                           as: GVBookingMonth.self, mapFailure: Self.bookingFailure)
+        }
+    }
+
+    /// POST /communities/:id/bookings { typeId, start, note?, phone?, answers?, timeZone? } → Buchung (pending oder confirmed).
+    /// Ältere Server ignorieren phone, answers und timeZone.
+    func goVitalCreateBooking(communityId: String, typeId: String, start: String, note: String?, phone: String? = nil,
+                              answers: [String: String]? = nil, token: String) async throws -> GVBooking? {
+        let id = try Self.validatedPathId(communityId)
+        let body = GVCreateBookingBody(typeId: try Self.validatedPathId(typeId), start: start, note: note, phone: phone,
+                                       answers: answers, timeZone: TimeZone.current.identifier)
         return try await send("communities/\(id)/bookings", method: "POST", token: token, body: body,
                               as: GVBookingEnvelope.self,
                               mapFailure: { status, code, message in
@@ -51,9 +78,30 @@ extension APIClient {
                                       return .stale(APIClient.goVitalSlotUnavailableText)
                                   }
                                   if status == 429 {
-                                      return Self.serverTextFailure(status: status, code: code, message: message)
-                                          ?? .message("Du hast gerade mehrere Termine angefragt. Versuch es später noch einmal.")
+                                      return .message(APIClient.goVitalTooManyAttemptsText)
                                   }
+                                  return Self.serverTextFailure(status: status, code: code, message: message)
+                              }).booking
+    }
+
+    /// POST /bookings/:id/reschedule { start, timeZone } → Buchung mit neuer Zeit (Status nach requiresApproval).
+    func goVitalRescheduleBooking(bookingId: String, start: String, token: String) async throws -> GVBooking? {
+        let id = try Self.validatedPathId(bookingId)
+        let body = GVRescheduleBody(start: start, timeZone: TimeZone.current.identifier)
+        return try await send("bookings/\(id)/reschedule", method: "POST", token: token, body: body,
+                              as: GVBookingEnvelope.self,
+                              mapFailure: { status, code, message in
+                                  if code == "SLOT_UNAVAILABLE" { return .stale(APIClient.goVitalSlotUnavailableText) }
+                                  if status == 403 && (code == "FORBIDDEN" || code == "TOO_LATE") { return .stale(APIClient.goVitalCancelTooLateMarker) }
+                                  if status == 409 {
+                                      switch code {
+                                      case "RESCHEDULE_LIMIT": return .stale(APIClient.goVitalRescheduleLimitMarker)
+                                      case "NOT_MOVABLE": return .stale(APIClient.goVitalNotMovableText)
+                                      case "ALREADY_CLOSED": return .stale(APIClient.goVitalAlreadyClosedText)
+                                      default: return .stale(APIClient.goVitalRescheduleChangedText)
+                                      }
+                                  }
+                                  if status == 429 { return .message(APIClient.goVitalTooManyAttemptsText) }
                                   return Self.serverTextFailure(status: status, code: code, message: message)
                               }).booking
     }
@@ -73,7 +121,7 @@ extension APIClient {
         return try await send("bookings/\(id)/cancel", method: "POST", token: token, body: GVReasonBody(reason: reason),
                               as: GVBookingEnvelope.self,
                               mapFailure: { status, code, message in
-                                  if status == 403 && code == "FORBIDDEN" { return .stale(APIClient.goVitalCancelTooLateMarker) }
+                                  if status == 403 && (code == "FORBIDDEN" || code == "TOO_LATE") { return .stale(APIClient.goVitalCancelTooLateMarker) }
                                   return Self.bookingChangeFailure(status: status, code: code, message: message)
                               }).booking
     }
@@ -182,9 +230,40 @@ extension AppError {
         return false
     }
 
+    /// „Frist vorbei“ beim Absagen oder Verschieben durch das Mitglied.
+    static func goVitalTooLateText(hours: Int?, hostName: String?) -> String {
+        let host = hostName ?? "dem Gastgeber"
+        guard let hours, hours > 0 else { return "Dafür ist es leider zu spät. Schreib \(host) direkt, dann findet ihr eine Lösung." }
+        return "Dafür ist es leider zu spät – bis \(hours) Std vorher geht's online. Schreib \(host) direkt, dann findet ihr eine Lösung."
+    }
+
     static func goVitalCancelTooLateText(hours: Int?) -> String {
         guard let hours, hours > 0 else { return "Die Absagefrist ist vorbei. Melde dich bitte direkt beim Gastgeber." }
         return "Absagen geht nur bis \(hours) Std. vorher."
+    }
+
+    /// true für 409 RESCHEDULE_LIMIT beim Verschieben. Nicht direkt anzeigen, siehe goVitalRescheduleLimitText.
+    var isGoVitalRescheduleLimit: Bool {
+        if case .stale(let text) = self { return text == APIClient.goVitalRescheduleLimitMarker }
+        return false
+    }
+
+    /// true für 409 NOT_MOVABLE beim Verschieben.
+    var isGoVitalNotMovable: Bool {
+        if case .stale(let text) = self { return text == APIClient.goVitalNotMovableText }
+        return false
+    }
+
+    /// true für 409 ALREADY_CLOSED, CHANGED oder unbekannte 409 beim Verschieben: Liste neu laden.
+    var isGoVitalRescheduleStale: Bool {
+        if case .stale(let text) = self {
+            return text == APIClient.goVitalAlreadyClosedText || text == APIClient.goVitalRescheduleChangedText
+        }
+        return false
+    }
+
+    static func goVitalRescheduleLimitText(hostName: String?) -> String {
+        "Du hast diesen Termin schon dreimal verschoben. Schreib \(hostName ?? "dem Gastgeber") direkt, dann findet ihr eine Lösung."
     }
 
     /// true für 409 SLOT_UNAVAILABLE beim Buchen.
@@ -196,7 +275,64 @@ extension AppError {
 
 // MARK: - Modelle
 
+/// Eine eigene Frage der Terminart. kind: short (≤ 200 Zeichen), long (≤ 500) oder choice (2–6 Optionen).
+struct GVBookingQuestion: Codable, Hashable, Identifiable {
+    var id: String
+    var label: String
+    var kind: String
+    var options: [String]
+    var required: Bool
+
+    static let maxCount = 10
+    static let kinds = ["short", "long", "choice"]
+
+    var limit: Int { kind == "long" ? 500 : 200 }
+
+    static func kindLabel(_ kind: String) -> String {
+        switch kind {
+        case "long": return "Langer Text"
+        case "choice": return "Auswahl"
+        default: return "Kurzer Text"
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, label, kind, options, required }
+
+    init(id: String = GVBookingQuestion.newId(), label: String, kind: String = "short", options: [String] = [], required: Bool = false) {
+        self.id = id
+        self.label = label
+        self.kind = kind
+        self.options = options
+        self.required = required
+    }
+
+    /// Kurze zufällige Kennung für neue Fragen (der Server übernimmt sie).
+    static func newId() -> String {
+        "q" + UUID().uuidString.replacingOccurrences(of: "-", with: "").prefix(10).lowercased()
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIdentifier(forKey: .id)
+        label = c.lenient(String.self, .label).nonEmptyText ?? "Frage"
+        let raw = c.lenient(String.self, .kind) ?? "short"
+        kind = Self.kinds.contains(raw) ? raw : "short"
+        options = (c.lenient(LossyArray<String>.self, .options)?.elements ?? []).filter { !$0.isEmpty }
+        required = c.lenientFlag(.required) ?? false
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(label, forKey: .label)
+        try c.encode(kind, forKey: .kind)
+        if kind == "choice" { try c.encode(options, forKey: .options) }
+        try c.encode(required, forKey: .required)
+    }
+}
+
 /// Eine Terminart, z. B. „Erstgespräch, 30 Min, online“.
+/// Die Calendly-Felder fehlen bei älteren Servern; requiresApproval == nil heißt dann „alter Server“.
 struct GVBookingType: Decodable, Hashable, Identifiable {
     let id: String
     var title: String
@@ -208,17 +344,37 @@ struct GVBookingType: Decodable, Hashable, Identifiable {
     var priceCents: Int?
     var currency: String
     var active: Bool
+    var slotStepMin: Int = 30
+    var bufferBeforeMin: Int = 0
+    var bufferAfterMin: Int = 0
+    /// nil: der Server kennt die Bestätigung pro Terminart noch nicht (dann gilt autoConfirm der Einstellungen).
+    var requiresApproval: Bool?
+    /// off, optional oder required.
+    var askPhone: String = "off"
+    var questions: [GVBookingQuestion] = []
+    var publicLink: Bool?
+    var slug: String?
+    /// Nur für Admins.
+    var meetingUrl: String?
+    /// Nur für Admins und nur bei eingeschaltetem öffentlichen Link.
+    var publicUrl: String?
 
     var isOnline: Bool { mode != "onsite" }
+    /// true, wenn der Server die neuen Felder (Stufe 2) liefert.
+    var hasCalendlyFields: Bool { requiresApproval != nil }
 
     static let durations = [15, 30, 45, 60, 90]
+    static let slotSteps = [15, 30, 60]
+    static let buffers = [0, 5, 10, 15, 30]
 
     private enum CodingKeys: String, CodingKey {
         case id, title, description, durationMin, mode, location, priceCents, currency, active
+        case slotStepMin, bufferBeforeMin, bufferAfterMin, requiresApproval, askPhone, questions, publicLink, slug, meetingUrl, publicUrl
     }
 
     init(id: String, title: String, description: String = "", durationMin: Int, mode: String = "online",
-         location: String? = nil, priceCents: Int? = nil, currency: String = "EUR", active: Bool = true) {
+         location: String? = nil, priceCents: Int? = nil, currency: String = "EUR", active: Bool = true,
+         requiresApproval: Bool? = nil, askPhone: String = "off", questions: [GVBookingQuestion] = []) {
         self.id = id
         self.title = title
         self.description = description
@@ -228,6 +384,9 @@ struct GVBookingType: Decodable, Hashable, Identifiable {
         self.priceCents = priceCents
         self.currency = currency
         self.active = active
+        self.requiresApproval = requiresApproval
+        self.askPhone = askPhone
+        self.questions = questions
     }
 
     init(from decoder: Decoder) throws {
@@ -240,7 +399,18 @@ struct GVBookingType: Decodable, Hashable, Identifiable {
         location = c.lenient(String.self, .location).nonEmptyText
         priceCents = c.lenient(Int.self, .priceCents).flatMap { $0 > 0 ? $0 : nil }
         currency = c.lenient(String.self, .currency).nonEmptyText ?? "EUR"
-        active = c.lenient(Bool.self, .active) ?? (c.lenient(Int.self, .active).map { $0 != 0 } ?? true)
+        active = c.lenientFlag(.active) ?? true
+        slotStepMin = c.lenient(Int.self, .slotStepMin).flatMap { Self.slotSteps.contains($0) ? $0 : nil } ?? 30
+        bufferBeforeMin = min(max(c.lenient(Int.self, .bufferBeforeMin) ?? 0, 0), 120)
+        bufferAfterMin = min(max(c.lenient(Int.self, .bufferAfterMin) ?? 0, 0), 120)
+        requiresApproval = c.lenientFlag(.requiresApproval)
+        let phone = c.lenient(String.self, .askPhone) ?? "off"
+        askPhone = ["off", "optional", "required"].contains(phone) ? phone : "off"
+        questions = Array((c.lenient(LossyArray<GVBookingQuestion>.self, .questions)?.elements ?? []).prefix(GVBookingQuestion.maxCount))
+        publicLink = c.lenientFlag(.publicLink)
+        slug = c.lenient(String.self, .slug).nonEmptyText
+        meetingUrl = c.lenient(String.self, .meetingUrl).nonEmptyText
+        publicUrl = c.lenient(String.self, .publicUrl).nonEmptyText.flatMap { $0.lowercased().hasPrefix("https://") ? $0 : nil }
     }
 }
 
@@ -279,6 +449,11 @@ struct GVBookingInfo: Decodable {
     var types: [GVBookingType]
 
     var isBookable: Bool { enabled && !types.isEmpty }
+
+    /// Muss diese Terminart bestätigt werden? Neue Server liefern es pro Art, ältere nur global (autoConfirm).
+    func needsApproval(_ type: GVBookingType) -> Bool {
+        type.requiresApproval ?? !autoConfirm
+    }
 
     private enum CodingKeys: String, CodingKey { case enabled, host, timeZone, cancelHours, autoConfirm, types }
 
@@ -332,6 +507,48 @@ struct GVBookingDay: Decodable, Hashable, Identifiable {
     }
 }
 
+/// Antwort von GET /communities/:id/booking/days.
+struct GVBookingMonth: Decodable {
+    struct Day: Decodable, Hashable {
+        var date: String
+        var available: Bool
+
+        private enum CodingKeys: String, CodingKey { case date, available }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            date = try c.decode(String.self, forKey: .date)
+            available = c.lenientFlag(.available) ?? false
+        }
+    }
+
+    var month: String
+    var timeZone: String?
+    var days: [Day]
+
+    private enum CodingKeys: String, CodingKey { case month, timeZone, days }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        month = c.lenient(String.self, .month) ?? ""
+        timeZone = c.lenient(String.self, .timeZone).nonEmptyText
+        days = c.lenient(LossyArray<Day>.self, .days)?.elements ?? []
+    }
+}
+
+/// Antwortwert als Text (Server schickt Text, zur Sicherheit auch Zahl/Bool).
+private struct GVAnswerValue: Decodable {
+    var text: String?
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.singleValueContainer()
+        if let s = try? c.decode(String.self) { text = s }
+        else if let n = try? c.decode(Double.self) { text = n.formatted() }
+        else if let b = try? c.decode(Bool.self) { text = b ? "Ja" : "Nein" }
+        else { text = nil }
+    }
+}
+
 /// Eine Buchung, wie sie Mitglied und Admin sehen.
 struct GVBooking: Decodable, Hashable, Identifiable {
     struct TypeRef: Decodable, Hashable {
@@ -363,6 +580,50 @@ struct GVBooking: Decodable, Hashable, Identifiable {
         }
     }
 
+    /// Gast ohne Konto (über den öffentlichen Link). Nur für Admins.
+    struct Guest: Decodable, Hashable {
+        var name: String
+        var email: String?
+        var phone: String?
+
+        private enum CodingKeys: String, CodingKey { case name, email, phone }
+
+        init(name: String, email: String? = nil, phone: String? = nil) {
+            self.name = name
+            self.email = email
+            self.phone = phone
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            name = c.lenient(String.self, .name).nonEmptyText ?? "Gast"
+            email = c.lenient(String.self, .email).nonEmptyText
+            phone = c.lenient(String.self, .phone).nonEmptyText
+        }
+    }
+
+    /// Eine Antwort auf eine eigene Frage. label fehlt, wenn der Server nur {questionId: value} schickt.
+    struct Answer: Decodable, Hashable {
+        var questionId: String
+        var label: String?
+        var value: String
+
+        private enum CodingKeys: String, CodingKey { case questionId, id, label, value }
+
+        init(questionId: String, label: String? = nil, value: String) {
+            self.questionId = questionId
+            self.label = label
+            self.value = value
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            questionId = (try? c.decodeIdentifier(forKey: .questionId)) ?? (try? c.decodeIdentifier(forKey: .id)) ?? ""
+            label = c.lenient(String.self, .label).nonEmptyText
+            value = c.lenient(String.self, .value) ?? ""
+        }
+    }
+
     let id: String
     var communityId: String
     var communityName: String
@@ -376,13 +637,34 @@ struct GVBooking: Decodable, Hashable, Identifiable {
     var note: String?
     var canCancel: Bool
     var createdAt: String?
+    /// Nur bei bestätigten Online-Terminen.
+    var meetingUrl: String?
+    var location: String?
+    var answers: [Answer] = []
+    var phone: String?
+    var timeZone: String?
+    /// nil: der Server kennt Verschieben noch nicht.
+    var canReschedule: Bool?
+    var guest: Guest?
+    /// app oder link.
+    var source: String?
 
     var startDate: Date? { ISODate.parse(start) }
     var endDate: Date? { ISODate.parse(end) }
     var isOpen: Bool { status == "pending" || status == "confirmed" }
+    /// Name des Buchenden für Admins: Mitglied oder Gast.
+    var bookerName: String? { member?.name ?? guest?.name }
+    /// Ort für Vor-Ort-Termine (eigene Angabe der Buchung, sonst die der Terminart).
+    var place: String? { location ?? type.location }
+    /// Link nur, wenn er sicher (https) ist.
+    var meetingLink: URL? {
+        guard let meetingUrl, meetingUrl.lowercased().hasPrefix("https://"), let url = URL(string: meetingUrl) else { return nil }
+        return url
+    }
 
     private enum CodingKeys: String, CodingKey {
         case id, communityId, communityName, type, host, member, start, end, status, note, canCancel, createdAt
+        case meetingUrl, location, answers, phone, timeZone, canReschedule, guest, source
     }
 
     init(id: String, communityId: String = "", communityName: String = "", type: TypeRef, host: GVBookingPerson?,
@@ -416,6 +698,20 @@ struct GVBooking: Decodable, Hashable, Identifiable {
         note = c.lenient(String.self, .note).nonEmptyText
         canCancel = c.lenient(Bool.self, .canCancel) ?? false
         createdAt = c.lenient(String.self, .createdAt)
+        meetingUrl = c.lenient(String.self, .meetingUrl).nonEmptyText
+        location = c.lenient(String.self, .location).nonEmptyText
+        if let list = c.lenient(LossyArray<Answer>.self, .answers)?.elements {
+            answers = list.filter { !$0.value.isEmpty }
+        } else if let map = c.lenient([String: GVAnswerValue].self, .answers) {
+            answers = map.compactMap { key, value in value.text.map { Answer(questionId: key, value: $0) } }
+                .filter { !$0.value.isEmpty }
+                .sorted { $0.questionId < $1.questionId }
+        }
+        phone = c.lenient(String.self, .phone).nonEmptyText
+        timeZone = c.lenient(String.self, .timeZone).nonEmptyText
+        canReschedule = c.lenientFlag(.canReschedule)
+        guest = c.lenient(Guest.self, .guest)
+        source = c.lenient(String.self, .source).nonEmptyText
     }
 }
 
@@ -568,8 +864,20 @@ struct GVBookingTypeInput: Encodable {
     var priceCents: Int?
     var currency = "EUR"
     var active: Bool
+    /// Neue Felder (Stufe 2). Ältere Server ignorieren sie.
+    var meetingUrl: String?
+    var slotStepMin = 30
+    var bufferBeforeMin = 0
+    var bufferAfterMin = 0
+    var requiresApproval = false
+    var askPhone = "off"
+    var questions: [GVBookingQuestion] = []
+    var publicLink = false
 
-    private enum CodingKeys: String, CodingKey { case title, description, durationMin, mode, location, priceCents, currency, active }
+    private enum CodingKeys: String, CodingKey {
+        case title, description, durationMin, mode, location, priceCents, currency, active
+        case meetingUrl, slotStepMin, bufferBeforeMin, bufferAfterMin, requiresApproval, askPhone, questions, publicLink
+    }
 
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
@@ -581,6 +889,14 @@ struct GVBookingTypeInput: Encodable {
         if let priceCents { try c.encode(priceCents, forKey: .priceCents) } else { try c.encodeNil(forKey: .priceCents) }
         try c.encode(currency, forKey: .currency)
         try c.encode(active, forKey: .active)
+        if let meetingUrl { try c.encode(meetingUrl, forKey: .meetingUrl) } else { try c.encodeNil(forKey: .meetingUrl) }
+        try c.encode(slotStepMin, forKey: .slotStepMin)
+        try c.encode(bufferBeforeMin, forKey: .bufferBeforeMin)
+        try c.encode(bufferAfterMin, forKey: .bufferAfterMin)
+        try c.encode(requiresApproval, forKey: .requiresApproval)
+        try c.encode(askPhone, forKey: .askPhone)
+        try c.encode(questions, forKey: .questions)
+        try c.encode(publicLink, forKey: .publicLink)
     }
 }
 
@@ -621,6 +937,21 @@ private struct GVCreateBookingBody: Encodable {
     var typeId: String
     var start: String
     var note: String?
+    var phone: String?
+    var answers: [String: String]?
+    var timeZone: String
+}
+
+private struct GVRescheduleBody: Encodable {
+    var start: String
+    var timeZone: String
+}
+
+extension KeyedDecodingContainer {
+    /// Bool, auch als 0/1 geschickt.
+    func lenientFlag(_ key: Key) -> Bool? {
+        lenient(Bool.self, key) ?? lenient(Int.self, key).map { $0 != 0 }
+    }
 }
 
 private struct GVReasonBody: Encodable { var reason: String? }

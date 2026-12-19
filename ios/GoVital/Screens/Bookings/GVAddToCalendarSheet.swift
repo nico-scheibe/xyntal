@@ -50,7 +50,7 @@ extension GVAddToCalendarSheet {
         self.init(title: "\(booking.type.title)\(host)",
                   start: start,
                   end: end,
-                  location: booking.type.isOnline ? "Online" : booking.type.location,
+                  location: booking.type.isOnline ? (booking.meetingLink?.absoluteString ?? "Online") : booking.place,
                   notes: booking.communityName.isEmpty ? nil : "Über \(booking.communityName) gebucht.",
                   onDone: onDone)
     }

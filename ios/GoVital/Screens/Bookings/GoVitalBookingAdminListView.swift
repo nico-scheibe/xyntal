@@ -6,6 +6,8 @@ struct GoVitalBookingAdminListView: View {
 
     let communityId: String
     let zone: TimeZone
+    /// Für die Fragetexte zu den Antworten.
+    var types: [GVBookingType] = []
 
     @State private var filter: GVBookingAdminFilter = .pending
     @State private var bookings: [GVBooking] = []
@@ -17,7 +19,8 @@ struct GoVitalBookingAdminListView: View {
     var body: some View {
         ScrollView {
             GVBookingAdminListContent(filter: $filter, bookings: bookings, loaded: loaded, busyId: busyId,
-                                      errorText: errorText, zone: zone) { booking, action, reason in
+                                      errorText: errorText, zone: zone,
+                                      questionLabels: Self.questionLabels(types)) { booking, action, reason in
                 Task { await run(action, on: booking, reason: reason) }
             }
             .padding(18)
@@ -30,6 +33,14 @@ struct GoVitalBookingAdminListView: View {
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
         .task(id: filter) { await load() }
+    }
+
+    static func questionLabels(_ types: [GVBookingType]) -> [String: String] {
+        var labels: [String: String] = [:]
+        for type in types {
+            for question in type.questions { labels[question.id] = question.label }
+        }
+        return labels
     }
 
     private func load() async {
@@ -123,6 +134,7 @@ struct GVBookingAdminListContent: View {
     var busyId: String?
     var errorText: String?
     let zone: TimeZone
+    var questionLabels: [String: String] = [:]
     /// Buchung, Aktion und optionaler Grund (nur bei Ablehnen/Absagen, höchstens 200 Zeichen).
     let onAction: (GVBooking, GVBookingAdminAction, String?) -> Void
 
@@ -148,7 +160,7 @@ struct GVBookingAdminListContent: View {
                 LazyVStack(spacing: 12) {
                     ForEach(bookings) { booking in
                         VStack(alignment: .leading, spacing: 12) {
-                            GVBookingRow(booking: booking, showsMember: true)
+                            GVBookingRow(booking: booking, showsMember: true, questionLabels: questionLabels)
                             actions(for: booking)
                         }
                         .gvGlassCard(cornerRadius: 20)
@@ -171,7 +183,7 @@ struct GVBookingAdminListContent: View {
             }
             Button("Zurück", role: .cancel) {}
         } message: {
-            Text("\(pendingAction?.booking.member?.name ?? "Das Mitglied") bekommt eine Benachrichtigung. Einen Grund kannst du dazuschreiben (höchstens \(Self.reasonLimit) Zeichen).")
+            Text("\(pendingAction?.booking.bookerName ?? "Das Mitglied") bekommt eine Benachrichtigung. Einen Grund kannst du dazuschreiben (höchstens \(Self.reasonLimit) Zeichen).")
         }
     }
 

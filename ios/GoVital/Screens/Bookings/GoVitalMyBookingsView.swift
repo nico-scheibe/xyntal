@@ -1,7 +1,15 @@
 import SwiftUI
 
-/// „Meine Termine“: kommende und vergangene eigene Buchungen über alle Communitys, mit Status und Absagen.
+/// „Meine Termine“: kommende und vergangene eigene Buchungen über alle Communitys, mit Status, Meeting-Link,
+/// Verschieben und Absagen.
 struct GoVitalMyBookingsView: View {
+    /// Ziel für das Verschieben-Blatt (Buchung plus Buchungs-Info ihrer Community).
+    struct RescheduleTarget: Identifiable {
+        let booking: GVBooking
+        let info: GVBookingInfo
+        var id: String { booking.id }
+    }
+
     @Environment(SessionStore.self) private var session
 
     @State private var upcoming = true
@@ -11,11 +19,13 @@ struct GoVitalMyBookingsView: View {
     @State private var busyId: String?
     @State private var errorText: String?
     @State private var loadGeneration = 0
+    @State private var rescheduling: RescheduleTarget?
 
     var body: some View {
         ScrollView {
             GVMyBookingsContent(upcoming: $upcoming, bookings: bookings, loaded: loaded, missingRoute: missingRoute,
-                                busyId: busyId, errorText: errorText) { booking in
+                                busyId: busyId, errorText: errorText,
+                                onReschedule: { booking in Task { await openReschedule(booking) } }) { booking in
                 Task { await cancel(booking) }
             }
             .padding(18)
@@ -28,6 +38,39 @@ struct GoVitalMyBookingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await load() }
         .task(id: upcoming) { await load() }
+        .sheet(item: $rescheduling) { target in
+            GVBookingRescheduleFlow(communityId: target.booking.communityId, info: target.info, booking: target.booking,
+                                    onMoved: { _ in Task { await load() } },
+                                    onStale: { text in
+                                        Task {
+                                            await load()
+                                            errorText = text
+                                        }
+                                    })
+        }
+    }
+
+    /// Lädt die Buchungs-Info der Community (Terminart, Zeitzone, Frist) und öffnet dann das Verschieben.
+    private func openReschedule(_ booking: GVBooking) async {
+        let id = booking.communityId
+        guard !id.isEmpty else { return }
+        busyId = booking.id
+        defer { busyId = nil }
+        do {
+            let info = try await session.withAccess { token in
+                try await session.api.goVitalBookingInfo(communityId: id, token: token)
+            }
+            guard let info else {
+                errorText = AppError.genericMessage
+                return
+            }
+            errorText = nil
+            rescheduling = RescheduleTarget(booking: booking, info: info)
+        } catch is CancellationError {
+            return
+        } catch {
+            errorText = AppError.displayText(for: error)
+        }
     }
 
     private func load() async {
@@ -72,7 +115,7 @@ struct GoVitalMyBookingsView: View {
             let info = id.isEmpty ? nil : try? await session.withAccess { token in
                 try await session.api.goVitalBookingInfo(communityId: id, token: token)
             }
-            let text = AppError.goVitalCancelTooLateText(hours: (info ?? nil)?.cancelHours)
+            let text = AppError.goVitalTooLateText(hours: (info ?? nil)?.cancelHours, hostName: booking.host?.firstName)
             await load()
             errorText = text
         } catch {
@@ -89,9 +132,11 @@ struct GVMyBookingsContent: View {
     var missingRoute = false
     var busyId: String?
     var errorText: String?
+    var onReschedule: (GVBooking) -> Void = { _ in }
     let onCancel: (GVBooking) -> Void
 
     @State private var confirmCancel: GVBooking?
+    @State private var toast: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -117,6 +162,25 @@ struct GVMyBookingsContent: View {
                     ForEach(bookings) { booking in
                         VStack(alignment: .leading, spacing: 12) {
                             GVBookingRow(booking: booking, showsCommunity: true)
+                            if booking.status == "confirmed", booking.type.isOnline, let url = booking.meetingLink,
+                               (booking.endDate ?? .distantFuture) > .now {
+                                GVMeetingLinkRow(url: url, toast: $toast)
+                            }
+                            if booking.isOpen, let canReschedule = booking.canReschedule,
+                               (booking.startDate ?? .distantPast) > .now {
+                                Button {
+                                    onReschedule(booking)
+                                } label: {
+                                    Label("Termin verschieben", systemImage: "calendar.badge.clock")
+                                }
+                                .buttonStyle(GVGlassButtonStyle())
+                                .disabled(!canReschedule || busyId != nil)
+                                if !canReschedule {
+                                    Text(AppError.goVitalTooLateText(hours: nil, hostName: booking.host?.firstName))
+                                        .font(GVStyle.font(13))
+                                        .foregroundStyle(Color(hex: 0xE58A85))
+                                }
+                            }
                             if booking.canCancel && booking.isOpen {
                                 Button(role: .destructive) {
                                     confirmCancel = booking
@@ -147,6 +211,7 @@ struct GVMyBookingsContent: View {
         } message: { booking in
             Text("\(booking.type.title), \(GVBookingFormat.range(booking.startDate, booking.endDate))")
         }
+        .gvToast($toast)
     }
 }
 
@@ -154,8 +219,10 @@ struct GVMyBookingsContent: View {
 struct GVBookingRow: View {
     let booking: GVBooking
     var showsCommunity = false
-    /// Admins sehen das Mitglied statt des Gastgebers.
+    /// Admins sehen das Mitglied (bzw. den Gast) statt des Gastgebers, dazu Quelle, Telefon und Antworten.
     var showsMember = false
+    /// Fragetexte je Frage-ID, falls der Server zu den Antworten keine Texte mitschickt.
+    var questionLabels: [String: String] = [:]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -177,12 +244,33 @@ struct GVBookingRow: View {
                 .font(GVStyle.font(15, .medium))
                 .foregroundStyle(GVStyle.text)
             GVBookingMetaRow(durationMin: booking.type.durationMin, online: booking.type.isOnline, location: booking.type.location)
-            if showsMember, let member = booking.member {
+            if showsMember, let name = booking.bookerName {
                 HStack(spacing: 8) {
-                    AvatarView(name: member.name, avatar: member.avatar, size: 26)
-                    Text(member.name)
+                    AvatarView(name: name, avatar: booking.member?.avatar, size: 26)
+                    Text(name)
                         .font(GVStyle.font(14, .semibold))
                         .foregroundStyle(GVStyle.text)
+                        .lineLimit(1)
+                    if booking.member == nil && booking.guest != nil {
+                        GVBadge(text: "Gast", color: GVStyle.muted)
+                    }
+                    if let source = booking.source {
+                        GVBadge(text: source == "link" ? "Link" : "App", color: source == "link" ? GVStyle.accent : GVStyle.muted)
+                            .accessibilityLabel(source == "link" ? "Über den Link gebucht" : "In der App gebucht")
+                    }
+                }
+                if let email = booking.guest?.email {
+                    Label(email, systemImage: "envelope")
+                        .font(GVStyle.font(13))
+                        .foregroundStyle(GVStyle.muted)
+                        .lineLimit(1)
+                        .textSelection(.enabled)
+                }
+                if let phone = booking.phone ?? booking.guest?.phone {
+                    Label(phone, systemImage: "phone")
+                        .font(GVStyle.font(13))
+                        .foregroundStyle(GVStyle.muted)
+                        .textSelection(.enabled)
                 }
             } else if let host = booking.host {
                 Text("mit \(host.name)")
@@ -194,6 +282,22 @@ struct GVBookingRow: View {
                     .font(GVStyle.font(14))
                     .foregroundStyle(GVStyle.text.opacity(0.85))
                     .lineLimit(4)
+            }
+            if showsMember, !booking.answers.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(booking.answers, id: \.questionId) { answer in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(answer.label ?? questionLabels[answer.questionId] ?? "Antwort")
+                                .font(GVStyle.font(12, .semibold, relativeTo: .caption))
+                                .foregroundStyle(GVStyle.muted)
+                            Text(answer.value)
+                                .font(GVStyle.font(14))
+                                .foregroundStyle(GVStyle.text.opacity(0.9))
+                                .lineLimit(6)
+                        }
+                    }
+                }
+                .padding(.top, 2)
             }
         }
         .accessibilityElement(children: .combine)

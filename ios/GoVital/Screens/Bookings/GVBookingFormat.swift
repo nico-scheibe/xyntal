@@ -80,6 +80,46 @@ enum GVBookingFormat {
         String(format: "%02d:%02d", minutes / 60, minutes % 60)
     }
 
+    /// „Berlin“ aus „Europe/Berlin“.
+    static func zoneCity(_ zone: TimeZone) -> String {
+        let last = zone.identifier.split(separator: "/").last.map(String.init) ?? zone.identifier
+        return last.replacingOccurrences(of: "_", with: " ")
+    }
+
+    /// „MEZ“ / „MESZ“ bzw. „GMT+1“, je nach Datum.
+    static func zoneAbbreviation(_ zone: TimeZone, at date: Date = .now) -> String {
+        let style: TimeZone.NameStyle = zone.isDaylightSavingTime(for: date) ? .shortDaylightSaving : .shortStandard
+        return zone.localizedName(for: style, locale: locale) ?? zone.abbreviation(for: date) ?? zone.identifier
+    }
+
+    /// „Berlin (MEZ)“
+    static func zoneLabel(_ zone: TimeZone, at date: Date = .now) -> String {
+        "\(zoneCity(zone)) (\(zoneAbbreviation(zone, at: date)))"
+    }
+
+    /// true, wenn beide Zonen gerade (und zum Datum) dieselbe Uhrzeit zeigen.
+    static func sameClock(_ a: TimeZone, _ b: TimeZone, at date: Date = .now) -> Bool {
+        a.identifier == b.identifier || a.secondsFromGMT(for: date) == b.secondsFromGMT(for: date)
+    }
+
+    /// „Dezember 2026“
+    static func monthTitle(_ date: Date, in zone: TimeZone = defaultTimeZone) -> String {
+        date.formatted(style(zone).month(.wide).year())
+    }
+
+    /// „2026-12“
+    static func monthString(_ date: Date, in zone: TimeZone = defaultTimeZone) -> String {
+        let parts = calendar(zone).dateComponents([.year, .month], from: date)
+        return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
+    }
+
+    /// Apple-Karten mit der Adresse als Suche.
+    static func mapsURL(for address: String) -> URL? {
+        var parts = URLComponents(string: "https://maps.apple.com/")
+        parts?.queryItems = [URLQueryItem(name: "q", value: address)]
+        return parts?.url
+    }
+
     static func modeLabel(online: Bool) -> String { online ? "Online" : "Vor Ort" }
     static func modeSymbol(online: Bool) -> String { online ? "video.fill" : "mappin.and.ellipse" }
 

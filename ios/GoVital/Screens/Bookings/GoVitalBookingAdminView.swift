@@ -17,6 +17,8 @@ struct GoVitalBookingAdminView: View {
     @State private var savedNote: String?
     @State private var confirmHostChange = false
     @State private var confirmReconsent = false
+    /// Kommende offene Buchungen, für den Hinweis bei Abwesenheiten.
+    @State private var upcomingBookings: [GVBooking] = []
 
     private var zone: TimeZone { GVBookingFormat.timeZone(draft.timeZone) }
 
@@ -70,7 +72,8 @@ struct GoVitalBookingAdminView: View {
                 } else if let admin {
                     GVBookingAdminEditor(settings: $draft, blocked: $blocked, types: admin.types,
                                          hostCandidates: admin.hostCandidates, communityId: communityId,
-                                         saved: admin.settings, canEnable: admin.canEnable) {
+                                         saved: admin.settings, canEnable: admin.canEnable,
+                                         upcomingBookings: upcomingBookings) {
                         Task { await load() }
                     }
                     Button {
@@ -145,12 +148,22 @@ struct GoVitalBookingAdminView: View {
             }
             errorText = nil
             loaded = true
+            if result != nil { await loadUpcomingBookings() }
         } catch is CancellationError {
             return
         } catch {
             errorText = AppError.displayText(for: error)
             loaded = true
         }
+    }
+
+    /// Fehler blenden nur den Hinweis aus.
+    private func loadUpcomingBookings() async {
+        let today = GVBookingFormat.dayString(.now, in: zone)
+        let list = try? await session.withAccess { token in
+            try await session.api.goVitalCommunityBookings(communityId: communityId, status: nil, from: today, to: nil, token: token)
+        }
+        upcomingBookings = (list ?? []).filter(\.isOpen)
     }
 
     /// Bei einem Gastgeberwechsel erst nachfragen, sonst direkt speichern.
@@ -185,7 +198,7 @@ struct GoVitalBookingAdminView: View {
                     try await session.api.goVitalSaveBookingSettings(communityId: communityId, settings: settings, token: token)
                 }
                 if daysChanged {
-                    try await session.api.goVitalSaveBlockedDays(communityId: communityId, days: Array(days.prefix(200)), token: token)
+                    try await session.api.goVitalSaveBlockedDays(communityId: communityId, days: Array(days.prefix(GVBookingAdminEditor.maxBlockedDays)), token: token)
                 }
             }
             admin?.settings = settings
@@ -215,7 +228,17 @@ struct GVBookingAdminEditor: View {
     var saved: GVBookingSettings? = nil
     /// false: Nur der Gastgeber selbst darf den Schalter bedienen.
     var canEnable: Bool = true
+    /// Kommende offene Buchungen (für den Hinweis bei Abwesenheiten).
+    var upcomingBookings: [GVBooking] = []
     var onTypesChanged: () -> Void = {}
+
+    static let maxBlockedDays = 366
+
+    @State private var addsAbsence = false
+    @ScaledMetric(relativeTo: .body) private var absenceRowHeight: CGFloat = 58
+
+    /// Der Server liefert „Manuell bestätigen“ pro Terminart; dann entfällt der globale Schalter.
+    private var perTypeApproval: Bool { types.contains { $0.hasCalendlyFields } }
 
     private var zone: TimeZone { GVBookingFormat.timeZone(settings.timeZone) }
 
@@ -339,7 +362,7 @@ struct GVBookingAdminEditor: View {
 
     private var bookingsLink: some View {
         NavigationLink {
-            GoVitalBookingAdminListView(communityId: communityId, zone: zone)
+            GoVitalBookingAdminListView(communityId: communityId, zone: zone, types: types)
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: "list.bullet.rectangle.portrait.fill")
@@ -378,18 +401,20 @@ struct GVBookingAdminEditor: View {
                 stepper("Höchstens pro Tag", value: $settings.maxPerDay, range: 1...20, step: 1) { "\($0)" }
                 stepper("Buchbar im Voraus", value: $settings.horizonDays, range: 1...90, step: 1) { "\($0) Tage" }
                 stepper("Absagen bis", value: $settings.cancelHours, range: 0...168, step: 1) { $0 == 0 ? "jederzeit" : "\($0) Std vorher" }
-                Divider().overlay(GVStyle.hairline).padding(.vertical, 4)
-                Toggle(isOn: $settings.autoConfirm) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Automatisch bestätigen")
-                            .font(GVStyle.font(15, .medium))
-                            .foregroundStyle(GVStyle.text)
-                        Text(settings.autoConfirm ? "Buchungen stehen sofort fest." : "Du bestätigst jede Anfrage selbst.")
-                            .font(GVStyle.font(13))
-                            .foregroundStyle(GVStyle.muted)
+                if !perTypeApproval {
+                    Divider().overlay(GVStyle.hairline).padding(.vertical, 4)
+                    Toggle(isOn: $settings.autoConfirm) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Automatisch bestätigen")
+                                .font(GVStyle.font(15, .medium))
+                                .foregroundStyle(GVStyle.text)
+                            Text(settings.autoConfirm ? "Buchungen stehen sofort fest." : "Du bestätigst jede Anfrage selbst.")
+                                .font(GVStyle.font(13))
+                                .foregroundStyle(GVStyle.muted)
+                        }
                     }
+                    .tint(GVStyle.accent)
                 }
-                .tint(GVStyle.accent)
             }
         }
     }
@@ -412,25 +437,90 @@ struct GVBookingAdminEditor: View {
         .padding(.vertical, 2)
     }
 
-    // MARK: Blockierte Tage
+    // MARK: Abwesenheiten
+
+    /// Gesperrte Tage ab heute als zusammenhängende Zeiträume.
+    private var absences: [GVAbsenceRange] {
+        let today = GVBookingFormat.dayString(.now, in: zone)
+        let days = Set(blocked.compactMap(GoVitalBookingAdminView.dayString(from:))).filter { $0 >= today }.sorted()
+        return GVAbsenceRange.group(days, zone: zone)
+    }
 
     private var blockedSection: some View {
-        section("Blockierte Tage", symbol: "calendar.badge.minus") {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Urlaub, Messe, freier Tag: An markierten Tagen kann niemand buchen.")
+        section("Abwesenheiten", symbol: "calendar.badge.minus") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Urlaub, Messe, freier Tag: In diesen Zeiträumen kann niemand buchen.")
                     .font(GVStyle.font(13))
                     .foregroundStyle(GVStyle.muted)
-                MultiDatePicker("Blockierte Tage", selection: $blocked, in: GVBookingFormat.calendar(zone).startOfDay(for: .now)...)
-                    .tint(GVStyle.accent)
-                    .environment(\.calendar, GVBookingFormat.calendar(zone))
-                    .environment(\.timeZone, zone)
-                    .environment(\.locale, GVBookingFormat.locale)
-                if !blocked.isEmpty {
-                    Button("Alle Markierungen entfernen") { blocked = [] }
-                        .font(GVStyle.font(14, .semibold))
+                let ranges = absences
+                if !ranges.isEmpty {
+                    List {
+                        ForEach(ranges) { range in
+                            absenceRow(range)
+                                .frame(minHeight: absenceRowHeight - 12)
+                                .listRowBackground(Color.clear)
+                                .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+                                .listRowSeparatorTint(GVStyle.hairline)
+                                .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                                    Button("Löschen", role: .destructive) { remove(range) }
+                                }
+                        }
+                    }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .scrollDisabled(true)
+                    .frame(height: absenceRowHeight * CGFloat(ranges.count))
+                }
+                Button {
+                    addsAbsence = true
+                } label: {
+                    Label("Abwesenheit eintragen", systemImage: "plus")
+                        .font(GVStyle.font(15, .semibold))
                         .foregroundStyle(GVStyle.accent)
+                        .frame(minHeight: 36)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .sheet(isPresented: $addsAbsence) {
+            GVAbsenceSheet(zone: zone, bookings: upcomingBookings, alreadyBlocked: blocked.count) { from, to in
+                add(from: from, to: to)
+            }
+        }
+    }
+
+    private func absenceRow(_ range: GVAbsenceRange) -> some View {
+        let count = GVAbsenceRange.bookingCount(upcomingBookings, from: range.first, to: range.last, zone: zone)
+        return HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(range.label)
+                    .font(GVStyle.font(15, .semibold))
+                    .foregroundStyle(GVStyle.text)
+                    .lineLimit(1)
+                if count > 0 {
+                    Text(count == 1 ? "1 Termin in diesem Zeitraum" : "\(count) Termine in diesem Zeitraum")
+                        .font(GVStyle.font(12, relativeTo: .caption))
+                        .foregroundStyle(GVStyle.accent)
+                        .lineLimit(1)
                 }
             }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Zum Löschen nach links wischen")
+    }
+
+    private func add(from: String, to: String) {
+        for day in GVAbsenceRange.days(from: from, to: to, zone: zone) {
+            if let components = GoVitalBookingAdminView.components(fromDay: day) { blocked.insert(components) }
+        }
+    }
+
+    private func remove(_ range: GVAbsenceRange) {
+        let days = Set(GVAbsenceRange.days(from: range.first, to: range.last, zone: zone))
+        blocked = blocked.filter { components in
+            guard let day = GoVitalBookingAdminView.dayString(from: components) else { return false }
+            return !days.contains(day)
         }
     }
 
@@ -474,7 +564,8 @@ struct GVBookingAdminEditor: View {
                     Divider().overlay(GVStyle.hairline)
                 }
                 NavigationLink {
-                    GoVitalBookingTypeFormView(communityId: communityId, editing: nil, onSaved: onTypesChanged)
+                    GoVitalBookingTypeFormView(communityId: communityId, editing: nil,
+                                               supportsCalendly: types.isEmpty || perTypeApproval, onSaved: onTypesChanged)
                 } label: {
                     Label("Terminart anlegen", systemImage: "plus")
                         .font(GVStyle.font(15, .semibold))
