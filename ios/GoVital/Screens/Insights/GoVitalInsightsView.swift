@@ -14,6 +14,10 @@ struct GoVitalInsightsView: View {
     @State private var errorText: String?
     @State private var task: GVInsightsTask?
     @State private var loadGeneration = 0
+    @State private var route: GVInsightsRoute?
+    /// Kennt der Server die Detaillisten? nil: noch nicht geprüft (einmal je Community, members mit limit=1).
+    @State private var listsAvailable: Bool?
+    @State private var listsCheckedFor: String?
 
     var body: some View {
         ScrollView {
@@ -30,7 +34,9 @@ struct GoVitalInsightsView: View {
                 if missingRoute {
                     GVEmptyState(text: "Die Übersicht ist bald verfügbar.", symbol: "chart.xyaxis.line")
                 } else if let insights {
-                    GVInsightsContent(insights: insights) { task = $0 }
+                    GVInsightsContent(insights: insights, listsAvailable: listsAvailable == true,
+                                      onOpenTask: { task = $0 },
+                                      onOpenList: { route = $0 })
                 } else if !loaded {
                     ProgressView().tint(GVStyle.accent).frame(maxWidth: .infinity).padding(.top, 40)
                 }
@@ -59,6 +65,40 @@ struct GoVitalInsightsView: View {
                 GoVitalPartnersView()
             }
         }
+        .navigationDestination(item: $route) { route in
+            switch route {
+            case .members(let filter):
+                GVInsightsMembersView(communityId: community.communityId, days: $days,
+                                      counts: insights?.members, filter: filter)
+            case .posts:
+                GVInsightsPostsView(communityId: community.communityId, days: $days)
+            case .comments:
+                GVInsightsCommentsView(communityId: community.communityId, days: $days)
+            case .events:
+                GVInsightsEventsView(communityId: community.communityId, days: $days)
+            case .bookings:
+                GVInsightsBookingsView(communityId: community.communityId)
+            case .post(let target):
+                GVInsightsPostView(target: target)
+            }
+        }
+    }
+
+    /// Einmal je Community prüfen, ob die Detaillisten da sind. 404 (älterer Server) → Kacheln bleiben ohne Chevron.
+    private func checkLists() async {
+        guard GoVitalFeatures.insightsDrilldown else { return }
+        let id = community.communityId
+        guard listsCheckedFor != id else { return }
+        do {
+            let available = try await session.withAccess { token in
+                try await session.api.goVitalInsightsListsAvailable(communityId: id, token: token)
+            }
+            guard id == community.communityId else { return }
+            listsAvailable = available
+            listsCheckedFor = id
+        } catch {
+            return
+        }
     }
 
     private func load() async {
@@ -75,6 +115,7 @@ struct GoVitalInsightsView: View {
             insights = result
             errorText = nil
             loaded = true
+            if result != nil { await checkLists() }
         } catch is CancellationError {
             return
         } catch {
@@ -93,7 +134,10 @@ enum GVInsightsTask: Hashable, Identifiable {
 /// Inhalt der Übersicht ohne Laden (auch für die Vorschau).
 struct GVInsightsContent: View {
     let insights: GVInsights
+    /// true: Der Server kennt die Detaillisten, die Kacheln sind antippbar.
+    var listsAvailable = false
     let onOpenTask: (GVInsightsTask) -> Void
+    var onOpenList: (GVInsightsRoute) -> Void = { _ in }
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -171,25 +215,55 @@ struct GVInsightsContent: View {
         VStack(alignment: .leading, spacing: 10) {
             GVSectionTitle(title: "Letzte \(insights.days) Tage")
             LazyVGrid(columns: columns, spacing: 12) {
-                GVStatTile(title: "Mitglieder", value: "\(insights.members.total)",
-                           detail: insights.members.new > 0 ? "+\(insights.members.new) neu" : "keine neuen",
-                           symbol: "person.3.fill", highlight: insights.members.new > 0)
-                GVStatTile(title: "Aktiv", value: "\(insights.members.active)",
-                           detail: activeShare, symbol: "bolt.heart.fill")
-                GVStatTile(title: "Beiträge", value: "\(insights.postCount)", detail: nil, symbol: "text.bubble.fill")
-                GVStatTile(title: "Kommentare", value: "\(insights.commentCount)", detail: nil, symbol: "bubble.left.and.bubble.right.fill")
-                GVStatTile(title: "Event-Anmeldungen", value: "\(insights.eventRegistrations)",
-                           detail: insights.eventsUpcoming == 1 ? "1 Event geplant" : "\(insights.eventsUpcoming) Events geplant",
-                           symbol: "calendar")
+                tile(.members(.all), listsAvailable) {
+                    GVStatTile(title: "Mitglieder", value: "\(insights.members.total)",
+                               detail: insights.members.new > 0 ? "+\(insights.members.new) neu" : "keine neuen",
+                               symbol: "person.3.fill", highlight: insights.members.new > 0, tappable: listsAvailable)
+                }
+                tile(.members(.active), listsAvailable) {
+                    GVStatTile(title: "Aktiv", value: "\(insights.members.active)",
+                               detail: activeShare, symbol: "bolt.heart.fill", tappable: listsAvailable)
+                }
+                tile(.posts, listsAvailable) {
+                    GVStatTile(title: "Beiträge", value: "\(insights.postCount)", detail: nil, symbol: "text.bubble.fill",
+                               tappable: listsAvailable)
+                }
+                tile(.comments, listsAvailable) {
+                    GVStatTile(title: "Kommentare", value: "\(insights.commentCount)", detail: nil,
+                               symbol: "bubble.left.and.bubble.right.fill", tappable: listsAvailable)
+                }
+                tile(.events, listsAvailable) {
+                    GVStatTile(title: "Event-Anmeldungen", value: "\(insights.eventRegistrations)",
+                               detail: insights.eventsUpcoming == 1 ? "1 Event geplant" : "\(insights.eventsUpcoming) Events geplant",
+                               symbol: "calendar", tappable: listsAvailable)
+                }
                 if let bookings = insights.bookings {
-                    GVStatTile(title: "Termine", value: "\(bookings.total)",
-                               detail: bookingDetail(bookings), symbol: "calendar.badge.clock")
+                    // Termine nutzen die bestehende Buchungsliste, nicht die neuen Routen.
+                    tile(.bookings, GoVitalFeatures.insightsDrilldown) {
+                        GVStatTile(title: "Termine", value: "\(bookings.total)",
+                                   detail: bookingDetail(bookings), symbol: "calendar.badge.clock",
+                                   tappable: GoVitalFeatures.insightsDrilldown)
+                    }
                 }
                 if let tickets = insights.tickets, tickets.revenueCents > 0 || tickets.sold > 0 {
-                    GVStatTile(title: "Ticket-Umsatz", value: GVBookingFormat.price(tickets.revenueCents, currency: tickets.currency),
-                               detail: tickets.sold == 1 ? "1 Ticket" : "\(tickets.sold) Tickets", symbol: "ticket.fill")
+                    tile(.events, listsAvailable) {
+                        GVStatTile(title: "Ticket-Umsatz", value: GVBookingFormat.price(tickets.revenueCents, currency: tickets.currency),
+                                   detail: tickets.sold == 1 ? "1 Ticket" : "\(tickets.sold) Tickets", symbol: "ticket.fill",
+                                   tappable: listsAvailable)
+                    }
                 }
             }
+        }
+    }
+
+    /// Antippbare Kachel als Knopf, sonst nur die Kachel.
+    @ViewBuilder
+    private func tile<Tile: View>(_ route: GVInsightsRoute, _ enabled: Bool, @ViewBuilder _ content: () -> Tile) -> some View {
+        if enabled {
+            Button { onOpenList(route) } label: { content() }
+                .buttonStyle(.plain)
+        } else {
+            content()
         }
     }
 
@@ -291,6 +365,28 @@ struct GVInsightsContent: View {
             } else {
                 VStack(spacing: 10) {
                     ForEach(Array(insights.topPosts.enumerated()), id: \.element.id) { index, post in
+                        topPostCard(index: index, post: post)
+                    }
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func topPostCard(index: Int, post: GVInsights.TopPost) -> some View {
+        let card = topPostRow(index: index, post: post)
+        if listsAvailable {
+            Button {
+                onOpenList(.post(GVInsightsPostTarget(topPost: post, communityId: post.communityId, days: insights.days)))
+            } label: { card }
+                .buttonStyle(.plain)
+                .accessibilityHint("Öffnet den Beitrag")
+        } else {
+            card
+        }
+    }
+
+    private func topPostRow(index: Int, post: GVInsights.TopPost) -> some View {
                         HStack(alignment: .top, spacing: 12) {
                             Text("\(index + 1)")
                                 .font(GVStyle.font(15, .bold))
@@ -315,13 +411,16 @@ struct GVInsightsContent: View {
                                 .foregroundStyle(GVStyle.muted)
                             }
                             Spacer(minLength: 0)
+                            if listsAvailable {
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(GVStyle.muted)
+                                    .accessibilityHidden(true)
+                            }
                         }
                         .gvGlassCard(cornerRadius: 18, padding: 14)
+                        .contentShape(Rectangle())
                         .accessibilityElement(children: .combine)
-                    }
-                }
-            }
-        }
     }
 
     private var topAreasSection: some View {
@@ -370,13 +469,24 @@ struct GVStatTile: View {
     let detail: String?
     let symbol: String
     var highlight = false
+    /// Antippbar: kleiner Chevron rechts oben und Hinweis für VoiceOver.
+    var tappable = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(GVStyle.accent)
-                .accessibilityHidden(true)
+            HStack {
+                Image(systemName: symbol)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(GVStyle.accent)
+                    .accessibilityHidden(true)
+                Spacer(minLength: 0)
+                if tappable {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(GVStyle.muted)
+                        .accessibilityHidden(true)
+                }
+            }
             Text(value)
                 .font(GVStyle.font(26, .bold, relativeTo: .title))
                 .monospacedDigit()
@@ -394,7 +504,9 @@ struct GVStatTile: View {
         }
         .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
         .gvGlassCard(cornerRadius: 18, padding: 14)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .accessibilityHint(tappable ? "Öffnet die Liste" : "")
     }
 }
 

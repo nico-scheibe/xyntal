@@ -30,6 +30,8 @@ enum GoVitalConfig {
 enum GoVitalFeatures {
     /// Anmeldung per Handynummer und SMS-Code auf dem Willkommensbildschirm. Aus: nur E-Mail-Anmeldung.
     static let phoneLogin = false
+    /// Antippbare Kacheln in der Admin-Übersicht mit Detaillisten. Aus: Übersicht wie bisher.
+    static let insightsDrilldown = true
 }
 
 /// Eine Website aus der App-Konfiguration. Die URL besteht nur aus https und Host, ohne Pfad und Parameter.

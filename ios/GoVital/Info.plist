@@ -6,6 +6,8 @@
 	<string>$(GOVITAL_BRAND_ID)</string>
 	<key>GoVitalCommunityID</key>
 	<string>$(GOVITAL_COMMUNITY_ID)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>GoVital trägt deine gebuchten Termine auf Wunsch in deinen Kalender ein.</string>
 	<key>NSCameraUsageDescription</key>
