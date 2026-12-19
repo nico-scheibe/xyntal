@@ -46,6 +46,8 @@ struct GoVitalMainView: View {
     /// Sichtbare Ansichten mit eigener Eingabeleiste unten (offenes Gespräch, Schreibzeile im Kanal).
     /// Solange eine da ist, ist die schwebende Leiste weg, sonst läge sie über dem Eingabefeld.
     @State private var composerScreens: Set<UUID> = []
+    /// Einmal nach der Anmeldung mit E-Mail-Code („Passwort vergessen?“).
+    @State private var showsPasswordHint = false
 
     private var showsTabBar: Bool { !keyboardVisible && composerScreens.isEmpty }
 
@@ -88,6 +90,18 @@ struct GoVitalMainView: View {
             }
         }
         .animation(.snappy(duration: 0.25), value: showsTabBar)
+        .onAppear {
+            if GVPasswordHint.pending {
+                GVPasswordHint.pending = false
+                showsPasswordHint = true
+            }
+        }
+        .alert("Du bist angemeldet", isPresented: $showsPasswordHint) {
+            Button("Zum Profil") { selection = .profile }
+            Button("Später", role: .cancel) {}
+        } message: {
+            Text("Setz dir im Profil ein neues Passwort.")
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardVisible = true
         }

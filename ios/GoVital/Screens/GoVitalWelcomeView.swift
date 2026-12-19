@@ -178,6 +178,7 @@ struct GoVitalEmailLoginView: View {
     @State private var needsCode = false
     @State private var isWorking = false
     @State private var errorText: String?
+    @State private var showsCodeSignIn = false
     @FocusState private var focused: Field?
 
     private enum Field { case email, password, code }
@@ -219,6 +220,14 @@ struct GoVitalEmailLoginView: View {
                     }
                     .modifier(GVFieldStyle())
 
+                Button("Passwort vergessen? Mit Code anmelden") {
+                    showsCodeSignIn = true
+                }
+                .font(GVStyle.font(14, .semibold))
+                .foregroundStyle(GVStyle.accent)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .frame(minHeight: 44)
+
                 if needsCode {
                     TextField("Zwei-Faktor-Code", text: $code)
                         .textContentType(.oneTimeCode)
@@ -252,6 +261,9 @@ struct GoVitalEmailLoginView: View {
         .background(GVBackground())
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { focused = .email }
+        .sheet(isPresented: $showsCodeSignIn) {
+            GVCodeSignInSheet(email: email.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
     }
 
     private func submit() {
@@ -263,6 +275,8 @@ struct GoVitalEmailLoginView: View {
 
     private func signIn() async {
         defer { isWorking = false }
+        // Anmeldung mit Passwort: kein Hinweis „neues Passwort setzen“ von einem früheren Code-Versuch.
+        GVPasswordHint.pending = false
         do {
             try await session.signIn(
                 email: email.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -279,6 +293,189 @@ struct GoVitalEmailLoginView: View {
             focused = .code
         } catch {
             errorText = AppError.displayText(for: error)
+        }
+    }
+}
+
+/// „Passwort vergessen?“: Anmeldung mit einem Code an die E-Mail-Adresse (POST /auth/email-code/request und /verify).
+/// Ein neues Passwort setzt man danach im Profil (GVChangePasswordSheet); der Server verbraucht den Code beim Anmelden.
+struct GVCodeSignInSheet: View {
+    @Environment(SessionStore.self) private var session
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var email: String
+    @State private var code = ""
+    @State private var totpCode = ""
+    @State private var codeSent = false
+    @State private var needsTotp = false
+    @State private var isWorking = false
+    @State private var errorText: String?
+    @FocusState private var focused: Field?
+
+    private enum Field { case email, code, totp }
+
+    init(email: String) {
+        _email = State(initialValue: email)
+    }
+
+    private var trimmedEmail: String { email.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var canSend: Bool { !isWorking && !trimmedEmail.isEmpty }
+    private var canSignIn: Bool {
+        !isWorking && code.count == 6
+            && (!needsTotp || !totpCode.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("Mit Code anmelden")
+                        .font(GVStyle.font(26, .bold, relativeTo: .title))
+                        .foregroundStyle(GVStyle.text)
+
+                    if !codeSent {
+                        Text("Wir schicken dir einen 6-stelligen Code an deine E-Mail-Adresse. Damit meldest du dich ohne Passwort an.")
+                            .font(GVStyle.font(15))
+                            .foregroundStyle(GVStyle.muted)
+                            .padding(.bottom, 8)
+
+                        TextField("E-Mail", text: $email)
+                            .textContentType(.emailAddress)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.send)
+                            .focused($focused, equals: .email)
+                            .onSubmit(sendCode)
+                            .modifier(GVFieldStyle())
+                    } else {
+                        Text("Falls ein Konto zu dieser Adresse existiert, haben wir dir einen Code geschickt.")
+                            .font(GVStyle.font(15))
+                            .foregroundStyle(GVStyle.muted)
+                        Text(trimmedEmail)
+                            .font(GVStyle.font(15, .semibold))
+                            .foregroundStyle(GVStyle.text)
+                            .padding(.bottom, 8)
+
+                        TextField("6-stelliger Code", text: $code)
+                            .textContentType(.oneTimeCode)
+                            .keyboardType(.numberPad)
+                            .focused($focused, equals: .code)
+                            .onChange(of: code) { _, value in
+                                let digits = String(value.filter { ("0"..."9").contains($0) }.prefix(6))
+                                if digits != value { code = digits }
+                            }
+                            .modifier(GVFieldStyle())
+
+                        if needsTotp {
+                            TextField("Zwei-Faktor-Code", text: $totpCode)
+                                .keyboardType(.numberPad)
+                                .focused($focused, equals: .totp)
+                                .modifier(GVFieldStyle())
+                        }
+                    }
+
+                    if let errorText {
+                        Label(errorText, systemImage: "exclamationmark.circle.fill")
+                            .font(GVStyle.font(14, .medium))
+                            .foregroundStyle(.red)
+                    }
+
+                    Button(action: codeSent ? submit : sendCode) {
+                        if isWorking {
+                            ProgressView().tint(GVStyle.onAccent)
+                        } else {
+                            Text(codeSent ? "Anmelden" : "Code senden")
+                        }
+                    }
+                    .buttonStyle(GVPrimaryButtonStyle())
+                    .disabled(codeSent ? !canSignIn : !canSend)
+                    .padding(.top, 6)
+
+                    if codeSent {
+                        HStack {
+                            Button("Andere Adresse") {
+                                codeSent = false
+                                code = ""
+                                totpCode = ""
+                                needsTotp = false
+                                errorText = nil
+                                focused = .email
+                            }
+                            Spacer()
+                            Button("Code erneut senden", action: sendCode)
+                        }
+                        .font(GVStyle.font(14, .semibold))
+                        .foregroundStyle(GVStyle.accent)
+                        .disabled(isWorking)
+                        .frame(minHeight: 44)
+                    }
+                }
+                .padding(24)
+                .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(GVBackground())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Abbrechen") { dismiss() }
+                        .foregroundStyle(GVStyle.accent)
+                }
+            }
+            .onAppear { focused = trimmedEmail.isEmpty ? .email : nil }
+        }
+        .presentationBackground(GVStyle.background)
+    }
+
+    private func sendCode() {
+        guard canSend else { return }
+        isWorking = true
+        errorText = nil
+        Task {
+            defer { isWorking = false }
+            do {
+                try await session.api.goVitalRequestEmailCode(email: trimmedEmail)
+                code = ""
+                totpCode = ""
+                codeSent = true
+                focused = .code
+            } catch is CancellationError {
+                return
+            } catch {
+                errorText = AppError.displayText(for: error)
+            }
+        }
+    }
+
+    private func submit() {
+        guard canSignIn else { return }
+        isWorking = true
+        errorText = nil
+        Task {
+            defer { isWorking = false }
+            do {
+                let token = try await session.api.goVitalVerifyEmailCode(
+                    email: trimmedEmail, code: code,
+                    totpCode: needsTotp ? totpCode.trimmingCharacters(in: .whitespacesAndNewlines) : nil)
+                GVPasswordHint.pending = true
+                do {
+                    try await session.signIn(withToken: token)
+                } catch {
+                    GVPasswordHint.pending = false
+                    throw error
+                }
+            } catch is CancellationError {
+                return
+            } catch AppError.twoFactor(let text, _) {
+                // Der E-Mail-Code bleibt gültig, bis der Zwei-Faktor-Code stimmt.
+                needsTotp = true
+                errorText = text
+                focused = .totp
+            } catch {
+                errorText = AppError.displayText(for: error)
+            }
         }
     }
 }

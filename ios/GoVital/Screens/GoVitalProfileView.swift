@@ -9,6 +9,8 @@ struct GoVitalProfileView: View {
     @State private var me: CurrentUser?
     @State private var loadError: String?
     @State private var showsDelete = false
+    @State private var showsChangePassword = false
+    @State private var toast: String?
     @State private var confirmsSignOut = false
     /// Der Server kennt die Termin-Routen (sonst bleiben „Meine Termine“ und „Termine verwalten“ ausgeblendet).
     @State private var bookingsAvailable = false
@@ -96,6 +98,14 @@ struct GoVitalProfileView: View {
 
                     group(title: "Konto") {
                         Button {
+                            showsChangePassword = true
+                        } label: {
+                            rowLabel("Passwort ändern", symbol: "key.fill", tint: GVStyle.mint)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(me == nil)
+                        Divider().overlay(GVStyle.hairline)
+                        Button {
                             confirmsSignOut = true
                         } label: {
                             rowLabel("Abmelden", symbol: "rectangle.portrait.and.arrow.right", tint: GVStyle.mint)
@@ -139,6 +149,14 @@ struct GoVitalProfileView: View {
                     DeleteAccountSheet(email: me.email)
                 }
             }
+            .sheet(isPresented: $showsChangePassword) {
+                if let me {
+                    GVChangePasswordSheet(email: me.email, name: me.displayName) {
+                        toast = "Passwort geändert"
+                    }
+                }
+            }
+            .gvToast($toast)
         }
     }
 
