@@ -26,6 +26,12 @@ enum GoVitalConfig {
     ]
 }
 
+/// Schalter für Funktionen der GoVital-App. Zum Wiedereinschalten den Wert hier ändern.
+enum GoVitalFeatures {
+    /// Anmeldung per Handynummer und SMS-Code auf dem Willkommensbildschirm. Aus: nur E-Mail-Anmeldung.
+    static let phoneLogin = false
+}
+
 /// Eine Website aus der App-Konfiguration. Die URL besteht nur aus https und Host, ohne Pfad und Parameter.
 struct GVWebsite: Identifiable, Hashable {
     let title: String

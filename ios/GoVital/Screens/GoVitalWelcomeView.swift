@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Willkommen und Anmeldung: Titelbild, Logo, Begrüßung, dann SMS oder E-Mail.
+/// Willkommen und Anmeldung: Titelbild, Logo, Begrüßung, dann E-Mail (SMS nur mit GoVitalFeatures.phoneLogin).
 /// Die Anmeldung selbst läuft über die vorhandenen Bausteine (PhoneSignInView, SessionStore.signIn).
 struct GoVitalWelcomeView: View {
     @Environment(SessionStore.self) private var session
@@ -48,26 +48,36 @@ struct GoVitalWelcomeView: View {
                         }
 
                         VStack(spacing: 12) {
-                            NavigationLink {
-                                PhoneSignInView()
-                                    .gvScreenBackground()
-                            } label: {
-                                Label("Mit Handynummer anmelden", systemImage: "phone.fill")
-                            }
-                            .buttonStyle(GVPrimaryButtonStyle())
+                            if GoVitalFeatures.phoneLogin {
+                                NavigationLink {
+                                    PhoneSignInView()
+                                        .gvScreenBackground()
+                                } label: {
+                                    Label("Mit Handynummer anmelden", systemImage: "phone.fill")
+                                }
+                                .buttonStyle(GVPrimaryButtonStyle())
 
-                            NavigationLink {
-                                GoVitalEmailLoginView()
-                            } label: {
-                                Label("Mit E-Mail anmelden", systemImage: "envelope.fill")
-                            }
-                            .buttonStyle(GVGlassButtonStyle())
+                                NavigationLink {
+                                    GoVitalEmailLoginView()
+                                } label: {
+                                    Label("Mit E-Mail anmelden", systemImage: "envelope.fill")
+                                }
+                                .buttonStyle(GVGlassButtonStyle())
 
-                            Text("Neu hier? Mit deiner Handynummer legst du in einer Minute ein Konto an – per SMS-Code, ohne Passwort.")
-                                .font(GVStyle.font(13))
-                                .foregroundStyle(GVStyle.muted)
-                                .multilineTextAlignment(.center)
-                                .padding(.top, 4)
+                                Text("Neu hier? Mit deiner Handynummer legst du in einer Minute ein Konto an – per SMS-Code, ohne Passwort.")
+                                    .font(GVStyle.font(13))
+                                    .foregroundStyle(GVStyle.muted)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.top, 4)
+                            } else {
+                                // Nur E-Mail-Anmeldung (GoVitalFeatures.phoneLogin aus): E-Mail ist der Hauptknopf in Gold.
+                                NavigationLink {
+                                    GoVitalEmailLoginView()
+                                } label: {
+                                    Label("Mit E-Mail anmelden", systemImage: "envelope.fill")
+                                }
+                                .buttonStyle(GVPrimaryButtonStyle())
+                            }
                         }
                         .padding(.top, 32)
                     }
