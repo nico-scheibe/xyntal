@@ -2206,6 +2206,10 @@
       if (ev.type === "message") {
         refreshList = true;
         if (ev.conversationId === S.active) refreshThread = true;
+      } else if (ev.type === "resync") {
+        // Der Server hatte keine Warteschlange mehr für diesen Tab: Verpasstes nachladen.
+        refreshList = true;
+        refreshThread = !!S.active;
       } else if (ev.type === "typing" && ev.userId !== S.me) {
         S.typing.set(ev.userId, { conv: ev.conversationId, name: ev.name, until: Date.now() + 5000 });
         renderTyping();
