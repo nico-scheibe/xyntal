@@ -1557,7 +1557,7 @@ window.XYNTAL_EN = {
   "Xyntal für Mac und Windows": "Xyntal for Mac and Windows",
   "Die Xyntal-App für macOS und Windows: dein Profil, die Vorschläge, die Gespräche und deine Projekte an einem Ort.": "The Xyntal app for macOS and Windows: your profile, your suggestions, your conversations and your projects in one place.",
   "Version 0.2.52 · DMG · 110,8 MB": "Version 0.2.52 · DMG · 110.8 MB",
-  "Version 0.2.48 · Installer · 48,1 MB": "Version 0.2.48 · Installer · 48.1 MB",
+  "Version 0.2.53 · Installer · 49,0 MB": "Version 0.2.53 · Installer · 49.0 MB",
   "Windows 10 oder 11, 64 Bit.": "Windows 10 or 11, 64-bit.",
   "Zeigt Windows beim Start des Installers „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.": "If Windows shows “Windows protected your PC” when you start the installer, click “More info” and then “Run anyway”.",
   "Windows:": "Windows:",
