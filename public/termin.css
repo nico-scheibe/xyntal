@@ -107,29 +107,4 @@
 /* /dienstleistungen: der Kalender steht in der rechten Spalte (Aufteilung: css/dienstleistungen.css) */
 .tb.tb-embed { max-width: none; margin: 0; }
 
-/* /termine: Zeiten und Terminarten einstellen */
-.tb.tb-admin { max-width: 760px; }
-.tb-switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.tb-switch input { width: 22px; min-height: 22px; height: 22px; flex: none; accent-color: var(--accent-fill, var(--accent)); }
-.tb-check { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-weight: 500; }
-.tb-check input { width: 20px; min-height: 20px; height: 20px; flex: none; accent-color: var(--accent-fill, var(--accent)); }
-.tb-week { display: grid; gap: 10px; }
-.tb-wrow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: start; }
-.tb-wrow .tb-check { margin-top: 12px; }
-.tb-wins { display: grid; gap: 8px; }
-.tb-win { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.tb-win input { width: 150px; flex: none; }
-.tb-mini { min-height: 40px; padding: 0 12px; border: 1px solid var(--border-2); border-radius: var(--r-ctl, 12px); background: transparent; color: var(--text); font-weight: 600; }
-.tb-mini:hover { border-color: var(--accent); }
-.tb-grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 16px; }
-.tb-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.tb-item { display: grid; gap: 6px; padding: 14px 16px; border: 1px solid var(--border-2); border-radius: var(--r-ctl, 12px); }
-.tb-item-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-.tb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.tb-tag { display: inline-flex; align-items: center; padding: 3px 10px; border: 1px solid var(--border-2); border-radius: 999px; color: var(--text-2); font-size: 13px; }
-.tb-tag.tb-on { border-color: var(--accent-edge, var(--accent)); color: var(--accent); }
-.tb-days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.tb-saved { color: var(--accent); font-size: 14px; }
-@media (max-width: 560px) { .tb-wrow { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
-
 @media (prefers-reduced-motion: reduce) { .tb *, .tb-backdrop * { animation: none !important; transition: none !important; } }

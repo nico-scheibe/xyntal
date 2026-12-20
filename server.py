@@ -30,6 +30,8 @@ class Handler(SimpleHTTPRequestHandler):
     def redirect_project_slash(self):
         parsed = urlparse(self.path)
         moved = MOVED_PAGES.get(re.sub(r"(\.html|/)$", "", parsed.path))
+        if re.sub(r"(\.html|/)$", "", parsed.path) == "/termine":
+            moved = "/admin#termine"
         if moved:
             self.send_response(301)
             self.send_header("Location", moved + ("?" + parsed.query if parsed.query else ""))

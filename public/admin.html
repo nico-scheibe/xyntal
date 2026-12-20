@@ -35,7 +35,7 @@
     .card-note { width: 100%; min-width: 160px; margin-top: 8px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.04); color: var(--text); font: 13px/1.4 var(--f-text); resize: vertical; }
     .card-note.is-saved { border-color: #34D399; }
   </style>
-  <link rel="stylesheet" href="admin.css?v=22-m1-m2-m3">
+  <link rel="stylesheet" href="admin.css?v=23">
   <link rel="stylesheet" href="admin-support.css?v=5-m1-m2-m3">
   <link rel="stylesheet" href="admin-contracts.css?v=5">
   <link rel="stylesheet" href="admin-medienprotokoll.css?v=1-m1-m2-m3">
@@ -109,6 +109,7 @@
         <button role="tab" data-tab="people" data-group="daily" aria-selected="false"><i class="xa-ico" data-ico="users"></i><span>Nutzer</span> <em id="c-people"></em></button>
         <button role="tab" data-tab="support" data-group="daily" data-platform data-perm="tickets.handle" aria-selected="false"><i class="xa-ico" data-ico="help"></i><span>Support</span> <em id="c-support"></em></button>
         <button role="tab" data-tab="reports" data-group="daily" data-platform data-perm="reports.handle" aria-selected="false"><i class="xa-ico" data-ico="flag"></i><span>Meldungen</span> <em id="c-reports"></em></button>
+        <button role="tab" data-tab="termine" data-group="daily" data-platform aria-selected="false"><i class="xa-ico" data-ico="calendar"></i><span>Termine</span></button>
         <p class="xa-group" data-group-title="content">Inhalte</p>
         <button role="tab" data-tab="cards" data-group="content" data-site aria-selected="false"><i class="xa-ico" data-ico="card"></i><span>Karten</span> <em id="c-cards"></em></button>
         <button role="tab" data-tab="xteam" data-group="content" data-site aria-selected="false"><i class="xa-ico" data-ico="users"></i><span>Xchange-Team</span> <em id="c-xteam"></em></button>
@@ -141,6 +142,7 @@
       <!-- Start und Nutzer (admin-people.js): eine Liste für App-Konten, Website-Konten und Beta-Bewerbungen -->
       <div data-panel="start" data-no-i18n><p class="xa-loading">Wird geladen …</p></div>
       <div data-panel="people" data-no-i18n hidden></div>
+      <div data-panel="termine" data-no-i18n hidden></div>
 
       <!-- Plattform: dieselben Bereiche wie der Admin-Bereich der Xyntal-App, über den App-Server (api.xyntal.de).
            Servertexte (Namen, Gründe, Protokolle) werden nicht übersetzt. -->
@@ -193,6 +195,7 @@
 <script src="/pages/admin-vouchers.js?v=1"></script>
 <script src="/pages/admin-invoices.js?v=1"></script>
 <script src="/pages/admin-partners.js?v=2"></script>
+<script src="/pages/admin-termine.js?v=1"></script>
 <script src="/pages/admin-card-list.js?v=2"></script>
 <script src="/pages/admin.js?v=21"></script>
 <script src="/pages/admin-people.js?v=12"></script>
