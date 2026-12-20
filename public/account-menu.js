@@ -19,11 +19,11 @@
   // Englische Seiten (/en, /en/preise): Rücksprungziel „en“ bzw. „en/<seite>“ für /login?next= (pages/login.js
   // nextTarget). Nur Seiten mit englischer Fassung (wie EN_PAGES in hosting/daki/server.cjs), sonst null.
   // Das Ziel kommt allein aus dem geprüften Pfad der Seite, nie aus Eingaben.
-  const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren", "xyntal-karte-erstellen-anleitung", "xyntal-karte-design-anleitung", "karten-vorlagen-nutzen-anleitung", "profilseite-gestalten-baukasten", "profilseite-elemente-frei-platzieren", "warteliste-domain-statistik-seite", "profilseite-mit-wirkung", "so-funktioniert-das-matching", "abzeichen-und-vertrauensstufe", "xchange-discord-community-anleitung", "claude-mit-xyntal-verbinden-mcp", "xyntal-app-installieren-mac-windows", "leute-einladen-und-praemien-bekommen"]);
+  const EN_NEXT_PAGES = new Set(["index", "matching", "demo", "preise", "unternehmen", "beta", "ueber-uns", "community", "mitglieder", "community-richtlinien", "kuendigen", "xchange", "kooperationen", "abzeichen", "entwickler", "designer", "gruender", "blog", "mitgruender-finden-leitfaden", "technischen-mitgruender-finden", "mitgruender-vereinbarung-klaeren", "xyntal-karte-erstellen-anleitung", "xyntal-karte-design-anleitung", "karten-vorlagen-nutzen-anleitung", "profilseite-gestalten-baukasten", "profilseite-elemente-frei-platzieren", "warteliste-domain-statistik-seite", "profilseite-mit-wirkung", "so-funktioniert-das-matching", "abzeichen-und-vertrauensstufe", "xchange-discord-community-anleitung", "claude-mit-xyntal-verbinden-mcp", "xyntal-app-installieren-mac-windows", "leute-einladen-und-praemien-bekommen", "dienstleistungen"]);
   function enNext(pathname) {
     const m = /^en(?:\/([a-z-]{2,30}))?$/.exec(String(pathname || "").replace(/^\/|\.html$|\/$/g, ""));
     // Englische Namen wie /en/pricing (EN_SLUGS in hosting/daki/server.cjs) gelten auch
-    const slugs = new Set(["pricing", "members", "badges", "about", "companies", "founders", "developers", "designers", "partnerships"]);
+    const slugs = new Set(["pricing", "members", "badges", "about", "companies", "founders", "developers", "designers", "partnerships", "services"]);
     if (!m || !(EN_NEXT_PAGES.has(m[1] || "index") || slugs.has(m[1]))) return null;
     return !m[1] || m[1] === "index" ? "en" : "en/" + m[1];
   }

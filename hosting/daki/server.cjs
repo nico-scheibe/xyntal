@@ -427,13 +427,13 @@ const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=ut
 // (plus demo-i18n.js, beta-i18n.js) übersetzt – damit Suchmaschinen und Vorschauen englischen Text unter einer
 // eigenen Adresse bekommen, ohne dass es zwei Fassungen jeder Seite zu pflegen gibt. Was im Wörterbuch fehlt,
 // bleibt deutsch stehen. AGB und Widerruf gibt es bewusst nur auf Deutsch (nicht übersetzt).
-const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren', 'xyntal-karte-erstellen-anleitung', 'xyntal-karte-design-anleitung', 'karten-vorlagen-nutzen-anleitung', 'profilseite-gestalten-baukasten', 'profilseite-elemente-frei-platzieren', 'warteliste-domain-statistik-seite', 'profilseite-mit-wirkung', 'so-funktioniert-das-matching', 'abzeichen-und-vertrauensstufe', 'xchange-discord-community-anleitung', 'claude-mit-xyntal-verbinden-mcp', 'xyntal-app-installieren-mac-windows', 'leute-einladen-und-praemien-bekommen', 'sites', 'automate', 'build', 'studio']);
+const EN_PAGES = new Set(['index', 'matching', 'demo', 'preise', 'unternehmen', 'beta', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren', 'xyntal-karte-erstellen-anleitung', 'xyntal-karte-design-anleitung', 'karten-vorlagen-nutzen-anleitung', 'profilseite-gestalten-baukasten', 'profilseite-elemente-frei-platzieren', 'warteliste-domain-statistik-seite', 'profilseite-mit-wirkung', 'so-funktioniert-das-matching', 'abzeichen-und-vertrauensstufe', 'xchange-discord-community-anleitung', 'claude-mit-xyntal-verbinden-mcp', 'xyntal-app-installieren-mac-windows', 'leute-einladen-und-praemien-bekommen', 'sites', 'automate', 'build', 'studio', 'dienstleistungen']);
 // Umgezogene Seiten: alte Adresse -> neue (dauerhaft). /brief war bis November 2026 der Brief, heute „Über uns“;
 // /partner war bis Dezember 2026 die Partnerseite, heute „Kooperationen“.
 const MOVED_PAGES = new Map([['/brief', '/ueber-uns'], ['/en/brief', '/en/about'], ['/partner', '/kooperationen'], ['/en/partner', '/en/partnerships']]);
 // Englische Adressen mit englischem Namen (nico, 14.12.2026): /preise <-> /en/pricing usw. Die alten Adressen
 // /en/<deutscher Name> leiten dauerhaft weiter. Muss zu EN_SLUGS in public/account-menu.js und public/pages/login.js passen.
-const EN_SLUGS = new Map([['preise', 'pricing'], ['mitglieder', 'members'], ['abzeichen', 'badges'], ['ueber-uns', 'about'], ['unternehmen', 'companies'], ['gruender', 'founders'], ['entwickler', 'developers'], ['designer', 'designers'], ['kooperationen', 'partnerships']]);
+const EN_SLUGS = new Map([['preise', 'pricing'], ['mitglieder', 'members'], ['abzeichen', 'badges'], ['ueber-uns', 'about'], ['unternehmen', 'companies'], ['gruender', 'founders'], ['entwickler', 'developers'], ['designer', 'designers'], ['kooperationen', 'partnerships'], ['dienstleistungen', 'services']]);
 const EN_FROM_SLUG = new Map([...EN_SLUGS].map(([de, en]) => [en, de]));
 const enCache = new Map(); // "commit:seite" -> HTML
 let enDict = { commit: null, dict: {}, patterns: [] };
@@ -861,6 +861,8 @@ function serve(req, res) {
     res.writeHead(301, { Location: '/store/vorlagen' + new URL(req.url, 'http://localhost').search, 'Cache-Control': 'public, max-age=3600' });
     return res.end();
   }
+  // xyntal.com/termin/<slug>, /termin/bestaetigen/<token>, /termin/verwalten/<token>: Termin buchen (pages/termin.js liest den Pfad)
+  if (/^\/termin\/(?:(?:bestaetigen|verwalten)\/[A-Za-z0-9_-]{20,128}|[a-z2-7]{10})\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'termin.html'))) file = path.join(currentRoot, 'termin.html');
   // xyntal.com/vorlagen/<kurzname>: Seite einer Karten-Vorlage (pages/vorlagen.js liest den Kurznamen)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/vorlagen\/[a-z0-9][a-z0-9-]{1,47}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'vorlagen.html'))) file = path.join(currentRoot, 'vorlagen.html');
   // xyntal.com/store und /store/…: der Store (eine Seite, shop-app.js liest die Adresse). Noch nicht öffentlich: noindex,

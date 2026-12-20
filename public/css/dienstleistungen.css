@@ -1,0 +1,28 @@
+/* Xyntal Digitale Dienstleistungen (/dienstleistungen): alle Leistungen für Firmen auf einer Seite und das
+   Erstgespräch zum Buchen. Baut auf css/firmen.css auf (Datenblatt-Look). Der Kalender kommt aus termin.css
+   und pages/termin.js; dessen Variablen (--panel, --accent …) werden hier auf die von css/neu.css gelegt. */
+
+.dsv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.dsv-card { display: flex; flex-direction: column; gap: 12px; padding: 24px 0 8px; border-top: 1px solid var(--fm-rule); }
+.dsv-card__h { margin: 0; font: 600 22px/1.25 var(--f-display); letter-spacing: -.015em; color: var(--t-1); }
+.dsv-card__p { margin: 0; max-width: 52ch; font-size: 15px; line-height: 1.6; color: var(--t-2); }
+.dsv-card__facts { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0; padding: 0; list-style: none; color: var(--t-1); }
+.dsv-card__facts li + li::before { content: "·"; margin: 0 10px; color: var(--t-3); }
+.fm .dsv-card__more { margin-top: auto; padding-top: 4px; font-weight: 600; }
+.fm .dsv-card__more::after { content: " →"; }
+
+.dsv-book { max-width: 760px; }
+.dsv-book__off { padding: 16px 0; border-top: 1px solid var(--fm-row); color: var(--t-2); }
+
+.dsv .tb {
+  --panel: var(--g-3); --panel-2: var(--g-4); --bg: var(--g-2);
+  --border: var(--line); --border-2: var(--line-2);
+  --accent: var(--ac); --accent-fill: var(--ac-fill); --accent-fill-2: var(--ac-fill-2); --accent-edge: var(--ac-edge);
+  --accent-soft: rgba(var(--ac-rgb), .08); --on-accent: var(--ink);
+  --text: var(--t-1); --text-2: var(--t-2); --text-3: var(--t-3);
+  --f: var(--f-text); --r-ctl: 6px; --r-card: 6px; --r-modal: 8px;
+  color: var(--t-1);
+}
+.dsv .tb a { text-decoration: underline; }
+
+@media (max-width: 860px) { .dsv-grid { grid-template-columns: minmax(0, 1fr); } }
