@@ -2,9 +2,14 @@
    Erstgespräch zum Buchen. Baut auf css/firmen.css auf (Datenblatt-Look). Der Kalender kommt aus termin.css
    und pages/termin.js; dessen Variablen (--panel, --accent …) werden hier auf die von css/neu.css gelegt. */
 
-.dsv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+/* Ohne Mini-Überschriften (nico 8.12./20.12.): Abschnittskopf ohne Nummernspalte, Schritte ohne Etikett */
+.dsv .fm-head { grid-template-columns: minmax(0, 1fr); }
+.dsv .fm-step { padding-top: 28px; }
+
+.dsv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin: 56px 0 0; padding: 0; list-style: none; }
 .dsv-card { display: flex; flex-direction: column; gap: 12px; padding: 24px 0 8px; border-top: 1px solid var(--fm-rule); }
-.dsv-card__h { margin: 0; font: 600 22px/1.25 var(--f-display); letter-spacing: -.015em; color: var(--t-1); }
+.dsv-card__h { margin: 0; font: 700 clamp(28px, 3vw, 36px)/1.1 var(--f-display); letter-spacing: -.025em; color: var(--t-1); }
+.dsv-card__lead { margin: 0; font: 600 19px/1.35 var(--f-display); letter-spacing: -.01em; color: var(--t-1); }
 .dsv-card__p { margin: 0; max-width: 52ch; font-size: 15px; line-height: 1.6; color: var(--t-2); }
 .dsv-card__facts { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0; padding: 0; list-style: none; color: var(--t-1); }
 .dsv-card__facts li + li::before { content: "·"; margin: 0 10px; color: var(--t-3); }
