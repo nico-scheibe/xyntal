@@ -855,6 +855,11 @@ function serve(req, res) {
       return res.end();
     }
   }
+  // Termine einstellen: im Admin-Bereich
+  if (/^\/termine(?:\.html|\/)?$/.test(pathname)) {
+    res.writeHead(301, { Location: 'https://' + ADMIN_HOST + '/#termine', 'Cache-Control': 'public, max-age=3600' });
+    return res.end();
+  }
   // Vorbereitet, AUS: Sobald der Store öffentlich ist (Umgebungsvariable STORE_PUBLIC=1), zieht die Vorlagen-Übersicht
   // dauerhaft nach /store/vorlagen. Einzelne Vorlagen (/vorlagen/<kurzname>) bleiben, damit geteilte Links weiter gehen.
   if (process.env.STORE_PUBLIC === '1' && /^\/vorlagen\/?$/.test(pathname)) {
