@@ -86,7 +86,7 @@
       return `${headline}<article class="xt-booking">
         <div class="xt-time"><b>${esc(fmt(b.start, { hour: "2-digit", minute: "2-digit" }))}</b><small>${esc(fmt(b.end, { hour: "2-digit", minute: "2-digit" }))}</small></div>
         <div class="xt-info"><b>${esc(who)}</b> ${b.status === "pending" ? pill("Wartet auf dich", "warn") : pill("Bestätigt", "ok")}
-          <small>${esc((b.type && b.type.title) || "")}${mail ? ` · <a class="text-link" href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}${b.phone ? ` · ${esc(b.phone)}` : ""}</small>
+          <small>${esc((b.type && b.type.title) || "")}${b.meetingUrl ? ` · <a class="text-link" href="${esc(b.meetingUrl)}" target="_blank" rel="noopener">Call-Link</a>` : ""}${mail ? ` · <a class="text-link" href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}${b.phone ? ` · ${esc(b.phone)}` : ""}</small>
           ${answers.length || b.note ? `<p>${esc([...answers, b.note].filter(Boolean).join(" · "))}</p>` : ""}</div>
         <div class="row-actions">${actions}</div></article>`;
     }).join("");
@@ -114,7 +114,7 @@
     const shown = S.types.filter((t) => t.active);
     if (!shown.length) return `<p class="xa-empty">Noch keine Terminart. Ohne sie bleibt der Kalender auf der Website verborgen.</p>`;
     return `<ul class="xa-list">${shown.map((t) => `<li><div><b>${esc(t.title)}</b>
-      <small>${t.durationMin} Min. · ${t.mode === "onsite" ? "vor Ort" : "online"} · ${t.requiresApproval ? "du bestätigst" : "sofort bestätigt"}${t.meetingUrl ? "" : t.mode === "online" ? " · ohne Call-Link" : ""}</small></div>
+      <small>${t.durationMin} Min. · ${t.mode === "onsite" ? "vor Ort" : "online"} · ${t.requiresApproval ? "du bestätigst" : "sofort bestätigt"}</small></div>
       <div class="row-actions">${t.publicLink ? pill("Öffentlich", "ok") : pill("Versteckt", "warn")}<button data-act="type-edit" data-id="${esc(t.id)}">Bearbeiten</button></div></li>`).join("")}</ul>`;
   }
 
@@ -138,7 +138,7 @@
         { name: "description", label: "Beschreibung", value: t ? t.description || "" : "", max: 1000 },
         { name: "durationMin", label: "Dauer", type: "select", value: String(t ? t.durationMin : 30), options: [15, 30, 45, 60, 90].map((d) => [String(d), `${d} Minuten`]) },
         { name: "mode", label: "Art", type: "select", value: t ? t.mode : "online", options: [["online", "Online (Videocall)"], ["onsite", "Vor Ort"]] },
-        { name: "meetingUrl", label: "Link zum Videocall (sieht der Gast nach der Buchung)", type: "url", value: t ? t.meetingUrl || "" : "", placeholder: "https://meet.google.com/…" },
+        { name: "meetingUrl", label: "Fester Link zum Videocall (leer = eigenes Zoom-Meeting pro Termin)", type: "url", value: t ? t.meetingUrl || "" : "", placeholder: "https://meet.google.com/…" },
         { name: "location", label: "Ort (bei vor Ort)", value: t ? t.location || "" : "", max: 200 },
         { name: "approve", label: "Bestätigung", type: "select", value: t && t.requiresApproval ? "1" : "0", options: [["0", "Sofort bestätigt"], ["1", "Ich bestätige jede Buchung selbst"]] },
         { name: "publicLink", label: "Sichtbar", type: "select", value: !t || t.publicLink ? "1" : "0", options: [["1", "Auf der Website buchbar"], ["0", "Versteckt"]] },
