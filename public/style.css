@@ -1484,14 +1484,6 @@ html[lang="de"] .legal-en-note { display: none; }
 .beta-list, .beta-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; color: var(--text-2); }
 .beta-list li { position: relative; padding-left: 18px; }
 .beta-list li::before { content: ">"; position: absolute; left: 0; color: var(--accent); font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-variant-numeric: tabular-nums; }
-.beta-steps { counter-reset: beta; }
-.beta-steps li { counter-increment: beta; display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; }
-.beta-steps li::before {
-  content: counter(beta);
-  grid-row: span 2;
-  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
-  border: 1px solid rgba(var(--rgb-fg-8ccfc6, 140, 207, 198), 0.45); color: var(--accent);
-  font: 13px var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-variant-numeric: tabular-nums; }
 .beta-steps b { color: var(--text); font-weight: 600; }
 
 .beta-apply { margin-top: 40px; max-width: 760px; }

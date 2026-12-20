@@ -299,8 +299,6 @@ html.xmas-night .bl-cover__book { background: radial-gradient(120% 70% at 85% 0%
 .bl-short__lbl { color: var(--tone, var(--bl-mint)); }
 
 /* Nummern vor den Abschnitten */
-.bl-prose--num { counter-reset: bl-sec; }
-.bl-prose--num section h2::before { counter-increment: bl-sec; content: counter(bl-sec, decimal-leading-zero); display: block; margin-bottom: 12px; font: 500 13px/1 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); letter-spacing: .01em; color: var(--tone, var(--bl-mint)); font-variant-numeric: tabular-nums; }
 .bl-art { --tone: var(--bl-mint); }
 .bl-art:has(.bl-art__head--teal) { --tone: var(--bl-teal); }
 .bl-art:has(.bl-art__head--cream) { --tone: var(--bl-cream); }
