@@ -17,6 +17,7 @@
 .fm .dsv-card__more::after { content: " →"; }
 
 .dsv-book { max-width: 760px; }
+.dsv-book:has(.tb-pick) { max-width: none; }
 .dsv-book__off { padding: 16px 0; border-top: 1px solid var(--fm-row); color: var(--t-2); }
 
 .dsv .tb {
