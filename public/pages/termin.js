@@ -244,7 +244,7 @@
     P.cal = el("section", { class: "card", "aria-label": L("Tag auswählen", "Pick a day") });
     P.times = el("section", { class: "card", "aria-label": L("Uhrzeit auswählen", "Pick a time") });
     drawCal(); drawTimes();
-    return [P.cal, P.times];
+    return [el("div", { class: "pick" }, [P.cal, P.times])];
   }
   function drawCal() {
     var p = P; if (!p.cal) return; var c = p.cal; clear(c);
