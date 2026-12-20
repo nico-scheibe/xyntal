@@ -50,8 +50,7 @@
 /* ---------- Abschnitte ---------- */
 .fm-sec { padding: var(--scene) var(--pad) 0; }
 .fm-head { display: grid; grid-template-columns: var(--fm-col); gap: 16px var(--gap); padding-top: 16px; border-top: 1px solid var(--fm-rule); }
-.fm-head__n { font: var(--fm-mono); color: var(--t-3); font-variant-numeric: tabular-nums; }
-.fm-head__n b { font-weight: 400; color: var(--ac); }
+.fm-head > div { grid-column: -2; }
 .fm-h2 { max-width: 22ch; font: 700 clamp(32px, 4.2vw, 48px)/1.06 var(--f-display); letter-spacing: -.03em; text-wrap: balance; }
 .fm-sub { max-width: 62ch; margin-top: 16px; font-size: 17px; line-height: 1.6; color: var(--t-2); }
 .fm-body { margin-top: 56px; }
@@ -152,9 +151,8 @@
 
 /* ---------- 08 Anfrage ---------- */
 .fm-ask { display: grid; grid-template-columns: var(--fm-col); gap: 40px var(--gap); margin-top: 56px; }
-.fm-next { padding: 0; list-style: none; counter-reset: fm; }
-.fm-next li { padding: 16px 0; border-top: 1px solid var(--fm-row); font-size: 15px; line-height: 1.5; color: var(--t-2); counter-increment: fm; }
-.fm-next li::before { content: "0" counter(fm); display: block; margin-bottom: 4px; font: var(--fm-mono); color: var(--ac); font-variant-numeric: tabular-nums; }
+.fm-next { padding: 0; list-style: none; }
+.fm-next li { padding: 16px 0; border-top: 1px solid var(--fm-row); font-size: 15px; line-height: 1.5; color: var(--t-2); }
 .fm-next b { font-weight: 600; color: var(--t-1); }
 .fm-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px var(--gap); }
 .fm-field { display: grid; gap: 8px; align-content: start; }

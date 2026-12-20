@@ -8,8 +8,6 @@
 .dl-name { font: 500 0.88em/1.4 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 .about-page ol { margin: 0; padding: 0; list-style: none; }
-.dl-steps { display: grid; gap: 0.6em; counter-reset: dl-step; }
-.dl-steps li { padding-left: 2.2em; counter-increment: dl-step; }
-.dl-steps li::before { content: counter(dl-step, decimal-leading-zero); left: 0; top: 0.42em; font: 500 13px/1.6 var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.dl-steps { display: grid; gap: 0.6em; }
 
 @media (max-width: 420px) { .dl-cta .button { width: 100%; } }

@@ -30,10 +30,8 @@
 .table-scroll td:first-child { color: var(--text); font-weight: 600; white-space: nowrap; }
 .sev-c td:first-child { color: var(--pink); }
 
-.steps { margin: 16px 0; padding: 0; list-style: none; counter-reset: step; }
-.steps li { position: relative; margin: 0; padding: 0 0 20px 48px; counter-increment: step; }
-.steps li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-weight: 700; line-height: 28px; text-align: center; }
-.steps li:not(:last-child)::after { content: ""; position: absolute; left: 15px; top: 34px; bottom: 4px; width: 1px; background: var(--border-2); }
+.steps { margin: 16px 0; padding: 0; list-style: none; }
+.steps li { margin: 0; padding: 0 0 20px; }
 .steps strong { color: var(--text); }
 
 /* .legal section setzt padding: 0 – daher mit .legal davor */

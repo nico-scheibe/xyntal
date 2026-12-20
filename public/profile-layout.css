@@ -162,8 +162,7 @@
 #panel-karte .xcard-frame { min-height: 760px; }
 
 /* ---------- Matching: Abschnitte als nummerierte Schritte ---------- */
-.xm-steps { display: grid; gap: 18px; counter-reset: xm-step; }
-.xm-step { counter-increment: xm-step; }
+.xm-steps { display: grid; gap: 18px; }
 .xm-step > legend { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 /* Skills, Tech-Stack, Ziele, Interessen, Sprachen: je Bereich eine ruhige Fläche – Kopfzeile mit Zähler,
    gewählte Einträge, Eingabe, darunter abgesetzt die Vorschläge (eingeklappt) */
@@ -191,7 +190,6 @@
 .xm-step .xm-chip[role="radio"]::before { content: ""; width: 12px; height: 12px; flex: none; border: 1px solid var(--border-2); border-radius: 50%; }
 .xm-step .xm-chip[role="radio"][aria-checked="true"] { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .xm-step .xm-chip[role="radio"][aria-checked="true"]::before { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 3px, transparent 3.5px); }
-.xm-step > legend::before { content: counter(xm-step); display: grid; place-items: center; width: 26px; height: 26px; flex: none; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 50%; color: var(--accent); font-family: var(--fx-font, "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif); font-size: 13px; font-weight: 500; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 
 /* ---------- Tarif: hervorgehobener Block über Rechnungen und Einladung ---------- */
 
