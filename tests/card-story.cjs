@@ -87,7 +87,8 @@ async function analyse(pg, buf) {
   // ---------- 1. Eigene Seite am Computer: Knopf neben „Teilen“, Download ----------
   {
     const state = { card: card(), avatarStatus: 200, avatarFile: 'avatar.jpg', bannerFile: 'banner.png', ranges: [] };
-    const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 } });
+    const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 900 }, locale: 'de-DE' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* Sandbox */ } });
     await mockSupabase(ctx, state);
     await ctx.addInitScript(session(ME));
     const pg = await ctx.newPage();
@@ -129,7 +130,8 @@ async function analyse(pg, buf) {
     ['ohne-bild', { avatarStatus: 403, card: card({ is_premium: false }) }, { red: false, blue: false, green: false }],
   ]) {
     const state = { card: card(), avatarStatus: 200, avatarFile: 'avatar.jpg', bannerFile: 'banner.png', ranges: [], ...over };
-    const ctx = await browser.newContext({ acceptDownloads: true });
+    const ctx = await browser.newContext({ acceptDownloads: true, locale: 'de-DE' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* Sandbox */ } });
     await mockSupabase(ctx, state);
     await ctx.addInitScript(session(ME));
     const pg = await ctx.newPage();
@@ -152,7 +154,8 @@ async function analyse(pg, buf) {
   // ---------- 3. Handy: Teilen-Menü mit der Datei, sofort beim Tippen ----------
   {
     const state = { card: card(), avatarStatus: 200, avatarFile: 'avatar.jpg', bannerFile: 'banner.png', ranges: [] };
-    const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+    const ctx = await browser.newContext({ ...devices['Pixel 7'], locale: 'de-DE' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* Sandbox */ } });
     await mockSupabase(ctx, state);
     await ctx.addInitScript(session(ME));
     await ctx.addInitScript(() => {
@@ -201,7 +204,8 @@ async function analyse(pg, buf) {
       rpc: async () => ({ data: null, error: null }),
       storage: { from: () => ({}) },
     }) };`;
-    const ctx = await browser.newContext({ acceptDownloads: true });
+    const ctx = await browser.newContext({ acceptDownloads: true, locale: 'de-DE' });
+    await ctx.addInitScript(() => { try { localStorage.setItem('xyntal-lang', 'de'); } catch { /* Sandbox */ } });
     const pg = await ctx.newPage();
     pg.on('pageerror', (e) => errors.push(e.message));
     await pg.route('**/vendor/supabase.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: stub }));

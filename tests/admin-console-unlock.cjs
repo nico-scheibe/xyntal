@@ -75,7 +75,7 @@ const last = () => rpcCalls[rpcCalls.length - 1];
   await test('help listet unlock, lock, unlocks direkt nach uncredit', async () => {
     await run('help');
     const t = logText();
-    for (const s of ['unlock <Konto> <Design> <Grund>', 'lock <Konto> <Design> [Grund]', 'unlocks <Konto>', 'Exklusives Design für ein Konto freischalten (z. B. snow).']) assert(t.includes(s), `help enthält ${s}`);
+    for (const s of ['unlock <Konto> <Design> <Grund>', 'lock <Konto> <Design> [Grund]', 'unlocks <Konto>', 'Exklusives Design für ein Konto freischalten (snow oder gestaltung).']) assert(t.includes(s), `help enthält ${s}`);
     assert(t.indexOf('uncredit <') < t.indexOf('unlock <') && t.indexOf('unlocks <') < t.indexOf('alts <'), 'Reihenfolge');
     assert.equal(rpcCalls.length, 0);
   });
@@ -106,7 +106,7 @@ const last = () => rpcCalls[rpcCalls.length - 1];
     await run('lock @tom frost');
     await run('unlocks @tom');
     assert.equal(rpcCalls.length, 1, 'nur unlocks ruft den Server');
-    assert(logText().includes('Unbekanntes Design. Verfügbar: snow.'), logText());
+    assert(logText().includes('Unbekanntes Design. Verfügbar: snow, gestaltung.'), logText());
   });
 
   await test('lock fragt nach und ruft erst nach "y" mit p_on=false', async () => {
@@ -169,7 +169,7 @@ const last = () => rpcCalls[rpcCalls.length - 1];
     assert(logText().includes('Der Grund braucht 3 bis 200 Zeichen.'), logText());
     fail('XYNTAL_UNLOCK:unknown_design');
     await run('unlocks @tom');
-    assert(logText().includes('Unbekanntes Design. Verfügbar: snow.'), logText());
+    assert(logText().includes('Unbekanntes Design. Verfügbar: snow, gestaltung.'), logText());
   });
 
   await test('reason_required: deutscher Text statt Rohcode, Server wird trotzdem gerufen', async () => {

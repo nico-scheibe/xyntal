@@ -70,7 +70,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   await pg.route('**/__rpc/*', rpcRoute);
 
   // 1. Editor öffnet direkt auf der eigenen Seite (xyntal.com/name#frei)
-  await pg.addInitScript(([uid]) => localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', expires_at: 9999999999, user: { id: uid } })), [UID]);
+  await pg.addInitScript(([uid]) => { try { localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', expires_at: 9999999999, user: { id: uid } })); } catch { /* Widget-Sandbox */ } }, [UID]);
   await pg.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, page: saved, design: {} }) }));
   await pg.goto(`${base}/nico#frei`);
   await pg.waitForSelector('.pc-item');
@@ -338,7 +338,7 @@ const german = async (c) => { await c.addInitScript(() => { try { localStorage.s
   // stellt session-share.js die Sitzung nach dem zweiten Laden nicht mehr her.
   const ownerPage = async () => {
     const c = await german(await browser.newContext({ viewport: { width: 1280, height: 900 } }));
-    await c.addInitScript(([uid]) => localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', expires_at: 9999999999, user: { id: uid } })), [UID]);
+    await c.addInitScript(([uid]) => { try { localStorage.setItem('sb-db-auth-token', JSON.stringify({ access_token: 'x', expires_at: 9999999999, user: { id: uid } })); } catch { /* Widget-Sandbox */ } }, [UID]);
     await c.route('**/vendor/supabase.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: stub }));
     await c.route('**/__rpc/*', rpcRoute);
     await c.route('**/rest/v1/rpc/get_public_card', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...card, page: saved, design: {} }) }));
