@@ -91,7 +91,8 @@ struct MemberCommunity: Decodable {
             try! JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
         }()
 
-        var isAdmin: Bool { role == "owner" }
+        /// Admin: Rolle "owner". Der Gründer ist immer Admin, auch wenn ein älterer Server eine andere Rolle schickt.
+        var isAdmin: Bool { role == "owner" || founder }
         var isPaused: Bool { status == "paused" }
 
         private enum CodingKeys: String, CodingKey {
