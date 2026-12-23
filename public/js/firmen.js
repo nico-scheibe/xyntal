@@ -18,20 +18,26 @@
 
   // Arbeitsproben mit Video ([data-fm-video], /studio): lädt erst kurz vor dem Sichtbereich und läuft nur, solange
   // es zu sehen ist. Als blob:, weil der Server .mp4 ohne Videotyp und ohne Range ausliefert (Safari braucht beides).
-  // Bei weniger Bewegung oder Datensparmodus startet es nur auf Knopfdruck.
+  // Bei weniger Bewegung oder Datensparmodus startet es nur auf Knopfdruck, ebenso wenn der Browser den Autostart
+  // sperrt (iPhone im Stromsparmodus). Der Knopf erscheint erst, wenn er stimmt: Video läuft oder wartet auf Klick.
   document.querySelectorAll("[data-fm-video]").forEach((box) => {
     const play = $(".fm-work__play", box);
     let video, seen = false, stopped = calm || !!navigator.connection?.saveData;
     const sync = () => {
       const on = seen && !stopped;
       play.classList.toggle("is-on", !stopped);
+      if (stopped) play.hidden = false;
       if (on && !video) load();
-      else if (video?.src) { if (on) video.play().catch(() => {}); else video.pause(); }
+      else if (video?.src) {
+        if (on) video.play().catch((e) => { if (e.name === "NotAllowedError") { stopped = true; sync(); } });
+        else video.pause();
+      }
     };
     async function load() {
       video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true });
+      ["muted", "playsinline"].forEach((a) => video.setAttribute(a, "")); // iOS prüft die Attribute
       video.setAttribute("aria-hidden", "true");
-      video.addEventListener("playing", () => video.classList.add("is-ready"), { once: true });
+      video.addEventListener("playing", () => { video.classList.add("is-ready"); play.hidden = false; }, { once: true });
       try {
         const res = await fetch(box.dataset.fmVideo);
         if (!res.ok) throw new Error(res.status);
@@ -40,7 +46,6 @@
         sync();
       } catch { play.hidden = true; } // das Standbild bleibt stehen
     }
-    play.hidden = false;
     play.addEventListener("click", () => { stopped = !stopped; seen = true; sync(); });
     sync();
     if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: .25 }).observe(box);
