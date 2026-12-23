@@ -140,6 +140,19 @@
 .fm-ref-list b { font: 600 17px/1.35 var(--f-display); color: var(--t-1); }
 .fm-ref-list span { font-size: 15px; color: var(--t-2); }
 
+/* ---------- Arbeitsproben (/studio): Bilder und kurze Videos ---------- */
+.fm-works { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px var(--gap); padding: 0; list-style: none; }
+.fm-hero--pic { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.fm-work__pic { position: relative; aspect-ratio: 8 / 5; border-radius: 6px; overflow: hidden; background: var(--g-2); }
+.fm-work__pic img, .fm-work__pic video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.fm-work__pic video { opacity: 0; transition: opacity .24s var(--ease); }
+.fm-work__pic video.is-ready { opacity: 1; }
+.fm-work__play { position: absolute; right: 16px; bottom: 16px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .72); color: #fff; font: 500 14px/1 var(--f-text); cursor: pointer; transition: background-color .15s; }
+.fm-work__play:hover { background: #000; }
+.fm-work__play:not(.is-on) .fm-work__stop, .fm-work__play.is-on .fm-work__go { display: none; }
+.fm-work__h { margin-top: 16px; font: 600 22px/1.2 var(--f-display); letter-spacing: -.02em; color: var(--t-1); }
+.fm-work__p { max-width: 58ch; margin-top: 8px; font-size: 15px; line-height: 1.55; color: var(--t-2); }
+
 /* ---------- 07 Fragen ---------- */
 .fm-faq { max-width: 880px; border-top: 1px solid var(--fm-rule); }
 .fm-q { border-bottom: 1px solid var(--fm-row); }
@@ -195,7 +208,7 @@
 .js [data-fm].is-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .js [data-fm] { opacity: 1; transform: none; transition: none; }
-  .fm-table tbody tr, .fm-q summary::after, .fm a:not(.pill) { transition: none; }
+  .fm-table tbody tr, .fm-q summary::after, .fm a:not(.pill), .fm-work__pic video { transition: none; }
 }
 
 /* ---------- Schmal ---------- */
@@ -204,7 +217,7 @@
   .fm-win__side { display: none; }
 }
 @media (max-width: 960px) {
-  .fm-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .fm-hero, .fm-hero--pic { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .fm-head, .fm-body--offset, .fm-ask { grid-template-columns: minmax(0, 1fr); }
   .fm-body--offset > * { grid-column: 1; }
   .fm-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -225,7 +238,8 @@
   .fm-table td::before { content: attr(data-l); display: block; margin-bottom: 4px; font: var(--fm-mono); letter-spacing: .01em; color: var(--t-3); font-variant-numeric: tabular-nums; }
   .fm-table .fm-price { text-align: left; }
   .fm-sheet > div, .fm-ref-list li, .fm-done dl div { grid-template-columns: minmax(0, 1fr); }
-  .fm-form { grid-template-columns: minmax(0, 1fr); }
+  .fm-form, .fm-works { grid-template-columns: minmax(0, 1fr); }
+  .fm-works { gap: 40px; }
   .fm-win__col { padding: 16px; }
   .fm-q summary { font-size: 19px; }
 }
