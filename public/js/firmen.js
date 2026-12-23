@@ -16,6 +16,36 @@
     items.forEach((el) => io.observe(el));
   }
 
+  // Arbeitsproben mit Video ([data-fm-video], /studio): lädt erst kurz vor dem Sichtbereich und läuft nur, solange
+  // es zu sehen ist. Als blob:, weil der Server .mp4 ohne Videotyp und ohne Range ausliefert (Safari braucht beides).
+  // Bei weniger Bewegung oder Datensparmodus startet es nur auf Knopfdruck.
+  document.querySelectorAll("[data-fm-video]").forEach((box) => {
+    const play = $(".fm-work__play", box);
+    let video, seen = false, stopped = calm || !!navigator.connection?.saveData;
+    const sync = () => {
+      const on = seen && !stopped;
+      play.classList.toggle("is-on", !stopped);
+      if (on && !video) load();
+      else if (video?.src) { if (on) video.play().catch(() => {}); else video.pause(); }
+    };
+    async function load() {
+      video = Object.assign(document.createElement("video"), { muted: true, loop: true, playsInline: true });
+      video.setAttribute("aria-hidden", "true");
+      video.addEventListener("playing", () => video.classList.add("is-ready"), { once: true });
+      try {
+        const res = await fetch(box.dataset.fmVideo);
+        if (!res.ok) throw new Error(res.status);
+        video.src = URL.createObjectURL(new Blob([await res.arrayBuffer()], { type: "video/mp4" }));
+        play.before(video);
+        sync();
+      } catch { play.hidden = true; } // das Standbild bleibt stehen
+    }
+    play.hidden = false;
+    play.addEventListener("click", () => { stopped = !stopped; seen = true; sync(); });
+    sync();
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }, { threshold: .25 }).observe(box);
+  });
+
   const form = $("[data-fm-form]");
   if (!form) return;
   const status = $("[data-fm-status]");
@@ -24,6 +54,21 @@
   const label = btn.textContent.trim();
   const service = form.dataset.fmForm;
   const api = () => (window.XYNTAL_CONFIG && window.XYNTAL_CONFIG.appApiUrl) || "https://api.xyntal.de";
+  // Auf den englischen Seiten (/en/…) übersetzt der Server nur das HTML, nicht die Texte aus diesem Skript
+  const EN = {
+    "Bitte gib deinen Namen an.": "Please enter your name.",
+    "Bitte gib den Namen deiner Firma an.": "Please enter your company name.",
+    "Bitte gib eine gültige E-Mail-Adresse an.": "Please enter a valid email address.",
+    "Bitte beschreib dein Vorhaben in ein, zwei Sätzen.": "Please describe your project in one or two sentences.",
+    "Wird gesendet … ": "Sending … ",
+    "Der Server ist gerade nicht erreichbar. Wir haben eine fertige E-Mail an admin@xyntal.com geöffnet.": "The server can't be reached right now. We opened a ready-made email to admin@xyntal.com.",
+    "Von hier kamen heute schon mehrere Anfragen. Schreib uns bitte direkt an admin@xyntal.com.": "Several requests already came from here today. Please write to admin@xyntal.com directly.",
+    "Das hat nicht geklappt. Schreib uns bitte an admin@xyntal.com.": "That didn't work. Please write to admin@xyntal.com.",
+    "Leistung": "Service",
+    "Antwort an": "Reply to",
+    "noch offen": "not decided yet",
+  };
+  const tr = (s) => (document.documentElement.lang === "en" && EN[s]) || s;
   const MSG = {
     name: "Bitte gib deinen Namen an.",
     company: "Bitte gib den Namen deiner Firma an.",
@@ -31,20 +76,20 @@
     goal: "Bitte beschreib dein Vorhaben in ein, zwei Sätzen.",
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const say = (t, err) => { status.textContent = t; status.classList.toggle("is-error", !!err); };
+  const say = (t, err) => { status.textContent = tr(t); status.classList.toggle("is-error", !!err); };
 
   function mark(name, on) {
     const field = form.elements[name], err = $(`[data-err="${name}"]`, form);
     field.closest(".fm-field").classList.toggle("is-bad", on);
     if (on) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
-    err.textContent = on ? MSG[name] : "";
+    err.textContent = on ? tr(MSG[name]) : "";
   }
   form.addEventListener("input", (e) => { if (MSG[e.target.name]) mark(e.target.name, false); });
 
   function sending(on) {
     btn.disabled = on;
     btn.setAttribute("aria-busy", String(on));
-    btn.firstChild.textContent = on ? "Wird gesendet … " : `${label.replace(/\s*→$/, "")} `;
+    btn.firstChild.textContent = on ? tr("Wird gesendet … ") : `${label.replace(/\s*→$/, "")} `;
   }
   function mailto(d, text) {
     location.href = `mailto:admin@xyntal.com?subject=${encodeURIComponent(`Anfrage ${service}: ${d.company}`)}&body=${encodeURIComponent(`Name: ${d.name}\nFirma: ${d.company}\nE-Mail: ${d.email}\n\n${text}`)}`;
@@ -59,7 +104,7 @@
     const ok = { name: d.name.length >= 2, company: d.company.length >= 2, email: /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email), goal: d.goal.length >= 10 };
     const bad = Object.keys(ok).filter((k) => !ok[k]);
     if (bad.length) { bad.forEach((k) => mark(k, true)); f[bad[0]].focus(); say(""); return; }
-    // Beschriftungen aus dem Formular (Studio fragt „Kanal oder Marke“ und „Paket“ statt „Firma“ und „Budget“)
+    // Beschriftungen aus dem Formular (Studio fragt „Projektart“ statt „Budget“)
     const lab = (id, fb) => (form.querySelector(`label[for="${id}"]`)?.textContent || fb).trim();
     const lCo = lab("f-company", "Firma"), lBu = lab("f-budget", "Budget");
     const text = `Leistung: ${service}\n${lCo}: ${d.company}\n${lBu}: ${d.budget || "noch offen"}\n\n${d.goal}`;
@@ -72,7 +117,7 @@
       });
       const json = await res.json().catch(() => ({}));
       if (res.ok) {
-        $("[data-fm-facts]").innerHTML = [["Leistung", service], [lCo, d.company], ["Antwort an", d.email], [lBu, d.budget || "noch offen"]]
+        $("[data-fm-facts]").innerHTML = [[tr("Leistung"), service], [lCo, d.company], [tr("Antwort an"), d.email], [lBu, d.budget || tr("noch offen")]]
           .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
         form.reset();
         form.hidden = true;
