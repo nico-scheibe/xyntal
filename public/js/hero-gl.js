@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Xyntal · Einstieg: ein Schloss aus Lichtpunkten
+   Xyntal · Einstieg: das Logo aus Lichtpunkten
 
-   Jeder Punkt hat einen festen Platz im Schloss.
+   Jeder Punkt hat einen festen Platz auf einer der zwei Logo-Linien.
    Am Anfang liegen alle verstreut und finden zusammen. Die Maus (oder der
    Finger) schiebt sie auseinander, danach suchen sie ihren Platz wieder.
 
@@ -9,13 +9,13 @@
    Gezeichnet wird mit WebGL (ein Draw-Call, GL_POINTS). Gibt es kein WebGL
    (abgeschaltet, Treiber gesperrt, Kontext verloren), zeichnet dieselbe
    Animation auf einem normalen 2D-Canvas mit weniger Punkten. Erst wenn auch
-   das nicht geht, bleibt das Schloss als SVG stehen (Klasse „no-gl“).
+   das nicht geht, bleibt das Logo als SVG stehen (Klasse „no-gl“).
    Schnittstelle: window.XyHero = { start(), spread(0..1), ok, mode }
 
    Weihnachtszeitraum (Klasse „xmas-hero“ aus js/neu-boot.js): Diese Datei lädt js/xmas-tree-gl.js nach und
    startet sich danach neu. Die Erweiterung (window.XyXmasTree) liefert Punktzahl, Baum-Ziele, Größe/Deckkraft
    je Punkt (aLook) und eine zweite Ebene (Stern, Kugeln, Funken). Dann läuft auch unter 860 px und bei
-   reduzierter Bewegung ein 2D-Canvas (Standbild). Ohne die Klasse steht das Schloss.
+   reduzierter Bewegung ein 2D-Canvas (Standbild). Ohne die Klasse bleibt das X genau wie bisher.
    ========================================================================== */
 (function main() {
   'use strict';
@@ -43,7 +43,7 @@
 
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var small = window.matchMedia('(max-width: 760px)').matches;
-  // WebGL nur ab 860 px und ohne reduzierte Bewegung. Sonst bleibt das Schloss als SVG stehen (Klasse „no-gl“).
+  // WebGL nur ab 860 px und ohne reduzierte Bewegung. Sonst bleibt das Logo als SVG stehen (Klasse „no-gl“).
   var wide = window.matchMedia('(min-width: 860px)');
   var phone = !wide.matches;
   if (!tree) {
@@ -125,29 +125,27 @@
   var mode = (!force2d && initGL()) ? 'gl' : (init2D() ? '2d' : 'none');
   if (mode === 'none') { if (tree) { api.xmas = 'none'; tree.none(); } else document.documentElement.classList.add('no-gl'); return; }
 
-  // ---------- Schloss mit dem X als Schlüsselloch (Zeichenfläche 512, Mitte 256/272) ----------
-  // Geprüft wird je Teil, ob ein zufälliger Punkt darin liegt.
-  function inBody(x, y) {      // Rechteck 116..396 / 246..440, Ecken 40
-    var dx = Math.max(Math.abs(x - 256) - 100, 0), dy = Math.max(Math.abs(y - 343) - 57, 0);
-    return Math.hypot(dx, dy) < 40 && !inKey(x, y, 20);
-  }
-  function inShackle(x, y) {   // Bügel: Halbkreis (Radius 78, Breite 40) auf zwei geraden Stücken
-    var r = y < 202 ? Math.hypot(x - 256, y - 202) : Math.abs(x - 256);
-    return y < 238 && Math.abs(r - 78) < 20;
-  }
-  // Farben „Tinte & Signal“: Körper Türkis (#5FB3A9 → #8CCFC6), Bügel und X Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
+  // ---------- Logo-Geometrie (aus assets/brand/xyntal-mark.svg, viewBox 512) ----------
+  // Linie B: lila → blau (liegt oben).  Linie A: blau → cyan (hat die Lücke, wo B kreuzt).
+  var CURVE_B = [[140, 372], [212, 212], [372, 140]];
+  var CURVE_A = [[140, 140], [300, 212], [372, 372]];
+  // Farben „Tinte & Signal“: Linie B Türkis (#5FB3A9 → #8CCFC6), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
   var OR1 = [0.37, 0.70, 0.66], OR2 = [0.55, 0.81, 0.78], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
   // Helles Design (html[data-theme="light"], session-share.js): dunkles Türkis und Tinte, normal gemischt statt Licht addiert
   var OR1L = [0.12, 0.43, 0.39], OR2L = [0.18, 0.51, 0.47], PAL = [0.08, 0.08, 0.075], SBL = [0.24, 0.235, 0.22];
   function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
 
-  var KEY = [];
-  for (var k = 0; k <= 40; k++) {
-    var u = k / 40, bend = 2 * u * (1 - u);
-    var x = 216 * (1 - u) * (1 - u) + 271 * bend + 296 * u * u, y = 303 * (1 - u) * (1 - u) + 328 * bend + 383 * u * u;
-    KEY.push([x, y], [512 - x, y]);
+  function bez(c, t) {
+    var u = 1 - t;
+    return [u * u * c[0][0] + 2 * u * t * c[1][0] + t * t * c[2][0], u * u * c[0][1] + 2 * u * t * c[1][1] + t * t * c[2][1]];
   }
-  function inKey(x, y, r) { return KEY.some(function (p) { return Math.hypot(x - p[0], y - p[1]) < r; }); }
+  function bezN(c, t) { // Normale
+    var dx = 2 * (1 - t) * (c[1][0] - c[0][0]) + 2 * t * (c[2][0] - c[1][0]);
+    var dy = 2 * (1 - t) * (c[1][1] - c[0][1]) + 2 * t * (c[2][1] - c[1][1]);
+    var l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l];
+  }
+  var B_SAMPLES = []; for (var k = 0; k <= 80; k++) B_SAMPLES.push(bez(CURVE_B, k / 80));
+  function distToB(x, y) { var m = 1e9; for (var i = 0; i < B_SAMPLES.length; i++) { var d = Math.hypot(x - B_SAMPLES[i][0], y - B_SAMPLES[i][1]); if (d < m) m = d; } return m; }
   function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
   function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
 
@@ -157,22 +155,28 @@
   var N_DUST = small ? 90 : 220;
   if (tree) { var tc = tree.counts(mode, phone); N_MARK = tc.mark; N_DUST = tc.dust; }
   var N = N_MARK + N_DUST;
-  var unit = new Float32Array(N * 2);   // Platz im Schloss (-0.5..0.5) bzw. Staub im Bild (0..1)
+  var unit = new Float32Array(N * 2);   // Platz im Logo-Raum (-0.5..0.5) bzw. Staub im Bild (0..1)
   var home = new Float32Array(N * 2), pos = new Float32Array(N * 3), vel = new Float32Array(N * 2);
   var col = new Float32Array(N * 3), meta = new Float32Array(N * 2), phase = new Float32Array(N);
   var css = new Array(N);               // Farbe als CSS-Text, nur für den 2D-Zeichner
-  var kind = new Uint8Array(N), kt = new Float32Array(N);   // 0 Bügel und X, 1 Körper, 2 Staub; Lage im Teil (für den Farbwechsel)
+  var kind = new Uint8Array(N), kt = new Float32Array(N);   // 0 Linie A, 1 Linie B, 2 Staub; Lage auf der Linie (für den Farbwechsel)
 
   (function build() {
     var i = 0;
     while (i < N_MARK) {
-      var part = i < N_MARK * 0.56 ? 1 : 0, key = i >= N_MARK * 0.84;   // Körper, Bügel, X
-      var x = 116 + Math.random() * 280, y = 104 + Math.random() * 336;
-      if (!(part ? inBody(x, y) : key ? inKey(x, y, 10) : inShackle(x, y))) continue;
-      var halo = !key && Math.random() < 0.12;            // ein Teil streut als Lichthof
-      if (halo) { x += gauss() * 40; y += gauss() * 40; if (inKey(x, y, 20)) continue; }
-      unit[i * 2] = (x - 256) / 360; unit[i * 2 + 1] = (y - 272) / 360;
-      kind[i] = part; kt[i] = part ? (x - 116) / 280 : Math.random();
+      var onB = Math.random() < 0.5, c = onB ? CURVE_B : CURVE_A;
+      var t = Math.random();
+      var p = bez(c, t), n = bezN(c, t);
+      var halo = Math.random() < 0.14;                    // ein Teil streut als Lichthof
+      var off = halo ? gauss() * 44 : (Math.random() + Math.random() - 1) * 31;   // Dreiecksverteilung: Kern dichter, Rand weicher
+      if (!halo && (t < 0.04 || t > 0.96)) {              // Kappe: Punkt im Halbkreis verteilen
+        var a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 30;
+        p = bez(c, t < 0.5 ? 0 : 1); p[0] += Math.cos(a) * r; p[1] += Math.sin(a) * r; off = 0;
+      }
+      var x = p[0] + n[0] * off, y = p[1] + n[1] * off;
+      if (!onB && !halo && distToB(x, y) < 48) continue;  // Lücke in Linie A
+      unit[i * 2] = (x - 256) / 312; unit[i * 2 + 1] = (y - 256) / 312;
+      kind[i] = onB ? 1 : 0; kt[i] = t;
       meta[i * 2] = halo ? 1.2 + Math.random() * 1.0 : 1.3 + Math.random() * 1.9;
       meta[i * 2 + 1] = halo ? Math.random() * 0.3 : 0.3 + Math.random() * 0.7;
       phase[i] = Math.random() * 6.283;
@@ -223,7 +227,7 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     small = W <= 760;
     if (small) { size = Math.min(W * 0.92, H * 0.46); cx = W * 0.56; cy = 84 + size * 0.52; }
-    else { size = Math.min(H * 0.72, W * 0.44); cx = W * 0.77; cy = H * 0.43; }
+    else { size = Math.min(H * 0.84, W * 0.5); cx = W * 0.74; cy = H * 0.47; }
     for (var i = 0; i < N; i++) {
       if (i < N_MARK) { home[i * 2] = cx + unit[i * 2] * size; home[i * 2 + 1] = cy + unit[i * 2 + 1] * size; }
       else { home[i * 2] = unit[i * 2] * W; home[i * 2 + 1] = unit[i * 2 + 1] * H; }

@@ -1,0 +1,222 @@
+/* ==========================================================================
+   Xyntal · Startseite, Produkte (Dezember 2026)
+   Je Produkt ein Abschnitt. Schwarz und flach: Abschnitte wechseln zwischen zwei Schwarztönen,
+   der Tonwechsel ist der einzige Trenner. Ein Akzent (Türkis, --ac) nur für Klickbares.
+   Keine Schatten, keine Verläufe, kein Glow. Kopf- und Fußzeile bleiben unberührt (site-header.css, neu.css).
+   Farben über die Theme-Variablen (--bg-…), damit das helle Design (flow.css) mitgeht.
+   Einblenden: data-rv aus js/neu.js (ein Muster für die ganze Seite).
+   ========================================================================== */
+
+:root {
+  --px-a: var(--bg-000000, #000000);      /* Grund */
+  --px-b: var(--bg-0a0a0b, #0A0A0B);      /* zweiter Ton für jeden zweiten Abschnitt */
+  --px-s: var(--bg-111111, #111111);      /* Flächen für UI-Ausschnitte */
+  --px-s2: var(--bg-1b1b1b, #1B1B1B);     /* darin erhöhte Zeilen */
+  --px-hair: rgba(var(--t-rgb), .1);
+  --px-hair-2: rgba(var(--t-rgb), .16);
+  --px-max: none;   /* gleiche Breite wie Hero, Fragen und Fußzeile (nur --pad als Rand) */
+}
+
+/* Seitengrund schwarz statt Grau (nur auf der Startseite geladen). Ohne Korn: reines Schwarz. */
+body { background: var(--px-a); }
+body::after { opacity: 0; }
+html:not(.xmas-hero) .hero { background: var(--px-a); }
+html.xmas-hero main { background: var(--px-a); }
+html.xmas-hero .faq, html.xmas-hero .end { background: var(--px-a); }
+
+/* Weihnachtszeit (winter.css, html.xmas-night / html.xmas-hero aus neu.css): auf der Startseite kein Nachtblau,
+   sondern dasselbe Schwarz. Baum, Geschenke, Schnee und Dorf bleiben, nur die blauen Flächen werden schwarz. */
+html.xmas-night { background: #000 !important; --bg: #000; --panel: #0A0A0B; --panel-2: #111111; --panel-3: #1B1B1B; --border: #262626; --border-2: #3A3A3A; --on-accent: #000; --on-bright: #000; }
+html.xmas-night, html.xmas-hero, html.xmas-night .foot, html.xmas-hero .foot {
+  --g-0: #000000; --g-1: #050505; --g-2: #000000; --g-3: #111111; --g-4: #1B1B1B; --g-5: #2A2A2A;
+}
+html.xmas-night body, html.xmas-hero body { background: #000; }
+html.xmas-hero .hero, html.xmas-hero main, html.xmas-hero .end, html.xmas-hero .foot, html.xmas-night .foot { background: #000; }
+html.xmas-night .nav { --nh-bg: 0, 0, 0; }
+html.xmas-night .site-search__panel, html.xmas-night .notification-panel { background: #111111; }
+
+/* ---------- Produktindex ---------- */
+.px-index { display: flex; align-items: center; gap: 12px 32px; flex-wrap: wrap; padding: 28px var(--pad); background: var(--px-a); }
+.px-index__k { color: var(--t-3); }
+.px-index__list { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.px-index__list li + li { border-left: 1px solid var(--px-hair); }
+.px-index__list a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; color: var(--t-2); font-size: .94rem; transition: color .2s ease-out; }
+.px-index__list li:first-child a { padding-left: 0; }
+.px-index__list a:hover { color: var(--t-1); }
+
+/* ---------- Abschnitt ---------- */
+.px { padding: 160px var(--pad); scroll-margin-top: 64px; }
+.px--a { background: var(--px-a); }
+.px--b { background: var(--px-a); }   /* durchgängig schwarz, keine Bänder zwischen Abschnitten */
+.px__in { max-width: var(--px-max); margin: 0 auto; }
+
+.px__eyebrow { margin: 0 0 16px; color: var(--t-3); font: 500 .8125rem/1.4 var(--f-text); letter-spacing: 0; }
+.px__h { max-width: 18ch; color: var(--t-1); font: 600 clamp(2.25rem, 4.2vw, 3.5rem)/1.05 var(--f-display); letter-spacing: -.02em; text-wrap: balance; }
+.px__h--xl { max-width: 14ch; font-size: clamp(2.5rem, 6vw, 4.5rem); }
+.px__p { max-width: 40rem; margin-top: 20px; color: var(--t-2); font-size: 1.0625rem; line-height: 1.5; }
+.px__aside .px__p { margin-top: 0; }
+.px__note { max-width: 40rem; margin-top: 16px; color: var(--t-3); font-size: .94rem; line-height: 1.5; }
+
+.px__head { margin-bottom: 64px; }
+.px__head--split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px 64px; align-items: start; }
+.px__head--split .px__aside { padding-top: 34px; }
+
+/* Fähigkeiten: schlichte Liste mit Haarlinien */
+.px__facts { max-width: 40rem; margin: 28px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--px-hair); }
+.px__facts li { padding: 14px 0; border-bottom: 1px solid var(--px-hair); color: var(--t-1); font-size: .97rem; line-height: 1.45; }
+
+/* Links: Akzent nur hier */
+.px__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin-top: 28px; }
+.px__link { display: inline-flex; align-items: center; gap: .45em; min-height: 44px; color: var(--ac); font-weight: 600; transition: opacity .2s ease-out; }
+.px__link span { display: inline-block; transition: transform .2s ease-out; }
+.px__link:hover span { transform: translateX(3px); }
+.px__link:active { transform: scale(.97); }
+.px__link--quiet { color: var(--t-2); font-weight: 500; }
+.px__link--quiet:hover { color: var(--t-1); }
+
+/* ---------- Screenshots ---------- */
+.px-shot { margin: 0; }
+.px-shot__win { overflow: hidden; border-radius: 16px; background: var(--px-s); box-shadow: 0 0 0 1px var(--px-hair); }
+.px-shot__win img { width: 100%; height: auto; }
+
+/* Drei kleine Ausschnitte nebeneinander */
+.px-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.px-trio__item { margin: 0; }
+.px-trio__item figcaption { display: grid; gap: 4px; margin-top: 16px; color: var(--t-2); font-size: .94rem; line-height: 1.45; }
+.px-trio__item strong { color: var(--t-1); font-weight: 600; font-size: 1rem; }
+
+/* Weitere Bereiche als Zeilen */
+.px-rows { margin: 80px 0 0; border-top: 1px solid var(--px-hair); }
+.px-rows__r { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 8px 32px; padding: 20px 0; border-bottom: 1px solid var(--px-hair); }
+.px-rows dt { color: var(--t-1); font-weight: 600; }
+.px-rows dd { margin: 0; color: var(--t-2); line-height: 1.5; }
+
+/* ---------- Zwei Spalten: Text und Ausschnitt ---------- */
+.px-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px 80px; align-items: center; }
+.px-split--flip .px-split__text { order: 2; }
+.px-split--flip > :not(.px-split__text) { order: 1; }
+
+/* Fläche für nachgebaute Ausschnitte */
+.px-panel { margin: 0; padding: 28px; border-radius: 16px; background: var(--px-s); box-shadow: 0 0 0 1px var(--px-hair); }
+.px-panel__k { margin: 0 0 10px; color: var(--t-3); }
+.px-panel__k:not(:first-child) { margin-top: 28px; }
+.px-panel__s { margin: 12px 0 0; color: var(--t-2); font-size: .94rem; line-height: 1.5; }
+.px-panel__s code { font: 400 .88em ui-monospace, "SF Mono", "Cascadia Code", Consolas, Menlo, monospace"SF Mono", "Cascadia Code", Consolas, Menlo, monospace; color: var(--t-1); }
+.px-panel__cap { margin-top: 16px; color: var(--t-3); font-size: .82rem; line-height: 1.45; }
+.px-panel > .px__link { margin-top: 20px; }
+.px-claude .st-code { background: var(--px-a); }
+
+/* Xchange: Kanal-Ansicht */
+.px-dc { display: grid; grid-template-columns: 180px minmax(0, 1fr); padding: 0; overflow: hidden; }
+.px-dc__side { display: grid; align-content: start; gap: 2px; padding: 20px 12px; background: var(--px-b); border-right: 1px solid var(--px-hair); }
+.px-dc__srv { margin: 0 8px 14px; color: var(--t-1); font-weight: 600; }
+.px-dc__grp { margin: 12px 8px 6px; font-size: .66rem; }
+.px-dc__ch { display: flex; gap: 6px; padding: 6px 8px; border-radius: 8px; color: var(--t-3); font-size: .9rem; }
+.px-dc__ch > span { opacity: .6; }
+.px-dc__ch.is-on { background: var(--px-s2); color: var(--t-1); }
+.px-dc__main { display: grid; align-content: start; gap: 20px; padding: 20px 24px 24px; }
+.px-dc__top { margin: 0 0 4px; padding-bottom: 14px; border-bottom: 1px solid var(--px-hair); color: var(--t-1); font-weight: 600; }
+.px-dc__top > span { color: var(--t-3); margin-right: 4px; }
+.px-dc__msg { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; }
+.px-dc__av { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ac-fill); color: var(--ink); font-weight: 600; font-size: .9rem; }
+.px-dc__av--b { background: var(--px-s2); color: var(--t-1); box-shadow: inset 0 0 0 1px var(--px-hair-2); }
+.px-dc__av--c { background: var(--t-1); color: var(--px-a); }
+.px-dc__who { margin: 0; color: var(--t-1); font-weight: 600; font-size: .94rem; }
+.px-dc__txt { margin: 2px 0 0; color: var(--t-2); font-size: .94rem; line-height: 1.5; }
+.px-dc .px-panel__cap { grid-column: 1 / -1; margin: 0; padding: 14px 24px; border-top: 1px solid var(--px-hair); }
+
+/* Marktplatz: Xyntal-Karte */
+.px-card-stage { margin: 0; display: grid; justify-items: center; padding: 56px 24px 24px; border-radius: 16px; background: var(--px-b); box-shadow: 0 0 0 1px var(--px-hair); }
+.px-card { width: min(100%, 360px); overflow: hidden; border-radius: 20px; background: var(--px-s); box-shadow: 0 0 0 1px var(--px-hair-2); padding: 0 24px 24px; }
+.px-card__banner { height: 96px; margin: 0 -24px; background: var(--ac-fill); }
+.px-card__av { width: 80px; height: 80px; margin-top: -40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px var(--px-s); }
+.px-card__name { margin: 14px 0 0; color: var(--t-1); font: 600 1.375rem/1.15 var(--f-display); letter-spacing: -.01em; }
+.px-card__role { margin: 4px 0 0; color: var(--t-3); font-size: .9rem; }
+.px-card__pitch { margin: 14px 0 0; color: var(--t-2); font-size: .94rem; line-height: 1.5; }
+.px-card__tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 0; padding: 0; list-style: none; }
+.px-card__tags li { padding: 5px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--px-hair-2); color: var(--t-1); font-size: .8rem; }
+.px-card__seek { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--px-hair); color: var(--t-1); font-size: .9rem; }
+.px-card__seek .mono { margin-right: 8px; }
+.px-card__url { margin: 12px 0 0; color: var(--ac); text-transform: none; letter-spacing: 0; font-size: .78rem; }
+.px-card-stage .px-panel__cap { margin-top: 24px; }
+
+/* Abzeichen: fünf Stufen */
+.px-tiers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--px-hair); border-bottom: 1px solid var(--px-hair); }
+.px-tiers li { display: grid; justify-items: center; gap: 4px; padding: 40px 12px 32px; text-align: center; }
+.px-tiers li + li { border-left: 1px solid var(--px-hair); }
+.px-tiers img { width: min(112px, 100%); height: auto; margin-bottom: 16px; }
+.px-tiers__t { color: var(--t-1); font-weight: 600; }
+.px-tiers__d { color: var(--t-3); font-size: .85rem; }
+.px-tiers__cap { margin-top: 16px; color: var(--t-3); font-size: .85rem; }
+
+/* Für Firmen */
+.px-biz { margin: 0 0 72px; padding-bottom: 20px; border-bottom: 1px solid var(--px-hair); }
+.px-steps { margin: 0; padding: 8px 28px; list-style: none; }
+.px-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; padding: 18px 0; border-bottom: 1px solid var(--px-hair); }
+.px-steps li:last-child { border-bottom: 0; }
+.px-steps__d { color: var(--ac); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.px-steps__t { color: var(--t-1); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.px-steps__s { grid-column: 1 / -1; color: var(--t-2); font-size: .94rem; line-height: 1.45; }
+
+.px-log { padding: 8px 0 0; overflow: hidden; }
+.px-log__head, .px-log__row { display: grid; grid-template-columns: 80px minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2.4fr); gap: 16px; align-items: center; padding: 14px 28px; }
+.px-log__head { color: var(--t-3); font-size: .7rem; border-bottom: 1px solid var(--px-hair); }
+.px-log__row { border-bottom: 1px solid var(--px-hair); color: var(--t-2); font-size: .94rem; }
+.px-log__row > :nth-child(2) { color: var(--t-1); font-weight: 500; }
+.px-log__row .mono { color: var(--t-3); }
+.px-log__row.is-hold { background: var(--px-s2); }
+.px-log__st { justify-self: start; padding: 4px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--px-hair-2); color: var(--t-2); font-size: .8rem; }
+.px-log__st--hold { box-shadow: inset 0 0 0 1px var(--ac); color: var(--ac); }
+.px-log .px-panel__cap { margin: 0; padding: 14px 28px 16px; }
+
+.px-stack { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; padding: 8px 28px; }
+.px-stack > div { padding: 18px 0; border-bottom: 1px solid var(--px-hair); }
+.px-stack > div:nth-last-child(-n+2) { border-bottom: 0; }
+.px-stack dt { margin-bottom: 6px; }
+.px-stack dd { margin: 0; color: var(--t-1); line-height: 1.4; }
+
+/* Ein Konto für alles */
+.px-one__h { max-width: none; }
+.px-one__p { margin-bottom: 64px; }
+
+/* ---------- Kleinere Bildschirme ---------- */
+@media (max-width: 960px) {
+  .px { padding: 96px var(--pad); }
+  .px__head--split .px__aside { padding-top: 0; }
+  .px__head { margin-bottom: 40px; }
+  .px__head--split, .px-split { grid-template-columns: minmax(0, 1fr); }
+  .px-split--flip .px-split__text, .px-split--flip > :not(.px-split__text) { order: 0; }
+  .px-trio { grid-template-columns: 1fr; gap: 40px; }
+  .px-rows { margin-top: 56px; }
+  .px-tiers img { width: 80px; }
+  .px-biz { margin-bottom: 48px; }
+  .px-one__p { margin-bottom: 40px; }
+}
+@media (max-width: 640px) {
+  .px__h { font-size: 2rem; }
+  .px__h--xl { font-size: 2.5rem; }
+  .px-index__list { gap: 0 20px; }
+  .px-index__list li + li { border-left: 0; }
+  .px-index__list a { padding: 0; }
+  .px-rows__r { grid-template-columns: 1fr; }
+  .px-dc { grid-template-columns: 1fr; }
+  .px-dc__side { display: none; }
+  .px-log__head { display: none; }
+  .px-log__row { grid-template-columns: 56px minmax(0, 1fr); padding: 14px 20px; }
+  .px-log__row > :nth-child(3) { grid-column: 2; }
+  .px-log__row > :nth-child(4) { grid-column: 2; }
+  .px-log .px-panel__cap { padding: 14px 20px 16px; }
+  .px-stack { grid-template-columns: 1fr; }
+  .px-tiers { grid-template-columns: 1fr; }
+  .px-tiers li { grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: auto auto auto; justify-items: start; column-gap: 16px; row-gap: 2px; padding: 16px 0; text-align: left; }
+  .px-tiers li + li { border-left: 0; border-top: 1px solid var(--px-hair); }
+  .px-tiers img { grid-row: 1 / span 3; width: 56px; margin: 0; align-self: center; }
+  .px-stack > div:nth-last-child(2) { border-bottom: 1px solid var(--px-hair); }
+  .px-steps { padding: 4px 20px; }
+  .px-steps li { grid-template-columns: auto minmax(0, 1fr); }
+  .px-card-stage { padding: 40px 16px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .px__link span, .px-index__list a { transition: none; }
+}
