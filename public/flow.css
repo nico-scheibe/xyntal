@@ -159,8 +159,8 @@ html[data-theme="light"] {
 html.lg-lite[data-theme="light"] { --lg-a: .97; --lg-a-2: .98; --lg-filter: none; }
 /* Logo-Zeichen (SVG-Verläufe in jeder Seite): Linie A Papier wird im Hellen Tinte, Linie B dunkleres Türkis */
 html[data-theme="light"] #xb stop, html[data-theme="light"] #xhb stop { stop-color: #1F1F1D; }
-html[data-theme="light"] #xa stop, html[data-theme="light"] #xha stop { stop-color: #2E8277; }
-html[data-theme="light"] #xa stop + stop, html[data-theme="light"] #xha stop + stop { stop-color: #1F6E64; }
+html[data-theme="light"] #xa stop { stop-color: #2E8277; }
+html[data-theme="light"] #xa stop + stop { stop-color: #1F6E64; }
 /* Winter-Deko (xmas.js): Schnee und Abdunklung sind auf Papier unsichtbar bzw. falsch; im Hellen aus */
 html[data-theme="light"] .xmas-wash { display: none !important; }
 /* Weihnachts-Logo ist ein Bild mit heller Schrift: im Hellen steht die normale Wortmarke */

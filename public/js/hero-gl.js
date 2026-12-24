@@ -130,10 +130,10 @@
   // Linie B: lila → blau (liegt oben).  Linie A: blau → cyan (hat die Lücke, wo B kreuzt).
   var CURVE_B = [[140, 372], [212, 212], [372, 140]];
   var CURVE_A = [[140, 140], [300, 212], [372, 372]];
-  // Farben „Tinte & Signal“: Linie B Türkis (#5FB3A9 → #8CCFC6), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
-  var OR1 = [0.37, 0.70, 0.66], OR2 = [0.55, 0.81, 0.78], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
-  // Helles Design (html[data-theme="light"], session-share.js): dunkles Türkis und Tinte, normal gemischt statt Licht addiert
-  var OR1L = [0.12, 0.43, 0.39], OR2L = [0.18, 0.51, 0.47], PAL = [0.08, 0.08, 0.075], SBL = [0.24, 0.235, 0.22];
+  // Farben „Tinte & Signal“: Linie B Salbei (#4D8575 → #70A899), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
+  var OR1 = [0.30, 0.52, 0.46], OR2 = [0.44, 0.66, 0.60], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
+  // Helles Design (html[data-theme="light"], session-share.js): Tannengrün und Tinte, normal gemischt statt Licht addiert
+  var OR1L = [0.11, 0.28, 0.25], OR2L = [0.17, 0.42, 0.38], PAL = [0.08, 0.08, 0.075], SBL = [0.24, 0.235, 0.22];
   function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
 
   function bez(c, t) {
