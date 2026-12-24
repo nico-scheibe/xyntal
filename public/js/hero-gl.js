@@ -263,7 +263,7 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     small = W <= 760;
     if (small) { size = Math.min(W * 0.92, H * 0.46); cx = W * 0.56; cy = 84 + size * 0.52; }
-    else { size = Math.min(H * 0.76, W * 0.46); cx = W * 0.75; cy = H * 0.44; }
+    else { size = Math.min(H * 0.76, W * 0.46); cx = W * 0.75; cy = H * 0.5; }
     place();
     for (var i = 0; i < N; i++) {
       if (i >= N_MARK) { home[i * 2] = unit[i * 2] * W; home[i * 2 + 1] = unit[i * 2 + 1] * H; }

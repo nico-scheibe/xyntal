@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
   <link rel="stylesheet" href="/site-header.css?v=29-logo-m1-m2-m3">
   <link rel="stylesheet" href="/winter.css?v=2">
-  <link rel="stylesheet" href="css/start.css?v=8">
+  <link rel="stylesheet" href="css/start.css?v=9">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=10-noxmas"></script>
@@ -39,7 +39,7 @@
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
   <link rel="alternate" hreflang="x-default" href="https://xyntal.com/">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal schlägt dir passende Leute vor und bringt Projekte, Aufgaben, Nachrichten, Dateien, Kalender, Automationen und einen Passwort-Manager für Teams in eine App.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Für wen ist Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für Leute, die etwas aufbauen: allein auf der Suche nach Mitstreitern, als Gründerteam oder als kleine Firma."}},{"@type":"Question","name":"Muss ich alles davon nutzen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Fang mit dem an, was gerade nervt. Der Rest ist da, wenn du ihn brauchst."}},{"@type":"Question","name":"Wer kann die Passwörter im Tresor lesen?","acceptedAnswer":{"@type":"Answer","text":"Nur die Personen und Rollen, die du auswählst. Dein Gerät verschlüsselt jeden Eintrag, bevor er zu uns kommt. Wir können ihn nicht öffnen."}},{"@type":"Question","name":"Worauf läuft Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Windows und Mac. Für Linux und Handy gibt es noch keine App."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Free kostet nichts, dauerhaft. Was die anderen Tarife bringen, steht unter Preise."}}]}]}</script>
-  <link rel="stylesheet" href="/flow.css?v=6">
+  <link rel="stylesheet" href="/flow.css?v=7">
   <link rel="stylesheet" href="/glass.css?v=5-lg5-hd1">
   <script src="/glass.js?v=3-lg3"></script>
   <script src="/flow.js?v=2" defer></script>
@@ -72,6 +72,8 @@
         <path d="M140 372 Q 212 212 372 140" stroke="url(#xha)"/>
       </g>
     </symbol>
+    <symbol id="os-win" viewBox="0 0 24 24"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></symbol>
+    <symbol id="os-mac" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></symbol>
   </defs>
 </svg>
 
@@ -116,149 +118,184 @@
 <main id="inhalt">
 
   <!-- ============ EINSTIEG ============ -->
-  <section class="hero" data-hero aria-labelledby="hero-title">
+  <section class="hero st-hero" data-hero aria-labelledby="hero-title">
     <canvas class="hero__gl" data-hero-gl aria-hidden="true"></canvas>
     <!-- Ersatz ohne WebGL (Handy, reduzierte Bewegung): das Logo als SVG -->
     <svg class="hero__fallback" aria-hidden="true"><use href="#mark-hero"/></svg>
     <h1 class="hero__h st-h1" id="hero-title">
-      <span class="hero__l st-h1__a"><span>Du baust.</span></span>
+      <span class="hero__l"><span>Du baust.</span></span>
       <span class="hero__l st-h1__b"><span>Xyntal nimmt dir den Rest ab.</span></span>
     </h1>
-
-    <div class="hero__foot st-hero">
-      <p class="st-hero__p">Die richtigen Leute finden, Passwörter teilen, Aufgaben verteilen, Absprachen wiederfinden: Das kostet neben dem eigentlichen Projekt die meisten Nerven. Xyntal macht daraus eine App, für Windows und Mac.</p>
-      <div class="st-hero__cta">
-        <a class="st-dl" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="st-dl__t"><span class="st-dl__main">Kostenlos für Windows laden</span><span class="st-dl__sub">Windows 10 und 11</span></span></a>
-        <a class="st-dl st-dl--ghost" href="/download"><svg class="st-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="st-dl__t"><span class="st-dl__main">Für Mac laden</span><span class="st-dl__sub">ab macOS 13</span></span></a>
+    <div class="st-hero__foot">
+      <p class="st-lead">Leute finden, Passwörter teilen, Aufgaben verteilen, Absprachen wiederfinden. Eine App für alles, was neben dem Projekt Nerven kostet.</p>
+      <div class="st-cta">
+        <a class="pill pill--lg" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-os" aria-hidden="true"><use href="#os-win"/></svg>Kostenlos für Windows laden</a>
+        <a class="pill pill--lg st-ghost" href="/download"><svg class="st-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a>
       </div>
     </div>
   </section>
 
-  <!-- Je Bereich ein Abschnitt: durchgestrichene Sorge, Lösung, Grafik -->
+  <!-- ============ SORGEN ============ -->
+  <section class="st-sec" id="sorgen" aria-labelledby="sorgen-title">
+    <h2 class="st-h2" id="sorgen-title" data-rv>Was dich vom Bauen abhält, streicht Xyntal.</h2>
+    <ul class="st-worries">
+      <li data-rv><a href="#leute"><span class="st-worry"><span>„Ich kenne niemanden, der das kann.“</span></span><span class="st-answer">Passende Leute finden</span></a></li>
+      <li data-rv><a href="#abzeichen"><span class="st-worry"><span>„Und wenn jemand nach zwei Wochen abspringt?“</span></span><span class="st-answer">Sehen, wie jemand arbeitet</span></a></li>
+      <li data-rv><a href="#rechte"><span class="st-worry"><span>„Das Passwort steht irgendwo im Chat.“</span></span><span class="st-answer">Passwörter sicher teilen</span></a></li>
+      <li data-rv><a href="#woche"><span class="st-worry"><span>„Wer macht das jetzt eigentlich?“</span></span><span class="st-answer">Aufgaben klar verteilen</span></a></li>
+      <li data-rv><a href="#woche"><span class="st-worry"><span>„Das hatten wir doch besprochen. Nur wo?“</span></span><span class="st-answer">Absprachen wiederfinden</span></a></li>
+      <li data-rv><a href="#automationen"><span class="st-worry"><span>„Der halbe Tag geht für Kleinkram drauf.“</span></span><span class="st-answer">Kleinkram abgeben</span></a></li>
+    </ul>
+  </section>
 
   <!-- ============ LEUTE FINDEN ============ -->
-  <section class="st-sec" id="leute" aria-labelledby="leute-title">
-    <div class="st-head">
-      <div>
-        <p class="st-worry" data-rv><span>„Ich kenne niemanden, der das kann.“</span></p>
-        <h2 class="st-h2" id="leute-title" data-rv>Xyntal schlägt dir die Leute vor.</h2>
-      </div>
+  <!-- Die Punkte zeichnet js/start.js. Die Auswahl zeigt über :has() die passende Person. -->
+  <section class="st-sec st-split" id="leute" aria-labelledby="leute-title" data-net>
+    <div>
+      <h2 class="st-h2" id="leute-title" data-rv>Xyntal schlägt dir die Leute vor.</h2>
       <p class="st-p" data-rv>Ob Mitgründung oder Hilfe für ein Projekt: Bei jedem Vorschlag steht, warum ihr zusammenpasst. <a href="/matching">So rechnet das Matching</a></p>
+      <fieldset class="st-chips" data-rv>
+        <legend>Wer fehlt dir gerade?</legend>
+        <label><input type="radio" name="suche" checked><span>Design</span></label>
+        <label><input type="radio" name="suche"><span>Entwicklung</span></label>
+        <label><input type="radio" name="suche"><span>Vertrieb</span></label>
+        <label><input type="radio" name="suche"><span>Finanzen</span></label>
+      </fieldset>
+      <div class="st-fits" aria-live="polite" data-rv>
+        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:9">9 von 10</dd></div><div><dt>Vision</dt><dd style="--n:8">8 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:7">7 von 10</dd></div></dl>
+        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:10">10 von 10</dd></div><div><dt>Vision</dt><dd style="--n:7">7 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:6">6 von 10</dd></div></dl>
+        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:8">8 von 10</dd></div><div><dt>Vision</dt><dd style="--n:9">9 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:9">9 von 10</dd></div></dl>
+        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:9">9 von 10</dd></div><div><dt>Vision</dt><dd style="--n:6">6 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:8">8 von 10</dd></div></dl>
+      </div>
     </div>
-    <div class="st-match" data-rv>
-      <p class="st-match__n"><strong>87</strong><span>von 100 Punkten, Beispiel für einen Vorschlag</span></p>
-      <ul class="st-match__bars">
-        <li class="is-95"><span>Ergänzende Fähigkeiten</span></li>
-        <li class="is-90"><span>Vision</span></li>
-        <li class="is-80"><span>Verfügbarkeit</span></li>
-        <li class="is-70"><span>Kommunikation</span></li>
-        <li class="is-60"><span>Vertrauen</span></li>
-      </ul>
-    </div>
+    <svg class="st-net" viewBox="-320 -320 640 640" aria-hidden="true" data-rv="fade">
+      <circle class="st-net__ring" r="120"/><circle class="st-net__ring" r="210"/><circle class="st-net__ring" r="300"/>
+      <g data-net-dots></g>
+      <circle class="st-net__me" r="34"/><text class="st-net__du" y="6">Du</text>
+      <text class="st-net__name">Elif</text><text class="st-net__name">Jonas</text><text class="st-net__name">Mara</text><text class="st-net__name">Tom</text>
+    </svg>
   </section>
 
   <!-- ============ VERTRAUEN ============ -->
   <section class="st-sec" id="abzeichen" aria-labelledby="ab-title">
     <div class="st-head">
-      <div>
-        <p class="st-worry" data-rv><span>„Und wenn jemand nach zwei Wochen abspringt?“</span></p>
-        <h2 class="st-h2" id="ab-title" data-rv>Du siehst vorher, wie jemand arbeitet.</h2>
-      </div>
+      <h2 class="st-h2" id="ab-title" data-rv>Du siehst vorher, wie jemand arbeitet.</h2>
       <p class="st-p" data-rv>Abzeichen zeigen erledigte Aufgaben, Bewertungen und fertige Projekte. Kaufen kann man keins davon. <a href="/abzeichen">Alle Abzeichen</a></p>
     </div>
     <ol class="st-medals" aria-label="Die fünf Stufen am Beispiel Chronomaster" data-rv-group>
-      <li data-rv><img src="assets/img/abzeichen/uhrwerk-1.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span>Bronze</span></li>
-      <li data-rv><img src="assets/img/abzeichen/uhrwerk-2.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span>Silber</span></li>
-      <li data-rv><img src="assets/img/abzeichen/uhrwerk-3.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span>Gold</span></li>
-      <li data-rv><img src="assets/img/abzeichen/uhrwerk-4.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span>Platin</span></li>
-      <li data-rv><img src="assets/img/abzeichen/uhrwerk-5.webp" width="256" height="256" loading="lazy" decoding="async" alt=""><span>Mythisch</span></li>
+      <li data-rv><img src="assets/img/abzeichen/uhrwerk-1.webp" width="256" height="256" loading="lazy" decoding="async" alt="">Bronze</li>
+      <li data-rv><img src="assets/img/abzeichen/uhrwerk-2.webp" width="256" height="256" loading="lazy" decoding="async" alt="">Silber</li>
+      <li data-rv><img src="assets/img/abzeichen/uhrwerk-3.webp" width="256" height="256" loading="lazy" decoding="async" alt="">Gold</li>
+      <li data-rv><img src="assets/img/abzeichen/uhrwerk-4.webp" width="256" height="256" loading="lazy" decoding="async" alt="">Platin</li>
+      <li data-rv><img src="assets/img/abzeichen/uhrwerk-5.webp" width="256" height="256" loading="lazy" decoding="async" alt="">Mythisch</li>
     </ol>
   </section>
 
   <!-- ============ PASSWÖRTER ============ -->
-  <!-- data-access: Recht je Rolle in der Reihenfolge der Auswahl (edit, view, none). Umschalten: js/start.js -->
-  <section class="st-sec st-who" id="rechte" aria-labelledby="rechte-title" data-who>
-    <div class="st-who__side">
-      <p class="st-worry" data-rv><span>„Das Passwort steht irgendwo im Chat.“</span></p>
-      <h2 class="st-h2" id="rechte-title" data-rv>Alle sehen nur, was sie brauchen.</h2>
-      <p class="st-p" data-rv>Im Passwort-Manager für dein Team entscheidest du, wer was sieht und ändert. Geht jemand, zeigt Xyntal, welche Passwörter du ändern musst. Lesen können wir keines davon. Wähl eine Rolle:</p>
-      <fieldset class="st-roles" data-rv>
-        <legend class="st-sr">Rolle auswählen</legend>
-        <label><input type="radio" name="rolle" checked><span>Du</span></label>
-        <label><input type="radio" name="rolle"><span>Marketing</span></label>
-        <label><input type="radio" name="rolle"><span>Buchhaltung</span></label>
-        <label><input type="radio" name="rolle"><span>Aushilfe</span></label>
-      </fieldset>
-      <div class="st-who__say" aria-live="polite">
-        <p>Du hast alles angelegt, siehst alles und darfst alles ändern.</p>
-        <p hidden>Marketing pflegt Instagram und den Newsletter selbst. Hosting und Shop sind nur zum Nachsehen.</p>
-        <p hidden>Die Buchhaltung ändert den Zugang für Rechnungen und sieht das Banking. Instagram geht sie nichts an.</p>
-        <p hidden>Die Aushilfe sieht zwei Zugänge und kann keinen davon ändern.</p>
-      </div>
-    </div>
-    <ul class="st-keys" data-rv>
-      <li data-access="edit edit none view"><span class="st-keys__n">Instagram</span></li>
-      <li data-access="edit edit none none"><span class="st-keys__n">Newsletter</span></li>
-      <li data-access="edit view none none"><span class="st-keys__n">Hosting</span></li>
-      <li data-access="edit none view none"><span class="st-keys__n">Banking</span></li>
-      <li data-access="edit view view view"><span class="st-keys__n">Shop</span></li>
-      <li data-access="edit none edit none"><span class="st-keys__n">Rechnungen</span></li>
-    </ul>
-  </section>
-
-  <!-- ============ AUFGABEN ============ -->
-  <section class="st-sec" id="aufgaben" aria-labelledby="auf-title">
-    <div class="st-head">
+  <!-- Spalte = Rolle, Punkt = Recht: is-edit (ändern), is-view (ansehen), is-none (unsichtbar) -->
+  <section class="st-band" id="rechte" aria-labelledby="rechte-title">
+    <div class="st-split">
       <div>
-        <p class="st-worry" data-rv><span>„Wer macht das jetzt eigentlich?“</span></p>
-        <h2 class="st-h2" id="auf-title" data-rv>An jeder Aufgabe steht ein Name.</h2>
+        <h2 class="st-h2" id="rechte-title" data-rv>Alle sehen nur, was sie brauchen.</h2>
+        <p class="st-p" data-rv>Im Passwort-Manager für dein Team entscheidest du, wer was sieht und ändert. Geht jemand, zeigt Xyntal, welche Passwörter du ändern musst. Lesen können wir keines davon.</p>
+        <ul class="st-legend" data-rv>
+          <li><i class="st-dot is-edit"></i>ansehen und ändern</li>
+          <li><i class="st-dot is-view"></i>nur ansehen</li>
+          <li><i class="st-dot is-none"></i>taucht nicht auf</li>
+        </ul>
       </div>
-      <p class="st-p" data-rv>Im Arbeitsbereich steht, wer was bis wann erledigt. Ändert sich etwas, sieht es das ganze Team sofort. Hak ruhig etwas ab:</p>
+      <div class="st-rights" data-rv>
+        <table>
+          <thead><tr>
+            <td></td>
+            <th scope="col"><label><input type="radio" name="rolle"><span>Du</span></label></th>
+            <th scope="col"><label><input type="radio" name="rolle" checked><span>Marketing</span></label></th>
+            <th scope="col"><label><input type="radio" name="rolle"><span>Büro</span></label></th>
+            <th scope="col"><label><input type="radio" name="rolle"><span>Aushilfe</span></label></th>
+          </tr></thead>
+          <tbody>
+            <tr><th scope="row"><span>Instagram</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td></tr>
+            <tr><th scope="row"><span>Newsletter</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
+            <tr><th scope="row"><span>Hosting</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
+            <tr><th scope="row"><span>Banking</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
+            <tr><th scope="row"><span>Shop</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td></tr>
+            <tr><th scope="row"><span>Rechnungen</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
+          </tbody>
+        </table>
+        <div class="st-says" aria-live="polite">
+          <p>Du hast alles angelegt, siehst alles und darfst alles ändern.</p>
+          <p>Marketing pflegt Instagram und den Newsletter selbst. Hosting und Shop sind nur zum Nachsehen.</p>
+          <p>Das Büro ändert den Zugang für Rechnungen und sieht das Banking. Instagram taucht dort nicht auf.</p>
+          <p>Die Aushilfe sieht zwei Zugänge und kann keinen davon ändern.</p>
+        </div>
+      </div>
     </div>
-    <ul class="st-tasks" data-rv>
-      <li><label><input type="checkbox" checked><span class="st-tasks__t">Domain sichern</span><span class="st-tasks__w">Mara, Montag</span></label></li>
-      <li><label><input type="checkbox"><span class="st-tasks__t">Angebot schreiben</span><span class="st-tasks__w">Jonas, Mittwoch</span></label></li>
-      <li><label><input type="checkbox"><span class="st-tasks__t">Prototyp testen</span><span class="st-tasks__w">Elif, Freitag</span></label></li>
-    </ul>
   </section>
 
-  <!-- ============ ABSPRACHEN ============ -->
-  <section class="st-sec st-talk" id="absprachen" aria-labelledby="talk-title">
-    <div>
-      <p class="st-worry" data-rv><span>„Das hatten wir doch besprochen. Nur wo?“</span></p>
-      <h2 class="st-h2" id="talk-title" data-rv>Alles liegt beim Projekt.</h2>
-      <p class="st-p" data-rv>Nachrichten, Anrufe, Dateien mit Versionen, Notizen und der Kalender sind in derselben App. Niemand sucht mehr in fünf Programmen.</p>
+  <!-- ============ WOCHE ============ -->
+  <!-- --a und --b: erster und letzter Tag einer Aufgabe. Aus dem gewählten Tag (--day) folgt, ob sie läuft oder fertig ist. -->
+  <section class="st-sec" id="woche" aria-labelledby="woche-title">
+    <div class="st-head">
+      <h2 class="st-h2" id="woche-title" data-rv>Alle wissen, was wann dran ist.</h2>
+      <p class="st-p" data-rv>An jeder Aufgabe steht ein Name und ein Termin. Nachrichten, Anrufe, Dateien und Kalender liegen beim selben Projekt. Geh die Woche durch:</p>
     </div>
-    <ul class="st-chat" aria-label="Beispiel für ein Gespräch" data-rv-group>
-      <li data-rv>Nehmen wir jetzt Logo B?</li>
-      <li class="is-me" data-rv>Ja. Liegt als Version 4 bei den Dateien.</li>
-      <li data-rv>Super. Freitag um 10 zeigen wir es?</li>
-      <li class="is-me" data-rv>Steht schon im Kalender.</li>
-    </ul>
+    <div class="st-week" data-week data-rv>
+      <fieldset class="st-days">
+        <legend class="st-sr">Wochentag auswählen</legend>
+        <label><input type="radio" name="tag" checked><span>Mo</span></label>
+        <label><input type="radio" name="tag"><span>Di</span></label>
+        <label><input type="radio" name="tag"><span>Mi</span></label>
+        <label><input type="radio" name="tag"><span>Do</span></label>
+        <label><input type="radio" name="tag"><span>Fr</span></label>
+      </fieldset>
+      <ul class="st-bars">
+        <li style="--a:1;--b:1"><b>Domain</b><span>Mara</span></li>
+        <li style="--a:2;--b:4"><b>Angebot schreiben</b><span>Jonas</span></li>
+        <li style="--a:1;--b:2"><b>Logo auswählen</b><span>Elif</span></li>
+        <li style="--a:3;--b:5"><b>Prototyp testen</b><span>Elif</span></li>
+        <li style="--a:2;--b:3"><b>Texte schreiben</b><span>Mara</span></li>
+        <li style="--a:4;--b:5"><b>Demo vorbereiten</b><span>Jonas</span></li>
+      </ul>
+      <div class="st-says" aria-live="polite">
+        <p>Mara legt die Aufgaben an. Alle sehen sofort, was bei ihnen liegt.</p>
+        <p>Jonas fragt im Chat nach dem Logo. Version 4 liegt schon bei den Dateien.</p>
+        <p>Mara ruft Elif direkt in der App an. Danach steht alles in den Notizen.</p>
+        <p>Das Angebot ist fertig, einen Tag vor der Demo.</p>
+        <p>Demo um 10. Der Termin steht bei allen im Kalender.</p>
+      </div>
+    </div>
   </section>
 
   <!-- ============ KLEINKRAM ============ -->
   <section class="st-sec" id="automationen" aria-labelledby="auto-title">
-    <div class="st-head">
-      <div>
-        <p class="st-worry" data-rv><span>„Der halbe Tag geht für Kleinkram drauf.“</span></p>
-        <h2 class="st-h2" id="auto-title" data-rv>Wiederkehrendes läuft allein.</h2>
-      </div>
-      <p class="st-p" data-rv>Automationen übernehmen feste Abläufe, und die Xyntal-KI beantwortet Fragen zu deinen Projekten. Dein eigenes Claude kannst du auch anbinden. <a href="/claude-verbinden">So geht das</a></p>
+    <h2 class="st-h2" id="auto-title" data-rv>Wiederkehrendes läuft allein.</h2>
+    <p class="st-rule" data-rv>
+      <span>Wenn</span> <mark>eine Aufgabe erledigt ist</mark>
+      <span>dann</span> <mark>bekommt das Team eine Nachricht</mark>
+      <span>und</span> <mark>die nächste Aufgabe wird angelegt</mark>
+    </p>
+    <div class="st-cols">
+      <div data-rv><h3>Automationen</h3><p class="st-p">Du legst einen Ablauf einmal fest. Danach erledigt Xyntal ihn jedes Mal für dich.</p></div>
+      <div data-rv><h3>Xyntal-KI</h3><p class="st-p">Sie beantwortet Fragen zu deinen Projekten, direkt in der App.</p></div>
+      <div data-rv><h3>Dein eigenes Claude</h3><p class="st-p">Verbinde es mit Xyntal, dann arbeitet es mit deinen Aufgaben und Dateien. <a href="/claude-verbinden">So geht das</a></p></div>
     </div>
-    <ol class="st-flow" data-rv-group>
-      <li data-rv><span>Wenn</span>eine Aufgabe erledigt ist</li>
-      <li data-rv><span>dann</span>bekommt das Team eine Nachricht</li>
-      <li data-rv><span>und</span>die nächste Aufgabe wird angelegt</li>
-    </ol>
-    <nav class="st-more" aria-label="Mehr von Xyntal" data-rv>
-      <p>Mehr von Xyntal</p>
-      <a href="/xchange">Xchange</a><a href="/vorlagen">Marktplatz</a><a href="/sites">Xyntal Sites</a><a href="/automate">Xyntal Automate</a><a href="/build">Xyntal Build</a><a href="/studio">Xyntal Studio</a>
-    </nav>
+  </section>
+
+  <!-- ============ MEHR ============ -->
+  <section class="st-sec st-split st-split--top" aria-labelledby="mehr-title">
+    <h2 class="st-h2" id="mehr-title" data-rv>Mehr von Xyntal</h2>
+    <ul class="st-more" data-rv>
+      <li><a href="/xchange"><b>Xchange</b><span>Die Discord-Community von Xyntal</span></a></li>
+      <li><a href="/vorlagen"><b>Marktplatz</b><span>Designs für deine Xyntal-Karte</span></a></li>
+      <li><a href="/sites"><b>Xyntal Sites</b><span>Websites zum Festpreis, ab 790 €</span></a></li>
+      <li><a href="/automate"><b>Xyntal Automate</b><span>Anfragen, Termine und Belege automatisch</span></a></li>
+      <li><a href="/build"><b>Xyntal Build</b><span>Software auf Anfrage, 480 € pro Tag</span></a></li>
+      <li><a href="/studio"><b>Xyntal Studio</b><span>3D-Videos, Immobilien und Grafik, ab 150 €</span></a></li>
+    </ul>
   </section>
 
   <!-- ============ FRAGEN ============ -->
-  <section class="faq" id="fragen" aria-labelledby="faq-title">
+  <section class="st-sec st-split st-split--top" id="fragen" aria-labelledby="faq-title">
     <h2 class="st-h2" id="faq-title" data-rv>Kurze Antworten</h2>
     <div class="faq__list" data-rv-group>
       <div class="qa" data-rv>
@@ -285,17 +322,15 @@
   </section>
 
   <!-- ============ LADEN ============ -->
-  <section class="end" id="konto" aria-labelledby="end-title">
-    <h2 class="end__h" data-rv data-words id="end-title">Welche Sorge streichst du zuerst?</h2>
-    <div class="end__foot">
-      <div id="download" class="dl" data-rv>
-        <p class="end__note">App laden, Konto anlegen, loslegen. Keine Bewerbung, keine Warteliste.</p>
-        <div class="dl__grid">
-          <a class="dl__tile" href="https://api.xyntal.de/app/download?platform=windows"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></svg><span class="dl__txt">Für Windows laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
-          <a class="dl__tile" href="/download"><svg class="dl__ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.632-3.325 1.658-3.41-.04-.012-3.178-1.218-3.214-4.85-.028-3.035 2.476-4.49 2.59-4.555-1.418-2.082-3.627-2.317-4.4-2.35-1.998-.158-3.718 1.108-4.614 1.108zM15.696 3.9c.85-.994 1.419-2.38 1.27-3.758-1.18.048-2.645.8-3.5 1.781-.77.875-1.423 2.31-1.256 3.661 1.317.102 2.653-.672 3.486-1.684z"/></svg><span class="dl__txt">Für Mac laden</span><span class="pill__arr" aria-hidden="true">↓</span></a>
-        </div>
+  <section class="st-end" id="konto" aria-labelledby="end-title">
+    <h2 class="st-h2" data-rv id="end-title">Welche Sorge streichst du zuerst?</h2>
+    <div class="st-end__foot" id="download" data-rv>
+      <p class="st-lead">App laden, Konto anlegen, loslegen. Keine Bewerbung, keine Warteliste.</p>
+      <div class="st-cta">
+        <a class="pill pill--lg" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a>
+        <a class="pill pill--lg st-ghost" href="/download"><svg class="st-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a>
+        <a class="pill pill--lg st-ghost" href="/login#registrieren">Konto anlegen</a>
       </div>
-      <a class="pill pill--lg" href="/login#registrieren" data-apply>Konto anlegen <span class="pill__arr" aria-hidden="true">→</span></a>
     </div>
   </section>
 </main>
@@ -333,11 +368,11 @@
 </footer>
 
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/hero-gl.js?v=18" defer></script>
-<script src="/i18n-en.js?v=266" defer></script>
+<script src="js/hero-gl.js?v=19" defer></script>
+<script src="/i18n-en.js?v=267" defer></script>
 <script src="/i18n.js?v=38" defer></script>
 <script src="js/neu.js?v=19" defer></script>
-<script src="js/start.js?v=6" defer></script>
+<script src="js/start.js?v=7" defer></script>
 <script src="/site-chat.js?v=25" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>

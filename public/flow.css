@@ -51,7 +51,7 @@ h1 { line-height: 1.04; }
 h2 { line-height: 1.08; }
 
 /* Startseite (start.css / neu.css): große Überschriften ruhiger setzen */
-.st-h1__a, .hero__l--b, .hero__l--d, .sec-title { letter-spacing: -.045em; line-height: .98; }
+.hero__l--b, .hero__l--d, .sec-title { letter-spacing: -.045em; line-height: .98; }
 .st-h1__b, .hero__l--a, .hero__l--c { letter-spacing: -.03em; font-weight: 400; }
 
 /* ---------- 5. Feste Schriftgrößen ---------- */
