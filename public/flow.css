@@ -51,10 +51,8 @@ h1 { line-height: 1.04; }
 h2 { line-height: 1.08; }
 
 /* Startseite (start.css / neu.css): große Überschriften ruhiger setzen */
-.st-h1__a, .hero__l--b, .hero__l--d, .st-many__h, .sec-title { letter-spacing: -.045em; line-height: .98; }
+.st-h1__a, .hero__l--b, .hero__l--d, .sec-title { letter-spacing: -.045em; line-height: .98; }
 .st-h1__b, .hero__l--a, .hero__l--c { letter-spacing: -.03em; font-weight: 400; }
-.st-many__num { letter-spacing: -.06em; }
-.st-card__h, .st-pane__h { letter-spacing: -.03em; }
 
 /* ---------- 5. Feste Schriftgrößen ---------- */
 body { font-size: 16px; line-height: 1.6; }
@@ -69,7 +67,7 @@ body { font-size: 16px; line-height: 1.6; }
 
 /* ---------- 3. Linien ---------- */
 /* Karten mit Kontur als Innenschatten (Startseite, Tarife) bekommen beim Hover eine etwas hellere Kante */
-:where(.st-chip, .st-card, .dl__tile, .xs-card, .xm-detail, .card, .plan) { transition: box-shadow var(--fx-t) var(--fx-ease), border-color var(--fx-t) var(--fx-ease), background-color var(--fx-t) var(--fx-ease), transform var(--fx-t) var(--fx-ease); }
+:where(.dl__tile, .xs-card, .xm-detail, .card, .plan) { transition: box-shadow var(--fx-t) var(--fx-ease), border-color var(--fx-t) var(--fx-ease), background-color var(--fx-t) var(--fx-ease), transform var(--fx-t) var(--fx-ease); }
 
 /* ---------- 4. Bewegung ---------- */
 /* Grundübergang für alles Anklickbare, falls die Seite selbst keinen setzt */
@@ -101,8 +99,6 @@ html.lenis, html.lenis-smooth { scroll-behavior: auto !important; }
 }
 
 /* Manrope läuft breiter als die schmale Archivo: große Zeilen etwas kleiner, damit Umbrüche bleiben */
-.st-h1__a { font-size: clamp(2.4rem, 6.2vw, 6.2rem); }
-.st-many__h { font-size: clamp(1.8rem, 3.4vw, 3.4rem); }
 .hero__l--b, .hero__l--c { font-size: min(12.5vw, 20svh); }
 
 /* Dünne Zeilen (.thin, Unterzeilen) nicht zusammenquetschen: Manrope wirkt dünn schon bei 300 */
@@ -111,7 +107,7 @@ html.lenis, html.lenis-smooth { scroll-behavior: auto !important; }
 /* Keine Mini-Überschriften (Etiketten in Großbuchstaben/Mono, oft mit Linie davor) über Überschriften – nico 8.12.2026.
    Nur ausgeblendet, nicht aus dem HTML gelöscht: Skripte (i18n, community-live, Weihnachten) greifen teils darauf zu. */
 .mono.label:not(.hero__tag), .eyebrow, .about-kicker, .bl-eyebrow, .inv-eyebrow, .live-kicker,
-.xs-label, .koop-eyebrow, .koop-pill, .xc-kicker, .xc-label:has(+ h2), .st-card__n,
+.xs-label, .koop-eyebrow, .koop-pill, .xc-kicker, .xc-label:has(+ h2),
 .bl-short__lbl, .bl-toc__h { display: none !important; }
 /* Startseite: „App für Windows und Mac“ weg, der Weihnachtsgeschenk-Hinweis an derselben Stelle bleibt */
 .hero__tag > .hero__beta, .hero__tag::before { display: none !important; }
@@ -127,7 +123,7 @@ html:not(.xmas-gift-on) .hero__tag:not(.is-xg), html.beta-in .hero__tag:not(.is-
    generierten Block darunter (tools/theme-light.cjs). Hier nur, was sich nicht ableiten lässt. */
 html { color-scheme: dark; }
 /* Schwarz statt Grau (Dez 2026): im dunklen Design ist der Seitengrund aller Seiten reines Schwarz wie die Startseite
-   (css/produkte.css). Die Abzeichen-Seite hatte ein eigenes Nachtblau (css/abzeichen.css), das hier neutral wird.
+   (css/start.css). Die Abzeichen-Seite hatte ein eigenes Nachtblau (css/abzeichen.css), das hier neutral wird.
    Flächen darüber (#1B1B19 …) bleiben, damit Karten und Felder sich weiter abheben. */
 html:not([data-theme="light"]) {
   --bg-121211: #000000; --rgb-bg-121211: 0, 0, 0;
