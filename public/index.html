@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
   <link rel="stylesheet" href="/site-header.css?v=29-logo-m1-m2-m3">
   <link rel="stylesheet" href="/winter.css?v=2">
-  <link rel="stylesheet" href="css/start.css?v=10">
+  <link rel="stylesheet" href="css/start.css?v=11">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=10-noxmas"></script>
@@ -61,14 +61,6 @@
       <g fill="none" stroke-linecap="round" stroke-width="60">
         <path d="M140 140 Q 300 212 372 372" stroke="url(#xb)" mask="url(#xgap)"/>
         <path d="M140 372 Q 212 212 372 140" stroke="url(#xa)"/>
-      </g>
-    </symbol>
-    <!-- Großes X im Hero (Ersatz ohne WebGL): Farben „Tinte & Signal“ wie in js/hero-gl.js -->
-    <linearGradient id="xhb" x1="140" y1="140" x2="372" y2="372" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EDE8DD"/><stop offset="1" stop-color="#D9D2C2"/></linearGradient>
-    <symbol id="mark-hero" viewBox="100 100 312 312">
-      <g fill="none" stroke-linecap="round" stroke-width="60">
-        <path d="M140 140 Q 300 212 372 372" stroke="url(#xhb)" mask="url(#xgap)"/>
-        <path d="M140 372 Q 212 212 372 140" style="stroke: var(--ac-fill)"/>
       </g>
     </symbol>
     <symbol id="os-win" viewBox="0 0 24 24"><path d="M2 4.6l8.2-1.1v7.9H2zM11.2 3.4L22 2v9.4H11.2zM2 12.6h8.2v7.9L2 19.4zM11.2 12.6H22V22l-10.8-1.5z"/></symbol>
@@ -116,16 +108,20 @@
 
 <main id="inhalt">
 
+  <!-- Szenen: 3D-Bilder aus Glas (assets/img/glas), fürs Handy im Hochformat. Filme spielt js/start.js ab. -->
+
   <!-- ============ EINSTIEG ============ -->
-  <section class="hero st-hero" data-hero aria-labelledby="hero-title">
-    <canvas class="hero__gl" data-hero-gl aria-hidden="true"></canvas>
-    <!-- Ersatz ohne WebGL (Handy, reduzierte Bewegung): das Logo als SVG -->
-    <svg class="hero__fallback" aria-hidden="true"><use href="#mark-hero"/></svg>
-    <h1 class="hero__h st-h1" id="hero-title">
-      <span class="hero__l"><span>Du baust.</span></span>
-      <span class="hero__l st-h1__b"><span>Xyntal nimmt dir den Rest ab.</span></span>
-    </h1>
-    <div class="st-hero__foot">
+  <section class="st-szene st-szene--links st-hero" aria-labelledby="hero-title">
+    <picture class="st-szene__bild">
+      <source media="(max-width: 859px)" srcset="assets/img/glas/einstieg-hoch.webp">
+      <img src="assets/img/glas/einstieg.webp" width="2160" height="1152" fetchpriority="high" alt="">
+    </picture>
+    <video class="st-szene__bild" data-film="assets/img/glas/einstieg.mp4" muted playsinline loop aria-hidden="true"></video>
+    <div class="st-szene__text">
+      <h1 class="st-h1" id="hero-title">
+        <span class="hero__l"><span>Du baust.</span></span>
+        <span class="hero__l st-h1__b"><span>Xyntal nimmt dir den Rest ab.</span></span>
+      </h1>
       <p class="st-lead">Leute finden, Passwörter teilen, Aufgaben verteilen, Absprachen wiederfinden. Eine App für alles, was neben dem Projekt Nerven kostet.</p>
       <div class="st-cta">
         <a class="pill pill--lg" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-os" aria-hidden="true"><use href="#os-win"/></svg>Kostenlos für Windows laden</a>
@@ -141,38 +137,22 @@
       <li data-rv><a href="#leute"><span class="st-worry"><span>„Ich kenne niemanden, der das kann.“</span></span><span class="st-answer">Passende Leute finden</span></a></li>
       <li data-rv><a href="#abzeichen"><span class="st-worry"><span>„Und wenn jemand nach zwei Wochen abspringt?“</span></span><span class="st-answer">Sehen, wie jemand arbeitet</span></a></li>
       <li data-rv><a href="#rechte"><span class="st-worry"><span>„Das Passwort steht irgendwo im Chat.“</span></span><span class="st-answer">Passwörter sicher teilen</span></a></li>
-      <li data-rv><a href="#woche"><span class="st-worry"><span>„Wer macht das jetzt eigentlich?“</span></span><span class="st-answer">Aufgaben klar verteilen</span></a></li>
-      <li data-rv><a href="#woche"><span class="st-worry"><span>„Das hatten wir doch besprochen. Nur wo?“</span></span><span class="st-answer">Absprachen wiederfinden</span></a></li>
+      <li data-rv><a href="#aufgaben"><span class="st-worry"><span>„Wer macht das jetzt eigentlich?“</span></span><span class="st-answer">Aufgaben klar verteilen</span></a></li>
+      <li data-rv><a href="#aufgaben"><span class="st-worry"><span>„Das hatten wir doch besprochen. Nur wo?“</span></span><span class="st-answer">Absprachen wiederfinden</span></a></li>
       <li data-rv><a href="#automationen"><span class="st-worry"><span>„Der halbe Tag geht für Kleinkram drauf.“</span></span><span class="st-answer">Kleinkram abgeben</span></a></li>
     </ul>
   </section>
 
   <!-- ============ LEUTE FINDEN ============ -->
-  <!-- Die Punkte zeichnet js/start.js. Die Auswahl zeigt über :has() die passende Person. -->
-  <section class="st-sec st-split" id="leute" aria-labelledby="leute-title" data-net>
-    <div>
+  <section class="st-szene st-szene--oben st-szene--hell" id="leute" aria-labelledby="leute-title">
+    <picture class="st-szene__bild">
+      <source media="(max-width: 859px)" srcset="assets/img/glas/leute-hoch.webp">
+      <img src="assets/img/glas/leute.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+    </picture>
+    <div class="st-szene__text">
       <h2 class="st-h2" id="leute-title" data-rv>Xyntal schlägt dir die Leute vor.</h2>
       <p class="st-p" data-rv>Ob Mitgründung oder Hilfe für ein Projekt: Bei jedem Vorschlag steht, warum ihr zusammenpasst. <a href="/matching">So rechnet das Matching</a></p>
-      <fieldset class="st-chips" data-rv>
-        <legend>Wer fehlt dir gerade?</legend>
-        <label><input type="radio" name="suche" checked><span>Design</span></label>
-        <label><input type="radio" name="suche"><span>Entwicklung</span></label>
-        <label><input type="radio" name="suche"><span>Vertrieb</span></label>
-        <label><input type="radio" name="suche"><span>Finanzen</span></label>
-      </fieldset>
-      <div class="st-fits" aria-live="polite" data-rv>
-        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:9">9 von 10</dd></div><div><dt>Vision</dt><dd style="--n:8">8 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:7">7 von 10</dd></div></dl>
-        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:10">10 von 10</dd></div><div><dt>Vision</dt><dd style="--n:7">7 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:6">6 von 10</dd></div></dl>
-        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:8">8 von 10</dd></div><div><dt>Vision</dt><dd style="--n:9">9 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:9">9 von 10</dd></div></dl>
-        <dl class="st-fit"><div><dt>Ergänzende Fähigkeiten</dt><dd style="--n:9">9 von 10</dd></div><div><dt>Vision</dt><dd style="--n:6">6 von 10</dd></div><div><dt>Verfügbarkeit</dt><dd style="--n:8">8 von 10</dd></div></dl>
-      </div>
     </div>
-    <svg class="st-net" viewBox="-320 -320 640 640" aria-hidden="true" data-rv="fade">
-      <circle class="st-net__ring" r="120"/><circle class="st-net__ring" r="210"/><circle class="st-net__ring" r="300"/>
-      <g data-net-dots></g>
-      <circle class="st-net__me" r="34"/><text class="st-net__du" y="6">Du</text>
-      <text class="st-net__name">Elif</text><text class="st-net__name">Jonas</text><text class="st-net__name">Mara</text><text class="st-net__name">Tom</text>
-    </svg>
   </section>
 
   <!-- ============ VERTRAUEN ============ -->
@@ -191,94 +171,46 @@
   </section>
 
   <!-- ============ PASSWÖRTER ============ -->
-  <!-- Spalte = Rolle, Punkt = Recht: is-edit (ändern), is-view (ansehen), is-none (unsichtbar) -->
-  <section class="st-band" id="rechte" aria-labelledby="rechte-title">
-    <div class="st-split">
-      <div>
-        <h2 class="st-h2" id="rechte-title" data-rv>Alle sehen nur, was sie brauchen.</h2>
-        <p class="st-p" data-rv>Im Passwort-Manager für dein Team entscheidest du, wer was sieht und ändert. Geht jemand, zeigt Xyntal, welche Passwörter du ändern musst. Lesen können wir keines davon.</p>
-        <ul class="st-legend" data-rv>
-          <li><i class="st-dot is-edit"></i>ansehen und ändern</li>
-          <li><i class="st-dot is-view"></i>nur ansehen</li>
-          <li><i class="st-dot is-none"></i>taucht nicht auf</li>
-        </ul>
-      </div>
-      <div class="st-rights" data-rv>
-        <table>
-          <thead><tr>
-            <td></td>
-            <th scope="col"><label><input type="radio" name="rolle"><span>Du</span></label></th>
-            <th scope="col"><label><input type="radio" name="rolle" checked><span>Marketing</span></label></th>
-            <th scope="col"><label><input type="radio" name="rolle"><span>Büro</span></label></th>
-            <th scope="col"><label><input type="radio" name="rolle"><span>Aushilfe</span></label></th>
-          </tr></thead>
-          <tbody>
-            <tr><th scope="row"><span>Instagram</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td></tr>
-            <tr><th scope="row"><span>Newsletter</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
-            <tr><th scope="row"><span>Hosting</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
-            <tr><th scope="row"><span>Banking</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
-            <tr><th scope="row"><span>Shop</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td><td><i class="st-dot is-view"></i><span class="st-sr">ansehen</span></td></tr>
-            <tr><th scope="row"><span>Rechnungen</span></th><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td><td><i class="st-dot is-edit"></i><span class="st-sr">ändern</span></td><td><i class="st-dot is-none"></i><span class="st-sr">unsichtbar</span></td></tr>
-          </tbody>
-        </table>
-        <div class="st-says" aria-live="polite">
-          <p>Du hast alles angelegt, siehst alles und darfst alles ändern.</p>
-          <p>Marketing pflegt Instagram und den Newsletter selbst. Hosting und Shop sind nur zum Nachsehen.</p>
-          <p>Das Büro ändert den Zugang für Rechnungen und sieht das Banking. Instagram taucht dort nicht auf.</p>
-          <p>Die Aushilfe sieht zwei Zugänge und kann keinen davon ändern.</p>
-        </div>
-      </div>
+  <section class="st-szene st-szene--links" id="rechte" aria-labelledby="rechte-title">
+    <picture class="st-szene__bild">
+      <source media="(max-width: 859px)" srcset="assets/img/glas/rechte-hoch.webp">
+      <img src="assets/img/glas/rechte.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+    </picture>
+    <div class="st-szene__text">
+      <h2 class="st-h2" id="rechte-title" data-rv>Alle sehen nur, was sie brauchen.</h2>
+      <p class="st-p" data-rv>Im Passwort-Manager für dein Team entscheidest du, wer was sieht und ändert. Geht jemand, zeigt Xyntal, welche Passwörter du ändern musst. Lesen können wir keines davon.</p>
     </div>
   </section>
 
-  <!-- ============ WOCHE ============ -->
-  <!-- --a und --b: erster und letzter Tag einer Aufgabe. Aus dem gewählten Tag (--day) folgt, ob sie läuft oder fertig ist. -->
-  <section class="st-sec" id="woche" aria-labelledby="woche-title">
-    <div class="st-head">
-      <h2 class="st-h2" id="woche-title" data-rv>Alle wissen, was wann dran ist.</h2>
-      <p class="st-p" data-rv>An jeder Aufgabe steht ein Name und ein Termin. Nachrichten, Anrufe, Dateien und Kalender liegen beim selben Projekt. Geh die Woche durch:</p>
-    </div>
-    <div class="st-week" data-week data-rv>
-      <fieldset class="st-days">
-        <legend class="st-sr">Wochentag auswählen</legend>
-        <label><input type="radio" name="tag" checked><span>Mo</span></label>
-        <label><input type="radio" name="tag"><span>Di</span></label>
-        <label><input type="radio" name="tag"><span>Mi</span></label>
-        <label><input type="radio" name="tag"><span>Do</span></label>
-        <label><input type="radio" name="tag"><span>Fr</span></label>
-      </fieldset>
-      <ul class="st-bars">
-        <li style="--a:1;--b:1"><b>Domain</b><span>Mara</span></li>
-        <li style="--a:2;--b:4"><b>Angebot schreiben</b><span>Jonas</span></li>
-        <li style="--a:1;--b:2"><b>Logo auswählen</b><span>Elif</span></li>
-        <li style="--a:3;--b:5"><b>Prototyp testen</b><span>Elif</span></li>
-        <li style="--a:2;--b:3"><b>Texte schreiben</b><span>Mara</span></li>
-        <li style="--a:4;--b:5"><b>Demo vorbereiten</b><span>Jonas</span></li>
-      </ul>
-      <div class="st-says" aria-live="polite">
-        <p>Mara legt die Aufgaben an. Alle sehen sofort, was bei ihnen liegt.</p>
-        <p>Jonas fragt im Chat nach dem Logo. Version 4 liegt schon bei den Dateien.</p>
-        <p>Mara ruft Elif direkt in der App an. Danach steht alles in den Notizen.</p>
-        <p>Das Angebot ist fertig, einen Tag vor der Demo.</p>
-        <p>Demo um 10. Der Termin steht bei allen im Kalender.</p>
-      </div>
+  <!-- ============ AUFGABEN ============ -->
+  <section class="st-szene st-szene--rechts st-szene--hell" id="aufgaben" aria-labelledby="auf-title">
+    <picture class="st-szene__bild">
+      <source media="(max-width: 859px)" srcset="assets/img/glas/aufgaben-hoch.webp">
+      <img src="assets/img/glas/aufgaben.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+    </picture>
+    <div class="st-szene__text">
+      <h2 class="st-h2" id="auf-title" data-rv>Alle wissen, was wann dran ist.</h2>
+      <p class="st-p" data-rv>An jeder Aufgabe steht ein Name und ein Termin. Nachrichten, Anrufe, Dateien und Kalender liegen beim selben Projekt.</p>
     </div>
   </section>
 
   <!-- ============ KLEINKRAM ============ -->
-  <section class="st-sec" id="automationen" aria-labelledby="auto-title">
-    <h2 class="st-h2" id="auto-title" data-rv>Wiederkehrendes läuft allein.</h2>
-    <p class="st-rule" data-rv>
-      <span>Wenn</span> <mark>eine Aufgabe erledigt ist</mark>
-      <span>dann</span> <mark>bekommt das Team eine Nachricht</mark>
-      <span>und</span> <mark>die nächste Aufgabe wird angelegt</mark>
-    </p>
-    <div class="st-cols">
-      <div data-rv><h3>Automationen</h3><p class="st-p">Du legst einen Ablauf einmal fest. Danach erledigt Xyntal ihn jedes Mal für dich.</p></div>
-      <div data-rv><h3>Xyntal-KI</h3><p class="st-p">Sie beantwortet Fragen zu deinen Projekten, direkt in der App.</p></div>
-      <div data-rv><h3>Dein eigenes Claude</h3><p class="st-p">Verbinde es mit Xyntal, dann arbeitet es mit deinen Aufgaben und Dateien. <a href="/claude-verbinden">So geht das</a></p></div>
+  <section class="st-szene st-szene--oben" id="automationen" aria-labelledby="auto-title">
+    <picture class="st-szene__bild">
+      <source media="(max-width: 859px)" srcset="assets/img/glas/ablauf-hoch.webp">
+      <img src="assets/img/glas/ablauf.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+    </picture>
+    <video class="st-szene__bild" data-film="assets/img/glas/ablauf.mp4" muted playsinline aria-hidden="true"></video>
+    <div class="st-szene__text">
+      <h2 class="st-h2" id="auto-title" data-rv>Wiederkehrendes läuft allein.</h2>
+      <p class="st-p" data-rv>Ist eine Aufgabe erledigt, bekommt das Team eine Nachricht, und die nächste wird angelegt.</p>
     </div>
   </section>
+  <div class="st-cols">
+    <div data-rv><h3>Automationen</h3><p class="st-p">Du legst einen Ablauf einmal fest. Danach erledigt Xyntal ihn jedes Mal für dich.</p></div>
+    <div data-rv><h3>Xyntal-KI</h3><p class="st-p">Sie beantwortet Fragen zu deinen Projekten, direkt in der App.</p></div>
+    <div data-rv><h3>Dein eigenes Claude</h3><p class="st-p">Verbinde es mit Xyntal, dann arbeitet es mit deinen Aufgaben und Dateien. <a href="/claude-verbinden">So geht das</a></p></div>
+  </div>
 
   <!-- ============ MEHR ============ -->
   <section class="st-sec st-split st-split--top" aria-labelledby="mehr-title">
@@ -367,11 +299,10 @@
 </footer>
 
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="js/hero-gl.js?v=20" defer></script>
-<script src="/i18n-en.js?v=267" defer></script>
+<script src="/i18n-en.js?v=268" defer></script>
 <script src="/i18n.js?v=38" defer></script>
 <script src="js/neu.js?v=19" defer></script>
-<script src="js/start.js?v=7" defer></script>
+<script src="js/start.js?v=8" defer></script>
 <script src="/site-chat.js?v=25" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>

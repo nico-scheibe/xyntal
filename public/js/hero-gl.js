@@ -1,9 +1,8 @@
 /* ==========================================================================
-   Xyntal · Einstieg: Logo und Zeichen aus Lichtpunkten
+   Xyntal · Einstieg: das Logo aus Lichtpunkten
 
    Jeder Punkt hat einen festen Platz auf einer der zwei Logo-Linien.
-   Am Anfang liegen alle verstreut und finden zusammen, danach wechseln sie
-   zwischen Logo, zwei Personen, Schloss und Haken (SHAPES). Die Maus (oder der
+   Am Anfang liegen alle verstreut und finden zusammen. Die Maus (oder der
    Finger) schiebt sie auseinander, danach suchen sie ihren Platz wieder.
 
    Die Physik läuft auf der CPU (ein paar tausend Punkte, je eine Feder).
@@ -130,10 +129,10 @@
   // Linie B: lila → blau (liegt oben).  Linie A: blau → cyan (hat die Lücke, wo B kreuzt).
   var CURVE_B = [[140, 372], [212, 212], [372, 140]];
   var CURVE_A = [[140, 140], [300, 212], [372, 372]];
-  // Farben „Tinte & Signal“: Linie B Salbei (#4D8575 → #70A899), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
-  var OR1 = [0.30, 0.52, 0.46], OR2 = [0.44, 0.66, 0.60], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
-  // Helles Design (html[data-theme="light"], session-share.js): Tannengrün und Tinte, normal gemischt statt Licht addiert
-  var OR1L = [0.11, 0.28, 0.25], OR2L = [0.17, 0.42, 0.38], PAL = [0.08, 0.08, 0.075], SBL = [0.24, 0.235, 0.22];
+  // Farben „Tinte & Signal“: Linie B Türkis (#5FB3A9 → #8CCFC6), Linie A Papier, kein reines Weiß (#EDE8DD → #D9D2C2)
+  var OR1 = [0.37, 0.70, 0.66], OR2 = [0.55, 0.81, 0.78], PA = [0.93, 0.91, 0.87], SB = [0.85, 0.82, 0.76];
+  // Helles Design (html[data-theme="light"], session-share.js): dunkles Türkis und Tinte, normal gemischt statt Licht addiert
+  var OR1L = [0.12, 0.43, 0.39], OR2L = [0.18, 0.51, 0.47], PAL = [0.08, 0.08, 0.075], SBL = [0.24, 0.235, 0.22];
   function isLight() { return document.documentElement.getAttribute('data-theme') === 'light'; }
 
   function bez(c, t) {
@@ -191,37 +190,6 @@
     }
     paint();
   })();
-  // ---------- Weitere Zeichen: dieselben Punkte, andere Plätze ----------
-  // Je Zeichen ein Test, ob ein Punkt (Fläche 512) zur dunklen (0) oder türkisen (1) Hälfte gehört.
-  function person(x, y, mid) { return Math.hypot(x - mid, y - 160) < 50 || (y < 396 && Math.hypot((x - mid) / 88, (y - 396) / 160) < 1); }
-  function nearLine(x, y, x1, y1, x2, y2, r) {
-    var dx = x2 - x1, dy = y2 - y1, t = Math.min(1, Math.max(0, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)));
-    return Math.hypot(x - x1 - t * dx, y - y1 - t * dy) < r;
-  }
-  function keyhole(x, y, grow) { return Math.hypot(x - 256, y - 325) < 24 + grow || nearLine(x, y, 256, 325, 256, 372, 11 + grow); }
-  var SHAPES = [unit].concat(tree ? [] : [
-    function (x, y, teal) { return person(x, y, teal ? 352 : 160); },
-    function (x, y, teal) {
-      if (teal) return Math.hypot(Math.max(Math.abs(x - 256) - 100, 0), Math.max(Math.abs(y - 343) - 57, 0)) < 40 && !keyhole(x, y, 8);
-      return y < 238 && Math.abs((y < 202 ? Math.hypot(x - 256, y - 202) : Math.abs(x - 256)) - 78) < 20;
-    },
-    function (x, y, teal) {
-      if (teal) return nearLine(x, y, 186, 262, 238, 314, 20) || nearLine(x, y, 238, 314, 334, 206, 20);
-      return Math.abs(Math.hypot(x - 256, y - 256) - 168) < 16;
-    }
-  ].map(function (test) {
-    var u = unit.slice();
-    for (var i = 0; i < N_MARK; i++) {
-      var x, y;
-      do { x = 60 + Math.random() * 392; y = 60 + Math.random() * 392; } while (!test(x, y, kind[i]));
-      var halo = Math.random() < 0.1 ? 34 : 0;
-      u[i * 2] = (x + gauss() * halo - 256) / 400; u[i * 2 + 1] = (y + gauss() * halo - 262) / 400;
-    }
-    return u;
-  }));
-  var HOLD = 5;   // Sekunden je Zeichen
-  var shape = 0;
-
   function paint() { // Farben je Design; der Lichtbaum (Weihnachten) färbt selbst
     var L = isLight();
     for (var i = 0; i < N; i++) {
@@ -251,10 +219,6 @@
 
   // ---------- Größe und Platz des Logos ----------
   var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, size = 0, placed = false;
-  function place() {
-    var u = SHAPES[shape];
-    for (var i = 0; i < N_MARK; i++) { home[i * 2] = cx + u[i * 2] * size; home[i * 2 + 1] = cy + u[i * 2 + 1] * size; }
-  }
   function layout() {
     var r = hero.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
@@ -263,10 +227,10 @@
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     small = W <= 760;
     if (small) { size = Math.min(W * 0.92, H * 0.46); cx = W * 0.56; cy = 84 + size * 0.52; }
-    else { size = Math.min(H * 0.76, W * 0.46); cx = W * 0.75; cy = H * 0.5; }
-    place();
+    else { size = Math.min(H * 0.84, W * 0.5); cx = W * 0.74; cy = H * 0.47; }
     for (var i = 0; i < N; i++) {
-      if (i >= N_MARK) { home[i * 2] = unit[i * 2] * W; home[i * 2 + 1] = unit[i * 2 + 1] * H; }
+      if (i < N_MARK) { home[i * 2] = cx + unit[i * 2] * size; home[i * 2 + 1] = cy + unit[i * 2 + 1] * size; }
+      else { home[i * 2] = unit[i * 2] * W; home[i * 2 + 1] = unit[i * 2 + 1] * H; }
       if (!placed) {       // Start: verstreut (oder gleich am Platz in der ruhigen Fassung)
         if (calm) { pos[i * 3] = home[i * 2]; pos[i * 3 + 1] = home[i * 2 + 1]; }
         else {
@@ -396,8 +360,6 @@
   function sim(now, steps) {
     var t = (now - t0) / 1000;
     fade = scene ? scene.fadeAt(t) : fade + (1 - fade) * 0.04;
-    var turn = Math.floor(Math.max(0, t) / HOLD) % SHAPES.length;
-    if (turn !== shape) { shape = turn; place(); }
     if (scene) scene.frame(t, now);   // Baum-Ziele, Faktoren, Farben
     // Ohne Zeiger wandert ein stiller Störer durchs Logo, damit das Bild lebt.
     var px = ptr.x, py = ptr.y, R = small ? 90 : 150, force = 7;
