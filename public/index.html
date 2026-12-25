@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
   <link rel="stylesheet" href="/site-header.css?v=29-logo-m1-m2-m3">
   <link rel="stylesheet" href="/winter.css?v=2">
-  <link rel="stylesheet" href="css/start.css?v=12">
+  <link rel="stylesheet" href="css/start.css?v=13">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=10-noxmas"></script>
@@ -108,14 +108,15 @@
 
 <main id="inhalt">
 
-  <!-- Szenen: 3D-Bilder (assets/img/glas), fürs Handy im Hochformat. Den Film spielt js/start.js ab. -->
+  <!-- Szenen: 3D-Bilder (assets/img/nacht), fürs Handy im Hochformat. Den Film spielt js/start.js ab. -->
 
   <!-- ============ EINSTIEG ============ -->
   <section class="st-szene st-szene--links st-hero" aria-labelledby="hero-title">
     <picture class="st-szene__bild">
-      <source media="(max-width: 859px)" srcset="assets/img/glas/relief-hoch.webp">
-      <img src="assets/img/glas/relief.webp" width="2160" height="1152" fetchpriority="high" alt="">
+      <source media="(max-width: 859px)" srcset="assets/img/nacht/einstieg-hoch.webp">
+      <img src="assets/img/nacht/einstieg.webp" width="2160" height="1152" fetchpriority="high" alt="">
     </picture>
+    <video class="st-szene__bild" data-film="assets/img/nacht/einstieg.mp4" muted playsinline aria-hidden="true"></video>
     <div class="st-szene__text">
       <h1 class="st-h1" id="hero-title">
         <span class="hero__l"><span>Du baust.</span></span>
@@ -143,10 +144,10 @@
   </section>
 
   <!-- ============ LEUTE FINDEN ============ -->
-  <section class="st-szene st-szene--oben st-szene--hell" id="leute" aria-labelledby="leute-title">
+  <section class="st-szene st-szene--oben" id="leute" aria-labelledby="leute-title">
     <picture class="st-szene__bild">
-      <source media="(max-width: 859px)" srcset="assets/img/glas/leute-hoch.webp">
-      <img src="assets/img/glas/leute.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+      <source media="(max-width: 859px)" srcset="assets/img/nacht/leute-hoch.webp">
+      <img src="assets/img/nacht/leute.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
     </picture>
     <div class="st-szene__text">
       <h2 class="st-h2" id="leute-title" data-rv>Xyntal schlägt dir die Leute vor.</h2>
@@ -172,8 +173,8 @@
   <!-- ============ PASSWÖRTER ============ -->
   <section class="st-szene st-szene--links" id="rechte" aria-labelledby="rechte-title">
     <picture class="st-szene__bild">
-      <source media="(max-width: 859px)" srcset="assets/img/glas/rechte-hoch.webp">
-      <img src="assets/img/glas/rechte.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+      <source media="(max-width: 859px)" srcset="assets/img/nacht/rechte-hoch.webp">
+      <img src="assets/img/nacht/rechte.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
     </picture>
     <div class="st-szene__text">
       <h2 class="st-h2" id="rechte-title" data-rv>Alle sehen nur, was sie brauchen.</h2>
@@ -182,10 +183,10 @@
   </section>
 
   <!-- ============ AUFGABEN ============ -->
-  <section class="st-szene st-szene--rechts st-szene--hell" id="aufgaben" aria-labelledby="auf-title">
+  <section class="st-szene st-szene--rechts" id="aufgaben" aria-labelledby="auf-title">
     <picture class="st-szene__bild">
-      <source media="(max-width: 859px)" srcset="assets/img/glas/aufgaben-hoch.webp">
-      <img src="assets/img/glas/aufgaben.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+      <source media="(max-width: 859px)" srcset="assets/img/nacht/aufgaben-hoch.webp">
+      <img src="assets/img/nacht/aufgaben.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
     </picture>
     <div class="st-szene__text">
       <h2 class="st-h2" id="auf-title" data-rv>Alle wissen, was wann dran ist.</h2>
@@ -196,10 +197,10 @@
   <!-- ============ KLEINKRAM ============ -->
   <section class="st-szene st-szene--oben" id="automationen" aria-labelledby="auto-title">
     <picture class="st-szene__bild">
-      <source media="(max-width: 859px)" srcset="assets/img/glas/ablauf-hoch.webp">
-      <img src="assets/img/glas/ablauf.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
+      <source media="(max-width: 859px)" srcset="assets/img/nacht/ablauf-hoch.webp">
+      <img src="assets/img/nacht/ablauf.webp" width="2160" height="1152" loading="lazy" decoding="async" alt="">
     </picture>
-    <video class="st-szene__bild" data-film="assets/img/glas/ablauf.mp4" muted playsinline aria-hidden="true"></video>
+    <video class="st-szene__bild" data-film="assets/img/nacht/ablauf.mp4" muted playsinline aria-hidden="true"></video>
     <div class="st-szene__text">
       <h2 class="st-h2" id="auto-title" data-rv>Wiederkehrendes läuft allein.</h2>
       <p class="st-p" data-rv>Ist eine Aufgabe erledigt, bekommt das Team eine Nachricht, und die nächste wird angelegt.</p>
