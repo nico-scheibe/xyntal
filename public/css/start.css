@@ -1,5 +1,5 @@
 /* Startseite (index.html). Ergänzt css/neu.css, Farben über deren Variablen.
-   Die großen Bilder sind 3D-Szenen aus Glas (assets/img/glas). */
+   Die großen Bilder sind 3D-Szenen (assets/img/glas). */
 
 :root {
   --st-h1: clamp(2.75rem, 6.2vw, 6rem);
@@ -114,7 +114,7 @@ body > .nav:not(.is-top) { --nh-pad: clamp(10px, 1.7vw, 24px); }
   .st-szene { min-height: 132vw; }
   .st-szene .st-szene__text { display: block; align-self: start; width: auto; padding: 32px 24px; }
   .st-szene .st-p { margin-top: 20px; }
-  .st-hero { min-height: 0; background: #0F302A; }
+  .st-hero { min-height: 0; background: #0F4336; }
   .st-hero .st-szene__text { padding-bottom: 76vw; }
   .st-hero .st-szene__bild { top: auto; height: 139vw; -webkit-mask-image: linear-gradient(transparent, #000 40%); mask-image: linear-gradient(transparent, #000 40%); }
   .st-szene video { display: none; }
