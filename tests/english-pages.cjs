@@ -57,7 +57,7 @@ const root = path.resolve(__dirname, '../public');
       if (p !== 'mitglieder') assert.ok(sitemap.includes(`<loc>https://xyntal.com${en(p)}</loc>`), 'Sitemap ' + en(p));
     }
     // Stichproben für den Text
-    assert.match((await get('xyntal.com', '/en')).body, /You build\./);
+    assert.match((await get('xyntal.com', '/en')).body, /The app for people building something together/);
     assert.match((await get('xyntal.com', '/en/pricing')).body, /Free costs nothing\./);
     // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
     const enKoop = (await get('xyntal.com', '/en/partnerships')).body;
