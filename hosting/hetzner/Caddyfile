@@ -175,13 +175,10 @@ bot.xyntal.de {
 
 # Vorschau von Farwello (eigenes Docker-Projekt in /opt/farwello, Repo nico-scheibe/farwello).
 # Die ganze Seite liegt hinter einem Seitenpasswort, das Farwello selbst prüft. Läuft sie nicht, antwortet diese Adresse mit 502.
-# DNS bei IONOS: A "farwello" → 91.98.171.233, AAAA "farwello" → 2a01:4f8:1c19:5598::1.
-farwello.xyntal.com {
+# DNS bei IONOS: A "@" → 91.98.171.233, AAAA "@" → 2a01:4f8:1c19:5598::1.
+xyntal.info {
 	encode zstd gzip
-	reverse_proxy farwello-farwello-1:4174 {
-		# Das Anmelde-Cookie von Xyntal gilt für alle Unterdomains von .xyntal.com. Farwello bekommt es nicht zu sehen.
-		header_up Cookie "(^|;\s*)xy-[^;]*" ""
-	}
+	reverse_proxy farwello-farwello-1:4174
 }
 
 # Eigene Domains der Mitglieder: alle übrigen Adressen. Die Website entscheidet anhand des
