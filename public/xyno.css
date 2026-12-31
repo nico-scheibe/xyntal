@@ -1,0 +1,25 @@
+/* Xyno, der Begleiter (xyno.js). Farben wie der Chat (site-chat.css), damit er auf jeder Seite passt. */
+.xy { position: fixed; inset: 0; z-index: 61; pointer-events: none; --xy-bg: var(--bg-181817, #181817); --xy-text: var(--fg-eceae4, #ECEAE4); --xy-line: var(--bd-45453f, #45453F); font: 400 15px/1.45 "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--xy-text); }
+.xy[hidden], .xy.is-chat .xy-fig { display: none; }
+.xy button { font: inherit; color: inherit; cursor: pointer; margin: 0; }
+.xy-fig { position: absolute; left: 0; top: 0; width: 132px; height: 132px; padding: 0; border: 0; background: none; box-shadow: none; border-radius: 50%; pointer-events: auto; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.xy-fig.is-weg { pointer-events: none; }
+.xy-fig.is-sanft { transition: transform .3s cubic-bezier(.3, .8, .4, 1); }
+.xy-fig canvas { display: block; width: 100%; height: 100%; transition: transform .2s; }
+.xy-fig:hover canvas { transform: translateY(-3px); }
+.xy-fig:focus-visible { outline: 2px solid var(--xy-text); outline-offset: -6px; }
+.xy-blase { position: absolute; width: max-content; max-width: min(306px, calc(100vw - 24px)); padding: 16px 44px 16px 18px; border: 1px solid var(--xy-line); border-radius: 20px; background: var(--xy-bg); box-shadow: 0 14px 40px rgba(0, 0, 0, calc(.35 * var(--sh-k, 1))); pointer-events: auto; animation: xy-da .22s cubic-bezier(.2, .8, .3, 1); }
+.xy-blase[hidden], .xy-wahl[hidden] { display: none; }
+.xy-blase p { margin: 0; padding: 0; font: inherit; color: inherit; text-wrap: pretty; }
+.xy-wahl { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px -26px 0 0; }
+.xy .xy-wahl button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--xy-text) 12%, transparent); font-size: 14px; font-weight: 600; }
+.xy .xy-wahl button:first-child { background: var(--xy-text); color: var(--xy-bg); }
+.xy .xy-wahl button:focus-visible, .xy-zu:focus-visible { outline: 2px solid var(--xy-text); outline-offset: 2px; }
+.xy .xy-zu { position: absolute; right: 6px; top: 6px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; opacity: .7; }
+.xy .xy-zu:hover { opacity: 1; }
+.xy-zu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.sc.has-xyno .sc-open { display: none; }
+.sc-xyno { display: block; width: 48px; height: 48px; flex: none; border-radius: 50%; background: rgba(140, 207, 198, .28) url(/assets/img/xyno/kopf.webp?v=1) center 20% / 116% no-repeat; }
+@keyframes xy-da { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .xy-blase { animation: none; } .xy-fig canvas, .xy-fig.is-sanft { transition: none; } }
+@media print { .xy { display: none; } }

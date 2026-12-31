@@ -55,7 +55,9 @@ html:not([data-theme="light"]) .mw-himmel::before { content: ""; position: absol
 @keyframes mw-welle { to { transform: translate3d(-50%, 0, 0); } }
 .mw-xyno { right: calc(var(--pad) - 5vw); bottom: 3%; width: min(56vw, 92svh); }
 .mw-lutz { left: 30%; bottom: 8.5%; width: min(19vw, 32svh); animation: mw-schaukeln 5s ease-in-out infinite; }
-.mw-boot { left: 47%; bottom: calc(40% - 7.5vw); width: clamp(40px, 4.6vw, 72px); transform-origin: 50% 90%; animation: mw-schaukeln 6s ease-in-out infinite; }
+/* Das Boot fährt mit der hinteren Welle mit: zweimal im Abstand einer Welle, damit die Schleife nicht springt */
+.mw-boot { position: absolute; left: 5%; top: 19.5%; width: clamp(40px, 4.6vw, 72px); margin-top: calc(clamp(40px, 4.6vw, 72px) * -.8); transform-origin: 50% 90%; animation: mw-schaukeln 6s ease-in-out infinite; }
+.mw-boot + .mw-boot { left: 55%; }
 .mw-boot .r { fill: var(--mw-tinte); } .mw-boot .s { fill: #FFFDF7; } .mw-boot .k { fill: var(--mw-koralle); }
 @keyframes mw-schaukeln { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(7px) rotate(2.5deg); } }
 
@@ -193,7 +195,6 @@ html:not([data-theme="light"]) .mw-himmel::before { content: ""; position: absol
   .mw-w { min-width: 1500px; } .mw-w1 { height: 27%; } .mw-w2 { height: 19%; } .mw-w3 { height: 12%; } .mw-w4 { height: 6%; }
   .mw-xyno { right: 50%; translate: 50% 0; bottom: 1%; width: min(100vw, 430px); }
   .mw-lutz { left: 0; bottom: 3%; width: 128px; }
-  .mw-boot { left: 78%; bottom: calc(27% - 40px); }
   .mw-tabs button { padding: 0 14px; font-size: .95rem; }
   .mw-auf button { grid-template-columns: auto minmax(0, 1fr); gap: 2px 14px; } .mw-auf svg { grid-row: span 2; } .mw-auf__wer { grid-column: 2; }
   .mw-abz { grid-template-columns: repeat(2, minmax(0, 1fr)); }

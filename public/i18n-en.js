@@ -7569,6 +7569,7 @@ window.XYNTAL_EN = {
   "Webdesign": "Web design",
   "3D-Videos, Immobilien und Grafik, ab 150 €": "3D videos, real estate and graphics, from €150",
   // Xyno und Lutz, /maskottchen (31.12.2026)
+  "Auf der Website heißt der Assistent Xyno. Welches Outfit du für ihn gewählt hast, merkt sich dein Browser im lokalen Speicher; ob er sich in diesem Tab schon vorgestellt hat, im Sitzungsspeicher. Beides verlässt deinen Browser nicht.": "On the website, the assistant is called Xyno. Your browser remembers the outfit you picked for him in local storage, and whether he has already introduced himself in this tab in session storage. Neither leaves your browser.",
   "Xyno und Lutz: die Maskottchen von Xyntal": "Xyno and Lutz: the Xyntal mascots",
   "Lern Xyno, den Kraken von Xyntal, und Lutz, den Otter von Xchange, kennen. Lass sie tanzen, zieh sie um und frag sie, wo du was findest.": "Meet Xyno, the Xyntal octopus, and Lutz, the Xchange otter. Make them dance, change their outfits and ask them where to find things.",
   "Xyno, der Krake, und Lutz, der Otter": "Xyno the octopus and Lutz the otter",

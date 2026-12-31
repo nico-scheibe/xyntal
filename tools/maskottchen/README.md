@@ -8,3 +8,9 @@ Die beiden Maskottchen (Seite /maskottchen) sind mit Blender gerechnet: `pip ins
 - Neue Bewegung oder neues Outfit: danach auch in public/js/maskottchen.js (`TUN`), public/maskottchen.html und public/i18n-en.js eintragen.
 
 `figur.py` und `w.py` sind Hilfsfunktionen (Formen, Stoffe, Hüte, Licht, Kamera).
+
+## Xyno als Begleiter
+
+`public/xyno.js` setzt Xyno auf alle Seiten mit dem Chat (`site-chat.js`), außer auf Profilseiten der Mitglieder, bei den Nachrichten und im Admin. Seine Sätze und Rundgänge stehen oben in `SEITEN`.
+Eigene kleine Bilder: `DUO_AUS=/tmp/klein python3.13 duo.py folge x-ruhe pur 256 14` (auch x-schwimmt, x-gruss, x-zeigt), dann `python3 packen-xyno.py /tmp/klein /tmp/duo`.
+Wer eine Überschrift mit id umbenennt, prüft mit `node tests/xyno-begleiter.cjs`, ob der Rundgang noch passt.

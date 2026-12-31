@@ -178,6 +178,26 @@ def tanz(n, t, kl):
             else: b = (u - .68) / .32; o = (-1.62 + 3.24 * b, -.62 - .85 * S(math.pi * b), 1.95 - .62 * S(math.pi * b))
             kopie(g, i, o, math.tau * u + i)
         return X
+    if n == 'x-ruhe':
+        # atmet, wiegt sich, blinzelt einmal
+        f = gruppe(0, 0, 0); f.parent = g; a = 1 + .018 * S(ph); f.scale = (a, a, 2 - a); f.rotation_euler = (0, rad(2.5 * S(ph)), rad(-8 + 3 * S(ph)))
+        sp = lambda s, v: ([(s * .45, -.14, .95), (s * 1.0, -.45, .74), (s * 1.42, -.62, .86 + .05 * S(ph + v)), (s * 1.62, -.62, 1.28 + .08 * S(ph + v)), (s * 1.50, -.60, 1.66 + .10 * S(ph + v - .5)), (s * 1.24, -.60, 1.62 + .10 * S(ph + v - .8))], (-s, 0, .2))
+        xyno(f, [sp(1, 0), sp(-1, 1.4)] + [boden(a_, 1 + .03 * S(ph + i), d) for i, (a_, d) in enumerate(((38, -1), (-38, 1), (100, 1), (-100, -1), (150, 1), (-150, -1)))], blick=(.10 * S(ph), .04), zu=.70 < t < .80, kleid_=kl); return X
+    if n == 'x-gruss':
+        f = gruppe(0, 0, 0); f.parent = g; f.rotation_euler = (0, rad(4 * S(ph)), rad(-8)); w = .30 * S(2 * ph)
+        wi = ([(.45, -.12, .95), (1.0, -.25, .80), (1.5, -.35, 1.30), (1.56 + .2 * w, -.40, 2.05), (1.46 + .7 * w, -.42, 2.65), (1.56 + 1.2 * w, -.42, 3.05), (1.78 + 1.5 * w, -.42, 3.22)], (-.6, -1, 0)); xyno(f, [wi, boden(-75, .95, -1)] + B4, mund='offen', blick=(.06, .05), kleid_=kl); return X
+    if n == 'x-schwimmt':
+        # Kopf voran nach links, die Arme ziehen sich zusammen und öffnen sich
+        o = .5 + .5 * C(ph); f = gruppe(1.15 - .12 * S(ph), 0, 1.05 + .06 * S(ph)); f.parent = g; f.rotation_euler = (0, rad(-58), 0); k = gruppe(); k.parent = f; k.rotation_euler = (0, 0, rad(10)); k.scale = (1 + .04 * o, 1 + .04 * o, 1.03 - .06 * o); A = []
+        for i in range(8):
+            a = rad(i * 45 + 20); d = Vector((math.sin(a), -math.cos(a), 0)); r = .34 + .62 * o; u = .10 * S(ph + i)
+            A.append(([d * .40 + Vector((0, 0, .85)), d * (.62 + .30 * o) + Vector((0, 0, .42)), d * (r + .22) + Vector((u, 0, -.02)), d * (r + .10) + Vector((-u, 0, -.52)), d * (r - .06) + Vector((u, 0, -.98)), d * (r + .06) + Vector((0, 0, -1.32))], tuple(-d)))
+        xyno(k, A, mund='offen', blick=(-.10, .12), kleid_=kl); return (0, 0, 2.05), 6.2
+    if n == 'x-zeigt':
+        # zeigt nach links oben auf die Sprechblase oder die Seite
+        f = gruppe(0, 0, 0); f.parent = g; f.rotation_euler = (0, rad(-4 + 1.5 * S(ph)), rad(12)); q = .10 * S(ph)
+        ze = ([(-.45, -.14, .95), (-1.0, -.45, .95), (-1.42 - q, -.62, 1.45), (-1.80 - q, -.66, 1.95), (-2.20 - q, -.66, 2.35)], (0, 0, -1)); hu = ([(.45, -.14, .95), (1.15, -.40, .95), (1.55, -.50, 1.35), (1.30, -.70, 1.62), (.98, -.85, 1.46)], (-1, 0, 0))
+        xyno(f, [ze, hu] + B4, mund='offen', blick=(-.14, .08), kleid_=kl); return X
     if n == 'l-floss':
         q = S(ph); v = C(ph); f = gruppe(.0, 0, 0); f.parent = g; f.location = (-.16 * q, 0, .03 * C(2 * ph)); f.rotation_euler = (0, rad(-7 * q), 0)
         ar = lambda s: arm(s, (s * .70 + .28 * q, -.55 * s * v - .05, 1.50), (.25 * s + 1.05 * q, -.92 * s * v, 1.05 + .15 * abs(q)))
@@ -209,6 +229,6 @@ def rechne(n, pix=700, proben=32):
     if 'glanz' in figur.w.MAT: figur.w.MAT['glanz'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 1
     s.cycles.samples = proben; s.render.filepath = f'{AUS}/{n}.png'; os.makedirs(AUS, exist_ok=True); bpy.ops.render.render(write_still=True)
 if __name__ == '__main__':
-    if sys.argv[1] == 'folge': folge(*sys.argv[2:4]); sys.exit()
+    if sys.argv[1] == 'folge': folge(*sys.argv[2:4], *(int(x) for x in sys.argv[4:6])); sys.exit()
     p, q = (int(x) for x in (sys.argv[2:4] + ['700', '32'][len(sys.argv[2:4]):]))
     for n in sys.argv[1].split(','): rechne(n, p, q)
