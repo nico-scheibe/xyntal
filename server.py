@@ -20,7 +20,8 @@ PUBLIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "public")
 WIDGET_CSP = ("sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
               "img-src data: blob: https://xyntal.com https://db.xyntal.de; media-src data: blob: https://db.xyntal.de; font-src data:; "
               "connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'")
-MOVED_PAGES = {"/brief": "/ueber-uns", "/partner": "/kooperationen"}
+MOVED_PAGES = {"/brief": "/ueber-uns", "/partner": "/kooperationen",
+               **{f"/{p}": "/" for p in ("dienstleistungen", "services", "sites", "automate", "build", "studio")}}
 
 
 class Handler(SimpleHTTPRequestHandler):

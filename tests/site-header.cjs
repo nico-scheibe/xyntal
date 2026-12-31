@@ -10,11 +10,9 @@ assert.match(headerFor('preise.html'), /<a class="nav-dd__item" href="\/preise" 
 assert.ok(!headerFor('404.html').includes('class="nav-main" href="/preise"'), 'Preise stehen im Menü „Produkte“, nicht als eigener Hauptlink');
 assert.match(headerFor('404.html'), /<summary>Produkte<\/summary>[\s\S]*?href="\/abzeichen"[^\n]*\n\s*<a class="nav-dd__item" href="\/preise">[^\n]*\n\s*<\/div>/, 'Preise ist der letzte Eintrag unter „Produkte“');
 assert.match(headerFor('abzeichen.html'), /<a class="nav-dd__item" href="\/abzeichen" aria-current="page">/);
-// Dachmarke (docs/PLAN-DACHMARKE.md im App-Repo): Aufklapp-Menüs „Produkte“ und „Für Firmen“
+// Dachmarke (docs/PLAN-DACHMARKE.md im App-Repo): Aufklapp-Menü „Produkte“; Dienstleistungen für Firmen gibt es hier nicht mehr (31.12.2026)
 assert.match(headerFor('404.html'), /<summary>Produkte<\/summary>/);
-assert.match(headerFor('404.html'), /<summary>Für Firmen<\/summary>/);
-for (const item of ['/sites', '/automate', '/build']) assert.ok(headerFor('404.html').includes(`href="${item}"`), 'Für Firmen fehlt: ' + item);
-assert.match(headerFor('sites.html'), /<a class="nav-dd__item" href="\/sites" aria-current="page">/);
+for (const item of ['/dienstleistungen', '/sites', '/automate', '/build', '/studio']) assert.ok(!headerFor('404.html').includes(`href="${item}"`), 'Dienstleistung noch im Menü: ' + item);
 assert.match(headerFor('index.html'), /<a class="nav-dd__item" href="\/" aria-current="page">/);
 assert.ok(!headerFor('404.html').includes('href="/ueber-uns"'), 'Über uns gehört in den Footer, nicht in die Kopfzeile');
 assert.match(headerFor('admin.html', 'href="/login?next=admin" data-account'), /href="\/login\?next=admin" data-account/);

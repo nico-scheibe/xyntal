@@ -22,8 +22,8 @@ const root = path.resolve(__dirname, '../public');
   });
   try {
     // beta fehlt bewusst: seit „Beta-Bewerbung von der Website entfernen“ ist beta.html nur noch eine Weiterleitung (noindex, unten geprüft)
-    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren', 'xyntal-karte-erstellen-anleitung', 'xyntal-karte-design-anleitung', 'karten-vorlagen-nutzen-anleitung', 'profilseite-gestalten-baukasten', 'profilseite-elemente-frei-platzieren', 'warteliste-domain-statistik-seite', 'profilseite-mit-wirkung', 'so-funktioniert-das-matching', 'abzeichen-und-vertrauensstufe', 'xchange-discord-community-anleitung', 'claude-mit-xyntal-verbinden-mcp', 'xyntal-app-installieren-mac-windows', 'leute-einladen-und-praemien-bekommen', 'sites', 'automate', 'build', 'studio', 'dienstleistungen'];
-    const slugs = { preise: 'pricing', mitglieder: 'members', abzeichen: 'badges', 'ueber-uns': 'about', unternehmen: 'companies', gruender: 'founders', entwickler: 'developers', designer: 'designers', kooperationen: 'partnerships', dienstleistungen: 'services' };
+    const pages = ['index', 'matching', 'demo', 'preise', 'unternehmen', 'ueber-uns', 'community', 'mitglieder', 'community-richtlinien', 'kuendigen', 'xchange', 'kooperationen', 'abzeichen', 'entwickler', 'designer', 'gruender', 'blog', 'mitgruender-finden-leitfaden', 'technischen-mitgruender-finden', 'mitgruender-vereinbarung-klaeren', 'xyntal-karte-erstellen-anleitung', 'xyntal-karte-design-anleitung', 'karten-vorlagen-nutzen-anleitung', 'profilseite-gestalten-baukasten', 'profilseite-elemente-frei-platzieren', 'warteliste-domain-statistik-seite', 'profilseite-mit-wirkung', 'so-funktioniert-das-matching', 'abzeichen-und-vertrauensstufe', 'xchange-discord-community-anleitung', 'claude-mit-xyntal-verbinden-mcp', 'xyntal-app-installieren-mac-windows', 'leute-einladen-und-praemien-bekommen'];
+    const slugs = { preise: 'pricing', mitglieder: 'members', abzeichen: 'badges', 'ueber-uns': 'about', unternehmen: 'companies', gruender: 'founders', entwickler: 'developers', designer: 'designers', kooperationen: 'partnerships' };
     const en = (p) => (p === 'index' ? '/en' : '/en/' + (slugs[p] || p)), de = (p) => (p === 'index' ? '/' : '/' + p);
     const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
     for (const p of pages) {
@@ -86,6 +86,7 @@ const root = path.resolve(__dirname, '../public');
       ['xyntal.com', '/brief', 301, 'https://xyntal.com/ueber-uns'], ['xyntal.com', '/en/brief', 301, 'https://xyntal.com/en/about'], ['xyntal.com', '/brief.html?x=1', 301, 'https://xyntal.com/ueber-uns?x=1'],
       // frühere Partnerseite: heute „Kooperationen“
       ['xyntal.com', '/partner', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/partner.html', 301, 'https://xyntal.com/kooperationen'], ['xyntal.com', '/en/partner', 301, 'https://xyntal.com/en/partnerships'],
+      ...['dienstleistungen', 'services', 'sites', 'automate', 'build', 'studio'].flatMap((p) => [['xyntal.com', '/' + p, 301, 'https://xyntal.com/'], ['xyntal.com', '/en/' + p, 301, 'https://xyntal.com/en']]),
       ['xyntal.com', '/en/agb', 302, '/agb'], ['xyntal.com', '/en/login?next=beta', 302, '/login?next=beta'],
     ]) {
       const r = await get(host, url);

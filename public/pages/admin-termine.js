@@ -1,11 +1,10 @@
-// /admin – Termine: Erstgespräche, die Firmen auf xyntal.com/dienstleistungen buchen.
+// /admin – Termine: Erstgespräche, die Firmen über einen Terminlink (xyntal.com/termin/…) buchen.
 // Routen /me/booking/… des App-Servers (nur Staff-Inhaber und -Admins).
 (() => {
   const X = window.XyntalApp, P = window.XyntalAdminPlatform;
   const panel = document.querySelector('[data-panel="termine"]');
   if (!X || !P || !panel) return;
   const { esc } = X;
-  const SITE = /xyntal\.(com|de)$/.test(location.hostname) ? "https://xyntal.com" : "";
   const DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
   const S = { settings: null, types: [], blocked: [], bookings: [], editWeek: false };
 
@@ -45,11 +44,10 @@
     const live = s.enabled && S.types.some((t) => t.active && t.publicLink);
     panel.innerHTML = `
       <div class="panel-heading"><div><h2>Termine</h2>
-        <p class="hint">Firmen buchen auf xyntal.com/dienstleistungen ein Gespräch mit dir. Gebuchte Termine landen auch in deinem Xyntal-Kalender.</p></div>
+        <p class="hint">Deine Terminarten sind über ihren Link xyntal.com/termin/… buchbar. Gebuchte Termine landen auch in deinem Xyntal-Kalender.</p></div>
         <div class="row-actions">
           <span class="xt-state">${live ? pill("Buchbar", "ok") : pill(s.enabled ? "Keine öffentliche Terminart" : "Aus", "warn")}</span>
           <button class="xa-switch" role="switch" aria-checked="${s.enabled}" aria-label="Buchung an oder aus" data-act="toggle"><i></i></button>
-          <a class="admin-link" href="${SITE}/dienstleistungen#termin" target="_blank" rel="noopener">Ansehen ↗</a>
         </div></div>
       <p class="admin-message" data-xt-msg role="status"></p>
       <div class="xa-stats">
