@@ -1,5 +1,5 @@
-/* Startseite (index.html). Idee: Das X sind zwei Leute, deren Wege sich kreuzen. Die beiden Bänder aus dem Logo
-   laufen durch die ganze Seite. Schrift und Grundregeln für alle Seiten: marke.css. Bewegung: js/start.js. */
+/* Grundbausteine der Startseite (index.html, dazu css/meer.css) und die ganze Seite „Unterstützen“ mit den beiden
+   Bändern aus dem Logo. Schrift und Grundregeln für alle Seiten: marke.css. Bewegung: js/start.js. */
 :root { --pad: clamp(20px, 5vw, 96px); --xs-luft: clamp(112px, 14vw, 220px); }
 body { --lg-gap: var(--pad); }
 body::after { opacity: 0; }
@@ -35,66 +35,14 @@ main h2 { font: 640 clamp(2.4rem, 5.6vw, 6rem)/1 var(--xy-display); font-stretch
 .js:not(.calm) .xs-kreuz.is-da :is(.xk-l, .xk-b) { transition-delay: .25s; }
 .js:not(.calm) .xs-kreuz text { opacity: 0; }
 .js:not(.calm) .xs-kreuz.is-da text { opacity: 1; transition: opacity .35s; }
-.js:not(.calm) .xs-kreuz text.is-weg { opacity: 0 !important; }
-.xs-wahl { z-index: 1; position: absolute; inset: auto 0 clamp(20px, 3.4svh, 36px); display: flex; justify-content: center; gap: 10px; }
-.no-js .xs-wahl { display: none; }
-.xs-wahl button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: rgba(var(--t-rgb), .1); color: var(--t-1); font: 600 1rem/1 var(--f-text); cursor: pointer; }
-.xs-wahl button:hover { background: rgba(var(--t-rgb), .2); }
-
-/* ---------- Bühne ---------- */
-.xs-weg { height: 560vh; }
-.xs-weg__bild { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
-.xs-weg canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.xs-weg__texte > div { position: absolute; left: var(--pad); right: var(--pad); top: clamp(112px, 15svh, 168px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 20px clamp(32px, 6vw, 120px); align-items: end; opacity: 0; transform: translateY(24px); transition: opacity .3s, transform .3s; pointer-events: none; }
-.xs-weg__texte > .is-vorbei { transform: translateY(-24px); }
-.xs-weg__texte > .is-da { opacity: 1; transform: none; transition: opacity .5s .2s, transform .7s .2s var(--ease-o); }
-.calm .xs-weg, .no-js .xs-weg { height: auto; padding: var(--xs-luft) 0 0; }
-.calm .xs-weg__bild, .no-js .xs-weg__bild { position: relative; height: auto; }
-.calm .xs-weg canvas { position: relative; height: 360px; }
-.no-js .xs-weg canvas { display: none; }
-.calm .xs-weg__texte > div, .no-js .xs-weg__texte > div { position: static; padding: 0 var(--pad) 64px; opacity: 1; transform: none; }
 
 /* ---------- Papier: Matching ---------- */
 .xs-papier { margin-top: clamp(40px, 6vw, 96px); padding-block: clamp(96px, 10vw, 168px); background: var(--xy-papier); color: var(--xy-papier-t); }
 .xs-papier .xs-p { color: inherit; opacity: .78; }
-.xs-leute { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(44px, 5vw, 80px); }
-.xs-leute button { display: flex; align-items: baseline; gap: .5em; min-height: 56px; padding: 0 26px; align-items: center; border: 0; border-radius: 999px; background: rgba(var(--xy-papier-rgb), .09); color: inherit; font: 500 1.125rem/1 var(--f-text); cursor: pointer; }
-.xs-leute button:hover { background: rgba(var(--xy-papier-rgb), .16); }
-.xs-leute [aria-pressed="true"], .xs-leute [aria-pressed="true"]:hover { background: var(--xy-papier-t); color: var(--xy-papier); }
-.xs-worte { display: flex; flex-wrap: wrap; gap: .04em .42em; margin-top: clamp(36px, 4vw, 64px); font: 400 clamp(2rem, 5.5vw, 6rem)/1.12 var(--xy-display); letter-spacing: -.035em; }
-.xs-worte li { transition: font-variation-settings .7s var(--ease), opacity .7s; font-variation-settings: "wght" var(--w, 500), "wdth" var(--b, 100); opacity: var(--o, 1); }
-.xs-worte span { display: inline-block; margin-left: .3em; font: 600 .25em/1 var(--f-text); letter-spacing: 0; vertical-align: 1.9em; }
-.xs-summe { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 16px 40px; margin-top: clamp(40px, 4.4vw, 72px); padding-top: 24px; border-top: 1.5px solid currentColor; font-size: 1.125rem; }
-.xs-summe output { font: 640 clamp(2.4rem, 5.6vw, 6rem)/1 var(--xy-display); font-stretch: 118%; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-
-/* ---------- Aufgaben: das X als Haken ---------- */
-.xs-auf { margin-top: clamp(44px, 5vw, 80px); border-top: 1px solid var(--line-2); }
-.xs-auf li { border-bottom: 1px solid var(--line-2); }
-.xs-auf button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(16px, 2.6vw, 44px); width: 100%; padding: clamp(14px, 1.6vw, 26px) 0; border: 0; background: none; color: var(--t-1); text-align: left; cursor: pointer; }
-.xs-auf svg { width: clamp(44px, 5.4vw, 88px); border-radius: 22%; background: rgba(var(--t-rgb), .08); transition: background .3s; }
-.xs-auf button:hover svg { background: rgba(var(--t-rgb), .16); }
-.xs-auf path { fill: none; stroke: var(--xy-band-1); stroke-width: 17; stroke-linecap: round; stroke-dasharray: 110; stroke-dashoffset: 111; opacity: 0; transition: stroke-dashoffset .3s var(--ease), opacity 0s .3s; }
-.xs-auf .t { stroke: var(--xy-band-2); }
-.xs-auf .l { stroke: var(--xs-lucke, #151515); stroke-width: 27; stroke-linecap: butt; }
-html[data-theme="light"] .xs-auf .l { stroke: #E6E3DB; }
-.xs-auf [aria-pressed="true"] path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .35s var(--ease), opacity 0s; }
-.xs-auf [aria-pressed="true"] :is(.l, .t) { transition-delay: .2s; }
-.xs-auf__was { font: 560 clamp(1.4rem, 3.5vw, 3.75rem)/1.08 var(--xy-display); font-stretch: 112%; letter-spacing: -.03em; transition: opacity .4s; }
-.xs-auf [aria-pressed="true"] .xs-auf__was { opacity: .42; }
-.xs-auf__wer { color: var(--t-2); font-size: clamp(1rem, 1.2vw, 1.1875rem); }
-.xs-stand { margin-top: 28px !important; min-height: 1.5em; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); font-weight: 600; }
-
-/* ---------- Abzeichen ---------- */
-.xs-abz { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px clamp(20px, 3vw, 56px); margin-top: clamp(48px, 5.5vw, 88px); }
-.xs-abz img { width: 100%; max-width: 260px; }
-.xs-abz h3 { margin-top: 20px; }
-main .xs-abz h3, main .xs-mehr h3 { font: 620 clamp(1.25rem, 1.9vw, 2rem)/1.1 var(--xy-display); font-stretch: 114%; letter-spacing: -.025em; }
-.xs-abz p { margin-top: 8px; color: var(--t-2); }
-
 /* ---------- Mehr ---------- */
 .xs-mehr { margin-top: clamp(44px, 5vw, 80px); border-top: 1px solid var(--line-2); }
 .xs-mehr li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px clamp(32px, 6vw, 120px); align-items: baseline; padding: clamp(24px, 2.6vw, 42px) 0; border-bottom: 1px solid var(--line-2); }
-main .xs-mehr h3 { font-size: clamp(1.75rem, 3.5vw, 3.75rem); }
+main .xs-mehr h3 { font: 620 1.75rem/1.1 var(--xy-display); font-stretch: 114%; letter-spacing: -.025em; font-size: clamp(1.75rem, 3.5vw, 3.75rem); }
 .xs-mehr h3 a { text-decoration: underline; text-decoration-color: var(--xy-band-2); text-decoration-thickness: .08em; text-underline-offset: .14em; }
 .xs-mehr h3 a:hover { color: var(--ac); }
 .xs-mehr .xs-p { max-width: 46ch; }
@@ -121,21 +69,12 @@ main .xs-mehr h3 { font-size: clamp(1.75rem, 3.5vw, 3.75rem); }
 .xu-hero ~ .xs-ende h2 { font-size: clamp(2.8rem, 8.6vw, 9.5rem); max-width: 11ch; }
 
 @media (max-width: 1000px) {
-  .xs-hero__kopf, .xs-kopf, .xs-weg__texte > div, .xs-fragen { grid-template-columns: minmax(0, 1fr); }
+  .xs-hero__kopf, .xs-kopf, .xs-fragen { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 700px) {
   body { --lg-gap: 8px; }
-  .xs-leute button { min-height: 48px; padding-inline: 16px; font-size: 1rem; }
-  .xs-leute span { display: none; }
-  .xs-wahl { justify-content: flex-start; padding-inline: var(--pad); }
   .xs-hero { padding-top: 108px; min-height: max(700px, 100svh); }
   .xs-hero h1 { font-size: clamp(2.6rem, 13.2vw, 4.4rem); }
   .xs-cta .pill { flex: 1 1 auto; justify-content: center; padding-inline: 1.1em; }
-  .xs-weg { height: 480vh; }
-  .xs-weg__texte > div { top: 104px; gap: 16px; }
-  .xs-auf button { grid-template-columns: auto minmax(0, 1fr); }
-  .xs-auf__wer { grid-column: 2; margin-top: -10px; }
-  .xs-abz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xs-mehr li { grid-template-columns: minmax(0, 1fr); }
-  .xs-worte { font-size: 2.35rem; }
 }

@@ -20,7 +20,7 @@ const NO_HEADER = new Set(['beta.html', 'mitglied-werden.html', 'meine-seite.htm
 
 function headerFor(file, current) {
   const page = file.replace(/\.html$/, '');
-  // Hauptlinks und Einträge der Aufklapp-Menüs (Produkte, Für Firmen); die Startseite steht als "/" im Menü
+  // Hauptlinks und Einträge der Einträge im Aufklapp-Menü „Menü“
   const href = page === 'index' ? '/' : `/${page}`;
   let out = template.replace(new RegExp(`(<a class="(?:nav-main(?: nav-end)?|nav-dd__item)" href="${href}")>`), '$1 aria-current="page">');
   const next = /href="(\/login\?next=[a-z-]+)" data-account/.exec(current || '');
