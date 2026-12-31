@@ -1942,6 +1942,7 @@ window.XYNTAL_EN = {
   "Warteliste": "Waitlist",
   "Beta-Programm": "Beta program",
   "Rechtliches": "Legal",
+  "Andere Projekte hinter Xyntal": "Other projects behind Xyntal",
   "Impressum": "Legal notice",
   "Datenschutz": "Privacy",
   "Datenschutzerklärung": "Privacy Policy",
