@@ -16,6 +16,7 @@ window.XYNTAL_EN = {
   "Servermiete": "Server rent",
   "Du willst helfen, dass es weitergeht? So kannst du": "Want to help keep it going? Here's how you can",
   "Unterstützen": "Support Xyntal",
+  "Tarife": "plans",
   "Kleinkram": "Odds and ends",
   "Domains, E-Mail-Versand und Programme, die man beim Bauen braucht. Einzeln wenig, zusammen dann doch etwas.": "Domains, sending email and the tools you need to build things. Small on their own, but they add up.",
   "Was du dafür bekommst? Ein Danke.": "What do you get? A thank you.",
