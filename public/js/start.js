@@ -54,7 +54,7 @@
   var N = 5, B = 0, H = 0, dpr = 1, farben = [], grund = '#000', schrift = [], stufe = -1, letzte = -1;
   var glatt = function (a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   // Länge des Weges in Bildschirmbreiten (am Handy in größeren Schritten, damit die Kreuzungen nicht drängeln)
-  var FREI = [-.62, .62, 2.3, 2.3, 2.3], EIN = [1.0, 1.0, 2.75, 3.0, 3.25];
+  var FREI = [-.62, .62, 2.3, 2.3, 3.2], EIN = [1.0, 1.0, 2.75, 3.0, 4.15];
   var TEMPO = 3.3;
   function lage(i, u) {       // Höhe des Bandes i an der Stelle u (Einheit: Schrittweite), -1..1 = Zopf
     var th = u * TEMPO + 1.83 + [0, Math.PI + .63 * glatt(2, 3.2, u), 1.26, 2.51, 5.03][i];
