@@ -192,6 +192,207 @@ bot.farwello.com {
 	redir https://farwello.com/admin.html#discord 302
 }
 
+# Codovel (eigenes Docker-Projekt in /opt/codovel). Läuft es nicht, antwortet diese Adresse mit 502.
+# DNS bei IONOS, für jede der vier Domains: A "@" und "www" → 91.98.171.233, AAAA "@" und "www" → 2a01:4f8:1c19:5598::1.
+codovel.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy codovel-codovel-1:4180
+}
+
+# Weitere Adressen von Codovel leiten dauerhaft weiter. codovel.xyntal.com war bis 31.12.2026 die vorläufige Adresse.
+www.codovel.com, codovel.de, www.codovel.de, codovel.info, www.codovel.info, codovel.store, www.codovel.store, codovel.xyntal.com {
+	redir https://codovel.com{uri} 308
+}
+
+# Eigene Domains der Mitglieder (Tarif Business und höher, deinname.de → xyntal.com/name).
+	# Ein Zertifikat gibt es nur, wenn die Website die Domain kennt und der TXT-Eintrag
+	# geprüft ist (resolve_card_domain); sonst antwortet /api/domain-check mit 404.
+	on_demand_tls {
+		ask http://website:4129/api/domain-check
+	}
+
+	# Die Abfrage gehört nicht ins Protokoll. Zugriffsprotokolle führt Caddy hier
+	# keine, aber der Fehler-Logger (http.log.error) schreibt die volle Adresse mit –
+	# und der schlägt bei jedem Deploy an: Während die API neu startet, laufen die
+	# Anfragen ins Leere, und eine Suche in genau diesem Moment stünde dort im
+	# Klartext. Der Server kürzt seit e13c2d4 genauso; das hier ist dieselbe Regel
+	# eine Ebene davor, denn Caddy protokolliert unabhängig vom Server.
+	#
+	# Gekürzt wird nur ab dem Fragezeichen: Pfad, Methode, Adresse, Port und Status
+	# bleiben, sonst wäre die Zeile für die Fehlersuche wertlos – und genau dafür
+	# ist sie da. Authorization schwärzt Caddy von sich aus.
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "\?.*$" ""
+				# Der Referer ist der zweite Weg, auf dem eine Abfrage in dieselbe
+				# Zeile gerät: Kommt jemand von /beta?code=... oder /login?next=...,
+				# steht das dort. Suchbegriffe sind davon nicht betroffen, aber
+				# Einladungscodes schon – und eine Zeile kostet es nicht mehr.
+				request>headers>Referer regexp "\?.*$" ""
+			}
+		}
+	}
+}
+
+# ACHTUNG, falls hier je Zugriffsprotokolle dazukommen: Ein "log" INNERHALB eines
+# Site-Blocks legt einen eigenen Logger an, und der erbt den Filter oben NICHT.
+# Caddy schreibt dort wieder die volle Adresse samt Abfrage. Wer Zugriffsprotokolle
+# will, muss denselben format-filter-Block im Site-Block wiederholen.
+
+xyntal.com, www.xyntal.com {
+	encode zstd gzip
+
+	# Downloads (z. B. die macOS-App). Die Dateien liegen auf dem Host unter
+	# /opt/xyntal/downloads und sind nur lesend in den Caddy-Container gemountet.
+	# Nur Dateien, kein Verzeichnislisting.
+	handle_path /downloads/* {
+		root * /srv/downloads
+		header Content-Disposition "attachment"
+		header X-Content-Type-Options "nosniff"
+		header Strict-Transport-Security "max-age=31536000"
+		file_server {
+			hide .*
+		}
+	}
+
+	handle {
+		reverse_proxy website:4129
+	}
+}
+
+# Vorbereitet, AUS: Sobald der Store unter xyntal.com/store öffentlich ist, ersetzen diese beiden Blöcke die zwei
+# xyntal.store-Blöcke darunter (xyntal.store kann das Anmelde-Cookie von .xyntal.com nicht lesen, darum zieht der Shop um).
+# www.xyntal.store, xyntal.store {
+# 	redir https://xyntal.com/store{uri} 301
+# }
+
+# Shop-Seite. DNS bei IONOS: A/AAAA für xyntal.store und www.xyntal.store zeigen auf diesen Server.
+# Statische Dateien aus store/ in diesem Repo (in compose.yaml nach /srv/store eingebunden).
+www.xyntal.store {
+	redir https://xyntal.store{uri} 308
+}
+
+xyntal.store {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+	}
+	@img path /img/*
+	header @img Cache-Control "public, max-age=604800"
+	root * /srv/store
+	file_server {
+		hide .*
+	}
+}
+
+# Die alte Adresse leitet dauerhaft auf xyntal.com weiter. 308 statt 301, damit POST-Anfragen erhalten bleiben.
+# Alte Sitzungs-Cookies löschen: public/session-share.js hat sie auf xyntal.de gesetzt
+# (Domain=.xyntal.de, Teile xy-sess.0, xy-sess.1 … bei CHUNK=3000, bis .5 sicherheitshalber).
+# Es sind alte Sitzungs-Tokens; sie werden bei jeder Weiterleitung abgelaufen gesetzt.
+# Bewusst akzeptiert: Da Domain=.xyntal.de gilt, wird damit auch das Admin-Cookie bei einem
+# Aufruf von xyntal.de mit entfernt. admin.xyntal.de setzt sein Cookie bei der Anmeldung neu;
+# das Löschen ist dort unkritisch, weil der Admin sich ohnehin neu anmeldet.
+xyntal.de, www.xyntal.de {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		+Set-Cookie "xy-sess-on=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+		+Set-Cookie "xy-sess.0=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+		+Set-Cookie "xy-sess.1=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+		+Set-Cookie "xy-sess.2=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+		+Set-Cookie "xy-sess.3=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+		+Set-Cookie "xy-sess.4=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+		+Set-Cookie "xy-sess.5=; Max-Age=0; Domain=.xyntal.de; Path=/; Secure; SameSite=Lax"
+	}
+	redir https://xyntal.com{uri} 308
+}
+
+# Admin-Bereich: in Cloudflare „Proxied“ (orange Wolke), SSL-Modus „Strict“
+# (Configuration Rule nur für diesen Host). Das erste Zertifikat holt Caddy, während
+# der DNS-Eintrag kurz auf „DNS only“ steht; Verlängerungen laufen danach auch über den Proxy.
+#
+# ACHTUNG, Stand 20.11.2026: VOR dieser Adresse steht KEIN Schutz.
+# Hier stand, Cloudflare Access sitze davor und die Website prüfe zusätzlich das
+# Access-Token, direkte IP-Aufrufe bekämen 403. Beides gab es nie: in hosting/daki/
+# gibt es keine Token-Prüfung (kein Treffer für Cf-Access, CF_ACCESS, JWT), und eine
+# Access-Anwendung ist für den Host nicht eingerichtet — unangemeldet gemessen
+# antworten /, /admin.html und /pages/admin-people.js mit 200 statt mit einer
+# Umleitung auf *.cloudflareaccess.com. Der Proxy-Satz oben stimmt dagegen
+# (cf-ray im Antwortkopf, DNS zeigt in den Cloudflare-Bereich).
+#
+# Was den Admin-Bereich also tatsächlich schließt: allein die Anmeldung in der
+# Anwendung und darunter is_admin() plus mfa_ok() in der Datenbank. Der Quelltext der
+# Oberfläche ist hier öffentlich lesbar (auf xyntal.com sperrt server.cjs ihn, dieser
+# Host hebt die Sperre auf). Jede fehlende is_admin()-Prüfung ist damit auffindbar,
+# nicht verborgen: Wer an Funktionen oder Policies arbeitet, darf sich NICHT darauf
+# berufen, der Admin-Bereich sei ohnehin abgeschottet.
+#
+# Sobald eine Access-Anwendung auf diesem Host läuft, gehört das hier richtiggestellt
+# — und erst dann stimmt es. Gegenprobe dafür: ein unangemeldeter Aufruf von
+# https://admin.xyntal.de/ muss mit 302 auf *.cloudflareaccess.com antworten.
+admin.xyntal.de {
+	encode zstd gzip
+	reverse_proxy website:4129
+}
+
+api.xyntal.de {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=31536000"
+	}
+	# Long-Polling und Uploads sofort durchreichen, nichts puffern.
+	reverse_proxy api:8787 {
+		flush_interval -1
+	}
+}
+
+# LiveKit (In-App-Anrufe): nur die Anmeldung per WebSocket läuft über Caddy,
+# Ton und Bild gehen direkt an den Container (UDP 7882 / TCP 7881, siehe livekit.yaml).
+livekit.xyntal.de {
+	reverse_proxy livekit:7880
+}
+
+# Web-Panel von Xyntal Guard (Discord-Bot). Läuft nur mit COMPOSE_PROFILES=discord;
+# sonst antwortet diese Adresse mit 502. Auf .com, weil die gemeinsame Anmeldung
+# (public/session-share.js) ihr Cookie nur für .xyntal.com setzt.
+# DNS bei IONOS: A "bot" → 91.98.171.233, AAAA "bot" → 2a01:4f8:1c19:5598::1.
+bot.xyntal.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy discord-guard:8790
+}
+
+# Alte Panel-Adresse (Cloudflare, „DNS only“) leitet dauerhaft weiter.
+bot.xyntal.de {
+	redir https://bot.xyntal.com{uri} 308
+}
+
+# Farwello (eigenes Docker-Projekt in /opt/farwello, Repo nico-scheibe/farwello).
+# Das Seitenpasswort prüft Farwello selbst. Läuft es nicht, antwortet diese Adresse mit 502.
+# DNS bei IONOS, für jede der Domains hier: A "@" und "www" → 91.98.171.233, AAAA "@" und "www" → 2a01:4f8:1c19:5598::1.
+farwello.com {
+	encode zstd gzip
+	reverse_proxy farwello-farwello-1:4174
+}
+
+# Weitere Adressen von Farwello leiten dauerhaft weiter. xyntal.info war bis 31.12.2026 die Adresse der Vorschau.
+www.farwello.com, farwello.de, www.farwello.de, farwello.info, www.farwello.info, farwello.store, www.farwello.store, xyntal.info {
+	redir https://farwello.com{uri} 308
+}
+
+# Kurze Adresse für das Vello-Panel im Dashboard von Farwello, sichtbar nur für das Betreiber-Konto. Vorübergehende Weiterleitung, damit das Ziel änderbar bleibt.
+# DNS bei IONOS: A "bot" → 91.98.171.233, AAAA "bot" → 2a01:4f8:1c19:5598::1.
+bot.farwello.com {
+	redir https://farwello.com/admin.html#discord 302
+}
+
 # Codovel (eigenes Docker-Projekt in /opt/codovel), vorläufige Adresse, bis Codovel eine eigene Domain hat.
 # Das Anmelde-Cookie von Xyntal gilt für .xyntal.com und käme hier mit an. Codovel braucht es nicht, darum wird es entfernt.
 # Läuft Codovel nicht, antwortet diese Adresse mit 502.
