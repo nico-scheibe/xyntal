@@ -31,6 +31,9 @@ async function update() {
     if (!/^[a-f0-9]{40}$/.test(next)) throw new Error('Invalid GitHub revision');
     if (next === commit) return;
     if (!fs.existsSync(cache)) execFileSync('git', ['init', '--bare', cache], { stdio: 'ignore' });
+    // Wird der Container mitten im Abholen neu gestartet, bleibt eine Sperre (shallow.lock) liegen und jedes weitere
+    // Abholen scheitert. Hier läuft immer nur ein git (updating), eine vorhandene Sperre ist also alt.
+    for (const name of fs.readdirSync(cache)) if (name.endsWith('.lock')) fs.rmSync(path.join(cache, name), { force: true });
     await exec('git', ['--git-dir=' + cache, 'fetch', '--depth=1', repository, next], { timeout: 120000 });
     const release = path.join(state, next);
     fs.mkdirSync(release, { recursive: true });
