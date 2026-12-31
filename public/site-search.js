@@ -23,6 +23,7 @@
     { label: "Xchange – Discord-Community", href: "/xchange", keys: "xchange discord community server team bewerbung moderation creator design feedback" },
     { label: "Marktplatz", href: "/vorlagen", keys: "marketplace marktplatz vorlagen looks karten designs community karte gestalten templates" },
     { label: "Xyno und Lutz", href: "/maskottchen", keys: "maskottchen krake otter figur mascot octopus otter tanzen" },
+    { label: "Unterstützen", href: "/unterstuetzen", keys: "unterstützen spenden spende helfen geld paypal donate support" },
     { label: "Über uns", href: "/ueber-uns", keys: "über uns xyntal warum idee mission kontakt" },
     { label: "Abzeichen und Bestenlisten", href: "/abzeichen", keys: "abzeichen badges stufen bronze silber gold platin mythisch bestenliste rangliste vertrauensstufe echtheitssiegel verifiziert" },
     { label: "Für Gründer:innen", href: "/gruender", keys: "gründer gruender startup mitgründer cofounder team idee warteliste domain" },
