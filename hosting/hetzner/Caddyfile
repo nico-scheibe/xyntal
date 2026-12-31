@@ -176,15 +176,14 @@ bot.xyntal.de {
 # Farwello (eigenes Docker-Projekt in /opt/farwello, Repo nico-scheibe/farwello).
 # Das Seitenpasswort prüft Farwello selbst. Läuft es nicht, antwortet diese Adresse mit 502.
 # DNS bei IONOS, für jede der Domains hier: A "@" und "www" → 91.98.171.233, AAAA "@" und "www" → 2a01:4f8:1c19:5598::1.
-farwello.de {
+farwello.com {
 	encode zstd gzip
 	reverse_proxy farwello-farwello-1:4174
 }
 
-# Weitere Adressen von Farwello leiten weiter. Vorläufig nach farwello.de und mit 302, bis farwello.com bei IONOS
-# eingerichtet ist; dann wird farwello.com die Hauptadresse. xyntal.info war bis 31.12.2026 die Adresse der Vorschau.
-www.farwello.de, farwello.info, www.farwello.info, farwello.store, www.farwello.store, xyntal.info {
-	redir https://farwello.de{uri} 302
+# Weitere Adressen von Farwello leiten dauerhaft weiter. xyntal.info war bis 31.12.2026 die Adresse der Vorschau.
+www.farwello.com, farwello.de, www.farwello.de, farwello.info, www.farwello.info, farwello.store, www.farwello.store, xyntal.info {
+	redir https://farwello.com{uri} 308
 }
 
 # Codovel (eigenes Docker-Projekt in /opt/codovel), vorläufige Adresse, bis Codovel eine eigene Domain hat.
