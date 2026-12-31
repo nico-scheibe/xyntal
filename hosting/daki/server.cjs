@@ -868,7 +868,7 @@ function serve(req, res) {
     res.writeHead(301, { Location: '/store/vorlagen' + new URL(req.url, 'http://localhost').search, 'Cache-Control': 'public, max-age=3600' });
     return res.end();
   }
-  // xyntal.com/termin/<slug>, /termin/bestaetigen/<token>, /termin/verwalten/<token>: Termin buchen (pages/termin.js liest den Pfad)
+  // xyntal.com/termin/<slug>, /termin/bestaetigen/<token>, /termin/verwalten/<token>: Termin buchen (pages/termin-buchung.js liest den Pfad)
   if (/^\/termin\/(?:(?:bestaetigen|verwalten)\/[A-Za-z0-9_-]{20,128}|[a-z2-7]{10})\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'termin.html'))) file = path.join(currentRoot, 'termin.html');
   // xyntal.com/vorlagen/<kurzname>: Seite einer Karten-Vorlage (pages/vorlagen.js liest den Kurznamen)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/vorlagen\/[a-z0-9][a-z0-9-]{1,47}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'vorlagen.html'))) file = path.join(currentRoot, 'vorlagen.html');
