@@ -27,6 +27,13 @@
   let busy = false, run = null, streamId = null;
   let confirmPII = null, confirmClear = false, editId = null, fbOpen = null, att = null, attErr = "", listening = null, speakingId = null;
 
+  // Xyno, der Begleiter (xyno.js), ersetzt den runden Knopf. Auf Profilseiten der Mitglieder (u.js) und bei den
+  // Nachrichten bleibt es beim Knopf, dort gehört der Platz den Leuten.
+  const XYNO = !document.querySelector('script[src^="/u.js"]') && !document.body.classList.contains("messages-page");
+  const NAME = () => (XYNO ? "Xyno" : "Xyntal KI");
+  const hoerer = [];
+  const melde = (was) => { for (const f of hoerer) f(was); };
+
   const css = document.createElement("link");
   css.rel = "stylesheet"; css.href = "/site-chat.css?v=19-fx1-hd1";
   document.head.append(css);
@@ -155,7 +162,8 @@
     if (!window.THREE) await loadScript("/vendor/three.min.js?v=2");
     if (!window.XyntalCore) await loadScript("/xyntal-core.js?v=9");
   })().catch((e) => { libs = null; throw e; }));
-  const coreState = () => { const st = busy ? "think" : speakTimer ? "speak" : "idle"; for (const c of Object.values(cores)) c && c.setState(st); };
+  let warBusy = false;
+  const coreState = () => { if (warBusy !== busy) { warBusy = busy; melde(busy ? "busy" : "done"); } const st = busy ? "think" : speakTimer ? "speak" : "idle"; for (const c of Object.values(cores)) c && c.setState(st); };
   const isOpen = () => !$(".sc-panel")?.hidden;
   const coreVisibility = () => { const open = isOpen(); if (cores.btn) cores.btn.setActive(!open); if (cores.head) cores.head.setActive(open); };
   async function mountCore(key) {
@@ -196,7 +204,7 @@
     root.innerHTML = `
       <button type="button" class="sc-open" aria-expanded="false" aria-controls="sc-panel"><span class="sc-core sc-core-btn" data-core="btn">${ORB}</span><span class="sc-open-label">${T("Fragen zu Xyntal?", "Questions about Xyntal?")}</span></button>
       <section class="sc-panel" id="sc-panel" role="dialog" aria-modal="false" aria-labelledby="sc-title" hidden>
-        <header class="sc-head"><div class="sc-id"><span class="sc-core" data-core="head">${ORB}</span><div><p class="sc-mono">${T("KI-Assistent · Beta", "AI assistant · beta")}</p><h2 id="sc-title">Xyntal KI</h2></div></div>
+        <header class="sc-head"><div class="sc-id">${XYNO ? '<span class="sc-xyno" aria-hidden="true"></span>' : `<span class="sc-core" data-core="head">${ORB}</span>`}<div><p class="sc-mono">${T("KI-Assistent · Beta", "AI assistant · beta")}</p><h2 id="sc-title">${NAME()}</h2></div></div>
           <div class="sc-head-act"><button type="button" class="sc-icon" data-sc="tickets" aria-label="${T("Support-Tickets", "Support tickets")}" title="${T("Support-Tickets", "Support tickets")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6.5h16v2a3.5 3.5 0 0 0 0 7v2H4v-2a3.5 3.5 0 0 0 0-7zM10 7v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/></svg></button><button type="button" class="sc-icon" data-sc="clear" aria-label="${T("Gespräch löschen", "Clear conversation")}" title="${T("Gespräch löschen", "Clear conversation")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" class="sc-icon" data-sc="close" aria-label="${T("Schließen", "Close")}" title="${T("Schließen (Esc)", "Close (Esc)")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>
         <ol class="sc-log" aria-label="${T("Gesprächsverlauf", "Conversation")}"></ol>
         <p class="sc-status sc-sr" role="status" aria-live="polite"></p>
@@ -265,15 +273,16 @@
     return `<li class="sc-msg sc-bot" data-id="${m.id}"><div class="sc-bubble sc-md">${md(v.text)}${v.aborted ? `<span class="sc-flag">${T("abgebrochen", "stopped")}</span>` : ""}</div>${v.plan && !streaming ? planCard(v.plan) : ""}${tools}${fb}</li>`;
   }
 
+  const denkt = () => T(`${NAME()} denkt nach …`, `${XYNO ? "Xyno" : "Xyntal AI"} is thinking …`);
   function renderLog() {
     root.classList.toggle("is-busy", busy);
     coreState();
     const log = $(".sc-log");
     if (!log) return;
     const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-    const intro = `<li class="sc-msg sc-bot"><div class="sc-bubble"><p>${T("Hallo! Ich beantworte Fragen zu Xyntal – was es ist, wie das Matching funktioniert, wie du in die Beta kommst – und sage dir, wo du bei Problemen Hilfe bekommst.", "Hi! I answer questions about Xyntal – what it is, how matching works, how to get into the beta – and tell you where to get help with problems.")}</p></div></li>`;
+    const intro = `<li class="sc-msg sc-bot"><div class="sc-bubble"><p>${T((XYNO ? "Hallo, ich bin Xyno. " : "Hallo! ") + "Ich beantworte Fragen zu Xyntal – was es ist, wie das Matching funktioniert, wie du in die Beta kommst – und sage dir, wo du bei Problemen Hilfe bekommst.", (XYNO ? "Hi, I’m Xyno. " : "Hi! ") + "I answer questions about Xyntal – what it is, how matching works, how to get into the beta – and tell you where to get help with problems.")}</p></div></li>`;
     const chips = msgs.length ? "" : `<li class="sc-chips">${SUGGEST().map((q, i, all) => `<button type="button" data-sc="${i === all.length - 1 ? "ticket-new" : "ask"}">${esc(q)}</button>`).join("")}</li>`;
-    const typing = busy && !streamId ? `<li class="sc-msg sc-bot sc-typing"><span></span><span></span><span></span><em>${T("Xyntal KI denkt nach …", "Xyntal AI is thinking …")}</em></li>` : "";
+    const typing = busy && !streamId ? `<li class="sc-msg sc-bot sc-typing"><span></span><span></span><span></span><em>${denkt()}</em></li>` : "";
     const pii = confirmPII ? `<li class="sc-confirm" role="alertdialog" aria-label="${T("Persönliche Daten", "Personal data")}"><p>${T("Das sieht nach persönlichen Daten aus. Trotzdem senden?", "This looks like personal data. Send anyway?")}</p><div><button type="button" class="sc-btn" data-sc="pii-no">${T("Bearbeiten", "Edit")}</button><button type="button" class="sc-btn is-key" data-sc="pii-yes">${T("Trotzdem senden", "Send anyway")}</button></div></li>` : "";
     const clear = confirmClear ? `<li class="sc-confirm" role="alertdialog" aria-label="${T("Gespräch löschen", "Clear conversation")}"><p>${T("Gespräch löschen?", "Clear conversation?")}</p><div><button type="button" class="sc-btn" data-sc="clear-no">${T("Abbrechen", "Cancel")}</button><button type="button" class="sc-btn is-key" data-sc="clear-yes">${T("Löschen", "Delete")}</button></div></li>` : "";
     log.innerHTML = intro + msgs.map(msgHtml).join("") + chips + typing + pii + clear;
@@ -331,7 +340,7 @@
     busy = true; streamId = null; fbOpen = null;
     run = { stopped: false, ctl: null, timer: 0 };
     const me = run;
-    renderLog(); announce(T("Xyntal KI denkt nach …", "Xyntal AI is thinking …"));
+    renderLog(); announce(denkt());
     const history = regenId ? wire(msgs.slice(0, msgs.findIndex((m) => m.id === regenId))) : wire();
     let target = null;
     try {
@@ -652,6 +661,7 @@
     panel.hidden = !open;
     btn.setAttribute("aria-expanded", String(open));
     root.classList.toggle("is-open", open);
+    melde(open ? "open" : "close");
     if (open) { renderLog(); $("#sc-input").focus(); mountCore("head"); fitViewport(); } else { btn.focus(); if (TTS) speechSynthesis.cancel(); speakingId = null; listening?.stop(); }
     coreVisibility();
   };
@@ -771,4 +781,11 @@
 
   renderShell();
   if (rateLeft() > 0) startCountdown();
+
+  if (XYNO) {
+    window.XyntalChat = { root, isOpen, busy: () => busy, open: () => setOpen(true), on: (f) => hoerer.push(f) };
+    // Erst nach dem Laden der Seite, damit er sie nicht bremst
+    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/xyno.js?v=1"; s.async = true; document.head.append(s); }, { timeout: 2500 });
+    if (document.readyState === "complete") hol(); else window.addEventListener("load", hol, { once: true });
+  }
 })();
