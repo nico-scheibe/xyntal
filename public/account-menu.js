@@ -73,7 +73,7 @@
       nav.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); toggle.focus(); } });
     }
-    // Aufklapp-Menüs „Produkte“ und „Für Firmen“ (<details class="nav-dd">): immer nur eins offen,
+    // Aufklapp-Menü der Kopfzeile (<details class="nav-dd">): immer nur eins offen,
     // zu bei Klick daneben, bei Escape (Fokus zurück auf den Menüpunkt) und nach Klick auf einen Eintrag
     const dds = [...document.querySelectorAll("#main-nav .nav-dd")];
     if (dds.length && !document.documentElement.dataset.navDd) {

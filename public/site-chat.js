@@ -785,7 +785,7 @@
   if (XYNO) {
     window.XyntalChat = { root, isOpen, busy: () => busy, open: () => setOpen(true), on: (f) => hoerer.push(f) };
     // Erst nach dem Laden der Seite, damit er sie nicht bremst
-    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/xyno.js?v=1"; s.async = true; document.head.append(s); }, { timeout: 2500 });
+    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/xyno.js?v=2"; s.async = true; document.head.append(s); }, { timeout: 2500 });
     if (document.readyState === "complete") hol(); else window.addEventListener("load", hol, { once: true });
   }
 })();

@@ -15,8 +15,9 @@
   // ---- Was er zu den Seiten sagt: [Deutsch, Englisch]. rund = Stationen des Rundgangs [Stelle, Text].
   const SEITEN = {
     "": { t: ["Hallo, ich bin Xyno. Soll ich dir zeigen, wie Xyntal funktioniert?", "Hi, I’m Xyno. Shall I show you how Xyntal works?"], rund: [
-      ["#leute-title", ["Hier siehst du, wie Xyntal zwei Leute vergleicht: in zehn Bereichen. Tipp mal auf eine Person.", "This is how Xyntal compares two people: across ten areas. Tap on a person."]],
+      ["#leute-title", ["Hier siehst du, wie Xyntal zwei Leute vergleicht: in zehn Bereichen. Tipp mal auf eine Blase.", "This is how Xyntal compares two people: across ten areas. Tap a bubble."]],
       ["#projekt-title", ["So arbeitet ihr zusammen: Jede Aufgabe hat eine Person und einen Termin. Mach ruhig ein X dran.", "This is how you work together: every task has a person and a date. Go on, put an X on one."]],
+      ["#app-title", ["Durch das Fenster siehst du die echte App. Unten schaltest du zwischen den Bereichen um.", "Through the window you see the real app. Switch between its parts at the bottom."]],
       ["#ab-title", ["Abzeichen kann man nicht kaufen. Sie entstehen aus dem, was jemand wirklich erledigt hat.", "Badges can’t be bought. They come from what someone actually got done."]],
       ["#mehr-title", ["Und hier liegt, was sonst noch dazugehört. Mich und Lutz findest du da auch.", "And here’s everything else that comes with it. Lutz and I are in there too."]],
       ["#end-title", ["Das war’s schon. Ein Konto kostet nichts. Und wenn du Fragen hast: Ich bin unten rechts.", "That’s it. An account costs nothing. And if you have questions, I’m in the bottom right."]]] },
