@@ -1,7 +1,7 @@
 // Termin buchen wie Calendly (xyntal.com/termin/…): Terminart → Monatskalender → Uhrzeit →
 // Formular → „Fast geschafft“, dazu Bestätigen (/termin/bestaetigen/<token>, erst per Klick,
 // Mail-Scanner öffnen Links vorab) und Verwalten (/termin/verwalten/<token>: verschieben, absagen,
-// Kalendereintrag). Eingebettet zeigt <div id="tb-app" data-host="…"> die
+// Kalendereintrag). Eingebettet auf /dienstleistungen zeigt <div id="tb-app" data-host="…"> die
 // Terminarten einer Person (Erstgespräche mit dem Xyntal-Team).
 // Alle Daten kommen vom App-Server (/public/booking/…, xyntal-app-windows bookingPublic.ts);
 // Server- und Nutzertexte landen nur über textContent im DOM. Übernommen aus der Buchungsseite
@@ -13,7 +13,7 @@
   if (!root || !live) return;
   // /termin/<slug> buchen, /termin/bestaetigen/<token>, /termin/verwalten/<token> (Links aus den Mails)
   // Eingebettet: <div id="tb-app" data-host="<Website-Konto>"> zeigt die Terminarten dieser Person,
-  // data-host="team" die Gespräche mit dem Xyntal-Team (wer gerade Termine anbietet, sagt der Server).
+  // data-host="team" die Gespräche mit dem Xyntal-Team (/dienstleistungen; wer gerade Termine anbietet, sagt der Server).
   var HOST = root.getAttribute("data-host") || "";
   var EMBED = HOST !== "";
   var segs = location.pathname.replace(/^\/en(?=\/)/, "").split("/").filter(Boolean);
