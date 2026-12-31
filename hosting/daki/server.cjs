@@ -845,18 +845,26 @@ function serve(req, res) {
     const search = new URL(req.url, 'http://localhost').search;
     // Bestätigungsdateien von Suchmaschinen (google….html, yandex_….html) müssen genau unter ihrer Adresse antworten
     const isPage = (name) => /^[a-z0-9][a-z0-9_-]*$/i.test(name) && !/^(google|yandex_)[0-9a-f]+$/i.test(name) && fs.existsSync(path.join(currentRoot, name + '.html'));
+    const isDirPage = (name) => fs.existsSync(path.join(currentRoot, name, 'index.html'));
     let clean = null;
     const html = /^\/([^/]+)\.html$/.exec(pathname);
     const slash = /^\/([^/]+)\/$/.exec(pathname);
     if (html && isPage(html[1])) clean = html[1] === 'index' ? '/' : '/' + html[1];
     else if (slash && isPage(slash[1])) clean = '/' + slash[1];
     else if (pathname === '/index') clean = '/';
+    // /preise/index.html -> /preise, /app/index.html und /app/ -> /app (Ordner mit eigener index.html)
+    else {
+      const dir = /^\/([a-z0-9][a-z0-9_-]*)\/(?:index(?:\.html)?)?$/i.exec(pathname);
+      if (dir && (isPage(dir[1]) || isDirPage(dir[1]))) clean = '/' + dir[1];
+    }
     const www = requestHost(req) === 'www.' + new URL(MAIN_SITE).hostname;
     if (clean !== null || www) {
       res.writeHead(301, { Location: (www ? MAIN_SITE : '') + encodeURI(clean ?? pathname) + search, 'Cache-Control': 'public, max-age=3600' });
       return res.end();
     }
   }
+  // Ordner mit eigener index.html unter kurzer Adresse: /app zeigt app/index.html
+  if (!onAdminHost && /^\/[a-z0-9][a-z0-9_-]*$/i.test(pathname) && fs.existsSync(file) && fs.statSync(file).isDirectory() && fs.existsSync(path.join(file, 'index.html'))) file = path.join(file, 'index.html');
   // Termine einstellen: im Admin-Bereich
   if (/^\/termine(?:\.html|\/)?$/.test(pathname)) {
     res.writeHead(301, { Location: 'https://' + ADMIN_HOST + '/#termine', 'Cache-Control': 'public, max-age=3600' });
@@ -868,7 +876,7 @@ function serve(req, res) {
     res.writeHead(301, { Location: '/store/vorlagen' + new URL(req.url, 'http://localhost').search, 'Cache-Control': 'public, max-age=3600' });
     return res.end();
   }
-  // xyntal.com/termin/<slug>, /termin/bestaetigen/<token>, /termin/verwalten/<token>: Termin buchen (pages/termin.js liest den Pfad)
+  // xyntal.com/termin/<slug>, /termin/bestaetigen/<token>, /termin/verwalten/<token>: Termin buchen (pages/termin-buchung.js liest den Pfad)
   if (/^\/termin\/(?:(?:bestaetigen|verwalten)\/[A-Za-z0-9_-]{20,128}|[a-z2-7]{10})\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'termin.html'))) file = path.join(currentRoot, 'termin.html');
   // xyntal.com/vorlagen/<kurzname>: Seite einer Karten-Vorlage (pages/vorlagen.js liest den Kurznamen)
   if ((!fs.existsSync(file) || !fs.statSync(file).isFile()) && /^\/vorlagen\/[a-z0-9][a-z0-9-]{1,47}\/?$/.test(pathname) && fs.existsSync(path.join(currentRoot, 'vorlagen.html'))) file = path.join(currentRoot, 'vorlagen.html');
