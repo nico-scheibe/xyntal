@@ -114,6 +114,12 @@ main .xs-mehr h3 { font-size: clamp(1.75rem, 3.5vw, 3.75rem); }
 .xs-ende .pill:hover { background: #000; color: var(--xy-band-2); }
 .xs-ende .xs-leer { background: none; color: inherit; }
 
+/* ---------- Unterstützen (unterstuetzen.html) ---------- */
+.xu-hero .xs-p[data-spende-bald] { color: var(--t-1); font-weight: 600; }
+[data-spende-link][hidden], [data-spende-bald][hidden] { display: none; }
+.xu-hero ~ .xs-papier { margin-top: var(--xs-luft); }
+.xu-hero ~ .xs-ende h2 { font-size: clamp(2.8rem, 8.6vw, 9.5rem); max-width: 11ch; }
+
 @media (max-width: 1000px) {
   .xs-hero__kopf, .xs-kopf, .xs-weg__texte > div, .xs-fragen { grid-template-columns: minmax(0, 1fr); }
 }

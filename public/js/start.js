@@ -14,6 +14,8 @@
     a: [['Ich hab da eine Idee', 'I’ve got an idea'], ['Ich hab einen Prototyp', 'I’ve got a prototype'], ['Ich hab abends Zeit', 'I’ve got free evenings'], ['Ich hab schon Kunden', 'I’ve already got customers']],
     b: [['Ich kann das bauen', 'I can build that'], ['Ich kann das gestalten', 'I can design that'], ['Ich kann das verkaufen', 'I can sell that'], ['Ich kann das erklären', 'I can explain that']]
   };
+  // Unterseiten mit festem Text auf den Bändern (unterstuetzen.html)
+  if (svg && svg.dataset.a) BAND = { a: [[svg.dataset.a, svg.dataset.aEn]], b: [[svg.dataset.b, svg.dataset.bEn]] };
   function beschriften() {
     ['a', 'b'].forEach(function (k) { $('.xk-t' + k + ' textPath', svg).textContent = L(BAND[k][zug[k]]); });
   }
