@@ -196,6 +196,8 @@
   }
   function schweig() { clearTimeout(blaseWeg); if (blase.hidden) return; blase.hidden = true; spiegel = false; fig.setAttribute("aria-expanded", "false"); if (tun === "zeigt" || tun === "gruss") spiele("ruhe"); }
   const fragen = () => { rund = -1; schweig(); chat.open(); };
+  // Ein Ticket fürs Team, das auch auf dem Discord Xchange ankommt (site-chat.js)
+  const teamFragen = () => { rund = -1; schweig(); chat.ticket(); };
   const umziehen = async () => {
     kleid = KLEIDER[(KLEIDER.indexOf(kleid) + 1) % KLEIDER.length]; merke("xyno-kleid", kleid);
     await spiele("twist", 1); spiele("ruhe");
@@ -204,6 +206,7 @@
     const w = [];
     if (S.rund) w.push([["Zeig’s mir", "Show me"], () => rundgang(0)]);
     w.push([["Frag mich was", "Ask me something"], fragen]);
+    if (!auto) w.push([["Sag dem Team Bescheid", "Tell the team"], teamFragen]);
     if (!auto) w.push([["Zieh dich um", "Change outfit"], umziehen]);
     spiele("zeigt"); sag(S.t, w, auto ? 9000 : 0);
   }
@@ -266,6 +269,7 @@
     schwimm({ x: r.left - G * .42, y: hoch() - G * .44 }).then((da) => { if (da) spiele(chat.busy() ? "jonglage" : "ruhe"); });
   }
   chat.on((was) => {
+    if (was === "antwort" && !chat.isOpen()) { rund = -1; spiele("gruss", 2); sag(["Das Team hat dir geantwortet.", "The team has replied to you."], [[["Lesen", "Read"], teamFragen]]); return; }
     if (was === "open") { rund = -1; fort = false; schweig(); nebenChat(); }
     if (was === "close") { el.classList.remove("is-chat"); nachHause(); fig.focus({ preventScroll: true }); }
     if (chat.isOpen() && !weg) { if (was === "busy") spiele("jonglage"); if (was === "done") spiele("welle", 1).then(() => { if (!weg) spiele("ruhe"); }); }
