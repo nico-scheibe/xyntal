@@ -38,7 +38,7 @@
     el.addEventListener('click', function (e) {
       var b = e.target.closest('button'), liste = Object.keys(TUN[wer]);
       if (b && b.dataset.tun) f.tun = b.dataset.tun;
-      else if (b && b.dataset.kleid) f.kleid = b.dataset.kleid;
+      else if (b && b.dataset.kleid) { f.kleid = b.dataset.kleid; if (wer === 'x') document.dispatchEvent(new CustomEvent('xyno:kleid', { detail: f.kleid })); }
       else if (b && b.hasAttribute('aria-controls')) return antwort(el, b);
       else if (e.target.closest('.mk-buehne')) f.tun = liste[(liste.indexOf(f.tun) + 1) % liste.length];
       else return;
