@@ -1,4 +1,4 @@
-/* Termin buchen (/termin/…, pages/termin.js) und Termine einstellen
+/* Termin buchen (/termin/…, pages/termin-buchung.js) und Termine einstellen
    (/termine, pages/termine.js) – im Look der Website: ruhige Flächen, Türkis als einzige Signalfarbe.
    Alle Klassen tragen das Präfix tb-, damit nichts mit den Seitenstilen (z. B. .nav, .card) kollidiert. */
 .tb { max-width: 640px; margin: 0 auto; text-align: left; }

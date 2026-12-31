@@ -192,16 +192,17 @@ bot.farwello.com {
 	redir https://farwello.com/admin.html#discord 302
 }
 
-# Codovel (eigenes Docker-Projekt in /opt/codovel), vorläufige Adresse, bis Codovel eine eigene Domain hat.
-# Das Anmelde-Cookie von Xyntal gilt für .xyntal.com und käme hier mit an. Codovel braucht es nicht, darum wird es entfernt.
-# Läuft Codovel nicht, antwortet diese Adresse mit 502.
-# DNS bei IONOS: A "codovel" → 91.98.171.233, AAAA "codovel" → 2a01:4f8:1c19:5598::1.
-codovel.xyntal.com {
+# Codovel (eigenes Docker-Projekt in /opt/codovel). Läuft es nicht, antwortet diese Adresse mit 502.
+# DNS bei IONOS, für jede der vier Domains: A "@" und "www" → 91.98.171.233, AAAA "@" und "www" → 2a01:4f8:1c19:5598::1.
+codovel.com {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy codovel-codovel-1:4180 {
-		header_up Cookie "xy-[^=;]*=[^;]*(; *)?" ""
-	}
+	reverse_proxy codovel-codovel-1:4180
+}
+
+# Weitere Adressen von Codovel leiten dauerhaft weiter. codovel.xyntal.com war bis 31.12.2026 die vorläufige Adresse.
+www.codovel.com, codovel.de, www.codovel.de, codovel.info, www.codovel.info, codovel.store, www.codovel.store, codovel.xyntal.com {
+	redir https://codovel.com{uri} 308
 }
 
 # Eigene Domains der Mitglieder: alle übrigen Adressen. Die Website entscheidet anhand des

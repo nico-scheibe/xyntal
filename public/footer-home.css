@@ -61,6 +61,9 @@
 .foot nav a { position: relative; transition: color .25s; padding: 5px 0; }
 .foot nav a:hover { color: var(--t-1); }
 .foot__h { margin-bottom: 10px; }
+/* Zeile mit den anderen Projekten hinter Xyntal, zwischen Spalten und Schlusszeile */
+.foot .foot__more { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; padding: 16px 0; border-top: 1px solid var(--line); position: relative; z-index: 1; }
+.foot .foot__more .foot__h { margin: 0; }
 .foot__base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 28px; padding-top: 20px; border-top: 1px solid var(--line); position: relative; z-index: 1; }
 .foot__cancel { padding: 8px 14px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--t-2); transition: color .25s, border-color .25s; }
 .foot__cancel:hover { color: var(--t-1); border-color: var(--t-3); }
