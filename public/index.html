@@ -25,11 +25,12 @@
 
   <!-- Schriften liegen lokal. Manrope wird vorgeladen. -->
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/neu.css?v=46-logo-m1-m2-m3">
   <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
   <link rel="stylesheet" href="/site-header.css?v=29-logo-m1-m2-m3">
   <link rel="stylesheet" href="/winter.css?v=2">
-  <link rel="stylesheet" href="css/start.css?v=15">
+  <link rel="stylesheet" href="css/start.css?v=16">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=10-noxmas"></script>
@@ -40,6 +41,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal schlägt dir passende Leute vor und bringt Projekte, Aufgaben, Nachrichten, Dateien, Kalender und Automationen in eine App. Ein Passwort-Manager für Teams kommt bald.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Für wen ist Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für Leute, die etwas aufbauen: allein auf der Suche nach Mitstreitern, als Gründerteam oder als kleine Firma."}},{"@type":"Question","name":"Muss ich alles davon nutzen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Fang mit dem an, was gerade nervt. Der Rest ist da, wenn du ihn brauchst."}},{"@type":"Question","name":"Wer kann die Passwörter im Tresor lesen?","acceptedAnswer":{"@type":"Answer","text":"Der Tresor kommt bald. Öffnen können ihn dann nur die Personen und Rollen, die du auswählst. Dein Gerät verschlüsselt jeden Eintrag, bevor er zu uns kommt. Wir können ihn nicht öffnen."}},{"@type":"Question","name":"Worauf läuft Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Windows und Mac. Für Linux und Handy gibt es noch keine App."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Free kostet nichts, dauerhaft. Was die anderen Tarife bringen, steht unter Preise."}}]}]}</script>
   <link rel="stylesheet" href="/flow.css?v=8">
   <link rel="stylesheet" href="/glass.css?v=5-lg5-hd1">
+  <link rel="stylesheet" href="/marke.css?v=1">
   <script src="/glass.js?v=3-lg3"></script>
   <script src="/flow.js?v=2" defer></script>
 </head>
@@ -96,151 +98,100 @@
 </header>
 
 <main id="inhalt">
-  <section class="st-hero" id="projekt" aria-labelledby="hero-title">
-    <div class="st-hero__kopf">
-      <h1 class="st-h1" id="hero-title">Die App für alle, die zusammen etwas aufbauen</h1>
-      <div>
-        <p class="st-p">Finde passende Leute für dein Vorhaben, verteile Aufgaben und lege fest, wer was sehen und ändern darf. Für Windows und Mac.</p>
-        <div class="st-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-os" aria-hidden="true"><use href="#os-win"/></svg>Kostenlos für Windows laden</a><a class="pill st-ghost" href="/download"><svg class="st-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
+  <section class="xs-hero" aria-labelledby="hero-title">
+    <div class="xs-hero__kopf">
+      <h1 id="hero-title">Ihr zwei solltet euch kennen.</h1>
+      <div class="xs-hero__rechts">
+        <p class="xs-p">Xyntal bringt Leute zusammen, die etwas aufbauen wollen. Und gibt ihnen die App, in der sie es zusammen tun.</p>
+        <div class="xs-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="xs-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill xs-leer" href="/download"><svg class="xs-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
       </div>
     </div>
-    <div class="st-blatt st-projekt">
-      <div class="st-blatt__teil">
-        <h3>Neue Website für Café Nord</h3>
-        <small>Beispielprojekt mit fünf Personen</small>
-        <table>
-          <thead><tr><th scope="col">Person</th><th scope="col">Rolle</th><th scope="col">Aufgabe</th><th scope="col">Fällig</th><th scope="col">Stand</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Mira Aydin</th><td class="st-leise">Mitglied</td><td>Startseite gestalten</td><td class="st-leise">Do, 14. Jan.</td><td>In Arbeit</td></tr>
-            <tr><th scope="row">Jonas Weber</th><td class="st-leise">Admin</td><td>Reservierung einbauen</td><td class="st-leise">Mo, 18. Jan.</td><td>In Prüfung</td></tr>
-            <tr><th scope="row">Lea Sommer</th><td class="st-leise">Mitglied</td><td>Texte für die Speisekarte</td><td class="st-leise">Di, 12. Jan.</td><td>Erledigt</td></tr>
-            <tr><th scope="row">Tom Krüger</th><td class="st-leise">Gast</td><td>Entwurf freigeben</td><td class="st-leise">Fr, 15. Jan.</td><td>Offen</td></tr>
-            <tr><th scope="row">Du</th><td class="st-leise">Inhaber</td><td>Domain umziehen</td><td class="st-leise">Mi, 20. Jan.</td><td>Offen</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="st-blatt__teil st-rand">
-        <div><h3>Letzte Nachricht</h3><p>Reservieren geht ab jetzt nur noch über das Formular, nicht mehr per Telefon.</p><small>Tom, gestern um 16:40</small></div>
-        <div><h3>Dateien</h3><p>Speisekarte Januar.pdf</p><small>Lea, Version 3</small><p>Logo Café Nord.svg</p><small>Mira, Version 1</small></div>
+    <!-- Zwei Bänder, die sich kreuzen (js/start.js passt sie an die Breite an) -->
+    <svg class="xs-kreuz" viewBox="0 0 1440 500" aria-hidden="true" data-no-i18n>
+      <path id="xk-a" class="xk-a" d="M-80 90C420 90 980 410 1520 410"/>
+      <path id="xk-l" class="xk-l" d="M-80 410C420 410 980 90 1520 90"/>
+      <path id="xk-b" class="xk-b" d="M-80 410C420 410 980 90 1520 90"/>
+      <text class="xk-ta" dy=".35em"><textPath href="#xk-a" startOffset="24%" text-anchor="middle"></textPath></text>
+      <text class="xk-tb" dy=".35em"><textPath href="#xk-b" startOffset="76%" text-anchor="middle"></textPath></text>
+    </svg>
+    <div class="xs-wahl">
+      <button type="button" data-band="a">Andere Idee</button>
+      <button type="button" data-band="b">Andere Person</button>
+    </div>
+  </section>
+
+  <!-- Bühne: Beim Scrollen fährt der Blick an den Bändern entlang -->
+  <section class="xs-weg" aria-label="So wird aus einzelnen Leuten ein Team">
+    <div class="xs-weg__bild">
+      <canvas aria-hidden="true"></canvas>
+      <div class="xs-weg__texte">
+        <div class="is-da"><h2>Erst läuft jeder für sich.</h2><p class="xs-p">Mira gestaltet abends Apps, die niemand baut. Jonas baut Apps, und man sieht es ihnen an.</p></div>
+        <div><h2>Dann kreuzt ihr euch.</h2><p class="xs-p">Xyntal vergleicht euch in zehn Bereichen, von den Fähigkeiten bis zu den freien Stunden. Bei den beiden passt es zu 91 %.</p></div>
+        <div><h2>Ihr schreibt euch und fangt an.</h2><p class="xs-p">Nachrichten, Anrufe, Aufgaben und Dateien liegen im selben Projekt.</p></div>
+        <div><h2>Andere kommen dazu.</h2><p class="xs-p">Lea schreibt die Texte, Tom findet die ersten Kunden, Aylin behält die Zahlen im Blick.</p></div>
+        <div><h2>Und dann hält es.</h2><p class="xs-p">Fünf Leute, ein Projekt. Jeder sieht, wer woran arbeitet und was als Nächstes dran ist.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="st-sec" id="sorgen" aria-labelledby="sorgen-title">
-    <h2 class="st-h2" id="sorgen-title">Welche Probleme Xyntal löst</h2>
-    <ul class="st-karten">
-      <li><h3>Dir fehlen die richtigen Leute</h3><p class="st-p">Xyntal schlägt dir Mitgründer, Entwicklerinnen, Designer und andere vor, die zu deinem Vorhaben passen.</p><a class="st-link" href="#leute">Leute finden</a></li>
-      <li><h3>Du weißt nicht, auf wen Verlass ist</h3><p class="st-p">Bewertungen und Abzeichen zeigen, ob jemand Fristen hält und Projekte zu Ende bringt.</p><a class="st-link" href="#abzeichen">Verlässlichkeit prüfen</a></li>
-      <li><h3>Passwörter stehen im Chat</h3><p class="st-p">Im Tresor liegen sie verschlüsselt. Du legst für jeden Eintrag fest, wer ihn sehen darf. Kommt bald.</p><a class="st-link" href="#rechte">Passwörter teilen</a></li>
-      <li><h3>Niemand weiß, wer was macht</h3><p class="st-p">Jede Aufgabe hat eine zuständige Person, einen Termin und einen Stand, den alle sehen.</p><a class="st-link" href="#projekt">Aufgaben verteilen</a></li>
-      <li><h3>Absprachen gehen verloren</h3><p class="st-p">Nachrichten und Dateien liegen beim Projekt. So findest du auch nach Wochen, was ausgemacht war.</p><a class="st-link" href="#projekt">Zusammen arbeiten</a></li>
-      <li><h3>Kleinkram kostet den halben Tag</h3><p class="st-p">Benachrichtigungen, Termine und wiederkehrende Aufgaben erledigt Xyntal nach deinen Regeln.</p><a class="st-link" href="#automationen">Abläufe automatisieren</a></li>
-    </ul>
-  </section>
-
-  <section class="st-sec" id="leute" aria-labelledby="leute-title">
-    <h2 class="st-h2" id="leute-title">Leute finden, die zu deinem Vorhaben passen</h2>
-    <p class="st-p">Xyntal vergleicht eure Profile in zehn Bereichen. Wähle eine Person, um die Werte zu sehen. <a href="/matching">So rechnet das Matching</a></p>
-    <div class="st-blatt st-match">
-      <ul class="st-leute">
-        <li><button type="button" aria-pressed="true" data-werte="86 92 78 90 80 84 75 94 62 74"><b>Mira Aydin</b><output>91 %</output><span>Designerin, sucht ein Projekt neben dem Studium. Eure Fähigkeiten ergänzen sich, eure Ziele sind ähnlich.</span></button></li>
-        <li><button type="button" aria-pressed="false" data-werte="74 70 90 65 88 72 58 81 71 68"><b>Jonas Weber</b><output>78 %</output><span>Entwickler, möchte mitgründen. War in den letzten sieben Tagen aktiv.</span></button></li>
-        <li><button type="button" aria-pressed="false" data-werte="68 79 66 72 75 82 80 60 77 55"><b>Lea Sommer</b><output>75 %</output><span>Texterin, zehn Stunden pro Woche. War in den letzten sieben Tagen aktiv.</span></button></li>
+  <section class="xs-papier" id="leute" aria-labelledby="leute-title">
+    <div class="xs-innen">
+      <div class="xs-kopf">
+        <h2 id="leute-title">Wie gut passt ihr zusammen?</h2>
+        <p class="xs-p">Je dicker ein Wort, desto besser passt ihr dort. Tippe auf eine Person.</p>
+      </div>
+      <div class="xs-leute" role="group" aria-label="Person wählen">
+        <button type="button" aria-pressed="true" data-werte="86 92 78 90 80 84 75 94 62 74" data-gesamt="91 %"><b data-no-i18n>Mira</b><span>Designerin</span></button>
+        <button type="button" aria-pressed="false" data-werte="74 70 90 65 88 72 58 81 71 68" data-gesamt="78 %"><b data-no-i18n>Jonas</b><span>Entwickler</span></button>
+        <button type="button" aria-pressed="false" data-werte="68 79 66 72 75 82 80 60 77 55" data-gesamt="75 %"><b data-no-i18n>Lea</b><span>Texterin</span></button>
+      </div>
+      <ul class="xs-worte" aria-live="polite">
+        <li>Vision<span>86</span></li><li>Fähigkeiten<span>92</span></li><li>Umsetzung<span>78</span></li><li>Absicht<span>90</span></li><li>Vertrauen<span>80</span></li><li>Kommunikation<span>84</span></li><li>Verfügbarkeit<span>75</span></li><li>Projektbedarf<span>94</span></li><li>Persönlichkeit<span>62</span></li><li>Potenzial<span>74</span></li>
       </ul>
-      <div class="st-blatt__teil">
-        <h3>Passung nach Bereich</h3>
-        <dl class="st-werte" aria-live="polite">
-          <div><dt>Vision</dt><dd>86</dd></div>
-          <div><dt>Ergänzende Fähigkeiten</dt><dd>92</dd></div>
-          <div><dt>Umsetzung</dt><dd>78</dd></div>
-          <div><dt>Absicht</dt><dd>90</dd></div>
-          <div><dt>Vertrauen</dt><dd>80</dd></div>
-          <div><dt>Kommunikation</dt><dd>84</dd></div>
-          <div><dt>Verfügbarkeit</dt><dd>75</dd></div>
-          <div><dt>Projektbedarf</dt><dd>94</dd></div>
-          <div><dt>Persönlichkeit</dt><dd>62</dd></div>
-          <div><dt>Langfristiges Potenzial</dt><dd>74</dd></div>
-        </dl>
-      </div>
+      <div class="xs-summe"><output data-no-i18n>91 %</output><a class="xs-link" href="/matching">So rechnet das Matching</a></div>
     </div>
   </section>
 
-  <section class="st-sec st-split" id="abzeichen" aria-labelledby="ab-title">
-    <div>
-      <h2 class="st-h2" id="ab-title">Vorher wissen, wie jemand arbeitet</h2>
-      <p class="st-p">Abzeichen entstehen aus erledigten Aufgaben, Antwortzeiten und Bewertungen. Kaufen kann man sie nicht.</p>
-      <a class="st-link" href="/abzeichen">Alle Abzeichen</a>
+  <section class="xs-innen xs-sec" id="projekt" aria-labelledby="projekt-title">
+    <div class="xs-kopf">
+      <h2 id="projekt-title">Erledigt? Mach ein X dran.</h2>
+      <p class="xs-p">Jede Aufgabe hat eine Person und einen Termin. Alle sehen, was offen ist. Probier es aus.</p>
     </div>
-    <ul class="st-liste">
-      <li><div><b>Chronomaster</b><span>Wie viele der letzten 30 Aufgaben pünktlich fertig wurden</span></div></li>
-      <li><div><b>Titan</b><span>Wie viele zugesagte Aufgaben auch erledigt wurden</span></div></li>
-      <li><div><b>Cult Status</b><span>Die durchschnittliche Bewertung der letzten 12 Monate</span></div></li>
-      <li><div><b>Hypersonic</b><span>Wie schnell jemand auf Nachrichten antwortet</span></div></li>
-      <li><div><b>Final Boss</b><span>Wie viele Projekte abgeschlossen wurden</span></div></li>
+    <ul class="xs-auf">
+      <li><button type="button" aria-pressed="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16Q62 36 84 84"/><path class="l" d="M16 84Q36 36 84 16"/><path class="t" d="M16 84Q36 36 84 16"/></svg><span class="xs-auf__was">Startseite gestalten</span><span class="xs-auf__wer">Mira, Donnerstag</span></button></li>
+      <li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16Q62 36 84 84"/><path class="l" d="M16 84Q36 36 84 16"/><path class="t" d="M16 84Q36 36 84 16"/></svg><span class="xs-auf__was">Anmeldung bauen</span><span class="xs-auf__wer">Jonas, Montag</span></button></li>
+      <li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16Q62 36 84 84"/><path class="l" d="M16 84Q36 36 84 16"/><path class="t" d="M16 84Q36 36 84 16"/></svg><span class="xs-auf__was">Texte schreiben</span><span class="xs-auf__wer">Lea, Dienstag</span></button></li>
+      <li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M16 16Q62 36 84 84"/><path class="l" d="M16 84Q36 36 84 16"/><path class="t" d="M16 84Q36 36 84 16"/></svg><span class="xs-auf__was">Zehn Leute testen lassen</span><span class="xs-auf__wer">Tom, Freitag</span></button></li>
+    </ul>
+    <p class="xs-stand" aria-live="polite" data-no-i18n></p>
+  </section>
+
+  <section class="xs-innen xs-sec" id="abzeichen" aria-labelledby="ab-title">
+    <div class="xs-kopf">
+      <h2 id="ab-title">Kann man nicht kaufen.</h2>
+      <p class="xs-p">Abzeichen entstehen aus erledigten Aufgaben, Antwortzeiten und Bewertungen. So weißt du vorher, wie jemand arbeitet. <a href="/abzeichen">Alle Abzeichen</a></p>
+    </div>
+    <ul class="xs-abz">
+      <li><img src="/assets/img/abzeichen/uhrwerk-5.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Chronomaster</h3><p>Wird pünktlich fertig</p></li>
+      <li><img src="/assets/img/abzeichen/fels-3.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Titan</h3><p>Hält, was zugesagt ist</p></li>
+      <li><img src="/assets/img/abzeichen/blitzantwort-4.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Hypersonic</h3><p>Antwortet schnell</p></li>
+      <li><img src="/assets/img/abzeichen/finisher-3.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Final Boss</h3><p>Bringt Projekte zu Ende</p></li>
     </ul>
   </section>
 
-  <section class="st-sec st-split st-split--mitte" id="rechte" aria-labelledby="rechte-title">
-    <div>
-      <h2 class="st-h2" id="rechte-title">Passwörter im Team teilen</h2>
-      <p class="st-p">Du bestimmst für jeden Eintrag, wer ihn sehen und ändern darf. Verlässt jemand das Team, zeigt Xyntal, welche Passwörter du ändern solltest.</p>
-      <p class="st-p">Dein Gerät verschlüsselt die Einträge, bevor sie gespeichert werden. Wir können sie nicht lesen. Der Passwort-Manager kommt bald in die App.</p>
-    </div>
-    <div class="st-blatt st-blatt__teil st-rechte">
-      <table>
-        <thead><tr><th scope="col">Eintrag</th><th scope="col">Mira</th><th scope="col">Jonas</th><th scope="col">Lea</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Instagram</th><td>Ändern</td><td class="st-leise">Kein Zugriff</td><td>Ändern</td></tr>
-          <tr><th scope="row">Webhosting</th><td class="st-leise">Kein Zugriff</td><td>Ändern</td><td class="st-leise">Kein Zugriff</td></tr>
-          <tr><th scope="row">Buchung</th><td>Ansehen</td><td>Ändern</td><td>Ansehen</td></tr>
-          <tr><th scope="row">Newsletter</th><td class="st-leise">Kein Zugriff</td><td>Ansehen</td><td>Ändern</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="st-sec" id="zusammen" aria-labelledby="zus-title">
-    <h2 class="st-h2" id="zus-title">Alles zum Projekt an einem Ort</h2>
-    <ul class="st-karten">
-      <li><h3>Aufgaben</h3><p class="st-p">Aufgaben laufen von offen über in Arbeit und in Prüfung bis erledigt. Meilensteine zeigen, wie weit das Projekt ist.</p></li>
-      <li><h3>Nachrichten und Anrufe</h3><p class="st-p">Schreib dem Team oder ruf direkt in der App an.</p></li>
-      <li><h3>Dateien</h3><p class="st-p">Alle arbeiten am selben Stand, ältere Versionen bleiben erhalten.</p></li>
-      <li><h3>Kalender</h3><p class="st-p">Termine und Fristen aus deinen Projekten stehen in einem Kalender.</p></li>
-      <li><h3>Rollen</h3><p class="st-p">Inhaber, Admin, Moderator, Mitglied oder Gast: Du legst fest, was jemand im Arbeitsbereich tun darf.</p></li>
-      <li><h3>Notizen</h3><p class="st-p">Protokolle, Listen und Ideen schreibst du direkt ins Projekt.</p></li>
+  <section class="xs-innen xs-sec" id="mehr" aria-labelledby="mehr-title">
+    <h2 id="mehr-title">Das gehört auch dazu.</h2>
+    <ul class="xs-mehr">
+      <li><h3>Abläufe</h3><p class="xs-p">Eine Aufgabe ist fertig, Xyntal legt die nächste an. Bevor etwas in deinem Namen rausgeht, fragt es nach.</p></li>
+      <li><h3><a href="/claude-verbinden">Claude</a></h3><p class="xs-p">Verbinde Claude mit Xyntal und frag nach deinen Projekten, Aufgaben und Terminen.</p></li>
+      <li id="rechte"><h3>Passwörter</h3><p class="xs-p">Im Tresor legst du für jeden Eintrag fest, wer ihn sehen darf. Verschlüsselt wird auf deinem Gerät. Kommt bald.</p></li>
+      <li><h3><a href="/xchange">Xchange</a></h3><p class="xs-p">Die Discord-Community von Xyntal. Zeig, woran du baust, und hol dir Feedback.</p></li>
+      <li><h3><a href="/vorlagen">Marktplatz</a></h3><p class="xs-p">Designs für deine Xyntal-Karte, von anderen Mitgliedern gestaltet.</p></li>
     </ul>
   </section>
 
-  <section class="st-sec st-split" id="automationen" aria-labelledby="auto-title">
-    <div>
-      <h2 class="st-h2" id="auto-title">Wiederkehrende Arbeit automatisieren</h2>
-      <p class="st-p">Du legst einmal fest, was passieren soll. Bevor Xyntal in deinem Namen etwas verschickt, fragt es nach.</p>
-      <p class="st-p">Fragen zu deinen Projekten beantwortet die Xyntal-KI. Wer Claude nutzt, kann es mit Xyntal verbinden.</p>
-      <a class="st-link" href="/claude-verbinden">Claude verbinden</a>
-    </div>
-    <div class="st-blatt st-blatt__teil">
-      <table>
-        <thead><tr><th scope="col">Wenn das passiert</th><th scope="col">macht Xyntal das</th></tr></thead>
-        <tbody>
-            <tr><th scope="row">Eine Aufgabe bekommt eine Frist</th><td>Im Kalender wird Zeit dafür reserviert</td></tr>
-            <tr><th scope="row">Eine Datei wird hochgeladen</th><td>Das Projekt bekommt eine Nachricht</td></tr>
-            <tr><th scope="row">Eine Aufgabe ist erledigt</th><td>Die nächste wird angelegt</td></tr>
-            <tr><th scope="row">Ein Meilenstein ist erreicht</th><td>Das Team bekommt einen Glückwunsch</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="st-sec st-split" aria-labelledby="mehr-title">
-    <h2 class="st-h2" id="mehr-title">Mehr von Xyntal</h2>
-    <ul class="st-liste">
-      <li><a href="/xchange"><b>Xchange</b><span>Die Discord-Community von Xyntal</span></a></li>
-      <li><a href="/vorlagen"><b>Marktplatz</b><span>Designs für deine Xyntal-Karte</span></a></li>
-    </ul>
-  </section>
-
-  <section class="st-sec st-split" id="fragen" aria-labelledby="faq-title">
-    <h2 class="st-h2" id="faq-title">Häufige Fragen</h2>
+  <section class="xs-innen xs-sec xs-fragen" id="fragen" aria-labelledby="faq-title">
+    <h2 id="faq-title">Noch Fragen?</h2>
     <div class="faq__list">
       <div class="qa">
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-1">Für wen ist Xyntal?<span class="qa__icon" aria-hidden="true"></span></button></h3>
@@ -265,12 +216,14 @@
     </div>
   </section>
 
-  <section class="st-end" id="konto" aria-labelledby="end-title">
-    <div>
-      <h2 class="st-h2" id="end-title">Xyntal kostenlos nutzen</h2>
-      <p class="st-p">App laden, Konto anlegen und das erste Projekt starten.</p>
+  <section class="xs-ende" id="konto" aria-labelledby="end-title">
+    <div class="xs-innen">
+      <h2 id="end-title">Wer fehlt dir noch?</h2>
+      <div class="xs-ende__unten" id="download">
+        <p class="xs-p">Free kostet nichts, dauerhaft. App laden, Konto anlegen, Leute finden.</p>
+        <div class="xs-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="xs-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill xs-leer" href="/download"><svg class="xs-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
+      </div>
     </div>
-    <div class="st-cta" id="download"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="st-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill st-ghost" href="/download"><svg class="st-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
   </section>
 </main>
 <footer class="foot">
@@ -307,10 +260,10 @@
 </footer>
 
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="/i18n-en.js?v=271" defer></script>
+<script src="/i18n-en.js?v=272" defer></script>
 <script src="/i18n.js?v=38" defer></script>
 <script src="js/neu.js?v=19" defer></script>
-<script src="js/start.js?v=9" defer></script>
+<script src="js/start.js?v=10" defer></script>
 <script src="/site-chat.js?v=25" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>

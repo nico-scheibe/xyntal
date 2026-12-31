@@ -1,0 +1,79 @@
+/* ---------- marke.css: Gestaltung von Xyntal für alle Seiten (31.12.2026) ----------
+   Leitidee: das X. Zwei Bänder, zwei Leute, die sich kreuzen. Wird auf jeder Seite als letztes Stylesheet geladen.
+   Schrift: Archivo, breit gestellt wie die Wortmarke, für Überschriften; Manrope für Text. */
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; src: url(/fonts/archivo-latin.woff2) format("woff2"); }
+:root {
+  --xy-display: "Archivo", "Manrope", "Manrope Fallback", Arial, sans-serif;
+  --f-display: var(--xy-display); --f-serif: var(--xy-display);
+  --xy-kreuz: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 300%22 preserveAspectRatio=%22none%22%3E%3Cmask id=%22m%22 maskUnits=%22userSpaceOnUse%22 x=%22-200%22 y=%22-100%22 width=%221900%22 height=%22500%22%3E%3Cpath fill=%22%23fff%22 d=%22M-200-100h1900v500h-1900z%22/%3E%3Cpath d=%22M-80 238C620 238 940 62 1520 62%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%22126%22/%3E%3C/mask%3E%3Cg fill=%22none%22 stroke-width=%2296%22%3E%3Cpath mask=%22url(%23m)%22 stroke=%22%23EDE8DD%22 d=%22M-80 62C620 62 940 238 1520 238%22/%3E%3Cpath stroke=%22%237FBDB6%22 d=%22M-80 238C620 238 940 62 1520 62%22/%3E%3C/g%3E%3C/svg%3E");
+  --xy-band-1: #EDE8DD; --xy-band-1-t: #121211;
+  --xy-band-2: #7FBDB6; --xy-band-2-t: #10201E;
+  --xy-band-3: #C2A98A; --xy-band-4: #8E9FA8; --xy-band-5: #A9785F;
+  --xy-papier: #EDE8DD; --xy-papier-t: #121211; --xy-papier-rgb: 18, 18, 17;
+}
+html[data-theme="light"] {
+  --xy-kreuz: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 1440 300%22 preserveAspectRatio=%22none%22%3E%3Cmask id=%22m%22 maskUnits=%22userSpaceOnUse%22 x=%22-200%22 y=%22-100%22 width=%221900%22 height=%22500%22%3E%3Cpath fill=%22%23fff%22 d=%22M-200-100h1900v500h-1900z%22/%3E%3Cpath d=%22M-80 238C620 238 940 62 1520 62%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%22126%22/%3E%3C/mask%3E%3Cg fill=%22none%22 stroke-width=%2296%22%3E%3Cpath mask=%22url(%23m)%22 stroke=%22%231B1B19%22 d=%22M-80 62C620 62 940 238 1520 238%22/%3E%3Cpath stroke=%22%237FBDB6%22 d=%22M-80 238C620 238 940 62 1520 62%22/%3E%3C/g%3E%3C/svg%3E");
+  --xy-band-1: #1B1B19; --xy-band-1-t: #F7F5F0;
+  --xy-papier: #1B1B19; --xy-papier-t: #F7F5F0; --xy-papier-rgb: 247, 245, 240;
+}
+/* Überschriften. Ausgenommen (data-marke="frei"): Profilseiten der Mitglieder und das Admin, die eigene Schriften haben. */
+body:not([data-marke="frei"]) main :is(h1, h2) { font-family: var(--xy-display) !important; font-stretch: 116% !important; letter-spacing: -.035em !important; font-weight: 640 !important; }
+body:not([data-marke="frei"]) main :is(h1, h2) :is(span, em, b) { font-family: inherit !important; font-stretch: inherit !important; font-weight: inherit !important; letter-spacing: inherit !important; }
+body:not([data-marke="frei"]) main :is(h1, h2) em { color: inherit !important; background: none !important; -webkit-text-fill-color: currentColor; font-style: normal; }
+body:not([data-marke="frei"]) main h3 { font-family: var(--xy-display); font-stretch: 110%; letter-spacing: -.02em; }
+
+/* Seitenkopf: große Überschrift links, darunter kreuzen sich die beiden Bänder über die ganze Breite */
+:root { --xy-pad: clamp(20px, 5vw, 96px); --xy-h1: clamp(2.6rem, 6.1vw, 6.75rem); }
+.page-head, .page-head.is-centered { padding: clamp(48px, 7vw, 104px) 0 clamp(32px, 4vw, 56px); text-align: left; overflow: visible; }
+.page-head > .wrap { max-width: none; width: 100%; padding-inline: var(--xy-pad); }
+body .page-head h1 { max-width: 15ch; font-size: var(--xy-h1); line-height: .98; }
+.page-head p, .page-head.is-centered p { max-width: 44ch; margin: clamp(20px, 2vw, 32px) 0 0; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
+.page-head :is(.btn-row, .tpl-head-actions) { justify-content: flex-start; }
+:is(.page-head--band, .about-head)::after { content: ""; display: block; height: clamp(120px, 19vw, 340px); margin-top: clamp(32px, 4vw, 64px); background: var(--xy-kreuz) center / 100% 100% no-repeat; }
+
+/* Textseiten (Über uns, Download, Gründer, Entwickler, Designer): Überschrift links, Inhalt rechts */
+body .about-page { width: auto; max-width: none; margin: 0; padding: clamp(48px, 7vw, 104px) var(--xy-pad) 0; gap: 0; }
+.about-head { padding-bottom: clamp(40px, 5vw, 80px); }
+body .about-head h1 { max-width: 14ch; font-size: var(--xy-h1); line-height: .98; }
+.about-lead { max-width: 44ch; margin-top: 8px; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
+.about-head::after { margin-inline: calc(-1 * var(--xy-pad)); }
+.about-page section { padding-block: clamp(32px, 3.6vw, 60px); }
+body:not([data-marke="frei"]) .about-page section > h2 { font-size: clamp(1.75rem, 3.2vw, 3.5rem) !important; line-height: 1.04 !important; }
+@media (min-width: 861px) {
+  .about-page section { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(32px, 6vw, 120px); }
+  .about-page section > * + * { margin-top: 18px; }
+  .about-page section > h2 + * { margin-top: 0; }
+  .about-page section > * { grid-column: 2; max-width: 46rem; }
+  .about-page section > h2 { grid-column: 1; grid-row: 1 / span 30; align-self: start; max-width: 14ch; }
+}
+
+/* Preise, Firmen, Empfehlen, Xchange, Kooperationen: dieselbe breite Schrift, daher etwas kleiner gesetzt */
+.xs :is(.xp-hero__a, .xu-hero__h) { font-size: clamp(2.5rem, 5.6vw, 6.25rem) !important; line-height: .98 !important; }
+.xs .xp-hero__b { font-size: clamp(1.35rem, 2.6vw, 3rem) !important; }
+.xs .xs-h2, .xc-sec__head h2 { --h2: clamp(2rem, 4.2vw, 4.5rem); font-size: var(--h2) !important; line-height: 1.02 !important; }
+.xc-hero__text h1 { font-size: clamp(2.5rem, 5vw, 5.5rem) !important; line-height: .98 !important; }
+body .koop h1 span { color: inherit !important; }
+.koop h1 { font-size: clamp(2.4rem, 5vw, 5.25rem) !important; line-height: 1 !important; }
+.xp-hero__banner { border: 0 !important; background: var(--xy-band-2) !important; box-shadow: none !important; }
+.xp-hero__say { --t-1: #10201E; --t-2: #10201E; --t-rgb: 16, 32, 30; color: #10201E; }
+.xp-hero__say a { color: #10201E !important; }
+.xp-hero__say .xs-pill:not(.xs-pill--line) { background: #10201E !important; color: #F3F1EA !important; }
+.xp-hero__say .xs-pill--line { border-color: rgba(16, 32, 30, .45) !important; }
+@media (max-width: 700px) { body .legal h1 { font-size: clamp(1.5rem, 7.4vw, 2.4rem) !important; line-height: 1.08 !important; overflow-wrap: break-word; } }
+.bl-page h1 { font-size: clamp(2.4rem, 4.9vw, 5.25rem) !important; line-height: 1 !important; }
+
+/* Kopfzeile */
+.nav .nav-links a, .nav-dd > summary { font-weight: 550 !important; }
+
+/* Fußzeile: Links oben, darunter die Wortmarke in voller Breite, frei stehend */
+footer.foot { padding-inline: clamp(20px, 5vw, 96px); padding-bottom: 0; }
+.foot .foot__main { border-top: 0; padding-top: clamp(64px, 7vw, 112px); }
+.foot .foot__h { color: var(--t-1); font-size: 1rem; font-weight: 650; }
+.foot nav, .foot .foot__contact { font-size: 1rem; }
+.foot .foot__brand > .top__logo { display: none; }
+.foot .foot__contact a { padding: 0; font: 620 clamp(1.25rem, 1.9vw, 2rem)/1.2 var(--xy-display); font-stretch: 114%; letter-spacing: -.025em; color: var(--t-1); }
+.foot .foot__mark { position: static; transform: none; margin: clamp(36px, 4vw, 64px) 0 0; }
+.foot .foot__mark > .foot__word { width: 100%; margin: 0 0 -1.6%; opacity: 1; }
+/* Leiste beim Scrollen dichter, damit die Schrift auch über hellen Flächen lesbar bleibt */
+html:not([data-theme="light"]) .nav:not(.is-top) { --lg-a: .86; }
+html[data-theme="light"] .nav:not(.is-top) { --lg-a: .9; }
