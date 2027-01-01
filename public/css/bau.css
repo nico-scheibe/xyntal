@@ -1,11 +1,11 @@
-/* Startseite (index.html). Schwarz, viel Ruhe, ein einziges großes Motiv: das X aus Metall. Türkis nur, wo es etwas bedeutet.
-   Es bewegt sich nichts von selbst: Film und App-Fenster folgen dem Scrollen, alles andere reagiert auf Anfassen. Bilder: tools/kreuz.py. */
+/* Startseite (index.html), alles unter dem Haus (css/haus.css). Farben kommen aus dem Bild: Abendblau, Papier, das Grün der Treppe.
+   Nichts bewegt sich von selbst, alles reagiert auf Anfassen. */
 .bx {
   --pad: clamp(20px, 6vw, 120px); --lg-gap: var(--pad);
-  --bx-grund: #000; --bx-t: #F4F2EE; --bx-t2: #A5A29B; --bx-platte: #141413; --bx-linie: #ffffff24; --bx-akzent: #7FBDB6;
+  --bx-grund: #15141A; --bx-t: #FBF3E8; --bx-t2: #B5AFAB; --bx-platte: #211F28; --bx-linie: #ffffff24; --bx-akzent: #7FBDB6;
   background: var(--bx-grund); color: var(--bx-t);
 }
-html[data-theme="light"] .bx { --bx-grund: #FBFAF8; --bx-t: #121211; --bx-t2: #5E5B55; --bx-platte: #F0EEEA; --bx-linie: #12121124; --bx-akzent: #2F8379; }
+html[data-theme="light"] .bx { --bx-grund: #FAF6F0; --bx-t: #16202A; --bx-t2: #5B5E62; --bx-platte: #EFE8DD; --bx-linie: #12121124; --bx-akzent: #2F8379; }
 .bx::after { opacity: 0; }
 body.bx > .nav { --nh-pad: var(--pad); }
 body.bx > .nav:not(.is-top) { --nh-pad: clamp(12px, 1.7vw, 24px); }
@@ -21,20 +21,9 @@ body.bx > .nav:not(.is-top) { --nh-pad: clamp(12px, 1.7vw, 24px); }
 .bx .xs-cta .xs-leer { background: #ffffff1c; color: #F4F2EE; box-shadow: none; }
 .bx .xs-cta .pill:hover { background: #fff; } .bx .xs-cta .xs-leer:hover { background: #ffffff33; }
 
-/* ---------- Einstieg und Schluss: in beiden Ansichten schwarz ---------- */
-.bx-hero, .bx-ende { --bx-t: #F4F2EE; --bx-t2: #B4B1AA; background: #000; color: var(--bx-t); }
-.bx-hero { height: 330svh; }
-.bx-buehne { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: clip; }
-.bx-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: translateY(calc(var(--da, 0) * 3.5svh)) scale(calc(1 - .1 * var(--da, 0))); }
-.bx-hero__text { position: absolute; left: var(--pad); top: 50%; width: min(46vw, 800px); transform: translateY(calc(-50% - var(--weg, 0) * 48px)); opacity: calc(1 - var(--weg, 0)); }
-.bx-hero.is-weg .bx-hero__text { visibility: hidden; }
-.bx main h1 { font-size: clamp(2.75rem, 5.6vw, 6.25rem); line-height: 1; text-wrap: balance; }
-.bx-hero__ende { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(36px, 7svh, 84px); text-align: center; text-wrap: balance; font: 560 clamp(1.375rem, 2.2vw, 2.25rem)/1.2 var(--xy-display); letter-spacing: -.025em; opacity: var(--da, 1); }
-
 /* ---------- App ---------- */
-.bx-app { perspective: 1800px; }
 .bx-mitte { display: grid; justify-items: center; text-align: center; }
-.bx-fenster { max-width: 1480px; margin: clamp(48px, 6vw, 96px) auto 0; transform: rotateX(calc((1 - var(--auf, 1)) * 32deg)) scale(calc(.86 + .14 * var(--auf, 1))); transform-origin: 50% 0; }
+.bx-fenster { max-width: 1480px; margin: clamp(48px, 6vw, 96px) auto 0; }
 .bx-fenster__glas { position: relative; aspect-ratio: 1920 / 1228; border-radius: clamp(10px, 1.2vw, 20px); overflow: hidden; background: #0A0A0A; box-shadow: 0 0 0 1px #ffffff26, 0 60px 120px -40px rgba(0, 0, 0, .5); }
 .bx-fenster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; opacity: 0; transition: opacity .35s; }
 .bx-fenster img.is-da { opacity: 1; }
@@ -50,14 +39,14 @@ body.bx > .nav:not(.is-top) { --nh-pad: clamp(12px, 1.7vw, 24px); }
 .bx-person__n, .bx-person b { font: 560 clamp(1.5rem, 2.2vw, 2.25rem)/1.1 var(--xy-display); letter-spacing: -.03em; }
 .bx-person__r { grid-row: 2; font: 500 1.0625rem/1.4 var(--f-text); color: var(--bx-t2); }
 .bx-person b { font-variant-numeric: tabular-nums; } .bx-person[aria-pressed="true"] b { color: var(--bx-akzent); }
-.bx-werte { display: grid; gap: 0; font-size: 1.0625rem; font-weight: 550; }
+.bx-werte { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 clamp(20px, 3vw, 56px); font-size: 1.0625rem; font-weight: 550; }
 .bx-werte li { position: relative; display: flex; justify-content: space-between; padding: 17px 0 19px; }
 .bx-werte b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .bx-werte li::before, .bx-werte li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--bx-linie); }
 .bx-werte li::after { background: var(--bx-akzent); clip-path: inset(0 calc(100% - var(--v) * 1%) 0 0); transition: clip-path .6s cubic-bezier(.2, .8, .2, 1); }
 
 /* ---------- Aufgaben ---------- */
-.bx-auf { display: grid; border-top: 1px solid var(--bx-linie); }
+.bx-auf { display: grid; margin-top: 48px; border-top: 1px solid var(--bx-linie); }
 .bx-auf li { border-bottom: 1px solid var(--bx-linie); }
 .bx-auf button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; width: 100%; padding: 22px 0; border: 0; background: none; color: inherit; font-family: var(--f-text); text-align: left; cursor: pointer; }
 .bx-auf svg { width: 32px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--bx-linie); transition: box-shadow .2s; }
@@ -85,37 +74,29 @@ body.bx > .nav:not(.is-top) { --nh-pad: clamp(12px, 1.7vw, 24px); }
 .bx .qa__btn { padding-block: 24px; color: inherit; font-family: var(--f-text); font-size: 1.1875rem; font-weight: 600; text-align: left; }
 .bx .qa__a, .bx .qa__a a { color: var(--bx-t2); font-size: 1.0625rem; }
 
-/* ---------- Schluss ---------- */
-.bx-ende { display: grid; align-items: center; min-height: 92svh; margin-top: clamp(100px, 12vw, 220px); padding: 100px var(--pad); background: #000 url(/assets/img/kreuz/ende.webp?v=1) right -4vw center / auto 104% no-repeat; }
-.bx main .bx-ende h2 { max-width: 8ch; font-size: clamp(2.75rem, 6.4vw, 7rem); line-height: .98; }
+/* ---------- Schluss: die Dachterrasse ---------- */
+.bx-ende { min-height: 112svh; margin-top: clamp(100px, 12vw, 220px); padding: clamp(56px, 8svh, 110px) var(--pad); background: #5d5a72 url(/assets/img/haus/dach.webp?v=1) center bottom / cover no-repeat; color: #FBF3E8; }
+html[data-theme="light"] .bx-ende { background-color: #a9c6d6; background-image: url(/assets/img/haus/dach-tag.webp?v=1); color: #16202A; }
+.bx main .bx-ende h2 { max-width: none; font-size: clamp(2.75rem, 6vw, 6.5rem); }
+.bx main .bx-ende .xs-p { color: inherit; font-weight: 550; margin-top: 16px; } .bx .bx-ende .xs-cta { margin-top: 26px; }
+.bx .bx-ende .xs-leer { background: #15141a8c; } html[data-theme="light"] .bx .bx-ende .pill { background: #16202A; color: #fff; } html[data-theme="light"] .bx .bx-ende .xs-leer { background: #ffffffd9; color: #16202A; }
 .bx > footer.foot { margin-top: 0; background: var(--bx-grund); }
 
-.calm .bx-hero, .no-js .bx-hero { height: 100svh; }
-.no-js .bx-hero { background: #000 url(/assets/img/kreuz/quer/00.webp?v=1) center / cover no-repeat; }
-.calm .bx-hero__ende, .no-js .bx-hero__ende { display: none; }
-
 /* Konto-Knopf: account-menu.js nimmt sonst die helle Textfarbe */
-.bx > .nav:not(.is-top) .acct-btn { color: var(--nh-1) !important; }
+.bx > .nav .acct-btn { color: var(--nh-1) !important; }
+html[data-theme="light"] .bx > .nav .logo-word { filter: brightness(.42); }
 @media (max-width: 1000px) {
   .bx-kopf, .bx-zwei { grid-template-columns: minmax(0, 1fr); }
   .bx-mehr, .bx-abz { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .bx-hero__text { width: min(60vw, 560px); }
+  .bx-werte { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .bx { --lg-gap: 8px; }
-  .bx-hero { height: 280svh; }
-  .bx main h1 { font-size: clamp(2.5rem, 11.4vw, 3.5rem); }
   .bx .xs-cta { margin-top: 26px; gap: 8px; } .bx .xs-cta .pill { padding: .95em 1.15em; font-size: 1rem; }
   .bx-app { padding-inline: 12px; } .bx-mitte { padding-inline: 8px; }
   .bx-tabs { width: auto; gap: 0; } .bx-tabs button { flex: 1 1 auto; padding: 0 6px; font-size: .9375rem; }
   .bx-auf button { grid-template-columns: auto minmax(0, 1fr); gap: 2px 16px; padding: 18px 0; } .bx-auf svg { grid-row: span 2; } .bx-auf__wer { grid-column: 2; } .bx-auf__was { font-size: 1.125rem; }
   .bx-mehr { grid-template-columns: minmax(0, 1fr); } .bx-mehr li { padding-bottom: 32px; }
   .bx-abz { gap: 36px 16px; } .bx main .bx-abz h3 { font-size: 1.1875rem; } .bx-abz p { font-size: 1rem; }
-  .bx-ende { align-items: start; min-height: 112svh; background-position: center bottom 2vw; background-size: 128vw auto; }
-}
-/* Hochformat (Film "hoch"): Text oben, dahinter Schwarz, damit keine Strebe durch die Schrift läuft */
-@media (max-width: 700px), (max-aspect-ratio: 85/100) {
-  .bx-hero__text { top: clamp(92px, 13svh, 150px); right: var(--pad); width: auto; transform: translateY(calc(var(--weg, 0) * -48px)); }
-  .bx-hero__text::before { content: ""; position: absolute; z-index: -1; inset: -160px calc(-1 * var(--pad)) -70px; background: linear-gradient(#000 calc(100% - 64px), transparent); }
-  .bx-hero__ende { bottom: 104px; }
+  .bx-ende { min-height: 96svh; }
 }

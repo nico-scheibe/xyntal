@@ -1,5 +1,5 @@
 /* Seite /maskottchen: Lutz auf der dunklen Bühne. Grundlage ist start.css, Bewegung: js/maskottchen.js. */
-.mk-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 0 2vw; min-height: 100svh; padding: clamp(110px, 14svh, 170px) var(--pad) 48px; overflow: clip; background: #171614; color: #F4F2EE; }
+.mk-hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 0 2vw; min-height: 100svh; padding: clamp(110px, 14svh, 170px) var(--pad) 48px; overflow: clip; background: #15141A; color: #F4F2EE; }
 .mk-hero h1 { font-size: clamp(2.9rem, 7vw, 8.4rem); line-height: .92; max-width: 6ch; }
 .mk-hero .xs-p { max-width: 34ch; margin-top: 24px; color: #B4B1AA; }
 main .mk-hero h2 { max-width: none; margin-top: clamp(24px, 2.4vw, 40px); font-size: clamp(1.25rem, 1.5vw, 1.5rem); line-height: 1.2; letter-spacing: -.02em !important; }
@@ -21,6 +21,6 @@ main .mk-hero h2 { max-width: none; margin-top: clamp(24px, 2.4vw, 40px); font-s
 .mk-antwort .xs-link { font-size: 1.125rem; }
 .no-js .mk-antwort { display: block !important; margin-bottom: 28px; }
 .no-js .mk-wahl { display: none; }
-.mk-ende.xs-ende { background: #171614; color: #F4F2EE; }
+.mk-ende.xs-ende { background: #15141A; color: #F4F2EE; }
 @media (max-width: 1000px) { .mk-hero, .mk-sec { grid-template-columns: minmax(0, 1fr); } .mk-hero .mk-buehne { order: -1; width: min(118%, 620px); margin: 0 -9%; justify-self: center; } }
 @media (max-width: 700px) { .mk-hero { padding-top: 76px; } .mk-wahl { gap: 8px; } .mk-wahl button { font-size: 1rem; padding-inline: 16px; } .mk-antworten { min-height: 220px; } }

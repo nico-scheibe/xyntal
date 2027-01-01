@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Xyntal: Leute finden und Projekte gemeinsam umsetzen</title>
   <meta name="description" content="Xyntal bringt dich mit passenden Leuten zusammen und hält Aufgaben, Nachrichten, Dateien und Termine eurer Projekte an einem Ort. Kostenlos für Windows und Mac.">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#15141A">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:title" content="Xyntal: Leute finden und Projekte gemeinsam umsetzen">
@@ -14,7 +14,7 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xyntal">
-  <meta property="og:image" content="https://xyntal.com/og-image.jpg?v=4">
+  <meta property="og:image" content="https://xyntal.com/og-image.jpg?v=5">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Xyntal: Finde die Leute, mit denen du etwas aufbaust.">
@@ -25,15 +25,14 @@
 
   <!-- Schriften liegen lokal. Manrope wird vorgeladen. -->
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" as="image" href="/assets/img/kreuz/quer/00.webp?v=1" media="(min-width: 701px)">
-  <link rel="preload" as="image" href="/assets/img/kreuz/hoch/00.webp?v=1" media="(max-width: 700px)">
   <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/neu.css?v=47-logo-m1-m2-m3">
   <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
   <link rel="stylesheet" href="/site-header.css?v=32">
   <link rel="stylesheet" href="/winter.css?v=2">
   <link rel="stylesheet" href="css/start.css?v=18">
-  <link rel="stylesheet" href="css/bau.css?v=2">
+  <link rel="stylesheet" href="css/bau.css?v=3">
+  <link rel="stylesheet" href="css/haus.css?v=1">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=10-noxmas"></script>
@@ -42,13 +41,13 @@
   <link rel="alternate" hreflang="en" href="https://xyntal.com/en">
   <link rel="alternate" hreflang="x-default" href="https://xyntal.com/">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal schlägt dir passende Leute vor und bringt Projekte, Aufgaben, Nachrichten, Dateien, Kalender und Automationen in eine App. Ein Passwort-Manager für Teams kommt bald.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Für wen ist Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für Leute, die etwas aufbauen: allein auf der Suche nach Mitstreitern, als Gründerteam oder als kleine Firma."}},{"@type":"Question","name":"Muss ich alles davon nutzen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Fang mit dem an, was gerade nervt. Der Rest ist da, wenn du ihn brauchst."}},{"@type":"Question","name":"Wer kann die Passwörter im Tresor lesen?","acceptedAnswer":{"@type":"Answer","text":"Der Tresor kommt bald. Öffnen können ihn dann nur die Personen und Rollen, die du auswählst. Dein Gerät verschlüsselt jeden Eintrag, bevor er zu uns kommt. Wir können ihn nicht öffnen."}},{"@type":"Question","name":"Worauf läuft Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Windows und Mac. Für Linux und Handy gibt es noch keine App."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Free kostet nichts, dauerhaft. Was die anderen Tarife bringen, steht unter Preise."}}]}]}</script>
-  <link rel="stylesheet" href="/flow.css?v=8">
+  <link rel="stylesheet" href="/flow.css?v=9">
   <link rel="stylesheet" href="/glass.css?v=5-lg5-hd1">
-  <link rel="stylesheet" href="/marke.css?v=3">
+  <link rel="stylesheet" href="/marke.css?v=4">
   <script src="/glass.js?v=3-lg3"></script>
   <script src="/flow.js?v=2" defer></script>
 </head>
-<body class="bx dunkel-oben">
+<body class="bx">
 
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
@@ -110,17 +109,30 @@
 </header>
 
 <main id="inhalt">
-  <!-- Einstieg: Beim Scrollen fügen sich zwei Streben zum X. Bilder: tools/kreuz.py, Ablauf: js/bau.js -->
-  <section class="bx-hero" aria-labelledby="hero-title">
-    <div class="bx-buehne">
-      <canvas class="bx-film" width="1600" height="900" aria-hidden="true"></canvas>
-      <div class="bx-hero__text">
-        <h1 id="hero-title">Die richtigen Leute für dein Projekt.</h1>
-        <p class="xs-p">Xyntal bringt dich mit Leuten zusammen, die mitbauen. Und gibt euch die App, in der ihr es zusammen tut.</p>
-        <div class="xs-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="xs-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill xs-leer" href="/download"><svg class="xs-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
-      </div>
-      <p class="bx-hero__ende">Allein ist es eine Idee. Zusammen wird es ein Projekt.</p>
+  <!-- Einstieg: das Haus. Abends gehen die Lichter an, in der hellen Ansicht ist Tag, jedes Zimmer lässt sich antippen. Bilder: tools/haus.py, Ablauf: js/haus.js -->
+  <section class="hs" aria-labelledby="hero-title">
+    <div class="hs-welt">
+      <div class="hs-bild hs-aus"></div><div class="hs-lichter" aria-hidden="true"><i style="--qx:39;--qy:66.5;--qr:56.4;--qb:79.6;--hx:6.8;--hy:73.9;--hr:41.7;--hb:82"></i><i style="--qx:83.1;--qy:66.5;--qr:100.7;--qb:79.6;--hx:95.2;--hy:73.9;--hr:131.2;--hb:82"></i><i style="--qx:39;--qy:52.1;--qr:56.4;--qb:65.2;--hx:7.4;--hy:65.2;--hr:41.8;--hb:73.1"></i><i style="--qx:39.1;--qy:23.9;--qr:56.3;--qb:36.6;--hx:8.4;--hy:48.4;--hr:42;--hb:55.9"></i><i style="--qx:56.8;--qy:23.9;--qr:82.7;--qb:79.6;--hx:43.1;--hy:48.4;--hr:94.8;--hb:82"></i><i style="--qx:82.9;--qy:52.1;--qr:100.5;--qb:65.2;--hx:94.7;--hy:65.2;--hr:130.1;--hb:73.1"></i><i style="--qx:39.1;--qy:37.9;--qr:56.4;--qb:50.8;--hx:7.9;--hy:56.7;--hr:41.9;--hb:64.4"></i><i style="--qx:82.6;--qy:23.9;--qr:100;--qb:36.6;--hx:93.5;--hy:48.4;--hr:128.1;--hb:55.9"></i><i style="--qx:82.7;--qy:37.9;--qr:100.2;--qb:50.8;--hx:94.1;--hy:56.7;--hr:129.1;--hb:64.4"></i><i style="--qx:38.4;--qy:11.4;--qr:100.5;--qb:22.6;--hx:7.4;--hy:41.2;--hr:128.6;--hb:47.7"></i></div><div class="hs-bild hs-an"></div><div class="hs-bild hs-tag"></div>
+      <div class="hs-zimmer-alle" role="group" aria-label="Zimmer ansehen"><button type="button" class="hs-zimmer" data-raum="besprechung" style="--qx:39.1;--qy:23.9;--qr:56.3;--qb:36.6;--hx:8.4;--hy:48.4;--hr:42;--hb:55.9"><span>Bibliothek</span></button><button type="button" class="hs-zimmer" data-raum="buero" style="--qx:39.1;--qy:37.9;--qr:56.4;--qb:50.8;--hx:7.9;--hy:56.7;--hr:41.9;--hb:64.4"><span>Büro</span></button><button type="button" class="hs-zimmer" data-raum="musik" style="--qx:39;--qy:52.1;--qr:56.4;--qb:65.2;--hx:7.4;--hy:65.2;--hr:41.8;--hb:73.1"><span>Studio</span></button><button type="button" class="hs-zimmer" data-raum="werkstatt" style="--qx:39;--qy:66.5;--qr:56.4;--qb:79.6;--hx:6.8;--hy:73.9;--hr:41.7;--hb:82"><span>Werkstatt</span></button><button type="button" class="hs-zimmer" data-raum="kaffee" style="--qx:83.1;--qy:66.5;--qr:100.7;--qb:79.6;--hx:95.2;--hy:73.9;--hr:131.2;--hb:82"><span>Café</span></button><button type="button" class="hs-zimmer" data-raum="foto" style="--qx:82.9;--qy:52.1;--qr:100.5;--qb:65.2;--hx:94.7;--hy:65.2;--hr:130.1;--hb:73.1"><span>Fotostudio</span></button><button type="button" class="hs-zimmer" data-raum="planung" style="--qx:82.7;--qy:37.9;--qr:100.2;--qb:50.8;--hx:94.1;--hy:56.7;--hr:129.1;--hb:64.4"><span>Planung</span></button><button type="button" class="hs-zimmer" data-raum="lesen" style="--qx:82.6;--qy:23.9;--qr:100;--qb:36.6;--hx:93.5;--hy:48.4;--hr:128.1;--hb:55.9"><span>Wintergarten</span></button></div>
     </div>
+    <div class="hs-nah" aria-hidden="true"></div>
+    <div class="hs-text">
+      <h1 id="hero-title">Hier findest du Leute, die mitbauen.</h1>
+      <p class="xs-p">Xyntal bringt dich mit den richtigen Leuten für dein Projekt zusammen.</p>
+      <div class="xs-cta"><a class="pill" href="/mitglieder">Leute finden</a><a class="pill xs-leer" href="/download">App laden</a></div>
+    </div>
+    <button type="button" class="hs-rein">Schau in die Zimmer</button>
+    <div class="hs-tafel" hidden><div aria-live="polite"><div class="hs-raum" data-raum="besprechung" hidden><h2>Bibliothek</h2><p>Hier entsteht ein Plan. Fünf Leute, und jeder weiß, was dran ist.</p></div><div class="hs-raum" data-raum="buero" hidden><h2>Büro</h2><p>Hier entsteht eine App. Aufgaben, Dateien und Termine liegen an einem Platz.</p></div><div class="hs-raum" data-raum="musik" hidden><h2>Studio</h2><p>Hier entsteht ein Album. Zwei Leute, die sich vorher nicht kannten.</p></div><div class="hs-raum" data-raum="werkstatt" hidden><h2>Werkstatt</h2><p>Hier entsteht ein Fahrrad. Eine Idee, vier Hände.</p></div><div class="hs-raum" data-raum="kaffee" hidden><h2>Café</h2><p>Hier entsteht die nächste Idee. Die kommt selten allein am Schreibtisch.</p></div><div class="hs-raum" data-raum="foto" hidden><h2>Fotostudio</h2><p>Hier entsteht ein Bild. Eine Person hat den Blick, die andere das Licht.</p></div><div class="hs-raum" data-raum="planung" hidden><h2>Planung</h2><p>Hier entsteht eine Firma. Die Meilensteine hängen an der Wand, für alle sichtbar.</p></div><div class="hs-raum" data-raum="lesen" hidden><h2>Wintergarten</h2><p>Hier entsteht gerade nichts. Pausen gehören auch dazu.</p></div></div><div class="hs-tasten"><button type="button" class="hs-zurueck">Zurück zum Haus</button><button type="button" class="hs-pfeil" data-zu="-1" aria-label="Vorheriges Zimmer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="hs-pfeil" data-zu="1" aria-label="Nächstes Zimmer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+  </section>
+
+  <section class="bx-sec bx-zwei" id="leute" aria-labelledby="leute-title">
+    <div>
+      <h2 id="leute-title">Wer passt zu dir?</h2>
+      <p class="xs-p">Xyntal vergleicht euch in zehn Bereichen. Wähle eine Person, dann siehst du, woran es liegt. <a href="/matching">So rechnet das Matching</a></p>
+      <div class="bx-leute" role="group" aria-label="Person wählen"><button type="button" class="bx-person" aria-pressed="true" data-werte="86 92 78 90 80 84 75 94 62 74"><span class="bx-person__n" data-no-i18n>Mira</span><span class="bx-person__r">Designerin</span><b data-no-i18n>91 %</b></button><button type="button" class="bx-person" aria-pressed="false" data-werte="74 70 90 65 88 72 58 81 71 68"><span class="bx-person__n" data-no-i18n>Jonas</span><span class="bx-person__r">Entwickler</span><b data-no-i18n>78 %</b></button><button type="button" class="bx-person" aria-pressed="false" data-werte="68 79 66 72 75 82 80 60 77 55"><span class="bx-person__n" data-no-i18n>Lea</span><span class="bx-person__r">Texterin</span><b data-no-i18n>75 %</b></button></div>
+    </div>
+    <div class="bx-foto"><img class="nacht" src="/assets/img/haus/musik-960.webp?v=1" srcset="/assets/img/haus/musik-960.webp?v=1 960w, /assets/img/haus/musik-1600.webp?v=1 1600w" sizes="(max-width: 1000px) 92vw, 46vw" width="1600" height="1000" alt="Ein Musikstudio im Haus von Xyntal, zwei Leute nehmen zusammen auf" loading="lazy" decoding="async"><img class="tag" src="/assets/img/haus/musik-tag-960.webp?v=1" srcset="/assets/img/haus/musik-tag-960.webp?v=1 960w, /assets/img/haus/musik-tag-1280.webp?v=1 1280w" sizes="(max-width: 1000px) 92vw, 46vw" width="1600" height="1000" alt="Ein Musikstudio im Haus von Xyntal, zwei Leute nehmen zusammen auf" loading="lazy" decoding="async"></div>
+    <ul class="bx-werte" aria-live="polite"><li style="--v:86"><span>Vision</span><b data-no-i18n>86</b></li><li style="--v:92"><span>Fähigkeiten</span><b data-no-i18n>92</b></li><li style="--v:78"><span>Umsetzung</span><b data-no-i18n>78</b></li><li style="--v:90"><span>Absicht</span><b data-no-i18n>90</b></li><li style="--v:80"><span>Vertrauen</span><b data-no-i18n>80</b></li><li style="--v:84"><span>Kommunikation</span><b data-no-i18n>84</b></li><li style="--v:75"><span>Verfügbarkeit</span><b data-no-i18n>75</b></li><li style="--v:94"><span>Projektbedarf</span><b data-no-i18n>94</b></li><li style="--v:62"><span>Persönlichkeit</span><b data-no-i18n>62</b></li><li style="--v:74"><span>Potenzial</span><b data-no-i18n>74</b></li></ul>
   </section>
 
   <section class="bx-sec bx-app" id="app" aria-labelledby="app-title">
@@ -132,21 +144,12 @@
     <div class="bx-tabs" role="group" aria-label="Bereich der App wählen"><button type="button" data-schirm="home" aria-pressed="true">Übersicht</button><button type="button" data-schirm="messages" aria-pressed="false">Nachrichten</button><button type="button" data-schirm="calendar" aria-pressed="false">Kalender</button><button type="button" data-schirm="files" aria-pressed="false">Dateien</button></div>
   </section>
 
-  <section class="bx-sec bx-zwei" id="leute" aria-labelledby="leute-title">
-    <div>
-      <h2 id="leute-title">Wer passt zu dir?</h2>
-      <p class="xs-p">Xyntal vergleicht euch in zehn Bereichen. Wähle eine Person, dann siehst du, woran es liegt. <a href="/matching">So rechnet das Matching</a></p>
-      <div class="bx-leute" role="group" aria-label="Person wählen"><button type="button" class="bx-person" aria-pressed="true" data-werte="86 92 78 90 80 84 75 94 62 74"><span class="bx-person__n" data-no-i18n>Mira</span><span class="bx-person__r">Designerin</span><b data-no-i18n>91 %</b></button><button type="button" class="bx-person" aria-pressed="false" data-werte="74 70 90 65 88 72 58 81 71 68"><span class="bx-person__n" data-no-i18n>Jonas</span><span class="bx-person__r">Entwickler</span><b data-no-i18n>78 %</b></button><button type="button" class="bx-person" aria-pressed="false" data-werte="68 79 66 72 75 82 80 60 77 55"><span class="bx-person__n" data-no-i18n>Lea</span><span class="bx-person__r">Texterin</span><b data-no-i18n>75 %</b></button></div>
-    </div>
-    <ul class="bx-werte" aria-live="polite"><li style="--v:86"><span>Vision</span><b data-no-i18n>86</b></li><li style="--v:92"><span>Fähigkeiten</span><b data-no-i18n>92</b></li><li style="--v:78"><span>Umsetzung</span><b data-no-i18n>78</b></li><li style="--v:90"><span>Absicht</span><b data-no-i18n>90</b></li><li style="--v:80"><span>Vertrauen</span><b data-no-i18n>80</b></li><li style="--v:84"><span>Kommunikation</span><b data-no-i18n>84</b></li><li style="--v:75"><span>Verfügbarkeit</span><b data-no-i18n>75</b></li><li style="--v:94"><span>Projektbedarf</span><b data-no-i18n>94</b></li><li style="--v:62"><span>Persönlichkeit</span><b data-no-i18n>62</b></li><li style="--v:74"><span>Potenzial</span><b data-no-i18n>74</b></li></ul>
-  </section>
-
   <section class="bx-sec bx-zwei" id="projekt" aria-labelledby="projekt-title">
+    <div class="bx-foto"><img class="nacht" src="/assets/img/haus/werkstatt-960.webp?v=1" srcset="/assets/img/haus/werkstatt-960.webp?v=1 960w, /assets/img/haus/werkstatt-1600.webp?v=1 1600w" sizes="(max-width: 1000px) 92vw, 46vw" width="1600" height="1000" alt="Eine Werkstatt im Haus von Xyntal, an der Werkbank und an einem Fahrrad wird gearbeitet" loading="lazy" decoding="async"><img class="tag" src="/assets/img/haus/werkstatt-tag-960.webp?v=1" srcset="/assets/img/haus/werkstatt-tag-960.webp?v=1 960w, /assets/img/haus/werkstatt-tag-1280.webp?v=1 1280w" sizes="(max-width: 1000px) 92vw, 46vw" width="1600" height="1000" alt="Eine Werkstatt im Haus von Xyntal, an der Werkbank und an einem Fahrrad wird gearbeitet" loading="lazy" decoding="async"></div>
     <div>
       <h2 id="projekt-title">Jeder weiß, was dran ist.</h2>
       <p class="xs-p">Jede Aufgabe hat eine Person und einen Termin. Alle sehen, was offen ist. Probier es aus.</p>
-    </div>
-    <div>
+    
       <ul class="bx-auf"><li><button type="button" aria-pressed="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Startseite gestalten</span><span class="bx-auf__wer">Mira, Donnerstag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Anmeldung bauen</span><span class="bx-auf__wer">Jonas, Montag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Texte schreiben</span><span class="bx-auf__wer">Lea, Dienstag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Zehn Leute testen lassen</span><span class="bx-auf__wer">Tom, Freitag</span></button></li></ul>
       <p class="bx-stand" aria-live="polite" data-no-i18n></p>
     </div>
@@ -242,17 +245,17 @@
     <a href="https://farwello.com" data-no-i18n>Farwello</a><a href="https://codovel.com" data-no-i18n>Codovel</a>
   </nav>
   <div class="foot__base mono">
-    <span>© 2026 Xyntal</span>
+    <span>© 2027 Xyntal</span>
     <a class="foot__cancel" href="/kuendigen">Verträge hier kündigen</a>
   </div>
   <p class="foot__mark" aria-hidden="true"><img class="foot__word" src="/assets/brand/xyntal-wordmark.svg?v=1" alt="" width="1960" height="259" decoding="async" draggable="false"></p>
 </footer>
 
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="/i18n-en.js?v=281" defer></script>
+<script src="/i18n-en.js?v=282" defer></script>
 <script src="/i18n.js?v=38" defer></script>
 <script src="js/neu.js?v=19" defer></script>
-<script src="js/bau.js?v=2" defer></script>
+<script src="js/bau.js?v=3" defer></script><script src="js/haus.js?v=1" defer></script>
 <script src="/site-chat.js?v=31" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
