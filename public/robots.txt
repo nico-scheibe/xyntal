@@ -1,9 +1,11 @@
 # Xyntal – Hinweise für Suchmaschinen
 User-agent: *
-Disallow: /admin
-Disallow: /profil
-Disallow: /nachrichten
-Disallow: /passwort-neu
+# Das $ steht für „genau diese Adresse“. Ohne wären auch /profilseite-… und Mitglieder wie /profi… gesperrt
+Disallow: /admin$
+Disallow: /admin/
+Disallow: /profil$
+Disallow: /nachrichten$
+Disallow: /passwort-neu$
 
 Sitemap: https://xyntal.com/sitemap.xml
 Sitemap: https://xyntal.com/sitemap-karten.xml
