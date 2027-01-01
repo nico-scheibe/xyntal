@@ -1,4 +1,4 @@
-// Seite „Unterstützen“: die zwei Bänder im Einstieg. Text steht am SVG (data-a, data-b). Die Startseite nutzt js/meer.js.
+// Seite „Unterstützen“: die zwei Bänder im Einstieg. Text steht am SVG (data-a, data-b). Die Startseite nutzt js/bau.js.
 (function () {
   'use strict';
   var root = document.documentElement;

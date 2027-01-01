@@ -27,10 +27,10 @@
   let busy = false, run = null, streamId = null;
   let confirmPII = null, confirmClear = false, editId = null, fbOpen = null, att = null, attErr = "", listening = null, speakingId = null;
 
-  // Xyno, der Begleiter (xyno.js), ersetzt den runden Knopf. Auf Profilseiten der Mitglieder (u.js) und bei den
+  // Lutz, der Begleiter (lutz.js), ersetzt den runden Knopf. Auf Profilseiten der Mitglieder (u.js) und bei den
   // Nachrichten bleibt es beim Knopf, dort gehört der Platz den Leuten.
-  const XYNO = !document.querySelector('script[src^="/u.js"]') && !document.body.classList.contains("messages-page");
-  const NAME = () => (XYNO ? "Xyno" : "Xyntal KI");
+  const LUTZ = !document.querySelector('script[src^="/u.js"]') && !document.body.classList.contains("messages-page");
+  const NAME = () => (LUTZ ? "Lutz" : "Xyntal KI");
   const hoerer = [];
   const melde = (was) => { for (const f of hoerer) f(was); };
 
@@ -204,7 +204,7 @@
     root.innerHTML = `
       <button type="button" class="sc-open" aria-expanded="false" aria-controls="sc-panel"><span class="sc-core sc-core-btn" data-core="btn">${ORB}</span><span class="sc-open-label">${T("Fragen zu Xyntal?", "Questions about Xyntal?")}</span></button>
       <section class="sc-panel" id="sc-panel" role="dialog" aria-modal="false" aria-labelledby="sc-title" hidden>
-        <header class="sc-head"><div class="sc-id">${XYNO ? '<span class="sc-xyno" aria-hidden="true"></span>' : `<span class="sc-core" data-core="head">${ORB}</span>`}<div><p class="sc-mono">${T("KI-Assistent · Beta", "AI assistant · beta")}</p><h2 id="sc-title">${NAME()}</h2></div></div>
+        <header class="sc-head"><div class="sc-id">${LUTZ ? '<span class="sc-lutz" aria-hidden="true"></span>' : `<span class="sc-core" data-core="head">${ORB}</span>`}<div><p class="sc-mono">${T("KI-Assistent · Beta", "AI assistant · beta")}</p><h2 id="sc-title">${NAME()}</h2></div></div>
           <div class="sc-head-act"><button type="button" class="sc-icon" data-sc="tickets" aria-label="${T("Support-Tickets", "Support tickets")}" title="${T("Support-Tickets", "Support tickets")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6.5h16v2a3.5 3.5 0 0 0 0 7v2H4v-2a3.5 3.5 0 0 0 0-7zM10 7v10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="none"/></svg></button><button type="button" class="sc-icon" data-sc="clear" aria-label="${T("Gespräch löschen", "Clear conversation")}" title="${T("Gespräch löschen", "Clear conversation")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button><button type="button" class="sc-icon" data-sc="close" aria-label="${T("Schließen", "Close")}" title="${T("Schließen (Esc)", "Close (Esc)")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></header>
         <ol class="sc-log" aria-label="${T("Gesprächsverlauf", "Conversation")}"></ol>
         <p class="sc-status sc-sr" role="status" aria-live="polite"></p>
@@ -273,14 +273,14 @@
     return `<li class="sc-msg sc-bot" data-id="${m.id}"><div class="sc-bubble sc-md">${md(v.text)}${v.aborted ? `<span class="sc-flag">${T("abgebrochen", "stopped")}</span>` : ""}</div>${v.plan && !streaming ? planCard(v.plan) : ""}${tools}${fb}</li>`;
   }
 
-  const denkt = () => T(`${NAME()} denkt nach …`, `${XYNO ? "Xyno" : "Xyntal AI"} is thinking …`);
+  const denkt = () => T(`${NAME()} denkt nach …`, `${LUTZ ? "Lutz" : "Xyntal AI"} is thinking …`);
   function renderLog() {
     root.classList.toggle("is-busy", busy);
     coreState();
     const log = $(".sc-log");
     if (!log) return;
     const stick = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-    const intro = `<li class="sc-msg sc-bot"><div class="sc-bubble"><p>${T((XYNO ? "Hallo, ich bin Xyno. " : "Hallo! ") + "Ich beantworte Fragen zu Xyntal – was es ist, wie das Matching funktioniert, wie du in die Beta kommst – und sage dir, wo du bei Problemen Hilfe bekommst.", (XYNO ? "Hi, I’m Xyno. " : "Hi! ") + "I answer questions about Xyntal – what it is, how matching works, how to get into the beta – and tell you where to get help with problems.")}</p></div></li>`;
+    const intro = `<li class="sc-msg sc-bot"><div class="sc-bubble"><p>${T((LUTZ ? "Hallo, ich bin Lutz. " : "Hallo! ") + "Ich beantworte Fragen zu Xyntal – was es ist, wie das Matching funktioniert, wie du in die Beta kommst – und sage dir, wo du bei Problemen Hilfe bekommst.", (LUTZ ? "Hi, I’m Lutz. " : "Hi! ") + "I answer questions about Xyntal – what it is, how matching works, how to get into the beta – and tell you where to get help with problems.")}</p></div></li>`;
     const chips = msgs.length ? "" : `<li class="sc-chips">${SUGGEST().map((q, i, all) => `<button type="button" data-sc="${i === all.length - 1 ? "ticket-new" : "ask"}">${esc(q)}</button>`).join("")}</li>`;
     const typing = busy && !streamId ? `<li class="sc-msg sc-bot sc-typing"><span></span><span></span><span></span><em>${denkt()}</em></li>` : "";
     const pii = confirmPII ? `<li class="sc-confirm" role="alertdialog" aria-label="${T("Persönliche Daten", "Personal data")}"><p>${T("Das sieht nach persönlichen Daten aus. Trotzdem senden?", "This looks like personal data. Send anyway?")}</p><div><button type="button" class="sc-btn" data-sc="pii-no">${T("Bearbeiten", "Edit")}</button><button type="button" class="sc-btn is-key" data-sc="pii-yes">${T("Trotzdem senden", "Send anyway")}</button></div></li>` : "";
@@ -407,7 +407,7 @@
   // die nach einem Problem klingt), bekommt statt einer KI-Antwort ein Formular. Angemeldet wird daraus ein
   // Support-Ticket auf dem App-Server (app-api.js): anlegen, eigene Tickets auflisten, Verlauf lesen, antworten,
   // schließen und wieder öffnen – dieselben Tickets wie in der App unter Hilfe & Support.
-  // Bei Xyno geht das Ticket zusätzlich ans Team auf dem Discord Xchange (discord: true, App-Server support/discord.ts);
+  // Bei Lutz geht das Ticket zusätzlich ans Team auf dem Discord Xchange (discord: true, App-Server support/discord.ts);
   // die Antwort von dort steht im selben Verlauf. Pro Person ein offenes Ticket, Neues kommt dort dazu.
   // Ohne Anmeldung nimmt der Server keine Tickets an; dann öffnet das Formular eine fertige E-Mail an den Support.
   const SUPPORT_MAIL = "admin@xyntal.com";
@@ -420,8 +420,8 @@
   const STATUS = { Open: ["Offen", "Open"], Closed: ["Geschlossen", "Closed"], "In Progress": ["In Arbeit", "In progress"], Pending: ["Wartet auf dich", "Waiting for you"], Waiting: ["Wartet auf dich", "Waiting for you"], Resolved: ["Gelöst", "Resolved"] };
   const statusLabel = (st) => (STATUS[st] ? STATUS[st][en() ? 1 : 0] : String(st || ""));
   const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(en() ? "en-GB" : "de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }); };
-  // Xyno merkt sich das offene Ticket und wie viele Antworten schon gelesen sind, und meldet neue auf jeder Seite.
-  const TICKET_KEY = "xyno-ticket";
+  // Lutz merkt sich das offene Ticket und wie viele Antworten schon gelesen sind, und meldet neue auf jeder Seite.
+  const TICKET_KEY = "xyno-ticket"; // alter Name, damit offene Tickets nicht verloren gehen
   const gemerkt = () => { try { const v = JSON.parse(localStorage.getItem(TICKET_KEY) || "null"); return v && typeof v.id === "string" ? v : null; } catch { return null; } };
   const merkeTicket = (id, n) => { try { id ? localStorage.setItem(TICKET_KEY, JSON.stringify({ id, n })) : localStorage.removeItem(TICKET_KEY); } catch { /* gesperrter Speicher */ } };
   const antworten = (liste) => (liste || []).filter((m) => !m.mine).length;
@@ -507,7 +507,7 @@
     const t = ticket, inAcc = signedIn();
     const x = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
     const back = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    const title = t.view === "list" ? T("Deine Tickets", "Your tickets") : t.view === "thread" ? esc((t.data && t.data.subject) || "Ticket") : XYNO ? T("Xyno sagt dem Team Bescheid", "Xyno tells the team") : T("Ticket erstellen", "Create a ticket");
+    const title = t.view === "list" ? T("Deine Tickets", "Your tickets") : t.view === "thread" ? esc((t.data && t.data.subject) || "Ticket") : LUTZ ? T("Lutz sagt dem Team Bescheid", "Lutz tells the team") : T("Ticket erstellen", "Create a ticket");
     const head = `<header class="sc-ticket-head">
       ${t.view !== "list" && inAcc ? `<button type="button" class="sc-icon" data-sc="tickets" aria-label="${T("Zu deinen Tickets", "To your tickets")}" title="${T("Deine Tickets", "Your tickets")}">${back}</button>` : ""}
       <div class="sc-ticket-ttl"><p class="sc-mono">Support${t.view === "thread" && t.data ? " · " + esc(statusLabel(t.data.status)) : ""}</p><h3 id="sc-ticket-title">${title}</h3></div>
@@ -548,7 +548,7 @@
         <input id="sc-ticket-subject" type="text" maxlength="200" required value="${esc(t.subject)}" placeholder="${T("Worum geht es?", "What is it about?")}" ${t.busy ? "disabled" : ""}>
         <label for="sc-ticket-desc">${T("Beschreibung", "Description")}</label>
         <textarea id="sc-ticket-desc" rows="6" maxlength="4000" required placeholder="${T("Was hast du gemacht, was ist passiert, was hast du erwartet?", "What did you do, what happened, what did you expect?")}" ${t.busy ? "disabled" : ""}>${esc(t.desc)}</textarea>
-        <p class="sc-ticket-note">${inAcc && XYNO
+        <p class="sc-ticket-note">${inAcc && LUTZ
           ? T("Ich gebe das ans Xyntal-Team weiter, auch auf unserem Discord Xchange. Dein Name steht dabei, deine E-Mail-Adresse nicht. Die Antwort bringe ich dir hierher. Bitte kein Passwort eintragen.", "I will pass this on to the Xyntal team, also on our Discord Xchange. Your name goes with it, your email address does not. I will bring the reply back here. Please do not enter a password.")
           : inAcc ? T("Das Ticket geht an den Xyntal-Support. Die Antwort siehst du hier und in der App unter Hilfe & Support. Bitte kein Passwort eintragen.", "The ticket goes to Xyntal support. You will see the reply here and in the app under Help & Support. Please do not enter a password.")
           : T(`Du bist nicht angemeldet: Das Ticket öffnet sich als E-Mail an ${SUPPORT_MAIL}. <a href="/login">Anmelden</a>, um es direkt zu senden und Antworten hier zu lesen. Oder frag das Team auf <a href="/xchange">Discord</a>. Bitte kein Passwort eintragen.`, `You are not signed in: the ticket opens as an email to ${SUPPORT_MAIL}. <a href="/login">Sign in</a> to send it directly and read replies here. Or ask the team on <a href="/xchange">Discord</a>. Please do not enter a password.`)}</p>
@@ -571,10 +571,10 @@
     }
     t.err = ""; t.busy = true; renderTicket();
     try {
-      const d = await supportApi("POST", "/support/tickets", { subject, description: desc + "\n\n" + T("Gesendet von der Website: ", "Sent from the website: ") + location.pathname, category: "Website", ...(XYNO ? { discord: true } : {}) });
+      const d = await supportApi("POST", "/support/tickets", { subject, description: desc + "\n\n" + T("Gesendet von der Website: ", "Sent from the website: ") + location.pathname, category: "Website", ...(LUTZ ? { discord: true } : {}) });
       if (ticket !== t) return;
       const id = d && d.ticket && d.ticket.id;
-      if (id && XYNO) merkeTicket(id, 0);
+      if (id && LUTZ) merkeTicket(id, 0);
       if (id) openThread(id, d.appended ? T("Du hast schon ein offenes Ticket, ich habe es dort ergänzt.", "You already have an open ticket, so I added it there.") : T("Dein Ticket ist angekommen. Antworten erscheinen hier.", "Your ticket has arrived. Replies will appear here."));
       else openTickets();
     } catch (e) { if (ticket !== t) return; t.busy = false; t.err = ticketFail(e); renderTicket(); }
@@ -804,11 +804,11 @@
   renderShell();
   if (rateLeft() > 0) startCountdown();
 
-  if (XYNO) {
+  if (LUTZ) {
     window.XyntalChat = { root, isOpen, busy: () => busy, open: () => setOpen(true), ticket: () => { setOpen(true); const m = gemerkt(); if (m && signedIn()) openThread(m.id); else openTicket(); }, on: (f) => hoerer.push(f) };
     setInterval(schauNachAntwort, 60000);
     // Erst nach dem Laden der Seite, damit er sie nicht bremst
-    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/xyno.js?v=4"; s.async = true; s.onload = () => setTimeout(schauNachAntwort, 3000); document.head.append(s); }, { timeout: 2500 });
+    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/lutz.js?v=2"; s.async = true; s.onload = () => setTimeout(schauNachAntwort, 3000); document.head.append(s); }, { timeout: 2500 });
     if (document.readyState === "complete") hol(); else window.addEventListener("load", hol, { once: true });
   }
 })();

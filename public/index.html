@@ -14,7 +14,7 @@
   <meta property="og:locale" content="de_DE">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Xyntal">
-  <meta property="og:image" content="https://xyntal.com/og-image.jpg?v=3">
+  <meta property="og:image" content="https://xyntal.com/og-image.jpg?v=4">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Xyntal: Finde die Leute, mit denen du etwas aufbaust.">
@@ -25,14 +25,15 @@
 
   <!-- Schriften liegen lokal. Manrope wird vorgeladen. -->
   <link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/img/maskottchen/x-jonglage-pur.webp?v=1" as="image">
+  <link rel="preload" as="image" href="/assets/img/kreuz/quer/00.webp?v=1" media="(min-width: 701px)">
+  <link rel="preload" as="image" href="/assets/img/kreuz/hoch/00.webp?v=1" media="(max-width: 700px)">
+  <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/neu.css?v=47-logo-m1-m2-m3">
   <link rel="stylesheet" href="/site-search.css?v=8-hd1-m1-m2-m3">
-  <link rel="stylesheet" href="/site-header.css?v=30-mitte">
+  <link rel="stylesheet" href="/site-header.css?v=32">
   <link rel="stylesheet" href="/winter.css?v=2">
   <link rel="stylesheet" href="css/start.css?v=18">
-  <link rel="stylesheet" href="css/meer.css?v=2">
+  <link rel="stylesheet" href="css/bau.css?v=2">
 
   <!-- Vor dem ersten Zeichnen: JS-Klasse setzen (eigene Datei wegen CSP). -->
   <script src="js/neu-boot.js?v=10-noxmas"></script>
@@ -43,11 +44,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://xyntal.com/#organisation","name":"Xyntal","url":"https://xyntal.com/","logo":"https://xyntal.com/apple-touch-icon.png","email":"admin@xyntal.com"},{"@type":"WebSite","@id":"https://xyntal.com/#website","name":"Xyntal","url":"https://xyntal.com/","inLanguage":"de","publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"SoftwareApplication","@id":"https://xyntal.com/#app","name":"Xyntal","url":"https://xyntal.com/","applicationCategory":"BusinessApplication","operatingSystem":"macOS, Windows","inLanguage":"de","description":"Xyntal schlägt dir passende Leute vor und bringt Projekte, Aufgaben, Nachrichten, Dateien, Kalender und Automationen in eine App. Ein Passwort-Manager für Teams kommt bald.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Kostenlos starten, bezahlte Tarife für mehr Funktionen"},"publisher":{"@id":"https://xyntal.com/#organisation"}},{"@type":"FAQPage","@id":"https://xyntal.com/#fragen","mainEntity":[{"@type":"Question","name":"Für wen ist Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Für Leute, die etwas aufbauen: allein auf der Suche nach Mitstreitern, als Gründerteam oder als kleine Firma."}},{"@type":"Question","name":"Muss ich alles davon nutzen?","acceptedAnswer":{"@type":"Answer","text":"Nein. Fang mit dem an, was gerade nervt. Der Rest ist da, wenn du ihn brauchst."}},{"@type":"Question","name":"Wer kann die Passwörter im Tresor lesen?","acceptedAnswer":{"@type":"Answer","text":"Der Tresor kommt bald. Öffnen können ihn dann nur die Personen und Rollen, die du auswählst. Dein Gerät verschlüsselt jeden Eintrag, bevor er zu uns kommt. Wir können ihn nicht öffnen."}},{"@type":"Question","name":"Worauf läuft Xyntal?","acceptedAnswer":{"@type":"Answer","text":"Windows und Mac. Für Linux und Handy gibt es noch keine App."}},{"@type":"Question","name":"Was kostet das?","acceptedAnswer":{"@type":"Answer","text":"Free kostet nichts, dauerhaft. Was die anderen Tarife bringen, steht unter Preise."}}]}]}</script>
   <link rel="stylesheet" href="/flow.css?v=8">
   <link rel="stylesheet" href="/glass.css?v=5-lg5-hd1">
-  <link rel="stylesheet" href="/marke.css?v=1">
+  <link rel="stylesheet" href="/marke.css?v=3">
   <script src="/glass.js?v=3-lg3"></script>
   <script src="/flow.js?v=2" defer></script>
 </head>
-<body class="mw">
+<body class="bx dunkel-oben">
 
 <a class="skip" href="#inhalt">Zum Inhalt springen</a>
 
@@ -60,10 +61,6 @@
       <rect width="512" height="512" fill="#fff"/>
       <path d="M140 372 Q 212 212 372 140" fill="none" stroke="#000" stroke-width="96" stroke-linecap="round"/>
     </mask>
-    <linearGradient id="mw-g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mw-w1h)"/><stop offset=".55" stop-color="var(--mw-w1)"/></linearGradient>
-    <linearGradient id="mw-g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mw-w2h)"/><stop offset=".55" stop-color="var(--mw-w2)"/></linearGradient>
-    <linearGradient id="mw-g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mw-w3h)"/><stop offset=".55" stop-color="var(--mw-w3)"/></linearGradient>
-    <linearGradient id="mw-g4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--mw-w4h)"/><stop offset=".55" stop-color="var(--mw-w4)"/></linearGradient>
     <symbol id="mark" viewBox="100 100 312 312">
       <g fill="none" stroke-linecap="round" stroke-width="60">
         <path d="M140 140 Q 300 212 372 372" stroke="url(#xb)" mask="url(#xgap)"/>
@@ -92,7 +89,7 @@
             <a class="nav-dd__item" href="/unternehmen"><span class="nav-dd__t">Für Firmen</span><span class="nav-dd__d">Teams, Rollen und Rechnungen</span></a>
             <a class="nav-dd__item" href="/claude-verbinden"><span class="nav-dd__t">Claude verbinden</span><span class="nav-dd__d">Frag Claude nach deinen Projekten</span></a>
             <a class="nav-dd__item" href="/download"><span class="nav-dd__t">App laden</span><span class="nav-dd__d">Für Windows und Mac</span></a>
-            <a class="nav-dd__xyno" href="/maskottchen"><span>Xyno und Lutz kennenlernen</span><img src="/assets/img/maskottchen/x-winkt.webp?v=1" alt="" width="480" height="480" loading="lazy" decoding="async"></a>
+            <a class="nav-dd__lutz" href="/maskottchen"><span>Lutz kennenlernen</span><img src="/assets/img/maskottchen/l-winkt.webp?v=1" alt="" width="480" height="480" loading="lazy" decoding="async"></a>
           </div>
         </details>
         <a class="nav-main" href="/mitglieder">Leute finden</a>
@@ -100,7 +97,7 @@
         <a class="nav-main" href="/community">Community</a>
         <a class="nav-main nav-end" href="/preise">Preise</a>
       </div>
-      <a class="nav-herz" href="/unterstuetzen"><img src="/assets/img/maskottchen/x-kopf.webp?v=1" alt="" width="36" height="36" decoding="async"><span>Unterstützen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9a4.500 4.500 0 0 1 8.500-2 4.500 4.500 0 0 1 8.500 2c0 6.500-8.500 11.500-8.500 11.500Z"/></svg></a>
+      <a class="nav-herz" href="/unterstuetzen"><span>Unterstützen</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500S3.500 15.500 3.500 9a4.500 4.500 0 0 1 8.500-2 4.500 4.500 0 0 1 8.500 2c0 6.500-8.500 11.500-8.500 11.500Z"/></svg></a>
       <a class="hide-sm" href="/nachrichten" data-messages hidden>Nachrichten</a>
       <a class="hide-sm" href="/login" data-account>Login</a>
       <a class="nav-cta" href="/login#registrieren" data-apply>Konto anlegen</a>
@@ -113,96 +110,76 @@
 </header>
 
 <main id="inhalt">
-  <!-- Einstieg: über dem Wasser. Hell ist Tag, dunkel ist Nacht. -->
-  <section class="mw-hero" aria-labelledby="hero-title">
-    <div class="mw-himmel" aria-hidden="true"><i class="mw-sonne"></i></div>
-    <div class="mw-w mw-w1 mw-see" aria-hidden="true"><svg class="mw-boot" viewBox="0 0 80 70" aria-hidden="true"><path d="M2 48h74l-14 20H16z" class="r"/><path d="M36 4v38H8z" class="s"/><path d="M42 14v28h24z" class="k"/></svg></div>
-    <svg class="mw-w mw-w1" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 25.5C20 25.8 40 25.2 60 24.4C80 23.6 100 21.9 120 20.6C140 19.2 160 17.3 180 16.0C200 14.7 220 13.5 240 12.7C260 11.9 280 11.5 300 11.4C320 11.2 340 11.5 360 11.8C380 12.0 400 12.5 420 12.8C440 13.0 460 13.3 480 13.4C500 13.6 520 13.5 540 13.6C560 13.7 580 13.7 600 14.0C620 14.3 640 14.8 660 15.5C680 16.2 700 17.2 720 18.3C740 19.3 760 20.7 780 21.6C800 22.5 820 23.6 840 23.9C860 24.2 880 24.2 900 23.5C920 22.9 940 21.5 960 20.0C980 18.4 1000 16.1 1020 14.2C1040 12.3 1060 9.9 1080 8.4C1100 7.0 1120 5.6 1140 5.3C1160 4.9 1180 5.2 1200 6.1C1220 7.1 1240 9.0 1260 10.8C1280 12.7 1300 15.3 1320 17.3C1340 19.4 1360 21.6 1380 23.0C1400 24.3 1420 25.3 1440 25.5C1460 25.8 1480 25.2 1500 24.4C1520 23.6 1540 21.9 1560 20.6C1580 19.2 1600 17.3 1620 16.0C1640 14.7 1660 13.5 1680 12.7C1700 11.9 1720 11.5 1740 11.4C1760 11.2 1780 11.5 1800 11.8C1820 12.0 1840 12.5 1860 12.8C1880 13.0 1900 13.3 1920 13.4C1940 13.6 1960 13.5 1980 13.6C2000 13.7 2020 13.7 2040 14.0C2060 14.3 2080 14.8 2100 15.5C2120 16.2 2140 17.2 2160 18.3C2180 19.3 2200 20.7 2220 21.6C2240 22.5 2260 23.6 2280 23.9C2300 24.2 2320 24.2 2340 23.5C2360 22.9 2380 21.5 2400 20.0C2420 18.4 2440 16.1 2460 14.2C2480 12.3 2500 9.9 2520 8.4C2540 7.0 2560 5.6 2580 5.3C2600 4.9 2620 5.2 2640 6.1C2660 7.1 2680 9.0 2700 10.8C2720 12.7 2740 15.3 2760 17.3C2780 19.4 2800 21.6 2820 23.0C2840 24.3 2860 25.3 2880 25.5V100H0Z"/></svg>
-    <div class="mw-xyno" aria-hidden="true"><div class="mw-atmet"><img class="mw-figur " src="/assets/img/start/xyno-alles.webp?v=1" srcset="/assets/img/start/xyno-alles-s.webp?v=1 819w, /assets/img/start/xyno-alles.webp?v=1 1638w" sizes="(max-width: 700px) 88vw, 47vw" width="1638" height="1416" alt="" fetchpriority="high" decoding="async"><img class="mw-zu" src="/assets/img/start/xyno-alles-zu.webp?v=1" width="669" height="356" alt="" decoding="async"></div></div>
-    <svg class="mw-w mw-w2" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 21.7C20 21.6 40 20.4 60 20.7C80 21.0 100 22.3 120 23.5C140 24.6 160 27.3 180 27.8C200 28.3 220 28.1 240 26.5C260 25.0 280 21.1 300 18.5C320 15.9 340 12.3 360 10.9C380 9.5 400 9.7 420 10.0C440 10.4 460 12.6 480 13.2C500 13.8 520 14.1 540 13.8C560 13.6 580 11.8 600 11.7C620 11.6 640 11.6 660 13.0C680 14.5 700 18.0 720 20.6C740 23.1 760 26.8 780 28.1C800 29.4 820 29.3 840 28.4C860 27.6 880 24.5 900 23.0C920 21.4 940 19.7 960 19.1C980 18.5 1000 19.5 1020 19.5C1040 19.4 1060 19.9 1080 18.8C1100 17.8 1120 15.2 1140 13.2C1160 11.2 1180 7.9 1200 6.9C1220 6.0 1240 6.1 1260 7.4C1280 8.7 1300 12.4 1320 14.7C1340 16.9 1360 19.8 1380 21.0C1400 22.2 1420 21.7 1440 21.7C1460 21.6 1480 20.4 1500 20.7C1520 21.0 1540 22.3 1560 23.5C1580 24.6 1600 27.3 1620 27.8C1640 28.3 1660 28.1 1680 26.5C1700 25.0 1720 21.1 1740 18.5C1760 15.9 1780 12.3 1800 10.9C1820 9.5 1840 9.7 1860 10.0C1880 10.4 1900 12.6 1920 13.2C1940 13.8 1960 14.1 1980 13.8C2000 13.6 2020 11.8 2040 11.7C2060 11.6 2080 11.6 2100 13.0C2120 14.5 2140 18.0 2160 20.6C2180 23.1 2200 26.8 2220 28.1C2240 29.4 2260 29.3 2280 28.4C2300 27.6 2320 24.5 2340 23.0C2360 21.4 2380 19.7 2400 19.1C2420 18.5 2440 19.5 2460 19.5C2480 19.4 2500 19.9 2520 18.8C2540 17.8 2560 15.2 2580 13.2C2600 11.2 2620 7.9 2640 6.9C2660 6.0 2680 6.1 2700 7.4C2720 8.7 2740 12.4 2760 14.7C2780 16.9 2800 19.8 2820 21.0C2840 22.2 2860 21.7 2880 21.7V100H0Z"/></svg>
-
-    <svg class="mw-w mw-w3" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28.7C20 28.3 40 26.2 60 23.8C80 21.4 100 17.2 120 14.4C140 11.6 160 8.2 180 7.0C200 5.8 220 5.9 240 7.2C260 8.4 280 11.9 300 14.7C320 17.6 340 21.9 360 24.3C380 26.7 400 28.8 420 29.1C440 29.4 460 28.1 480 26.3C500 24.6 520 21.1 540 18.6C560 16.2 580 13.1 600 11.6C620 10.1 640 9.3 660 9.4C680 9.5 700 11.0 720 12.3C740 13.7 760 15.9 780 17.5C800 19.1 820 20.8 840 21.9C860 23.0 880 23.6 900 23.9C920 24.2 940 24.0 960 23.5C980 23.0 1000 22.1 1020 21.0C1040 19.9 1060 18.2 1080 16.8C1100 15.3 1120 13.4 1140 12.2C1160 11.1 1180 9.9 1200 10.0C1220 10.0 1240 10.8 1260 12.3C1280 13.9 1300 16.8 1320 19.1C1340 21.4 1360 24.7 1380 26.3C1400 27.9 1420 29.1 1440 28.7C1460 28.3 1480 26.2 1500 23.8C1520 21.4 1540 17.2 1560 14.4C1580 11.6 1600 8.2 1620 7.0C1640 5.8 1660 5.9 1680 7.2C1700 8.4 1720 11.9 1740 14.7C1760 17.6 1780 21.9 1800 24.3C1820 26.7 1840 28.8 1860 29.1C1880 29.4 1900 28.1 1920 26.3C1940 24.6 1960 21.1 1980 18.6C2000 16.2 2020 13.1 2040 11.6C2060 10.1 2080 9.3 2100 9.4C2120 9.5 2140 11.0 2160 12.3C2180 13.7 2200 15.9 2220 17.5C2240 19.1 2260 20.8 2280 21.9C2300 23.0 2320 23.6 2340 23.9C2360 24.2 2380 24.0 2400 23.5C2420 23.0 2440 22.1 2460 21.0C2480 19.9 2500 18.2 2520 16.8C2540 15.3 2560 13.4 2580 12.2C2600 11.1 2620 9.9 2640 10.0C2660 10.0 2680 10.8 2700 12.3C2720 13.9 2740 16.8 2760 19.1C2780 21.4 2800 24.7 2820 26.3C2840 27.9 2860 29.1 2880 28.7V100H0Z"/></svg>
-    <svg class="mw-w mw-w4" viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18.0C20 18.0 40 18.1 60 18.1C80 18.0 100 17.8 120 17.6C140 17.5 160 17.1 180 17.0C200 17.0 220 17.0 240 17.5C260 18.0 280 18.8 300 20.0C320 21.2 340 23.0 360 24.7C380 26.3 400 28.5 420 29.9C440 31.4 460 32.8 480 33.3C500 33.8 520 33.7 540 32.8C560 31.9 580 30.0 600 27.8C620 25.7 640 22.5 660 20.0C680 17.4 700 14.3 720 12.4C740 10.4 760 8.7 780 8.2C800 7.7 820 8.2 840 9.4C860 10.5 880 12.9 900 15.2C920 17.5 940 20.7 960 23.1C980 25.6 1000 28.2 1020 29.9C1040 31.5 1060 32.6 1080 32.9C1100 33.3 1120 32.6 1140 31.8C1160 30.9 1180 29.1 1200 27.7C1220 26.2 1240 24.3 1260 23.0C1280 21.6 1300 20.4 1320 19.6C1340 18.8 1360 18.4 1380 18.1C1400 17.9 1420 18.0 1440 18.0C1460 18.0 1480 18.1 1500 18.1C1520 18.0 1540 17.8 1560 17.6C1580 17.5 1600 17.1 1620 17.0C1640 17.0 1660 17.0 1680 17.5C1700 18.0 1720 18.8 1740 20.0C1760 21.2 1780 23.0 1800 24.7C1820 26.3 1840 28.5 1860 29.9C1880 31.4 1900 32.8 1920 33.3C1940 33.8 1960 33.7 1980 32.8C2000 31.9 2020 30.0 2040 27.8C2060 25.7 2080 22.5 2100 20.0C2120 17.4 2140 14.3 2160 12.4C2180 10.4 2200 8.7 2220 8.2C2240 7.7 2260 8.2 2280 9.4C2300 10.5 2320 12.9 2340 15.2C2360 17.5 2380 20.7 2400 23.1C2420 25.6 2440 28.2 2460 29.9C2480 31.5 2500 32.6 2520 32.9C2540 33.3 2560 32.6 2580 31.8C2600 30.9 2620 29.1 2640 27.7C2660 26.2 2680 24.3 2700 23.0C2720 21.6 2740 20.4 2760 19.6C2780 18.8 2800 18.4 2820 18.1C2840 17.9 2860 18.0 2880 18.0V100H0Z"/></svg>
-    <div class="mw-hero__text">
-      <h1 id="hero-title">Acht Arme für deine Idee.</h1>
-      <p class="xs-p">Xyntal bringt dich mit Leuten zusammen, die mitbauen. Und gibt euch die App, in der ihr es zusammen tut.</p>
-      <div class="xs-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="xs-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill xs-leer" href="/download"><svg class="xs-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
+  <!-- Einstieg: Beim Scrollen fügen sich zwei Streben zum X. Bilder: tools/kreuz.py, Ablauf: js/bau.js -->
+  <section class="bx-hero" aria-labelledby="hero-title">
+    <div class="bx-buehne">
+      <canvas class="bx-film" width="1600" height="900" aria-hidden="true"></canvas>
+      <div class="bx-hero__text">
+        <h1 id="hero-title">Die richtigen Leute für dein Projekt.</h1>
+        <p class="xs-p">Xyntal bringt dich mit Leuten zusammen, die mitbauen. Und gibt euch die App, in der ihr es zusammen tut.</p>
+        <div class="xs-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="xs-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill xs-leer" href="/download"><svg class="xs-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
+      </div>
+      <p class="bx-hero__ende">Allein ist es eine Idee. Zusammen wird es ein Projekt.</p>
     </div>
   </section>
 
-  <!-- Alles unter Wasser liegt auf einem durchgehenden Verlauf, deshalb gibt es zwischen den Abschnitten keine Kanten. -->
-  <div class="mw-tief">
-    <div class="mw-licht" aria-hidden="true"></div>
-
-    <section class="mw-sec mw-leute" id="leute" aria-labelledby="leute-title">
-      <div class="mw-leute__text">
-        <h2 id="leute-title">Tauch ab und finde deine Leute.</h2>
-        <p class="xs-p">Je größer die Blase, desto besser passt ihr zusammen. Tippe auf eine, dann siehst du, warum. <a href="/matching">So rechnet das Matching</a></p>
-        <img class="mw-figur mw-taucher" src="/assets/img/start/xyno-schwimmt.webp?v=1" srcset="/assets/img/start/xyno-schwimmt-s.webp?v=1 503w, /assets/img/start/xyno-schwimmt.webp?v=1 1006w" sizes="33vw" width="1006" height="820" alt="" loading="lazy" decoding="async">
-
-      </div>
-      <div class="mw-blasen" role="group" aria-label="Person wählen"><button type="button" class="mw-blase mw-b1" aria-pressed="true" data-werte="86 92 78 90 80 84 75 94 62 74"><b data-no-i18n>91 %</b><span><i data-no-i18n>Mira</i>, <i>Designerin</i></span></button><button type="button" class="mw-blase mw-b2" aria-pressed="false" data-werte="74 70 90 65 88 72 58 81 71 68"><b data-no-i18n>78 %</b><span><i data-no-i18n>Jonas</i>, <i>Entwickler</i></span></button><button type="button" class="mw-blase mw-b3" aria-pressed="false" data-werte="68 79 66 72 75 82 80 60 77 55"><b data-no-i18n>75 %</b><span><i data-no-i18n>Lea</i>, <i>Texterin</i></span></button></div>
-      <ul class="mw-werte" aria-live="polite"><li style="--v:86"><span>Vision</span><b data-no-i18n>86</b></li><li style="--v:92"><span>Fähigkeiten</span><b data-no-i18n>92</b></li><li style="--v:78"><span>Umsetzung</span><b data-no-i18n>78</b></li><li style="--v:90"><span>Absicht</span><b data-no-i18n>90</b></li><li style="--v:80"><span>Vertrauen</span><b data-no-i18n>80</b></li><li style="--v:84"><span>Kommunikation</span><b data-no-i18n>84</b></li><li style="--v:75"><span>Verfügbarkeit</span><b data-no-i18n>75</b></li><li style="--v:94"><span>Projektbedarf</span><b data-no-i18n>94</b></li><li style="--v:62"><span>Persönlichkeit</span><b data-no-i18n>62</b></li><li style="--v:74"><span>Potenzial</span><b data-no-i18n>74</b></li></ul>
-    </section>
-
-    <section class="mw-sec mw-projekt" id="projekt" aria-labelledby="projekt-title">
-      <div>
-        <h2 id="projekt-title">Erledigt? Mach ein X dran.</h2>
-        <p class="xs-p">Jede Aufgabe hat eine Person und einen Termin. Alle sehen, was offen ist. Probier es aus.</p>
-        <p class="mw-stand" aria-live="polite" data-no-i18n></p>
-      </div>
-      <ul class="mw-auf"><li><button type="button" aria-pressed="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="mw-auf__was">Startseite gestalten</span><span class="mw-auf__wer">Mira, Donnerstag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="mw-auf__was">Anmeldung bauen</span><span class="mw-auf__wer">Jonas, Montag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="mw-auf__was">Texte schreiben</span><span class="mw-auf__wer">Lea, Dienstag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="mw-auf__was">Zehn Leute testen lassen</span><span class="mw-auf__wer">Tom, Freitag</span></button></li></ul>
-    </section>
-
-    <section class="mw-sec mw-app" id="app" aria-labelledby="app-title">
-      <div class="mw-app__text">
-        <h2 id="app-title">Am Grund wird gebaut.</h2>
-        <p class="xs-p">Aufgaben, Nachrichten, Anrufe und Dateien liegen im selben Projekt. Jeder sieht, was als Nächstes dran ist.</p>
-        <img class="mw-figur mw-bauer" src="/assets/img/start/xyno-baut.webp?v=1" srcset="/assets/img/start/xyno-baut-s.webp?v=1 513w, /assets/img/start/xyno-baut.webp?v=1 1027w" sizes="31vw" width="1027" height="1001" alt="" loading="lazy" decoding="async">
-      </div>
-      <div class="mw-fenster">
-        <div class="mw-fenster__glas"><img src="/assets/img/app-home-960.webp" srcset="/assets/img/app-home-960.webp 960w, /assets/img/app-home-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 62vw" width="1920" height="1228" alt="Die Übersicht der Xyntal-App mit Aufgaben, Meilensteinen und Projekten" loading="lazy" decoding="async" class="is-da" data-bild="home"><img src="/assets/img/app-messages-960.webp" srcset="/assets/img/app-messages-960.webp 960w, /assets/img/app-messages-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 62vw" width="1920" height="1228" alt="Die Nachrichten der Xyntal-App mit einem Team-Chat" loading="lazy" decoding="async" data-bild="messages"><img src="/assets/img/app-calendar-960.webp" srcset="/assets/img/app-calendar-960.webp 960w, /assets/img/app-calendar-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 62vw" width="1920" height="1228" alt="Der Kalender der Xyntal-App mit einer Arbeitswoche" loading="lazy" decoding="async" data-bild="calendar"><img src="/assets/img/app-files-960.webp" srcset="/assets/img/app-files-960.webp 960w, /assets/img/app-files-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 62vw" width="1920" height="1228" alt="Die Dateien der Xyntal-App" loading="lazy" decoding="async" data-bild="files"></div>
-        <div class="mw-tabs" role="group" aria-label="Bereich der App wählen"><button type="button" data-schirm="home" aria-pressed="true">Übersicht</button><button type="button" data-schirm="messages" aria-pressed="false">Nachrichten</button><button type="button" data-schirm="calendar" aria-pressed="false">Kalender</button><button type="button" data-schirm="files" aria-pressed="false">Dateien</button></div>
-      </div>
-    </section>
-
-    <div class="mw-boden" aria-hidden="true">
-      <svg class="mw-tang mw-tang-l" viewBox="-60 0 240 400"><g class="a"><path d="M0 400C-34 274 40 177 -8 40" stroke-width="16"/><path d="M24 400C-10 297 64 217 16 105" stroke-width="14"/><path d="M48 400C14 319 88 257 40 170" stroke-width="12"/></g><g class="b"><path d="M70 400C104 323 30 264 78 180" stroke-width="16"/><path d="M94 400C128 337 54 288 102 220" stroke-width="14"/></g></svg>
-      <svg class="mw-tang mw-tang-r" viewBox="-60 0 240 400"><g class="c"><path d="M20 400C54 295 -20 214 28 100" stroke-width="16"/><path d="M44 400C78 314 4 247 52 154" stroke-width="14"/><path d="M68 400C102 333 28 281 76 208" stroke-width="12"/></g><g class="a"><path d="M90 400C56 337 130 288 82 220" stroke-width="16"/><path d="M114 400C80 348 154 308 106 252" stroke-width="14"/></g></svg>
-      <svg class="mw-kante" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 62C200 10 420 6 660 44S1120 104 1440 34V120H0Z"/></svg>
+  <section class="bx-sec bx-app" id="app" aria-labelledby="app-title">
+    <div class="bx-mitte">
+      <h2 id="app-title">Alles an einem Platz.</h2>
+      <p class="xs-p">Aufgaben, Nachrichten, Anrufe und Dateien liegen im selben Projekt. Jeder sieht, was als Nächstes dran ist.</p>
     </div>
-  </div>
+    <div class="bx-fenster"><div class="bx-fenster__glas"><img src="/assets/img/app-home-960.webp" srcset="/assets/img/app-home-960.webp 960w, /assets/img/app-home-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 80vw" width="1920" height="1228" alt="Die Übersicht der Xyntal-App mit Aufgaben, Meilensteinen und Projekten" loading="lazy" decoding="async" class="is-da" data-bild="home"><img src="/assets/img/app-messages-960.webp" srcset="/assets/img/app-messages-960.webp 960w, /assets/img/app-messages-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 80vw" width="1920" height="1228" alt="Die Nachrichten der Xyntal-App mit einem Team-Chat" loading="lazy" decoding="async" data-bild="messages"><img src="/assets/img/app-calendar-960.webp" srcset="/assets/img/app-calendar-960.webp 960w, /assets/img/app-calendar-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 80vw" width="1920" height="1228" alt="Der Kalender der Xyntal-App mit einer Arbeitswoche" loading="lazy" decoding="async" data-bild="calendar"><img src="/assets/img/app-files-960.webp" srcset="/assets/img/app-files-960.webp 960w, /assets/img/app-files-1920.webp 1920w" sizes="(max-width: 1000px) 92vw, 80vw" width="1920" height="1228" alt="Die Dateien der Xyntal-App" loading="lazy" decoding="async" data-bild="files"></div></div>
+    <div class="bx-tabs" role="group" aria-label="Bereich der App wählen"><button type="button" data-schirm="home" aria-pressed="true">Übersicht</button><button type="button" data-schirm="messages" aria-pressed="false">Nachrichten</button><button type="button" data-schirm="calendar" aria-pressed="false">Kalender</button><button type="button" data-schirm="files" aria-pressed="false">Dateien</button></div>
+  </section>
 
-  <!-- Meeresboden -->
-  <div class="mw-sand">
-    <section class="mw-sec" id="abzeichen" aria-labelledby="ab-title">
-      <div class="mw-kopf">
-        <h2 id="ab-title">Schätze, die man nicht kaufen kann.</h2>
-        <p class="xs-p">Abzeichen entstehen aus erledigten Aufgaben, Antwortzeiten und Bewertungen. So weißt du vorher, wie jemand arbeitet. <a href="/abzeichen">Alle Abzeichen</a></p>
-      </div>
-      <ul class="mw-abz">
+  <section class="bx-sec bx-zwei" id="leute" aria-labelledby="leute-title">
+    <div>
+      <h2 id="leute-title">Wer passt zu dir?</h2>
+      <p class="xs-p">Xyntal vergleicht euch in zehn Bereichen. Wähle eine Person, dann siehst du, woran es liegt. <a href="/matching">So rechnet das Matching</a></p>
+      <div class="bx-leute" role="group" aria-label="Person wählen"><button type="button" class="bx-person" aria-pressed="true" data-werte="86 92 78 90 80 84 75 94 62 74"><span class="bx-person__n" data-no-i18n>Mira</span><span class="bx-person__r">Designerin</span><b data-no-i18n>91 %</b></button><button type="button" class="bx-person" aria-pressed="false" data-werte="74 70 90 65 88 72 58 81 71 68"><span class="bx-person__n" data-no-i18n>Jonas</span><span class="bx-person__r">Entwickler</span><b data-no-i18n>78 %</b></button><button type="button" class="bx-person" aria-pressed="false" data-werte="68 79 66 72 75 82 80 60 77 55"><span class="bx-person__n" data-no-i18n>Lea</span><span class="bx-person__r">Texterin</span><b data-no-i18n>75 %</b></button></div>
+    </div>
+    <ul class="bx-werte" aria-live="polite"><li style="--v:86"><span>Vision</span><b data-no-i18n>86</b></li><li style="--v:92"><span>Fähigkeiten</span><b data-no-i18n>92</b></li><li style="--v:78"><span>Umsetzung</span><b data-no-i18n>78</b></li><li style="--v:90"><span>Absicht</span><b data-no-i18n>90</b></li><li style="--v:80"><span>Vertrauen</span><b data-no-i18n>80</b></li><li style="--v:84"><span>Kommunikation</span><b data-no-i18n>84</b></li><li style="--v:75"><span>Verfügbarkeit</span><b data-no-i18n>75</b></li><li style="--v:94"><span>Projektbedarf</span><b data-no-i18n>94</b></li><li style="--v:62"><span>Persönlichkeit</span><b data-no-i18n>62</b></li><li style="--v:74"><span>Potenzial</span><b data-no-i18n>74</b></li></ul>
+  </section>
+
+  <section class="bx-sec bx-zwei" id="projekt" aria-labelledby="projekt-title">
+    <div>
+      <h2 id="projekt-title">Jeder weiß, was dran ist.</h2>
+      <p class="xs-p">Jede Aufgabe hat eine Person und einen Termin. Alle sehen, was offen ist. Probier es aus.</p>
+    </div>
+    <div>
+      <ul class="bx-auf"><li><button type="button" aria-pressed="true"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Startseite gestalten</span><span class="bx-auf__wer">Mira, Donnerstag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Anmeldung bauen</span><span class="bx-auf__wer">Jonas, Montag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Texte schreiben</span><span class="bx-auf__wer">Lea, Dienstag</span></button></li><li><button type="button" aria-pressed="false"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 20Q62 38 80 80"/><path class="l" d="M20 80Q38 38 80 20"/><path class="t" d="M20 80Q38 38 80 20"/></svg><span class="bx-auf__was">Zehn Leute testen lassen</span><span class="bx-auf__wer">Tom, Freitag</span></button></li></ul>
+      <p class="bx-stand" aria-live="polite" data-no-i18n></p>
+    </div>
+  </section>
+
+  <section class="bx-sec" id="abzeichen" aria-labelledby="ab-title">
+    <div class="bx-kopf">
+      <h2 id="ab-title">Verdient, nicht gekauft.</h2>
+      <p class="xs-p">Abzeichen entstehen aus erledigten Aufgaben, Antwortzeiten und Bewertungen. So weißt du vorher, wie jemand arbeitet. <a href="/abzeichen">Alle Abzeichen</a></p>
+    </div>
+    <ul class="bx-abz">
       <li><img src="/assets/img/abzeichen/uhrwerk-5.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Chronomaster</h3><p>Wird pünktlich fertig</p></li>
       <li><img src="/assets/img/abzeichen/fels-3.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Titan</h3><p>Hält, was zugesagt ist</p></li>
       <li><img src="/assets/img/abzeichen/blitzantwort-4.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Hypersonic</h3><p>Antwortet schnell</p></li>
       <li><img src="/assets/img/abzeichen/finisher-3.webp" alt="" width="240" height="240" loading="lazy" decoding="async"><h3 data-no-i18n>Final Boss</h3><p>Bringt Projekte zu Ende</p></li>
     </ul>
-    </section>
+  </section>
 
-    <section class="mw-sec" id="mehr" aria-labelledby="mehr-title">
-      <h2 id="mehr-title">Das gehört auch dazu.</h2>
-      <ul class="mw-mehr">
-        <li class="t"><h3><a href="/maskottchen">Xyno und Lutz</a></h3><p>Der Krake und der Otter von Xyntal. Sie tanzen, ziehen sich um und beantworten Fragen.</p><img class="mw-figur mw-kachel" src="/assets/img/start/xyno-strasse.webp?v=1" srcset="/assets/img/start/xyno-strasse-s.webp?v=1 408w, /assets/img/start/xyno-strasse.webp?v=1 816w" sizes="(max-width: 700px) 70vw, 24vw" width="816" height="812" alt="" loading="lazy" decoding="async"></li>
-        <li><h3>Abläufe</h3><p>Eine Aufgabe ist fertig, Xyntal legt die nächste an. Bevor etwas in deinem Namen rausgeht, fragt es nach.</p></li>
-        <li><h3><a href="/claude-verbinden">Claude</a></h3><p>Verbinde Claude mit Xyntal und frag nach deinen Projekten, Aufgaben und Terminen.</p></li>
-        <li id="rechte"><h3>Passwörter</h3><p>Im Tresor legst du für jeden Eintrag fest, wer ihn sehen darf. Verschlüsselt wird auf deinem Gerät. Kommt bald.</p></li>
-        <li><h3><a href="/vorlagen">Marktplatz</a></h3><p>Designs für deine Xyntal-Karte, von anderen Mitgliedern gestaltet.</p></li>
-        <li class="k"><h3><a href="/xchange">Xchange</a></h3><p>Die Discord-Community von Xyntal. Zeig, woran du baust, und hol dir Feedback.</p><img class="mw-figur mw-kachel mw-kachel--l" src="/assets/img/start/lutz-winkt.webp?v=1" srcset="/assets/img/start/lutz-winkt-s.webp?v=1 337w, /assets/img/start/lutz-winkt.webp?v=1 675w" sizes="(max-width: 700px) 50vw, 18vw" width="675" height="946" alt="" loading="lazy" decoding="async"></li>
-      </ul>
-    </section>
+  <section class="bx-sec" id="mehr" aria-labelledby="mehr-title">
+    <h2 id="mehr-title">Das gehört auch dazu.</h2>
+    <ul class="bx-mehr">
+      <li><h3>Abläufe</h3><p>Eine Aufgabe ist fertig, Xyntal legt die nächste an. Bevor etwas in deinem Namen rausgeht, fragt es nach.</p></li>
+      <li><h3><a href="/claude-verbinden">Claude</a></h3><p>Verbinde Claude mit Xyntal und frag nach deinen Projekten, Aufgaben und Terminen.</p></li>
+      <li id="rechte"><h3>Passwörter</h3><p>Im Tresor legst du für jeden Eintrag fest, wer ihn sehen darf. Verschlüsselt wird auf deinem Gerät. Kommt bald.</p></li>
+      <li><h3><a href="/xchange">Xchange</a></h3><p>Die Discord-Community von Xyntal. Zeig, woran du baust, und hol dir Feedback.</p></li>
+      <li><h3><a href="/vorlagen">Marktplatz</a></h3><p>Designs für deine Xyntal-Karte, von anderen Mitgliedern gestaltet.</p></li>
+      <li><h3><a href="/maskottchen">Lutz</a></h3><p>Der Otter von Xyntal. Unten rechts beantwortet er deine Fragen.</p></li>
+    </ul>
+  </section>
 
-    <section class="mw-sec mw-fragen" id="fragen" aria-labelledby="faq-title">
-      <h2 id="faq-title">Noch Fragen?</h2>
-      <div class="faq__list">
+  <section class="bx-sec bx-zwei" id="fragen" aria-labelledby="faq-title">
+    <h2 id="faq-title">Noch Fragen?</h2>
+    <div class="faq__list">
       <div class="qa">
         <h3 class="qa__q"><button class="qa__btn" type="button" aria-expanded="false" aria-controls="qa-1">Für wen ist Xyntal?<span class="qa__icon" aria-hidden="true"></span></button></h3>
         <div class="qa__a" id="qa-1"><p>Für Leute, die etwas aufbauen: allein auf der Suche nach Mitstreitern, als Gründerteam oder als kleine Firma.</p></div>
@@ -224,17 +201,14 @@
         <div class="qa__a" id="qa-5"><p>Free kostet nichts, dauerhaft. Was die anderen Tarife bringen, steht unter <a href="/preise">Preise</a>.</p></div>
       </div>
     </div>
-    </section>
-    <svg class="mw-kante mw-kante--tief" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C240 96 520 110 780 66S1220 6 1440 58V120H0Z"/></svg>
-  </div>
+  </section>
 
-  <section class="mw-ende" id="konto" aria-labelledby="end-title">
-    <div class="mw-ende__text" id="download">
+  <section class="bx-ende" id="konto" aria-labelledby="end-title">
+    <div id="download">
       <h2 id="end-title">Wer fehlt dir noch?</h2>
       <p class="xs-p">Free kostet nichts, dauerhaft. App laden, Konto anlegen, Leute finden.</p>
       <div class="xs-cta"><a class="pill" href="https://api.xyntal.de/app/download?platform=windows"><svg class="xs-os" aria-hidden="true"><use href="#os-win"/></svg>Für Windows laden</a><a class="pill xs-leer" href="/download"><svg class="xs-os" aria-hidden="true"><use href="#os-mac"/></svg>Für Mac laden</a></div>
     </div>
-    <div class="mw-duo" aria-hidden="true"><img class="mw-figur " src="/assets/img/start/xyno-und-lutz.webp?v=1" srcset="/assets/img/start/xyno-und-lutz-s.webp?v=1 830w, /assets/img/start/xyno-und-lutz.webp?v=1 1660w" sizes="(max-width: 1000px) 90vw, 46vw" width="1660" height="930" alt="" loading="lazy" decoding="async"></div>
   </section>
 </main>
 <footer class="foot">
@@ -275,15 +249,15 @@
 </footer>
 
 <script src="js/vendor/lenis.min.js" defer></script>
-<script src="/i18n-en.js?v=277" defer></script>
+<script src="/i18n-en.js?v=281" defer></script>
 <script src="/i18n.js?v=38" defer></script>
 <script src="js/neu.js?v=19" defer></script>
-<script src="js/meer.js?v=2" defer></script>
-<script src="/site-chat.js?v=29" defer></script>
+<script src="js/bau.js?v=2" defer></script>
+<script src="/site-chat.js?v=31" defer></script>
 <!-- Bestehende Funktionen der Website: Newsletter, Einladungslink, Konto-Menü -->
 <script src="landing.js?v=swipe-58" defer></script>
 <script src="invite.js?v=5" defer></script>
 <script src="/account-menu.js?v=79" defer></script>
-<script src="/site-search.js?v=10" defer></script>
+<script src="/site-search.js?v=11" defer></script>
 </body>
 </html>

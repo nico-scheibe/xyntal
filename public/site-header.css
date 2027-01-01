@@ -249,13 +249,11 @@ html[data-theme-lock] .nav .theme-switch { display: none; }
 /* ---------- Mitte als Pille, großes Aufklapp-Menü und Herz-Knopf (31.12.2026) ---------- */
 .nav .nav-dd__schmal { display: none; }
 .nav .nav-links .nav-herz {
-  display: inline-flex; align-items: center; gap: 8px; flex: none; height: 44px; margin: 0; padding: 0 15px 0 5px; border-radius: 999px;
-  background: #FFD9C9; color: #0D2B2E !important; font-size: 15px; font-weight: 650 !important;
+  display: inline-flex; align-items: center; gap: 8px; flex: none; height: 44px; margin: 0; padding: 0 16px; border-radius: 999px;
+  background: transparent; box-shadow: inset 0 0 0 1px var(--nh-line); color: var(--nh-1) !important; font-size: 15px; font-weight: 550 !important;
 }
-.nav .nav-links .nav-herz:hover { background: #FFC7B0; }
-.nav .nav-herz img { width: 34px; height: 34px; border-radius: 50%; background: #D5F0EA; }
-.nav .nav-herz svg { width: 17px; height: 17px; fill: #E8573A; transition: transform .3s cubic-bezier(.2, 1.6, .4, 1); }
-.nav .nav-herz:hover svg { transform: scale(1.22); }
+.nav .nav-links .nav-herz:hover { box-shadow: inset 0 0 0 1px var(--nh-line-2); }
+.nav .nav-herz svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 @media (min-width: 1051px) {
   .nav .nav-mitte { position: relative; display: flex; align-items: center; gap: clamp(16px, 1.9vw, 30px); height: 52px; margin: 0 auto; padding: 0 clamp(18px, 1.8vw, 28px) 0 6px; border-radius: 999px; background: rgba(var(--rgb-fg-eceae4, 236, 234, 228), .09); }
   html[data-theme="light"] .nav .nav-mitte { background: #FFFDF7; }
@@ -273,9 +271,9 @@ html[data-theme-lock] .nav .theme-switch { display: none; }
   .nav .nav-links .nav-mitte .nav-dd__item { align-content: center; min-height: 68px; padding: 10px 16px; border-radius: 18px; }
   .nav .nav-mitte .nav-dd__t { font-size: 17px; font-weight: 650; }
   .nav .nav-mitte .nav-dd__d { font-size: 14px; color: var(--nh-2); }
-  .nav .nav-links .nav-dd__xyno { grid-column: 3; grid-row: 1 / span 4; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; padding: 18px 18px 0; border-radius: 20px; overflow: hidden; background: #8FD3C9; color: #0D2B2E !important; white-space: normal; font-size: 20px; font-weight: 700 !important; line-height: 1.15; }
-  .nav .nav-links .nav-dd__xyno:hover { background: #A5DED5; }
-  .nav .nav-dd__xyno img { width: 240px; height: auto; max-width: none; margin: 0 0 -24px -22px; }
+  .nav .nav-links .nav-dd__lutz { grid-column: 3; grid-row: 1 / span 4; display: flex; flex-direction: column; justify-content: space-between; min-height: 280px; padding: 18px 18px 0; border-radius: 20px; overflow: hidden; background: #24231F; color: #F4F2EE !important; white-space: normal; font-size: 18px; font-weight: 600 !important; line-height: 1.15; }
+  .nav .nav-links .nav-dd__lutz:hover { background: #2E2D28; }
+  .nav .nav-dd__lutz img { width: 240px; height: auto; max-width: none; margin: 0 0 -24px -22px; }
   .nav .nav-links .nav-herz { order: 7; margin-left: 14px; }
   .nav .nav-links .nav-cta { margin-left: 10px; height: 44px; padding: 0 18px; font-size: 15px; box-sizing: border-box; }
   .nav .lang-switch { margin-left: 12px; }
@@ -283,7 +281,7 @@ html[data-theme-lock] .nav .theme-switch { display: none; }
 }
 /* Wenig Platz: Herz-Knopf ohne Wort, Pille enger */
 @media (min-width: 1051px) and (max-width: 1420px) {
-  .nav .nav-links .nav-herz { padding: 0 12px 0 5px; } .nav .nav-herz span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nav .nav-links .nav-herz { padding: 0 13px; } .nav .nav-herz span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 1051px) and (max-width: 1220px) {
   .nav .nav-mitte { gap: 13px; } .nav .nav-links .nav-mitte a.nav-main, .nav .nav-mitte .nav-dd > summary { font-size: 14.5px; }
@@ -294,8 +292,7 @@ html[data-theme-lock] .nav .theme-switch { display: none; }
   .nav .nav-links:not(.open) .nav-mitte { display: none; }
   .nav .nav-links:not(.open) .nav-herz { margin-right: 10px; }
   .nav .nav-links.open .nav-herz { justify-content: center; height: 52px; margin-top: 18px; border: 0; }
-  .nav .nav-links.open .nav-dd__xyno { display: block; padding: 9px 0 9px 14px; border: 0; font-size: 16px; } .nav .nav-dd__xyno img { display: none; }
+  .nav .nav-links.open .nav-dd__lutz { display: block; padding: 9px 0 9px 14px; border: 0; font-size: 16px; } .nav .nav-dd__lutz img { display: none; }
 }
 @media (max-width: 860px) { .nav .nav-links:not(.open) .nav-herz { display: none; } }
-@media (prefers-reduced-motion: reduce) { .nav .nav-herz svg { transition: none; } }
 @media (max-width: 480px) { .nav:has(.nav-links.open) .theme-switch { display: none; } }

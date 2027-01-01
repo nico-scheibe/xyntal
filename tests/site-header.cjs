@@ -14,7 +14,7 @@ for (const [href, name] of [['/mitglieder', 'Leute finden'], ['/demo', 'Die App'
 for (const item of ['/matching', '/xchange', '/abzeichen', '/blog', '/vorlagen', '/unternehmen', '/claude-verbinden', '/download']) {
   assert.ok(kopf.includes(`<a class="nav-dd__item" href="${item}">`), 'Eintrag im Menü fehlt: ' + item);
 }
-assert.match(kopf, /<a class="nav-dd__xyno" href="\/maskottchen">/);
+assert.match(kopf, /<a class="nav-dd__lutz" href="\/maskottchen">/);
 assert.match(kopf, /<a class="nav-herz" href="\/unterstuetzen">/, 'Herz-Knopf fehlt');
 assert.ok(kopf.includes('href="/login#registrieren"'));
 // Dienstleistungen für Firmen gibt es hier nicht mehr (31.12.2026)
