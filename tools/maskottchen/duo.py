@@ -324,7 +324,7 @@ def tanz(n, t, kl):
         ei(f, 0, -.12, -.06, 1.0, mat('brett', '#ece7dc', .2, 0, 1), (1.95, .50, .085)); ei(f, 0, -.12, -.035, 1.0, mat('brett2', '#d2714c', .2, 0, 1), (1.88, .11, .085)); welle(g, -2.9, 2.9, .12, ph=ph)
         import random; random.seed(5); W = stoff('gischt', '#ffffff', .5, None, .3)
         for _ in range(38): u = (random.random() + t) % 1; r_ = random.uniform(.06, .20) * S(math.pi * u); ei(g, -1.25 - 1.1 * u - random.random() * .3, random.uniform(-.7, .3), .15 + random.uniform(.6, 1.4) * 2.2 * u * (1 - u) + .1, max(.01, r_), W, fein=16)
-        return (0, 0, 1.9), 6.2
+        return (0, 0, 2.05), 6.6
 def bilder(n): return round(DAUER[n] * (10 if n in RUHIG else 20))
 def folge(n, kl, pix=600, proben=12):
     N = bilder(n); os.makedirs(AUS, exist_ok=True); pr = os.environ.get('PROBE'); teil, von = (int(x) for x in os.environ.get('TEIL', '0/1').split('/'))

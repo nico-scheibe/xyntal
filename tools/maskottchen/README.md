@@ -32,3 +32,10 @@ if (await f.spiele("l-gruss-pur")) f.spiele("l-ruhe-pur", { kreis: true });
 ```
 
 Bei „Bewegung reduzieren“ oder ohne WebGL bleibt das Standbild (`f.bewegt` ist dann false).
+
+Die Kamera ist nicht überall gleich weit weg. Bildbreite und Höhe der Bildmitte in Metern: ruhe, gruss, zeigt, floss 5,5 und 2,08; huepfen 6,0 und 2,35; surf 6,6 und 2,05. Mit `passt` in `XyntalFigur` gleicht man das aus, damit Lutz beim Wechsel gleich groß bleibt und auf derselben Linie steht:
+
+```js
+const MASS = { "l-huepfen": [6, 2.35], "l-surf": [6.6, 2.05] }, BREIT = 6.6, HOCH = 6.2, UNTEN = -.95; // Canvas im Verhältnis BREIT zu HOCH
+const passt = (n) => { const [b, z] = MASS[n.split("-").slice(0, 2).join("-")] || [5.5, 2.08]; return { b: b / BREIT, x: .5, y: (HOCH + UNTEN - z) / HOCH }; };
+```
