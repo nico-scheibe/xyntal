@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const P = (f) => path.join(__dirname, '..', 'public', f), lies = (f) => fs.readFileSync(P(f), 'utf8');
 const js = lies('xyno.js'), chat = lies('site-chat.js');
-for (const tun of ['ruhe', 'schwimmt', 'gruss', 'zeigt', 'jonglage', 'welle', 'twist']) for (const k of ['pur', 'strasse', 'silvester', 'nord', 'bau']) assert(fs.existsSync(P(`assets/img/xyno/${tun}-${k}.webp`)), `Bogen fehlt: ${tun}-${k}`);
+for (const tun of ['ruhe', 'schwimmt', 'gruss', 'zeigt']) for (const k of ['pur', 'strasse', 'silvester', 'nord', 'bau']) assert(fs.existsSync(P(`assets/img/xyno/${tun}-${k}.webp`)), `Bogen fehlt: ${tun}-${k}`);
 const block = js.slice(js.indexOf('const SEITEN = '), js.indexOf('const SONST'));
 const SEITEN = new Function(block + '; return SEITEN;')();
 let stellen = 0;

@@ -16,5 +16,5 @@ Die beiden Maskottchen (Seite /maskottchen) sind mit Blender gerechnet: `pip ins
 ## Xyno als Begleiter
 
 `public/xyno.js` setzt Xyno auf alle Seiten mit dem Chat (`site-chat.js`), außer auf Profilseiten der Mitglieder, bei den Nachrichten und im Admin. Seine Sätze und Rundgänge stehen oben in `SEITEN`.
-Eigene kleine Bilder: `DUO_AUS=/tmp/klein python3.13 duo.py folge x-ruhe pur 256 14` (auch x-schwimmt, x-gruss, x-zeigt), dann `python3 packen-xyno.py /tmp/klein /tmp/duo`.
+Eigene kleine Bilder: `DUO_AUS=/tmp/gross python3.13 duo.py folge x-ruhe pur 512 16` (auch x-schwimmt, x-gruss, x-zeigt), dann `python3 packen-xyno.py /tmp/gross /tmp/duo`.
 Wer eine Überschrift mit id umbenennt, prüft mit `node tests/xyno-begleiter.cjs`, ob der Rundgang noch passt.
