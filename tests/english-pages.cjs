@@ -57,7 +57,7 @@ const root = path.resolve(__dirname, '../public');
       if (p !== 'mitglieder') assert.ok(sitemap.includes(`<loc>https://xyntal.com${en(p)}</loc>`), 'Sitemap ' + en(p));
     }
     // Stichproben für den Text
-    assert.match((await get('xyntal.com', '/en')).body, /The right people for your project\./);
+    assert.match((await get('xyntal.com', '/en')).body, /Find people who will build it with you\./);
     // srcset: Nach dem Komma darf kein loser Schrägstrich stehen, sonst lädt der Browser nur das kleine Bild
     assert.doesNotMatch((await get('xyntal.com', '/en')).body, /srcset="[^"]*,\/ /);
     assert.match((await get('xyntal.com', '/en/pricing')).body, /Free costs nothing\./);

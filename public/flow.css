@@ -122,10 +122,31 @@ html:not(.xmas-gift-on) .hero__tag:not(.is-xg), html.beta-in .hero__tag:not(.is-
    stehen als var(--rolle-hex, alter Wert): im Dunkeln gilt der alte Wert unverändert, die hellen Werte stehen im
    generierten Block darunter (tools/theme-light.cjs). Hier nur, was sich nicht ableiten lässt. */
 html { color-scheme: dark; }
-/* Schwarz statt Grau (Dez 2026): im dunklen Design ist der Seitengrund aller Seiten reines Schwarz wie die Startseite
+/* Abendton (Jan 2027, passend zum Haus der Startseite): im dunklen Design ist der Seitengrund aller Seiten #15141A wie auf der Startseite
    (css/start.css). Die Abzeichen-Seite hatte ein eigenes Nachtblau (css/abzeichen.css), das hier neutral wird.
    Flächen darüber (#1B1B19 …) bleiben, damit Karten und Felder sich weiter abheben. */
-html:not([data-theme="light"]) {
+html:not([data-marke="frei"]):not([data-theme="light"]) {
+  --bg-121211: #15141A; --rgb-bg-121211: 21, 20, 26;
+  --bg-0e0e0d: #18171E; --bg-0b0b0a: #15141A;
+  --bg-070e18: #15141A; --bg-0b1422: #15141A; --bg-101b2c: #211F28; --bg-16233a: #2A2833; --bg-1e2c42: #373442;
+  --bd-1e2c42: #34313E; --bd-2a3b56: #4A4657;
+  --bg-0f1928: #1B1A21; --bg-182538: #2A2833; --bg-1c293a: #2A2833; --bg-2a394c: #373442;   /* Weihnachtszeit (blog.css) */
+  /* Weihnachtszeit auf Seiten mit css/neu.css (html.xmas-hero: Nachthimmel, Hauptfläche, Fußzeile) */
+  --bg-0b1320: #15141A; --bg-0b1624: #15141A; --bg-09101b: #18171E; --bg-0b1220: #15141A; --bg-0d1726: #15141A;
+  --bg-111e2e: #15141A; --bg-16232f: #211F28; --bg-101a26: #1B1A21; --bg-060a12: #15141A; --bg-131e2d: #211F28;
+  --rgb-bg-0b1320: 21, 20, 26; --rgb-bg-131e2d: 33, 31, 40; --rgb-bg-03060c: 21, 20, 26;
+  /* Anmelden (login.css): Fläche links ohne Blau */
+  --bg-10213f: #211F28; --bg-0c131f: #1B1A21;
+  /* Karten und Felder: vorher olivgrau, jetzt im Abendton */
+  --bg-171716: #1D1C24; --bg-171615: #1D1C24; --bg-191714: #1D1C24; --bg-181817: #1D1C24; --bg-1a1a18: #1D1C24; --bg-171715: #1D1C24; --bg-1a1918: #1D1C24;
+  --bg-1b1b19: #211F28; --bg-1c1c1a: #211F28; --bg-1d1d1b: #211F28; --bg-1e1e1c: #211F28;
+  --bg-201f1d: #2C2A35; --bg-20201e: #2C2A35; --bg-20201d: #2C2A35; --bg-242421: #2C2A35; --bg-262624: #2C2A35; --bg-2a2a27: #2C2A35; --bg-2b2b28: #2C2A35; --bg-2c2c29: #2C2A35;
+  --bg-363632: #3C3948;
+  /* Glas (Kopfzeile, Menüs) im Winter: neutral statt Nachtblau 15, 25, 40 */
+  --rgb-bg-0f1928: 27, 26, 33;
+}
+/* Profilseiten der Mitglieder und das Admin behalten ihr reines Schwarz (html data-marke="frei") */
+html[data-marke="frei"]:not([data-theme="light"]) {
   --bg-121211: #000000; --rgb-bg-121211: 0, 0, 0;
   --bg-0e0e0d: #050505; --bg-0b0b0a: #000000;
   --bg-070e18: #000000; --bg-0b1422: #000000; --bg-101b2c: #111111; --bg-16233a: #1B1B1B; --bg-1e2c42: #2A2A2A;

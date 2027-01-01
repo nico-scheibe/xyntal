@@ -22,14 +22,15 @@ body:not([data-marke="frei"]) main :is(h1, h2) :is(span, em, b) { font-family: i
 body:not([data-marke="frei"]) main :is(h1, h2) em { color: inherit !important; background: none !important; -webkit-text-fill-color: currentColor; font-style: normal; }
 body:not([data-marke="frei"]) main h3 { font-family: var(--xy-display); font-stretch: 100%; letter-spacing: -.02em; }
 
-/* Seitenkopf: große Überschrift links, darunter das X aus Metall (tools/kreuz.py) */
+/* Seitenkopf: große Überschrift links, darunter das Haus der Startseite (tools/haus.py) */
 :root { --xy-pad: clamp(20px, 5vw, 96px); --xy-h1: clamp(2.6rem, 6.1vw, 6.75rem); }
 .page-head, .page-head.is-centered { padding: clamp(48px, 7vw, 104px) 0 clamp(32px, 4vw, 56px); text-align: left; overflow: visible; }
 .page-head > .wrap { max-width: none; width: 100%; padding-inline: var(--xy-pad); }
 body .page-head h1 { max-width: 15ch; font-size: var(--xy-h1); line-height: .98; }
 .page-head p, .page-head.is-centered p { max-width: 44ch; margin: clamp(20px, 2vw, 32px) 0 0; font-size: clamp(1.0625rem, 1.35vw, 1.3125rem); line-height: 1.5; }
 .page-head :is(.btn-row, .tpl-head-actions) { justify-content: flex-start; }
-:is(.page-head--band, .about-head)::after { content: ""; display: block; height: clamp(180px, 27vw, 480px); margin: clamp(36px, 4vw, 64px) var(--xy-pad) 0; border-radius: clamp(14px, 1.6vw, 28px); background: #000 url(/assets/img/kreuz/band.webp?v=1) center / cover no-repeat; }
+:is(.page-head--band, .about-head)::after { content: ""; display: block; height: clamp(180px, 27vw, 480px); margin: clamp(36px, 4vw, 64px) var(--xy-pad) 0; border-radius: clamp(14px, 1.6vw, 28px); background: #000 url(/assets/img/haus/band.webp?v=1) center / cover no-repeat; }
+html[data-theme="light"] :is(.page-head--band, .about-head)::after { background-image: url(/assets/img/haus/band-tag.webp?v=1); }
 
 /* Textseiten (Über uns, Download, Gründer, Entwickler, Designer): Überschrift links, Inhalt rechts */
 body .about-page { width: auto; max-width: none; margin: 0; padding: clamp(48px, 7vw, 104px) var(--xy-pad) 0; gap: 0; }
@@ -54,7 +55,7 @@ body:not([data-marke="frei"]) .about-page section > h2 { font-size: clamp(1.75re
 .xc-hero__text h1 { font-size: clamp(2.5rem, 5vw, 5.5rem) !important; line-height: .98 !important; }
 body .koop h1 span { color: inherit !important; }
 .koop h1 { font-size: clamp(2.4rem, 5vw, 5.25rem) !important; line-height: 1 !important; }
-.xp-hero__banner { border: 0 !important; background: #171614 !important; box-shadow: none !important; }
+.xp-hero__banner { border: 0 !important; background: #211F28 !important; box-shadow: none !important; }
 .xp-hero__say { --t-1: #F4F2EE; --t-2: #B4B1AA; --t-rgb: 244, 242, 238; color: #F4F2EE; }
 .xp-hero__say a { color: #F4F2EE !important; }
 .xp-hero__say .xs-pill:not(.xs-pill--line) { background: #F4F2EE !important; color: #0B0B0A !important; }
@@ -65,6 +66,9 @@ body .koop h1 span { color: inherit !important; }
 .bl-page h1 { font-size: clamp(2.4rem, 4.9vw, 5.25rem) !important; line-height: 1 !important; }
 
 /* Kopfzeile */
+.nav .nav-links .nav-cta, .nav .nav-links .nav-cta:hover { background: #FBF3E8 !important; color: #15141A !important; }
+html[data-theme="light"] .nav .nav-links .nav-cta, html[data-theme="light"] .nav .nav-links .nav-cta:hover { background: #16202A !important; color: #fff !important; }
+html[data-theme="light"] .dunkel-oben > .nav.is-top .nav-links .nav-cta { background: #FBF3E8 !important; color: #15141A !important; }
 .nav .nav-links a, .nav-dd > summary { font-weight: 550 !important; }
 
 /* Fußzeile: Links oben, darunter die Wortmarke in voller Breite, frei stehend */
