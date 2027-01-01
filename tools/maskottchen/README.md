@@ -13,22 +13,22 @@ Die beiden Maskottchen (Seite /maskottchen) sind mit Blender gerechnet: `pip ins
 
 ## Lutz' Filme
 
-768 px breit und hoch (Datei doppelt so hoch: oben Bild, unten Deckkraft), für den Begleiter in `klein/` 400 px. Name: `l-BEWEGUNG-OUTFIT.mp4`.
+768 px breit und hoch (Datei doppelt so hoch: oben Bild, unten Deckkraft). Name: `l-BEWEGUNG-OUTFIT.mp4`. Gerechnet ist bisher das Outfit nord (Mütze). packen.py legt zusätzlich kleine Fassungen mit 400 px in `klein/` an, die Webseite braucht sie gerade nicht.
 
 | Bewegung | Dauer | Läuft |
 | --- | --- | --- |
 | ruhe | 4,8 s, 30 Bilder je Sekunde | im Kreis (`kreis: true`), dazu Standbild .webp |
-| gruss | 2,6 s, 20 Bilder je Sekunde | einmal, auch klein |
-| zeigt | 1,8 s | einmal, auch klein; `halt: .5` hält die Zeigehaltung, `rest()` nimmt den Arm wieder herunter |
+| gruss | 2,6 s, 20 Bilder je Sekunde | einmal |
+| zeigt | 1,8 s | einmal; `halt: .5` hält die Zeigehaltung, `rest()` nimmt den Arm wieder herunter |
 | huepfen | 2,6 s | einmal |
 | floss | 4,0 s | einmal |
 | surf | 3,6 s | im Kreis; einzige Bewegung, die nicht in Ruhe beginnt, kurz überblenden |
 
 ```js
-const f = XyntalFigur(canvas, { wurzel: "/assets/film/klein/" });
-await f.bild("l-ruhe-pur");                         // Standbild, sofort da
-f.spiele("l-ruhe-pur", { kreis: true });            // atmet
-if (await f.spiele("l-gruss-pur")) f.spiele("l-ruhe-pur", { kreis: true });
+const f = XyntalFigur(canvas, { wurzel: "/assets/film/" });
+await f.bild("l-ruhe-nord");                         // Standbild, sofort da
+f.spiele("l-ruhe-nord", { kreis: true });            // atmet
+if (await f.spiele("l-gruss-nord")) f.spiele("l-ruhe-nord", { kreis: true });
 ```
 
 Bei „Bewegung reduzieren“ oder ohne WebGL bleibt das Standbild (`f.bewegt` ist dann false).
