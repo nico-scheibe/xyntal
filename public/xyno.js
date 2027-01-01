@@ -1,7 +1,7 @@
 // Xyno, der Krake von Xyntal, begleitet durch die Website. Geladen von site-chat.js, das auch den Chat stellt.
 // Er sitzt unten rechts, erklärt die Seite, führt auf Wunsch durch die Abschnitte und öffnet den Chat.
 // Regeln: Er liegt in Ruhe nie über Text (sonst guckt er nur um die Ecke), schwimmt nur an freie Stellen und
-// zeichnet nur, wenn man ihn sieht. Bilder: /assets/img/xyno (Quelle: tools/maskottchen).
+// zeichnet nur, wenn man ihn sieht. Filme: /assets/film/klein (Quelle: tools/maskottchen).
 (() => {
   if (window.XyntalXyno) return;
   const chat = window.XyntalChat;
@@ -69,35 +69,18 @@
   let kleid = KLEIDER.includes(merke("xyno-kleid")) ? merke("xyno-kleid") : heute();
 
   // ---- Bühne
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/xyno.css?v=2"; document.head.append(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/xyno.css?v=3"; document.head.append(css);
   const el = document.createElement("div");
   el.className = "xy"; el.setAttribute("data-no-i18n", ""); el.hidden = true;
   el.innerHTML = '<div class="xy-blase" role="status" hidden><button type="button" class="xy-zu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button><p></p><div class="xy-wahl"></div></div><button type="button" class="xy-fig" aria-expanded="false"><canvas width="400" height="400" aria-hidden="true"></canvas></button>';
   document.body.append(el);
-  const fig = el.querySelector(".xy-fig"), blase = el.querySelector(".xy-blase"), cv = el.querySelector("canvas"), cx = cv.getContext("2d");
-  const N = { jonglage: 24 }, n = (tun) => N[tun] || 16;
-  // Bilder pro Sekunde. In Ruhe atmet er langsam, die Bilder gehen dabei weich ineinander über.
-  const TEMPO = { ruhe: 3.2, zeigt: 3.2, gruss: 11, schwimmt: 11 }, WEICH = new Set(["ruhe", "zeigt"]), takt = (t) => 1000 / (TEMPO[t] || 9);
-  const bilder = {};
-  const lade = (tun) => new Promise((ok) => {
-    const k = tun + "-" + kleid; let b = bilder[k];
-    if (!b) { b = bilder[k] = new Image(); b.decoding = "async"; b.src = `/assets/img/xyno/${k}.webp?v=2`; }
-    if (b.complete && b.naturalWidth) ok(b); else { b.addEventListener("load", () => ok(b), { once: true }); b.addEventListener("error", () => ok(null), { once: true }); }
-  });
-  let tun = "", bild = null, spiegel = false, von = 0, alt = -1, ende = null;
-  async function spiele(neu, runden = 0) {
-    const b = await lade(neu); if (!b) return;
-    return new Promise((ok) => { ende?.(); tun = neu; bild = b; von = performance.now(); alt = -1; ende = runden && !calm ? () => { ende = null; ok(); } : null; rundenZiel = runden; if (!ende) ok(); male(0); los(); });
-  }
-  let rundenZiel = 0;
-  function male(i, rest = 0) {
-    if (!bild) return; alt = i;
-    const g = bild.naturalWidth / 4, W = cv.width, eins = (j, a) => { cx.globalAlpha = a; cx.drawImage(bild, j % 4 * g, Math.floor(j / 4) * g, g, g, 0, 0, W, W); };
-    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, W, W);
-    if (spiegel) cx.setTransform(-1, 0, 0, 1, W, 0);
-    eins(i, 1 - rest);
-    if (rest) { cx.globalCompositeOperation = "lighter"; eins((i + 1) % n(tun), rest); }
-  }
+  const fig = el.querySelector(".xy-fig"), blase = el.querySelector(".xy-blase"), cv = el.querySelector("canvas");
+  // Die Filme spielt js/figur.js. ruhe und schwimmt laufen im Kreis, gruss läuft einmal, zeigt bleibt in der Mitte stehen, bis er schweigt.
+  let F = null, tun = "", spiegel = false;
+  const spieler = () => new Promise((ok) => { if (window.XyntalFigur) return ok(true); const s = document.createElement("script"); s.src = "/js/figur.js?v=1"; s.onload = () => ok(true); s.onerror = () => ok(false); document.head.append(s); });
+  const film = (t) => `x-${t}-${kleid}`;
+  function spiele(neu) { tun = neu; return F.spiele(film(neu), { kreis: neu === "ruhe" || neu === "schwimmt", halt: neu === "zeigt" ? .5 : 0 }); }
+  const dreh = (an) => { spiegel = an; F.spiegle(an); };
 
   // ---- Ort und Bewegung. x und y sind die Mitte der Figur im Fenster.
   let G = 132, x = 0, y = 0, k = 1, weg = null, raf = 0, fort = false;
@@ -106,7 +89,6 @@
   const heim = () => ({ x: breit() - G * .46 - 4, y: hoch() - G * .44 });
   function setze() { fig.style.transform = `translate3d(${(x - G / 2).toFixed(1)}px,${(y - G / 2).toFixed(1)}px,0) scale(${k.toFixed(3)})`; blase.hidden || legeBlase(); }
   function los() { if (!raf && !document.hidden && !el.hidden) raf = requestAnimationFrame(schritt); }
-  let ruhe = 0;
   function schritt(t) {
     raf = 0;
     if (weg) {
@@ -114,26 +96,20 @@
       x = m * m * weg.a.x + 2 * m * e * weg.c.x + e * e * weg.b.x; y = m * m * weg.a.y + 2 * m * e * weg.c.y + e * e * weg.b.y; k = weg.k0 + (weg.k1 - weg.k0) * e; setze();
       if (u >= 1) { const f = weg.fertig; weg = null; f(); }
     }
-    if (bild && !calm) {
-      const z = Math.max(0, (t - von) / takt(tun)), lauf = Math.floor(z), i = lauf % n(tun);
-      if (WEICH.has(tun)) male(i, z - lauf); else if (i !== alt) male(i);
-      if (ende && lauf >= n(tun) * rundenZiel) ende();
-    }
     if (weg) raf = requestAnimationFrame(schritt);
-    else if (!calm) { clearTimeout(ruhe); ruhe = setTimeout(los, 50); } // in Ruhe reichen 20 Bilder pro Sekunde
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) los(); });
   let lauf = 0;
   async function schwimm(ziel, groesse = 1) {
     const ich = ++lauf, d = Math.hypot(ziel.x - x, ziel.y - y);
     if (calm || d < 30) { weg = null; x = ziel.x; y = ziel.y; k = groesse; setze(); return true; }
-    const b = await lade("schwimmt"); if (ich !== lauf) return false;
-    if (b) { spiegel = ziel.x > x; spiele("schwimmt"); }
+    await spiele("schwimmt"); if (ich !== lauf) return false;
+    dreh(ziel.x > x);
     fig.classList.add("is-weg");
     const a = { x, y }, q = Math.min(120, d * .25);
     await new Promise((ok) => { weg?.fertig(); weg = { a, b: ziel, c: { x: (a.x + ziel.x) / 2, y: (a.y + ziel.y) / 2 - q }, von: performance.now(), dauer: Math.min(2600, 700 + d * 1.7), k0: k, k1: groesse, fertig: ok }; los(); });
     if (ich !== lauf) return false;
-    spiegel = false; fig.classList.remove("is-weg");
+    dreh(false); fig.classList.remove("is-weg");
     return true;
   }
 
@@ -189,7 +165,7 @@
       if (z / 54 < best - .02) { best = z / 54; seiteB = s; }
     }
     if (best === 9) seiteB = klein() ? "oben" : "links";
-    if ((seiteB === "rechts") !== spiegel) { spiegel = !spiegel; male(Math.max(0, alt)); }
+    if ((seiteB === "rechts") !== spiegel) dreh(!spiegel);
   }
   function sag(text, wahl = [], dauer = 0) {
     clearTimeout(blaseWeg);
@@ -198,13 +174,13 @@
     w.hidden = !wahl.length; blase.hidden = false; waehleSeite(); fig.setAttribute("aria-expanded", "true"); legeBlase();
     if (dauer) { const zu = () => { if (blase.matches(":hover, :focus-within")) blaseWeg = setTimeout(zu, 2500); else schweig(); }; blaseWeg = setTimeout(zu, dauer); }
   }
-  function schweig() { clearTimeout(blaseWeg); if (blase.hidden) return; blase.hidden = true; spiegel = false; fig.setAttribute("aria-expanded", "false"); if (tun === "zeigt" || tun === "gruss") spiele("ruhe"); }
+  function schweig() { clearTimeout(blaseWeg); if (blase.hidden) return; blase.hidden = true; fig.setAttribute("aria-expanded", "false"); if (tun === "zeigt") { tun = "rest"; F.rest().then((ok) => { if (ok && tun === "rest") { dreh(false); spiele("ruhe"); } }); } else { dreh(false); if (tun === "gruss") spiele("ruhe"); } }
   const fragen = () => { rund = -1; schweig(); chat.open(); };
   // Ein Ticket fürs Team, das auch auf dem Discord Xchange ankommt (site-chat.js)
   const teamFragen = () => { rund = -1; schweig(); chat.ticket(); };
   const umziehen = async () => {
     kleid = KLEIDER[(KLEIDER.indexOf(kleid) + 1) % KLEIDER.length]; merke("xyno-kleid", kleid);
-    await spiele("gruss", 1); spiele("ruhe");
+    await F.bild(film("ruhe")); if (await spiele("gruss")) spiele("ruhe");
   };
   function menue(auto) {
     const w = [];
@@ -243,12 +219,12 @@
   addEventListener("scroll", () => {
     if (el.hidden) return;
     if (rund >= 0) return;
-    if (fort) { ende = null; nachHause(); } // nie über den Text halten, der gerade darunter läuft
+    if (fort) nachHause(); // nie über den Text halten, der gerade darunter läuft
     clearTimeout(scrollT); scrollT = setTimeout(function nach() {
       if (weg) { scrollT = setTimeout(nach, 300); return; } if (!fort && !weg && rund < 0 && !chat.isOpen()) { if (!blase.hidden && kurz("xyno-auto")) schweig(); setzeHeim(); } }, 220);
   }, { passive: true });
   function setzeHeim() { const z = platz(); if (Math.abs(z.p.x - x) < 1 && Math.abs(z.p.y - y) < 1) return; fig.classList.add("is-sanft"); x = z.p.x; y = z.p.y; k = z.k; setze(); setTimeout(() => fig.classList.remove("is-sanft"), 350); }
-  function masse() { G = klein() ? 100 : 132; fig.style.width = fig.style.height = G + "px"; }
+  function masse() { G = klein() ? 100 : 132; fig.style.width = fig.style.height = G + "px"; const d = Math.round(G * Math.min(3, window.devicePixelRatio || 1)); if (cv.width !== d) { cv.width = cv.height = d; F?.neu(); } }
   addEventListener("resize", () => { masse(); weg = null; lauf++; fort = false; rund = -1; schweig(); if (chat.isOpen()) nebenChat(); else { const z = platz(); x = z.p.x; y = z.p.y; k = z.k; setze(); spiele("ruhe"); } });
 
   // ---- Chat: Am Computer steht er neben dem Fenster
@@ -258,7 +234,7 @@
     schwimm({ x: r.left - G * .42, y: hoch() - G * .44 }).then((da) => { if (da) spiele("ruhe"); });
   }
   chat.on((was) => {
-    if (was === "antwort" && !chat.isOpen()) { rund = -1; spiele("gruss", 2); sag(["Das Team hat dir geantwortet.", "The team has replied to you."], [[["Lesen", "Read"], teamFragen]]); return; }
+    if (was === "antwort" && !chat.isOpen()) { rund = -1; spiele("gruss").then((ok) => ok && spiele("ruhe")); sag(["Das Team hat dir geantwortet.", "The team has replied to you."], [[["Lesen", "Read"], teamFragen]]); return; }
     if (was === "open") { rund = -1; fort = false; schweig(); nebenChat(); }
     if (was === "close") { el.classList.remove("is-chat"); nachHause(); fig.focus({ preventScroll: true }); }
   });
@@ -268,15 +244,17 @@
   addEventListener("keydown", (e) => { if (e.key === "Escape" && !blase.hidden) { if (rund >= 0) rundgang(-1); else schweig(); } });
   const schilder = () => { fig.setAttribute("aria-label", T(["Xyno, dein Helfer auf Xyntal", "Xyno, your helper on Xyntal"])); blase.querySelector(".xy-zu").setAttribute("aria-label", T(["Schließen", "Close"])); };
   document.addEventListener("xyntal:lang", () => { schilder(); if (rund >= 0) rundgang(-1); else schweig(); });
-  document.addEventListener("xyno:kleid", (e) => { if (KLEIDER.includes(e.detail)) { kleid = e.detail; merke("xyno-kleid", kleid); if (!weg) spiele("ruhe"); } });
+  document.addEventListener("xyno:kleid", (e) => { if (KLEIDER.includes(e.detail)) { kleid = e.detail; merke("xyno-kleid", kleid); if (!weg && F) F.bild(film("ruhe")).then(() => spiele("ruhe")); } });
 
   // ---- Auftritt: Beim ersten Mal schwimmt er herein und stellt sich vor. Danach ist er einfach da.
   async function auftritt() {
+    if (!await spieler()) return; // ohne Spieler oder Bilder bleibt der bisherige Knopf
     masse(); schilder();
-    if (!await lade("ruhe")) return; // ohne Bilder bleibt der bisherige Knopf
+    F = window.XyntalFigur(cv, { wurzel: "/assets/film/klein/" });
+    if (!await F.bild(film("ruhe"))) return;
     chat.root.classList.add("has-xyno"); el.hidden = false;
     const neu = !kurz("xyno-da"), z = platz(); kurz("xyno-da", "1");
-    if (neu && !calm && !chat.isOpen()) { x = klein() ? breit() + G : breit() * .62; y = hoch() + G; k = z.k; setze(); if (await schwimm(z.p, z.k)) await spiele("gruss", 2); if (!weg && !chat.isOpen()) spiele("ruhe"); }
+    if (neu && !calm && !chat.isOpen()) { x = klein() ? breit() + G : breit() * .62; y = hoch() + G; k = z.k; setze(); if (await schwimm(z.p, z.k)) await spiele("gruss"); if (!weg && !chat.isOpen()) spiele("ruhe"); }
     else { x = z.p.x; y = z.p.y; k = z.k; setze(); spiele("ruhe"); if (chat.isOpen()) nebenChat(); }
     if (S.still || kurz("xyno-still") || kurz("xyno-gesagt-" + seite())) return;
     // Von selbst spricht er nur, wo er nichts verdeckt. Nur die erste Begrüßung am Computer kommt immer.

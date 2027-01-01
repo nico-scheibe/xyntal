@@ -808,7 +808,7 @@
     window.XyntalChat = { root, isOpen, busy: () => busy, open: () => setOpen(true), ticket: () => { setOpen(true); const m = gemerkt(); if (m && signedIn()) openThread(m.id); else openTicket(); }, on: (f) => hoerer.push(f) };
     setInterval(schauNachAntwort, 60000);
     // Erst nach dem Laden der Seite, damit er sie nicht bremst
-    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/xyno.js?v=4"; s.async = true; s.onload = () => setTimeout(schauNachAntwort, 3000); document.head.append(s); }, { timeout: 2500 });
+    const hol = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { const s = document.createElement("script"); s.src = "/xyno.js?v=5"; s.async = true; s.onload = () => setTimeout(schauNachAntwort, 3000); document.head.append(s); }, { timeout: 2500 });
     if (document.readyState === "complete") hol(); else window.addEventListener("load", hol, { once: true });
   }
 })();

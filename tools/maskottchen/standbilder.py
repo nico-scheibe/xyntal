@@ -25,7 +25,7 @@ def sichern(g, n):
     g.save(f'{ZIEL}/{n}.webp', quality=86, alpha_quality=95, method=6); g.resize((g.width // 2, g.height // 2), Image.LANCZOS).save(f'{ZIEL}/{n}-s.webp', quality=86, alpha_quality=95, method=6)
 def augen_zu(tun):
     alt = duo.auge
-    def auge_(p, x, y, z, r, dz, blick=(0, 0), braue=None, bm=None, zu=False): alt(p, x, y, z, r, dz, blick, braue, bm, True)
+    def auge_(p, x, y, z, r, dz, blick=(0, 0), braue=None, bm=None, zu=False, *rest): alt(p, x, y, z, r, dz, blick, braue, bm, True)
     duo.auge = auge_
     try: return tun()
     finally: duo.auge = alt

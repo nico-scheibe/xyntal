@@ -4,7 +4,7 @@
 .mk-paar::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 4%; width: 100vw; height: 46%; transform: translateX(-50%); background: var(--xy-kreuz) center / 100% 100% no-repeat; }
 .mk-hero { position: relative; z-index: 0; }
 .mk-paar a { display: block; border-radius: 24px; }
-.mk-figur canvas, .mk-paar canvas { display: block; width: 100%; height: auto; }
+.mk-figur canvas, .mk-paar canvas { display: block; width: 100%; height: auto; transition: opacity .18s; }
 .mk-figur { padding-block: clamp(96px, 10vw, 168px); }
 .mk-figur.xs-papier { margin-top: 0; }
 .mk-figur .xs-p { max-width: 44ch; }
