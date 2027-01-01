@@ -57,7 +57,9 @@ const root = path.resolve(__dirname, '../public');
       if (p !== 'mitglieder') assert.ok(sitemap.includes(`<loc>https://xyntal.com${en(p)}</loc>`), 'Sitemap ' + en(p));
     }
     // Stichproben für den Text
-    assert.match((await get('xyntal.com', '/en')).body, /Eight arms for your idea/);
+    assert.match((await get('xyntal.com', '/en')).body, /The right people for your project\./);
+    // srcset: Nach dem Komma darf kein loser Schrägstrich stehen, sonst lädt der Browser nur das kleine Bild
+    assert.doesNotMatch((await get('xyntal.com', '/en')).body, /srcset="[^"]*,\/ /);
     assert.match((await get('xyntal.com', '/en/pricing')).body, /Free costs nothing\./);
     // Kooperationen: fetter Satzanfang und Rest des Absatzes sind eigene Textknoten, „Ablauf“ hat einen eigenen Schlüssel
     const enKoop = (await get('xyntal.com', '/en/partnerships')).body;

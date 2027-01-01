@@ -1,4 +1,4 @@
-/* Grundbausteine der Startseite (index.html, dazu css/meer.css) und die ganze Seite „Unterstützen“ mit den beiden
+/* Grundbausteine der Startseite (index.html, dazu css/bau.css) und die ganze Seite „Unterstützen“ mit den beiden
    Bändern aus dem Logo. Schrift und Grundregeln für alle Seiten: marke.css. Bewegung: js/start.js. */
 :root { --pad: clamp(20px, 5vw, 96px); --xs-luft: clamp(112px, 14vw, 220px); }
 body { --lg-gap: var(--pad); }
