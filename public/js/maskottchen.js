@@ -6,9 +6,9 @@
   // n = Bilder, s = Spalten, b = Breite des Bildes in Metern, z = Höhe der Bildmitte über dem Boden
   var TUN = {
     x: { jonglage: { n: 24, s: 6, b: 5.7, z: 2.05 }, welle: { n: 16, s: 4, b: 5.7, z: 2.05 }, twist: { n: 16, s: 4, b: 5.7, z: 2.05 } },
-    l: { surf: { n: 16, s: 4, b: 6.2, z: 1.9 }, floss: { n: 16, s: 4, b: 5.5, z: 2.08 }, huepfen: { n: 16, s: 4, b: 5.5, z: 2.08 } }
+    l: { surf: { n: 16, s: 4, b: 6.2, z: 1.9 } }
   };
-  var BREIT = 6.2, HOCH = 5.8, UNTEN = -.95, TAKT = 1000 / 14;
+  var BREIT = 6.2, HOCH = 5.8, UNTEN = -.95, TAKT = 1000 / 9;
   var bilder = {};
   function bogen(wer, tun, kleid, fertig) {
     var name = wer + '-' + tun + '-' + kleid, b = bilder[name];

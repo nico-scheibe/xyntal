@@ -69,17 +69,19 @@
   let kleid = KLEIDER.includes(merke("xyno-kleid")) ? merke("xyno-kleid") : heute();
 
   // ---- Bühne
-  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/xyno.css?v=1"; document.head.append(css);
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/xyno.css?v=2"; document.head.append(css);
   const el = document.createElement("div");
   el.className = "xy"; el.setAttribute("data-no-i18n", ""); el.hidden = true;
-  el.innerHTML = '<div class="xy-blase" role="status" hidden><button type="button" class="xy-zu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button><p></p><div class="xy-wahl"></div></div><button type="button" class="xy-fig" aria-expanded="false"><canvas width="256" height="256" aria-hidden="true"></canvas></button>';
+  el.innerHTML = '<div class="xy-blase" role="status" hidden><button type="button" class="xy-zu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button><p></p><div class="xy-wahl"></div></div><button type="button" class="xy-fig" aria-expanded="false"><canvas width="400" height="400" aria-hidden="true"></canvas></button>';
   document.body.append(el);
   const fig = el.querySelector(".xy-fig"), blase = el.querySelector(".xy-blase"), cv = el.querySelector("canvas"), cx = cv.getContext("2d");
-  const N = { jonglage: 24 }, n = (tun) => N[tun] || 16, TAKT = 1000 / 14;
+  const N = { jonglage: 24 }, n = (tun) => N[tun] || 16;
+  // Bilder pro Sekunde. In Ruhe atmet er langsam, die Bilder gehen dabei weich ineinander über.
+  const TEMPO = { ruhe: 3.2, zeigt: 3.2, gruss: 11, schwimmt: 11 }, WEICH = new Set(["ruhe", "zeigt"]), takt = (t) => 1000 / (TEMPO[t] || 9);
   const bilder = {};
   const lade = (tun) => new Promise((ok) => {
     const k = tun + "-" + kleid; let b = bilder[k];
-    if (!b) { b = bilder[k] = new Image(); b.decoding = "async"; b.src = `/assets/img/xyno/${k}.webp?v=1`; }
+    if (!b) { b = bilder[k] = new Image(); b.decoding = "async"; b.src = `/assets/img/xyno/${k}.webp?v=2`; }
     if (b.complete && b.naturalWidth) ok(b); else { b.addEventListener("load", () => ok(b), { once: true }); b.addEventListener("error", () => ok(null), { once: true }); }
   });
   let tun = "", bild = null, spiegel = false, von = 0, alt = -1, ende = null;
@@ -88,11 +90,13 @@
     return new Promise((ok) => { ende?.(); tun = neu; bild = b; von = performance.now(); alt = -1; ende = runden && !calm ? () => { ende = null; ok(); } : null; rundenZiel = runden; if (!ende) ok(); male(0); los(); });
   }
   let rundenZiel = 0;
-  function male(i) {
+  function male(i, rest = 0) {
     if (!bild) return; alt = i;
-    const g = bild.naturalWidth / 4; cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, 256, 256);
-    if (spiegel) cx.setTransform(-1, 0, 0, 1, 256, 0);
-    cx.drawImage(bild, i % 4 * g, Math.floor(i / 4) * g, g, g, 0, 0, 256, 256);
+    const g = bild.naturalWidth / 4, W = cv.width, eins = (j, a) => { cx.globalAlpha = a; cx.drawImage(bild, j % 4 * g, Math.floor(j / 4) * g, g, g, 0, 0, W, W); };
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = "source-over"; cx.clearRect(0, 0, W, W);
+    if (spiegel) cx.setTransform(-1, 0, 0, 1, W, 0);
+    eins(i, 1 - rest);
+    if (rest) { cx.globalCompositeOperation = "lighter"; eins((i + 1) % n(tun), rest); }
   }
 
   // ---- Ort und Bewegung. x und y sind die Mitte der Figur im Fenster.
@@ -111,12 +115,12 @@
       if (u >= 1) { const f = weg.fertig; weg = null; f(); }
     }
     if (bild && !calm) {
-      const lauf = Math.floor((t - von) / TAKT), i = Math.max(0, lauf) % n(tun);
-      if (i !== alt) male(i);
+      const z = Math.max(0, (t - von) / takt(tun)), lauf = Math.floor(z), i = lauf % n(tun);
+      if (WEICH.has(tun)) male(i, z - lauf); else if (i !== alt) male(i);
       if (ende && lauf >= n(tun) * rundenZiel) ende();
     }
     if (weg) raf = requestAnimationFrame(schritt);
-    else if (!calm) { clearTimeout(ruhe); ruhe = setTimeout(los, TAKT); } // in Ruhe reichen 14 Bilder pro Sekunde
+    else if (!calm) { clearTimeout(ruhe); ruhe = setTimeout(los, 50); } // in Ruhe reichen 20 Bilder pro Sekunde
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) los(); });
   let lauf = 0;
@@ -200,7 +204,7 @@
   const teamFragen = () => { rund = -1; schweig(); chat.ticket(); };
   const umziehen = async () => {
     kleid = KLEIDER[(KLEIDER.indexOf(kleid) + 1) % KLEIDER.length]; merke("xyno-kleid", kleid);
-    await spiele("twist", 1); spiele("ruhe");
+    await spiele("gruss", 1); spiele("ruhe");
   };
   function menue(auto) {
     const w = [];
@@ -235,23 +239,8 @@
     sag(st[i][1], letzte ? [[["Fertig", "Done"], () => rundgang(-1)], [["Frag mich was", "Ask me something"], fragen]] : [[["Weiter", "Next"], () => rundgang(i + 1)], [["Reicht", "That’s enough"], () => rundgang(-1)]]);
   }
 
-  // ---- Ab und zu schwimmt er von selbst eine Runde, nur am Computer und nur an eine freie Stelle
-  let zuletzt = Date.now(), naechste = Date.now() + 35000;
-  const stoer = () => { zuletzt = Date.now(); };
-  addEventListener("pointermove", stoer, { passive: true }); addEventListener("keydown", stoer);
-  async function ausflug() {
-    if (calm || klein() || document.hidden || fort || weg || rund >= 0 || !blase.hidden || chat.isOpen() || Date.now() < naechste || Date.now() - zuletzt < 3500 || document.querySelector("dialog[open]")) return;
-    naechste = Date.now() + 60000 + Math.random() * 60000;
-    const orte = []; for (let i = 0; i < 14; i++) orte.push({ x: G * .6 + Math.random() * (breit() - G * 1.2), y: 90 + G * .5 + Math.random() * (hoch() - 90 - G * 1.1) });
-    const p = orte.find((o) => Math.hypot(o.x - x, o.y - y) > 260 && freiUm(o, .5)); if (!p) { naechste = Date.now() + 15000; return; }
-    fort = true; if (!await schwimm(p)) return;
-    await spiele(["welle", "twist", "jonglage"][Math.floor(Math.random() * 3)], 2);
-    if (fort && rund < 0) nachHause();
-  }
-  setInterval(ausflug, 3000);
   let scrollT = 0;
   addEventListener("scroll", () => {
-    zuletzt = Date.now();
     if (el.hidden) return;
     if (rund >= 0) return;
     if (fort) { ende = null; nachHause(); } // nie über den Text halten, der gerade darunter läuft
@@ -262,17 +251,16 @@
   function masse() { G = klein() ? 100 : 132; fig.style.width = fig.style.height = G + "px"; }
   addEventListener("resize", () => { masse(); weg = null; lauf++; fort = false; rund = -1; schweig(); if (chat.isOpen()) nebenChat(); else { const z = platz(); x = z.p.x; y = z.p.y; k = z.k; setze(); spiele("ruhe"); } });
 
-  // ---- Chat: Am Computer steht er neben dem Fenster und jongliert, während er nachdenkt
+  // ---- Chat: Am Computer steht er neben dem Fenster
   function nebenChat() {
     const r = chat.root.querySelector(".sc-panel").getBoundingClientRect();
     el.classList.toggle("is-chat", r.left < G); if (r.left < G) return;
-    schwimm({ x: r.left - G * .42, y: hoch() - G * .44 }).then((da) => { if (da) spiele(chat.busy() ? "jonglage" : "ruhe"); });
+    schwimm({ x: r.left - G * .42, y: hoch() - G * .44 }).then((da) => { if (da) spiele("ruhe"); });
   }
   chat.on((was) => {
     if (was === "antwort" && !chat.isOpen()) { rund = -1; spiele("gruss", 2); sag(["Das Team hat dir geantwortet.", "The team has replied to you."], [[["Lesen", "Read"], teamFragen]]); return; }
     if (was === "open") { rund = -1; fort = false; schweig(); nebenChat(); }
     if (was === "close") { el.classList.remove("is-chat"); nachHause(); fig.focus({ preventScroll: true }); }
-    if (chat.isOpen() && !weg) { if (was === "busy") spiele("jonglage"); if (was === "done") spiele("welle", 1).then(() => { if (!weg) spiele("ruhe"); }); }
   });
 
   fig.addEventListener("click", () => { if (weg) return; if (chat.isOpen()) { umziehen(); return; } if (rund >= 0) { rundgang(-1); return; } if (blase.hidden) menue(false); else schweig(); });
