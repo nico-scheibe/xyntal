@@ -1,4 +1,4 @@
-// Startseite unter dem Haus (js/haus.js): Personen zeigen ihre Passung, Aufgaben bekommen ein X.
+// Startseite unter dem Haus (js/haus.js): Personen zeigen ihre Passung, jede erledigte Aufgabe bringt ein Teil ans Fahrrad.
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -16,19 +16,22 @@
     });
   }
   var werte = $$('.bx-werte li');
-  wahl($$('.bx-person'), function (b) {
+  var leute = $$('.bx-person'), raum = $('.rm-leute');
+  wahl(leute, function (b) {
+    raum.dataset.wer = leute.indexOf(b);
     b.dataset.werte.split(' ').forEach(function (w, i) { werte[i].style.setProperty('--v', w); werte[i].querySelector('b').textContent = w; });
   });
-  var bilder = $$('.bx-fenster img');
+  var bilder = $$('.bx-fenster__glas img');
   wahl($$('.bx-tabs button'), function (b) {
     bilder.forEach(function (m) { m.classList.toggle('is-da', m.dataset.bild === b.dataset.schirm); });
   });
 
   // ---------- Aufgaben ----------
-  var auf = $$('.bx-auf button'), stand = $('.bx-stand');
+  var auf = $$('.bx-auf button'), stand = $('.bx-stand'), teile = $$('.rad');
   function zaehlen() {
+    auf.forEach(function (b, i) { teile[i].classList.toggle('hat', b.getAttribute('aria-pressed') === 'true'); });
     var n = auf.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; }).length;
-    stand.textContent = n === auf.length ? L('Alles fertig. Was baut ihr als Nächstes?', 'All done. What are you building next?') : L(n + ' von ' + auf.length + ' erledigt', n + ' of ' + auf.length + ' done');
+    stand.textContent = n === auf.length ? L('Fertig. Was baut ihr als Nächstes?', 'Done. What are you building next?') : L(n + ' von ' + auf.length + ' erledigt', n + ' of ' + auf.length + ' done');
   }
   auf.forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); zaehlen(); }); });
   zaehlen();

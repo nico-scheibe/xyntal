@@ -15,6 +15,7 @@ for art in ('quer', 'hoch'):
 for z in ('werkstatt', 'musik', 'buero', 'besprechung', 'kaffee', 'foto', 'planung', 'lesen'):
     weg(z + '-an', z + '-1600', 1600); weg(z + '-an', z + '-960', 960); weg(z + '-tag', z + '-tag-1280', 1280); weg(z + '-tag', z + '-tag-960', 960)
 for n in ('dach', 'band'): weg(n + '-an', n); weg(n + '-tag', n + '-tag')
+for n in ('leute0', 'leute1', 'leute2', 'app', 'rad0', 'rad1', 'rad2', 'rad3', 'nische0', 'nische1', 'nische2', 'nische3'): weg(n, n, q=84)  # aus raeume.py
 if os.path.exists(f'{O}/quer-an.png'):
     m = Image.open(f'{O}/quer-an.png').convert('RGB'); h = round(m.width * 630 / 1200); y = int(m.height * .05)
     m.crop((0, y, m.width, y + h)).resize((1200, 630), Image.LANCZOS).save(W + '/og-image.jpg', quality=90)
